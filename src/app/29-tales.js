@@ -29,11 +29,11 @@ const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146]
       ['One Eye Open','rockgolem','The giant opens one eye. It is the color of deep water. It has been so tired, for so long, that it has forgotten how to get up. You could stay and help it stand. Or you could let it sleep, and dig the river a new way around.'] ],
     ask:'What do you do?',
     ends:[
-      { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.64,67], pages:[
+      { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.628,63], pages:[
         ['Practice','hikerbear','On the first day it lifts a hand. On the second, only a finger. “That’s worse,” it rumbles. “That’s Tuesday,” says a bear with a walking stick, who has come to watch. By the end of the week the giant is sitting up, with a view it hasn’t had in a hundred years.'],
         ['The Long View','titan','It stands. Birds pour out of its hair. The river comes roaring down behind it, and the frog is so happy that he forgets to complain. Before it walks off, the giant bends down and gives you a pebble from its pocket. It takes you, the bear and a cart to get it home.'] ],
         px:[[-4,-7,9,7,S1],[-5,-5,11,5,S1],[-4,-8,7,1,S1],[-5,-1,11,1,S2],[3,-7,2,6,S2],[-4,-8,5,1,MOSS],[-5,-7,3,2,MOSS],[3,-8,1,1,MOSS],[-2,-5,1,1,[30,24,24]],[1,-5,1,1,[30,24,24]],[-1,-3,2,1,[70,66,74]]] },
-      { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.03,69], pages:[
+      { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.03,61], pages:[
         ['Around','mole','A spadeful at a time, the ditch goes around the giant’s feet, past its elbow and under its beard. Moles turn up, because moles can’t help it. Some days you dig a yard and some days you dig a boot’s length. The ditch doesn’t seem to know the difference.'],
         ['A River With a Bend in It','frog','The last bit of bank gives way by itself, and the water comes through laughing. In its sleep the giant smiles, and trails one hand in the new river. The frog moves in before it is even full. There is just enough current at your camp for a very small waterwheel.'] ],
         px:[[-4,-1,10,1,BLUE],[-3,-10,5,1,W1],[-3,-2,5,1,W1],[-5,-8,1,5,W1],[3,-8,1,5,W1],[-4,-9,1,1,W1],[2,-9,1,1,W1],[-4,-3,1,1,W1],[2,-3,1,1,W1],[-1,-9,1,7,W2],[-4,-6,7,1,W2],[-1,-6,1,1,GOLD],[5,-7,1,7,W2],[-1,-6,6,1,W2],[-2,-1,2,1,[190,226,250]]] } ] },

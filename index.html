@@ -864,7 +864,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-2130';
+const APP_VERSION = '2026.12.23-2141';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6685,11 +6685,11 @@ const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146]
       ['One Eye Open','rockgolem','The giant opens one eye. It is the color of deep water. It has been so tired, for so long, that it has forgotten how to get up. You could stay and help it stand. Or you could let it sleep, and dig the river a new way around.'] ],
     ask:'What do you do?',
     ends:[
-      { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.64,67], pages:[
+      { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.628,63], pages:[
         ['Practice','hikerbear','On the first day it lifts a hand. On the second, only a finger. “That’s worse,” it rumbles. “That’s Tuesday,” says a bear with a walking stick, who has come to watch. By the end of the week the giant is sitting up, with a view it hasn’t had in a hundred years.'],
         ['The Long View','titan','It stands. Birds pour out of its hair. The river comes roaring down behind it, and the frog is so happy that he forgets to complain. Before it walks off, the giant bends down and gives you a pebble from its pocket. It takes you, the bear and a cart to get it home.'] ],
         px:[[-4,-7,9,7,S1],[-5,-5,11,5,S1],[-4,-8,7,1,S1],[-5,-1,11,1,S2],[3,-7,2,6,S2],[-4,-8,5,1,MOSS],[-5,-7,3,2,MOSS],[3,-8,1,1,MOSS],[-2,-5,1,1,[30,24,24]],[1,-5,1,1,[30,24,24]],[-1,-3,2,1,[70,66,74]]] },
-      { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.03,69], pages:[
+      { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.03,61], pages:[
         ['Around','mole','A spadeful at a time, the ditch goes around the giant’s feet, past its elbow and under its beard. Moles turn up, because moles can’t help it. Some days you dig a yard and some days you dig a boot’s length. The ditch doesn’t seem to know the difference.'],
         ['A River With a Bend in It','frog','The last bit of bank gives way by itself, and the water comes through laughing. In its sleep the giant smiles, and trails one hand in the new river. The frog moves in before it is even full. There is just enough current at your camp for a very small waterwheel.'] ],
         px:[[-4,-1,10,1,BLUE],[-3,-10,5,1,W1],[-3,-2,5,1,W1],[-5,-8,1,5,W1],[3,-8,1,5,W1],[-4,-9,1,1,W1],[2,-9,1,1,W1],[-4,-3,1,1,W1],[2,-3,1,1,W1],[-1,-9,1,7,W2],[-4,-6,7,1,W2],[-1,-6,1,1,GOLD],[5,-7,1,7,W2],[-1,-6,6,1,W2],[-2,-1,2,1,[190,226,250]]] } ] },
@@ -7980,12 +7980,117 @@ const Scenery = (()=>{
   function fallingStar(g, W, s){ const q = s%23/.9; if(q>1) return; const n = Math.floor(s/23), x0 = (n*53%60+20)/100*W, y0 = 3+n*11%12; for(let i=0;i<11;i++){ const v = q*34-i; if(v<0) break; g.globalAlpha = (1-i/11)*(1-q*q); g.fillStyle = i<2 ? '#fff' : '#b8c8ff'; g.fillRect(Math.round(x0+v),Math.round(y0+v*.42),1,1); } g.globalAlpha = 1; }
   // Smoke climbs, sways and thins out.
   function smoke(g, x, y, s, n, tall, a, dark){ g.fillStyle = dark>.5 ? '#8a90b4' : '#e6e4e4'; for(let i=0;i<n;i++){ const q = (s*.2+i/n)%1, w = q<.3 ? 1 : q<.65 ? 2 : 3; g.globalAlpha = a*Math.sin(Math.min(1,q*4)*1.57)*(1-q); g.fillRect(Math.round(x+Math.sin(q*5+i*2.1+s*.4)*(1+q*5)+q*6), Math.round(y-q*tall), w, w>1?2:1); } g.globalAlpha = 1; }
-  function flag(g, x, y, s, col, w){ g.fillStyle = css(col); for(let i=0;i<w;i++) g.fillRect(x+i, y+Math.round(Math.sin(s*4-i*.9)*Math.min(1,i*.5)), 1, 3); }
+  // A swallow-tailed flag: outlined, lit along the top, darker in the folds.
+  function flag(g, x, y, s, col, w){ const at = i => y+Math.round(Math.sin(s*4-i*.9)*Math.min(1,i*.4)), long = j => j===1||j===2 ? w-2 : w; g.fillStyle = css(mix(col,[14,8,14],.86)); for(let i=0;i<w;i++) for(let j=0;j<4;j++) if(i<long(j)){ g.fillRect(x+i,at(i)+j-1,1,3); g.fillRect(x+i+1,at(i)+j,1,1); }
+    for(let i=0;i<w;i++) for(let j=0;j<4;j++) if(i<long(j)){ const fold = Math.sin(s*4-i*.9)*.16; g.fillStyle = css(mix(col, j<1 || fold>.08 ? [255,244,206] : [50,20,56], j<1 ? .4 : Math.abs(fold)+(j>2?.16:0))); g.fillRect(x+i,at(i)+j,1,1); } }
+  // A soft light around a lamp, dithered so it stays made of pixels.
+  function glow(b, x, y, r, col, a){ for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i,j)/r)*4+dith(x+i&3,y+j&3)-.1); if(n>0){ b.fillStyle = `rgba(${col.join()},${n*a*.3})`; b.fillRect(x+i,y+j,1,1); } } }
   // Warm light from the fire that falls on everything near it.
   function firelight(g, x, y, a){
     if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { mix, css, mountains, mist, pine, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, firelight };
+  return { mix, css, mountains, mist, pine, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, firelight };
+})();
+/* ============ The camp buildings in 16-bit ============ */
+// Each building at each level is painted once into a list of pixels: [x, y, colour, light, edge], measured from where it stands (y is 0 on the ground).
+// Six tones per colour and a dark outline, like the companions. light: 1 burns day and night, 2 is a lamp lit after dark. edge: -1 or 1 where the left or right side is open to firelight.
+// lamps: [x, y, radius] of a glow after dark. flag and stack: where the moving flag and smoke start. Painted into the scene by stamp() in 55.
+const BUILD = (()=>{
+  const COL = { red:[188,54,44], cream:[232,204,152], blue:[70,94,170], gold:[226,176,80], wood:[150,98,58], stone:[142,140,154], iron:[88,94,116], soil:[134,90,60], leaf:[88,160,68], straw:[222,180,92], pump:[228,122,42], berry:[214,60,60], sun:[246,200,74], white:[240,236,228], dim:[46,22,24], hot:[255,150,56] };
+  const { mix } = Scenery, DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16-.5);
+  const tone = (m, i) => i<0 ? mix(COL[m],[14,8,14],.86) : mix(COL[m], ...[[[34,16,52],.62],[[44,18,56],.38],[[60,24,50],.16],[[255,236,190],.05],[[255,240,196],.3],[[255,248,220],.56]][i]);
+  const rnd = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); }, lerp = (a,b,t)=>a+(b-a)*t;
+
+  // A sheet to paint on. part() paints something with its own outline on top of what is there.
+  function sheet(){
+    const all = new Map(); let cur = all;
+    const S = { lamps:[],
+      put(x,y,m,t,light){ x = Math.round(x); y = Math.round(y); cur.set(x+','+y, [x,y,m, t<0 ? -1 : Math.max(0,Math.min(5,Math.floor(t*6+DITH[(y&3)*4+(x&3)]*.7))), light||0]); },
+      box(x,y,w,h,m,t){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) S.put(x+i,y+j,m, typeof t==='function' ? t(i/(w-1||1),j/(h-1||1),i,j) : t); },
+      line(x0,y0,x1,y1,m,t){ const n = Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1; for(let i=0;i<=n;i++) S.put(lerp(x0,x1,i/n),lerp(y0,y1,i/n),m,typeof t==='function'?t(i/n):t); },
+      part(fn, bare){ cur = new Map(); fn(); const P = cur; cur = all; if(!bare) for(const [x,y,m] of P.values()) for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) if(!P.has((x+a)+','+(y+b))) all.set((x+a)+','+(y+b), [x+a,y+b,m,-1,0]); for(const [k,v] of P) all.set(k,v); },
+      done(more){ return { lamps:S.lamps, ...more, px:[...all.values()].map(([x,y,m,t,l])=>{ const open = d => { for(let i=1;i<3;i++){ const o = all.get((x+d*i)+','+y); if(!o) return true; if(o[3]>=0) return false; } return false; }; return [x, y, tone(m,t), l, t<0 ? 0 : open(-1) ? -1 : open(1) ? 1 : 0]; }) }; } };
+    return S; }
+  // Rows of stones: each has its own shade, a lit top edge and dark joints.
+  const brick = (x,y,base,w=5,h=3) => { const r = Math.floor(y/h), q = x+(r&1)*Math.floor(w/2), c = Math.floor(q/w), i = q-c*w, j = y-r*h; return j===h-1 || i===w-1 ? base-.24 : base+(rnd(c,r)-.5)*.2+(j===0 ? .14 : 0); };
+  const pole = (S,x,y,h,w=2,m='wood') => S.box(x,y-h,w,h,m,(u,v,i,j)=>(w>1 ? .68-u*.34 : .5)-(j%5===3?.1:0));
+
+  /* ---- Tent: seen from its corner, front on the left, long side in shade ---- */
+  function tent(l){
+    const S = sheet(), h = 24+l*3, A = [-6,-h], L0 = -18-l, R0 = 6+l*.6, B = [7+l,-h+3], C = [21+l,-3];
+    if(l>2) S.part(()=>{ const top = -43; for(let y=top;y<-6;y++){ const q = (y-top)/37, w = 1+q**1.2*14; for(let x=-w;x<=w;x++){ const u = (x+w)/(2*w); S.put(8+x,y, Math.floor(u*5)%2 ? 'blue' : 'white', .74-u*.5+(y%11===9?-.16:0)); } } S.box(8,top-4,1,4,'gold',.9); S.box(7,top-1,3,1,'gold',.7); });
+    S.part(()=>S.line(-5,-h+1,-8,-h-4,'wood',.66)); S.part(()=>S.line(-7,-h+1,-4,-h-4,'wood',.44));
+    const cloth = (u,n) => l && Math.floor(u*n)%2 ? 'cream' : 'red', left = y=>lerp(A[0],L0,((y+h)/h)**1.2), right = y=>lerp(A[0],R0,((y+h)/h)**1.12);
+    S.part(()=>{   // the long side
+      for(let y=-h;y<=0;y++){ const x0 = right(y), x1 = y<B[1] ? 99 : lerp(B[0],C[0],((y-B[1])/(C[1]-B[1]))**1.12); for(let x=Math.ceil(x0);x<=Math.min(x1,C[0]);x++){ const ridge = A[1]+(x-A[0])*3/(B[0]-A[0])+(x>A[0]&&x<B[0] ? Math.sin((x-A[0])/(B[0]-A[0])*Math.PI)*1.6 : 0), foot = -(x-R0)/(C[0]-R0)*3; if(y<ridge || y>foot) continue;
+        const u = Math.min(.999,Math.max(0,(x-x0)/((y<B[1] ? B[0] : x1)-x0||1))), v = (y+h)/h, seam = Math.abs(u*4%1-.5)>.42; S.put(x,y,cloth(u,5), y-ridge<1.2 ? .74 : .47-v*.17+(seam?-.12:0)+Math.sin(u*25)*.05); } } });
+    S.part(()=>{   // the front, with its flaps tied back
+      for(let y=-h;y<=0;y++){ const x0 = left(y), x1 = right(y); for(let x=Math.ceil(x0);x<=x1;x++){ const u = (x-x0)/(x1-x0||1), v = (y+h)/h, edge = x-x0<1.2 || x1-x<1.2; S.put(x,y, edge ? (l ? 'gold' : 'cream') : cloth(u,5), edge ? .72-u*.3 : .72-u*.26-v*.08+Math.sin(u*21+1)*.06); } }
+      for(let y=Math.round(-h*.56);y<=0;y++){ const q = 1+y/(h*.56), m = lerp(-6,-5.6,q), w = q**.8*5.4; for(let x=Math.round(m-w);x<=Math.round(m+w);x++) S.put(x,y,'dim',.3+q*.2,3); if(w>1.4){ S.put(m-w-1,y,'cream',.66); S.put(m+w+1,y,'cream',.44); } } });
+    if(!l) S.part(()=>S.box(9,-12,4,4,'cream',(u,v,i,j)=>(i+j)%3?.5:.34), true);   // the first tent has a patch
+    if(l) S.part(()=>{ for(let x=Math.ceil(A[0]);x<=B[0];x+=1) if((x&3)===0) S.put(x, A[1]+(x-A[0])*3/(B[0]-A[0])+1,'gold',.8); }, true);
+    S.lamps.push([-6,-5,13]);
+    if(l>1) for(const [i,side] of [[.22,0],[.46,0],[.7,0],[.22,1],[.46,1],[.7,1]]){ const y = Math.round(-h*(1-i)), x = Math.round(side ? right(y)+1 : left(y)-1); S.part(()=>{ S.put(x,y,'sun',.9,2); S.put(x,y+1,'sun',.6,2); }); S.lamps.push([x,y,6]); }   // little lamps down both edges
+    return S.done({ flag: l ? [-6,-h-9] : null, mast:9 }); }
+
+  /* ---- Watchtower: legs that lean in, a cabin with a railing, a shingled roof ---- */
+  function tower(l){
+    const S = sheet(), h = 18+l*6, p = -h+9, legs = y=>lerp(5,7.4,(y-p)/-p), eave = p-9;
+    if(l>2) for(const x of [-10,5]) S.part(()=>S.box(x,-3,6,3,'stone',(u,v,i,j)=>.78-u*.35-v*.2));
+    for(const s of [-1,1]) S.part(()=>{ for(let y=p;y<=-1;y++) S.put(s*(legs(y)-3),y,'wood',.2); });
+    const bays = Math.max(1,Math.round(-p/11)), step = -p/bays;
+    for(let i=0;i<bays;i++){ const y0 = p+i*step+2, y1 = p+(i+1)*step-2; S.part(()=>S.line(legs(y1)-1,y1,-legs(y0)+1,y0,'wood',.34), true); S.part(()=>S.line(-legs(y1)+1,y1,legs(y0)-1,y0,'wood',.56), true); if(i) S.part(()=>S.box(-6,Math.round(p+i*step),13,1,'wood',.62)); }
+    for(const s of [-1,1]) S.part(()=>{ for(let y=p;y<=0;y++){ const x = Math.round(s*legs(y)); S.put(x,y,'wood',.78-(s>0?.2:0)-(y%6?0:.14)); S.put(x+1,y,'wood',.46-(s>0?.12:0)); } });
+    S.part(()=>S.box(-5,eave,11,9,'dim',(u,v)=>.34-v*.1));   // inside the cabin
+    if(l>1){ S.part(()=>{ S.put(0,p-8,'iron',.5); S.box(-1,p-7,3,1,'iron',.6); for(let y=-6;y<-3;y++) for(let x=-1;x<2;x++) S.put(x,p+y,'sun',x||y+5?.6:.95,2); }); S.lamps.push([0,p-5,14]); }
+    for(const x of [-6,6]) S.part(()=>S.box(x,eave,1,9,'wood',x<0?.66:.4));
+    S.part(()=>{ S.box(-8,p-3,17,1,'wood',(u)=>.86-u*.3); S.box(-8,p,17,2,'wood',(u,v,i)=>(v ? .34 : .74-u*.3)-(i%4===3?.16:0)); for(let x=-8;x<=8;x+=2) S.box(x,p-2,1,2,'wood',.6-(x+8)*.015); });
+    S.part(()=>{ for(let y=0;y<8;y++){ const w = 1.2+y*1.28; for(let x=-Math.round(w);x<=Math.round(w);x++){ const u = (x+w)/(2*w), row = y%3===2; S.put(x,eave-7+y,'red', (u<.36 ? .82 : u<.7 ? .58 : .36)-(row ? .2 : 0)-(!row && (x+(Math.floor(y/3)&1)*2+30)%4===0 ? .12 : 0)); } } if(l>2) for(let x=-10;x<=10;x++) S.put(x,eave,'gold',.8-(x+10)*.02); });
+    if(l>2) S.part(()=>S.box(0,eave-15,1,8,'wood',.6)); else S.part(()=>S.box(0,eave-9,1,2,'wood',.6));
+    return S.done({ flag: l>2 ? [1,eave-15] : null }); }
+
+  /* ---- Forge: a round stone furnace, then a chimney and anvil, then gold bands ---- */
+  function forge(l){
+    const S = sheet();
+    if(l>1) S.part(()=>{ S.box(1,-19,6,8,'stone',(u,v,i,j)=>brick(i+9,j+40,.62-u*.3,4,3)); S.box(0,-20,8,2,l>2?'gold':'stone',(u,v)=>.84-u*.34-v*.2); });
+    S.part(()=>{ for(let y=-14;y<=0;y++){ const w = y<-11 ? [3.5,5.5,6.6][y+14] : 7.6; for(let x=-Math.round(w);x<=Math.round(w);x++){ const n = x/7.6; S.put(x,y,'stone',brick(x+40,y+42,.66-n*.26-Math.max(0,n)*.12-(y+14)*.008-(y<-11?-.1:0))); } } if(l>2) for(const y of [-11,-1]) for(let x=-8;x<=8;x++) S.put(x,y,'gold',.84-(x+8)*.035); });
+    S.part(()=>{ for(let y=-8;y<=-1;y++){ const w = y===-8 ? 1 : y===-7 ? 2 : 3; for(let x=-w;x<=w;x++){ const q = (y+8)/7; S.put(x-1,y, q>.72 ? 'sun' : 'hot', q>.72 ? .55+rnd(x,y)*.4 : q<.3 ? .16 : .3+q*.45-Math.abs(x)*.05, 1); } } });
+    S.lamps.push([-1,-3,15]);
+    if(l>1){ S.part(()=>S.box(-6,6,5,3,'wood',(u,v)=>.7-u*.34-v*.12)); S.part(()=>{ S.box(-8,2,9,2,'iron',(u,v)=>v ? .56-u*.2 : .98-u*.3); S.box(-6,4,5,1,'iron',.36); S.box(-7,5,7,1,'iron',.6); S.put(-9,2,'iron',.8); }); }
+    if(l>2) S.part(()=>{ S.line(-4,1,-1,-1,'wood',.7); S.box(-6,0,3,2,'gold',.76); });   // a hammer left on the anvil
+    return S.done({ stack: l>1 ? [4,-21] : null }); }
+
+  /* ---- Garden: a raised bed w pixels wide ---- */
+  function garden(l, w){
+    const S = sheet(), R = seeded('garden');
+    if(l>3) S.part(()=>{ for(let x=0;x<w;x+=4){ S.box(x,-21,2,8,'wood',(u,v)=>.8-u*.3-v*.2); S.put(x,-22,'wood',.8); } S.box(0,-19,w,1,'wood',.66); S.box(0,-16,w,1,'wood',.5); });
+    S.part(()=>{ for(let y=-13;y<=-3;y++) for(let x=0;x<w;x++) S.put(x,y,'soil', ((y+13)%6<3 ? .6 : .34)+(rnd(x,y)-.5)*.2); S.box(0,-14,w,1,'wood',.66); });
+    const leafs = (x,y,t) => { S.box(x,y-1,1,2,'leaf',.4+t); S.box(x-2,y-2,2,1,'leaf',.8+t); S.box(x+1,y-2,2,1,'leaf',.56+t); };
+    if(l>3){ const x = 13;   // a scarecrow keeps watch
+      S.part(()=>{ S.box(x,-20,1,9,'wood',.5); S.box(x-4,-20,9,1,'wood',.56); }); S.part(()=>{ S.box(x-2,-20,5,6,'blue',(u,v)=>.72-u*.36-v*.12); S.box(x-4,-20,2,2,'blue',.66); S.box(x+3,-20,2,2,'blue',.36); }); S.part(()=>{ S.box(x-1,-24,3,3,'straw',(u)=>.76-u*.3); S.put(x-1,-23,'dim',0); S.put(x+1,-23,'dim',0); }); S.part(()=>{ S.box(x-3,-25,7,1,'wood',(u)=>.76-u*.3); S.box(x-1,-27,3,2,'wood',(u)=>.7-u*.3); }); }
+    for(let r=0;r<2;r++){ const y = r ? -4 : -10;
+      for(let x=2+(r?1:0),n=0;x<w-2;x+=l>1?5:6,n++){ const k = R();
+        if(l===1){ S.part(()=>{ leafs(x+1,y,.1); if(k<.5) S.put(x+1,y-3,'leaf',.9); }); continue; }
+        if(r && l>2 && n%2===0){ S.part(()=>{ for(let j=0;j<4;j++) for(let i=0;i<6;i++){ if((j===0||j===3)&&(i===0||i===5)) continue; S.put(x-2+i,y-3+j,'pump',.9-i*.12-j*.1-(i===2||i===4?.12:0)); } S.put(x,y-4,'leaf',.4); S.put(x+1,y-5,'leaf',.6); }); continue; }
+        if(!r && l>2 && n%2){ S.part(()=>{ S.box(x,y-6,1,6,'leaf',.4); S.put(x+1,y-2,'leaf',.7); S.put(x-1,y-3,'leaf',.7); S.box(x-1,y-9,3,3,'sun',(u,v)=>.86-u*.3-v*.1); S.put(x,y-8,'soil',.3); }); continue; }
+        S.part(()=>{ for(let j=0;j<4;j++) for(let i=0;i<4;i++){ if((j===0||j===3)&&(i===0||i===3)) continue; S.put(x-1+i,y-3+j,'leaf',.86-i*.12-j*.13); } const m = k<.5 ? 'berry' : 'sun'; S.put(x,y-3,m,.7); S.put(x+2,y-2,m,.6); S.put(x,y-1,m,.5); }); } }
+    S.part(()=>S.box(0,-2,w,2,'wood',(u,v,i,j)=>.84-u*.14-j*.26-(i%9===8?.2:0)));
+    return S.done(); }
+
+  /* ---- Fire pit: a ring of stones, then a pot, a higher wall, torches and gold. back is behind the flames, front is before them ---- */
+  function fire(l){
+    const S = sheet(), F = sheet(), hi = l>2 ? 2 : 0, m = l>4 ? 'gold' : 'stone', r = l ? 11 : 9;
+    if(l>3) for(const x of [-13,13]){ S.part(()=>pole(S,x,-1,11,1)); S.part(()=>S.box(x-1,-14,3,2,l>4?'gold':'iron',(u,v)=>.8-u*.36-v*.2)); S.lamps.push([x,-15,8]); }
+    const stone = (Q,x,y,w,h,t)=>Q.part(()=>{ for(let j=0;j<h;j++) for(let i=0;i<w;i++){ if(h>2 && j===0 && (i===0||i===w-1)) continue; Q.put(x+i,y+j,m,t+.22-i/w*.34-j/h*.3); } });
+    for(let i=-2;i<=2;i++) stone(S, i*4-1, -4-(2-Math.abs(i))*.6-hi, 3, 2, .3);
+    if(l>1){ S.part(()=>S.line(-10,0,0,-25,'wood',.6)); S.part(()=>S.line(10,0,0,-25,'wood',.38)); }
+    S.part(()=>{ S.line(-7,-2-hi,6,-4-hi,'wood',.62); S.line(-7,-1-hi,6,-3-hi,'wood',.3); S.put(-7,-2-hi,'cream',.6); }); S.part(()=>{ S.line(-6,-4-hi,7,-2-hi,'wood',.74); S.line(-6,-3-hi,7,-1-hi,'wood',.4); S.put(7,-2-hi,'cream',.7); });
+    for(let i=0;i<(l?6:4);i++){ const n = l?5:3, q = i/n*2-1, x = Math.round(q*r), y = Math.round(Math.sqrt(1-q*q*.96)*3)-1; if(hi) stone(F, x-1+(i&1), y-3, 3, 3, .56); stone(F, x-2, y, l?4:3, l?3:2, .6); }
+    const K = sheet(); if(l>1){ K.part(()=>K.box(0,-25,1,6,'iron',.5), true); K.part(()=>{ for(let y=0;y<6;y++){ const w = [4,3,4,4,3,2][y]; for(let x=-w;x<=w;x++) K.put(x,-20+y, y?'iron':(l>4?'gold':'iron'), y ? .62-(x+w)/(2*w)*.4-(y>3?-.06:0) : .9-(x+w)*.04); } }); }
+    return { back:S.done({ torch: l>3 ? [[-13,-15],[13,-15]] : [] }), front:F.done(), pot:K.done(), hi }; }
+
+  const memo = {}, make = { tent, tower, forge, garden, fire };
+  return (id, l, w) => memo[id+l+'-'+(w||0)] = memo[id+l+'-'+(w||0)] || make[id](l, w);
 })();
 /* ============ Campfire scene ============ */
 // A small pixel-art canvas (each art pixel is 2 screen pixels, same as the companion). The fire grows with the
@@ -8013,11 +8118,12 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  const farCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9, hitLen = 520, shots = [];
+  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
-  let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = null, stack = null, running = false, seen = true;
+  let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = [], stack = null, pit = null, running = false, seen = true;
   const { mix, css } = Scenery;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
+  const dusk = c => mix(c.map(v=>v*(1-dark*.6)), [40,44,100], dark*.2);   // buildings keep a little more light, so their shapes show at night
   const seasonOf = m => m===11||m<2 ? 'winter' : m<5 ? 'spring' : m<8 ? 'summer' : 'autumn';
 
   function paintBackdrop(){
@@ -8054,33 +8160,20 @@ const Camp = (()=>{
     const gr = shade(TH ? TH.ground : GROUND[season]);
     Scenery.ground(b, W, H, HOR, gr, snowy, dark);
     // what you have built, back to front
-    const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD = [124,82,48], WOOD2 = [88,56,34], STONE = [128,128,136], STONE2 = [92,92,102], GOLD = [217,173,85], glowC = dark>.4 ? '#ffc861' : '#8a6a3a';
-    const halo = (x,y,r)=>{ if(dark<.4) return; b.fillStyle = `rgba(255,170,70,${.1*dark})`; for(const q of [r,r*.65,r*.35]){ b.beginPath(); b.arc(x,y,q,0,6.3); b.fill(); } };
+    const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
+    const halo = (x,y,r)=>{ if(dark>=.4) Scenery.glow(b, x, y, r, [255,170,80], .3*dark); };
+    const stamp = (B, x, y, q=b) => { const side = x<W*.58 ? 1 : -1; if(q===b) for(const [dx,dy,r] of B.lamps) halo(x+dx, y+dy, r);   // a building from 23, darker at night and warm where it faces the fire
+      for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light; q.fillStyle = css(light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0)); q.fillRect(x+dx, y+dy, 1, 1); } };
     const place = front => { for(const f of shown) if(!!f.front===front){ const x = Math.round(W*f.at[0]), y = f.at[1], lamp = f.px.find(p=>p[5]); if(lamp) halo(x, y-7, 9); for(const [dx,dy,w,h,c,glow] of f.px) box(x+dx, y+dy, w, h, glow && dark>.4 ? css(c) : c, glow && dark>.4); } };
     place(false);
-    if(LV.tower){ const x = Math.round(W*.43), h = 18+LV.tower*6, top = 67-h; Scenery.shadow(b, x, 67, 8);
-      box(x-5,top+7,2,h-7,WOOD2); box(x+4,top+7,2,h-7,WOOD2); for(let y=top+9,i=0;y<64;y+=2,i++){ const o = i%8<4 ? i%4 : 3-i%4; box(x-3+o*2,y,1,1,WOOD); box(x+3-o*2,y,1,1,WOOD); }
-      box(x-7,top+6,15,2,WOOD); box(x-7,top+3,1,3,WOOD2); box(x+7,top+3,1,3,WOOD2); for(let i=0;i<4;i++) box(x-6+i*1.6,top-i,13-i*3,1,[150,48,34]); box(x-4,top+1,1,5,WOOD2); box(x+4,top+1,1,5,WOOD2);
-      if(LV.tower>1){ halo(x,top+4,11); box(x-1,top+3,2,3,glowC,true); }
-      if(LV.tower>2){ box(x,top-9,1,6,WOOD2); box(x+1,top-9,5,1,GOLD); box(x+1,top-8,4,2,GOLD); } }
-    if(LV.garden){ const x0 = 2, w = Math.max(12, Math.min(24, Math.round(W*.27)-20-x0)), R3 = seeded('garden');
-      for(let r=0;r<2;r++){ box(x0,75+r*5,w,2,[82,54,36]); box(x0,76+r*5,w,1,[60,38,26]);
-        for(let x=x0+1;x<x0+w-1;x+=3){ const tall = 1+Math.min(2,LV.garden-1)+(R3()<.5?1:0); box(x,75+r*5-tall,1,tall,[78,140,62]); box(x+1,75+r*5-tall+1,1,1,[104,168,78]);
-          if(LV.garden>1 && R3()<.7) box(x,74+r*5-tall,1,1,R3()<.5?[214,64,56]:[240,196,84]); if(LV.garden>2 && r && R3()<.45){ box(x-1,75+r*5-2,3,2,[222,122,40]); box(x,75+r*5-3,1,1,[78,140,62]); } } }
-      if(LV.garden>3){ for(let x=x0-1;x<=x0+w;x+=4) box(x,66,1,4,WOOD); box(x0-1,67,w+2,1,WOOD); } }
-    stack = LV.forge>1 ? [Math.round(W*.7)+3, 54] : null;
-    if(LV.forge){ const x = Math.round(W*.7), y = 73; Scenery.shadow(b, x, y, 9);
-      halo(x,y-3,12); box(x-6,y-9,12,9,STONE2); box(x-5,y-10,10,1,STONE); for(const [i,j] of [[-5,-8],[-1,-9],[3,-8],[-6,-5],[4,-4],[-5,-2]]) box(x+i,y+j,2,1,STONE);
-      box(x-2,y-5,4,5,'#20100a',true); box(x-2,y-3,4,3,'#ec6a22',true); box(x-1,y-2,2,2,'#ffe9a0',true);
-      if(LV.forge>1){ box(x+1,y-17,4,8,STONE2); box(x,y-18,6,1,STONE); box(x-12,y-3,5,1,[70,72,84]); box(x-11,y-2,3,1,[54,56,66]); box(x-12,y-1,5,1,[70,72,84]); }
-      if(LV.forge>2){ box(x-6,y-10,12,1,GOLD); box(x,y-18,6,1,GOLD); box(x-6,y-9,1,9,GOLD); box(x+5,y-9,1,9,GOLD); } }
-    // tent, larger with every upgrade
-    const tx = Math.round(W*.85), ty = 73, th = 23+LV.tent*3; Scenery.shadow(b, tx, ty, 20+LV.tent);
-    if(LV.tent>2){ const x = tx+13; for(let y=0;y<18;y++){ const w = Math.round(y*.7); box(x-w,ty-20+y,w*2+1,1,[60,74,120]); box(x-w,ty-20+y,1,1,GOLD); } }
-    for(let y=0;y<th;y++){ const w = Math.round(y*.72*(23/th)*(1+LV.tent*.07)), stripe = LV.tent && y%7>4; box(tx-w,ty-th+y,w*2+1,1,stripe?[206,160,96]:[150,48,34]); box(tx+Math.round(w*.35),ty-th+y,w-Math.round(w*.35)+1,1,stripe?[160,118,68]:[112,32,24]); box(tx-w,ty-th+y,1,1,GOLD); box(tx+w,ty-th+y,1,1,GOLD); }
-    for(let y=0;y<13;y++){ const w = Math.round(y*.4); b.fillStyle = dark>.4 ? css(mix([120,60,24],[236,160,70],y/13)) : css(shade([48,20,16])); b.fillRect(tx-w-2,ty-13+y,w*2+1,1); }
-    pole = LV.tent ? [tx+1, ty-th-6, shade(GOLD)] : null; if(LV.tent) box(tx,ty-th-6,1,6,WOOD2);
-    if(LV.tent>1) for(let i=0;i<5;i++){ const x = tx-22+i*4, y = ty-13-i*3+(i%2); box(x,y,1,1,glowC,true); halo(x,y,5); }
+    const flags = [], raise = (B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col)]); };
+    if(LV.tower){ const x = Math.round(W*.43), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, 68, 11); stamp(B, x, 67); raise(B, x, 67, [214,70,52]); }
+    if(LV.garden){ const w = Math.max(14, Math.min(26, Math.round(W*.27)-18)); stamp(BUILD('garden', LV.garden, w), 1, 82); }
+    pit = BUILD('fire', LV.fire); stamp(pit.back, Math.round(W*.58), 78);
+    stack = null; if(LV.forge){ const x = Math.round(W*.7), B = BUILD('forge', LV.forge); Scenery.shadow(b, x, 73, 11); stamp(B, x, 73); if(B.stack) stack = [x+B.stack[0], 73+B.stack[1]]; }
+    const tx = Math.round(W*.85), T = BUILD('tent', LV.tent); Scenery.shadow(b, tx+1, 74, 22+LV.tent); if(T.flag) box(tx+T.flag[0], 74+T.flag[1], 1, 7, WOOD2); stamp(T, tx, 74); raise(T, tx, 74, GOLD); pole = flags;
+    // the front of the fire pit and the pot are drawn around the moving flames
+    [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d')); });
     place(true);
     stars = []; const R2 = seeded('stars'); for(let n=0;n<34;n++) stars.push([Math.floor(R2()*W), Math.floor(R2()*36), R2()*6.28, R2()<.2]);
   }
@@ -8130,11 +8223,11 @@ const Camp = (()=>{
   }
 
   function stepFire(){
-    const lit = R.camp.lit, fl = campLv('fire'), tall = lit ? 7+fl*.8+ratio*(19-fl*.6) : 3, wide = lit ? 3+fl*.2+ratio*4.5 : 1.5, mid = (FW-1)/2;
+    const lit = R.camp.lit, fl = campLv('fire'), tall = lit ? 9+fl*.8+ratio*(26-fl*.6) : 3, wide = lit ? 3+fl*.15+ratio*3.4 : 1.5, mid = (FW-1)/2;
     for(let x=0;x<FW;x++) heat[(FH-1)*FW+x] = Math.abs(x-mid)<=wide ? 36 : 0;
     for(let y=0;y<FH-1;y++) for(let x=0;x<FW;x++){
       const from = heat[(y+1)*FW + Math.max(0,Math.min(FW-1, x+Math.floor(Math.random()*3)-1))], edge = Math.abs(x-mid)/(wide+1);
-      heat[y*FW+x] = Math.max(0, from - Math.random()*2*36/tall*(.55+edge*.9)); }
+      heat[y*FW+x] = Math.max(0, from - Math.random()*2*36/tall*(.42+edge*1.25)); }
   }
   const oval = (x,y,rx,ry,col,a)=>{ g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.ellipse(x,y,rx,ry,0,0,6.3); g.fill(); g.globalAlpha = 1; };
   const spot = (x,y,c,a)=>{ g.globalAlpha = a==null?1:Math.max(0,Math.min(1,a)); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),1,1); g.globalAlpha = 1; };
@@ -8152,19 +8245,16 @@ const Camp = (()=>{
       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
     if(theme==='aurora') aurora(s); Scenery.clouds(g, W, s, dark); if(moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(bg,0,0);
-    if(pole) Scenery.flag(g, pole[0], pole[1], moving?s:0, pole[2], 6);
+    pole.forEach(([x,y,col],i)=>Scenery.flag(g, x, y, moving?s+i*1.7:0, col, 8));
     if(stack && moving) Scenery.smoke(g, stack[0], stack[1], s, 6, 30, .5, dark);
     // firelight on the ground
     const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow));
-    // logs, stones, flames
-    g.fillStyle = css(shade([92,92,100])); [-10,-7,7,10].forEach((x,i)=>g.fillRect(fx+x-1,fy-1+(i%2),3,2)); g.fillStyle = css(shade([120,120,128])); [-9,8].forEach(x=>g.fillRect(fx+x-1,fy-1,2,1));
-    const fl = campLv('fire');   // the fire pit grows too
-    if(fl>1){ const c1 = css(shade([74,54,40])); g.fillStyle = c1; for(let i=0;i<17;i++){ g.fillRect(fx-9+Math.round(i*.53),fy-i,1,1); g.fillRect(fx+9-Math.round(i*.53),fy-i,1,1); } g.fillStyle = css(shade([58,60,72])); g.fillRect(fx-3,fy-13,7,4); g.fillRect(fx-2,fy-9,5,1); g.fillStyle = css(shade([120,122,136])); g.fillRect(fx-3,fy-13,7,1); }
-    if(fl){ g.fillStyle = css(shade(fl>4 ? [217,173,85] : [120,120,128])); for(let i=-2;i<=2;i++) g.fillRect(fx+i*5-1,fy+2-(Math.abs(i)===2?1:0),3,2); if(fl>3) for(const x of [-14,13]){ g.fillRect(fx+x-1,fy-8,3,2); g.fillStyle = css(shade([74,54,40])); g.fillRect(fx+x,fy-6,1,8); g.fillStyle = (gust*7+x)%1<.5 ? '#f7a531' : '#ffe9a0'; g.fillRect(fx+x,fy-10,1,2); g.fillStyle = '#ec6a22'; g.fillRect(fx+x-1,fy-9,3,1); g.fillStyle = css(shade(fl>4 ? [217,173,85] : [120,120,128])); } }
-    g.fillStyle = '#4a2c18'; g.fillRect(fx-7,fy-2,15,2); g.fillStyle = '#6b4224'; g.fillRect(fx-6,fy-3,13,1); g.fillStyle = '#2c190e'; g.fillRect(fx-4,fy,9,1);
+    // torches, flames, and the pit around them
+    for(const [x,y] of pit.back.torch){ const f = (gust*7+x)%1<.5 ? 1 : 0; g.fillStyle = '#ec6a22'; g.fillRect(fx+x-1,fy+y-1,3,2); g.fillStyle = '#f7a531'; g.fillRect(fx+x-f,fy+y-2,2,2); g.fillStyle = '#ffe9a0'; g.fillRect(fx+x,fy+y-3-f,1,3); }
     if(moving && R.camp.lit) Scenery.smoke(g, fx, fy-12-ratio*13, s+3, 7, 34, .34, dark);
     if(moving){ if(tick) stepFire(); } else for(let i=0;i<30;i++) stepFire();
-    for(let y=0;y<FH;y++) for(let x=0;x<FW;x++){ const v = heat[y*FW+x]; if(v<6) continue; let c = ''; for(const [m,col] of FIRE) if(v>=m) c = col; g.fillStyle = c; g.fillRect(fx-(FW-1)/2+x, fy-1-FH+y, 1, 1); }
+    for(let y=0;y<FH;y++) for(let x=0;x<FW;x++){ const v = heat[y*FW+x]; if(v<6) continue; let c = ''; for(const [m,col] of FIRE) if(v>=m) c = col; g.fillStyle = c; g.fillRect(fx-(FW-1)/2+x, fy-1-pit.hi-FH+y, 1, 1); }
+    g.drawImage(pitCv,fx-24,fy-30); if(moving && R.camp.lit && pit.pot.px.length) Scenery.smoke(g, fx, fy-21, s+1, 4, 14, .3, dark); g.drawImage(potCv,fx-24,fy-30);
     // companion
     if(pet){
       const half = pet.model ? 25 : 21, px0 = Math.round(W*.27)-half, ground = 80, dt = t-hopAt, hop = moving && dt<760 ? Math.round(Math.abs(Math.sin(dt/760*Math.PI*2))*9*(dt<380?1:.6)) : 0;
@@ -8184,7 +8274,7 @@ const Camp = (()=>{
       const px = Math.round(x), py = Math.round(y), each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(px+i-2, py+j-2, ch); }));
       g.fillStyle = '#100a08'; each((a,b)=>{ g.fillRect(a-1,b,3,1); g.fillRect(a,b-1,1,3); }); each((a,b,ch)=>spot(a, b, ch==='o'?c2:c1)); }
     if(!shC){ shC = document.createElement('canvas'); shC.width = 11; shC.height = 12; const c = shC.getContext('2d'); for(const [x,y,col] of shieldPixels()){ c.fillStyle = col; c.fillRect(x,y,1,1); } }
-    for(let i=0;i<R.shield.n;i++){ const x = Math.round(W*.85)+[-18,6,-28,16][i%4]; oval(x+5.5, 79, 6, 1.4, '#000', .3); g.drawImage(shC,x,67); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,68,9,7); g.globalAlpha = 1; } }
+    for(let i=0;i<R.shield.n;i++){ const x = Math.min(W-12, Math.round(W*.85)+16)-(state.tales.done.openbook && !state.tales.away.openbook ? 11 : 0)-i*(R.shield.n<3?10:7); oval(x+5.5, 81, 6, 1.4, '#000', .3); g.drawImage(shC,x,69); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,70,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
     if(!R.egg.hatched){
       const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
@@ -9054,7 +9144,7 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, BUILD, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
 

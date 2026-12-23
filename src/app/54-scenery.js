@@ -54,10 +54,14 @@ const Scenery = (()=>{
   function fallingStar(g, W, s){ const q = s%23/.9; if(q>1) return; const n = Math.floor(s/23), x0 = (n*53%60+20)/100*W, y0 = 3+n*11%12; for(let i=0;i<11;i++){ const v = q*34-i; if(v<0) break; g.globalAlpha = (1-i/11)*(1-q*q); g.fillStyle = i<2 ? '#fff' : '#b8c8ff'; g.fillRect(Math.round(x0+v),Math.round(y0+v*.42),1,1); } g.globalAlpha = 1; }
   // Smoke climbs, sways and thins out.
   function smoke(g, x, y, s, n, tall, a, dark){ g.fillStyle = dark>.5 ? '#8a90b4' : '#e6e4e4'; for(let i=0;i<n;i++){ const q = (s*.2+i/n)%1, w = q<.3 ? 1 : q<.65 ? 2 : 3; g.globalAlpha = a*Math.sin(Math.min(1,q*4)*1.57)*(1-q); g.fillRect(Math.round(x+Math.sin(q*5+i*2.1+s*.4)*(1+q*5)+q*6), Math.round(y-q*tall), w, w>1?2:1); } g.globalAlpha = 1; }
-  function flag(g, x, y, s, col, w){ g.fillStyle = css(col); for(let i=0;i<w;i++) g.fillRect(x+i, y+Math.round(Math.sin(s*4-i*.9)*Math.min(1,i*.5)), 1, 3); }
+  // A swallow-tailed flag: outlined, lit along the top, darker in the folds.
+  function flag(g, x, y, s, col, w){ const at = i => y+Math.round(Math.sin(s*4-i*.9)*Math.min(1,i*.4)), long = j => j===1||j===2 ? w-2 : w; g.fillStyle = css(mix(col,[14,8,14],.86)); for(let i=0;i<w;i++) for(let j=0;j<4;j++) if(i<long(j)){ g.fillRect(x+i,at(i)+j-1,1,3); g.fillRect(x+i+1,at(i)+j,1,1); }
+    for(let i=0;i<w;i++) for(let j=0;j<4;j++) if(i<long(j)){ const fold = Math.sin(s*4-i*.9)*.16; g.fillStyle = css(mix(col, j<1 || fold>.08 ? [255,244,206] : [50,20,56], j<1 ? .4 : Math.abs(fold)+(j>2?.16:0))); g.fillRect(x+i,at(i)+j,1,1); } }
+  // A soft light around a lamp, dithered so it stays made of pixels.
+  function glow(b, x, y, r, col, a){ for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i,j)/r)*4+dith(x+i&3,y+j&3)-.1); if(n>0){ b.fillStyle = `rgba(${col.join()},${n*a*.3})`; b.fillRect(x+i,y+j,1,1); } } }
   // Warm light from the fire that falls on everything near it.
   function firelight(g, x, y, a){
     if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { mix, css, mountains, mist, pine, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, firelight };
+  return { mix, css, mountains, mist, pine, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, firelight };
 })();
