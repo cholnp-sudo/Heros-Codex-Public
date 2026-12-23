@@ -76,5 +76,5 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 - If `main` moved on, merge it into the branch, run `./build.sh` again instead of fixing conflicts in built files by hand, and retest.
 
 ## Testing
-`python3 tests/run.py` (`python` on Windows) runs everything without a window; add a word to run only matching tests. Or by hand:
+`python3 tests/run.py` (`python` on Windows) runs everything without a window; add a word to run only matching tests. In a cloud session the full run takes about 90 seconds and gives up after two minutes, so run nothing else beside it. Or by hand:
 Start the `tests` server in `.claude/launch.json` and open `http://localhost:8123/tests/`. It splits the tests over four frames, takes about 10 seconds and prints one line, also in `window.result`. `?only=word` runs matching tests. To see that a new test catches a bug, build the old version elsewhere and pass `?app=../folder/`. `preview.html` shows the sample save. Boss tests depend on the weekday: set `at` before Monday to keep a boss's health fixed. Real iPhones, sound and offline use can't be tested here.
