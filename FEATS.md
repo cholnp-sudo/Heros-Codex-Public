@@ -203,6 +203,28 @@ A future feature, not started. `PLAN.md` says what it is and what has to be sett
 | The fire cape | Proof you beat the great fire beast, TzTok-Jad | Beat 5 bosses in a row | 1 |
 | A skill cape | Worn by those who mastered a skill | Take one skill to level 30 | 3 |
 
+### Ghost of Tsushima
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Ghost mask | Worn once you stop fighting the old way | Come back after a week away and earn a gold week straight after | 1 |
+| The Sakai katana | A family blade, kept sharp | One quest on a 100-day streak | 2 |
+| A wind chime with a golden bird | The wind always shows you where to go | 30 mornings with a vow made and kept | 2 |
+
+### The Last of Us Part I and Part II
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ Ellie's guitar | Practice, memory and a promise | 100 music or creative quests | 2 |
+| Joel's watch | It stopped, and he kept wearing it | 365 days since your first quest | 2 |
+| The giraffe | One quiet, beautiful moment | A perfect day right after a day you missed | 1 |
+| A firefly pendant | "When you're lost in the darkness" | Light all three lanterns on the road back, 3 times | 2 |
+
+### Marvel's Spider-Man and Spider-Man 2
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The mask | Anyone can wear it | Complete every quest on a day with 10 or more | 1 |
+| A web-shooter | Home-made and always improving | Raise 5 different skills in one week | 1 |
+| The camera | A friendly neighborhood hobby | 50 side quests | 1 |
+
 ## Books and films
 
 ### The Lord of the Rings
@@ -237,13 +259,31 @@ The app's bosses each stand for an excuse, so guests should too. All of these ar
 | The Death Knight | Three Houses | The Rider at Midnight | "I'll stay up a little longer" | His horned mask |
 | Handsome Jack | Borderlands | The Man in the Mask | "I'm already perfect" | His mask |
 | The Wall, a boss blind | Balatro | The Twice-Tall Wall | "The target is too high" | A cracked chip |
+| The bloater | The Last of Us | The Overgrown One | "I've left it too long now" | A fungus in a sealed jar |
+| Venom | Spider-Man 2 | The Clinging Shadow | "The bad habit feels good" | A black scrap that still moves |
 | The legendary bear | Red Dead Redemption 2 | The Old Bear of the North | "It's warm in bed" | Its head on a plaque |
 
+**Giant monster films.** The owner asked for these four and left the choice of boss or companion open. Decided: three to fight, one to raise.
+
+| Monster | Role | Our version | Idea | Trophy or gift |
+|---|---|---|---|---|
+| ★ King Ghidorah | Boss, the biggest of all | The Three-Crowned Storm | Three heads, three excuses at once: "too tired, too busy, too late" | One golden scale crown |
+| ★ Godzilla | Boss | The Old King of the Deep | "One small step won't matter", until you see how big the steps get. Beaten, it nods and walks back into the sea | A glowing spine |
+| Radon (Rodan) | Boss | The Wind over the Volcano | "I'll do it in a rush at the end" | A singed wing claw |
+| ★ Mothra | Companion | The Lantern Moth | A gentle guardian. Her egg could hatch into a caterpillar that spins a cocoon and later comes out as a moth: a companion that changes as you keep going | None: she stays with you |
+
+The app already has a companion called Kaiju. It should stay its own creature, with blue fins and a nose horn.
+
+## Waiting for the owner
+Only games the owner has really played go on this list. To ask about:
+- **Sony:** Horizon, Bloodborne, Uncharted, Ghost of Yotei, Returnal, Ratchet & Clank, Astro Bot.
+- **Nintendo:** Ocarina of Time, Majora's Mask, Wind Waker, Super Mario Odyssey, Metroid, Pokémon, Animal Crossing, Luigi's Mansion.
+
 ## Titles
-Earned with an item and worn under the hero's name. Drafts: Tarnished, Dragonborn, One-Armed Wolf, Nightfarer, Hunter of the Fifth Fleet, Ring-bearer, Hero of the Wild, Knight of Hallownest, Hearthian, The Professor, Protector of Pharloom, Princess of the Underworld or Prince of it, Ghost of Sparta, Outlaw, White Wolf, Expeditioner, High Roller, Hero of Kvatch, Vault Hunter, Champion of Cyrodiil.
+Earned with an item and worn under the hero's name. Drafts: Tarnished, Dragonborn, One-Armed Wolf, Nightfarer, Hunter of the Fifth Fleet, Ring-bearer, Hero of the Wild, Knight of Hallownest, Hearthian, The Professor, Protector of Pharloom, Princess of the Underworld or Prince of it, Ghost of Sparta, Outlaw, White Wolf, Expeditioner, High Roller, Hero of Kvatch, Vault Hunter, Champion of Cyrodiil, The Ghost, Friendly Neighbor.
 
 ## Things to know before building
-- **Best first set:** the ★ items, 30 in all. Add the others in batches, as with companions.
+- **Best first set:** the ★ items, 33 in all. Add the others in batches, as with companions.
 - **Two drafts overlap with achievements** the app already has: "The Gilded" (30 gold days) and "Year of the Hero" (a quest every day for a year). A feat could add the item to the same moment.
 - **Some need new counting:** minutes on a quest, a date chosen by the owner, skills grouped by theme, best weeks in a row. The rest can be worked out from the log and what is saved.
 - **Names and looks.** The app and its code are public, so being free doesn't settle the question of rights. The owner is happy with versions that are clearly our own but keep the spirit. Suggested: use those in the public app from the start. Draw our own shape, colours and name, and never copy game art, logos, music or quotes.
