@@ -57,7 +57,7 @@ function eggSheet(){
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
 const SHIELD_PX = ['.ooooooooo.','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','.ogrrgrrgo.','.oggrgrggo.','..oggggg o.'.replace(' ',''),'...ogggo...','....ooo....'];
-function shieldPixels(){ const C = { o:'#100a08', g:'#d9ad55', r:'#a5281c' }, px = []; SHIELD_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y, ch==='g' && x<5 ? '#f2cd78' : ch==='r' && x>5 ? '#7e1c14' : C[ch]]); })); return px; }
+function shieldPixels(){ const px = [], boss = ['.o.','ohm','.m.'], T = { o:.8, h:.99, m:.5 }; SHIELD_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(ch==='.') return; const b = (boss[y-3]||'')[x-4]; px.push([x, y, ch==='o' ? '#100a08' : T[b] ? BUILD.ink('white', T[b], 3, 0) : ch==='g' ? BUILD.ink('gold', y===1 ? .97-x*.03 : x<2 ? .86 : x>8 ? .36 : x===5 ? .74-y*.02 : .8-x*.05-y*.012, 3, 0) : BUILD.ink('red', .92-x*.05-y*.035-(SHIELD_PX[y-1][x]==='g' ? .18 : 0), 3, 0)]); })); return px; }
 function shieldArtPx(width, off){ return `<svg width="${width}" height="${Math.round(width*12/11)}" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(off ? shieldPixels().map(([x,y,c])=>[x,y,c==='#100a08'?c:'#2c2522']) : shieldPixels())}</svg>`; }
 function shieldSheet(){
   const H = RULES.shields, S = R.shield, full = S.n >= S.max, last = S.used.slice(-5).reverse();

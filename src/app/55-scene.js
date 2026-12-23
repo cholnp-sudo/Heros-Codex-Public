@@ -24,13 +24,18 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9, hitLen = 520, shots = [];
+  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = [], stack = null, pit = null, running = false, seen = true;
   const { mix, css } = Scenery;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
   const dusk = c => mix(c.map(v=>v*(1-dark*.6)), [40,44,100], dark*.2);   // buildings keep a little more light, so their shapes show at night
   const seasonOf = m => m===11||m<2 ? 'winter' : m<5 ? 'spring' : m<8 ? 'summer' : 'autumn';
+
+  // Paints a drawing from 55-buildings or 55-items: darker at night, warm where it faces the fire. at is where it really stands, when q is a canvas of its own.
+  function stamp(B, x, y, q=bg.getContext('2d'), at){
+    const side = (at||x)<W*.58 ? 1 : -1; if(!at && dark>=.4) for(const [dx,dy,r] of B.lamps) Scenery.glow(q, x+dx, y+dy, r, [255,170,80], .3*dark);
+    for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light; q.fillStyle = css(light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0)); q.fillRect(x+dx, y+dy, 1, 1); } }
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
@@ -67,10 +72,7 @@ const Camp = (()=>{
     Scenery.ground(b, W, H, HOR, gr, snowy, dark);
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const halo = (x,y,r)=>{ if(dark>=.4) Scenery.glow(b, x, y, r, [255,170,80], .3*dark); };
-    const stamp = (B, x, y, q=b) => { const side = x<W*.58 ? 1 : -1; if(q===b) for(const [dx,dy,r] of B.lamps) halo(x+dx, y+dy, r);   // a building from 23, darker at night and warm where it faces the fire
-      for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light; q.fillStyle = css(light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0)); q.fillRect(x+dx, y+dy, 1, 1); } };
-    const place = front => { for(const f of shown) if(!!f.front===front){ const x = Math.round(W*f.at[0]), y = f.at[1], lamp = f.px.find(p=>p[5]); if(lamp) halo(x, y-7, 9); for(const [dx,dy,w,h,c,glow] of f.px) box(x+dx, y+dy, w, h, glow && dark>.4 ? css(c) : c, glow && dark>.4); } };
+    const place = front => { for(const f of shown) if(!!f.front===front) stamp(ITEMS(f), Math.round(W*f.at[0]), f.at[1]); };
     place(false);
     const flags = [], raise = (B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col)]); };
     if(LV.tower){ const x = Math.round(W*.43), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, 68, 11); stamp(B, x, 67); raise(B, x, 67, [214,70,52]); }
@@ -79,7 +81,7 @@ const Camp = (()=>{
     stack = null; if(LV.forge){ const x = Math.round(W*.7), B = BUILD('forge', LV.forge); Scenery.shadow(b, x, 73, 11); stamp(B, x, 73); if(B.stack) stack = [x+B.stack[0], 73+B.stack[1]]; }
     const tx = Math.round(W*.85), T = BUILD('tent', LV.tent); Scenery.shadow(b, tx+1, 74, 22+LV.tent); if(T.flag) box(tx+T.flag[0], 74+T.flag[1], 1, 7, WOOD2); stamp(T, tx, 74); raise(T, tx, 74, GOLD); pole = flags;
     // the front of the fire pit and the pot are drawn around the moving flames
-    [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d')); });
+    [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), W*.58); });
     place(true);
     stars = []; const R2 = seeded('stars'); for(let n=0;n<34;n++) stars.push([Math.floor(R2()*W), Math.floor(R2()*36), R2()*6.28, R2()<.2]);
   }
@@ -185,9 +187,11 @@ const Camp = (()=>{
     if(!R.egg.hatched){
       const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
       if(key!==eggKey){ eggKey = key; eggC = document.createElement('canvas'); eggC.width = 14; eggC.height = 17; const c = eggC.getContext('2d'); for(const [x,y,col] of eggPixels(R.egg.warm)){ c.fillStyle = col; c.fillRect(x,y,1,1); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(16,18,52,${dark*.3})`; c.fillRect(0,0,14,17); }
+      if(nestDark!==Math.round(dark*10)){ nestDark = Math.round(dark*10); nestC.width = 24; nestC.height = 14; stamp(ITEMS({ id:'nest' }), 12, 11, nestC.getContext('2d'), eggX()); }
       const ex = eggX(), beat = 7-R.egg.warm*1.2, ph = s%beat, rock = moving && R.egg.warm && ph<.9 ? Math.round(Math.sin(ph*21)) : 0;
       oval(ex, 80, 7, 1.6, '#000', .32); if(R.egg.today) oval(ex, 74, 11, 10, '#ff9a3c', .13*flick);
       g.drawImage(eggC,0,0,14,9,ex-7+rock,64,14,9); g.drawImage(eggC,0,9,14,8,ex-7,73,14,8);
+      g.drawImage(nestC,ex-12,71);
     }
     if(R.camp.lit) Scenery.firelight(g, fx, fy-4, (.1+.5*dark)*(.5+.5*ratio)*flick);
     if(!moving) return;

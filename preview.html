@@ -852,7 +852,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-2141';
+const APP_VERSION = '2026.12.23-2151';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6013,15 +6013,17 @@ function campTick(){ const c = state.camp, now = Date.now(), use = Math.max(0, M
 function campSync(){ const n = campTick(), c = state.camp; if(Math.abs(c.rate-R.camp.rate) > 1e-9){ c.rate = R.camp.rate; storeQuietly(); } return n; }
 const eggHue = sprite => { const p = (SPR[sprite]||{}).pal, c = p && (p.a || Object.values(p)[0]); return c ? c : [30,60,50]; };   // the shell hints at what is inside
 const EGG_W = [4,6,8,8,10,10,12,12,12,12,12,12,10,10,8];
-const EGG_CRACKS = [[], [[7,3],[8,4],[7,5]], [[6,5],[5,6],[6,7]], [[8,6],[9,7],[8,8],[9,9]], [[4,7],[3,8],[4,9],[5,8],[7,8],[6,9],[2,7],[10,8]]];
+const EGG_CRACKS = [[], [[6,6],[7,7]], [[5,7],[8,8]], [[3,7],[4,8],[9,7],[10,6]], [[1,7],[2,6],[4,9],[5,10],[8,9],[6,5],[7,4]]];
+// Lit like a ball from the upper left, with speckles. Light shines through the cracks on the last days.
 function eggPixels(warm, sprite){
-  const [h,sat,lit] = eggHue(sprite || R.egg.sprite), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), tone = d => hslc(h, S*(d>14?.55:1), Math.max(10,Math.min(94,L+d))), spots = new Set(['4,4','5,4','4,5','8,9','9,9','8,10','3,10','6,12','9,4']);
-  const crack = new Set(EGG_CRACKS.slice(0,Math.min(warm,4)+1).flat().map(p=>p.join()));
+  const [h,sat,lit] = eggHue(sprite || R.egg.sprite), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), stage = Math.min(warm,4), DI = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const tone = (k, spot) => { const d = [-24,-13,0,11,21,30][k]-(spot?17:0); return hslc(h+(2.5-k)*3, S*(d>16?.6:1)+(k<2?6:0), Math.max(12,Math.min(95,L+d))); };
+  const spots = new Set(['3,3','4,3','3,4','8,2','9,9','10,9','9,10','10,10','2,10','3,10','2,11','6,12','7,12','10,5','5,1']), crack = new Set(EGG_CRACKS.slice(0,stage+1).flat().map(p=>p.join()));
   const inside = (x,y)=> y>=0 && y<EGG_W.length && x>=6-EGG_W[y]/2 && x<6+EGG_W[y]/2;
   for(let y=-1;y<=EGG_W.length;y++) for(let x=-1;x<=12;x++){
-    if(!inside(x,y)){ if(inside(x-1,y)||inside(x+1,y)||inside(x,y-1)||inside(x,y+1)) px.push([x+1,y+1,'#100a08']); continue; }
-    const at = x+','+y, side = (x-5.5)/6 + (y-6)/14;
-    px.push([x+1,y+1, crack.has(at) ? '#2a1510' : spots.has(at) ? tone(side>.35?-22:-13) : side<-.55 ? tone(28) : side<.05 ? tone(20) : side<.5 ? tone(10) : tone(0)]);
+    if(!inside(x,y)){ if(inside(x-1,y)||inside(x+1,y)||inside(x,y-1)||inside(x,y+1)) px.push([x+1,y+1,hslc(h-8, S*.6, 9)]); continue; }
+    const at = x+','+y, nx = (x-5.5)/6.4, ny = (y-8)/8.4, nz = Math.sqrt(Math.max(0,1-nx*nx-ny*ny)), l = .3-nx*.42-ny*.34+nz*.36+(DI[(y&3)*4+(x&3)]/16-.5)*.09;
+    px.push([x+1,y+1, crack.has(at) ? '#2a1510' : stage>2 && y<9 && crack.has(x+','+(y-1)) && x>1 ? '#ffe08a' : x===3&&y===5||x===4&&y===5 ? hslc(h, S*.4, 97) : tone(Math.max(0,Math.min(5,Math.floor(l*6))), spots.has(at))]);
   }
   return px;
 }
@@ -6034,22 +6036,19 @@ const TRIPS = [
   { id:'peaks', name:'Far Peaks',  icon:'mountain', hours:48, cost:4, embers:46, find:.50, egg:.12 },
 ];
 const MAX_TRAIL_EGGS = 5, tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
-// Decorations: where they stand (share of the width, ground line) and their pixels as [x, y, width, height, colour, glows].
-const FINDS = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146], S2 = [98,98,108], RED = [196,58,44], CREAM = [232,220,196], GOLD = [217,173,85], C1 = [110,214,230], C2 = [70,160,200];
-  const leaf = [[214,120,50],[196,58,44],[222,176,72],[122,150,66]];
-  return [
-  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.385,83], front:1, px:[[-4,-2,1,2,CREAM],[-5,-4,3,2,RED],[-4,-4,1,1,CREAM],[1,-3,1,3,CREAM],[-1,-6,5,3,RED],[0,-6,1,1,CREAM],[2,-5,1,1,CREAM],[5,-1,1,1,CREAM],[4,-2,3,1,RED]] },
-  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.1,68], px:[[0,-9,1,9,W2],[-3,-15,7,6,W1],[0,-13,1,2,[30,18,12]],[-1,-10,3,1,W2],[-4,-16,9,1,RED],[-3,-17,7,1,RED],[-2,-18,5,1,RED],[-1,-19,3,1,RED]] },
-  { id:'garland', name:'Leaf garland', trip:'woods', at:[.575,66], px:[[-19,-21,1,21,W2],[19,-21,1,21,W2], ...Array.from({length:37},(_,i)=>[i-18, -20+Math.round(5*(1-((i-18)/18)**2)), 1, 1, CREAM]), ...Array.from({length:8},(_,i)=>[i*5-18, -19+Math.round(5*(1-((i*5-18)/18)**2)), 2, 3, leaf[i%4]])] },
-  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.512,75], front:1, px:[[-2,-2,5,2,S2],[-1,-5,3,3,S1],[-3,-6,7,1,S2],[-2,-10,5,4,S1],[-1,-9,3,2,[255,200,97],1],[-3,-11,7,1,S2],[-2,-12,5,1,S2],[0,-13,1,1,S1]] },
-  { id:'statue', name:'Fox statue', trip:'ruins', at:[.365,67], px:[[-4,-3,9,3,S2],[-4,-3,3,1,[92,120,70]],[-2,-9,5,6,S1],[3,-7,2,4,S1],[-2,-13,5,4,S1],[-2,-15,1,2,S1],[2,-15,1,2,S1],[-1,-11,1,1,S2],[1,-11,1,1,S2],[2,-9,1,6,S2]] },
-  { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.735,67], px:[[0,-28,1,28,W2],[1,-27,7,11,[58,82,142]],[1,-16,2,2,[58,82,142]],[6,-16,2,2,[58,82,142]],[1,-27,7,1,GOLD],[3,-23,3,3,GOLD],[4,-24,1,5,GOLD]] },
-  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.155,83], front:1, px:[[-1,-9,3,9,C1,1],[0,-10,1,1,C1,1],[2,-5,2,5,C2,1],[-3,-4,2,4,C2,1],[-1,-8,1,6,[222,250,255],1]] },
-  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.66,83], front:1, px:[[-4,-2,9,2,S2],[-3,-4,7,2,S1],[-2,-6,5,2,S2],[-1,-8,3,2,S1],[0,-13,1,5,W2],[1,-13,4,3,RED]] },
-  { id:'kite', name:'Wind kite', trip:'peaks', at:[.33,24], px:[[0,-5,1,1,RED],[-1,-4,3,1,RED],[-2,-3,5,1,RED],[-3,-2,7,1,GOLD],[-2,-1,5,1,GOLD],[-2,0,5,1,RED],[-1,1,3,1,RED],[-1,2,3,1,GOLD],[0,3,1,1,GOLD],[1,5,1,1,CREAM],[2,7,1,1,RED],[1,9,1,1,CREAM],[0,11,1,1,RED]] },
-]; })();
-function findArt(f, width){ const X = f.px.map(p=>p[0]), Y = f.px.map(p=>p[1]), x0 = Math.min(...X)-1, y0 = Math.min(...Y)-1, w = Math.max(...f.px.map(p=>p[0]+p[2]))-x0+1, h = Math.max(...f.px.map(p=>p[1]+p[3]))-y0+1, n = Math.max(w,h);
-  return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${f.px.map(([x,y,a,b,c])=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="rgb(${c})"/>`).join('')}</svg>`; }
+// Decorations. at: how far across the camp (0 to 1), and the ground line. Each is drawn by its id in 55-items.
+const FINDS = [
+  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.385,83], front:1 },
+  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.1,68] },
+  { id:'garland', name:'Leaf garland', trip:'woods', at:[.575,66] },
+  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.512,75], front:1 },
+  { id:'statue', name:'Fox statue', trip:'ruins', at:[.365,67] },
+  { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.735,67] },
+  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.155,83], front:1 },
+  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.66,83], front:1 },
+  { id:'kite', name:'Wind kite', trip:'peaks', at:[.33,24] },
+];
+function findArt(f, width){ const A = ITEMS(f), X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X)-x0+1, h = Math.max(...Y)-y0+1, n = Math.max(w,h); return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(A.px.map(([x,y,c])=>[x,y,Scenery.css(c)]))}</svg>`; }
 function newTrips(){ state.trips = { from: state.camp ? state.camp.from > addDays(todayKey(),-3) ? state.camp.from : todayKey() : todayKey(), used:0, extra:0, out:[], finds:{}, away:{}, eggs:[], dry:{}, done:0 }; }
 const supplies = () => Math.max(0, R.supplies + state.trips.extra - state.trips.used);
 const tripMs = t => t.hours*36e5*(skyOn('hare', R.today) ? .85 : 1)*(1-.05*gearLv('toad'));
@@ -6224,17 +6223,8 @@ function bossNews(){
   if(X.open && !X.sure) return toast('New bounties are up', `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Choose who you fight this week.`, 'skull');
   toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Your quests deal damage until Sunday.`, 'skull');
 }
-// The hoard: an open chest where the boss stood, in the same format as FINDS (24). It fills up in four steps.
-function hoardChest(){
-  const X = R.boss, l = X.hoard >= X.hoardMax ? 4 : 1+Math.floor(3*X.hoard/X.hoardMax), W1 = [140,88,48], W2 = [92,56,34], IN = [38,22,18], G = [222,178,86], G2 = [255,228,140], G3 = [168,116,48], E = [240,122,44], E2 = [255,206,110];
-  const px = [[-6,-13,13,1,W2],[-7,-12,15,4,W1],[-7,-9,15,1,W2],[-6,-11,13,3,IN],[-4,-13,1,2,G],[4,-13,1,2,G],[-6,-8,13,2,IN],[-6,-8,1,2,W2],[6,-8,1,2,W2]];
-  if(l===1) px.push([-4,-7,3,1,G3],[1,-7,4,1,G3],[-3,-7,1,1,G2,1]);
-  if(l>1) px.push([-5,-7,11,1,G,1],[-3,-8,6,1,G,1],[-1,-8,1,1,G2,1],[3,-7,1,1,G2,1]);
-  if(l>2) px.push([-4,-8,9,1,G,1],[-2,-10,5,2,G,1],[-1,-10,1,1,G2,1],[2,-9,1,1,G2,1],[-4,-9,1,1,E,1],[4,-9,1,1,E,1]);
-  if(l>3) px.push([-4,-9,9,1,G,1],[-3,-10,7,1,G,1],[-1,-12,3,1,G,1],[-2,-11,5,1,G,1],[0,-14,1,1,E,1],[-1,-13,3,2,E,1],[0,-13,1,1,E2,1],[0,-11,1,1,E,1],[-4,-10,1,1,G2,1],[3,-11,1,1,G2,1],[-10,-1,2,1,G],[-9,-2,1,1,G2,1],[9,-1,2,1,G],[8,-2,2,1,G3]);
-  px.push([-6,-6,13,6,W1],[-6,-6,13,1,G],[-6,-3,13,1,W2],[-6,-1,13,1,W2],[-4,-6,1,6,G3],[4,-6,1,6,G3],[-1,-6,3,3,G],[0,-5,1,1,IN]);
-  return { id:'hoard'+l, at:[.635,66], px };
-}
+// The hoard: an open chest where the boss stood, filling up in four steps. Drawn in 55-items.
+const hoardChest = () => ({ id:'hoard'+(R.boss.hoard >= R.boss.hoardMax ? 4 : 1+Math.floor(3*R.boss.hoard/R.boss.hoardMax)), at:[.635,66] });
 const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
 function hoardHTML(){
   const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;
@@ -6326,23 +6316,13 @@ function bossPage(id){
     ${c && c.id!==id ? `<button class="btn primary block" id="f-again">${c.next ? 'Fight again on Monday' : 'Fight again this week'}</button>` : ''}
     <button class="btn block" id="f-back">Back to the board</button>`, root=>{ bossAlive(root.querySelector('.bossbig'), id); root.querySelector('#f-back').onclick = boardSheet; const again = root.querySelector('#f-again'); if(again) again.onclick = ()=>chooseBoss(id); });
 }
-const boardPic = () => findArt({ px:[[-7,-9,15,11,[92,56,34]],[-6,-8,13,9,[140,88,48]],[-6,2,2,4,[92,56,34]],[5,2,2,4,[92,56,34]],[-5,-7,3,5,[232,220,196]],[-1,-6,3,5,[232,220,196]],[3,-7,3,5,[232,220,196]],[-4,-6,1,1,[196,58,44]],[-4,-4,1,1,[120,110,96]],[0,-5,1,1,[196,58,44]],[0,-3,1,1,[120,110,96]],[4,-6,1,1,[196,58,44]],[4,-4,1,1,[120,110,96]]] }, 56);
+const boardPic = () => findArt({ id:'board' }, 56);
 function boardBannerHTML(){
   const c = bountyNow(), N = c && c.id && bossById(c.id);
   return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes on Monday` : 'Next week’s posters are up' : N ? 'You can still change your mind' : 'Choose who you fight this week'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
 }
-/* ---- Trophies on a pole beside the tent, in the same format as FINDS (24) ---- */
-const MOUNTS = {
-  helm:{ a:[86,86,104], b:[56,54,72], c:[132,132,150], g:[255,190,90], rows:['.b.b.b.b.','.a.a.a.a.','.aaaaaaa.','cacccccaa','ca.gc.gab','cabbcbbab','.aabcbab.','.ababab..','..b.b.b..'] },
-  hand:{ a:[206,196,168], b:[150,138,112], c:[236,230,206], g:[214,140,255], rows:['.a..a....','.a.ca.a..','.a.ca.a.a','.accccc.a','.accgcca.','..ccccca.','..baaaa..','...baa...','...baa...'] },
-  storm:{ a:[232,196,84], b:[164,122,46], c:[255,238,150], g:[255,255,255], rows:['b.......b','.a.....a.','.aa...aa.','..acccaa.','..gccgab.','..aacaab.','...aaab..','...babb..','....b....'] },
-  spine:{ a:[222,86,66], b:[150,46,44], c:[255,150,110], g:[150,255,226], rows:['....g....','...cg....','..ccgb...','..cagb.g.','g.cagab..','.ccagabb.','.caagaab.','..aagab..','...bbb...'] },
-};
-function mountPole(gift){
-  const M = MOUNTS[gift], W1 = [124,82,48], W2 = [88,56,34], px = [[0,-15,1,15,W1],[1,-15,1,15,W2],[-1,-1,4,1,W2],[-3,-16,8,1,W2]];
-  M.rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') px.push([i-4,j-25,1,1,M[ch],...(ch==='g' ? [1] : [])]); }));
-  return { id:'mount-'+gift, at:[.955,66], px };
-}
+/* ---- Trophies on a pole beside the tent, drawn in 55-items ---- */
+const mountPole = gift => ({ id:'mount-'+gift, at:[.955,66] });
 const bossMount = () => bossUse('mount');
 const mountShown = () => bossMount() ? [mountPole(bossMount())] : [];
 /* ============ Companion skills: the traveling companion fights the weekly boss ============ */
@@ -6442,18 +6422,8 @@ function relicArt(id, width, off){
   for(let y=-1;y<=12;y++) for(let x=-1;x<=12;x++) if(at(x,y)) px.push([x, y, off ? '#2c2522' : pal['hgde'.indexOf(rows[y][x])]]); else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)) px.push([x, y, '#100a08']);
   return `<svg width="${width}" height="${width}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`;
 }
-// The stand by the fire, in the same format as FINDS (24). It fills up piece by piece: gold trim at level 2, a glint at level 3.
-function gearStand(){
-  const W1 = [124,82,48], W2 = [88,56,34], GOLD = [222,178,86], GLOW = [255,240,176], L = id => gearLv(id), px = [], put = (id, body, trim, glint)=>{ const l = L(id); if(!l) return; px.push(...body); if(l>1) px.push(...trim.map(t=>[...t,GOLD])); if(l>2) px.push([...glint,1,1,GLOW,1]); };
-  px.push([-3,-1,7,1,W2],[-2,-2,5,1,W1],[0,-15,1,13,W1],[-4,-13,9,1,W2]);
-  put('yeti', [[-3,-12,7,3,[214,228,242]],[-4,-11,9,1,[214,228,242]],[-4,-10,9,6,[64,86,132]],[-1,-9,1,5,[46,62,102]],[2,-9,1,5,[46,62,102]],[-4,-4,9,1,[214,228,242]]], [[-4,-5,9,1]], [0,-11]);
-  put('king', [[-2,-18,5,5,[104,82,130]],[-1,-16,3,1,[24,18,30]],[0,-15,1,2,[60,44,82]],[-2,-19,5,1,[150,112,66]],[-2,-20,1,1,[150,112,66]],[0,-20,1,1,[150,112,66]],[2,-20,1,1,[150,112,66]]], [[-2,-19,5,1],[-2,-20,1,1],[0,-21,1,2],[2,-20,1,1]], [0,-19]);
-  put('dragon', [[-6,-13,2,4,[186,52,36]],[5,-13,2,4,[186,52,36]],[-6,-11,2,1,[120,28,24]],[5,-11,2,1,[120,28,24]]], [[-6,-10,2,1],[5,-10,2,1]], [5,-13]);
-  put('toad', [[-3,-5,2,4,[92,116,54]],[2,-5,2,4,[92,116,54]],[-4,-2,3,1,[70,90,42]],[2,-2,3,1,[70,90,42]]], [[-3,-5,2,1],[2,-5,2,1]], [2,-3]);
-  put('golem', [[-8,-9,6,6,[98,92,86]],[-7,-3,4,1,[98,92,86]],[-6,-2,2,1,[98,92,86]],[-7,-8,4,5,[150,143,134]],[-6,-3,2,1,[150,143,134]],[-6,-8,1,5,[95,245,224]],[-5,-7,1,1,[95,245,224]],[-4,-8,1,1,[95,245,224]],[-5,-5,1,1,[95,245,224]]], [[-8,-9,6,1],[-8,-8,1,5],[-3,-8,1,5]], [-6,-8]);
-  put('bramble', [[6,-15,1,11,[206,220,206]],[7,-14,1,10,[132,152,134]],[8,-11,1,1,[70,120,62]],[8,-7,1,1,[70,120,62]],[4,-4,6,1,[150,112,66]],[6,-3,2,2,[96,60,36]],[6,-1,2,1,[150,112,66]]], [[4,-4,6,1],[6,-1,2,1]], [6,-15]);
-  return { id:'stand'+GEAR.map(g=>L(g.id)).join(''), at:[.5,64], px };
-}
+// The stand by the fire, drawn in 55-items. It fills up piece by piece: gold trim at level 2, a glint at level 3.
+const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.535,64] });
 const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [];
 
 /* ---- Screens ---- */
@@ -6646,9 +6616,7 @@ function claimRoad(){
 // You tie a tale to a quest. Each day you finish it counts, in a row or not, and every few days a new chapter opens. Halfway you choose how it ends.
 // need: days for each chapter, for a daily quest. Quests with fewer days a week need fewer, so every tale takes about three weeks.
 const TALE = { need:[2,3,4,5,6], chapter:25, ending:120, fork:3 };
-const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146], S2 = [98,98,108], GOLD = [217,173,85], CREAM = [232,220,196], MOSS = [92,128,70], LIT = [255,214,120], RED = [214,84,64], BLUE = [100,162,230], GREEN = [120,190,110];
-  const bird = (x,y,s) => [[x-3*s,y-1,2,1,CREAM],[x-s,y,3,1,[255,255,255]],[x+2*s,y-1,2,1,CREAM],[x,y+1,1,1,CREAM]];
-  return [
+const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-items
   { id:'lamps', name:'The Lamplighter', art:'wisp', tint:'247,165,49', blurb:'A dark road, a small light, and somebody who keeps showing up.',
     pages:[
       ['A Small Light','wisp','The old road past your camp has been dark for years. Tonight a wisp no bigger than a plum drifts out of the trees and stops at your fire. It looks at the flames, then at the road, then at you. It wants to see the lamps lit again. It can’t do it alone.'],
@@ -6657,14 +6625,12 @@ const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146]
       ['The Signpost','mole','The road splits at an old signpost. To the left the lamps climb to the pass, where travelers lose their way in the snow. To the right they wind down to a village without a light in any window. There is only enough oil for one road. The wisp and the mole both look at you.'] ],
     ask:'Which way do the lamps go?',
     ends:[
-      { id:'stormlamp', pick:'Up to the pass', name:'Storm lamp', at:[.165,67], pages:[
+      { id:'stormlamp', pick:'Up to the pass', name:'Storm lamp', at:[.14,67], pages:[
         ['Into the Wind','yeti','The wind takes your matches, then your hat. Halfway up, something huge and white is sitting beside a dead lamp. It has been trying to light it with two stones and has got very good at being patient. You show it how. It carries the ladder the rest of the way.'],
-        ['The Light on the Pass','wisp','On the last night you light the last lamp, right at the top. Far below, a line of travelers stops, turns, and starts walking toward it. The wisp settles into the glass and stays there. It leaves you a lamp of your own, the kind no storm can put out.'] ],
-        px:[[0,-20,1,20,W2],[-2,-1,5,1,S2],[-2,-27,5,1,S2],[-1,-28,3,1,S2],[-2,-26,1,5,S2],[2,-26,1,5,S2],[-1,-26,3,5,LIT,1],[0,-25,1,3,[255,255,235],1],[-2,-21,5,1,S2]] },
+        ['The Light on the Pass','wisp','On the last night you light the last lamp, right at the top. Far below, a line of travelers stops, turns, and starts walking toward it. The wisp settles into the glass and stays there. It leaves you a lamp of your own, the kind no storm can put out.'] ] },
       { id:'paperlights', pick:'Down to the village', name:'Paper lanterns', at:[.27,67], pages:[
         ['Closed Doors','sheep','The first night, one curtain moves. The second night, somebody has left a jar of oil on a step. By the end of the week an old sheep is knitting under the lamp by the well, because, she says, the light is better out here. It isn’t the light. It’s that other people are there.'],
-        ['Every Window','gnome','You light the last lamp and turn around, and there is a candle in every window behind you. Somebody has brought a table out. Somebody has brought a drum. The children have made paper lanterns, far too many, so you take a string of them home. The wisp is in the red one.'] ],
-        px:[[-17,-31,1,31,W2],[17,-31,1,31,W2], ...Array.from({length:33},(_,i)=>[i-16,-30+Math.round(5*(1-((i-16)/16)**2)),1,1,CREAM]), ...[RED,LIT,BLUE,GREEN,RED].flatMap((c,i)=>{ const x = i*6-13, y = -29+Math.round(5*(1-((x+1)/16)**2)); return [[x,y,3,4,c,1],[x+1,y+1,1,2,[255,250,220],1],[x+1,y+4,1,1,GOLD]]; })] } ] },
+        ['Every Window','gnome','You light the last lamp and turn around, and there is a candle in every window behind you. Somebody has brought a table out. Somebody has brought a drum. The children have made paper lanterns, far too many, so you take a string of them home. The wisp is in the red one.'] ] } ] },
   { id:'giant', name:'The Sleeping Giant', art:'rockgolem', tint:'104,186,112', blurb:'The river has stopped. Something very large is lying in it.',
     pages:[
       ['The Quiet River','frog','You wake to a strange sound, and then you know what it is: nothing. The river has stopped. A frog sits in the mud beside your bucket, looking personally offended. “It’s the hill,” he says. “The hill has rolled over.” You walk upstream to have a look at this hill.'],
@@ -6675,12 +6641,10 @@ const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146]
     ends:[
       { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.628,63], pages:[
         ['Practice','hikerbear','On the first day it lifts a hand. On the second, only a finger. “That’s worse,” it rumbles. “That’s Tuesday,” says a bear with a walking stick, who has come to watch. By the end of the week the giant is sitting up, with a view it hasn’t had in a hundred years.'],
-        ['The Long View','titan','It stands. Birds pour out of its hair. The river comes roaring down behind it, and the frog is so happy that he forgets to complain. Before it walks off, the giant bends down and gives you a pebble from its pocket. It takes you, the bear and a cart to get it home.'] ],
-        px:[[-4,-7,9,7,S1],[-5,-5,11,5,S1],[-4,-8,7,1,S1],[-5,-1,11,1,S2],[3,-7,2,6,S2],[-4,-8,5,1,MOSS],[-5,-7,3,2,MOSS],[3,-8,1,1,MOSS],[-2,-5,1,1,[30,24,24]],[1,-5,1,1,[30,24,24]],[-1,-3,2,1,[70,66,74]]] },
+        ['The Long View','titan','It stands. Birds pour out of its hair. The river comes roaring down behind it, and the frog is so happy that he forgets to complain. Before it walks off, the giant bends down and gives you a pebble from its pocket. It takes you, the bear and a cart to get it home.'] ] },
       { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.03,61], pages:[
         ['Around','mole','A spadeful at a time, the ditch goes around the giant’s feet, past its elbow and under its beard. Moles turn up, because moles can’t help it. Some days you dig a yard and some days you dig a boot’s length. The ditch doesn’t seem to know the difference.'],
-        ['A River With a Bend in It','frog','The last bit of bank gives way by itself, and the water comes through laughing. In its sleep the giant smiles, and trails one hand in the new river. The frog moves in before it is even full. There is just enough current at your camp for a very small waterwheel.'] ],
-        px:[[-4,-1,10,1,BLUE],[-3,-10,5,1,W1],[-3,-2,5,1,W1],[-5,-8,1,5,W1],[3,-8,1,5,W1],[-4,-9,1,1,W1],[2,-9,1,1,W1],[-4,-3,1,1,W1],[2,-3,1,1,W1],[-1,-9,1,7,W2],[-4,-6,7,1,W2],[-1,-6,1,1,GOLD],[5,-7,1,7,W2],[-1,-6,6,1,W2],[-2,-1,2,1,[190,226,250]]] } ] },
+        ['A River With a Bend in It','frog','The last bit of bank gives way by itself, and the water comes through laughing. In its sleep the giant smiles, and trails one hand in the new river. The frog moves in before it is even full. There is just enough current at your camp for a very small waterwheel.'] ] } ] },
   { id:'book', name:'The Unwritten Book', art:'bookmouse', tint:'100,162,230', blurb:'Every page is blank. Every morning, one of them isn’t.',
     pages:[
       ['A Parcel for Nobody','bookmouse','A mouse with ink on his whiskers knocks on your tent pole. He has a parcel. There’s no name on it. Inside is a heavy book with a fine cover, and every page is blank. “It’s overdue,” he says sternly. “By about your whole life. You had better make a start.”'],
@@ -6691,13 +6655,11 @@ const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146]
     ends:[
       { id:'openbook', pick:'It’s for me', name:'The open book', at:[.955,83], pages:[
         ['Small Print','owl','Without an audience the lines get shorter, and truer. Some days there are three words. You find a page from two weeks ago and hardly recognize who wrote it. “That one complains a lot,” says the owl. “But they kept writing,” you say. The owl has no answer to that. It is a rare day.'],
-        ['The Last Page','bookmouse','You turn the last page, and there is another one behind it. You turn that, and there’s another. The mouse is trying hard not to look pleased. “Yes, well,” he says. “It’s that sort of book.” He sets it on a stump by your tent, open, where you’ll walk past it every morning.'] ],
-        px:[[-3,-4,7,4,W1],[-3,-4,7,1,W2],[-2,-3,1,3,W2],[2,-2,1,2,W2],[-5,-6,5,2,CREAM,1],[1,-6,5,2,CREAM,1],[-4,-7,4,1,[255,250,235],1],[1,-7,4,1,[255,250,235],1],[0,-6,1,2,RED],[-4,-6,3,1,[150,136,116]],[2,-5,3,1,[150,136,116]]] },
-      { id:'paperbirds', pick:'I’ll read it aloud', name:'Paper birds', at:[.56,17], pages:[
+        ['The Last Page','bookmouse','You turn the last page, and there is another one behind it. You turn that, and there’s another. The mouse is trying hard not to look pleased. “Yes, well,” he says. “It’s that sort of book.” He sets it on a stump by your tent, open, where you’ll walk past it every morning.'] ] },
+      { id:'paperbirds', pick:'I’ll read it aloud', name:'Paper birds', at:[.59,17], pages:[
         ['First Reading','sheep','Your voice shakes on the first page. By the third somebody laughs, in the right place. The next night there are more of them on the logs: a sheep, a goblin, two hares who only came for the soup. “Do the bit with the raccoon again,” says the goblin. The raccoon takes a bow.'],
-        ['Loose Pages','bookmouse','On the last night the wind gets into the book. Pages lift off, one after another, and fold themselves in the air. The mouse shouts at them about late fees. They circle your camp once and don’t leave. In the morning there’s a clean book on your doorstep, and it’s blank.'] ],
-        px:[...bird(0,0,1), ...bird(-11,5,1), ...bird(9,7,1), ...bird(-3,11,1)] } ] },
-]; })();
+        ['Loose Pages','bookmouse','On the last night the wind gets into the book. Pages lift off, one after another, and fold themselves in the air. The mouse shouts at them about late fees. They circle your camp once and don’t leave. In the morning there’s a clean book on your doorstep, and it’s blank.'] ] } ] },
+];
 const taleById = id => TALES.find(t=>t.id===id), KEEPS = TALES.flatMap(t=>t.ends);
 const keepsShown = () => KEEPS.filter(f=>state.tales.done[f.id] && !state.tales.away[f.id]);
 function newTales(){ state.tales = { now:{}, done:{}, away:{} }; }   // now: { id, quest, from, base, read, pick, need }. done: ending and the day you reached it
@@ -7984,7 +7946,8 @@ const Scenery = (()=>{
 // Six tones per colour and a dark outline, like the companions. light: 1 burns day and night, 2 is a lamp lit after dark. edge: -1 or 1 where the left or right side is open to firelight.
 // lamps: [x, y, radius] of a glow after dark. flag and stack: where the moving flag and smoke start. Painted into the scene by stamp() in 55.
 const BUILD = (()=>{
-  const COL = { red:[188,54,44], cream:[232,204,152], blue:[70,94,170], gold:[226,176,80], wood:[150,98,58], stone:[142,140,154], iron:[88,94,116], soil:[134,90,60], leaf:[88,160,68], straw:[222,180,92], pump:[228,122,42], berry:[214,60,60], sun:[246,200,74], white:[240,236,228], dim:[46,22,24], hot:[255,150,56] };
+  const COL = { red:[188,54,44], cream:[232,204,152], blue:[70,94,170], gold:[226,176,80], wood:[150,98,58], stone:[142,140,154], iron:[88,94,116], soil:[134,90,60], leaf:[88,160,68], straw:[222,180,92], pump:[228,122,42], berry:[214,60,60], sun:[246,200,74], white:[240,236,228], dim:[46,22,24], hot:[255,150,56],
+    moss:[104,142,74], ice:[104,206,232], bone:[214,202,172], steel:[176,192,196], violet:[126,96,160], ash:[92,92,112], coral:[226,92,70], storm:[238,200,90], teal:[95,235,214], pink:[214,130,240], ink:[120,108,100], green:[104,186,96], sky:[96,156,232] };
   const { mix } = Scenery, DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16-.5);
   const tone = (m, i) => i<0 ? mix(COL[m],[14,8,14],.86) : mix(COL[m], ...[[[34,16,52],.62],[[44,18,56],.38],[[60,24,50],.16],[[255,236,190],.05],[[255,240,196],.3],[[255,248,220],.56]][i]);
   const rnd = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); }, lerp = (a,b,t)=>a+(b-a)*t;
@@ -7994,7 +7957,7 @@ const BUILD = (()=>{
     const all = new Map(); let cur = all;
     const S = { lamps:[],
       put(x,y,m,t,light){ x = Math.round(x); y = Math.round(y); cur.set(x+','+y, [x,y,m, t<0 ? -1 : Math.max(0,Math.min(5,Math.floor(t*6+DITH[(y&3)*4+(x&3)]*.7))), light||0]); },
-      box(x,y,w,h,m,t){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) S.put(x+i,y+j,m, typeof t==='function' ? t(i/(w-1||1),j/(h-1||1),i,j) : t); },
+      box(x,y,w,h,m,t,light){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) S.put(x+i,y+j,m, typeof t==='function' ? t(i/(w-1||1),j/(h-1||1),i,j) : t, light); },
       line(x0,y0,x1,y1,m,t){ const n = Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1; for(let i=0;i<=n;i++) S.put(lerp(x0,x1,i/n),lerp(y0,y1,i/n),m,typeof t==='function'?t(i/n):t); },
       part(fn, bare){ cur = new Map(); fn(); const P = cur; cur = all; if(!bare) for(const [x,y,m] of P.values()) for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) if(!P.has((x+a)+','+(y+b))) all.set((x+a)+','+(y+b), [x+a,y+b,m,-1,0]); for(const [k,v] of P) all.set(k,v); },
       done(more){ return { lamps:S.lamps, ...more, px:[...all.values()].map(([x,y,m,t,l])=>{ const open = d => { for(let i=1;i<3;i++){ const o = all.get((x+d*i)+','+y); if(!o) return true; if(o[3]>=0) return false; } return false; }; return [x, y, tone(m,t), l, t<0 ? 0 : open(-1) ? -1 : open(1) ? 1 : 0]; }) }; } };
@@ -8078,7 +8041,77 @@ const BUILD = (()=>{
     return { back:S.done({ torch: l>3 ? [[-13,-15],[13,-15]] : [] }), front:F.done(), pot:K.done(), hi }; }
 
   const memo = {}, make = { tent, tower, forge, garden, fire };
-  return (id, l, w) => memo[id+l+'-'+(w||0)] = memo[id+l+'-'+(w||0)] || make[id](l, w);
+  return Object.assign((id, l, w) => memo[id+l+'-'+(w||0)] = memo[id+l+'-'+(w||0)] || make[id](l, w), { sheet, brick, pole, rnd, ink:(m,t,x,y)=>Scenery.css(tone(m, t<0 ? -1 : Math.max(0,Math.min(5,Math.floor(t*6+DITH[(y&3)*4+(x&3)]*.7))))) });   // the tools are shared with 55-items
+})();
+/* ============ Small things in the camp, in 16-bit ============ */
+// Decorations, keepsakes, boss trophies, the hoard chest, the gear stand and the bounty board, painted with the tools of 55-buildings.
+// ITEMS({ id }) gives { px, lamps }, painted once. A new decoration (24), keepsake (29) or trophy (25-bounty) needs a drawing here under its id. findArt() in 24 shows one on a screen.
+const ITEMS = (()=>{
+  const { sheet, brick, pole, rnd } = BUILD;
+  // One picture from text rows: ch gives [colour, tone, light] for each letter.
+  const grid = (S, x, y, rows, ch) => rows.forEach((r,j)=>[...r].forEach((c,i)=>{ if(ch[c]) S.put(x+i, y+j, ch[c][0], ch[c][1], ch[c][2]); }));
+  const cap = (S,x,y,w,h) => { S.part(()=>S.box(x-1,y,3,Math.max(2,h),'white',(u)=>.72-u*.42)); S.part(()=>{ for(let j=0;j<4;j++){ const q = [w-2,w-1,w,w][j]; for(let i=-q;i<=q;i++) S.put(x+i,y-4+j,'red', j===3 ? .22 : .9-(i+q)/(2*q)*.5-j*.08); } S.put(x-w+2,y-3,'white',.95); S.put(x+1,y-4,'white',.9); S.put(x+w-1,y-2,'white',.6); }); };
+  const rope = (S,w,y,drop) => { const at = x => Math.round(y+drop*(1-(x/w)**2)); S.part(()=>{ for(let x=-w;x<=w;x++) S.put(x,at(x),'cream',.62); }, true); return at; };
+  const paper = (S,x,y,m) => { S.part(()=>{ S.put(x,y,'wood',.4); for(let j=1;j<6;j++){ const w = j===1||j===5 ? 1 : 2; for(let i=-w;i<=w;i++) S.put(x+i,y+j,m, i===0&&j>1&&j<5 ? .98 : .84-(i+w)*.1-(j===5?.1:0), 2); } S.put(x,y+6,'gold',.6); }); S.lamps.push([x,y+3,8]); };
+
+  const draw = {
+    toadstools(S){ cap(S,-5,-3,2,3); cap(S,5,-2,2,2); cap(S,0,-5,4,5); },
+    birdhouse(S){ S.part(()=>pole(S,0,0,9,2)); S.part(()=>S.box(-4,-16,9,8,'wood',(u,v,i,j)=>.82-u*.4-(j%3===2?.14:0))); S.part(()=>{ S.box(-1,-14,3,3,'dim',.12); }, true); S.part(()=>S.box(-1,-10,3,1,'wood',.8)); S.part(()=>{ for(let j=0;j<5;j++) for(let i=-j-1;i<=j+1;i++) S.put(i,-21+j,'red',(i<0?.84:.5)-(j%2?.12:0)); }); },
+    garland(S){ for(const x of [-19,19]) S.part(()=>pole(S,x,0,22,1)); const at = rope(S,18,-21,5); for(let i=0;i<7;i++){ const x = -15+i*5, y = at(x)+1, m = ['pump','red','gold','moss'][i%4]; S.part(()=>grid(S,x-1,y,['.a.','abc','bbc','.c.'],{ a:[m,.95], b:[m,.66], c:[m,.38] })); } },
+    lantern(S){ S.part(()=>S.box(-4,-2,9,2,'stone',(u,v)=>.7-u*.34-v*.2)); S.part(()=>S.box(-1,-6,3,4,'stone',(u)=>.76-u*.4)); S.part(()=>S.box(-3,-11,7,5,'stone',(u,v)=>.8-u*.36)); S.part(()=>S.box(-1,-10,3,3,'sun',(u,v,i,j)=>i===1&&j>0?.98:.74,2)); S.part(()=>{ S.box(-5,-13,11,1,'stone',u=>.66-u*.34); S.box(-4,-14,9,1,'stone',u=>.84-u*.34); S.box(-2,-15,5,1,'stone',u=>.92-u*.34); S.put(0,-16,'stone',.8); }); S.part(()=>{ S.put(-4,-13,'moss',.7); S.put(-3,-13,'moss',.5); S.put(-4,-2,'moss',.6); }, true); S.lamps.push([0,-9,12]); },
+    statue(S){ S.part(()=>S.box(-6,-3,13,3,'stone',(u,v,i)=>.72-u*.3-v*.2-(i%5===4?.12:0))); S.part(()=>{ for(const [x,y] of [[5,-4],[6,-5],[7,-6],[7,-7],[6,-8]]) S.box(x-1,y,2,2,'stone',.4); }); S.part(()=>{ for(let j=0;j<8;j++){ const w = [2,2,3,3,4,4,4,4][j]; for(let i=-w;i<=w;i++) S.put(i,-11+j,'stone',.84-(i+w)/(2*w)*.5-(i===0&&j>4?.2:0)); } });
+      S.part(()=>{ grid(S,-4,-19,['a.....b','aa...ab','aabbbbc','aabbbbc','akabbkc','.aabbc.','..abc..','...k...'],{ a:['stone',.92], b:['stone',.62], c:['stone',.34], k:['dim',.1] }); }); S.part(()=>{ S.box(-6,-4,4,1,'moss',.7); S.put(-6,-3,'moss',.5); S.put(-4,-3,'moss',.4); S.put(3,-9,'moss',.5); }, true); },
+    banner(S){ S.part(()=>pole(S,0,0,25,1)); S.part(()=>S.box(-1,-25,11,1,'gold',u=>.9-u*.3)); S.part(()=>{ for(let j=0;j<14;j++) for(let i=0;i<8;i++){ if(j>10 && Math.abs(i-3.5)<j-10.4) continue; S.put(2+i,-23+j,'blue',.72+Math.sin(i*1.5+.6)*.2-j*.018); } }); S.part(()=>grid(S,3,-21,['..a..','.aba.','abbbc','.bbc.','..c..','..c..'],{ a:['gold',.96], b:['gold',.7], c:['gold',.42] }), true); S.put(0,-26,'gold',.95); },
+    crystal(S){ const shard = (x,h,w,t)=>S.part(()=>{ for(let j=0;j<h;j++){ const q = Math.min(w,1+Math.floor(j*.6)); for(let i=0;i<q*2-1;i++) S.put(x-q+1+i,-h+j,'ice', t+(i<q-1?.34:i===q-1?.12:-.2)-j/h*.12, 2); } }); shard(-4,6,2,.5); shard(4,7,2,.36); shard(0,13,3,.54); S.lamps.push([0,-6,12]); },
+    cairn(S){ S.part(()=>pole(S,0,-9,8,1)); S.part(()=>{ for(let i=0;i<6;i++) for(let j=0;j<4;j++) if(i<6-(j===1||j===2?1:0)) S.put(1+i,-17+j,'red',.84-i*.07-j*.08); }); [[-5,-3,11,3,.6],[-4,-6,9,3,.68],[-3,-8,6,2,.58],[-1,-10,4,2,.72]].forEach(([x,y,w,h,t])=>S.part(()=>{ for(let j=0;j<h;j++) for(let i=0;i<w;i++) if(!(h>2&&j===0&&(i===0||i===w-1))) S.put(x+i,y+j,'stone',t+.2-i/w*.4-j*.14); })); },
+    kite(S){ S.part(()=>{ for(let j=0;j<11;j++){ const w = j<5 ? j : Math.round((10-j)*.8); for(let i=-w;i<=w;i++) S.put(i,-6+j,(i<0)===(j<4)?'red':'gold', i===0||j===4 ? .3 : (i<0?.84:.56)); } }); S.part(()=>{ for(const [x,y] of [[0,5],[1,6],[1,7],[2,8],[1,9],[1,10],[0,11],[0,12],[1,13]]) S.put(x,y,'cream',.6); }, true); for(const [x,y,m] of [[2,7,'red'],[0,10,'gold'],[1,13,'red']]) S.part(()=>{ S.put(x-1,y,m,.8); S.put(x+1,y,m,.5); S.put(x,y,m,.3); }); },
+    stormlamp(S){ S.part(()=>S.box(-2,-1,6,1,'stone',.6)); S.part(()=>pole(S,0,-1,20,1)); S.part(()=>{ S.box(-2,-28,5,7,'iron',(u)=>.7-u*.36); S.box(-1,-30,3,2,'iron',(u)=>.86-u*.36); }); S.part(()=>S.box(-1,-27,3,5,'sun',(u,v,i,j)=>i===1&&j>0?.99:.7,2), true); S.lamps.push([0,-25,13]); },
+    paperlights(S){ for(const x of [-19,19]) S.part(()=>pole(S,x,0,26,1)); const at = rope(S,18,-25,4); [[-14,'coral'],[-7,'sun'],[0,'sky'],[7,'green'],[14,'coral']].forEach(([x,m])=>paper(S,x,at(x)+1,m)); },
+    boulder(S){ S.part(()=>{ for(let j=0;j<10;j++){ const a = [3,1,1,0,0,0,0,0,0,1][j], b = [10,12,12,13,13,13,13,13,13,12][j]; for(let i=a;i<b;i++) S.put(i-6,-10+j,'stone',.82-i*.035-j*.03+(rnd(i,j)-.5)*.1); } S.box(-4,-6,2,2,'dim',.12); S.box(1,-6,2,2,'dim',.12); S.put(-4,-6,'white',.8); S.put(1,-6,'white',.8); S.box(-2,-3,3,1,'dim',.3); S.put(-3,-4,'dim',.3); S.put(1,-4,'dim',.3); S.put(-5,-3,'coral',.6); S.put(3,-3,'coral',.5); }); S.part(()=>{ for(const [x,y,w] of [[-4,-11,7],[-5,-10,9],[-6,-9,5],[-6,-8,2],[2,-9,2]]) S.box(x,y,w,1,'moss',(u)=>.86-u*.4+(y+10)*-.1); }); S.part(()=>{ S.put(2,-13,'berry',.8); S.put(2,-12,'leaf',.5); }, true); },
+    waterwheel(S){ S.part(()=>S.box(5,-8,2,9,'wood',(u)=>.6-u*.3)); S.part(()=>{ for(let y=-6;y<=6;y++) for(let x=-6;x<=6;x++){ const d = Math.hypot(x,y); if(d>4.4&&d<6.3) S.put(x,y-6,'wood',.62-(x+y)*.035-((Math.atan2(y,x)*8/3.1416+16)%2<.5?.22:0)); else if(d<=4.4 && (Math.abs(x)<1 || Math.abs(y)<1 || Math.abs(Math.abs(x)-Math.abs(y))<.5)) S.put(x,y-6,'wood',.5); } S.box(-1,-7,3,3,'iron',(u,v)=>.8-u*.3-v*.2); }); S.part(()=>S.box(-7,0,15,2,'sky',(u,v,i,j)=>(i*3+j*5)%7<2 ? .98 : .62-j*.2)); },
+    openbook(S){ S.part(()=>{ S.box(-4,-5,9,5,'wood',(u,v,i,j)=>.72-u*.34-(j===4||i%4===3?.16:0)); S.box(-5,-6,11,1,'wood',(u)=>.9-u*.3); }); S.part(()=>{ grid(S,-7,-11,['.wwww...wwww..','wiiiwwrwwiiiw.','wwwwwwrwwwwwwc','wiiwwwrwwiiwwc','cwwwwwrwwwwwcc','.ccccccccccc..'],{ w:['white',.86], i:['ink',.5], r:['coral',.7], c:['cream',.4] }); }); },
+    paperbirds(S){ [[1,-6,1],[-9,-1,-1],[10,1,1],[-2,5,-1]].forEach(([x,y,s])=>S.part(()=>{ [[0,0,.95],[1,0,.9],[-1,0,.8],[2,-1,.7],[3,-2,.6],[-2,-1,.98],[-3,-2,.98],[0,1,.5],[1,1,.36],[-1,-1,.98]].forEach(([a,b,t])=>S.put(x+a*s,y+b,'white',t)); S.put(x+2*s,y+1,'pump',.6); })); },
+    board(S){ for(const x of [-7,5]) S.part(()=>S.box(x,2,2,5,'wood',(u)=>.6-u*.3)); S.part(()=>S.box(-9,-10,19,13,'wood',(u,v,i,j)=>(i===0||j===0||i===18||j===12) ? .82-u*.3-v*.2 : .4-(j%4===3?.14:0))); S.part(()=>{ for(let i=-10;i<=10;i++){ S.put(i,-12,'red',.8-(i+10)*.02); S.put(i,-11,'red',.5-(i+10)*.01-(i%3?0:.12)); } }); [[-7,-8,'ash'],[-1,-7,'violet'],[5,-8,'coral']].forEach(([x,y,m],k)=>S.part(()=>{ S.box(x-(k===2?1:0),y,5,7,'cream',(u,v)=>.9-u*.2-v*.16); const q = x-(k===2?1:0); S.box(q+1,y+2,3,2,m,.6); S.put(q+1,y+1,m,.7); S.put(q+3,y+1,m,.5); S.box(q+1,y+5,3,1,'ink',.5); S.put(q+2,y,'red',.8); })); },
+  };
+
+  /* ---- The hoard: how full it is, from 1 to 4 ---- */
+  function hoard(S, l){
+    S.part(()=>{ for(let j=0;j<7;j++) for(let i=-8;i<=8;i++){ if(j===0 && Math.abs(i)>6 || j===1 && Math.abs(i)>7) continue; S.put(i,-17+j,'wood',.84-(i+8)*.02-j*.05-(j===3?.16:0)); } for(const x of [-6,5]) S.box(x,-17,2,7,'gold',(u,v)=>.9-u*.3-v*.3); for(let i=-8;i<=8;i++) S.put(i,-11,'gold',.6-(i+8)*.02); });   // the lid, open
+    S.part(()=>S.box(-7,-10,15,4,'dim',.14));
+    const heap = [0,1,3,5,6][l]; S.part(()=>{ for(let j=0;j<heap+1;j++){ const w = Math.round([7,6.6,5.6,4.4,3,1.6,.6][j]*(l===1?.7:1)); for(let i=-w;i<=w;i++){ const k = rnd(i,j+l*9); S.put(i,-7-j,'gold', k>.84 ? .99 : k<.24 ? .4 : .66+(j-heap)*.03-i*.012, 2); } } });
+    if(l>2) S.part(()=>{ S.box(-4,-11,2,2,'berry',(u,v)=>.95-u*.3-v*.3,2); S.box(3,-10,2,2,'ice',(u,v)=>.95-u*.3-v*.3,2); });
+    if(l>3){ S.part(()=>{ grid(S,-2,-17,['a.a.a','aabac','abbbc'],{ a:['gold',.98,2], b:['gold',.7,2], c:['gold',.5,2] }); S.put(0,-15,'berry',.9,2); }); for(const [x,y] of [[-11,-1],[-12,-2],[11,-1],[12,-1],[10,-2]]) S.part(()=>{ S.put(x,y,'gold',.95); S.put(x+1,y,'gold',.6); }); }
+    S.part(()=>{ S.box(-8,-6,17,6,'wood',(u,v,i,j)=>j===0 ? .92-u*.3 : .74-u*.34-(j===3?.2:0)-v*.1); for(const x of [-6,5]) S.box(x,-6,2,6,'gold',(u,v)=>.84-u*.34-v*.24); S.box(-8,-6,17,1,'gold',(u)=>.86-u*.3); });
+    S.part(()=>{ S.box(-1,-7,3,4,'gold',(u,v)=>.98-u*.3-v*.3); S.put(0,-5,'dim',0); }); if(l>1) S.lamps.push([0,-9,8+l*2]); }
+
+  /* ---- Boss trophies, each on its pole ---- */
+  const HEADS = {
+    helm:{ y:-27, ch:{ a:['ash',.62], b:['ash',.36], c:['ash',.92], d:['ash',.16], g:['hot',.8,2] }, rows:['c...........b','cc....c....bb','.cc...a...bb.','.ccc.cab.abb.','..ccaaaaabb..','..caaaaaabb..','..cddaaaddb..','..cggdadggb..','..ccddaddbb..','...cadadab...','...cadadab...','....c.a.b....'] },
+    hand:{ y:-28, ch:{ a:['bone',.66], b:['bone',.36], c:['bone',.95], d:['bone',.18], g:['pink',.85,2] }, rows:['...c..c......','...cb.cb.c...','.c.cb.cb.cb..','.cbcb.cb.cb.c','.cbcabcabcb.c','.ccaaaaaaabcb','..caagggaabab','..cagg.ggaab.','...caaggaab..','....caaaab...','....cadab....','....caab.....'] },
+    storm:{ y:-27, ch:{ a:['storm',.62], b:['storm',.34], c:['storm',.95], d:['storm',.16], g:['white',.98,2] }, rows:['c...........b','cc.........ab','.ca.......ab.','.caa.....aab.','..caa.c.aab..','..ccaacaaab..','...cggagga...','...cagaagb...','....caaab....','....cadab....','.....cab.....','......a......'] },
+    spine:{ y:-28, ch:{ a:['coral',.62], b:['coral',.34], c:['coral',.92], d:['coral',.16], g:['teal',.9,2] }, rows:['......g......','.....cga.....','..g..cgb..g..','..c.ccgab.a..','..ccacgabab..','g..ccagaab..g','c.ccaagaabb.a','.ccaaagaaabb.','..ccaagaabb..','...caagaab...','....cagab....','.....dgd.....'] } };
+  function mount(S, gift){ const M = HEADS[gift]; S.part(()=>S.box(-3,-2,7,2,'stone',(u,v)=>.76-u*.36-v*.2)); S.part(()=>pole(S,0,-2,14,2)); S.part(()=>S.box(-4,-17,9,2,'wood',(u,v)=>.88-u*.36-v*.26)); S.part(()=>grid(S,-6,M.y-(M.rows.length-11),M.rows,M.ch)); S.lamps.push([0,-23,10]); }
+
+  /* ---- The gear stand: L holds each piece's level ---- */
+  function stand(S, L){
+    const trim = (l, m) => l>1 ? 'gold' : m, glint = (l,x,y) => { if(l>2) S.part(()=>{ S.put(x,y,'white',.99,1); S.put(x-1,y,'sun',.9,1); S.put(x+1,y,'sun',.9,1); S.put(x,y-1,'sun',.9,1); S.put(x,y+1,'sun',.9,1); }, true); };
+    S.part(()=>S.box(-5,-2,11,2,'wood',(u,v)=>.8-u*.36-v*.24)); S.part(()=>pole(S,0,-2,14,2)); S.part(()=>S.box(-6,-16,13,2,'wood',(u,v)=>.86-u*.36-v*.24));
+    if(L.yeti){ S.part(()=>{ for(let j=0;j<12;j++){ const w = 4+Math.floor(j*.28); for(let i=-w;i<=w;i++) S.put(i,-15+j,j===11?trim(L.yeti,'white'):'blue',.6+Math.sin(i*1.25+1)*.24-(i+w)*.012-j*.01); } }); S.part(()=>{ for(let i=-5;i<=5;i++) for(let j=0;j<3;j++) if(!(j===2&&(i&1))) S.put(i,-17+j,'white',.94-(i+5)*.04-j*.14); }); glint(L.yeti,1,-9); }
+    if(L.dragon) for(const s of [-1,1]) S.part(()=>{ S.box(s*7-1,-15,3,5,'red',(u,v)=>.86-u*.34-v*.3-(s>0?.12:0)); S.box(s*7-1,-10,3,1,trim(L.dragon,'red'),.5); S.put(s*7,-16,'red',.9); });
+    if(L.dragon) glint(L.dragon,7,-14);
+    if(L.king){ S.part(()=>{ S.box(-3,-24,7,7,'violet',(u,v)=>.84-u*.46-v*.08); S.box(-2,-21,5,1,'dim',.05); S.box(0,-21,1,4,'dim',.12); S.put(-2,-19,'dim',.2); S.put(2,-19,'dim',.2); }); S.part(()=>{ const m = trim(L.king,'wood'); S.box(-3,-25,7,2,m,(u,v)=>.9-u*.36-v*.2); for(const x of [-3,0,3]) S.box(x,-27+(x?1:0),1,2+(x?0:1),m,.86-(x+3)*.05); S.put(0,-25,'berry',.9); }); glint(L.king,-3,-26); }
+    if(L.toad) for(const x of [-4,2]) S.part(()=>{ S.box(x,-5,3,4,'moss',(u,v)=>.84-u*.4-v*.16); S.box(x-1,-2,4,2,'moss',(u)=>.62-u*.36); S.box(x,-5,3,1,trim(L.toad,'moss'),.9); }); if(L.toad) glint(L.toad,3,-3);
+    if(L.golem){ S.part(()=>{ for(let j=0;j<10;j++){ const w = [3,4,4,4,4,4,3,3,2,1][j]; for(let i=-w;i<=w;i++){ const edge = Math.abs(i)===w || j===0 || j===9; S.put(-8+i,-11+j,edge?trim(L.golem,'stone'):'stone',(edge?.84:.56)-(i+w)*.05-j*.015); } } for(const [x,y] of [[-9,-9],[-9,-8],[-9,-7],[-9,-6],[-9,-5],[-8,-8],[-7,-7],[-8,-6],[-7,-9]]) S.put(x,y,'teal',.86,2); }); glint(L.golem,-11,-10); }
+    if(L.bramble){ S.part(()=>{ for(let j=0;j<15;j++){ S.put(8,-19+j,'steel',.98); S.put(9,-18+Math.min(j,14),'steel',.46); } }); S.part(()=>{ S.put(10,-14,'leaf',.7); S.put(7,-10,'leaf',.8); S.put(10,-8,'leaf',.5); S.put(9,-11,'berry',.7); }, true); S.part(()=>{ S.box(6,-4,6,1,trim(L.bramble,'wood'),(u)=>.9-u*.3); }); S.part(()=>{ S.box(8,-3,2,2,'wood',(u)=>.6-u*.3); S.put(8,-1,trim(L.bramble,'wood'),.9); S.put(9,-1,trim(L.bramble,'wood'),.6); }); glint(L.bramble,8,-19); }
+  }
+
+  // The nest under the egg that is still hatching.
+draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i), top = a>8 ? -5 : a>6 ? -4 : -3, end = a>9 ? -2 : a>8 ? -1 : a>6 ? 0 : 1; for(let j=top;j<end;j++) S.put(i,j,'straw',.72-(i+10)*.012-(j-top)*.07+(rnd((i+j*2)>>1,j)-.5)*.5); } S.put(-11,-6,'straw',.8); S.put(11,-5,'straw',.6); S.put(-7,-5,'straw',.7); S.put(8,-5,'straw',.7); }); };
+
+  const memo = {};
+  return ({ id }) => { if(memo[id]) return memo[id]; const S = sheet();
+    if(draw[id]) draw[id](S); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
+    return memo[id] = S.done(); };
 })();
 /* ============ Campfire scene ============ */
 // A small pixel-art canvas (each art pixel is 2 screen pixels, same as the companion). The fire grows with the
@@ -8106,13 +8139,18 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9, hitLen = 520, shots = [];
+  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = [], stack = null, pit = null, running = false, seen = true;
   const { mix, css } = Scenery;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
   const dusk = c => mix(c.map(v=>v*(1-dark*.6)), [40,44,100], dark*.2);   // buildings keep a little more light, so their shapes show at night
   const seasonOf = m => m===11||m<2 ? 'winter' : m<5 ? 'spring' : m<8 ? 'summer' : 'autumn';
+
+  // Paints a drawing from 55-buildings or 55-items: darker at night, warm where it faces the fire. at is where it really stands, when q is a canvas of its own.
+  function stamp(B, x, y, q=bg.getContext('2d'), at){
+    const side = (at||x)<W*.58 ? 1 : -1; if(!at && dark>=.4) for(const [dx,dy,r] of B.lamps) Scenery.glow(q, x+dx, y+dy, r, [255,170,80], .3*dark);
+    for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light; q.fillStyle = css(light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0)); q.fillRect(x+dx, y+dy, 1, 1); } }
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
@@ -8149,10 +8187,7 @@ const Camp = (()=>{
     Scenery.ground(b, W, H, HOR, gr, snowy, dark);
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const halo = (x,y,r)=>{ if(dark>=.4) Scenery.glow(b, x, y, r, [255,170,80], .3*dark); };
-    const stamp = (B, x, y, q=b) => { const side = x<W*.58 ? 1 : -1; if(q===b) for(const [dx,dy,r] of B.lamps) halo(x+dx, y+dy, r);   // a building from 23, darker at night and warm where it faces the fire
-      for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light; q.fillStyle = css(light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0)); q.fillRect(x+dx, y+dy, 1, 1); } };
-    const place = front => { for(const f of shown) if(!!f.front===front){ const x = Math.round(W*f.at[0]), y = f.at[1], lamp = f.px.find(p=>p[5]); if(lamp) halo(x, y-7, 9); for(const [dx,dy,w,h,c,glow] of f.px) box(x+dx, y+dy, w, h, glow && dark>.4 ? css(c) : c, glow && dark>.4); } };
+    const place = front => { for(const f of shown) if(!!f.front===front) stamp(ITEMS(f), Math.round(W*f.at[0]), f.at[1]); };
     place(false);
     const flags = [], raise = (B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col)]); };
     if(LV.tower){ const x = Math.round(W*.43), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, 68, 11); stamp(B, x, 67); raise(B, x, 67, [214,70,52]); }
@@ -8161,7 +8196,7 @@ const Camp = (()=>{
     stack = null; if(LV.forge){ const x = Math.round(W*.7), B = BUILD('forge', LV.forge); Scenery.shadow(b, x, 73, 11); stamp(B, x, 73); if(B.stack) stack = [x+B.stack[0], 73+B.stack[1]]; }
     const tx = Math.round(W*.85), T = BUILD('tent', LV.tent); Scenery.shadow(b, tx+1, 74, 22+LV.tent); if(T.flag) box(tx+T.flag[0], 74+T.flag[1], 1, 7, WOOD2); stamp(T, tx, 74); raise(T, tx, 74, GOLD); pole = flags;
     // the front of the fire pit and the pot are drawn around the moving flames
-    [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d')); });
+    [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), W*.58); });
     place(true);
     stars = []; const R2 = seeded('stars'); for(let n=0;n<34;n++) stars.push([Math.floor(R2()*W), Math.floor(R2()*36), R2()*6.28, R2()<.2]);
   }
@@ -8267,9 +8302,11 @@ const Camp = (()=>{
     if(!R.egg.hatched){
       const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
       if(key!==eggKey){ eggKey = key; eggC = document.createElement('canvas'); eggC.width = 14; eggC.height = 17; const c = eggC.getContext('2d'); for(const [x,y,col] of eggPixels(R.egg.warm)){ c.fillStyle = col; c.fillRect(x,y,1,1); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(16,18,52,${dark*.3})`; c.fillRect(0,0,14,17); }
+      if(nestDark!==Math.round(dark*10)){ nestDark = Math.round(dark*10); nestC.width = 24; nestC.height = 14; stamp(ITEMS({ id:'nest' }), 12, 11, nestC.getContext('2d'), eggX()); }
       const ex = eggX(), beat = 7-R.egg.warm*1.2, ph = s%beat, rock = moving && R.egg.warm && ph<.9 ? Math.round(Math.sin(ph*21)) : 0;
       oval(ex, 80, 7, 1.6, '#000', .32); if(R.egg.today) oval(ex, 74, 11, 10, '#ff9a3c', .13*flick);
       g.drawImage(eggC,0,0,14,9,ex-7+rock,64,14,9); g.drawImage(eggC,0,9,14,8,ex-7,73,14,8);
+      g.drawImage(nestC,ex-12,71);
     }
     if(R.camp.lit) Scenery.firelight(g, fx, fy-4, (.1+.5*dark)*(.5+.5*ratio)*flick);
     if(!moving) return;
@@ -8821,7 +8858,7 @@ function eggSheet(){
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
 const SHIELD_PX = ['.ooooooooo.','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','.ogrrgrrgo.','.oggrgrggo.','..oggggg o.'.replace(' ',''),'...ogggo...','....ooo....'];
-function shieldPixels(){ const C = { o:'#100a08', g:'#d9ad55', r:'#a5281c' }, px = []; SHIELD_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y, ch==='g' && x<5 ? '#f2cd78' : ch==='r' && x>5 ? '#7e1c14' : C[ch]]); })); return px; }
+function shieldPixels(){ const px = [], boss = ['.o.','ohm','.m.'], T = { o:.8, h:.99, m:.5 }; SHIELD_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(ch==='.') return; const b = (boss[y-3]||'')[x-4]; px.push([x, y, ch==='o' ? '#100a08' : T[b] ? BUILD.ink('white', T[b], 3, 0) : ch==='g' ? BUILD.ink('gold', y===1 ? .97-x*.03 : x<2 ? .86 : x>8 ? .36 : x===5 ? .74-y*.02 : .8-x*.05-y*.012, 3, 0) : BUILD.ink('red', .92-x*.05-y*.035-(SHIELD_PX[y-1][x]==='g' ? .18 : 0), 3, 0)]); })); return px; }
 function shieldArtPx(width, off){ return `<svg width="${width}" height="${Math.round(width*12/11)}" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(off ? shieldPixels().map(([x,y,c])=>[x,y,c==='#100a08'?c:'#2c2522']) : shieldPixels())}</svg>`; }
 function shieldSheet(){
   const H = RULES.shields, S = R.shield, full = S.n >= S.max, last = S.used.slice(-5).reverse();
@@ -9132,6 +9169,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, BUILD, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, eggPixels, shieldPixels, BUILD, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>

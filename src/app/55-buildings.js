@@ -3,7 +3,8 @@
 // Six tones per colour and a dark outline, like the companions. light: 1 burns day and night, 2 is a lamp lit after dark. edge: -1 or 1 where the left or right side is open to firelight.
 // lamps: [x, y, radius] of a glow after dark. flag and stack: where the moving flag and smoke start. Painted into the scene by stamp() in 55.
 const BUILD = (()=>{
-  const COL = { red:[188,54,44], cream:[232,204,152], blue:[70,94,170], gold:[226,176,80], wood:[150,98,58], stone:[142,140,154], iron:[88,94,116], soil:[134,90,60], leaf:[88,160,68], straw:[222,180,92], pump:[228,122,42], berry:[214,60,60], sun:[246,200,74], white:[240,236,228], dim:[46,22,24], hot:[255,150,56] };
+  const COL = { red:[188,54,44], cream:[232,204,152], blue:[70,94,170], gold:[226,176,80], wood:[150,98,58], stone:[142,140,154], iron:[88,94,116], soil:[134,90,60], leaf:[88,160,68], straw:[222,180,92], pump:[228,122,42], berry:[214,60,60], sun:[246,200,74], white:[240,236,228], dim:[46,22,24], hot:[255,150,56],
+    moss:[104,142,74], ice:[104,206,232], bone:[214,202,172], steel:[176,192,196], violet:[126,96,160], ash:[92,92,112], coral:[226,92,70], storm:[238,200,90], teal:[95,235,214], pink:[214,130,240], ink:[120,108,100], green:[104,186,96], sky:[96,156,232] };
   const { mix } = Scenery, DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16-.5);
   const tone = (m, i) => i<0 ? mix(COL[m],[14,8,14],.86) : mix(COL[m], ...[[[34,16,52],.62],[[44,18,56],.38],[[60,24,50],.16],[[255,236,190],.05],[[255,240,196],.3],[[255,248,220],.56]][i]);
   const rnd = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); }, lerp = (a,b,t)=>a+(b-a)*t;
@@ -13,7 +14,7 @@ const BUILD = (()=>{
     const all = new Map(); let cur = all;
     const S = { lamps:[],
       put(x,y,m,t,light){ x = Math.round(x); y = Math.round(y); cur.set(x+','+y, [x,y,m, t<0 ? -1 : Math.max(0,Math.min(5,Math.floor(t*6+DITH[(y&3)*4+(x&3)]*.7))), light||0]); },
-      box(x,y,w,h,m,t){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) S.put(x+i,y+j,m, typeof t==='function' ? t(i/(w-1||1),j/(h-1||1),i,j) : t); },
+      box(x,y,w,h,m,t,light){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) S.put(x+i,y+j,m, typeof t==='function' ? t(i/(w-1||1),j/(h-1||1),i,j) : t, light); },
       line(x0,y0,x1,y1,m,t){ const n = Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1; for(let i=0;i<=n;i++) S.put(lerp(x0,x1,i/n),lerp(y0,y1,i/n),m,typeof t==='function'?t(i/n):t); },
       part(fn, bare){ cur = new Map(); fn(); const P = cur; cur = all; if(!bare) for(const [x,y,m] of P.values()) for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) if(!P.has((x+a)+','+(y+b))) all.set((x+a)+','+(y+b), [x+a,y+b,m,-1,0]); for(const [k,v] of P) all.set(k,v); },
       done(more){ return { lamps:S.lamps, ...more, px:[...all.values()].map(([x,y,m,t,l])=>{ const open = d => { for(let i=1;i<3;i++){ const o = all.get((x+d*i)+','+y); if(!o) return true; if(o[3]>=0) return false; } return false; }; return [x, y, tone(m,t), l, t<0 ? 0 : open(-1) ? -1 : open(1) ? 1 : 0]; }) }; } };
@@ -97,5 +98,5 @@ const BUILD = (()=>{
     return { back:S.done({ torch: l>3 ? [[-13,-15],[13,-15]] : [] }), front:F.done(), pot:K.done(), hi }; }
 
   const memo = {}, make = { tent, tower, forge, garden, fire };
-  return (id, l, w) => memo[id+l+'-'+(w||0)] = memo[id+l+'-'+(w||0)] || make[id](l, w);
+  return Object.assign((id, l, w) => memo[id+l+'-'+(w||0)] = memo[id+l+'-'+(w||0)] || make[id](l, w), { sheet, brick, pole, rnd, ink:(m,t,x,y)=>Scenery.css(tone(m, t<0 ? -1 : Math.max(0,Math.min(5,Math.floor(t*6+DITH[(y&3)*4+(x&3)]*.7))))) });   // the tools are shared with 55-items
 })();

@@ -2,9 +2,7 @@
 // You tie a tale to a quest. Each day you finish it counts, in a row or not, and every few days a new chapter opens. Halfway you choose how it ends.
 // need: days for each chapter, for a daily quest. Quests with fewer days a week need fewer, so every tale takes about three weeks.
 const TALE = { need:[2,3,4,5,6], chapter:25, ending:120, fork:3 };
-const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146], S2 = [98,98,108], GOLD = [217,173,85], CREAM = [232,220,196], MOSS = [92,128,70], LIT = [255,214,120], RED = [214,84,64], BLUE = [100,162,230], GREEN = [120,190,110];
-  const bird = (x,y,s) => [[x-3*s,y-1,2,1,CREAM],[x-s,y,3,1,[255,255,255]],[x+2*s,y-1,2,1,CREAM],[x,y+1,1,1,CREAM]];
-  return [
+const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-items
   { id:'lamps', name:'The Lamplighter', art:'wisp', tint:'247,165,49', blurb:'A dark road, a small light, and somebody who keeps showing up.',
     pages:[
       ['A Small Light','wisp','The old road past your camp has been dark for years. Tonight a wisp no bigger than a plum drifts out of the trees and stops at your fire. It looks at the flames, then at the road, then at you. It wants to see the lamps lit again. It can’t do it alone.'],
@@ -13,14 +11,12 @@ const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146]
       ['The Signpost','mole','The road splits at an old signpost. To the left the lamps climb to the pass, where travelers lose their way in the snow. To the right they wind down to a village without a light in any window. There is only enough oil for one road. The wisp and the mole both look at you.'] ],
     ask:'Which way do the lamps go?',
     ends:[
-      { id:'stormlamp', pick:'Up to the pass', name:'Storm lamp', at:[.165,67], pages:[
+      { id:'stormlamp', pick:'Up to the pass', name:'Storm lamp', at:[.14,67], pages:[
         ['Into the Wind','yeti','The wind takes your matches, then your hat. Halfway up, something huge and white is sitting beside a dead lamp. It has been trying to light it with two stones and has got very good at being patient. You show it how. It carries the ladder the rest of the way.'],
-        ['The Light on the Pass','wisp','On the last night you light the last lamp, right at the top. Far below, a line of travelers stops, turns, and starts walking toward it. The wisp settles into the glass and stays there. It leaves you a lamp of your own, the kind no storm can put out.'] ],
-        px:[[0,-20,1,20,W2],[-2,-1,5,1,S2],[-2,-27,5,1,S2],[-1,-28,3,1,S2],[-2,-26,1,5,S2],[2,-26,1,5,S2],[-1,-26,3,5,LIT,1],[0,-25,1,3,[255,255,235],1],[-2,-21,5,1,S2]] },
+        ['The Light on the Pass','wisp','On the last night you light the last lamp, right at the top. Far below, a line of travelers stops, turns, and starts walking toward it. The wisp settles into the glass and stays there. It leaves you a lamp of your own, the kind no storm can put out.'] ] },
       { id:'paperlights', pick:'Down to the village', name:'Paper lanterns', at:[.27,67], pages:[
         ['Closed Doors','sheep','The first night, one curtain moves. The second night, somebody has left a jar of oil on a step. By the end of the week an old sheep is knitting under the lamp by the well, because, she says, the light is better out here. It isn’t the light. It’s that other people are there.'],
-        ['Every Window','gnome','You light the last lamp and turn around, and there is a candle in every window behind you. Somebody has brought a table out. Somebody has brought a drum. The children have made paper lanterns, far too many, so you take a string of them home. The wisp is in the red one.'] ],
-        px:[[-17,-31,1,31,W2],[17,-31,1,31,W2], ...Array.from({length:33},(_,i)=>[i-16,-30+Math.round(5*(1-((i-16)/16)**2)),1,1,CREAM]), ...[RED,LIT,BLUE,GREEN,RED].flatMap((c,i)=>{ const x = i*6-13, y = -29+Math.round(5*(1-((x+1)/16)**2)); return [[x,y,3,4,c,1],[x+1,y+1,1,2,[255,250,220],1],[x+1,y+4,1,1,GOLD]]; })] } ] },
+        ['Every Window','gnome','You light the last lamp and turn around, and there is a candle in every window behind you. Somebody has brought a table out. Somebody has brought a drum. The children have made paper lanterns, far too many, so you take a string of them home. The wisp is in the red one.'] ] } ] },
   { id:'giant', name:'The Sleeping Giant', art:'rockgolem', tint:'104,186,112', blurb:'The river has stopped. Something very large is lying in it.',
     pages:[
       ['The Quiet River','frog','You wake to a strange sound, and then you know what it is: nothing. The river has stopped. A frog sits in the mud beside your bucket, looking personally offended. “It’s the hill,” he says. “The hill has rolled over.” You walk upstream to have a look at this hill.'],
@@ -31,12 +27,10 @@ const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146]
     ends:[
       { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.628,63], pages:[
         ['Practice','hikerbear','On the first day it lifts a hand. On the second, only a finger. “That’s worse,” it rumbles. “That’s Tuesday,” says a bear with a walking stick, who has come to watch. By the end of the week the giant is sitting up, with a view it hasn’t had in a hundred years.'],
-        ['The Long View','titan','It stands. Birds pour out of its hair. The river comes roaring down behind it, and the frog is so happy that he forgets to complain. Before it walks off, the giant bends down and gives you a pebble from its pocket. It takes you, the bear and a cart to get it home.'] ],
-        px:[[-4,-7,9,7,S1],[-5,-5,11,5,S1],[-4,-8,7,1,S1],[-5,-1,11,1,S2],[3,-7,2,6,S2],[-4,-8,5,1,MOSS],[-5,-7,3,2,MOSS],[3,-8,1,1,MOSS],[-2,-5,1,1,[30,24,24]],[1,-5,1,1,[30,24,24]],[-1,-3,2,1,[70,66,74]]] },
+        ['The Long View','titan','It stands. Birds pour out of its hair. The river comes roaring down behind it, and the frog is so happy that he forgets to complain. Before it walks off, the giant bends down and gives you a pebble from its pocket. It takes you, the bear and a cart to get it home.'] ] },
       { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.03,61], pages:[
         ['Around','mole','A spadeful at a time, the ditch goes around the giant’s feet, past its elbow and under its beard. Moles turn up, because moles can’t help it. Some days you dig a yard and some days you dig a boot’s length. The ditch doesn’t seem to know the difference.'],
-        ['A River With a Bend in It','frog','The last bit of bank gives way by itself, and the water comes through laughing. In its sleep the giant smiles, and trails one hand in the new river. The frog moves in before it is even full. There is just enough current at your camp for a very small waterwheel.'] ],
-        px:[[-4,-1,10,1,BLUE],[-3,-10,5,1,W1],[-3,-2,5,1,W1],[-5,-8,1,5,W1],[3,-8,1,5,W1],[-4,-9,1,1,W1],[2,-9,1,1,W1],[-4,-3,1,1,W1],[2,-3,1,1,W1],[-1,-9,1,7,W2],[-4,-6,7,1,W2],[-1,-6,1,1,GOLD],[5,-7,1,7,W2],[-1,-6,6,1,W2],[-2,-1,2,1,[190,226,250]]] } ] },
+        ['A River With a Bend in It','frog','The last bit of bank gives way by itself, and the water comes through laughing. In its sleep the giant smiles, and trails one hand in the new river. The frog moves in before it is even full. There is just enough current at your camp for a very small waterwheel.'] ] } ] },
   { id:'book', name:'The Unwritten Book', art:'bookmouse', tint:'100,162,230', blurb:'Every page is blank. Every morning, one of them isn’t.',
     pages:[
       ['A Parcel for Nobody','bookmouse','A mouse with ink on his whiskers knocks on your tent pole. He has a parcel. There’s no name on it. Inside is a heavy book with a fine cover, and every page is blank. “It’s overdue,” he says sternly. “By about your whole life. You had better make a start.”'],
@@ -47,13 +41,11 @@ const TALES = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146]
     ends:[
       { id:'openbook', pick:'It’s for me', name:'The open book', at:[.955,83], pages:[
         ['Small Print','owl','Without an audience the lines get shorter, and truer. Some days there are three words. You find a page from two weeks ago and hardly recognize who wrote it. “That one complains a lot,” says the owl. “But they kept writing,” you say. The owl has no answer to that. It is a rare day.'],
-        ['The Last Page','bookmouse','You turn the last page, and there is another one behind it. You turn that, and there’s another. The mouse is trying hard not to look pleased. “Yes, well,” he says. “It’s that sort of book.” He sets it on a stump by your tent, open, where you’ll walk past it every morning.'] ],
-        px:[[-3,-4,7,4,W1],[-3,-4,7,1,W2],[-2,-3,1,3,W2],[2,-2,1,2,W2],[-5,-6,5,2,CREAM,1],[1,-6,5,2,CREAM,1],[-4,-7,4,1,[255,250,235],1],[1,-7,4,1,[255,250,235],1],[0,-6,1,2,RED],[-4,-6,3,1,[150,136,116]],[2,-5,3,1,[150,136,116]]] },
-      { id:'paperbirds', pick:'I’ll read it aloud', name:'Paper birds', at:[.56,17], pages:[
+        ['The Last Page','bookmouse','You turn the last page, and there is another one behind it. You turn that, and there’s another. The mouse is trying hard not to look pleased. “Yes, well,” he says. “It’s that sort of book.” He sets it on a stump by your tent, open, where you’ll walk past it every morning.'] ] },
+      { id:'paperbirds', pick:'I’ll read it aloud', name:'Paper birds', at:[.59,17], pages:[
         ['First Reading','sheep','Your voice shakes on the first page. By the third somebody laughs, in the right place. The next night there are more of them on the logs: a sheep, a goblin, two hares who only came for the soup. “Do the bit with the raccoon again,” says the goblin. The raccoon takes a bow.'],
-        ['Loose Pages','bookmouse','On the last night the wind gets into the book. Pages lift off, one after another, and fold themselves in the air. The mouse shouts at them about late fees. They circle your camp once and don’t leave. In the morning there’s a clean book on your doorstep, and it’s blank.'] ],
-        px:[...bird(0,0,1), ...bird(-11,5,1), ...bird(9,7,1), ...bird(-3,11,1)] } ] },
-]; })();
+        ['Loose Pages','bookmouse','On the last night the wind gets into the book. Pages lift off, one after another, and fold themselves in the air. The mouse shouts at them about late fees. They circle your camp once and don’t leave. In the morning there’s a clean book on your doorstep, and it’s blank.'] ] } ] },
+];
 const taleById = id => TALES.find(t=>t.id===id), KEEPS = TALES.flatMap(t=>t.ends);
 const keepsShown = () => KEEPS.filter(f=>state.tales.done[f.id] && !state.tales.away[f.id]);
 function newTales(){ state.tales = { now:{}, done:{}, away:{} }; }   // now: { id, quest, from, base, read, pick, need }. done: ending and the day you reached it

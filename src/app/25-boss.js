@@ -111,17 +111,8 @@ function bossNews(){
   if(X.open && !X.sure) return toast('New bounties are up', `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Choose who you fight this week.`, 'skull');
   toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Your quests deal damage until Sunday.`, 'skull');
 }
-// The hoard: an open chest where the boss stood, in the same format as FINDS (24). It fills up in four steps.
-function hoardChest(){
-  const X = R.boss, l = X.hoard >= X.hoardMax ? 4 : 1+Math.floor(3*X.hoard/X.hoardMax), W1 = [140,88,48], W2 = [92,56,34], IN = [38,22,18], G = [222,178,86], G2 = [255,228,140], G3 = [168,116,48], E = [240,122,44], E2 = [255,206,110];
-  const px = [[-6,-13,13,1,W2],[-7,-12,15,4,W1],[-7,-9,15,1,W2],[-6,-11,13,3,IN],[-4,-13,1,2,G],[4,-13,1,2,G],[-6,-8,13,2,IN],[-6,-8,1,2,W2],[6,-8,1,2,W2]];
-  if(l===1) px.push([-4,-7,3,1,G3],[1,-7,4,1,G3],[-3,-7,1,1,G2,1]);
-  if(l>1) px.push([-5,-7,11,1,G,1],[-3,-8,6,1,G,1],[-1,-8,1,1,G2,1],[3,-7,1,1,G2,1]);
-  if(l>2) px.push([-4,-8,9,1,G,1],[-2,-10,5,2,G,1],[-1,-10,1,1,G2,1],[2,-9,1,1,G2,1],[-4,-9,1,1,E,1],[4,-9,1,1,E,1]);
-  if(l>3) px.push([-4,-9,9,1,G,1],[-3,-10,7,1,G,1],[-1,-12,3,1,G,1],[-2,-11,5,1,G,1],[0,-14,1,1,E,1],[-1,-13,3,2,E,1],[0,-13,1,1,E2,1],[0,-11,1,1,E,1],[-4,-10,1,1,G2,1],[3,-11,1,1,G2,1],[-10,-1,2,1,G],[-9,-2,1,1,G2,1],[9,-1,2,1,G],[8,-2,2,1,G3]);
-  px.push([-6,-6,13,6,W1],[-6,-6,13,1,G],[-6,-3,13,1,W2],[-6,-1,13,1,W2],[-4,-6,1,6,G3],[4,-6,1,6,G3],[-1,-6,3,3,G],[0,-5,1,1,IN]);
-  return { id:'hoard'+l, at:[.635,66], px };
-}
+// The hoard: an open chest where the boss stood, filling up in four steps. Drawn in 55-items.
+const hoardChest = () => ({ id:'hoard'+(R.boss.hoard >= R.boss.hoardMax ? 4 : 1+Math.floor(3*R.boss.hoard/R.boss.hoardMax)), at:[.635,66] });
 const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
 function hoardHTML(){
   const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;

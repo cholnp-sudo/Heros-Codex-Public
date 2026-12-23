@@ -39,7 +39,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
-| 25-bounty.js | The bounty board: `makeBoard()` picks three posters a week (saved with the week, or in `state.boss.next`), the book of bosses, `MOUNTS` trophies on a pole. A new boss needs a line in `BOSSES` and `MOTES` (25), colours in 16, a model, and a trophy; `fam` says whose relic it leaves |
+| 25-bounty.js | The bounty board: `makeBoard()` picks three posters a week (saved with the week, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` and `MOTES` (25), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose relic it leaves |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty. Added up in `bossHits()` (25) |
 | 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
 | 27-vow.js | The morning vow: `VOW` numbers, card, screen, wax seal |
@@ -52,6 +52,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 45-friends.js | Friend cards |
 | 54-scenery.js | `Scenery`: mountains, trees, ground, clouds, birds, smoke, firelight. Called from 55 |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
+| 55-items.js | `ITEMS({ id })`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a drawing here |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the campfire canvas (`Camp`), sparks, sound, celebrations |
 | 60-changes.js | `mutate()`, ticking quests |
 | 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it. Ask the owner before changing the list |
@@ -69,7 +70,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 ## Away from the owner's computer (cloud sessions)
 - The owner may be on a phone and can't open `preview.html`. Work on a branch, never push to `main`, and push the branch before you stop: unpushed work can be lost.
 - Run `python3 tests/run.py`. Show new screens with `python3 tests/run.py --shot out.png "[data-act=boss]"` (it taps each selector in turn). Keep pictures out of the commit.
-- Commit the built files too. When the owner is happy, open a pull request to `main`. Merging it puts it online, so that is the owner's step. Say so in plain words.
+- Commit the built files too. When the owner is happy, open a pull request to `main`. Merging it puts it online: do it only when the owner says so in the chat, each time, or leave it to them. Say so in plain words.
 - If `main` moved on, merge it into the branch, run `./build.sh` again instead of fixing conflicts in built files by hand, and retest.
 
 ## Testing
