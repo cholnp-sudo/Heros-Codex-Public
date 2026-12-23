@@ -21,6 +21,8 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Quests** come in four kinds: **daily** (count toward your day's medal), **weekly** (aim for a few times a week; XP only), **side quests** (one-time; XP only), and **bubble quests** that log an amount, like 15 / 30 / 50 pages.
 - **Exercise group:** quests marked "counts as exercise" share one slot toward the day's medal. Do one; extras still earn XP.
 - **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up.
+- **XP is set for you.** The app works out what a quest is worth from its name, how long it takes and how often you do it. Pick Quick, Medium or Big if it guesses wrong. Days already played keep the XP they earned.
+- **The egg:** every hero starts with an egg by the campfire. Five days with at least one finished quest hatch it. They don't have to be in a row.
 - **Campfire:** your companion rests by a fire on the Quests page. The fire grows with the day's medal progress, the sky follows the clock and the weather follows the season.
 - **Streaks:** +10% XP from day 2 of a streak, +20% from day 7.
 - **Skills** each belong to one of six **abilities** (Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma). Quest XP goes to the skill, its ability and your character level. Levels need 1.5x more XP each time (1.2x from level 10 on), rounded up to the nearest 50.

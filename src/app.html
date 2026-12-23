@@ -69,6 +69,17 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .camp-scene{display:block;position:relative;width:100%;height:168px;overflow:hidden;border-block:1px solid rgba(217,173,85,.3);background:#141a30;text-align:left}
 .campslot{position:absolute;inset:0}
 .campcv{display:block;width:100%;height:168px;image-rendering:pixelated}
+.campwrap{position:relative}
+.eggchip{position:absolute;right:0;top:0;min-height:44px;padding:8px 10px;display:flex;align-items:flex-start}
+.eggchip span{padding:3px 9px;background:rgba(11,10,9,.62);font-size:13px;font-weight:700;color:var(--muted)}
+.eggchip.warm span,.eggchip.warm b{color:var(--gold)}
+.eggpips{display:flex;gap:10px;justify-content:center}
+.eggpips i{width:16px;height:16px;transform:rotate(45deg);border:1px solid var(--line-hi);background:var(--inset)}
+.eggpips i.on{background:linear-gradient(135deg,#ffe9a0,#f7a531 55%,#c9501c);border-color:#f7a531;box-shadow:0 0 10px rgba(247,165,49,.5)}
+.eggbig{display:grid;place-items:center;align-self:center;width:200px;height:170px;background:radial-gradient(circle,rgba(247,165,49,.2),rgba(0,0,0,0) 68%)}
+.worth{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.worth b{color:var(--gold);font-size:18px;white-space:nowrap}
+.tierrow output{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--gold);font-size:16px}
 .campname{position:absolute;left:10px;top:8px;padding:3px 9px;background:rgba(11,10,9,.62);font-size:13px;font-weight:700;color:var(--fg)}
 .camp.m-gold{border-color:var(--gold-hi);box-shadow:0 0 0 1px rgba(242,205,120,.35),0 0 26px rgba(240,194,76,.28)}
 .daybar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px 8px;padding:10px 12px 14px}
@@ -584,6 +595,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 /* ============ Rules (tweak here) ============ */
 const RULES = {
   weeklyPerWeek: 3,     // weekly quests count toward a 'full day' as if done 3 times a week
+  sideCapDays: 2,       // side quests can move a skill, ability or character at most 2 full days in one day
   minFullDay: 30,       // a skill with no daily or weekly quests still needs this much XP for a full day
   charBase: 300,        // (old XP curve, no longer used for levels)
   skillBase: 100,       // XP from skill level 1 to 2
@@ -3300,6 +3312,7 @@ function usedSprites(exceptId){
   const used = new Set();
   for(const s of state.skills){ if(s.id===exceptId) continue; (skillTrio(s) || []).forEach(p=>used.add(p.sprite)); }
   for(const ab in ABILITY_PETS) ABILITY_PETS[ab].forEach(x=>used.add(x[0]));
+  if(state.egg) used.add(state.egg.sprite);
   return used;
 }
 // Build a set for a skill: a themed trio if the name suggests one, otherwise picks from each tier.
@@ -3326,6 +3339,7 @@ function skillTrio(s){
 function petDefs(){
   const st = STARTERS.find(x=>x[0]===state.profile.starter) || STARTERS[0];
   const out = [{ id:st[0], group:'starter', sprite:st[1], form:'base', starter:true, pal: starterPal(st[1]), name:st[2], desc:st[3], how:'Starter companion' }];
+  if(state.egg){ const kind = CREATURES[state.egg.sprite] || 'Companion'; out.push({ id:'p_egg', group:'egg', sprite:state.egg.sprite, form:'base', name:`Ember ${kind}`, desc:'Hatched beside your campfire after days of steady warmth. You are the first face it ever saw.', how:`Keep the egg warm for ${EGG_DAYS} days` }); }
   for(const s of state.skills){
     let trio = skillTrio(s);
     if(!trio){ s.pets = generatePets(s); trio = s.pets; }   // older custom skills get their set the first time they're seen
@@ -3342,7 +3356,7 @@ function petDefs(){
 // "Whiskers, the Cat" once you name a companion; otherwise just its kind.
 const petNick = p => ((state.petNames||{})[p.id] || '').trim();
 const petTitle = p => petNick(p) ? `${petNick(p)}, the ${p.name}` : p.name;
-const petOrigin = p => p.starter ? 'Starter companion' : p.group==='ability' ? `${ABILITY_NAME[p.ability]} companion` : skillById(p.skill).name;
+const petOrigin = p => p.starter ? 'Starter companion' : p.group==='egg' ? 'Campfire egg' : p.group==='ability' ? `${ABILITY_NAME[p.ability]} companion` : skillById(p.skill).name;
 // Starter companions can be recoloured. Only the body colours change: light, dark-detail and accent colours stay.
 const STARTER_COLORS = [['','Original',null],['red','Red',[0,72,48]],['yellow','Yellow',[48,90,55]],['blue','Blue',[215,70,50]],['black','Black',[230,8,17]]];
 function starterPal(sprite){
@@ -3360,10 +3374,78 @@ const DEFAULT_CONDITIONS = () => [
   { id:'exhausted', name:'Exhausted', desc:'Didn’t sleep well',     icon:'moon', kind:'bad'  },
   { id:'happy',     name:'Happy',     desc:'In good spirits',           icon:'sun',  kind:'good' },
 ];
+/* ============ Balance: the app decides what every quest is worth ============ */
+const SIZES = [['quick','Quick'],['medium','Medium'],['big','Big']];
+const SIZE_XP = { quick:10, medium:20, big:30 }, SIDE_XP = { quick:30, medium:60, big:100 };
+const SIZE_HINT = { quick:'About 10 minutes or less.', medium:'About 15 to 40 minutes.', big:'45 minutes or more, or a real effort.' };
+const SIDE_HINT = { quick:'Done within an hour.', medium:'Takes an afternoon.', big:'Takes days of work.' };
+// Minutes to XP. The first minutes are worth the most, so showing up always counts and marathons never take over.
+const TIME_XP = [[0,0],[5,5],[10,10],[20,15],[30,20],[60,30],[90,35],[120,40]];
+const TIER_AMOUNTS = { min:[30,60,90], pages:[15,30,50], reps:[10,20,30], miles:[1,3,5], km:[2,5,8], sets:[1,2,3] };
+function xpForMinutes(m){ let i = 1; while(i < TIME_XP.length-1 && TIME_XP[i][0] < m) i++; const [a,x] = TIME_XP[i-1], [b,y] = TIME_XP[i]; return Math.min(40, x + (y-x)*Math.max(0,m-a)/(b-a)); }
+const sizeForMinutes = m => m<=12 ? 'quick' : m<45 ? 'medium' : 'big';
+const QUICK_WORDS = /\b(brush\w*|floss\w*|teeth|water|hydrat\w*|vitamins?|meds?|medicine|medication|pills?|supplements?|creatine|journal\w*|reflect\w*|gratitude|grateful|stretch\w*|weigh\w*|shower\w*|skin ?care|sunscreen|make (my |the |your )?bed|call|text|email|reach out|pray\w*|breath\w*|posture|wake up|bedtime|go to bed|no|avoid|skip|without|(?:track|log) (?:my |the )?(?:calories|food|meals?|macros|spending|water|sleep|mood|weight)|protein|dishes|tidy)\b/;
+const BIG_WORDS = /\b(work ?outs?|gym|strength|weights?|weight ?lifting|lift\w*|cardio|run|runs|running|jog\w*|rides?|riding|cycl\w*|bik(e|es|ing)|peloton|swim\w*|row|rowing|hik(e|es|ing)|climb\w*|spin|crossfit|martial arts|soccer|basketball|tennis|deep clean\w*|study|studying|homework|project|marathon)\b/;
+const BIG_SIDE = /\b(projects?|finish\w*|trips?|travel\w*|build\w*|renovat\w*|paint|garage|basement|move|moving|novel|course|exam|certif\w*|marathon|race|century|website|essay|thesis|paper|taxes)\b/;
+// A quest's size from its name. '' when the name gives nothing away.
+function sizeFromName(name, side){
+  const n = String(name||'').toLowerCase(), hr = n.match(/(\d+(?:\.\d+)?)\s*-?\s*(?:h|hrs?|hours?)\b/), mi = n.match(/(\d+)\s*-?\s*(?:m|mins?|minutes?)\b/), pg = n.match(/(\d+)\s*-?\s*pages?\b/);
+  if(side) return BIG_SIDE.test(n) ? 'big' : /\b(call|text|email|book an?|schedule|return|buy|order|mail|cancel|renew|print)\b/.test(n) ? 'quick' : '';
+  if(hr || mi || pg) return sizeForMinutes((hr ? hr[1]*60 : 0) + (mi ? +mi[1] : 0) + (pg ? pg[1]*2 : 0));
+  return QUICK_WORDS.test(n) ? 'quick' : BIG_WORDS.test(n) ? 'big' : '';
+}
+const sizeOf = t => t.size || sizeFromName(t.name, t.cadence==='side') || 'medium';
+// Rough minutes for one unit, for units that can be turned into time.
+function unitMinutes(unit, name){ const n = String(name||'').toLowerCase(), wheels = /\b(rides?|riding|cycl\w*|bik\w*|peloton|spin)\b/.test(n), walk = /\b(walk\w*|hik\w*)\b/.test(n), mile = wheels ? 4 : walk ? 19 : 11;
+  return { min:1, pages:2, sets:4, miles:mile, km:mile/1.609 }[unit] || 0; }
+function balancedTiers(t){
+  const L = t.tiers.map(x=>({...x})).sort((a,b)=>a.amt-b.amt), per = unitMinutes(t.unit, t.name), top = L[L.length-1].amt, cap = SIZE_XP[sizeOf(t)];
+  const r5 = v => Math.max(5, Math.round(v/5)*5); L.forEach(x=>{ x.xp = r5(per ? xpForMinutes(x.amt*per) : cap*(.4+.6*x.amt/top)); });
+  for(let i=L.length-2;i>=0;i--) L[i].xp = Math.max(5, Math.min(L[i].xp, L[i+1].xp-5));   // every bigger bubble is worth more
+  for(let i=1;i<L.length;i++) L[i].xp = Math.max(L[i].xp, L[i-1].xp+5);
+  return L;
+}
+function balanced(t){ return t.type==='tiers' ? { tiers: balancedTiers(t) } : { xp: (t.cadence==='side' && !t.repeat ? SIDE_XP : SIZE_XP)[sizeOf(t)] }; }
+const BAL_KEYS = ['type','xp','unit','tiers','target','perWeek'], balSnap = t => Object.fromEntries(BAL_KEYS.map(k=>[k, t[k]]));
+// Older saves had hand-typed XP. Convert once: days before today keep the values they were earned with.
+function rebalance(s){
+  const today = todayKey(), news = [];
+  for(const t of s.tasks){
+    if(t.retired || t.deleted || (t.type!=='once' && t.type!=='tiers')) continue;
+    const side = t.cadence==='side', old = JSON.parse(JSON.stringify(balSnap(t)));
+    if(t.type==='once' && !t.size && !sizeFromName(t.name, side)){   // the name says nothing: use the old value as a clue
+      if(side){ if(t.xp>=100) t.size = 'big'; else if(t.xp<=30) t.size = 'quick'; } else if(t.xp<=12) t.size = 'quick'; else if(t.xp>30) t.size = 'big'; }
+    Object.assign(t, balanced(t)); const top = x => x.type==='tiers' ? Math.max(...x.tiers.map(y=>y.xp)) : x.xp;
+    if(JSON.stringify(balSnap(t).tiers||t.xp) === JSON.stringify(old.tiers||old.xp)) continue;
+    (t.hist = t.hist || []).push(Object.assign({ until: today }, old)); news.push([t.name, top(old), top(t), t.type==='tiers']);
+  }
+  s.balance = { v:1, from: today }; if(news.length) s.balance.news = news;
+}
+/* ============ The campfire egg ============ */
+const EGG_DAYS = 5;
+function newEgg(){
+  const today = todayKey(), used = usedSprites(), pool = TIER_POOLS[0].filter(x=>SPR[x] && !used.has(x)), from = pool.length ? pool : TIER_POOLS[0];
+  state.egg = { sprite: from[Math.floor(Math.random()*from.length)], from: (state.created||today) >= addDays(today,-3) ? (state.created||today) : today };   // someone who just started gets credit for their first days
+}
+const eggHue = () => { const p = (SPR[state.egg.sprite]||{}).pal, c = p && (p.a || Object.values(p)[0]); return c ? c : [30,60,50]; };   // the shell hints at what is inside
+const EGG_W = [4,6,8,8,10,10,12,12,12,12,12,12,10,10,8];
+const EGG_CRACKS = [[], [[7,3],[8,4],[7,5]], [[6,5],[5,6],[6,7]], [[8,6],[9,7],[8,8],[9,9]], [[4,7],[3,8],[4,9],[5,8],[7,8],[6,9],[2,7],[10,8]]];
+function eggPixels(warm){
+  const [h,sat,lit] = eggHue(), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), tone = d => hslc(h, S*(d>14?.55:1), Math.max(10,Math.min(94,L+d))), spots = new Set(['4,4','5,4','4,5','8,9','9,9','8,10','3,10','6,12','9,4']);
+  const crack = new Set(EGG_CRACKS.slice(0,Math.min(warm,4)+1).flat().map(p=>p.join()));
+  const inside = (x,y)=> y>=0 && y<EGG_W.length && x>=6-EGG_W[y]/2 && x<6+EGG_W[y]/2;
+  for(let y=-1;y<=EGG_W.length;y++) for(let x=-1;x<=12;x++){
+    if(!inside(x,y)){ if(inside(x-1,y)||inside(x+1,y)||inside(x,y-1)||inside(x,y+1)) px.push([x+1,y+1,'#100a08']); continue; }
+    const at = x+','+y, side = (x-5.5)/6 + (y-6)/14;
+    px.push([x+1,y+1, crack.has(at) ? '#2a1510' : spots.has(at) ? tone(side>.35?-22:-13) : side<-.55 ? tone(28) : side<.05 ? tone(20) : side<.5 ? tone(10) : tone(0)]);
+  }
+  return px;
+}
+function eggArt(width, warm){ return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(eggPixels(warm))}</svg>`; }
 function defaultState(){
   const t = todayKey();
   return {
-    v: SCHEMA, created: t,
+    v: SCHEMA, created: t, balance: { v:1, from: t },
     profile: { name: '', portrait: '', title: '', pet: 'p_cat', starter: 'p_cat' },
     conditionDefs: DEFAULT_CONDITIONS(), conditions: {}, pets: {},
     skills: [
@@ -3403,7 +3485,7 @@ function SAMPLE_TASKS(){
 }
 function demoState(){
   const s = defaultState(); const t = todayKey();
-  s.profile.name = 'Sample Hero'; s.tasks = SAMPLE_TASKS();
+  s.profile.name = 'Sample Hero'; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const days = 26; s.created = addDays(t, -days);
   for(let i=days; i>=1; i--){
@@ -3418,6 +3500,7 @@ function demoState(){
   }
   s.log[addDays(t,-6)].s_museum = 1;
   s.log[t] = { q_create: 30 };
+  s.egg = { sprite:'axolotl', from: addDays(t,-3) };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
 }
@@ -3433,6 +3516,7 @@ function migrate(s){
     if(!s.skills.some(k=>k.id==='pliability')) s.skills.splice(0, 0, { id:'pliability', name:'Pliability', icon:'leaf', ability:'DEX', titles:['Limber','Supple as a Willow'] });
   }
   s.v = SCHEMA;
+  if(!s.balance) rebalance(s);
   return s;
 }
 function ensurePetSince(s){ if(s && s.profile && !s.profile.petSince) s.profile.petSince = todayKey(); if(s && s.profile && !s.travelLog) s.travelLog = [{ pet: s.profile.pet || '', from: todayKey() }]; return s; }
@@ -3473,6 +3557,7 @@ let state = load();
 let firstRun = false;
 if(!state){ state = DEMO ? demoState() : defaultState(); firstRun = !DEMO; save(); }
 else if(loadIssue) save();
+if(!state.egg){ newEgg(); save(); }
 
 /* ============ Engine ============ */
 function stepUp(r, lvl){ const g = lvl >= RULES.lateFrom ? RULES.lateGrowth : RULES.growth; return Math.ceil(r*g/RULES.roundTo)*RULES.roundTo; }
@@ -3586,8 +3671,8 @@ function achDefs(){
 }
 
 function compute(){
-  const today = todayKey();
-  let start = state.created || today;
+  const today = todayKey(); if(!state.egg) newEgg();
+  let start = state.created || today, eggWarm = 0; const balFrom = (state.balance||{}).from || '9999';
   for(const k in state.log) if(k < start) start = k;
   for(const k in (state.journal||{})) if(k < start) start = k;      // days with a journal entry or conditions count as history too
   for(const k in (state.conditions||{})) if(k < start) start = k;
@@ -3610,7 +3695,7 @@ function compute(){
       for(const [ab] of ABILITIES){ uAb[ab] = Math.max(uAb[ab]||0, F.abilities[ab]||0); F.abilities[ab] = uAb[ab]; }
     }
     const e = state.log[k] || {};
-    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}; let wsToday = 0, levelUps = 0;
+    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0, levelUps = 0;
     for(const t of tasks){
       const val = e[t.id] || 0, active = isActive(t,k), counts = active && !noMedal(t), tc = cfgAt(t,k);
       if(counts && t.oneOf) gCap[t.oneOf] = Math.max(gCap[t.oneOf]||0, possibleXP(tc));
@@ -3623,7 +3708,7 @@ function compute(){
         if(counts){ const got = Math.min(b, possibleXP(tc)); if(t.oneOf) gEarn[t.oneOf] = Math.max(gEarn[t.oneOf]||0, got); else earned += got; }
         xp += x; c.total += x; c.quests++;
         if(skillXP[t.skill]==null){ skillXP[t.skill]=0; skillQty[t.skill]={}; skillCount[t.skill]=0; }
-        skillXP[t.skill] += x; skillCount[t.skill]++; dayX[t.skill] = (dayX[t.skill]||0) + x;
+        skillXP[t.skill] += x; skillCount[t.skill]++; dayX[t.skill] = (dayX[t.skill]||0) + x; if(isSide(t) && k >= balFrom) sideX[t.skill] = (sideX[t.skill]||0) + x;
         const u = unitOf(t); if(u) skillQty[t.skill][u] = (skillQty[t.skill][u]||0) + items[t.id].qty;
         hit.add(t.skill);
         if(isSide(t)){ c.sideDone++; sideDone[t.id] = k; }
@@ -3634,15 +3719,17 @@ function compute(){
     if(state.petPets && state.petPets[k]){ xp += 1; c.total += 1; }   // daily pet: 1 XP to your character
     // Each day's XP becomes progress measured against that day's own quests, so earned levels never drop.
     if(xp > 0){
-      uChar += xp / fullDay(k, ()=>true);
+      const grow = (x, side, pot) => (x-side)/pot + Math.min(side/pot, RULES.sideCapDays), abS = {};
+      uChar += grow(xp, Object.values(sideX).reduce((a,b)=>a+b,0), fullDay(k, ()=>true));
       const abX = {};
-      for(const sid in dayX){ const lvBefore = levelFromDays(uSkill[sid]||0).level; uSkill[sid] = (uSkill[sid]||0) + dayX[sid] / fullDay(k, t=>t.skill===sid); if(levelFromDays(uSkill[sid]).level > lvBefore) levelUps++; const ab = abilityOf(sid); abX[ab] = (abX[ab]||0) + dayX[sid]; }
-      for(const ab in abX) uAb[ab] = (uAb[ab]||0) + abX[ab] / fullDay(k, t=>abilityOf(t.skill)===ab);
+      for(const sid in dayX){ const lvBefore = levelFromDays(uSkill[sid]||0).level; uSkill[sid] = (uSkill[sid]||0) + grow(dayX[sid], sideX[sid]||0, fullDay(k, t=>t.skill===sid)); if(levelFromDays(uSkill[sid]).level > lvBefore) levelUps++; const ab = abilityOf(sid); abX[ab] = (abX[ab]||0) + dayX[sid]; abS[ab] = (abS[ab]||0) + (sideX[sid]||0); }
+      for(const ab in abX) uAb[ab] = (uAb[ab]||0) + grow(abX[ab], abS[ab]||0, fullDay(k, t=>abilityOf(t.skill)===ab));
     }
     { const abHit = new Set([...hit].map(abilityOf));
       for(const ab of abHit){ const xp = state.skills.filter(x=>x.ability===ab).reduce((a,x)=>a+(skillXP[x.id]||0),0), lv = levelFromDays(uAb[ab]||0).level;
         for(const L of [5,10,15]) if(lv>=L && !petDates[`p_ab_${ab}_${L}`]) petDates[`p_ab_${ab}_${L}`] = k; } }
     for(const sid of hit){ const lv = levelFromDays(uSkill[sid]||0).level; if(lv>=5 && !petDates[`p_${sid}_5`]) petDates[`p_${sid}_5`] = k; if(lv>=10 && !petDates[`p_${sid}_10`]) petDates[`p_${sid}_10`] = k; if(lv>=15 && !petDates[`p_${sid}_15`]) petDates[`p_${sid}_15`] = k; }
+    if(hit.size && k >= state.egg.from && ++eggWarm === EGG_DAYS) petDates.p_egg = k;   // a day with any finished quest keeps the egg warm
     // skill-level streaks (any quest of that skill)
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
@@ -3677,7 +3764,7 @@ function compute(){
   const loyalty = {}, TL = state.travelLog;
   for(const k in days){ if(k >= today) continue; const pts = MEDAL_POINTS[days[k].medal]; if(!pts) continue;
     let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(who) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone };
+  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, egg: { warm: Math.min(EGG_DAYS, eggWarm), hatched: !!petDates.p_egg, today: Object.keys(state.log[today]||{}).length > 0 } };
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
   const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0 };
@@ -3766,6 +3853,10 @@ function topbarHTML(){
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
+  const E = R.egg, egg = E.hatched ? '' : `<button class="eggchip ${E.today?'warm':''}" data-act="egg" aria-label="Mysterious egg: ${E.warm} of ${EGG_DAYS} warm days"><span>Egg <b class="num">${E.warm}/${EGG_DAYS}</b></span></button>`;
+  return `<div class="campwrap">${sceneHTML()}${egg}</div>`;
+}
+function sceneHTML(){
   const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';
   return def ? `<button class="camp-scene" data-act="pet" data-id="${def.id}" aria-label="${esc(petTitle(def))}, resting by the campfire">${slot}<span class="campname">${esc(petNick(def) || def.name)}</span></button>` : `<div class="camp-scene">${slot}</div>`;
 }
@@ -3969,7 +4060,7 @@ function viewTrophies(){
   }).join('');
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]); const ownedN = pets.filter(p=>R.pets[p.id]).length;   // ability shinies stay hidden until their normal form is found
   const petCardHTML = p=>{ const got = !!R.pets[p.id];
-    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
+    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, R.egg.warm) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
   return `<div class="rule">Medals</div>
   <div class="medalcount">
     ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
@@ -3986,7 +4077,7 @@ function viewTrophies(){
   </div></section>
   <div class="rule">Companions · ${ownedN}/${pets.length}</div>
   <p class="hint" style="margin:-8px 0 0;text-align:center">Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests. Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.</p>
-  ${[['starter','Starter'],['skill','Skill companions'],['ability','Ability companions']].map(([g,label])=>`<div class="label" style="text-align:center">${label}</div><div class="pets ${g==='skill'?'pets4':''}">${pets.map((p,i)=>[p,i]).filter(([p])=>p.group===g).map(([p])=>petCardHTML(p)).join('')}</div>`).join('')}
+  ${[['starter','Starter and egg'],['skill','Skill companions'],['ability','Ability companions']].map(([g,label])=>`<div class="label" style="text-align:center">${label}</div><div class="pets ${g==='skill'?'pets4':''}">${pets.map((p,i)=>[p,i]).filter(([p])=>(p.group==='egg' ? 'starter' : p.group)===g).map(([p])=>petCardHTML(p)).join('')}</div>`).join('')}
   <div class="rule">Achievements · ${got}/${defs.length}</div>
   <div class="achs">${achs}</div>`;
 }
@@ -4365,7 +4456,7 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  let W = 0, bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
+  let W = 0, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, running = false, seen = true;
   const mix = (a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), css = c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
@@ -4449,6 +4540,14 @@ const Camp = (()=>{
       if(moving){ if(t>blinkAt+140) blinkAt = t+2200+Math.random()*3200; else if(t>blinkAt) put(pet.lids,1); }
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1,y1+y+1,'#fff6b0',a); });
     }
+    // the egg, rocking more often the closer it is to hatching
+    if(!R.egg.hatched){
+      const key = [state.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
+      if(key!==eggKey){ eggKey = key; eggC = document.createElement('canvas'); eggC.width = 14; eggC.height = 17; const c = eggC.getContext('2d'); for(const [x,y,col] of eggPixels(R.egg.warm)){ c.fillStyle = col; c.fillRect(x,y,1,1); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(16,18,52,${dark*.3})`; c.fillRect(0,0,14,17); }
+      const ex = eggX(), beat = 7-R.egg.warm*1.2, ph = s%beat, rock = moving && R.egg.warm && ph<.9 ? Math.round(Math.sin(ph*21)) : 0;
+      oval(ex, 80, 7, 1.6, '#000', .32); if(R.egg.today) oval(ex, 74, 11, 10, '#ff9a3c', .13*flick);
+      g.drawImage(eggC,0,0,14,9,ex-7+rock,64,14,9); g.drawImage(eggC,0,9,14,8,ex-7,73,14,8);
+    }
     if(!moving) return;
     if(Math.random() < .12+ratio*.6) parts.push({ x:fx+(Math.random()-.5)*(4+ratio*8), y:fy-6-ratio*12, vx:(Math.random()-.5)*6, vy:-10-Math.random()*14, life:1.4+Math.random(), c: ratio>=RULES.medals.gold ? '#ffe9a0' : '#f7a531' });
     parts = parts.filter(p=>(p.life -= 1/FPS)>0);
@@ -4472,9 +4571,11 @@ const Camp = (()=>{
     seen = true; draw(performance.now()); start();
   }
   function cheer(){ if(STILL.matches || !W) return; hopAt = performance.now(); parts = parts.filter(p=>!p.heart); if(pet) for(let i=0;i<3;i++) parts.push({ heart:true, x:W*.27-4+(i-1)*11, y:38+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
+  const eggX = () => Math.round(W*.27 + (W*.58 - W*.27)*.6);
+  function onEgg(e){ if(R.egg.hatched || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-eggX())<=11 && y>56; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*.58, y:r.top+r.height*.82 } : null; }
-  return { mount, cheer, firePoint };
+  return { mount, cheer, firePoint, onEgg };
 })();
 
 /* ============ Sparks & sound ============ */
@@ -4531,7 +4632,7 @@ function celebrate(before){
   if(after.lvl > before.lvl) showCelebration({ kind:'level', kicker:'Level up', art:shieldArt(after.lvl), what:`You reached level ${after.lvl}`, more:improved.map(s=>`${s.name} is now level ${after.skills[s.id]}`), titles:newTitles.map(t=>t.name) });
   else if(improved.length){ const s = improved[0]; showCelebration({ kind:'level', kicker:'Skill up', art:shieldArt(after.skills[s.id]), what:`${s.name} is now level ${after.skills[s.id]}`, more:improved.slice(1).map(x=>`${x.name} is now level ${after.skills[x.id]}`), titles:newTitles.map(t=>t.name) }); }
   const newPets = petDefs().filter(p=>R.pets[p.id] && !before.pets.has(p.id));
-  for(const p of newPets) showCelebration({ kind:'pet', kicker:p.rare ? 'Something is shimmering' : 'Someone is at the edge of camp', opened:p.rare ? 'A shiny companion!' : p.form==='legend' ? 'A legendary companion!' : 'New companion', pet:p, what:p.name });
+  for(const p of newPets) showCelebration({ kind:'pet', kicker:p.group==='egg' ? 'The egg is hatching' : p.rare ? 'Something is shimmering' : 'Someone is at the edge of camp', opened:p.rare ? 'A shiny companion!' : p.form==='legend' ? 'A legendary companion!' : 'New companion', pet:p, what:p.name });
   const order = {'':0,bronze:1,silver:2,gold:3};
   if(order[after.medal] > order[before.medal]){
     if(after.medal==='gold') showCelebration({ kind:'gold', kicker:'Gold day', art:`<div class="coin gold xl">${svg('crown')}</div>`, what:'A day worthy of legend', more:['The campfire is roaring.'] });
@@ -4557,7 +4658,7 @@ function nextCelebration(){
   el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1;
   const p = o.pet, titles = o.titles && o.titles.length ? `<div class="chip gold"><span class="dot"></span>New title: ${esc(o.titles.join(', '))}</div>` : '';
   el.innerHTML = `${p ? '<div class="flash"></div>' : ''}<div class="box"><div class="kicker">${esc(o.kicker)}</div>
-    <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
+    <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
     <div class="tail"><div class="what">${esc(o.what)}</div>${p ? `<p class="petdesc">${esc(p.desc)}</p>` : ''}${(o.more||[]).map(x=>`<div class="more">${esc(x)}</div>`).join('')}${titles}<div class="tap">Tap to continue</div></div></div>`;
   let open = !p, timer = 0;
   const reveal = ()=>{ if(open) return; open = true; clearTimeout(timer); el.classList.add('open'); el.querySelector('.kicker').textContent = o.opened; sfx('reveal'); const [x,y] = mid(); Fx.burst(x, y, p.rare ? ['#fff6b0','#a0d2ff','#ffffff'] : p.form==='legend' ? GOLD_SPARKS : ['#9fb4ff','#ffe9a0','#ffffff'], 46, 420); };
@@ -4683,14 +4784,14 @@ function confirmDelete(title, body, onYes){
 function abilitySelect(id, sel){ return `<select id="${id}">${ABILITIES.map(([ab,n])=>`<option value="${ab}" ${ab===sel?'selected':''}>${n} (${ab})</option>`).join('')}</select>`; }
 function taskSheet(id, preset){
   const t = id ? state.tasks.find(x=>x.id===id) : {name:'', skill: state.skills[0] ? state.skills[0].id : '__new', type:'once', xp: preset==='side' ? 50 : 30, cadence: preset==='daily' ? undefined : preset};
-  let type = t.type==='once' ? 'once' : 'tiers', icon = 'star', cadence = isSide(t) ? 'side' : isWeekly(t) ? 'weekly' : 'daily';
+  let size = t.size || '', type = t.type==='once' ? 'once' : 'tiers', icon = 'star', cadence = isSide(t) ? 'side' : isWeekly(t) ? 'weekly' : 'daily';
   const tiers = t.type==='tiers' ? t.tiers.map(x=>({...x})) : TIME_TIERS();
   const unit = t.type==='tiers' ? t.unit : 'min';
   const opts = state.skills.map(s=>`<option value="${s.id}" ${s.id===t.skill?'selected':''}>${esc(s.name)} · ${ABILITY_NAME[s.ability]}</option>`).join('') + `<option value="__new" ${!state.skills.length?'selected':''}>+ New skill…</option>`;
   const custom = !UNIT_PRESETS.some(x=>x[0]===unit);
   const tierRow = i => `<div class="tierrow"><span class="label f-tlab">Bubble ${i+1}</span><input class="f-tn" id="f-tn${i}" maxlength="24" value="${esc(tiers[i]&&tiers[i].name||'')}" aria-label="Bubble ${i+1} name" placeholder="Name">
       <input id="f-amt${i}" type="number" inputmode="numeric" min="1" value="${tiers[i]?tiers[i].amt:''}" aria-label="Bubble ${i+1} amount" placeholder="Amount">
-      <input id="f-xp${i}" type="number" inputmode="numeric" min="1" value="${tiers[i]?tiers[i].xp:''}" aria-label="Bubble ${i+1} XP" placeholder="XP"></div>`;
+      <output id="f-xp${i}" class="num" aria-label="Bubble ${i+1} XP"></output></div>`;
   openSheet(`<h2>${id ? (isSide(t)?'Edit side quest':'Edit quest') : (preset==='side'?'New side quest':preset==='weekly'?'New weekly quest':preset==='daily'?'New daily quest':'New quest')}</h2>
     <div class="field"><label for="f-tname">Quest</label><input id="f-tname" value="${esc(t.name)}" placeholder="${(preset==='side'||isSide(t)) ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" autocomplete="off"></div>
     <div class="field"><label for="f-tskill">Skill it trains</label><select id="f-tskill">${opts}</select></div>
@@ -4701,14 +4802,13 @@ function taskSheet(id, preset){
     <div class="field"><label>How often</label><div class="seg seg3"><button type="button" id="f-daily">Daily</button><button type="button" id="f-weekly">Weekly</button><button type="button" id="f-side">Side quest</button></div>
       <span class="hint" id="f-cad-hint"></span></div>
     <div class="field" id="f-pw-wrap"><label for="f-pw">Times per week</label><select id="f-pw">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===perWeek(t)?'selected':''}>${n} time${n>1?'s':''} a week</option>`).join('')}</select>
-      <span class="hint">How often you plan to do it. This sets how much it counts toward a full day for leveling.</span></div>
+      <span class="hint">How often you plan to do it. The app uses this to balance your leveling.</span></div>
     <label class="checkrow" id="f-rep-wrap"><input type="checkbox" id="f-rep" ${t.repeat?'checked':''}> <span>Repeatable<br><span class="hint">Stays on your side quest board after you complete it, so you can do it again any day. There\u2019s still no schedule.</span></span></label>
     <label class="checkrow" id="f-ex-wrap"><input type="checkbox" id="f-ex" ${t.oneOf==='exercise'?'checked':''}> <span>Counts as exercise<br><span class="hint">Only one exercise a day counts toward day medals. Extra ones still earn XP.</span></span></label>
     <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once" aria-pressed="${type==='once'}">Checkbox</button><button type="button" id="f-tiers" aria-pressed="${type==='tiers'}">Bubbles</button></div></div>
     <label class="checkrow" id="f-log-wrap"><input type="checkbox" id="f-log" ${t.log?'checked':''}> <span>Log how much you did<br><span class="hint" id="f-log-hint"></span></span></label>
     <div id="f-log-unit-wrap"><div class="field"><label for="f-lunit">Log it in</label><select id="f-lunit">${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===(t.logUnit||'miles')?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${t.logUnit && !UNIT_PRESETS.some(x=>x[0]===t.logUnit)?'selected':''}>Custom…</option></select></div>
       <div class="field" id="f-lcunit-wrap"><label for="f-lcunit">Custom unit</label><input id="f-lcunit" maxlength="20" value="${t.logUnit && !UNIT_PRESETS.some(x=>x[0]===t.logUnit)?esc(t.logUnit):''}" placeholder="e.g. laps, songs" autocomplete="off"></div></div>
-    <div class="field" id="f-once-wrap"><label for="f-txp">XP when done</label><input id="f-txp" type="number" inputmode="numeric" min="1" step="5" value="${t.xp||30}"></div>
     <div id="f-tiers-wrap" style="display:flex;flex-direction:column;gap:10px">
       <div class="field"><label for="f-unit">Measured in</label><select id="f-unit">
         ${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===unit?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${custom?'selected':''}>Custom…</option></select></div>
@@ -4718,16 +4818,35 @@ function taskSheet(id, preset){
       ${[0,1,2].map(tierRow).join('')}
       <span class="hint">Tap a bubble to log it, tap it again to clear it. The biggest bubble is the most XP the quest gives in a day. Leave bubble 3 empty if you only want two.</span>
     </div>
+    <div class="field" id="f-size-wrap"><label>How big is it?</label><div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
+    <div class="worth"><span class="hint" id="f-worth-hint"></span><b class="num" id="f-worth"></b></div>
     <p class="hint" id="f-err" style="color:var(--err)" hidden></p>
     <button class="btn primary block" id="f-save">${id?'Save quest':'Add quest'}</button>
     ${id ? `<button class="btn danger block" id="f-del">Delete ${isSide(t)?'side quest':'quest'}</button>` : ''}
     ${id && (!isSide(t) || t.repeat) ? `<button class="btn ${t.retired?'gold':'danger'} block" id="f-retire">${t.retired?'Bring back this quest':'Retire this quest'}</button><p class="hint" style="margin:0">Retiring hides a quest from your daily list. The XP you already earned from it stays.</p>`:''}
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     const q = x=>root.querySelector(x);
+    // The quest as filled in so far, and what the app says it is worth.
+    const unitNow = ()=> q('#f-unit').value==='__custom' ? q('#f-cunit').value.trim().replace(/\s+/g,' ').slice(0,20) : q('#f-unit').value;
+    const draft = ()=>({ name:q('#f-tname').value.trim(), type, unit:unitNow(), size: size || undefined, cadence: cadence==='daily' ? undefined : cadence, repeat: cadence==='side' && q('#f-rep').checked || undefined });
+    const amounts = ()=>[0,1,2].map(i=>({ amt:parseInt(q('#f-amt'+i).value,10), i })).filter(x=>x.amt>0).sort((a,b)=>a.amt-b.amt);
+    const worth = ()=>{
+      const d = draft(), timed = type==='tiers' && !!unitMinutes(d.unit, d.name), sz = sizeOf(d), one = cadence==='side' && !d.repeat; let xp = 0;
+      [0,1,2].forEach(i=>q('#f-xp'+i).textContent = '');
+      if(type==='tiers'){ const A = amounts(); if(A.length) balancedTiers(Object.assign(d, {tiers:A})).forEach(x=>{ q('#f-xp'+x.i).textContent = x.xp; xp = Math.max(xp, x.xp); }); }
+      else xp = balanced(d).xp;
+      q('#f-size-wrap').hidden = timed;
+      root.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.size===sz));
+      q('#f-worth').textContent = xp ? `${type==='tiers'?'Up to ':''}${xp} XP` : '';
+      q('#f-worth-hint').textContent = timed ? 'Worked out from how long each amount takes.' : (one ? SIDE_HINT : SIZE_HINT)[sz] + (size ? '' : ' The app picked this. Tap another if it’s off.');
+    };
+    root.querySelectorAll('[data-size]').forEach(b=>b.onclick = ()=>{ size = b.dataset.size; worth(); });
+    ['#f-tname','#f-cunit','#f-amt0','#f-amt1','#f-amt2'].forEach(x=>q(x).addEventListener('input', ()=>worth()));
+    q('#f-rep').addEventListener('change', ()=>worth());
     const sync = ()=>{
+      worth();
       q('#f-once').setAttribute('aria-pressed', type==='once');
       q('#f-tiers').setAttribute('aria-pressed', type==='tiers');
-      q('#f-once-wrap').hidden = type!=='once';
       q('#f-tiers-wrap').hidden = type!=='tiers';
       q('#f-log-unit-wrap').hidden = !(type==='once' && q('#f-log').checked);
       q('#f-lcunit-wrap').hidden = q('#f-lunit').value!=='__custom';
@@ -4756,7 +4875,8 @@ function taskSheet(id, preset){
     q('#f-once').onclick = ()=>{ type='once'; sync(); };
     q('#f-tiers').onclick = ()=>{ type='tiers'; sync(); };
     q('#f-tskill').onchange = sync;
-    q('#f-unit').onchange = sync;
+    let touched = !!id; [0,1,2].forEach(i=>q('#f-amt'+i).addEventListener('input', ()=>{ touched = true; }));
+    q('#f-unit').onchange = ()=>{ const u = q('#f-unit').value, def = unitMinutes('miles', q('#f-tname').value)===4 && { miles:[10,20,40], km:[15,30,60] }[u] || TIER_AMOUNTS[u]; if(def && !touched) def.forEach((n,i)=>q('#f-amt'+i).value = n); sync(); };
     q('#f-log').onchange = sync; q('#f-lunit').onchange = sync;
     wireIcons(root, i=>icon=i);
     q('#f-cancel').onclick = closeSheet;
@@ -4770,22 +4890,23 @@ function taskSheet(id, preset){
       if(!name) return fail('Give the quest a name.');
       if(skill==='__new' && !newName) return fail('Name the new skill.');
       let fields;
-      if(type==='once'){ fields = {type:'once', xp: Math.max(1, parseInt(q('#f-txp').value,10)||0)};
+      if(type==='once'){ fields = {type:'once'};
         if(q('#f-log').checked){ const lu = q('#f-lunit').value==='__custom' ? q('#f-lcunit').value.trim().replace(/\s+/g,' ').slice(0,20) : q('#f-lunit').value;
           if(!lu) return fail('Name your custom unit, such as laps or songs.'); Object.assign(fields, {log:true, logUnit:lu}); } }
       else {
         const cu = q('#f-unit').value==='__custom', unitV = cu ? q('#f-cunit').value.trim().replace(/\s+/g,' ').slice(0,20) : q('#f-unit').value;
         if(cu && !unitV) return fail('Name your custom unit, such as brushes or glasses.');
-        const list = [0,1,2].map(i=>{ const x = {amt:parseInt(q('#f-amt'+i).value,10), xp:parseInt(q('#f-xp'+i).value,10)}; const nm = cu ? q('#f-tn'+i).value.trim().slice(0,24) : ''; if(nm) x.name = nm; return x; }).filter(x=>x.amt>0 && x.xp>0).sort((a,b)=>a.amt-b.amt);
-        if(!list.length) return fail('Fill in at least one bubble with an amount and XP.');
+        const list = [0,1,2].map(i=>{ const x = {amt:parseInt(q('#f-amt'+i).value,10), xp:0}; const nm = cu ? q('#f-tn'+i).value.trim().slice(0,24) : ''; if(nm) x.name = nm; return x; }).filter(x=>x.amt>0).sort((a,b)=>a.amt-b.amt);
+        if(!list.length) return fail('Fill in at least one bubble with an amount.');
         if(new Set(list.map(x=>x.amt)).size !== list.length) return fail('Each bubble needs a different amount.');
         fields = {type:'tiers', unit:unitV, tiers:list}; if(q('#f-log').checked) fields.log = true;
       }
       mutate(()=>{
         if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:q('#f-newab').value, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
-        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: +q('#f-pw').value} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {});
+        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: +q('#f-pw').value} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
+        Object.assign(fields, balanced(Object.assign({name}, fields)));
         if(id){ const snap = x=>JSON.stringify({type:x.type, xp:x.xp, unit:x.unit, tiers:x.tiers, target:x.target, perWeek:x.perWeek}); const before = snap(t), old = {type:t.type, xp:t.xp, unit:t.unit, tiers:t.tiers, target:t.target, perWeek:t.perWeek};
-          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
+          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
           if(snap(t) !== before) (t.hist = t.hist || []).push(Object.assign({ until: todayKey() }, old)); }
         else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey()}, fields));
       });
@@ -4859,6 +4980,27 @@ function loyaltyHTML(p){
   return `<div class="loyal"><div class="loyaltop"><span class="label">Loyalty</span><b>${name}</b></div>${bar('loy-'+p.id, pct, 'goldfill')}
     <span class="hint">${pts} point${pts===1?'':'s'} \u00b7 ${next ? `${next[0]-pts} more to ${next[1]}` : 'As close as companions get'}</span>
     <span class="hint">Your traveling companion earns 1, 2 or 3 points for each bronze, silver or gold day you finish together.</span></div>`;
+}
+function eggSheet(){
+  const E = R.egg; if(E.hatched) return petSheet('p_egg');
+  const left = EGG_DAYS - E.warm, mood = ['It is still and cool.','A faint warmth inside.','Something shifted.','You can hear scratching.','It could hatch any moment.'][E.warm];
+  openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>A mysterious egg</h2>
+    <div class="eggbig">${eggArt(112, E.warm)}</div>
+    <div class="eggpips" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<i class="${i<E.warm?'on':''}"></i>`).join('')}</div>
+    <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
+    <p class="hint" style="margin:0">Finish at least one quest in a day to keep it warm. The days don’t have to be in a row, and missing one never sets it back.</p>
+    <p class="hint" style="margin:0">${E.today ? 'Today is already warm.' : 'Today isn’t warm yet.'}</p>
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
+}
+// Shown once after older quests were converted to automatic XP.
+function balanceNews(){
+  const news = (state.balance||{}).news; if(!news) return;
+  openSheet(`<div class="label" style="color:var(--gold)">New</div><h2>XP is now set for you</h2>
+    <p style="margin:0">The app works out what each quest is worth from what it is and how long it takes. Everything you earned before today stays the same.</p>
+    <div class="list">${news.map(([n,a,b,up])=>`<div><span>${esc(n)}</span><b class="num" style="color:var(--gold)">${up?'up to ':''}${a} → ${b} XP</b></div>`).join('')}</div>
+    <p class="hint" style="margin:0">If one looks wrong, edit the quest and pick Quick, Medium or Big.</p>
+    <button class="btn primary block" id="f-cancel">Got it</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
+  delete state.balance.news; save();
 }
 function petSheet(id){
   const p = petDefs().find(x=>x.id===id); if(!p) return;
@@ -4981,7 +5123,7 @@ function loadIssueSheet(after){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat');
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
@@ -4996,7 +5138,7 @@ function resetSheet(){
 function welcomeSheet(){
   let pick = 'p_cat';
   openSheet(`<div class="label" style="color:var(--gold)">A new codex opens</div><h2>Who is our hero?</h2>
-    <p class="hint" style="margin:0">Check off quests to earn XP. Every quest trains a skill, every skill builds an ability, and all of it levels up your character.</p>
+    <p class="hint" style="margin:0">Check off quests to earn XP. Every quest trains a skill, every skill builds an ability, and all of it levels up your character. There’s an egg by your campfire too. Keep it warm.</p>
     <div class="field"><label for="f-wname">Your name</label><input id="f-wname" placeholder="Name" autocomplete="off"></div>
     <div class="field"><label>Choose your first companion</label>
       <div class="starters">${STARTERS.map(([id,sprite,name])=>`<button type="button" class="starter ${id===pick?'sel':''}" data-starter="${id}" aria-pressed="${id===pick}">${sprSVG(sprite,{width:80})}<span>${name}</span></button>`).join('')}</div></div>
@@ -5024,7 +5166,8 @@ document.addEventListener('click', e=>{
   else if(a==='sound'){ state.settings = Object.assign({}, state.settings, { sound: !soundOn() }); save(); render(); sfx('medal'); }
   else if(a==='log-amt'){ logSheet(id, viewDate); }
   else if(a==='cond'){ const on = state.conditions[viewDate] || []; const i = on.indexOf(id); if(i>=0) on.splice(i,1); else on.push(id); if(on.length) state.conditions[viewDate] = on; else delete state.conditions[viewDate]; condOpen = true; save(); render(); }
-  else if(a==='pet') petSheet(id);
+  else if(a==='egg') eggSheet();
+  else if(a==='pet'){ if(id==='p_egg' && !R.egg.hatched || b.classList.contains('camp-scene') && Camp.onEgg(e)) eggSheet(); else petSheet(id); }
   else if(a==='check-update'){ checkForUpdate(true); }
   else if(a==='social-on'){ const S = soc(); if(!S.code){ S.code = randCode(); S.secret = randSecret(); } S.on = true; save(); render(); publishCard().then(ok=>{ if(!ok) friendsMsg = 'Your card couldn\u2019t be published yet. It will try again next time you open the app.'; else friendsMsg = ''; if(view==='friends') render(); }); }
   else if(a==='social-off'){ const S = soc(); rpc('publish_card', { p_code:S.code, p_secret:S.secret, p_card:{ v:1, hidden:true } }).catch(()=>{}); S.on = false; save(); render(); }
@@ -5083,13 +5226,13 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && R.today !== todayKey()){ const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); } });
 
 render();
-if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet();
+if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else balanceNews();
 setTimeout(()=>checkForUpdate(false), 1500);
 setTimeout(()=>{ schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
