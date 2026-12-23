@@ -2,7 +2,9 @@
 
 A fantasy RPG habit tracker for your phone. Check off daily quests, level up skills and abilities, earn medals and achievements, and collect pixel-art companions.
 
-**Open the app:** https://davisdwm.github.io/Heros-Codex-Public/
+**Open the app:** https://cholnp-sudo.github.io/Heros-Codex-Public/
+
+This is a restyled version of [Hero's Codex by Davisdwm](https://github.com/Davisdwm/Heros-Codex-Public).
 
 ## Put it on your iPhone
 
@@ -19,10 +21,13 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Quests** come in four kinds: **daily** (count toward your day's medal), **weekly** (aim for a few times a week; XP only), **side quests** (one-time; XP only), and **bubble quests** that log an amount, like 15 / 30 / 50 pages.
 - **Exercise group:** quests marked "counts as exercise" share one slot toward the day's medal. Do one; extras still earn XP.
 - **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up.
+- **Campfire:** your companion rests by a fire on the Quests page. The fire grows with the day's medal progress, the sky follows the clock and the weather follows the season.
 - **Streaks:** +10% XP from day 2 of a streak, +20% from day 7.
 - **Skills** each belong to one of six **abilities** (Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma). Quest XP goes to the skill, its ability and your character level. Levels need 1.5x more XP each time (1.2x from level 10 on), rounded up to the nearest 50.
 - **Weekly and side quests** are grouped by ability in collapsible lists, so long lists stay tidy.
 - **Friends:** create a friend card in the Friends tab and share your code. Friends see your name, title, level, companion, ability levels and up to three achievement badges you choose in the Hero tab. Nothing else is shared.
+- **Sound effects** are off until you turn them on in the Hero tab.
+- **Safety copy:** the app keeps its own copy of your progress once a day and goes back to it if the main save is ever damaged. It doesn't replace making backups.
 - **Conditions** (Poisoned, Exhausted, Happy, or your own) are logged per day.
 
 ## Starting skills
