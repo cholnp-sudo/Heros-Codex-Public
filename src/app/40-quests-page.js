@@ -28,7 +28,7 @@ function condBar(k){
   const on = state.conditions[k] || [], defs = state.conditionDefs;
   const active = defs.filter(c=>on.includes(c.id));
   const chips = active.length ? active.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('') : `<span class="muted">None</span>`;
-  return `<details class="conds" id="conds" ${condOpen?'open':''}><summary><span class="label">Conditions</span><span class="condchips">${chips}</span>${svg('chevron','class="chev"')}</summary>
+  return `<details class="conds" id="conds" ${condOpen?'open':''}><summary><span class="label">Conditions</span><span class="condchips">${chips}</span>${svg('chevron','chev')}</summary>
     <div class="condlist">${defs.map(c=>`<button class="condopt ${c.kind} ${on.includes(c.id)?'on':''}" data-act="cond" data-id="${c.id}" aria-pressed="${on.includes(c.id)}">${svg(c.icon)}<span><b>${esc(c.name)}</b>${c.desc?`<small>${esc(c.desc)}</small>`:''}</span></button>`).join('') || '<p class="hint" style="margin:0">Add conditions from the Hero tab.</p>'}</div></details>`;
 }
 function currentCompanion(){ const id = state.profile.pet; if(!id || !R.pets[id]) return null; return petDefs().find(p=>p.id===id) || null; }
@@ -37,7 +37,7 @@ let journalOpen = false;
 function journalBar(k){
   const text = (state.journal||{})[k] || '';
   const preview = text ? esc(text.replace(/\s+/g,' ').slice(0,60)) + (text.length>60 ? '\u2026' : '') : '<span class="muted">Add a note about the day</span>';
-  return `<details class="conds journal" id="journal" ${journalOpen?'open':''}><summary><span class="label">Journal</span><span class="jprev">${preview}</span>${svg('chevron','class="chev"')}</summary>
+  return `<details class="conds journal" id="journal" ${journalOpen?'open':''}><summary><span class="label">Journal</span><span class="jprev">${preview}</span>${svg('chevron','chev')}</summary>
     <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
     <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : 'Saves as you type'}</span></details>`;
 }
@@ -121,7 +121,7 @@ function viewToday(){
   ${isToday ? roadHTML() + pair(taleReady() ? taleHTML() : '', vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
-  ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','class="chev"')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
+  ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
   <button class="btn ${rows||resting.length?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
   ${rows||resting.length ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
   ${isToday && !taleReady() ? taleHTML() : ''}
@@ -132,7 +132,7 @@ function viewToday(){
   <div class="qhead"><h2>Side quests</h2></div>
   ${abGroups('side', sides, t=>questRow(t, k, d, {side:true}), k) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
   <button class="btn ghost block" data-act="new-side">Add a side quest</button>
-  ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','class="chev"')}</summary>
+  ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
     <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
 }
 // Collapsible groups by ability (weekly and side quests). Open groups stay open across re-renders.
@@ -142,7 +142,7 @@ function abGroups(kind, list, row, k){
   return ABILITIES.map(([ab,name])=>{
     const items = list.filter(t=>abilityOf(t.skill)===ab); if(!items.length) return '';
     const done = items.filter(t=>e[t.id]).length, key = kind+'-'+ab;
-    return `<details class="abgroup" data-g="${key}" ${openGroups.has(key)?'open':''}><summary style="${abVar(ab)}"><span class="abbr">${ab}</span><span class="abname">${name}</span><span class="abcount">${items.length} quest${items.length>1?'s':''}${done?` \u00b7 <b>${done} done</b>`:''}</span>${svg('chevron','class="chev"')}</summary><div class="quests">${items.map(row).join('')}</div></details>`;
+    return `<details class="abgroup" data-g="${key}" ${openGroups.has(key)?'open':''}><summary style="${abVar(ab)}"><span class="abbr">${ab}</span><span class="abname">${name}</span><span class="abcount">${items.length} quest${items.length>1?'s':''}${done?` \u00b7 <b>${done} done</b>`:''}</span>${svg('chevron','chev')}</summary><div class="quests">${items.map(row).join('')}</div></details>`;
   }).join('');
 }
 function questRow(t, k, d, opt){

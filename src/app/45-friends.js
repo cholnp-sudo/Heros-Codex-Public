@@ -194,7 +194,7 @@ function viewFriends(){
   <div class="addfriend"><input id="f-fcode" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" maxlength="9" aria-label="Friend code"><button class="btn primary" data-act="add-friend">${friendsBusy?'Adding…':'Add friend'}</button></div>
   ${friendsMsg ? `<p class="hint" style="margin:0;color:var(--err)">${esc(friendsMsg)}</p>` : ''}
   ${list || `<p class="hint" style="text-align:center;margin:0">No friends yet. Ask a friend for their code, from the Friends tab in their app.</p>`}
-  <details class="mycard" id="mycard" ${myCardOpen?'open':''}><summary><span class="sectitle">Your friend card</span><span class="seccount">${S.on ? esc(S.code) : 'Not shared yet'}</span>${svg('chevron','class="chev"')}</summary>
+  <details class="mycard" id="mycard" ${myCardOpen?'open':''}><summary><span class="sectitle">Your friend card</span><span class="seccount">${S.on ? esc(S.code) : 'Not shared yet'}</span>${svg('chevron','chev')}</summary>
     <div class="mybody">${me}</div></details>`;
 }
 async function addFriend(){

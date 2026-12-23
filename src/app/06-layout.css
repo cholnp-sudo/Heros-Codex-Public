@@ -73,3 +73,13 @@
 
 /* The big companion picture stands clear of the text under it. */
 .petpet{height:204px}
+
+/* Pixel icons (11-icons.js). Sizes are steps of 5.333px, so one art pixel is a whole number of screen pixels on an iPhone: 16, 21.333, 26.667, 32. */
+.pxi{display:block;flex:none;width:16px;height:16px}
+.campbar em .pxi,.camprow .btn small .pxi,.vow em .pxi,.eggchip .pxi,.streak .pxi,.cond .pxi,.back .pxi,.iconbtn .pxi,.tripbar>.pxi,.bossbar>.pxi,.shieldbar .pxi,.fqi .pxi,.fthumb .pxi,.pqbtn .pxi,.toast .badge .pxi,.fbadge.ach .badge .pxi,.vowlist button>.pxi:last-child{width:16px;height:16px}
+.skillhead .sigil .pxi,.mrow .sigil .pxi,.pqrow .sigil .pxi,.ideas h3 .sigil .pxi{width:16px;height:16px}
+.sigil .pxi,.dock .di .pxi,.tab .pxi,.condopt .pxi,.ach .badge .pxi,.icons .pxi,.check .pxi{width:21.333px;height:21.333px}
+.detailhead .sigil .pxi{width:32px;height:32px}
+.ach.achbig .badge .pxi{width:42.667px;height:42.667px}
+.coin.xl .pxi{width:64px;height:64px}.medaldrop .coin.xl .pxi{width:48px;height:48px}
+svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}

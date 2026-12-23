@@ -59,7 +59,7 @@ function tripSheet(){
   const T = state.trips, n = supplies(), free = T.out.length < tripSlots(), can = ownedPets().filter(p=>p.id!==state.profile.pet && !tripFor(p.id)); if(!can.some(p=>p.id===tripPick)) tripPick = can.length ? can[0].id : '';
   const found = FINDS.filter(f=>T.finds[f.id]).length;
   openSheet(`<div class="label" style="color:var(--gold)">Beyond the campfire</div><h2>Expeditions</h2>
-    <div class="emberhead">${svg('briefcase','class="pack"')}<b class="num">${n}</b><span>${n===1?'supply':'supplies'}</span></div>
+    <div class="emberhead">${svg('briefcase','pack')}<b class="num">${n}</b><span>${n===1?'supply':'supplies'}</span></div>
     <p class="hint" style="margin:0">Bronze, silver and gold days earn 1, 2 and 3 supplies.</p>
     ${T.out.map(o=>{ const t = tripById(o.trip), ms = tripLeft(o), def = petDefs().find(x=>x.id===o.pet); return `<div class="triprow">${def ? petArt(def, 52) : ''}<div class="cm"><b>${esc(shortName(o.pet))}</b><p>${ms ? `${t.name} · ${leftText(ms)} left` : `Back from the ${t.name}`}</p>${bar('tr-'+o.at, 100-ms/(t.hours*36e5)*100, 'goldfill')}</div>${ms ? '' : `<button class="btn primary" data-act="trip-back">Welcome</button>`}</div>`; }).join('')}
     ${!free ? `<p class="hint" style="margin:0">${tripSlots()===1 ? 'One companion can be out at a time. A level 2 tent makes room for two.' : 'Two companions can be out at a time.'}</p>` : !can.length ? `<p class="hint" style="margin:0">Nobody is free to go. The companion you travel with stays by the fire, so you need another one here.</p>` : `

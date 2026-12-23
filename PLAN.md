@@ -7,7 +7,7 @@ What is live, what may come next, and what was decided. Kept here so any session
 ## Live (as of 2026-12-23)
 First-week egg, automatic XP, streak shields, growing camp, quests on chosen days, companion expeditions, weekly boss with trophies, companion skills, morning vow, star map, stories with two endings, the road back, boss relics and gear.
 
-Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then 17 of the level 10 tier, so everything the starting skills and abilities give up to level 10.
+Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then 17 of the level 10 tier, so everything the starting skills and abilities give up to level 10. All 46 line icons redrawn as pixel icons.
 
 Owner's choices: every boss win leaves a relic, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style.
 
@@ -19,7 +19,7 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 2. **Monthly recap.** The month on one page.
 3. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 
-4. **Look and layout, round two.** Pixel icons for skills and tabs instead of thin line icons, more companion movement, the pop-up screens.
+4. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
 
 ## Decided against
 - Losing health for missed days.

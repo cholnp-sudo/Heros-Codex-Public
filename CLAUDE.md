@@ -21,7 +21,8 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 |---|---|
 | 05-styles.css, 09-page.html | Styles and the empty page |
 | 06-layout.css | Camp dock, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
-| 10-basics.js | `RULES`, icons, dates, `esc`, `fmt` |
+| 10-basics.js | `RULES`, dates, `esc`, `fmt` |
+| 11-icons.js | `ICONS`: every icon as a 16x16 grid with light and dark tones; `svg(name)` draws one in the text colour around it. Sizes are in 06, in steps of 5.333px |
 | 15-sprite-art.js, 16-boss-art.js | Pixel art as text grids (`SPR`); bosses and portrait frames |
 | 18-companions.js | Drawing sprites, `petDefs()`, names, tiers |
 | 19-companion-models.js | `MODELS`: companions redrawn in 16-bit from lit shapes, 48x48, with 12 frames of movement. `MODKIT` holds the drawing tools. Redraw more by adding a function in a `19-models-*.js` file. Friend cards and the star map keep the old grid (`flat:true`) |
