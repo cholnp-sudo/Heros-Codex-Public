@@ -6,52 +6,96 @@ const Scenery = (()=>{
   const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16), dith = (x,y)=>BAYER[(y&3)*4+(x&3)];
   const WHITE = [255,255,255], BLACK = [0,0,0];
 
+  const rnd2 = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); }, clamp = v => Math.max(0,Math.min(1,v));
+  // Six tones of a colour, from cool shadow to warm light. Night takes the warmth out of the light.
+  const ramp = (c, dark) => [[[16,14,46],.5],[[16,14,46],.28],[[20,18,50],.12],[c,0],[mix([255,240,186],[150,170,230],dark),.17-dark*.05],[mix([255,246,206],[170,190,240],dark),.36-dark*.14]].map(([m,t])=>css(mix(c,m,t)));
+  const step = (v, n, x, y, soft=.5) => Math.max(0,Math.min(n-1,Math.floor(v*n+(dith(x&3,y&3)-.5)*soft)));   // a tone from 0 to n-1, dithered only where two meet
+
   /* ---- Still ---- */
-  // One range of peaks. The side facing the sun or moon is lit, the other side is in shade.
-  function range(b, W, H, seed, gap, hMin, hMax, base, body, cap, sunX){
-    const rnd = seeded(seed), peaks = []; for(let x=-12; x<W+34; x+=gap*(.65+rnd()*.7)){ const h = hMin+rnd()*(hMax-hMin); peaks.push({ x, h, w:h*(1.05+rnd()*.5) }); }
-    const lit = css(mix(body,WHITE,.1)), dark = css(mix(body,BLACK,.16)), capL = cap && css(cap), capD = cap && css(mix(cap,body,.42));
-    for(let x=0;x<W;x++){
-      let p = null, top = 0; for(const q of peaks){ const v = q.h*(1-Math.abs(x-q.x)/q.w); if(v>top){ top = v; p = q; } } if(!p) continue;
-      const y0 = Math.round(base-top+Math.sin(x*1.9)*.8);
-      for(let y=y0;y<H;y++){ const d = y-(base-p.h), ridge = p.x+Math.sin(d*.5+p.x)*2+d*.12, l = (x<ridge)===(sunX<p.x), snow = cap && p.h>hMax*.55 && d < p.h*.3+(x*7%4)+Math.sin(x*.9)*1.5;
-        b.fillStyle = snow ? (l?capL:capD) : l?lit:dark; b.fillRect(x,y,1,1); } }
-  }
-  function mountains(b, W, H, far, sky, cap, sunX){
-    range(b, W, H, 'range-far', 25, 20, 33, 54, mix(far,sky,.34), cap && mix(cap,sky,.35), sunX);
-    range(b, W, H, 'range-near', 31, 11, 25, 57, far, cap, sunX); }
-  // Mist lying between the hills and the forest.
-  function mist(b, W, y0, y1, col, amt){ const m = (y0+y1)/2, r = (y1-y0)/2; b.fillStyle = css(col); for(let y=y0;y<=y1;y++) for(let x=0;x<W;x++) if((1-Math.abs(y-m)/r)*amt+Math.sin(x*.05+y*.4)*.08 > dith(x,y)) b.fillRect(x,y,1,1); }
-  function pine(b, x, base, th, col, snow){
-    const l = css(mix(col,WHITE,.09)), m = css(col), d = css(mix(col,BLACK,.24));
-    for(let y=0;y<th;y++){ const w = Math.floor((y%5)*.7+y*.27), yy = base-th+y; b.fillStyle = y%5===4 ? d : m; b.fillRect(x-w,yy,w*2+1,1); if(y%5<4){ b.fillStyle = l; b.fillRect(x-w,yy,Math.max(1,w>>1),1); b.fillStyle = d; b.fillRect(x+Math.ceil(w*.45),yy,w-Math.ceil(w*.45)+1,1); }
-      if(snow && y%5===0 && y>0){ b.fillStyle = css(snow); b.fillRect(x-w-1,yy-1,2+w,1); } } }
-  // A paler row of trees behind the first, so the forest has depth.
-  function backwoods(b, W, base, col, snow){ const rnd = seeded('backwoods'); for(let x=-2;x<W+4;x+=4+Math.floor(rnd()*5)) pine(b, x, base, 9+Math.floor(rnd()*8), col, snow); }
-  function ground(b, W, H, top, gr, snowy, dark){
-    const rnd = seeded('ground'), hi = css(mix(gr,WHITE,.14)), lo = css(mix(gr,snowy?[92,112,156]:BLACK,.2)), path = css(mix(gr,[96,66,44],snowy?.26:.34)), blade = css(mix(gr,snowy?[70,60,60]:[210,230,120],snowy?.45:.26));
-    for(let x=0;x<W;x++){ const y0 = top+Math.round(1.5*Math.sin(x*.06)+1); b.fillStyle = css(gr); b.fillRect(x,y0,1,H-y0); b.fillStyle = hi; b.fillRect(x,y0,1,1);
-      b.fillStyle = lo; for(let y=y0+2;y<H;y++) if((y-top)/(H-top)*.5-.1+Math.sin(x*.045+y*.3)*.09 > dith(x,y)) b.fillRect(x,y,1,1); }
-    // the worn path from the tent to the fire
-    b.fillStyle = path; for(let x=Math.round(W*.5);x<W*.86;x++){ const m = 79-Math.sin((x/W-.5)/.36*Math.PI)*2.5; for(let y=Math.round(m-2);y<=m+2;y++) if(dith(x,y) < .8-Math.abs(y-m)*.22) b.fillRect(x,y,1,1); }
-    for(let n=0;n<W*.32;n++){ const x = Math.floor(rnd()*W), y = top+6+Math.floor(rnd()*(H-top-8)), k = rnd();
-      if(k<.6){ b.fillStyle = blade; b.fillRect(x,y-1,1,2); b.fillRect(x+2,y,1,1); if(k<.25) b.fillRect(x+1,y-2,1,2); } else if(snowy){ b.fillStyle = hi; b.fillRect(x,y,4,1); b.fillRect(x+1,y-1,2,1); } else { b.fillStyle = css(mix(gr,[150,150,158],.5)); b.fillRect(x,y,2,1); b.fillStyle = lo; b.fillRect(x,y+1,2,1); } } }
+  // low: how close the sun is to the horizon, which turns the sky pink and gold.
+  function sky(b, W, H, top, bot, low){
+    const mid = mix(mix(top,bot,.52),[206,78,124],low*.42), end = mix(bot,[255,190,104],low*.45), N = 15, C = Array.from({length:N},(_,n)=>{ const q = n/(N-1); return css(q<.6 ? mix(top,mid,q/.6) : mix(mid,end,(q-.6)/.4)); });
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ b.fillStyle = C[step(y/H, N, x, y, .8)]; b.fillRect(x,y,1,1); } }
+  function sun(b, x, y, noon){ x = Math.round(x); y = Math.round(y); glow(b, x, y, 17, noon>.5 ? [255,248,214] : [255,196,110], .34); for(let j=-6;j<=6;j++) for(let i=-6;i<=6;i++){ const d = i*i+j*j; if(d<=37){ b.fillStyle = css(mix(d>26 ? [255,206,110] : i+j>3 ? [255,228,150] : [255,247,212], [255,150,84], (1-noon)*(d>26?.5:.22))); b.fillRect(x+i,y+j,1,1); } } }
+  function moon(b, x, y, top){ x = Math.round(x); y = Math.round(y); glow(b, x, y, 16, [176,196,255], .26); for(let j=-6;j<=6;j++) for(let i=-6;i<=6;i++){ const d = i*i+j*j; if(d>37) continue; const cut = (i-3)*(i-3)+(j+2)*(j+2)<=33, spot = [[-4,1],[-3,1],[-2,4],[-4,-2]].some(([a,c])=>a===i&&c===j); b.fillStyle = css(cut ? mix(top,[120,130,180],.2) : spot ? [196,190,186] : d>27 ? [214,208,200] : [246,240,220]); b.fillRect(x+i,y+j,1,1); } }
+
+  // One range of peaks, the tall ones at the back. Each has a wandering ridge: the side facing the light is bright, the other in shade, with ribs of rock running down and snow lying between them.
+  let line = [];   // the skyline: the highest rock in each column, so no star shines through a mountain
+  const skyline = x => line[x] == null ? 99 : line[x];
+  function range(b, W, H, seed, gap, hMin, hMax, base, body, cap, sunX, dark){
+    const rnd = seeded(seed), peaks = []; for(let x=-10; x<W+30; x+=gap*(.65+rnd()*.7)) peaks.push({ x, h:hMin+rnd()*(hMax-hMin), l:.85+rnd()*.5, r:.85+rnd()*.5, k:rnd()*9 });
+    const T = ramp(body, dark), S = cap && ramp(cap, dark);
+    for(const p of peaks.sort((a,c)=>c.h-a.h)){ const y0 = Math.round(base-p.h), left = sunX<p.x; let jl = 0, jr = 0;
+      for(let y=y0;y<H;y++){ const d = y-y0; if(rnd()<.4) jl = Math.round(rnd()*2-1); if(rnd()<.4) jr = Math.round(rnd()*2-1);
+        const a = Math.round(p.x-d*p.l-(d?jl:0)), c = Math.round(p.x+d*p.r+(d?jr:0)), ridge = p.x+Math.sin(d*.42+p.k)*1.6+d*(left?.16:-.16);
+        for(let x=Math.max(0,a);x<=Math.min(W-1,c);x++){ const lit = (x<ridge)===left, u = Math.abs(x-ridge)/((x<ridge ? ridge-a : c-ridge)||1), rib = Math.sin(u*8+d*(lit?.34:.5)+p.k*3+Math.sin(d*.8)*.5);
+          const snow = S && p.h>hMin+(hMax-hMin)*.3 && d < p.h*.24+Math.abs((u*5+p.k)%2-1)*p.h*.24, t = lit ? (Math.abs(x-ridge)<1.3 ? 5 : rib>.72 ? 2 : rib<-.35 ? 4 : 3) : (rib>.5 ? 2 : rib<-.6 ? 0 : 1);
+          b.fillStyle = snow ? S[lit ? (rib>.6 ? 3 : 5) : rib>.2 ? 2 : 1] : T[t]; b.fillRect(x,y,1,1); if(line[x]==null || y<line[x]) line[x] = y; } } } }
+  function mountains(b, W, H, far, sky, cap, sunX, dark){ line = [];
+    range(b, W, H, 'range-far', 25, 20, 34, 54, mix(far,sky,.42), cap && mix(cap,sky,.3), sunX, dark);
+    range(b, W, H, 'range-near', 31, 11, 25, 57, far, cap, sunX, dark); }
+  // Mist lying between the hills and the forest, in soft layers with a rolling edge.
+  function mist(b, W, y0, y1, col, amt){ b.fillStyle = css(col); for(let k=0;k<3;k++){ b.globalAlpha = Math.min(1,amt*.55); for(let x=0;x<W;x++){ const y = Math.round(y0+(y1-y0)*(.2+k*.2)+Math.sin(x*.07+k*2.1)*1.6+Math.sin(x*.19+k)*.8); b.fillRect(x,y,1,y1+3-y); } } b.globalAlpha = 1; }
+
+  // Trees stand on base. side: -1 when the light comes from the left.
+  function pine(b, x, base, th, col, snow, side, dark){
+    const T = ramp(col, dark), S = snow && ramp(snow, dark), n = Math.max(3,Math.round(th/4.2)), top = base-th; b.fillStyle = T[0]; b.fillRect(x,base-3,1,3);
+    for(let i=0;i<n;i++){ const y0 = top+Math.round(i*(th-2)/n), rows = Math.ceil((th-2)/n)+1, w = 1.1+(i+1)*(th*.27+1)/n;   // each layer of branches hangs over the next
+      for(let j=0;j<rows;j++){ const q = (j+1)/rows, half = Math.round(w*(.35+q*.65)), last = j===rows-1; for(let k=-half;k<=half;k++){ if(last && (k+x+i&1) && Math.abs(k)<half) continue; const u = k/(half||1)*-side;
+        b.fillStyle = S && j<2 && u>-.75 && rnd2(x+k,i)<.72 ? S[u>.1 ? 5 : u>-.3 ? 3 : 2] : T[last ? 0 : u>.45 ? (j?4:5) : u>-.1 ? 3 : u>-.6 ? 2 : 1]; b.fillRect(x+k,y0+j+(Math.abs(k)===half&&j?1:0),1,1); } } } }
+  // A leafy tree: a few round clumps, each lit like a ball.
+  function leafy(b, x, base, th, col, side, dark, seed){
+    const T = ramp(col, dark), rnd = seeded('leaf'+seed), r = th*.3, L = [[0,-th+r,r],[-r*.85,-th*.52,r*.82],[r*.85,-th*.56,r*.86],[0,-th*.45,r*.9]]; b.fillStyle = css(mix(col,[44,24,26],.72)); b.fillRect(x,base-Math.round(th*.4),2,Math.round(th*.4)); b.fillRect(x-1,base-1,4,1);
+    for(const [cx,cy,q] of L.sort((a,c)=>a[1]-c[1])) for(let j=-Math.ceil(q);j<=q;j++) for(let i=-Math.ceil(q);i<=q;i++){ const d = (i*i+j*j)/(q*q); if(d>1 || d>.72 && rnd()<.22) continue; const l = .5+(i*side*-1)/q*-.28-j/q*.34+(rnd2(x+i,j+cy)-.5)*.26; b.fillStyle = T[step(l,6,x+i,base+j,.4)]; b.fillRect(Math.round(x+cx+i),Math.round(base+cy+j),1,1); } }
+  function backwoods(b, W, base, col, snow, dark){ const rnd = seeded('backwoods'); for(let x=-2;x<W+4;x+=4+Math.floor(rnd()*5)) pine(b, x, base, 9+Math.floor(rnd()*8), col, snow, -1, dark); }
+  // The mushroom forest: tall caps with gills below and glowing spots.
+  function shroom(b, x, base, th, w, stem, cap, spot, side, dark){
+    const S = ramp(stem, dark), C = ramp(cap, dark), top = base-th, h = Math.max(4,Math.round(w*.85)); for(let y=top+h-1;y<base;y++){ const q = (y-top)/th, k = q>.85 ? 2 : 1; for(let i=-k;i<=k;i++){ b.fillStyle = S[y<top+h+2 ? 0 : i*side>0 ? 4 : i ? 1 : 3]; b.fillRect(x+i,y,1,1); } }
+    for(let j=0;j<h;j++){ const half = Math.round(w*Math.sqrt(1-((h-1-j)/h)**2)); for(let i=-half;i<=half;i++){ const u = i/(w||1)*side; b.fillStyle = C[j===h-1 ? (i&1 ? 0 : 1) : step(.5+u*.34-(j/h-.4)*.42,6,x+i,top+j,.4)]; b.fillRect(x+i,top+j,1,1); } }
+    b.fillStyle = spot; for(const [i,j,k] of [[-.5,.55,1],[.1,.25,2],[.55,.6,1]]) b.fillRect(Math.round(x+i*w),top+Math.round(j*h),k,1); }
+  // A burnt tree: forked, leaning, sometimes still glowing.
+  function burnt(b, x, base, th, col, ember, side, seed){
+    const rnd = seeded('burnt'+seed), lit = css(mix(col,[255,150,90],.2)), body = css(col), lean = (rnd()-.5)*.3, at = y => Math.round(x+(base-y)*lean); for(let y=base-th;y<base;y++){ const w = base-y<th*.35 ? 2 : 1; b.fillStyle = body; b.fillRect(at(y),y,w,1); if(w>1 && y%3){ b.fillStyle = lit; b.fillRect(at(y)+(side>0?1:0),y,1,1); } }
+    for(let k=0;k<4;k++){ const y0 = base-Math.round(th*(.38+k*.15)), d = k&1 ? 1 : -1, len = 2+Math.floor(rnd()*3); for(let i=1;i<=len;i++){ b.fillStyle = body; b.fillRect(at(y0)+d*i,y0-Math.floor(i*.8),1,1); if(i===len && rnd()<.35){ b.fillStyle = ember; b.fillRect(at(y0)+d*i,y0-Math.floor(i*.8)-1,1,1); } } } }
+  // The volcano: a cone of ribbed rock with a broken rim, and lava that finds its own way down.
+  function volcano(b, cx, top, H, col, dark){
+    const T = ramp(col, dark), rnd = seeded('volcano'); glow(b, cx, top-1, 22, [255,96,40], .3); let jl = 0, jr = 0;
+    for(let y=top;y<H;y++){ const d = y-top; if(rnd()<.45) jl = Math.round(rnd()*2-1); if(rnd()<.45) jr = Math.round(rnd()*2-1); const l = Math.round(6+d*.72+d*d*.009)+jl, r = Math.round(6+d*.72+d*d*.009)+jr; for(let x=-l;x<=r;x++){ const u = x/(l+3), rib = Math.sin(u*13+d*.12*(u<0?-1:1)+Math.sin(d*.5)*.6), rim = d<2 && Math.abs(x)<5; if(d===0 && rnd2(x,3)<.35) continue; b.fillStyle = rim ? '#ff9c3a' : T[Math.max(0,Math.min(5,(u<-.35?3:u<.1?2:1)+(rib>.55?1:rib<-.6?-1:0)))]; b.fillRect(cx+x,y,1,1); if(line[cx+x]==null || y<line[cx+x]) line[cx+x] = y; } }
+    for(const [x0,len,dir,w0] of [[-4,24,-.62,2],[0,40,.1,3],[4,19,.66,2]]){ let x = cx+x0; for(let i=0;i<len;i++){ x += dir+Math.sin(i*.7+x0)*.55; const q = i/len, w = q<.55 ? w0 : q<.85 ? Math.max(1,w0-1) : 1, X = Math.round(x), y = top+1+i; if(y>=H) break; b.fillStyle = q<.5 ? '#c93a1c' : '#7c1f1a'; b.fillRect(X-1,y,w+2,1); b.fillStyle = q<.3 ? '#ffe08a' : q<.6 ? '#ff9c3a' : q<.85 ? '#ec5a22' : '#b8321c'; b.fillRect(X,y,w,1); } } }
+
+  // Grass, snow, moss or ash: patches of light and dark, a worn path, and what grows or lies there. kind is a boss scene or a season; tint(c) turns a day colour into the light of now.
+  const FLOWERS = { spring:[[244,170,200],[250,240,236],[248,214,96],[180,150,236]], summer:[[250,240,236],[248,214,96],[226,96,84]], autumn:[[222,120,46],[196,70,44],[232,178,70]] };
+  function ground(b, W, H, top, gr, kind, tint, dark){
+    const rnd = seeded('ground'), snowy = kind==='winter' || kind==='aurora', T = ramp(gr, dark), edge = x => top+Math.round(1.6*Math.sin(x*.06)+.8*Math.sin(x*.17+1)+1), dot = (x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(x,y,w,h); };
+    for(let x=0;x<W;x++) for(let y=edge(x);y<H;y++){ const d = (y-top)/(H-top), v = .6-d*.2+Math.sin(x*.052+y*.3)*.09+Math.sin(x*.021-y*.36+2)*.09+Math.sin(x*.13+y*.7)*.035+(y===edge(x)?.3:0); dot(x,y,T[step(snowy?v+.12:v,6,x,y,.45)]); }
+    // the worn path from the tent to the fire, with a ragged edge
+    const dirt = ramp(mix(gr,kind==='cinder'?[40,28,32]:[122,84,54],snowy?.24:.5), dark); for(let x=Math.round(W*.5);x<W*.9;x++){ const q = (x/W-.5)/.4, m = 80-Math.sin(q*Math.PI)*2.5, r = 2.4+Math.sin(x*.5)*.5+rnd()*.7; for(let y=Math.round(m-r);y<=m+r && y<H;y++) dot(x,y,dirt[Math.abs(y-m)>r-.8 ? 2 : rnd()<.1 ? 1 : rnd()<.14 ? 5 : y<m ? 4 : 3]); }
+    // tufts along the far edge, then bigger ones nearer by
+    if(!snowy && kind!=='cinder') for(let x=1;x<W;x+=2+Math.floor(rnd()*4)) dot(x, edge(x)-1-(rnd()<.3?1:0), T[rnd()<.5?4:3], 1, 2);
+    const stone = ramp(tint(kind==='cinder' ? [92,74,78] : [138,138,150]), dark), spots = Math.round(W*(snowy?.2:kind==='cinder'?.24:.42));
+    for(let n=0;n<spots;n++){ const x = Math.floor(rnd()*W), y = top+5+Math.floor(rnd()**.8*(H-top-6)), k = rnd(), near = y>top+13;
+      if(k<.1){ dot(x,y-1,stone[4],2); dot(x-1,y,stone[3],2); dot(x+1,y,stone[1],2); dot(x-1,y+1,T[0],4); }
+      else if(snowy){ if(k<.55){ dot(x,y-1,T[5],4); dot(x-1,y,T[4],6); dot(x,y+1,T[1],6); } else { const tw = css(tint([104,80,72])); dot(x,y-2,tw,1,3); dot(x+1,y-1,tw); dot(x-1,y-2,tw); } }
+      else if(kind==='cinder'){ if(k<.6){ let px = x, py = y; for(let i=0;i<5+rnd()*6;i++){ dot(px,py,i%3 ? '#8e2a1c' : '#ec6a22'); dot(px,py+1,T[0]); px++; if(rnd()<.45) py += rnd()<.5?-1:1; } } else dot(x,y,T[0],3); }
+      else { dot(x,y-(near?2:1),T[5],1,near?2:1); dot(x+1,y-1,T[4],1,2); dot(x-1,y-1,T[3],1,2); if(near) dot(x+2,y-2,T[4],1,2); dot(x-1,y+1,T[1],near?4:3); } }
+    if(kind==='caps') for(let n=0;n<W*.12;n++){ const x = Math.floor(rnd()*W), y = top+6+Math.floor(rnd()*(H-top-9)), c = rnd()<.5 ? ['#a8fff0','#3aa8a8'] : ['#ffc4f6','#a452b4']; dot(x,y,css(tint([200,190,214])),1,2); dot(x-1,y-1,c[1],3); dot(x,y-2,c[0]); }
+    const F = FLOWERS[kind]; if(F) for(let n=0;n<W*(kind==='summer'?.12:.24);n++){ const x = Math.floor(rnd()*W), y = top+4+Math.floor(rnd()*(H-top-6)), c = tint(F[Math.floor(rnd()*F.length)]); if(kind==='autumn'){ dot(x,y,css(c),2); dot(x+1,y+1,css(mix(c,[40,20,30],.4))); } else { dot(x,y,T[1],1,2); dot(x-(y>top+12?1:0),y-1,css(c),y>top+12?3:1); if(y>top+12){ dot(x,y-2,css(c)); dot(x,y-1,css(mix(c,[255,220,90],.6))); } } }
+    if(snowy) for(let n=0;n<W*.1;n++) dot(Math.floor(rnd()*W), top+4+Math.floor(rnd()*(H-top-5)), dark>.5?'#cfe0ff':'#ffffff'); }
   // A soft patch of shade so buildings stand on the ground instead of floating.
   function shadow(b, x, y, r){ b.fillStyle = 'rgba(8,8,24,.26)'; for(let j=-1;j<=1;j++){ const w = j ? r-2 : r; b.fillRect(Math.round(x-w),y+j,w*2+1,1); } }
 
   /* ---- Moving ---- */
   let puffs = [], glowCv = null;
-  function makeClouds(top, bot, dark){
-    const rnd = seeded('clouds'), white = mix(bot,WHITE,.62*(1-dark)+.07), body = mix(bot,WHITE,.36*(1-dark)+.03), shade = mix(bot,top,.42);
-    puffs = [0,1,2,3,4].map(i=>{ const w = 24+Math.floor(rnd()*26), h = 7+Math.floor(rnd()*5), c = document.createElement('canvas'), n = 3+Math.floor(w/11); c.width = w; c.height = h; const p = c.getContext('2d'), D = [];
-      for(let j=0;j<n;j++){ const r = 2.5+rnd()*(h-4)*(1-Math.abs(j/(n-1)-.5)*1.1); D.push([4+(w-8)*j/(n-1), h-1-r*.35, r]); }
-      const inside = (x,y)=>D.some(([a,q,r])=>(x-a)**2/1.7+(y-q)**2<=r*r);
-      for(let x=0;x<w;x++) for(let y=0;y<h;y++) if(inside(x,y)){ p.fillStyle = css(!inside(x-1,y-2) ? white : y>=h-2 || (y>=h-4 && dith(x,y)<.5) ? shade : body); p.fillRect(x,y,1,1); }
-      return { c, w, x:rnd()*400, y:3+Math.round(i*4.5+rnd()*4), v:.7+rnd()*1.1 }; }); }
+  function makeClouds(top, bot, dark, low){
+    const rnd = seeded('clouds'), body = mix(mix(bot,WHITE,.5*(1-dark)+.05),[255,170,150],low*.35), T = [mix(body,top,.62),mix(body,top,.4),mix(body,top,.18),body,mix(body,WHITE,.45*(1-dark)+.06),mix(body,WHITE,.8*(1-dark)+.12)].map(css);
+    puffs = [0,1,2,3,4].map(i=>{ const w = 26+Math.floor(rnd()*26), h = 9+Math.floor(rnd()*4), c = document.createElement('canvas'), n = 4+Math.floor(w/9), D = []; c.width = w; c.height = h; const p = c.getContext('2d');
+      for(let j=0;j<n;j++){ const q = j/(n-1), big = Math.sin(q*Math.PI), r = 1.8+big*(h*.3)+rnd()*1.6; D.push([r+(w-2*r)*q, h-1-r*(.3+rnd()*.6*big), r]); }   // small puffs at the ends, tall ones in the middle, all on a flat base
+      for(let x=0;x<w;x++) for(let y=0;y<h;y++){ let l = -1; for(const [a,q,r] of D){ const u = (x-a)/r, v = (y-q)/r, d = u*u+v*v; if(d<=1) l = Math.max(l, .5-u*.2-v*.42+Math.sqrt(1-d)*.12); } if(l<0) continue; if(y===h-1 && (x<3 || x>w-4)) continue; p.fillStyle = T[step(l-(y/h-.5)*.35, 6, x, y, .4)]; p.fillRect(x,y,1,1); }
+      return { c, w, x:rnd()*400, y:2+Math.round(i*4.2+rnd()*4), v:.7+rnd()*1.1 }; }); }
   function clouds(g, W, s, dark){ g.globalAlpha = .92-dark*.45; for(const p of puffs) g.drawImage(p.c, Math.round((p.x+s*p.v)%(W+p.w+40))-p.w, p.y); g.globalAlpha = 1; }
   // Every so often a few birds cross by day, and a star falls by night.
   function birds(g, W, s){ const q = s%47; if(q>17) return; g.fillStyle = 'rgba(28,32,48,.8)'; const n = Math.floor(s/47), y0 = 12+n*7%14; [[0,0],[-7,3],[-13,-1],[-17,5]].forEach(([dx,dy],i)=>{ const x = Math.round(q/17*(W+34)+dx-4), y = Math.round(y0+dy+Math.sin(s*1.2+i)*1.4), up = Math.sin(s*9+i*1.9)>0; g.fillRect(x,y,1,1); g.fillRect(x-1,y+(up?-1:0),1,1); g.fillRect(x+1,y+(up?-1:0),1,1); g.fillRect(x-2,y+(up?-1:1),1,1); g.fillRect(x+2,y+(up?-1:1),1,1); }); }
-  function fallingStar(g, W, s){ const q = s%23/.9; if(q>1) return; const n = Math.floor(s/23), x0 = (n*53%60+20)/100*W, y0 = 3+n*11%12; for(let i=0;i<11;i++){ const v = q*34-i; if(v<0) break; g.globalAlpha = (1-i/11)*(1-q*q); g.fillStyle = i<2 ? '#fff' : '#b8c8ff'; g.fillRect(Math.round(x0+v),Math.round(y0+v*.42),1,1); } g.globalAlpha = 1; }
+  function fallingStar(g, W, s){ const q = s%23/.9; if(q>1) return; const n = Math.floor(s/23), x0 = (n*53%60+20)/100*W, y0 = 3+n*11%12; for(let i=0;i<11;i++){ const v = q*34-i; if(v<0) break; if(Math.round(y0+v*.42)>=skyline(Math.round(x0+v))) continue; g.globalAlpha = (1-i/11)*(1-q*q); g.fillStyle = i<2 ? '#fff' : '#b8c8ff'; g.fillRect(Math.round(x0+v),Math.round(y0+v*.42),1,1); } g.globalAlpha = 1; }
   // Smoke climbs, sways and thins out.
   function smoke(g, x, y, s, n, tall, a, dark){ g.fillStyle = dark>.5 ? '#8a90b4' : '#e6e4e4'; for(let i=0;i<n;i++){ const q = (s*.2+i/n)%1, w = q<.3 ? 1 : q<.65 ? 2 : 3; g.globalAlpha = a*Math.sin(Math.min(1,q*4)*1.57)*(1-q); g.fillRect(Math.round(x+Math.sin(q*5+i*2.1+s*.4)*(1+q*5)+q*6), Math.round(y-q*tall), w, w>1?2:1); } g.globalAlpha = 1; }
   // A swallow-tailed flag: outlined, lit along the top, darker in the folds.
@@ -63,5 +107,5 @@ const Scenery = (()=>{
   function firelight(g, x, y, a){
     if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { mix, css, mountains, mist, pine, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, firelight };
+  return { mix, css, ramp, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, firelight };
 })();

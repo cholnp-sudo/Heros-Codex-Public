@@ -50,7 +50,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |
 | 45-friends.js | Friend cards |
-| 54-scenery.js | `Scenery`: mountains, trees, ground, clouds, birds, smoke, firelight. Called from 55 |
+| 54-scenery.js | `Scenery`: sky, sun, moon, mountains, trees (`pine`, `leafy`, `shroom`, `burnt`), volcano, ground, clouds, birds, smoke, firelight. `ramp()` gives six tones of a colour, `step()` picks one with light dithering. Called from 55, where `THEMES` holds each boss scene's colours |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
 | 55-items.js | `ITEMS({ id })`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a drawing here |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the campfire canvas (`Camp`), sparks, sound, celebrations |
