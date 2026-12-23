@@ -95,6 +95,28 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .campbar em{margin-left:auto;display:flex;align-items:center;gap:4px;font-style:normal;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:none}
 .campbar em svg{width:14px;height:14px}
 .campbar.can em{color:var(--gold)}
+.tripbar>svg{width:18px;height:18px;color:var(--gold);flex:none}
+.tripbar b:empty{display:none}
+.emberhead .pack{width:28px;height:28px;color:var(--gold)}
+.camprow .btn small svg{width:14px;height:14px}
+.triprow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-hi);background:var(--inset)}
+.triprow>svg,.triprow .cm{flex:none}
+.triprow .cm{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.triprow p{margin:0;font-size:13px;color:var(--muted)}
+.goers{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.goers button{flex:none;width:88px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line);background:var(--inset);font-size:13px;font-weight:700;line-height:1.2}
+.goers button.sel{border-color:var(--gold);background:rgba(217,173,85,.12)}
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.finds>*{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--line);background:var(--inset);text-align:center;font-size:13px;font-weight:700;line-height:1.2}
+.finds small{font-size:12px;font-weight:400;color:var(--muted)}
+.finds i{height:44px;display:grid;place-items:center;font-style:normal;font-size:24px;color:var(--faint)}
+.finds .got{border-color:rgba(217,173,85,.45)}
+.finds .off svg{opacity:.3}
+.loot{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.loot>div{display:flex;align-items:center;gap:10px}
+.loot>.big{flex-direction:column;gap:4px}
+.loot b{font-size:20px}
+.loot span{color:var(--muted)}
 .firebtn{position:absolute;left:58%;bottom:0;width:56px;height:112px;margin-left:-28px;display:flex;justify-content:center;align-items:flex-start}
 .firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite}
 @keyframes hover{50%{transform:translateY(-3px)}}
@@ -222,9 +244,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .stepper output{min-width:58px;text-align:center;font-weight:700;font-size:15px}
 
 /* Ability groups & bubbles */
-.abhead{display:flex;align-items:center;gap:10px;margin-top:6px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--fg)}
-.abhead:first-child{margin-top:0}
-.abhead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-hi),rgba(0,0,0,0))}
 .abbr{display:inline-grid;place-items:center;min-width:40px;height:24px;padding:0 6px;font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.12em;color:rgb(var(--abr));border:1px solid rgba(var(--abr),.55);background:var(--inset)}
 .quest .in.tiered{grid-template-columns:auto 1fr}
 .bubbles{grid-column:1/-1;display:grid;gap:8px}
@@ -654,13 +673,6 @@ const RULES = {
   weeklyPerWeek: 3,     // weekly quests count toward a 'full day' as if done 3 times a week
   sideCapDays: 2,       // side quests can move a skill, ability or character at most 2 full days in one day
   minFullDay: 30,       // a skill with no daily or weekly quests still needs this much XP for a full day
-  charBase: 300,        // (old XP curve, no longer used for levels)
-  skillBase: 100,       // XP from skill level 1 to 2
-  abilityBase: 200,     // XP from ability level 1 to 2 (abilities pool their skills)
-  growth: 1.5,          // each level needs 1.5x the previous...
-  lateGrowth: 1.2,      // ...but only 1.2x from level 10 onward
-  lateFrom: 10,
-  roundTo: 50,          // ...rounded up to the nearest 50
   streakShort: {days: 2, bonus: 0.10},
   streakLong:  {days: 7, bonus: 0.20},
   shields: {start: 1, max: 2, every: 5, guard: 7},   // begin with 1, hold up to 2, earn one per 5 medal days; used when a streak of 7+ days would break
@@ -669,7 +681,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-1753';
+const APP_VERSION = '2026.12.23-1811';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -732,7 +744,6 @@ const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Dat
 const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
 const todayKey = () => keyOf(new Date());
 const weekStart = k => { const d = parseKey(k); const off = (d.getDay()+6)%7; d.setDate(d.getDate()-off); return keyOf(d); }; // Monday
-const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function niceDate(k){ const d=parseKey(k); return `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; }
 
@@ -3371,6 +3382,7 @@ function usedSprites(exceptId){
   for(const s of state.skills){ if(s.id===exceptId) continue; (skillTrio(s) || []).forEach(p=>used.add(p.sprite)); }
   for(const ab in ABILITY_PETS) ABILITY_PETS[ab].forEach(x=>used.add(x[0]));
   if(state.egg) used.add(state.egg.sprite);
+  if(state.trips) state.trips.eggs.forEach(e=>used.add(e.sprite));
   return used;
 }
 // Build a set for a skill: a themed trio if the name suggests one, otherwise picks from each tier.
@@ -3398,6 +3410,7 @@ function petDefs(){
   const st = STARTERS.find(x=>x[0]===state.profile.starter) || STARTERS[0];
   const out = [{ id:st[0], group:'starter', sprite:st[1], form:'base', starter:true, pal: starterPal(st[1]), name:st[2], desc:st[3], how:'Starter companion' }];
   if(state.egg){ const kind = CREATURES[state.egg.sprite] || 'Companion'; out.push({ id:'p_egg', group:'egg', sprite:state.egg.sprite, form:'base', name:`Ember ${kind}`, desc:'Hatched beside your campfire after days of steady warmth. You are the first face it ever saw.', how:`Keep the egg warm for ${EGG_DAYS} days` }); }
+  if(state.trips) state.trips.eggs.forEach((e,i)=>out.push({ id:'p_trail_'+i, group:'egg', sprite:e.sprite, form:'base', name:`Trail ${CREATURES[e.sprite] || 'Companion'}`, desc:'Found as an egg far from camp and carried home by a friend. It has been curious about the road ever since.', how:`Keep the egg warm for ${EGG_DAYS} days` }));
   for(const s of state.skills){
     let trio = skillTrio(s);
     if(!trio){ s.pets = generatePets(s); trio = s.pets; }   // older custom skills get their set the first time they're seen
@@ -3491,7 +3504,7 @@ function newShields(){ state.shields = { from: todayKey(), seen: '' }; }
 const EMBERS = { fullDay:100, dayCap:2.5, base:1, heat:4, heatDays:14 };   // every quest at its biggest earns 100 (about 60 at the smallest sizes); the fire makes 1 to 5 an hour depending on streaks
 const CAMP = [
   { id:'fire',   name:'Fire pit',    icon:'flame',  cost:[60,200,500,1100,2200], eff:l=>`The fire makes ${50*l}% more embers.` },
-  { id:'tent',   name:'Tent',        icon:'home',   cost:[100,350,900],          eff:l=>`The fire holds ${TENT_HOURS[l]} hours of embers while you’re away.` },
+  { id:'tent',   name:'Tent',        icon:'home',   cost:[100,350,900],          eff:l=>`The fire holds ${TENT_HOURS[l]} hours of embers while you’re away.${l>1?' Two companions can be out on trips.':''}` },
   { id:'garden', name:'Garden',      icon:'leaf',   cost:[120,400,1000,2000],    eff:l=>`Quests earn ${10*l}% more embers.` },
   { id:'forge',  name:'Forge',       icon:'shield', cost:[250,800,1800],         eff:l=>['','Hold up to 3 streak shields.','Hold 3 shields and earn one every 4 medal days.','Hold up to 4 shields and earn one every 4 medal days.'][l] },
   { id:'tower',  name:'Watchtower',  icon:'star',   cost:[300,900,2000],         eff:l=>`Shiny companions are ${SHINY_LUCK[l]} times as likely.` },
@@ -3506,12 +3519,12 @@ const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0);
 const embers = () => R.camp.earned + state.camp.got - emberSpent();
 // The fire keeps the rate it had when you left. Time only counts up to what the camp can hold.
 function campTick(){ const c = state.camp, now = Date.now(), use = Math.max(0, Math.min((now-c.at)/36e5, TENT_HOURS[campLv('tent')]-c.hours)); c.pile += c.rate*use; c.hours += use; c.at = now; return Math.floor(c.pile + 1e-9); }
-function campSync(){ const n = campTick(), c = state.camp; if(Math.abs(c.rate-R.camp.rate) > 1e-9){ c.rate = R.camp.rate; try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} } return n; }
-const eggHue = () => { const p = (SPR[state.egg.sprite]||{}).pal, c = p && (p.a || Object.values(p)[0]); return c ? c : [30,60,50]; };   // the shell hints at what is inside
+function campSync(){ const n = campTick(), c = state.camp; if(Math.abs(c.rate-R.camp.rate) > 1e-9){ c.rate = R.camp.rate; storeQuietly(); } return n; }
+const eggHue = sprite => { const p = (SPR[sprite]||{}).pal, c = p && (p.a || Object.values(p)[0]); return c ? c : [30,60,50]; };   // the shell hints at what is inside
 const EGG_W = [4,6,8,8,10,10,12,12,12,12,12,12,10,10,8];
 const EGG_CRACKS = [[], [[7,3],[8,4],[7,5]], [[6,5],[5,6],[6,7]], [[8,6],[9,7],[8,8],[9,9]], [[4,7],[3,8],[4,9],[5,8],[7,8],[6,9],[2,7],[10,8]]];
-function eggPixels(warm){
-  const [h,sat,lit] = eggHue(), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), tone = d => hslc(h, S*(d>14?.55:1), Math.max(10,Math.min(94,L+d))), spots = new Set(['4,4','5,4','4,5','8,9','9,9','8,10','3,10','6,12','9,4']);
+function eggPixels(warm, sprite){
+  const [h,sat,lit] = eggHue(sprite || R.egg.sprite), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), tone = d => hslc(h, S*(d>14?.55:1), Math.max(10,Math.min(94,L+d))), spots = new Set(['4,4','5,4','4,5','8,9','9,9','8,10','3,10','6,12','9,4']);
   const crack = new Set(EGG_CRACKS.slice(0,Math.min(warm,4)+1).flat().map(p=>p.join()));
   const inside = (x,y)=> y>=0 && y<EGG_W.length && x>=6-EGG_W[y]/2 && x<6+EGG_W[y]/2;
   for(let y=-1;y<=EGG_W.length;y++) for(let x=-1;x<=12;x++){
@@ -3521,7 +3534,91 @@ function eggPixels(warm){
   }
   return px;
 }
-function eggArt(width, warm){ return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(eggPixels(warm))}</svg>`; }
+function eggArt(width, warm, sprite){ return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(eggPixels(warm, sprite))}</svg>`; }
+/* ============ Expeditions: companions away on trips, and what they bring back ============ */
+// Supplies come from medal days (1, 2 or 3). What a trip brings back is settled when it sets off, so reopening the app never rerolls it.
+const TRIPS = [
+  { id:'woods', name:'Pine Woods', icon:'leaf',     hours:4,  cost:1, embers:9,  find:.10, egg:0 },
+  { id:'ruins', name:'Old Ruins',  icon:'home',     hours:12, cost:2, embers:20, find:.22, egg:.04 },
+  { id:'peaks', name:'Far Peaks',  icon:'mountain', hours:48, cost:4, embers:46, find:.50, egg:.12 },
+];
+const MAX_TRAIL_EGGS = 5, tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
+// Decorations: where they stand (share of the width, ground line) and their pixels as [x, y, width, height, colour, glows].
+const FINDS = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146], S2 = [98,98,108], RED = [196,58,44], CREAM = [232,220,196], GOLD = [217,173,85], C1 = [110,214,230], C2 = [70,160,200];
+  const leaf = [[214,120,50],[196,58,44],[222,176,72],[122,150,66]];
+  return [
+  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.385,83], front:1, px:[[-4,-2,1,2,CREAM],[-5,-4,3,2,RED],[-4,-4,1,1,CREAM],[1,-3,1,3,CREAM],[-1,-6,5,3,RED],[0,-6,1,1,CREAM],[2,-5,1,1,CREAM],[5,-1,1,1,CREAM],[4,-2,3,1,RED]] },
+  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.1,68], px:[[0,-9,1,9,W2],[-3,-15,7,6,W1],[0,-13,1,2,[30,18,12]],[-1,-10,3,1,W2],[-4,-16,9,1,RED],[-3,-17,7,1,RED],[-2,-18,5,1,RED],[-1,-19,3,1,RED]] },
+  { id:'garland', name:'Leaf garland', trip:'woods', at:[.575,66], px:[[-19,-21,1,21,W2],[19,-21,1,21,W2], ...Array.from({length:37},(_,i)=>[i-18, -20+Math.round(5*(1-((i-18)/18)**2)), 1, 1, CREAM]), ...Array.from({length:8},(_,i)=>[i*5-18, -19+Math.round(5*(1-((i*5-18)/18)**2)), 2, 3, leaf[i%4]])] },
+  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.512,75], front:1, px:[[-2,-2,5,2,S2],[-1,-5,3,3,S1],[-3,-6,7,1,S2],[-2,-10,5,4,S1],[-1,-9,3,2,[255,200,97],1],[-3,-11,7,1,S2],[-2,-12,5,1,S2],[0,-13,1,1,S1]] },
+  { id:'statue', name:'Fox statue', trip:'ruins', at:[.365,67], px:[[-4,-3,9,3,S2],[-4,-3,3,1,[92,120,70]],[-2,-9,5,6,S1],[3,-7,2,4,S1],[-2,-13,5,4,S1],[-2,-15,1,2,S1],[2,-15,1,2,S1],[-1,-11,1,1,S2],[1,-11,1,1,S2],[2,-9,1,6,S2]] },
+  { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.735,67], px:[[0,-28,1,28,W2],[1,-27,7,11,[58,82,142]],[1,-16,2,2,[58,82,142]],[6,-16,2,2,[58,82,142]],[1,-27,7,1,GOLD],[3,-23,3,3,GOLD],[4,-24,1,5,GOLD]] },
+  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.155,83], front:1, px:[[-1,-9,3,9,C1,1],[0,-10,1,1,C1,1],[2,-5,2,5,C2,1],[-3,-4,2,4,C2,1],[-1,-8,1,6,[222,250,255],1]] },
+  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.66,83], front:1, px:[[-4,-2,9,2,S2],[-3,-4,7,2,S1],[-2,-6,5,2,S2],[-1,-8,3,2,S1],[0,-13,1,5,W2],[1,-13,4,3,RED]] },
+  { id:'kite', name:'Wind kite', trip:'peaks', at:[.33,24], px:[[0,-5,1,1,RED],[-1,-4,3,1,RED],[-2,-3,5,1,RED],[-3,-2,7,1,GOLD],[-2,-1,5,1,GOLD],[-2,0,5,1,RED],[-1,1,3,1,RED],[-1,2,3,1,GOLD],[0,3,1,1,GOLD],[1,5,1,1,CREAM],[2,7,1,1,RED],[1,9,1,1,CREAM],[0,11,1,1,RED]] },
+]; })();
+function findArt(f, width){ const X = f.px.map(p=>p[0]), Y = f.px.map(p=>p[1]), x0 = Math.min(...X)-1, y0 = Math.min(...Y)-1, w = Math.max(...f.px.map(p=>p[0]+p[2]))-x0+1, h = Math.max(...f.px.map(p=>p[1]+p[3]))-y0+1, n = Math.max(w,h);
+  return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${f.px.map(([x,y,a,b,c])=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="rgb(${c})"/>`).join('')}</svg>`; }
+function newTrips(){ state.trips = { from: state.camp ? state.camp.from > addDays(todayKey(),-3) ? state.camp.from : todayKey() : todayKey(), used:0, extra:0, out:[], finds:{}, away:{}, eggs:[], dry:{}, done:0 }; }
+const supplies = () => Math.max(0, R.supplies + state.trips.extra - state.trips.used);
+const tripSlots = () => campLv('tent')>=2 ? 2 : 1;
+const tripFor = id => state.trips.out.find(t=>t.pet===id);
+const ownedPets = () => petDefs().filter(p=>R.pets[p.id]);
+const tripsOpen = () => state.trips.done>0 || state.trips.out.length>0 || ownedPets().length>1;
+const shortName = id => { const p = petDefs().find(x=>x.id===id); return p ? petNick(p) || p.name : 'Your companion'; };
+const bondLevel = id => LOYALTY.filter(([n])=>(R.loyalty[id]||0)>=n).length;
+// Milliseconds until a trip is back. If the phone's clock was turned back, a trip never takes longer than it should.
+function tripLeft(t){ const now = Date.now(), full = tripById(t.trip).hours*36e5; if(t.back-now > full) t.back = now+full; return Math.max(0, t.back-now); }
+const leftText = ms => { const m = Math.ceil(ms/6e4), h = Math.floor(m/60); return m<60 ? `${m} min` : h<24 ? `${h} h${h<10 && m%60 ? ` ${m%60} min` : ''}` : `${Math.floor(h/24)} day${h>=48?'s':''}${h%24 ? ` ${h%24} h` : ''}`; };
+function sendTrip(pet, id){
+  const T = state.trips, t = tripById(id); if(!R.pets[pet] || tripFor(pet) || state.profile.pet===pet || T.out.length>=tripSlots() || supplies()<t.cost) return;
+  const left = FINDS.filter(f=>f.trip===id && !T.finds[f.id] && !T.out.some(o=>o.find===f.id)), lucky = left.length && Math.random() < t.find*(1+.5*(T.dry[id]||0));   // every empty trip makes the next find likelier
+  if(left.length) T.dry[id] = lucky ? 0 : (T.dry[id]||0)+1;
+  const egg = R.egg.hatched && T.eggs.length<MAX_TRAIL_EGGS && !T.out.some(o=>o.egg) && Math.random() < t.egg;
+  T.used += t.cost;
+  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+t.hours*36e5, e:Math.round(t.embers*(.85+Math.random()*.3)*(1+.1*bondLevel(pet))), find: lucky ? left[Math.floor(Math.random()*left.length)].id : '', egg });
+  save(); dataDirty = false; sfx('check'); closeSheet(); render(); toast(`${shortName(pet)} sets off`, `To the ${t.name}, back in ${leftText(t.hours*36e5)}.`, 'paw');
+}
+function welcomeTrip(){
+  const T = state.trips, o = T.out.find(t=>!tripLeft(t)); if(!o) return tripSheet();
+  const t = tripById(o.trip), f = FINDS.find(x=>x.id===o.find && !T.finds[x.id]), egg = o.egg && T.eggs.length<MAX_TRAIL_EGGS, name = shortName(o.pet), def = petDefs().find(x=>x.id===o.pet); closeSheet();
+  mutate(()=>{ T.out.splice(T.out.indexOf(o),1); T.done++; state.camp.got += o.e; if(f) T.finds[f.id] = todayKey();
+    if(egg){ const used = usedSprites(), pool = TIER_POOLS[0].filter(x=>SPR[x] && !used.has(x)), from = pool.length ? pool : TIER_POOLS[0]; T.eggs.push({ sprite: from[Math.floor(Math.random()*from.length)], from: todayKey() }); } });
+  openSheet(`<div class="label" style="color:var(--gold)">Back from the ${t.name}</div><h2>${esc(name)} is home</h2>
+    ${def ? `<div class="petbig ${def.form}" style="align-self:center">${petArt(def, 160)}</div>` : ''}
+    <div class="loot"><div><i class="ember"></i><b class="num">+${fmt(o.e)}</b><span>embers</span></div>${f ? `<div class="big">${findArt(f, 56)}<b>${f.name}</b><span>A new decoration for your camp</span></div>` : ''}${egg ? `<div class="big">${eggArt(44, 0)}<b>A strange egg</b><span>It’s by your fire. Keep it warm.</span></div>` : ''}</div>
+    <button class="btn primary block" id="f-again">Plan another trip</button><button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-again').onclick = ()=>tripSheet(); });
+  sfx(f||egg ? 'reveal' : 'level'); if(f||egg) setTimeout(()=>Fx.burst(window.innerWidth/2, window.innerHeight*.45, ['#d9ad55','#ffe9a0','#9fb4ff','#ffffff'], 40, 380), 150);
+}
+let tripPick = '';
+function tripSheet(){
+  const T = state.trips, n = supplies(), free = T.out.length < tripSlots(), can = ownedPets().filter(p=>p.id!==state.profile.pet && !tripFor(p.id)); if(!can.some(p=>p.id===tripPick)) tripPick = can.length ? can[0].id : '';
+  const found = FINDS.filter(f=>T.finds[f.id]).length;
+  openSheet(`<div class="label" style="color:var(--gold)">Beyond the campfire</div><h2>Expeditions</h2>
+    <div class="emberhead">${svg('briefcase','class="pack"')}<b class="num">${n}</b><span>${n===1?'supply':'supplies'}</span></div>
+    <p class="hint" style="margin:0">Bronze, silver and gold days earn 1, 2 and 3 supplies.</p>
+    ${T.out.map(o=>{ const t = tripById(o.trip), ms = tripLeft(o), def = petDefs().find(x=>x.id===o.pet); return `<div class="triprow">${def ? petArt(def, 52) : ''}<div class="cm"><b>${esc(shortName(o.pet))}</b><p>${ms ? `${t.name} · ${leftText(ms)} left` : `Back from the ${t.name}`}</p>${bar('tr-'+o.at, 100-ms/(t.hours*36e5)*100, 'goldfill')}</div>${ms ? '' : `<button class="btn primary" data-act="trip-back">Welcome</button>`}</div>`; }).join('')}
+    ${!free ? `<p class="hint" style="margin:0">${tripSlots()===1 ? 'One companion can be out at a time. A level 2 tent makes room for two.' : 'Two companions can be out at a time.'}</p>` : !can.length ? `<p class="hint" style="margin:0">Nobody is free to go. The companion you travel with stays by the fire, so you need another one here.</p>` : `
+    <div class="field"><label>Who goes?</label><div class="goers">${can.map(p=>`<button type="button" class="${p.id===tripPick?'sel':''}" data-goer="${p.id}" aria-pressed="${p.id===tripPick}">${petArt(p, 56)}<span>${esc(petNick(p)||p.name)}</span></button>`).join('')}</div>
+      <span class="hint" id="f-bond"></span></div>
+    <div class="field"><label>Where to?</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
+      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(t.hours*36e5)} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
+    <div class="field"><label>Decorations · ${found} of ${FINDS.length}</label><div class="finds">${FINDS.map(f=>{ const got = T.finds[f.id], off = T.away[f.id]; return got ? `<button type="button" class="got ${off?'off':''}" data-find="${f.id}" aria-pressed="${!off}">${findArt(f, 44)}<span>${f.name}</span><small>${off?'Put away':'On show'}</small></button>` : `<div><i>?</i><span>Not found</span><small>${tripById(f.trip).name}</small></div>`; }).join('')}</div>
+      ${found ? '<span class="hint">Tap one to put it away or set it out again.</span>' : ''}</div>
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
+    const bond = ()=>{ const el = root.querySelector('#f-bond'), l = bondLevel(tripPick); if(el) el.textContent = l ? `${LOYALTY[l-1][1]}: brings back ${10*l}% more embers.` : 'Companions with more loyalty bring back more embers.'; }; bond();
+    root.querySelectorAll('[data-goer]').forEach(b=>b.onclick = ()=>{ tripPick = b.dataset.goer; root.querySelectorAll('[data-goer]').forEach(x=>{ const on = x===b; x.classList.toggle('sel',on); x.setAttribute('aria-pressed',on); }); bond(); });
+    root.querySelectorAll('[data-send]').forEach(b=>b.onclick = ()=>sendTrip(tripPick, b.dataset.send));
+    root.querySelectorAll('[data-find]').forEach(b=>b.onclick = ()=>{ const id = b.dataset.find, off = !T.away[id]; if(off) T.away[id] = 1; else delete T.away[id]; save(); dataDirty = false; render(); b.classList.toggle('off',off); b.setAttribute('aria-pressed',!off); b.querySelector('small').textContent = off ? 'Put away' : 'On show'; });
+  });
+}
+function tripBarHTML(){
+  if(!tripsOpen()) return '';
+  const T = state.trips, home = T.out.find(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = !home && T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id));
+  return `<button class="campbar tripbar ${home||go?'can':''}" id="tripbar" data-act="${home?'trip-back':'trips'}">${svg(home?'paw':'briefcase')}<b class="num">${home||next ? '' : n}</b><span>${home ? `${esc(shortName(home.pet))} is back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : n===1 ? 'supply' : 'supplies'}</span><em>${home?'Welcome':go?'Send':'Trips'}${svg('right')}</em></button>`;
+}
+function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML(); }
 function defaultState(){
   const t = todayKey();
   return {
@@ -3582,6 +3679,8 @@ function demoState(){
   s.log[t] = { q_create: 30 };
   s.egg = { sprite:'axolotl', from: addDays(t,-3) }; s.shields = { from: addDays(t,-8), seen: t };
   s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:620, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
+  s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
+  s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
 }
@@ -3610,39 +3709,78 @@ const MEDAL_POINTS = { bronze:1, silver:2, gold:3 };
 const GOOD_KEY = STORE_KEY + '-lastgood', DAMAGED_KEY = STORE_KEY + '-damaged';
 let loadIssue = null;   // { restored: day of the copy that was used, or '' if there was none }
 const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
-function readSave(raw){
-  const s = JSON.parse(raw);
+// Drops broken entries, so one bad piece can't stop the whole app from opening.
+function readSave(raw, fromBackup){
+  let s = JSON.parse(raw);
   if(!isObj(s) || (s.tasks && !Array.isArray(s.tasks)) || (s.skills && !Array.isArray(s.skills)) || (s.log && !isObj(s.log))) throw new Error('not a save');
+  if(fromBackup) s = cleanBackup(s);
+  for(const k of ['tasks','skills','conditionDefs']) if(s[k]) s[k] = Array.isArray(s[k]) ? s[k].filter(x=>isObj(x) && x.id) : undefined;
+  if(s.tasks) s.tasks = s.tasks.filter(t=>t.type!=='tiers' || (Array.isArray(t.tiers) && t.tiers.length));
+  for(const k of ['log','journal','conditions','amounts','pets','petNames','petPets']){ if(s[k] && !isObj(s[k])) delete s[k]; for(const d in s[k]||{}) if(s[k][d] == null) delete s[k][d]; }
   return ensurePetSince(migrate(s));
 }
-function load(){
-  let raw = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
-  if(!raw) return null;
-  let good = null; try{ good = JSON.parse(localStorage.getItem(GOOD_KEY) || 'null'); }catch(e){}
-  try{
-    const s = readSave(raw);
+// A backup may come from someone else. Only names, notes and descriptions may hold any character: the app makes those safe when it shows them.
+const FREE_TEXT = ['name','desc','titles','journal','petNames','news'], stripped = x => x.replace(/[<>"'`&]/g, '');
+function cleanBackup(x, free){
+  if(typeof x==='string') return free ? x : stripped(x);
+  if(Array.isArray(x)) return x.map(v=>cleanBackup(v, free));
+  if(isObj(x)) return Object.fromEntries(Object.entries(x).map(([k,v])=>[stripped(k), cleanBackup(v, free || FREE_TEXT.includes(k))]));
+  return x;
+}
+// Egg, shields, camp and trips: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
+function fillGaps(){
+  const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
+  for(const k of ['shields','camp','trips','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['trips',newTrips],['egg',newEgg]]){
+    const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
+    for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
+    state[key] = had;
+    if(key==='camp') had.built = had.built.filter(isObj);
+    if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && SPR[e.sprite]); }
+  }
+  return changed;
+}
+// Uses a save only if the whole app can work with it. False means it can't, and nothing has been written.
+function tryOpen(s){
+  try{ state = s; const changed = fillGaps(); R = compute(); viewDate = R.today; viewToday(); if(changed) storeQuietly(); return true; }catch(e){ console.warn('Save not usable:', e); return false; }
+}
+// Opens the save on this device. False means the save is readable but this version can't use it: nothing is overwritten then.
+function openSave(){
+  let raw = null, good = null, s = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
+  const fresh = ()=>{ const ok = tryOpen(DEMO ? demoState() : defaultState()); if(ok) save(); return ok; };
+  if(!raw){ firstRun = !DEMO; return fresh(); }
+  lastRaw = raw;
+  try{ good = JSON.parse(localStorage.getItem(GOOD_KEY) || 'null'); }catch(e){}
+  try{ s = readSave(raw); }catch(e){}
+  if(s && tryOpen(s)){
     if(!good || good.day !== todayKey()) try{ localStorage.setItem(GOOD_KEY, JSON.stringify({ day: todayKey(), raw })); }catch(e){}
-    return s;
-  }catch(e){}
+    if(!DEMO && !state.met && !state.profile.name && !state.tasks.length && !Object.keys(state.log).length) firstRun = true;   // closed before tapping Begin
+    return true;
+  }
   try{ localStorage.setItem(DAMAGED_KEY, raw); }catch(e){}
-  try{ if(good && good.raw){ const s = readSave(good.raw); loadIssue = { restored: good.day }; return s; } }catch(e){}
-  loadIssue = { restored: '' };
-  return null;
+  try{ if(good && good.raw && tryOpen(readSave(good.raw))){ loadIssue = { restored: good.day }; save(); return true; } }catch(e){}
+  if(s) return false;
+  loadIssue = { restored: '' }; firstRun = !DEMO; return fresh();
 }
 function damagedSave(){ try{ return localStorage.getItem(DAMAGED_KEY) || ''; }catch(e){ return ''; } }
 let saveWarned = false;
 var dataDirty = false;
-function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
+let lastRaw = '';   // the save as this window last wrote or read it
+function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
+const storeQuietly = () => { try{ store(); }catch(e){} };
+function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ store(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
+// The app is open in another window too: take over what was saved there instead of overwriting it.
+function adoptOtherWindow(){
+  let raw = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
+  if(!raw || raw === lastRaw) return false;
+  const was = state, day = viewDate; let s = null; try{ s = readSave(raw); }catch(e){}
+  if(!s || !tryOpen(s)){ state = was; R = compute(); viewDate = day; return false; }
+  lastRaw = raw; viewDate = day <= R.today ? day : R.today; dataDirty = false; closeSheet(); render(); return true;
+}
 
-let state = load();
-let firstRun = false;
-if(!state){ state = DEMO ? demoState() : defaultState(); firstRun = !DEMO; save(); }
-else if(loadIssue) save();
-else if(!DEMO && !state.met && !state.profile.name && !state.tasks.length && !Object.keys(state.log).length) firstRun = true;   // closed before tapping Begin
-if(!state.egg || !state.shields || !state.camp){ if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); save(); }
+let state = null, firstRun = false, opened = false;   // set by openSave() once everything below is loaded (80-events.js)
 
 /* ============ Engine ============ */
-function stepUp(r, lvl){ const g = lvl >= RULES.lateFrom ? RULES.lateGrowth : RULES.growth; return Math.ceil(r*g/RULES.roundTo)*RULES.roundTo; }
 // Levels are measured in "full days": a day where every daily quest for that skill, ability or
 // character is done (weekly quests count as often as you plan to do them each week). Days per level: 4, 6, 10, 13, 16, 19, 21, 23, ...
 function daysForLevel(L){ return L<=1 ? 4 : L===2 ? 6 : L<=6 ? 10 + 3*(L-3) : 21 + 2*(L-7); }
@@ -3759,6 +3897,9 @@ function achDefs(){
     {id:'camp1',   name:'Home Fires',          desc:'Build something at your camp',      icon:'home',   tier:'bronze', meta:true, test:m=>m.camp>=1},
     {id:'camp9',   name:'Homesteader',         desc:'Build 9 camp upgrades',             icon:'home',   tier:'silver', meta:true, test:m=>m.camp>=9},
     {id:'campall', name:'A Place to Belong',   desc:'Build every camp upgrade',          icon:'crown',  tier:'gold',   meta:true, test:m=>m.camp>=CAMP_TOTAL},
+    {id:'trip1',   name:'Beyond the Firelight',desc:'Welcome a companion home from a trip', icon:'paw', tier:'bronze', meta:true, test:m=>m.trips>=1},
+    {id:'trip25',  name:'Trailblazer',         desc:'Finish 25 expeditions',             icon:'mountain', tier:'silver', meta:true, test:m=>m.trips>=25},
+    {id:'findall', name:'Curator',             desc:'Find every camp decoration',        icon:'crown',  tier:'gold',   meta:true, test:m=>m.finds>=FINDS.length},
     {id:'titles5', name:'Titled',              desc:'Earn 5 titles',                     icon:'crown',  tier:'bronze', meta:true, test:m=>m.titles>=5},
     {id:'titles10',name:'Renowned',            desc:'Earn 10 titles',                    icon:'crown',  tier:'silver', meta:true, test:m=>m.titles>=10},
     {id:'titles15',name:'Legend of Many Names',desc:'Earn 15 titles',                    icon:'crown',  tier:'gold',   meta:true, test:m=>m.titles>=15},
@@ -3767,8 +3908,9 @@ function achDefs(){
 }
 
 function compute(){
-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp();
-  let start = state.created || today, eggWarm = 0; const balFrom = (state.balance||{}).from || '9999';
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.trips) newTrips();
+  const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
+  let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
   for(const k in state.log) if(k < start) start = k;
   for(const k in (state.journal||{})) if(k < start) start = k;      // days with a journal entry or conditions count as history too
   for(const k in (state.conditions||{})) if(k < start) start = k;
@@ -3837,7 +3979,7 @@ function compute(){
       for(const ab of abHit){ const xp = state.skills.filter(x=>x.ability===ab).reduce((a,x)=>a+(skillXP[x.id]||0),0), lv = levelFromDays(uAb[ab]||0).level;
         for(const L of [5,10,15]) if(lv>=L && !petDates[`p_ab_${ab}_${L}`]) petDates[`p_ab_${ab}_${L}`] = k; } }
     for(const sid of hit){ const lv = levelFromDays(uSkill[sid]||0).level; if(lv>=5 && !petDates[`p_${sid}_5`]) petDates[`p_${sid}_5`] = k; if(lv>=10 && !petDates[`p_${sid}_10`]) petDates[`p_${sid}_10`] = k; if(lv>=15 && !petDates[`p_${sid}_15`]) petDates[`p_${sid}_15`] = k; }
-    if(hit.size && k >= state.egg.from && ++eggWarm === EGG_DAYS) petDates.p_egg = k;   // a day with any finished quest keeps the egg warm
+    if(hit.size) for(const g of eggs) if(k >= g.from && ++g.warm === EGG_DAYS) petDates[g.id] = k;   // a day with any finished quest keeps the egg warm
     // skill-level streaks (any quest of that skill)
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
@@ -3846,6 +3988,7 @@ function compute(){
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
+    if(medal && k >= state.trips.from) packs += MEDAL_POINTS[medal];
     if(ratio>=1) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
     wkE += earned; wkP += possible;
@@ -3873,10 +4016,12 @@ function compute(){
   const loyalty = {}, TL = state.travelLog;
   for(const k in days){ if(k >= today) continue; const pts = MEDAL_POINTS[days[k].medal]; if(!pts) continue;
     let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(who) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), egg: { warm: Math.min(EGG_DAYS, eggWarm), hatched: !!petDates.p_egg, today: Object.keys(state.log[today]||{}).length > 0 } };
+  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+  res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
+  if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
-  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length };
+  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: Object.keys(state.trips.finds).length };
   meta.titles = titleDefs(res).filter(t=>t.ok).length;
   state.achSeen = state.achSeen || {};
   for(const d of defs) if(d.meta && !ach[d.id] && d.test(meta)){ ach[d.id] = state.achSeen[d.id] || today; state.achSeen[d.id] = ach[d.id]; }
@@ -3922,8 +4067,8 @@ function currentTitle(R){
 }
 
 /* ============ UI state ============ */
-let R = compute();
-let view = 'today', viewDate = R.today, skillView = null;
+let R = null;   // everything worked out from the save: see compute()
+let view = 'today', viewDate = todayKey(), skillView = null;
 try{ const v = sessionStorage.getItem('hcp-view'); if(v && ['today','skills','trophies','friends','hero'].includes(v)) view = v; }catch(e){}
 const barMem = {};
 
@@ -3977,7 +4122,7 @@ function campHTML(){
 let lastEmbers = null;
 function campBarHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<button class="campbar ${can?'can':''}" data-act="camp"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b><span>${R.camp.lit ? `+${rateText()} an hour` : 'Finish a quest to light the fire'}</span><em>${can?'Build':'Camp'}${svg('right')}</em></button>`;
+  return `<button class="campbar ${can?'can':''}" data-act="camp"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b><span>${R.camp.lit ? `+${rateText()} an hour` : 'Finish a quest to light the fire'}</span><em>${can?'Build':'Camp'}${svg('right')}</em></button>${tripBarHTML()}`;
 }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
@@ -4198,7 +4343,7 @@ function viewTrophies(){
   }).join('');
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]); const ownedN = pets.filter(p=>R.pets[p.id]).length;   // ability shinies stay hidden until their normal form is found
   const petCardHTML = p=>{ const got = !!R.pets[p.id];
-    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, R.egg.warm) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
+    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
   return `<div class="rule">Medals</div>
   <div class="medalcount">
     ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
@@ -4250,7 +4395,7 @@ function tomeHTML(){
   return `<details class="mycard tome" id="tome" ${tomeOpen?'open':''}><summary><span class="sectitle">Tome of Records</span><span class="seccount">${fmt(activeDays)} day${activeDays===1?'':'s'} recorded</span>${svg('chevron','class="chev"')}</summary>
   <div class="mybody">
     <div class="label sub">Overall</div>
-    <div class="stats">${stat(fmt(R.c.quests), 'Quests completed')}${stat(fmt(activeDays), 'Days active')}${stat(fmt(R.c.sideDone), 'Side quests done')}${stat(fmt(R.c.perfect), 'Perfect days')}${stat(fmt(R.c.medals.gold)+' · '+fmt(R.c.medals.silver)+' · '+fmt(R.c.medals.bronze), 'Gold · silver · bronze days')}${stat(fmt(R.c.bestDayRun), 'Most days in a row')}${stat(best[1] ? fmt(best[1])+' XP' : '—', best[0] ? 'Best day · '+esc(shortDate(best[0])) : 'Best day')}${stat(activeDays ? fmt(Math.round(R.char.total/activeDays))+' XP' : '—', 'Average active day')}</div>
+    <div class="stats">${stat(fmt(R.c.quests), 'Quests completed')}${stat(fmt(activeDays), 'Days active')}${stat(fmt(R.c.sideDone), 'Side quests done')}${stat(fmt(R.c.perfect), 'Perfect days')}${stat(fmt(R.c.medals.gold)+' · '+fmt(R.c.medals.silver)+' · '+fmt(R.c.medals.bronze), 'Gold · silver · bronze days')}${stat(fmt(R.c.bestDayRun), 'Most days in a row')}${stat(best[1] ? fmt(best[1])+' XP' : '0 XP', best[0] ? 'Best day · '+esc(shortDate(best[0])) : 'Best day')}${stat(activeDays ? fmt(Math.round(R.char.total/activeDays))+' XP' : '0 XP', 'Average active day')}</div>
     ${unitRows ? `<div class="label sub">Totals</div><div class="stats">${unitRows}</div>` : ''}
     <div class="label sub">Skills</div>
     <div>${state.skills.map(skillBlock).join('') || '<p class="hint">No skills yet.</p>'}</div>
@@ -4284,7 +4429,7 @@ function viewHero(){
   <div class="mlist">${skillRows}</div>
   <button class="btn block" data-act="new-skill">Add a skill</button>
   <div class="rule">Companion</div>
-  ${(()=>{ const owned = petDefs().filter(x=>R.pets[x.id]);
+  ${(()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
     if(!owned.length) return `<p class="hint" style="margin:0;text-align:center">No companions yet. Your next arrives when a skill or ability reaches level 5, or by a lucky shiny drop on any quest. Once you have one, choose it here to show it on your Quests page.</p>`;
     return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })()}
   <div class="rule">Friend card badges</div>
@@ -4432,7 +4577,7 @@ async function pullThumbs(){
     const qname = id => { const t = state.tasks.find(x=>x.id===id); return t ? t.name : 'a quest'; };
     if(fresh.length === 1) toast('Thumbs up!', `${fresh[0].n || 'A friend'} cheered you on for ${qname(fresh[0].q)}`, 'thumb');
     else if(fresh.length > 1) toast(`${fresh.length} thumbs up!`, [...new Set(fresh.map(x=>x.n || 'A friend'))].slice(0,3).join(', ') + ' cheered you on', 'thumb');
-    if(changed) save(); else try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+    if(changed) save(); else storeQuietly();
     if(changed && view==='friends') render();
   }catch(e){}
   thumbsBusy = false;
@@ -4445,7 +4590,7 @@ async function publishCard(){
     const ok = await rpc('publish_card', { p_code:S.code, p_secret:S.secret, p_card: buildCard(await thumbPortrait()) });
     if(ok === false && !S.lastPub && pubTries++ < 5){ S.code = randCode(); save(); return publishCard(); }   // code already taken: pick another
     if(ok === false) return false;
-    S.lastPub = Date.now(); pubTries = 0; try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+    S.lastPub = Date.now(); pubTries = 0; storeQuietly();
     return true;
   }catch(e){ return false; }
 }
@@ -4561,7 +4706,7 @@ function render(){
   const jt = $('#f-journal');
   if(jt){ let jtimer = null; const day = viewDate;
     jt.addEventListener('input', ()=>{ state.journal = state.journal || {}; const v = jt.value.slice(0,1000); if(v.trim()) state.journal[day] = v; else delete state.journal[day];
-      try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+      storeQuietly();
       const sv = $('#f-jsaved'); if(sv) sv.textContent = 'Saving\u2026'; clearTimeout(jtimer); jtimer = setTimeout(()=>{ const s2 = $('#f-jsaved'); if(s2) s2.textContent = 'Saved'; const pv = document.querySelector('#journal .jprev'); if(pv) pv.textContent = v.trim() ? v.replace(/\s+/g,' ').slice(0,60) + (v.length>60?'\u2026':'') : 'Add a note about the day'; }, 500); }); }
   document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
   const nameInput = $('#f-heroname');
@@ -4602,7 +4747,7 @@ const Camp = (()=>{
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), key = W + '|' + JSON.stringify(LV) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), key = W + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
     season = seasonOf(now.getMonth());
     let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
     const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]), [top,bot,far,near] = [1,2,3,4].map(n=>mix(A[n],B[n],t)); dark = A[5]+(B[5]-A[5])*t;
@@ -4624,6 +4769,8 @@ const Camp = (()=>{
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD = [124,82,48], WOOD2 = [88,56,34], STONE = [128,128,136], STONE2 = [92,92,102], GOLD = [217,173,85], glowC = dark>.4 ? '#ffc861' : '#8a6a3a';
     const halo = (x,y,r)=>{ if(dark<.4) return; b.fillStyle = `rgba(255,170,70,${.1*dark})`; for(const q of [r,r*.65,r*.35]){ b.beginPath(); b.arc(x,y,q,0,6.3); b.fill(); } };
+    const place = front => { for(const f of shown) if(!!f.front===front){ const x = Math.round(W*f.at[0]), y = f.at[1], lamp = f.px.find(p=>p[5]); if(lamp) halo(x, y-7, 9); for(const [dx,dy,w,h,c,glow] of f.px) box(x+dx, y+dy, w, h, glow && dark>.4 ? css(c) : c, glow && dark>.4); } };
+    place(false);
     if(LV.tower){ const x = Math.round(W*.43), h = 18+LV.tower*6, top = 67-h;
       box(x-5,top+7,2,h-7,WOOD2); box(x+4,top+7,2,h-7,WOOD2); for(let y=top+9,i=0;y<64;y+=2,i++){ const o = i%8<4 ? i%4 : 3-i%4; box(x-3+o*2,y,1,1,WOOD); box(x+3-o*2,y,1,1,WOOD); }
       box(x-7,top+6,15,2,WOOD); box(x-7,top+3,1,3,WOOD2); box(x+7,top+3,1,3,WOOD2); for(let i=0;i<4;i++) box(x-6+i*1.6,top-i,13-i*3,1,[150,48,34]); box(x-4,top+1,1,5,WOOD2); box(x+4,top+1,1,5,WOOD2);
@@ -4646,6 +4793,7 @@ const Camp = (()=>{
     for(let y=0;y<13;y++){ const w = Math.round(y*.4); b.fillStyle = dark>.4 ? css(mix([120,60,24],[236,160,70],y/13)) : css(shade([48,20,16])); b.fillRect(tx-w-2,ty-13+y,w*2+1,1); }
     if(LV.tent){ box(tx,ty-th-6,1,6,WOOD2); box(tx+1,ty-th-6,5,3,GOLD); }
     if(LV.tent>1) for(let i=0;i<5;i++){ const x = tx-22+i*4, y = ty-13-i*3+(i%2); box(x,y,1,1,glowC,true); halo(x,y,5); }
+    place(true);
     stars = []; const R2 = seeded('stars'); for(let n=0;n<34;n++) stars.push([Math.floor(R2()*W), Math.floor(R2()*36), R2()*6.28, R2()<.2]);
   }
 
@@ -4706,7 +4854,7 @@ const Camp = (()=>{
     for(let i=0;i<R.shield.n;i++){ const x = Math.round(W*.85)+[-18,6,-28,16][i%4]; oval(x+5.5, 79, 6, 1.4, '#000', .3); g.drawImage(shC,x,67); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,68,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
     if(!R.egg.hatched){
-      const key = [state.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
+      const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
       if(key!==eggKey){ eggKey = key; eggC = document.createElement('canvas'); eggC.width = 14; eggC.height = 17; const c = eggC.getContext('2d'); for(const [x,y,col] of eggPixels(R.egg.warm)){ c.fillStyle = col; c.fillRect(x,y,1,1); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(16,18,52,${dark*.3})`; c.fillRect(0,0,14,17); }
       const ex = eggX(), beat = 7-R.egg.warm*1.2, ph = s%beat, rock = moving && R.egg.warm && ph<.9 ? Math.round(Math.sin(ph*21)) : 0;
       oval(ex, 80, 7, 1.6, '#000', .32); if(R.egg.today) oval(ex, 74, 11, 10, '#ff9a3c', .13*flick);
@@ -4825,7 +4973,7 @@ function nextCelebration(){
   el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1;
   const p = o.pet, titles = o.titles && o.titles.length ? `<div class="chip gold"><span class="dot"></span>New title: ${esc(o.titles.join(', '))}</div>` : '';
   el.innerHTML = `${p ? '<div class="flash"></div>' : ''}<div class="box"><div class="kicker">${esc(o.kicker)}</div>
-    <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
+    <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4, p.sprite) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
     <div class="tail"><div class="what">${esc(o.what)}</div>${p ? `<p class="petdesc">${esc(p.desc)}</p>` : ''}${(o.more||[]).map(x=>`<div class="more">${esc(x)}</div>`).join('')}${titles}<div class="tap">Tap to continue</div></div></div>`;
   let open = !p, timer = 0;
   const reveal = ()=>{ if(open) return; open = true; clearTimeout(timer); el.classList.add('open'); el.querySelector('.kicker').textContent = o.opened; sfx('reveal'); const [x,y] = mid(); Fx.burst(x, y, p.rare ? ['#fff6b0','#a0d2ff','#ffffff'] : p.form==='legend' ? GOLD_SPARKS : ['#9fb4ff','#ffe9a0','#ffffff'], 46, 420); };
@@ -4870,7 +5018,8 @@ function rollRarePet(task){
 }
 function setVal(id, val){
   const k = viewDate; const e = state.log[k] = state.log[k] || {};
-  if(val>0 && !e[id]){ const t = state.tasks.find(x=>x.id===id); if(t) rollRarePet(t); }
+  if(val>0 && !e[id]){ const t = state.tasks.find(x=>x.id===id); if(t && !(state.rolled||{})[k+'|'+id]) rollRarePet(t); }
+  if(!(val>0) && e[id]) (state.rolled = state.rolled || {})[k+'|'+id] = 1;   // ticking it again that day isn't another chance at a shiny
   if(val>0) e[id] = val; else delete e[id];
   if(!Object.keys(e).length) delete state.log[k];
 }
@@ -4925,6 +5074,7 @@ function wireIcons(root, cb){ root.querySelectorAll('[data-icon]').forEach(b=>b.
 const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{}).xp||0), 0);
 function purgeQuest(id){
   if(state.camp && state.camp.keep == null) state.camp.keep = embers();
+  if(state.trips && state.trips.keep == null) state.trips.keep = R.supplies + state.trips.extra;
   state.tasks = state.tasks.filter(x=>x.id!==id);
   for(const k in state.log){ delete state.log[k][id]; if(!Object.keys(state.log[k]).length) delete state.log[k]; }
   for(const k in (state.amounts||{})){ delete state.amounts[k][id]; if(!Object.keys(state.amounts[k]).length) delete state.amounts[k]; }
@@ -4937,7 +5087,7 @@ function purgeSkill(id){
   const mine = k => k.startsWith('p_'+id+'_');
   for(const k of Object.keys(state.pets||{})) if(mine(k)) delete state.pets[k];
   for(const k of Object.keys(state.petNames||{})) if(mine(k)) delete state.petNames[k];
-  if(state.profile.pet && mine(state.profile.pet)) setCompanion(state.profile.starter || 'p_cat');
+  if(state.profile.pet && mine(state.profile.pet)) setCompanion([state.profile.starter || 'p_cat', ...Object.keys(R.pets)].find(p=>R.pets[p] && !mine(p) && !tripFor(p)) || '');
   state.levelFloor = null;
 }
 function confirmDelete(title, body, onYes){
@@ -5169,12 +5319,13 @@ function campSheet(){
         <p>${l ? b.eff(l) : 'Not built yet.'}</p>${c ? `<p class="nx"><b>Next:</b> ${b.eff(l+1)}</p>${ok ? '' : bar('cb-'+b.id, n/c*100, 'goldfill')}` : ''}</div>
         ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}</div>
     <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built`}</p>
+    ${tripsOpen() ? '' : '<p class="hint" style="margin:0;text-align:center">Expeditions open when you have a second companion.</p>'}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); }; });
 }
 function eggSheet(){
-  const E = R.egg; if(E.hatched) return petSheet('p_egg');
+  const E = R.egg; if(E.hatched) return petSheet(E.id);
   const left = EGG_DAYS - E.warm, mood = ['It is still and cool.','A faint warmth inside.','Something shifted.','You can hear scratching.','It could hatch any moment.'][E.warm];
-  openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>A mysterious egg</h2>
+  openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>${E.id==='p_egg' ? 'A mysterious egg' : 'An egg from the trail'}</h2>
     <div class="eggbig">${eggArt(112, E.warm)}</div>
     <div class="eggpips" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<i class="${i<E.warm?'on':''}"></i>`).join('')}</div>
     <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
@@ -5227,10 +5378,11 @@ function petSheet(id){
     ${got ? `<button type="button" class="petbig petpet ${p.form}" id="f-petpet" aria-label="${esc(petTitle(p))}" style="align-self:center">${petArt(p, 200)}</button>` : `<div class="petbig ${p.form}" style="align-self:center">${petArt(p, 200, true)}</div>`}
     ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
     ${got ? loyaltyHTML(p) : ''}
+    ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home from the Quests page.'}</p>` : ''}
     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span>${label}</button>`).join('')}</div></div>` : ''}
     ${got ? `<div class="field" id="f-namebox" hidden><label for="f-petname">Name your ${esc(p.name)}</label><input id="f-petname" maxlength="20" value="${esc(petNick(p))}" placeholder="e.g. Whiskers" autocomplete="off"></div>
       <div class="btnrow"><button class="btn gold" id="f-name">${petNick(p) ? 'Rename' : 'Name'}</button>${petNick(p) ? `<button class="btn" id="f-unname">Remove name</button>` : ''}</div>` : ''}
-    ${got ? `<button class="btn ${isComp?'':'primary'} block" id="f-comp">${isComp ? 'Stop traveling together' : 'Travel together'}</button><p class="hint" style="margin:0">Your traveling companion rests by the campfire on your Quests page.</p>` : ''}
+    ${got && !tripFor(p.id) ? `<button class="btn ${isComp?'':'primary'} block" id="f-comp">${isComp ? 'Stop traveling together' : 'Travel together'}</button><p class="hint" style="margin:0">Your traveling companion rests by the campfire on your Quests page.</p>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelectorAll('[data-color]').forEach(btn=>btn.onclick = ()=>{ const v = btn.dataset.color; if(v) state.profile.starterColor = v; else delete state.profile.starterColor; save(); R = compute(); render(); petSheet(p.id); });
@@ -5315,9 +5467,10 @@ function importSheet(){
     root.querySelector('#f-go').onclick = ()=>{
       const err = root.querySelector('#f-err');
       try{
-        const text = root.querySelector('#f-paste').value, s = JSON.parse(text), was = state;
+        const text = root.querySelector('#f-paste').value, s = JSON.parse(text), was = state, day = viewDate;
         if(!s || !s.tasks || !s.log) throw 0;
-        try{ state = readSave(text); R = compute(); }catch(bad){ state = was; R = compute(); throw bad; }   // a broken backup never replaces good progress
+        const next = readSave(text, true);
+        if(!tryOpen(next)){ state = was; R = compute(); viewDate = day; throw 0; }   // a broken backup never replaces good progress
         save(); viewDate = R.today; closeSheet(); render(); toast('Restored','Your progress is back.','shield');
       }catch(e){ err.textContent = 'That doesn’t look like a Hero’s Codex backup. Check that you pasted the whole text.'; err.hidden=false; }
     };
@@ -5337,11 +5490,18 @@ function loadIssueSheet(after){
     root.querySelector('#f-cancel').onclick = ()=>{ closeSheet(); if(after) after(); };
   });
 }
+// The save is fine to read but this version can't use it. Nothing is overwritten, and a fixed version opens it again.
+function rescueScreen(){
+  $('#tabs').innerHTML = '';
+  $('#app').innerHTML = `<main class="wrap"><div class="rule">Hero\u2019s Codex</div><p style="margin:0">Your progress is still on this device, but the app couldn\u2019t open it. Nothing was deleted.</p>
+    <p class="hint" style="margin:0">Copy your save to a note first. Then check for a newer version.</p>
+    <button class="btn primary block" data-act="copy-damaged">Copy my save</button><button class="btn gold block" data-act="check-update">Check for updates</button></main>`;
+}
 // Everything earned goes. Quests, skills, profile, friends and the journal stay.
 function resetProgress(){
-  state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {};
+  state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newTrips();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
@@ -5370,6 +5530,7 @@ function welcomeSheet(){
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.dataset.id;
+  if(opened && !$('#sheet') && (adoptOtherWindow() || newDay())) return toast('Page refreshed', 'Tap again to continue.', 'sun');   // the page was out of date, so this tap could have gone to the wrong day
   if(a==='tab'){ if(id==='friends'){ refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
   else if(a==='toggle'){ const t = state.tasks.find(x=>x.id===id), cur = ((state.log[viewDate]||{})[id])||0, k = viewDate, pt = winPoint(b, e);
     if(!cur) justDone = id;
@@ -5386,10 +5547,12 @@ document.addEventListener('click', e=>{
   else if(a==='cond'){ const on = state.conditions[viewDate] || []; const i = on.indexOf(id); if(i>=0) on.splice(i,1); else on.push(id); if(on.length) state.conditions[viewDate] = on; else delete state.conditions[viewDate]; condOpen = true; save(); render(); }
   else if(a==='gather') gather();
   else if(a==='camp') campSheet();
+  else if(a==='trips') tripSheet();
+  else if(a==='trip-back') welcomeTrip();
   else if(a==='build') buildCamp(id);
   else if(a==='shields') shieldSheet();
   else if(a==='egg') eggSheet();
-  else if(a==='pet'){ if(id==='p_egg' && !R.egg.hatched || b.classList.contains('camp-scene') && Camp.onEgg(e)) eggSheet(); else if(b.classList.contains('camp-scene') && Camp.onTent(e)) campSheet(); else petSheet(id); }
+  else if(a==='pet'){ if(R.eggs.some(x=>x.id===id && !x.hatched) || b.classList.contains('camp-scene') && Camp.onEgg(e)) eggSheet(); else if(b.classList.contains('camp-scene') && Camp.onTent(e)) campSheet(); else petSheet(id); }
   else if(a==='check-update'){ checkForUpdate(true); }
   else if(a==='social-on'){ const S = soc(); if(!S.code){ S.code = randCode(); S.secret = randSecret(); } S.on = true; save(); render(); publishCard().then(ok=>{ if(!ok) friendsMsg = 'Your card couldn\u2019t be published yet. It will try again next time you open the app.'; else friendsMsg = ''; if(view==='friends') render(); }); }
   else if(a==='social-off'){ const S = soc(); rpc('publish_card', { p_code:S.code, p_secret:S.secret, p_card:{ v:1, hidden:true } }).catch(()=>{}); S.on = false; save(); render(); }
@@ -5430,13 +5593,24 @@ document.addEventListener('click', e=>{
   else if(a==='reset-ask') resetSheet();
   else if(a==='copy-damaged') copyDamaged();
 });
-// roll over to a new day if the app stays open past midnight
+// Roll over to a new day if the app stays open past midnight. True when the day changed.
+function newDay(){
+  if(R.today === todayKey()) return false;
+  const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); shieldNews(); return true;
+}
+// Reload by itself at most once every 10 minutes for the same version, in case the site is still handing out the old page.
+function mayReload(v){
+  let last = {}; try{ last = JSON.parse(sessionStorage.getItem('hcp-tried') || '{}'); }catch(e){}
+  if(last.v === v && Date.now()-last.at < 6e5) return false;
+  try{ sessionStorage.setItem('hcp-tried', JSON.stringify({ v, at:Date.now() })); }catch(e){ return false; }
+  return true;
+}
 // Ask the server which version is live; reload into it if this copy is older.
 function checkForUpdate(manual){
   if(DEMO || location.protocol!=='https:'){ if(manual) toast('Updates','Updates only apply to the installed app.','shield'); return; }
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r=>r.json()).then(v=>{
     if(v && v.version && v.version !== APP_VERSION){
-      if(manual || !document.getElementById('sheet')){
+      if(manual || (!document.getElementById('sheet') && mayReload(v.version))){
         toast('Updating','Loading the newest version\u2026','star');
         const go = ()=>setTimeout(()=>location.reload(), 600);
         if(navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r ? r.update().then(go, go) : go(), go); else go();
@@ -5444,19 +5618,25 @@ function checkForUpdate(manual){
     } else if(manual) toast('Up to date', 'You have the newest version ('+APP_VERSION+').', 'shield');
   }).catch(()=>{ if(manual) toast('Offline','Couldn\u2019t reach the server. Try again with a connection.','cloud'); });
 }
-setInterval(()=>{ if(document.visibilityState==='visible' && view==='today') showPile(); }, 10000);
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ if(view==='today') showPile(); checkForUpdate(false); refreshFriends(false); pullThumbs(); schedulePublish(); } });
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && R.today !== todayKey()){ const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); shieldNews(); } });
-
-render();
-if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); shieldNews(); }
+const typing = () => !!$('#sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+function startApp(){
+  opened = true;
+  setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return;
+    if(!adoptOtherWindow() && !newDay() && view==='today'){ showPile(); showTrip(); }
+    checkForUpdate(false); refreshFriends(false); pullThumbs(); schedulePublish(); });
+  window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
+  render();
+  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); shieldNews(); }
+  setTimeout(()=>{ schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
+}
+if(openSave()) startApp(); else rescueScreen();
 setTimeout(()=>checkForUpdate(false), 1500);
-setTimeout(()=>{ schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, mayReload, supplies, sendTrip, TRIPS, FINDS, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
 

@@ -1,0 +1,43 @@
+/* ============ The campfire egg ============ */
+const EGG_DAYS = 5;
+function newEgg(){
+  const today = todayKey(), used = usedSprites(), pool = TIER_POOLS[0].filter(x=>SPR[x] && !used.has(x)), from = pool.length ? pool : TIER_POOLS[0];
+  state.egg = { sprite: from[Math.floor(Math.random()*from.length)], from: (state.created||today) >= addDays(today,-3) ? (state.created||today) : today };   // someone who just started gets credit for their first days
+}
+// Shields work from the day they arrive; streaks lost before that stay lost.
+function newShields(){ state.shields = { from: todayKey(), seen: '' }; }
+/* ============ The camp: embers, the fire and what you build ============ */
+const EMBERS = { fullDay:100, dayCap:2.5, base:1, heat:4, heatDays:14 };   // every quest at its biggest earns 100 (about 60 at the smallest sizes); the fire makes 1 to 5 an hour depending on streaks
+const CAMP = [
+  { id:'fire',   name:'Fire pit',    icon:'flame',  cost:[60,200,500,1100,2200], eff:l=>`The fire makes ${50*l}% more embers.` },
+  { id:'tent',   name:'Tent',        icon:'home',   cost:[100,350,900],          eff:l=>`The fire holds ${TENT_HOURS[l]} hours of embers while you’re away.${l>1?' Two companions can be out on trips.':''}` },
+  { id:'garden', name:'Garden',      icon:'leaf',   cost:[120,400,1000,2000],    eff:l=>`Quests earn ${10*l}% more embers.` },
+  { id:'forge',  name:'Forge',       icon:'shield', cost:[250,800,1800],         eff:l=>['','Hold up to 3 streak shields.','Hold 3 shields and earn one every 4 medal days.','Hold up to 4 shields and earn one every 4 medal days.'][l] },
+  { id:'tower',  name:'Watchtower',  icon:'star',   cost:[300,900,2000],         eff:l=>`Shiny companions are ${SHINY_LUCK[l]} times as likely.` },
+];
+const TENT_HOURS = [24,36,48,72], SHINY_LUCK = [1,1.5,2,3], CAMP_TOTAL = CAMP.reduce((a,b)=>a+b.cost.length,0);
+function newCamp(){ const t = todayKey(), c = state.created || t; state.camp = { from: c >= addDays(t,-3) ? c : t, pile:0, hours:0, at:Date.now(), rate:0, got:0, built:[] }; }
+// A building's level on day k, so upgrades never change days that are already over.
+const campLv = (id, k) => (state.camp.built||[]).reduce((n,b)=>b.id===id && (!k || b.k<=k) ? Math.max(n,b.l) : n, 0);
+const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3); };
+const shieldEvery = k => RULES.shields.every - (campLv('forge',k)>=2);
+const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0);
+const embers = () => R.camp.earned + state.camp.got - emberSpent();
+// The fire keeps the rate it had when you left. Time only counts up to what the camp can hold.
+function campTick(){ const c = state.camp, now = Date.now(), use = Math.max(0, Math.min((now-c.at)/36e5, TENT_HOURS[campLv('tent')]-c.hours)); c.pile += c.rate*use; c.hours += use; c.at = now; return Math.floor(c.pile + 1e-9); }
+function campSync(){ const n = campTick(), c = state.camp; if(Math.abs(c.rate-R.camp.rate) > 1e-9){ c.rate = R.camp.rate; storeQuietly(); } return n; }
+const eggHue = sprite => { const p = (SPR[sprite]||{}).pal, c = p && (p.a || Object.values(p)[0]); return c ? c : [30,60,50]; };   // the shell hints at what is inside
+const EGG_W = [4,6,8,8,10,10,12,12,12,12,12,12,10,10,8];
+const EGG_CRACKS = [[], [[7,3],[8,4],[7,5]], [[6,5],[5,6],[6,7]], [[8,6],[9,7],[8,8],[9,9]], [[4,7],[3,8],[4,9],[5,8],[7,8],[6,9],[2,7],[10,8]]];
+function eggPixels(warm, sprite){
+  const [h,sat,lit] = eggHue(sprite || R.egg.sprite), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), tone = d => hslc(h, S*(d>14?.55:1), Math.max(10,Math.min(94,L+d))), spots = new Set(['4,4','5,4','4,5','8,9','9,9','8,10','3,10','6,12','9,4']);
+  const crack = new Set(EGG_CRACKS.slice(0,Math.min(warm,4)+1).flat().map(p=>p.join()));
+  const inside = (x,y)=> y>=0 && y<EGG_W.length && x>=6-EGG_W[y]/2 && x<6+EGG_W[y]/2;
+  for(let y=-1;y<=EGG_W.length;y++) for(let x=-1;x<=12;x++){
+    if(!inside(x,y)){ if(inside(x-1,y)||inside(x+1,y)||inside(x,y-1)||inside(x,y+1)) px.push([x+1,y+1,'#100a08']); continue; }
+    const at = x+','+y, side = (x-5.5)/6 + (y-6)/14;
+    px.push([x+1,y+1, crack.has(at) ? '#2a1510' : spots.has(at) ? tone(side>.35?-22:-13) : side<-.55 ? tone(28) : side<.05 ? tone(20) : side<.5 ? tone(10) : tone(0)]);
+  }
+  return px;
+}
+function eggArt(width, warm, sprite){ return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(eggPixels(warm, sprite))}</svg>`; }

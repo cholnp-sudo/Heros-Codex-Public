@@ -1,0 +1,186 @@
+/* ============ UI state ============ */
+let R = null;   // everything worked out from the save: see compute()
+let view = 'today', viewDate = todayKey(), skillView = null;
+try{ const v = sessionStorage.getItem('hcp-view'); if(v && ['today','skills','trophies','friends','hero'].includes(v)) view = v; }catch(e){}
+const barMem = {};
+
+function bar(id, pct, cls){
+  pct = Math.max(0, Math.min(100, pct));
+  const from = barMem[id]!=null ? barMem[id] : pct;
+  return `<div class="bar ${cls||''}"><i data-bar="${id}" data-w="${pct}" style="width:${from}%"></i></div>`;
+}
+function fitNames(){
+  document.querySelectorAll('.skillname').forEach(el=>{ let fs = 15; el.style.fontSize = ''; while(el.scrollWidth > el.clientWidth + 0.5 && fs > 9){ fs -= 0.5; el.style.fontSize = fs + 'px'; } });
+}
+function settleBars(){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll('[data-bar]').forEach(el=>{ el.style.width = el.dataset.w + '%'; barMem[el.dataset.bar] = +el.dataset.w; });
+  }));
+}
+function portraitHTML(){
+  const p = state.profile;
+  const init = esc((p.name||'?').trim().charAt(0).toUpperCase() || '?');
+  return p.portrait ? `<div class="portrait"><div style="background-image:url('${p.portrait}')" role="img" aria-label="Portrait"></div></div>` : `<div class="portrait"><div aria-hidden="true">${init}</div></div>`;
+}
+let condOpen = false;
+function condBar(k){
+  const on = state.conditions[k] || [], defs = state.conditionDefs;
+  const active = defs.filter(c=>on.includes(c.id));
+  const chips = active.length ? active.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('') : `<span class="muted">None</span>`;
+  return `<details class="conds" id="conds" ${condOpen?'open':''}><summary><span class="label">Conditions</span><span class="condchips">${chips}</span>${svg('chevron','class="chev"')}</summary>
+    <div class="condlist">${defs.map(c=>`<button class="condopt ${c.kind} ${on.includes(c.id)?'on':''}" data-act="cond" data-id="${c.id}" aria-pressed="${on.includes(c.id)}">${svg(c.icon)}<span><b>${esc(c.name)}</b>${c.desc?`<small>${esc(c.desc)}</small>`:''}</span></button>`).join('') || '<p class="hint" style="margin:0">Add conditions from the Hero tab.</p>'}</div></details>`;
+}
+function currentCompanion(){ const id = state.profile.pet; if(!id || !R.pets[id]) return null; return petDefs().find(p=>p.id===id) || null; }
+// Quest Journal: a short note per day, kept on this device only (never on friend cards).
+let journalOpen = false;
+function journalBar(k){
+  const text = (state.journal||{})[k] || '';
+  const preview = text ? esc(text.replace(/\s+/g,' ').slice(0,60)) + (text.length>60 ? '\u2026' : '') : '<span class="muted">Add a note about the day</span>';
+  return `<details class="conds journal" id="journal" ${journalOpen?'open':''}><summary><span class="label">Journal</span><span class="jprev">${preview}</span>${svg('chevron','class="chev"')}</summary>
+    <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
+    <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : 'Saves as you type'}</span></details>`;
+}
+function topbarHTML(){
+  const ch = R.char;
+  return `<div class="topbar"><button class="pbtn" data-act="tab" data-id="hero" aria-label="Open your hero page">${portraitHTML()}</button>
+    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b><span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span></div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
+    <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
+}
+function campHTML(){
+  const E = R.egg, egg = E.hatched ? '' : `<button class="eggchip ${E.today?'warm':''}" data-act="egg" aria-label="Mysterious egg: ${E.warm} of ${EGG_DAYS} warm days"><span>Egg <b class="num">${E.warm}/${EGG_DAYS}</b></span></button>`;
+  const n = R.shield.n;
+  return `<div class="campwrap">${sceneHTML()}<div class="chips"><button class="eggchip ${n?'warm':''}" data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}"><span>${svg('shield')}<b class="num">${n}</b></span></button>${egg}</div><button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button></div>${campBarHTML()}`;
+}
+let lastEmbers = null;
+function campBarHTML(){
+  const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
+  return `<button class="campbar ${can?'can':''}" data-act="camp"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b><span>${R.camp.lit ? `+${rateText()} an hour` : 'Finish a quest to light the fire'}</span><em>${can?'Build':'Camp'}${svg('right')}</em></button>${tripBarHTML()}`;
+}
+const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
+function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
+function gather(){
+  const n = campSync(); if(n<1) return campSheet();
+  const from = Camp.firePoint(), ico = $('#emberico'), r = ico && ico.getBoundingClientRect(), c = state.camp; c.got += n; c.pile -= n; c.hours = 0; save(); dataDirty = false;
+  if(from){ Fx.burst(from.x, from.y, ['#f7a531','#ffe9a0','#ec6a22'], 14, 160); if(r) Fx.flyTo(from.x, from.y, { x:r.left+r.width/2, y:r.top+r.height/2 }, ['#f7a531','#ffe9a0'], Math.min(16, 5+Math.floor(n/12))); }
+  sfx('check'); setTimeout(()=>{ if(view==='today') render(); }, STILL.matches ? 0 : 520);
+}
+function buildCamp(id){
+  const b = CAMP.find(x=>x.id===id), l = campLv(id)+1, c = b.cost[l-1]; if(!c || c > embers()) return;
+  closeSheet(); view = 'today'; skillView = null; mutate(()=>{ state.camp.built.push({ id, l, k:todayKey(), c }); }); window.scrollTo(0,0);
+  const p = Camp.pointOf(id); if(p) Fx.burst(p.x, p.y, ['#d9ad55','#ffe9a0','#b98a5a','#ffffff'], 40, 300); Camp.cheer(); sfx('level');
+  toast(l===1 ? `${b.name} built` : `${b.name} upgraded`, b.eff(l), b.icon);
+}
+function sceneHTML(){
+  const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';
+  return def ? `<button class="camp-scene" data-act="pet" data-id="${def.id}" aria-label="${esc(petTitle(def))}, resting by the campfire">${slot}<span class="campname">${esc(petNick(def) || def.name)}</span></button>` : `<div class="camp-scene">${slot}</div>`;
+}
+
+/* ============ Views ============ */
+function viewToday(){
+  const k = viewDate, d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
+  const isToday = k === R.today;
+  const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
+  const m = RULES.medals;
+  let next = '';
+  if(!d.possible) next = '';
+  else if(d.ratio < m.bronze) next = `${fmt(Math.ceil(m.bronze*d.possible - d.earned))} to Bronze`;
+  else if(d.ratio < m.silver) next = `${fmt(Math.ceil(m.silver*d.possible - d.earned))} to Silver`;
+  else if(d.ratio < m.gold)   next = `${fmt(Math.ceil(m.gold*d.possible - d.earned))} to Gold`;
+  else next = d.ratio>=1 ? 'Flawless day' : 'Gold secured';
+  const all = state.tasks.filter(t=>isActive(t,k));
+  const tasks = all.filter(t=>!noMedal(t) && dueOn(t,k)), resting = all.filter(t=>!dueOn(t,k)), weekly = all.filter(isWeekly);
+  const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
+  const sidesDone = state.tasks.filter(t=>isSide(t) && !t.repeat && !t.deleted && R.sideDone[t.id] && R.sideDone[t.id]!==k).sort((a,b)=>R.sideDone[b.id].localeCompare(R.sideDone[a.id]));
+  const e0 = state.log[k] || {};
+  const groupDone = {}; tasks.forEach(t=>{ if(t.oneOf && e0[t.id]) groupDone[t.oneOf] = true; });
+  const wk = weekStart(k), weekCount = id => { let n=0; for(let i=0;i<7;i++){ const kk = addDays(wk,i); if(kk<=R.today && (state.log[kk]||{})[id]) n++; } return n; };
+  const slots = {}; tasks.forEach(t=>{ const g = t.oneOf || t.id; slots[g] = slots[g] || !!e0[t.id]; });   // quests that share a slot (exercise) count once
+  const slotN = Object.keys(slots).length, doneN = Object.values(slots).filter(Boolean).length;
+  const rows = ABILITIES.map(([ab])=>{
+    const list = tasks.filter(t=>abilityOf(t.skill)===ab);
+    if(!list.length) return '';
+    return list.map(t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]})).join('');
+  }).join('');
+  return `
+  ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
+  ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
+  ${DEMO ? `<div class="banner"><span>You’re viewing <b>sample progress</b>.</span><button class="linkbtn" data-act="reset-ask">Start fresh</button></div>` : ''}
+  <section class="frame gold hero camp ${d.medal ? 'm-'+d.medal : ''}"><div class="in">
+    ${topbarHTML()}
+    ${campHTML()}
+    <div class="daybar">
+      <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
+      <div><h2>${isToday ? 'Today' : esc(niceDate(k).split(',')[0])} <span>${esc(niceDate(k).split(', ')[1])}</span></h2>
+        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
+      <button class="iconbtn" data-act="day" data-n="1" aria-label="Next day" ${isToday?'disabled':''}>${svg('right')}</button>
+      <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="coin ${x} ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${x[0].toUpperCase()}</span>`).join('')}</div>
+    </div>
+  </div></section>
+  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
+  ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
+  ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','class="chev"')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
+  <button class="btn ${rows||resting.length?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
+  <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
+  <div class="qhead"><h2>Weekly quests</h2></div>
+  ${abGroups('weekly', weekly, t=>questRow(t, k, d, {week:weekCount(t.id)}), k) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
+  <button class="btn ghost block" data-act="new-weekly">Add a weekly quest</button>
+  <div class="qhead"><h2>Side quests</h2></div>
+  ${abGroups('side', sides, t=>questRow(t, k, d, {side:true}), k) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
+  <button class="btn ghost block" data-act="new-side">Add a side quest</button>
+  ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','class="chev"')}</summary>
+    <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
+}
+// Collapsible groups by ability (weekly and side quests). Open groups stay open across re-renders.
+const openGroups = new Set();
+function abGroups(kind, list, row, k){
+  const e = state.log[k] || {};
+  return ABILITIES.map(([ab,name])=>{
+    const items = list.filter(t=>abilityOf(t.skill)===ab); if(!items.length) return '';
+    const done = items.filter(t=>e[t.id]).length, key = kind+'-'+ab;
+    return `<details class="abgroup" data-g="${key}" ${openGroups.has(key)?'open':''}><summary style="${abVar(ab)}"><span class="abbr">${ab}</span><span class="abname">${name}</span><span class="abcount">${items.length} quest${items.length>1?'s':''}${done?` \u00b7 <b>${done} done</b>`:''}</span>${svg('chevron','class="chev"')}</summary><div class="quests">${items.map(row).join('')}</div></details>`;
+  }).join('');
+}
+function questRow(t, k, d, opt){
+  opt = opt || {};
+  const it = d.items[t.id] || {val:0, xp:0, streak:0, mult:1};
+  const s = skillById(t.skill), done = it.val>0;
+  const isToday = k===R.today;
+  const streakN = isToday ? R.cur[t.id] : it.streak;
+  const mult = isToday ? (done ? it.mult : R.nextMult[t.id]) : it.mult;
+  const bonusPct = Math.round((mult-1)*100);
+  const streakHTML = streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
+  const bonusHTML = bonusPct && (done || isToday) ? `<span class="bonus">+${bonusPct}%</span>` : '';
+  const shownXP = done ? it.xp : Math.round((t.type==='once'?t.xp:t.xp)*mult);
+  let ctrl;
+  if(t.type==='tiers'){
+    const sel = tierFor(t, it.val);
+    ctrl = `<div class="bubbles" style="grid-template-columns:repeat(${t.tiers.length},minmax(0,1fr))">${t.tiers.map(tr=>{
+      const on = sel && sel.amt===tr.amt, under = sel && tr.amt < sel.amt;
+      return `<button class="bubble ${on?'on':''} ${under?'under':''}" data-act="tier" data-id="${t.id}" data-amt="${tr.amt}" aria-pressed="${!!on}"><span>${esc(tierLabel(t,tr.amt))}</span><small class="num">${fmt(Math.round(tr.xp*mult))} XP</small></button>`;
+    }).join('')}</div>`;
+  } else if(t.type==='once'){
+    ctrl = `<div class="ctrlcol"><button class="check" data-act="toggle" data-id="${t.id}" aria-pressed="${done}" aria-label="${esc(t.name)}: ${done?'done':'not done'}">${svg('check')}</button></div>`;
+  } else {
+    ctrl = `<div class="ctrlcol"><div class="stepper">
+      <button data-act="step" data-id="${t.id}" data-n="-1" aria-label="Less time" ${it.val?'':'disabled'}>−</button>
+      <output class="num">${fmtMin(it.val)}</output>
+      <button data-act="step" data-id="${t.id}" data-n="1" aria-label="More time">+</button></div></div>`;
+  }
+  const meta = t.type==='tiers'
+    ? `<span class="xpchip num">${done ? fmt(it.xp) : 'up to '+fmt(Math.round(possibleXP(t)*mult))}<small> XP</small></span>`
+    : t.type==='once'
+    ? `<span class="xpchip num">${fmt(shownXP)}<small> XP</small></span>`
+    : `<span class="xpchip num">${done ? fmt(it.xp) : fmt(Math.round(t.xp*mult))}<small> XP${done?'':' / '+t.unit+'m'}</small></span>`;
+  const goal = t.type==='timed' ? `<span>Goal ${fmtMin(t.target)}</span>` : '';
+  let logTag = '';
+  if(t.log && done && unitOf(t)){
+    const amt = t.type==='once' ? loggedAmt(k, t.id) : (t.type==='tiers' && it.val >= topTier(t) ? it.val : 0);
+    if(t.type==='once' || amt) logTag = `<button class="tag logtag" data-act="log-amt" data-id="${t.id}">${amt ? 'Logged '+qtyText(unitOf(t), amt) : 'Log '+(unitOf(t)==='min'?'minutes':esc(unitOf(t)))}</button>`;
+  }
+  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
+    <div class="sigil">${svg(s.icon)}</div>
+    <div class="qmain"><div class="qname">${esc(t.name)}</div>
+      <div class="qmeta">${meta}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? `<span class="tag ${(opt.week||0)>=perWeek(t)?'met':''}">${opt.week||0}/${perWeek(t)} this week</span>` : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
+    ${ctrl}</div></article>`;
+}
+

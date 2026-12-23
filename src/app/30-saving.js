@@ -1,0 +1,161 @@
+function defaultState(){
+  const t = todayKey();
+  return {
+    v: SCHEMA, created: t, balance: { v:1, from: t },
+    profile: { name: '', portrait: '', title: '', pet: 'p_cat', starter: 'p_cat' },
+    conditionDefs: DEFAULT_CONDITIONS(), conditions: {}, pets: {},
+    skills: [
+      { id:'exercise',    name:'Exercise',        icon:'dumbbell', ability:'STR', titles:['Iron-Willed','Titan'] },
+      { id:'pliability',  name:'Pliability',      icon:'leaf',     ability:'DEX', titles:['Limber','Supple as a Willow'] },
+      { id:'creativity',  name:'Creativity',      icon:'brush',    ability:'CHA', titles:['Artisan','Visionary'] },
+      { id:'hygiene',     name:'Hygiene',         icon:'drop',     ability:'CON', titles:['Well-Kept','Pristine'] },
+      { id:'health',      name:'Health',          icon:'potion',   ability:'CON', titles:['Hale','Evergreen'] },
+      { id:'intellect',   name:'Intellectualism', icon:'book',     ability:'INT', titles:['Scholar','Sage'] },
+      { id:'selfconcept', name:'Self-Concept',    icon:'sun',      ability:'WIS', titles:['Self-Assured','Sovereign of Self'] },
+      { id:'culture',     name:'Culture',         icon:'globe',    ability:'WIS', titles:['Cultured','Connoisseur'] },
+      { id:'connection',  name:'Connection',      icon:'heart',    ability:'CHA', titles:['Good Company','Heart of the Party'] },
+    ],
+    tasks: [],
+    log: {}
+  };
+}
+function SAMPLE_TASKS(){
+  const C = '2000-01-01';
+  return [
+      { id:'q_cardio',   name:'Cardio',              skill:'exercise',    type:'once',  xp:30, oneOf:'exercise', created:C },
+      { id:'q_strength', name:'Strength training',   skill:'exercise',    type:'once',  xp:30, oneOf:'exercise', created:C },
+      { id:'q_create',   name:'Creative practice',   skill:'creativity',  type:'tiers', unit:'min',   tiers:TIME_TIERS(), created:C },
+      { id:'q_read',     name:'Read',                skill:'intellect',   type:'tiers', unit:'pages', tiers:PAGE_TIERS(), created:C },
+      { id:'q_brush',    name:'Brush and floss',     skill:'hygiene',     type:'once',  xp:10, created:C },
+      { id:'q_water',    name:'Drink enough water',  skill:'health',      type:'once',  xp:10, created:C },
+      { id:'q_reflect',  name:'Journal or reflect',  skill:'selfconcept', type:'once',  xp:10, created:C },
+      { id:'q_stretch',  name:'Stretch',             skill:'pliability',  type:'once',  xp:10, created:C },
+      { id:'w_friend',   name:'Reach out to a friend',      skill:'connection', type:'once', xp:10, cadence:'weekly', created:C },
+      { id:'w_newperson',name:'Meet someone new',           skill:'connection', type:'once', xp:30, cadence:'weekly', created:C },
+      { id:'w_culture',  name:'Experience something new',   skill:'culture',    type:'once', xp:30, cadence:'weekly', created:C },
+      { id:'w_clean',    name:'Deep clean your space',      skill:'hygiene',    type:'once', xp:30, cadence:'weekly', created:C },
+      { id:'w_cook',     name:'Cook a healthy meal',        skill:'health',     type:'once', xp:30, cadence:'weekly', created:C },
+      { id:'s_museum',   name:'Visit a museum or gallery',  skill:'culture',    type:'once', xp:100, cadence:'side', created:C },
+      { id:'s_project',  name:'Finish a creative project',  skill:'creativity', type:'once', xp:100, cadence:'side', created:C },
+  ];
+}
+function demoState(){
+  const s = defaultState(); const t = todayKey();
+  s.profile.name = 'Sample Hero'; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const days = 26; s.created = addDays(t, -days);
+  for(let i=days; i>=1; i--){
+    const k = addDays(t, -i), e = {}, dow = parseKey(k).getDay();
+    if(dow===1 || dow===3 || dow===5) e.q_strength = 1; else if(rnd() < .6 || i<=4) e.q_cardio = 1;
+    if(i <= 9 || rnd() < .6) e.q_create = [30,60,90][Math.floor(rnd()*3)];
+    if(rnd() < .75) e.q_read = [15,30,50][Math.floor(rnd()*3)];
+    if(rnd() < .85) e.q_brush = 1; if(rnd() < .7) e.q_water = 1; if(rnd() < .5) e.q_reflect = 1;
+    if(rnd() < .3) e.w_friend = 1; if(rnd() < .1) e.w_newperson = 1; if(dow===5 && rnd()<.6) e.w_culture = 1;
+    if(dow===6) e.w_clean = 1; if(dow===0 && rnd()<.6) e.w_cook = 1;
+    s.log[k] = e;
+  }
+  s.log[addDays(t,-6)].s_museum = 1;
+  s.log[t] = { q_create: 30 };
+  s.egg = { sprite:'axolotl', from: addDays(t,-3) }; s.shields = { from: addDays(t,-8), seen: t };
+  s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:620, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
+  s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
+  s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
+  s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
+  return s;
+}
+function migrate(s){
+  const d = defaultState();
+  s.profile = Object.assign({}, d.profile, s.profile||{});
+  s.skills = s.skills || d.skills; s.tasks = s.tasks || d.tasks; s.log = s.log || {};
+  s.created = s.created || todayKey();
+  s.conditionDefs = s.conditionDefs || DEFAULT_CONDITIONS(); s.conditions = s.conditions || {}; s.pets = s.pets || {};
+  s.skills.forEach(k=>{ if(!ABILITY_NAME[k.ability]) k.ability = 'WIS'; });
+  if((s.v||1) < 2){
+    const cr = s.skills.find(k=>k.id==='creativity'); if(cr && cr.ability==='DEX') cr.ability = 'CHA';
+    if(!s.skills.some(k=>k.id==='pliability')) s.skills.splice(0, 0, { id:'pliability', name:'Pliability', icon:'leaf', ability:'DEX', titles:['Limber','Supple as a Willow'] });
+  }
+  s.v = SCHEMA;
+  if(!s.balance) rebalance(s);
+  return s;
+}
+function ensurePetSince(s){ if(s && s.profile && !s.profile.petSince) s.profile.petSince = todayKey(); if(s && s.profile && !s.travelLog) s.travelLog = [{ pet: s.profile.pet || '', from: todayKey() }]; return s; }
+// Change the travelling companion and remember from which day (for loyalty and bond achievements).
+function setCompanion(id){ const k = todayKey(); state.profile.pet = id; state.profile.petSince = k; const L = state.travelLog = state.travelLog || [];
+  if(L.length && L[L.length-1].from === k) L[L.length-1].pet = id; else L.push({ pet:id, from:k }); }
+const LOYALTY = [[10,'Pal'],[20,'Friend'],[30,'Bonded']];   // total points for each level
+const MEDAL_POINTS = { bronze:1, silver:2, gold:3 };
+// A save that can't be read is never thrown away: it is set aside, and the last good copy (kept once a day) is used instead.
+const GOOD_KEY = STORE_KEY + '-lastgood', DAMAGED_KEY = STORE_KEY + '-damaged';
+let loadIssue = null;   // { restored: day of the copy that was used, or '' if there was none }
+const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
+// Drops broken entries, so one bad piece can't stop the whole app from opening.
+function readSave(raw, fromBackup){
+  let s = JSON.parse(raw);
+  if(!isObj(s) || (s.tasks && !Array.isArray(s.tasks)) || (s.skills && !Array.isArray(s.skills)) || (s.log && !isObj(s.log))) throw new Error('not a save');
+  if(fromBackup) s = cleanBackup(s);
+  for(const k of ['tasks','skills','conditionDefs']) if(s[k]) s[k] = Array.isArray(s[k]) ? s[k].filter(x=>isObj(x) && x.id) : undefined;
+  if(s.tasks) s.tasks = s.tasks.filter(t=>t.type!=='tiers' || (Array.isArray(t.tiers) && t.tiers.length));
+  for(const k of ['log','journal','conditions','amounts','pets','petNames','petPets']){ if(s[k] && !isObj(s[k])) delete s[k]; for(const d in s[k]||{}) if(s[k][d] == null) delete s[k][d]; }
+  return ensurePetSince(migrate(s));
+}
+// A backup may come from someone else. Only names, notes and descriptions may hold any character: the app makes those safe when it shows them.
+const FREE_TEXT = ['name','desc','titles','journal','petNames','news'], stripped = x => x.replace(/[<>"'`&]/g, '');
+function cleanBackup(x, free){
+  if(typeof x==='string') return free ? x : stripped(x);
+  if(Array.isArray(x)) return x.map(v=>cleanBackup(v, free));
+  if(isObj(x)) return Object.fromEntries(Object.entries(x).map(([k,v])=>[stripped(k), cleanBackup(v, free || FREE_TEXT.includes(k))]));
+  return x;
+}
+// Egg, shields, camp and trips: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
+function fillGaps(){
+  const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
+  for(const k of ['shields','camp','trips','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['trips',newTrips],['egg',newEgg]]){
+    const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
+    for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
+    state[key] = had;
+    if(key==='camp') had.built = had.built.filter(isObj);
+    if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && SPR[e.sprite]); }
+  }
+  return changed;
+}
+// Uses a save only if the whole app can work with it. False means it can't, and nothing has been written.
+function tryOpen(s){
+  try{ state = s; const changed = fillGaps(); R = compute(); viewDate = R.today; viewToday(); if(changed) storeQuietly(); return true; }catch(e){ console.warn('Save not usable:', e); return false; }
+}
+// Opens the save on this device. False means the save is readable but this version can't use it: nothing is overwritten then.
+function openSave(){
+  let raw = null, good = null, s = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
+  const fresh = ()=>{ const ok = tryOpen(DEMO ? demoState() : defaultState()); if(ok) save(); return ok; };
+  if(!raw){ firstRun = !DEMO; return fresh(); }
+  lastRaw = raw;
+  try{ good = JSON.parse(localStorage.getItem(GOOD_KEY) || 'null'); }catch(e){}
+  try{ s = readSave(raw); }catch(e){}
+  if(s && tryOpen(s)){
+    if(!good || good.day !== todayKey()) try{ localStorage.setItem(GOOD_KEY, JSON.stringify({ day: todayKey(), raw })); }catch(e){}
+    if(!DEMO && !state.met && !state.profile.name && !state.tasks.length && !Object.keys(state.log).length) firstRun = true;   // closed before tapping Begin
+    return true;
+  }
+  try{ localStorage.setItem(DAMAGED_KEY, raw); }catch(e){}
+  try{ if(good && good.raw && tryOpen(readSave(good.raw))){ loadIssue = { restored: good.day }; save(); return true; } }catch(e){}
+  if(s) return false;
+  loadIssue = { restored: '' }; firstRun = !DEMO; return fresh();
+}
+function damagedSave(){ try{ return localStorage.getItem(DAMAGED_KEY) || ''; }catch(e){ return ''; } }
+let saveWarned = false;
+var dataDirty = false;
+let lastRaw = '';   // the save as this window last wrote or read it
+function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
+const storeQuietly = () => { try{ store(); }catch(e){} };
+function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ store(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
+// The app is open in another window too: take over what was saved there instead of overwriting it.
+function adoptOtherWindow(){
+  let raw = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
+  if(!raw || raw === lastRaw) return false;
+  const was = state, day = viewDate; let s = null; try{ s = readSave(raw); }catch(e){}
+  if(!s || !tryOpen(s)){ state = was; R = compute(); viewDate = day; return false; }
+  lastRaw = raw; viewDate = day <= R.today ? day : R.today; dataDirty = false; closeSheet(); render(); return true;
+}
+
+let state = null, firstRun = false, opened = false;   // set by openSave() once everything below is loaded (80-events.js)
+

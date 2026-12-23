@@ -8,8 +8,13 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.mode === 'navigate') {
-    // Network first so updates arrive; fall back to the cached app when offline.
-    e.respondWith(fetch(req, {cache: 'no-store'}).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put('./index.html', c)); return r; }).catch(() => caches.match('./index.html')));
+    // Network first so updates arrive; the saved app when offline or when the site answers with an error.
+    // Only the app's own page may replace the saved copy, never an error page or another page on this site.
+    const home = /\/(index\.html)?$/.test(url.pathname) && url.pathname.split('/').length === new URL('./', self.location).pathname.split('/').length, saved = () => home ? caches.match('./index.html') : caches.match(req);
+    e.respondWith(fetch(req, {cache: 'no-store'}).then(async r => {
+      if (home && r.ok && !r.redirected) { const c = r.clone(); caches.open(VERSION).then(x => x.put('./index.html', c)); return r; }
+      return r.status >= 500 || (home && r.status >= 400) ? (await saved()) || r : r;
+    }).catch(async () => (await saved()) || Response.error()));
     return;
   }
   if (url.pathname.endsWith('version.json')) return; // always straight from the network

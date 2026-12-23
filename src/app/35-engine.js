@@ -1,0 +1,286 @@
+/* ============ Engine ============ */
+// Levels are measured in "full days": a day where every daily quest for that skill, ability or
+// character is done (weekly quests count as often as you plan to do them each week). Days per level: 4, 6, 10, 13, 16, 19, 21, 23, ...
+function daysForLevel(L){ return L<=1 ? 4 : L===2 ? 6 : L<=6 ? 10 + 3*(L-3) : 21 + 2*(L-7); }
+function levelFromDays(u){ let lvl = 1, start = 0; while(u >= start + daysForLevel(lvl) - 1e-9){ start += daysForLevel(lvl); lvl++; } return { level:lvl, start, span:daysForLevel(lvl) }; }
+// Shown in XP: progress into the level and what the level needs, at today's full-day value.
+function levelView(units, pot, total){ const L = levelFromDays(units); return { level:L.level, into:Math.round((units-L.start)*pot), need:Math.max(1, Math.round(L.span*pot)), total, units }; }
+// XP in one full day for the quests matching pred, as they stood on day k. Exercise counts once.
+// Quests on chosen days count as an average over the week, so light days don't level you faster than busy ones.
+// A quest done on one of its off days counts in full that day (not when plain, which is for showing levels).
+function fullDay(k, pred, plain){
+  let p = 0; const g = {}, e = state.log[k] || {}, wd = parseKey(k).getDay();
+  for(const t of state.tasks){
+    if(!isActive(t,k) || isSide(t) || !pred(t)) continue;
+    if(t.created && t.created >= k && k !== state.created && t.created !== '2000-01-01') continue;   // new quests count from the next day
+    const tc = cfgAt(t,k), v = possibleXP(tc);
+    if(isWeekly(t)){ p += v*perWeek(tc)/7; continue; }
+    const D = daysAt(t,k), all = !D || (!plain && e[t.id]>0 && !D.includes(wd));
+    if(t.oneOf){ const a = g[t.oneOf] = g[t.oneOf] || [0,0,0,0,0,0,0]; for(let d=0;d<7;d++) if(all || D.includes(d)) a[d] = Math.max(a[d], v); }
+    else p += all ? v : v*D.length/7;
+  }
+  for(const x in g) p += g[x].reduce((a,b)=>a+b,0)/7;
+  return p > 0 ? p : RULES.minFullDay;
+}
+function levelInfo(xp){ return levelView(xp / RULES.minFullDay, RULES.minFullDay, xp); }
+function multFor(streak){ if(streak>=RULES.streakLong.days) return 1+RULES.streakLong.bonus; if(streak>=RULES.streakShort.days) return 1+RULES.streakShort.bonus; return 1; }
+function tierFor(t, val){ let hit = null; for(const tr of t.tiers) if(val >= tr.amt && (!hit || tr.amt > hit.amt)) hit = tr; return hit; }
+function baseXP(t, val){ if(!val) return 0; if(t.type==='once') return t.xp; if(t.type==='tiers'){ const tr = tierFor(t,val); return tr ? tr.xp : 0; } return Math.floor(val/t.unit)*t.xp; }
+function possibleXP(t){ if(t.type==='once') return t.xp; if(t.type==='tiers') return Math.max(0, ...t.tiers.map(x=>x.xp)); return Math.floor((t.target||t.unit)/t.unit)*t.xp; }
+function unitOf(t){ return t.type==='timed' ? 'min' : t.type==='tiers' ? t.unit : t.log && t.logUnit ? t.logUnit : null; }
+const fmtQ = n => (Math.round(n*10)/10).toLocaleString('en-US');
+const loggedAmt = (k, id) => ((state.amounts||{})[k]||{})[id] || 0;   // extra amount logged on a checkbox quest, for the Tome only
+function tierLabel(t, amt){
+  const named = (t.tiers||[]).find(x=>x.amt===amt && x.name); if(named) return named.name;
+  if(t.unit==='min'){ if(amt<60) return `${amt} min`; if(amt%30) return fmtMin(amt); const h = amt/60; return h===1 ? '1 hour' : Number.isInteger(h) ? `${h} hours` : `${Math.floor(h)}\u00bd hours`; }
+  return `${amt} ${t.unit}`;
+}
+function qtyText(u, n){ return u==='min' ? fmtMin(Math.round(n)) : `${fmtQ(n)} ${esc(u)}`; }
+const UNIT_PRESETS = [['min','Minutes'],['pages','Pages'],['reps','Reps'],['miles','Miles'],['km','Kilometers'],['sets','Sets']];
+const unitTitle = u => u==='min' ? 'Time trained' : (UNIT_PRESETS.find(x=>x[0]===u)||[])[1] || (u.charAt(0).toUpperCase()+u.slice(1));
+const abilityOf = sid => (state.skills.find(s=>s.id===sid)||{}).ability || (state.goneSkills||{})[sid] || 'WIS';
+function cfgAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until) return Object.assign({}, t, h); return t; }
+function isActive(t, k){ return (t.created||'0000') <= k && (!t.retired || k < t.retired); }
+// The weekdays a daily quest runs on (0 is Sunday), as they stood on day k. Nothing means every day.
+function daysAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until && h.days !== undefined) return h.days; return t.days; }
+const dueOn = (t, k) => { if(noMedal(t)) return true; const D = daysAt(t,k); return !D || D.includes(parseKey(k).getDay()); };
+const WEEK = [1,2,3,4,5,6,0], DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const daysLabel = D => { const L = WEEK.filter(d=>D.includes(d)), j = L.join(''); return j==='12345' ? 'Weekdays' : j==='60' ? 'Weekends' : L.map(d=>L.length===1 ? DAY_NAMES[d]+'s' : DAY_NAMES[d].slice(0,3)).join(', '); };
+function nextDue(t, k){ for(let i=1;i<8;i++) if(dueOn(t, addDays(k,i))) return i===1 && k===R.today ? 'tomorrow' : DAY_NAMES[parseKey(addDays(k,i)).getDay()]; return ''; }
+const isWeekly = t => t.cadence === 'weekly';
+const perWeek = t => Math.min(7, Math.max(1, Math.round(t.perWeek || 3)));   // how often you plan to do a weekly quest
+const isSide = t => t.cadence === 'side';
+const sideTimes = id => { let n = 0; for(const k in state.log) if(((state.log[k]||{})[id]||0) > 0) n++; return n; };
+const noMedal = t => isWeekly(t) || isSide(t);   // weekly & side quests never count toward day medals
+// XP a day can count toward its medal: weekly quests never count; a group (e.g. exercise) counts once, at its best quest
+function dayPossible(k){
+  let p = 0; const g = {};
+  for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t) || !dueOn(t,k)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
+  return p + Object.values(g).reduce((a,b)=>a+b,0);
+}
+function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
+const skillById = id => state.skills.find(s=>s.id===id) || {id, name:'Unknown', icon:'star', titles:[]};
+
+const SKILL_LADDER = [[10,'Novice','bronze'],[50,'Apprentice','bronze'],[100,'Adept','silver'],[250,'Expert','silver'],[500,'Master','gold'],[1000,'Grandmaster','red']];
+function achDefs(){
+  const L = [
+    {id:'first',     name:'First Steps',       desc:'Complete your first quest',          icon:'star',   tier:'bronze', test:c=>c.quests>=1},
+    {id:'streak3',   name:'Kindling',          desc:'Any streak reaches 3 days',          icon:'flame',  tier:'bronze', test:c=>c.bestStreak>=3},
+    {id:'streak7',   name:'Steady Flame',      desc:'Any streak reaches 7 days',          icon:'flame',  tier:'silver', test:c=>c.bestStreak>=7},
+    {id:'streak14',  name:'Hearthfire',        desc:'Any streak reaches 14 days',         icon:'flame',  tier:'silver', test:c=>c.bestStreak>=14},
+    {id:'streak30',  name:'The Unbroken',      desc:'Any streak reaches 30 days',         icon:'flame',  tier:'gold',   test:c=>c.bestStreak>=30},
+    {id:'streak100', name:'Eternal Flame',     desc:'Any streak reaches 100 days',        icon:'flame',  tier:'red',    test:c=>c.bestStreak>=100},
+    {id:'bronze1',   name:'Bronze Day',        desc:'Earn your first bronze day',         icon:'shield', tier:'bronze', test:c=>c.medals.bronze+c.medals.silver+c.medals.gold>=1},
+    {id:'silver1',   name:'Silver Day',        desc:'Earn your first silver day',         icon:'shield', tier:'silver', test:c=>c.medals.silver+c.medals.gold>=1},
+    {id:'gold1',     name:'Golden Hour',       desc:'Earn your first gold day',           icon:'shield', tier:'gold',   test:c=>c.medals.gold>=1},
+    {id:'gold7',     name:'Seven Suns',        desc:'Earn 7 gold days',                   icon:'star',   tier:'gold',   test:c=>c.medals.gold>=7},
+    {id:'gold30',    name:'The Gilded',        desc:'Earn 30 gold days',                  icon:'crown',  tier:'red',    test:c=>c.medals.gold>=30},
+    {id:'perfect',   name:'Flawless',          desc:'Earn 100% of a day’s XP',       icon:'star',   tier:'gold',   test:c=>c.perfect>=1},
+    {id:'weekgold',  name:'Week of Legends',   desc:'Earn a gold week',                   icon:'crown',  tier:'gold',   test:c=>c.weekMedals.gold>=1},
+    {id:'weeksilver',name:'Silver Week',       desc:'Earn a silver week or better',       icon:'crown',  tier:'silver', test:c=>c.weekMedals.gold+c.weekMedals.silver>=1},
+    {id:'allskills', name:'Of Many Talents',   desc:'Train 5 different skills in one day',     icon:'skills', tier:'silver', test:c=>c.allSkillsDay},
+    {id:'lvl5',      name:'Rising Star',       desc:'Reach character level 5',            icon:'hero',   tier:'bronze', test:c=>c.level>=5},
+    {id:'lvl10',     name:'Seasoned',          desc:'Reach character level 10',           icon:'hero',   tier:'silver', test:c=>c.level>=10},
+    {id:'lvl15',     name:'Paragon',           desc:'Reach character level 15',           icon:'hero',   tier:'gold',   test:c=>c.level>=15},
+    {id:'xp1k',      name:'Thousandfold',      desc:'Earn 1,000 total XP',                icon:'potion', tier:'bronze', test:c=>c.total>=1000},
+    {id:'side1',     name:'Off the Beaten Path', desc:'Complete your first side quest',   icon:'quests', tier:'bronze', test:c=>c.sideDone>=1},
+    {id:'side5',     name:'Errand Runner',     desc:'Complete 5 side quests',             icon:'quests', tier:'bronze', test:c=>c.sideDone>=5},
+    {id:'side10',    name:'Tavern Board Regular', desc:'Complete 10 side quests',         icon:'quests', tier:'silver', test:c=>c.sideDone>=10},
+    {id:'side25',    name:'Wandering Hero',    desc:'Complete 25 side quests',            icon:'sword',  tier:'gold',   test:c=>c.sideDone>=25},
+    {id:'side50',    name:'Hero of a Hundred Tales', desc:'Complete 50 side quests',      icon:'crown',  tier:'red',    test:c=>c.sideDone>=50},
+    {id:'days7',     name:'Steady Start',      desc:'Complete a quest 7 days in a row',   icon:'flame',  tier:'bronze', test:c=>c.bestDayRun>=7},
+    {id:'days30',    name:'Unwavering',        desc:'Complete a quest 30 days in a row',  icon:'flame',  tier:'silver', test:c=>c.bestDayRun>=30},
+    {id:'days100',   name:'Centurion',         desc:'Complete a quest 100 days in a row', icon:'flame',  tier:'gold',   test:c=>c.bestDayRun>=100},
+    {id:'days365',   name:'Year of the Hero',  desc:'Complete a quest every day for a year', icon:'crown', tier:'red',  test:c=>c.bestDayRun>=365},
+    {id:'lvlday2',   name:'Growth Spurt',      desc:'Level up 2 skills in one day',       icon:'star',   tier:'silver', test:c=>c.maxLevelUps>=2},
+    {id:'lvlday3',   name:'Renaissance Day',   desc:'Level up 3 skills in one day',       icon:'star',   tier:'gold',   test:c=>c.maxLevelUps>=3},
+    {id:'ws3',       name:'Errand Day',        desc:'Complete 3 weekly or side quests in one day', icon:'quests', tier:'bronze', test:c=>c.maxWS>=3},
+    {id:'ws5',       name:'Grand Tour',        desc:'Complete 5 weekly or side quests in one day', icon:'quests', tier:'silver', test:c=>c.maxWS>=5},
+    {id:'xp10k',     name:'Hoard of Ages',     desc:'Earn 10,000 total XP',               icon:'potion', tier:'gold',   test:c=>c.total>=10000},
+  ];
+  // Every skill, including ones added later, gets a ladder for quests completed.
+  for(const s of state.skills) SKILL_LADDER.forEach(([n,rank,tier])=>L.push({ id:`q_${s.id}_${n}`, name:`${s.name} ${rank}`, desc:`Complete ${fmt(n)} ${s.name.toLowerCase()} quests`, icon:s.icon, tier, test:c=>(c.skillCount[s.id]||0)>=n }));
+  // Achievements about things outside your quest history; checked once the rest is worked out.
+  L.push(
+    {id:'pets5',   name:'Companion Collector', desc:'Collect 5 companions',              icon:'paw',    tier:'bronze', meta:true, test:m=>m.pets>=5},
+    {id:'pets10',  name:'Menagerie',           desc:'Collect 10 companions',             icon:'paw',    tier:'silver', meta:true, test:m=>m.pets>=10},
+    {id:'pets25',  name:'Beastmaster',         desc:'Collect 25 companions',             icon:'paw',    tier:'gold',   meta:true, test:m=>m.pets>=25},
+    {id:'pets50',  name:'Keeper of Legends',   desc:'Collect 50 companions',             icon:'crown',  tier:'red',    meta:true, test:m=>m.pets>=50},
+    {id:'bond10',  name:'Trusted Companion',   desc:'Travel with the same companion for 10 days', icon:'heart', tier:'bronze', meta:true, test:m=>m.bond>=10},
+    {id:'bond20',  name:'Inseparable',         desc:'Travel with the same companion for 20 days', icon:'heart', tier:'silver', meta:true, test:m=>m.bond>=20},
+    {id:'bond50',  name:'Bonded for Life',     desc:'Travel with the same companion for 50 days', icon:'heart', tier:'gold',   meta:true, test:m=>m.bond>=50},
+    {id:'named1',  name:'What\u2019s in a Name', desc:'Give a companion a name',          icon:'quill',  tier:'bronze', meta:true, test:m=>m.named>=1},
+    {id:'friend1', name:'Fellowship',          desc:'Add a friend',                      icon:'users',  tier:'bronze', meta:true, test:m=>m.friends>=1},
+    {id:'friend5', name:'Adventuring Party',   desc:'Add 5 friends',                     icon:'users',  tier:'silver', meta:true, test:m=>m.friends>=5},
+    {id:'camp1',   name:'Home Fires',          desc:'Build something at your camp',      icon:'home',   tier:'bronze', meta:true, test:m=>m.camp>=1},
+    {id:'camp9',   name:'Homesteader',         desc:'Build 9 camp upgrades',             icon:'home',   tier:'silver', meta:true, test:m=>m.camp>=9},
+    {id:'campall', name:'A Place to Belong',   desc:'Build every camp upgrade',          icon:'crown',  tier:'gold',   meta:true, test:m=>m.camp>=CAMP_TOTAL},
+    {id:'trip1',   name:'Beyond the Firelight',desc:'Welcome a companion home from a trip', icon:'paw', tier:'bronze', meta:true, test:m=>m.trips>=1},
+    {id:'trip25',  name:'Trailblazer',         desc:'Finish 25 expeditions',             icon:'mountain', tier:'silver', meta:true, test:m=>m.trips>=25},
+    {id:'findall', name:'Curator',             desc:'Find every camp decoration',        icon:'crown',  tier:'gold',   meta:true, test:m=>m.finds>=FINDS.length},
+    {id:'titles5', name:'Titled',              desc:'Earn 5 titles',                     icon:'crown',  tier:'bronze', meta:true, test:m=>m.titles>=5},
+    {id:'titles10',name:'Renowned',            desc:'Earn 10 titles',                    icon:'crown',  tier:'silver', meta:true, test:m=>m.titles>=10},
+    {id:'titles15',name:'Legend of Many Names',desc:'Earn 15 titles',                    icon:'crown',  tier:'gold',   meta:true, test:m=>m.titles>=15},
+  );
+  return L;
+}
+
+function compute(){
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.trips) newTrips();
+  const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
+  let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
+  for(const k in state.log) if(k < start) start = k;
+  for(const k in (state.journal||{})) if(k < start) start = k;      // days with a journal entry or conditions count as history too
+  for(const k in (state.conditions||{})) if(k < start) start = k;
+  const tasks = state.tasks, defs = achDefs();
+  const streak = {}, best = {}, prevStreak = {};
+  tasks.forEach(t=>{ streak[t.id]=0; best[t.id]=0; });
+  const skillXP = {}, skillQty = {}, skillCount = {}, skillBest = {}, skillStreak = {};
+  state.skills.forEach(s=>{ skillXP[s.id]=0; skillQty[s.id]={}; skillCount[s.id]=0; skillBest[s.id]=0; skillStreak[s.id]=0; });
+  const SH = RULES.shields; let shN = SH.start, shPts = 0; const shUsed = [];   // streak shields
+  let earnedE = 0;   // embers from quests
+  const days = {}, ach = {}, petDates = {}, sideDone = {};
+  let uChar = 0; const uSkill = {}, uAb = {};   // progress in full days, earned day by day
+  const c = { quests:0, bestStreak:0, medals:{bronze:0,silver:0,gold:0}, weekMedals:{bronze:0,silver:0,gold:0}, perfect:0, sideDone:0, dayRun:0, bestDayRun:0, maxLevelUps:0, maxWS:0, allSkillsDay:false, level:1, total:0, skillQty, skillCount };
+  let wkE=0, wkP=0; const weeks = {};
+  const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
+  for(let k = start; k <= today; k = addDays(k,1)){
+    if(parseKey(k).getDay()===1){ wkE=0; wkP=0; }
+    if(k === today){
+      // Progress earned before today never goes down, even if quests are edited later.
+      const F = state.levelFloor || (state.levelFloor = { char:0, skills:{}, abilities:{} });
+      uChar = Math.max(uChar, F.char||0); F.char = uChar;
+      for(const sk of state.skills){ uSkill[sk.id] = Math.max(uSkill[sk.id]||0, F.skills[sk.id]||0); F.skills[sk.id] = uSkill[sk.id]; }
+      for(const [ab] of ABILITIES){ uAb[ab] = Math.max(uAb[ab]||0, F.abilities[ab]||0); F.abilities[ab] = uAb[ab]; }
+    }
+    const e = state.log[k] || {};
+    // A finished day that would break a long streak uses a shield: every streak then waits instead of ending.
+    let shielded = false;
+    if(k < today && k >= state.shields.from && shN > 0){
+      const didGroup = new Set(tasks.filter(t=>t.oneOf && e[t.id]>0).map(t=>t.oneOf));
+      const saved = tasks.filter(t=>!noMedal(t) && isActive(t,k) && dueOn(t,k) && !(e[t.id]>0) && streak[t.id] >= SH.guard && !(t.oneOf && didGroup.has(t.oneOf)));
+      if(saved.length){ shielded = true; shN--; shUsed.push({ k, saved: saved.map(t=>[t.name, streak[t.id]]) }); }
+    }
+    const daily = sched ? tasks.filter(t=>!noMedal(t) && isActive(t,k)) : [], rest = daily.length > 0 && !daily.some(t=>dueOn(t,k));   // nothing due all day
+    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0, levelUps = 0;
+    for(const t of tasks){
+      const val = e[t.id] || 0, active = isActive(t,k), due = dueOn(t,k), counts = active && due && !noMedal(t), tc = cfgAt(t,k);
+      if(counts && t.oneOf) gCap[t.oneOf] = Math.max(gCap[t.oneOf]||0, possibleXP(tc));
+      prevStreak[t.id] = streak[t.id];
+      streak[t.id] = val>0 ? streak[t.id]+1 : shielded || (active && !due) ? streak[t.id] : 0;   // a rest day neither grows nor breaks a streak
+      best[t.id] = Math.max(best[t.id], streak[t.id]);
+      const b = baseXP(tc,val), m = val>0 ? multFor(streak[t.id]) : 1, x = Math.round(b*m);
+      items[t.id] = {val, base:b, xp:x, streak:streak[t.id], mult:m, qty: t.type==='once' ? loggedAmt(k, t.id) : val};
+      if(val>0){
+        if(counts){ const got = Math.min(b, possibleXP(tc)); if(t.oneOf) gEarn[t.oneOf] = Math.max(gEarn[t.oneOf]||0, got); else earned += got; }
+        xp += x; c.total += x; c.quests++;
+        if(skillXP[t.skill]==null){ skillXP[t.skill]=0; skillQty[t.skill]={}; skillCount[t.skill]=0; }
+        skillXP[t.skill] += x; skillCount[t.skill]++; dayX[t.skill] = (dayX[t.skill]||0) + x; if(isSide(t) && k >= balFrom) sideX[t.skill] = (sideX[t.skill]||0) + x;
+        const u = unitOf(t); if(u) skillQty[t.skill][u] = (skillQty[t.skill][u]||0) + items[t.id].qty;
+        hit.add(t.skill);
+        if(isSide(t)){ c.sideDone++; sideDone[t.id] = k; }
+        if(isSide(t) || isWeekly(t)) wsToday++;
+      }
+    }
+    for(const g in gEarn) earned += Math.min(gEarn[g], gCap[g]||0);
+    if(state.petPets && state.petPets[k]){ xp += 1; c.total += 1; }   // daily pet: 1 XP to your character
+    // Each day's XP becomes progress measured against that day's own quests, so earned levels never drop.
+    if(xp > 0){
+      const grow = (x, side, pot) => (x-side)/pot + Math.min(side/pot, RULES.sideCapDays), abS = {};
+      const gain = grow(xp, Object.values(sideX).reduce((a,b)=>a+b,0), fullDay(k, ()=>true)); uChar += gain;
+      if(k >= state.camp.from) earnedE += Math.round(EMBERS.fullDay * Math.min(EMBERS.dayCap, gain) * (1+.1*campLv('garden',k)));
+      const abX = {};
+      for(const sid in dayX){ const lvBefore = levelFromDays(uSkill[sid]||0).level; uSkill[sid] = (uSkill[sid]||0) + grow(dayX[sid], sideX[sid]||0, fullDay(k, t=>t.skill===sid)); if(levelFromDays(uSkill[sid]).level > lvBefore) levelUps++; const ab = abilityOf(sid); abX[ab] = (abX[ab]||0) + dayX[sid]; abS[ab] = (abS[ab]||0) + (sideX[sid]||0); }
+      for(const ab in abX) uAb[ab] = (uAb[ab]||0) + grow(abX[ab], abS[ab]||0, fullDay(k, t=>abilityOf(t.skill)===ab));
+    }
+    { const abHit = new Set([...hit].map(abilityOf));
+      for(const ab of abHit){ const xp = state.skills.filter(x=>x.ability===ab).reduce((a,x)=>a+(skillXP[x.id]||0),0), lv = levelFromDays(uAb[ab]||0).level;
+        for(const L of [5,10,15]) if(lv>=L && !petDates[`p_ab_${ab}_${L}`]) petDates[`p_ab_${ab}_${L}`] = k; } }
+    for(const sid of hit){ const lv = levelFromDays(uSkill[sid]||0).level; if(lv>=5 && !petDates[`p_${sid}_5`]) petDates[`p_${sid}_5`] = k; if(lv>=10 && !petDates[`p_${sid}_10`]) petDates[`p_${sid}_10`] = k; if(lv>=15 && !petDates[`p_${sid}_15`]) petDates[`p_${sid}_15`] = k; }
+    if(hit.size) for(const g of eggs) if(k >= g.from && ++g.warm === EGG_DAYS) petDates[g.id] = k;   // a day with any finished quest keeps the egg warm
+    // skill-level streaks (any quest of that skill)
+    for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
+    c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
+    const ratio = possible ? earned/possible : 0, medal = medalFor(ratio);
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest};
+    if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
+    if(k !== today && medal) c.medals[medal]++;
+    if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
+    if(medal && k >= state.trips.from) packs += MEDAL_POINTS[medal];
+    if(ratio>=1) c.perfect++;
+    if(hit.size >= 5) c.allSkillsDay = true;
+    wkE += earned; wkP += possible;
+    if(parseKey(k).getDay()===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
+    c.level = levelFromDays(uChar).level;
+    c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
+    c.maxLevelUps = Math.max(c.maxLevelUps, levelUps); c.maxWS = Math.max(c.maxWS, wsToday);
+    for(const d of defs) if(!d.meta && !ach[d.id] && d.test(c)) ach[d.id] = k;
+  }
+  // current streaks: alive if done today or yesterday
+  const cur = {}, nextMult = {};
+  const todayDone = id => (state.log[today]||{})[id] > 0;
+  for(const t of tasks){
+    const s = todayDone(t.id) ? streak[t.id] : prevStreak[t.id] || 0;
+    cur[t.id] = s;
+    nextMult[t.id] = todayDone(t.id) ? days[today].items[t.id].mult : multFor((prevStreak[t.id]||0)+1);
+  }
+  const skills = {};
+  for(const s of state.skills) skills[s.id] = Object.assign(levelView(uSkill[s.id]||0, fullDay(today, t=>t.skill===s.id, true), skillXP[s.id]||0), {qty:skillQty[s.id]||{}, minutes:(skillQty[s.id]||{}).min||0, count:skillCount[s.id]||0, best:skillBest[s.id]||0, streak:skillStreak[s.id]||0});
+  const abilities = {};
+  for(const [ab] of ABILITIES){ const xp = state.skills.filter(s=>s.ability===ab).reduce((a,s)=>a+(skillXP[s.id]||0),0); abilities[ab] = levelView(uAb[ab]||0, fullDay(today, t=>abilityOf(t.skill)===ab, true), xp); }
+  petDates[state.profile.starter || 'p_cat'] = start;
+  for(const id in state.pets) if(!petDates[id]) petDates[id] = state.pets[id].date || today;
+  if(!state.travelLog) state.travelLog = [{ pet: state.profile.pet || '', from: today }];
+  const loyalty = {}, TL = state.travelLog;
+  for(const k in days){ if(k >= today) continue; const pts = MEDAL_POINTS[days[k].medal]; if(!pts) continue;
+    let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(who) loyalty[who] = (loyalty[who]||0) + pts; }
+  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+  res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
+  if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
+  // Collection, companionship, friends and titles. The first day each is earned is remembered.
+  const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
+  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: Object.keys(state.trips.finds).length };
+  meta.titles = titleDefs(res).filter(t=>t.ok).length;
+  state.achSeen = state.achSeen || {};
+  for(const d of defs) if(d.meta && !ach[d.id] && d.test(meta)){ ach[d.id] = state.achSeen[d.id] || today; state.achSeen[d.id] = ach[d.id]; }
+  return res;
+}
+
+// How hot the fire burns: the average streak of your daily quests, full at 14 days.
+function campState(days, cur, earned, today){
+  const slots = {}; for(const t of state.tasks) if(isActive(t,today) && !noMedal(t)){ const g = t.oneOf || t.id; slots[g] = Math.max(slots[g]||0, (cur[t.id]||0) * (t.days ? 7/t.days.length : 1)); }   // two full weeks is full heat, however many days a quest runs
+  const L = Object.values(slots), heat = L.length ? L.reduce((a,n)=>a+Math.min(1, n/EMBERS.heatDays),0)/L.length : 0;
+  const did = k => days[k] && (days[k].shielded || Object.values(days[k].items).some(i=>i.val>0)), last = ()=>{ let k = addDays(today,-1); while(days[k] && days[k].rest && !did(k)) k = addDays(k,-1); return k; }, lit = !!(did(today) || did(last()));
+  const c = state.camp; if(c.keep != null){ c.got += c.keep - (earned + c.got - emberSpent()); delete c.keep; }   // deleting a quest never takes embers away
+  return { earned, heat, lit, rate: lit ? (EMBERS.base + EMBERS.heat*heat) * (1+.5*campLv('fire')) : 0 };
+}
+function titleDefs(R){
+  const T = [
+    {id:'L1', name:'Wanderer', how:'Level 1', ok:R.char.level>=1},
+    {id:'L3', name:'Adventurer', how:'Level 3', ok:R.char.level>=3},
+    {id:'L5', name:'Pathfinder', how:'Level 5', ok:R.char.level>=5},
+    {id:'L7', name:'Wayfarer of Renown', how:'Level 7', ok:R.char.level>=7},
+    {id:'L10', name:'Champion', how:'Level 10', ok:R.char.level>=10},
+    {id:'L13', name:'Hero of the Realm', how:'Level 13', ok:R.char.level>=13},
+    {id:'L16', name:'Legend', how:'Level 16', ok:R.char.level>=16},
+    {id:'L20', name:'Mythic', how:'Level 20', ok:R.char.level>=20},
+  ];
+  for(const s of state.skills){
+    const lv = (R.skills[s.id]||{level:1}).level;
+    const [a,b] = s.titles && s.titles.length ? s.titles : [`Adept of ${s.name}`, `Master of ${s.name}`];
+    T.push({id:`S5_${s.id}`, name:a, how:`${s.name} level 5`, ok:lv>=5, skill:s.id});
+    T.push({id:`S10_${s.id}`, name:b, how:`${s.name} level 10`, ok:lv>=10, skill:s.id});
+  }
+  T.push({id:'A_streak30', name:'the Unbroken', how:'30-day streak', ok:!!R.ach.streak30});
+  T.push({id:'A_gold30', name:'the Gilded', how:'30 gold days', ok:!!R.ach.gold30});
+  T.push({id:'A_perfect', name:'the Flawless', how:'A 100% day', ok:!!R.ach.perfect});
+  T.push({id:'A_all', name:'of Many Talents', how:'5 skills in one day', ok:!!R.ach.allskills});
+  return T;
+}
+function currentTitle(R){
+  const T = titleDefs(R);
+  const chosen = T.find(t=>t.id===state.profile.title && t.ok);
+  if(chosen) return chosen.name;
+  return T.filter(t=>t.id[0]==='L' && t.ok).pop().name;
+}
+

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Builds index.html (the real app) and preview.html (same app with sample data) from src/app.html
+# Joins the files in src/app/ in name order, then builds index.html (the real app) and preview.html (same app with sample data)
 set -euo pipefail
 cd "$(dirname "$0")"
-VER=$(date -u +%Y.%m.%d-%H%M)
+VER=${VER:-$(date -u +%Y.%m.%d-%H%M)}
+app() { cat src/app/* | sed "s/__APP_VERSION__/$VER/g"; }
 {
 cat <<'HEAD'
 <!doctype html>
@@ -22,10 +23,10 @@ cat <<'HEAD'
 </head>
 <body>
 HEAD
-sed "s/__APP_VERSION__/$VER/g" src/app.html
+app
 printf '\n</body>\n</html>\n'
 } > index.html
-{ printf '<script>window.XP_DEMO=true</script>\n'; sed "s/__APP_VERSION__/$VER/g" src/app.html; } > preview.html
+{ printf '<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<script>window.XP_DEMO=true</script>\n'; app; } > preview.html
 sed "s/__APP_VERSION__/$VER/g" src/sw.js > sw.js
 printf '{"version":"%s"}\n' "$VER" > version.json
 touch .nojekyll

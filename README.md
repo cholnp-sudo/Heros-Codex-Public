@@ -23,6 +23,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up.
 - **XP is set for you.** The app works out what a quest is worth from its name, how long it takes and how often you do it. Pick Quick, Medium or Big if it guesses wrong. Days already played keep the XP they earned.
 - **The camp:** quests earn embers, about 60 to 100 for finishing them all. The fire makes more while you're away, faster with longer streaks. Tap it to gather them, then build up the fire pit, tent, garden, forge and watchtower. Missing a day never costs embers.
+- **Expeditions:** medal days earn supplies (1, 2 or 3). Spend them to send a companion you aren't traveling with on a trip of 4 hours, 12 hours or 2 days. They bring back embers, one of nine camp decorations, and now and then an egg to hatch.
 - **The egg:** every hero starts with an egg by the campfire. Five days with at least one finished quest hatch it. They don't have to be in a row.
 - **Campfire:** your companion rests by a fire on the Quests page. The fire grows with the day's medal progress, the sky follows the clock and the weather follows the season.
 - **Streaks:** +10% XP from day 2 of a streak, +20% from day 7.
@@ -62,10 +63,11 @@ Choose a companion to travel with you from the Hero tab. It appears on your char
 
 This is a single web page with no server and no accounts.
 
-- `src/app.html` is the whole app: styles, logic and sprites.
+- `src/app/` is the whole app in parts: styles, logic and sprites. `CLAUDE.md` says what each part does.
 - `src/sw.js` is the offline helper.
-- `./build.sh` builds `index.html`, `preview.html` (with sample data), `sw.js` and `version.json`, stamping a new version number each time.
-- Rules such as XP curve, streak bonuses, medal thresholds and shiny odds are in `RULES` near the top of the script.
-- Companion sprites are 32x32 text grids in `SPR`. `tools/sheet3.html` previews them all.
+- `./build.sh` joins the parts and builds `index.html`, `preview.html` (with sample data), `sw.js` and `version.json`, stamping a new version number each time.
+- Rules such as streak bonuses, medal thresholds and shiny odds are in `RULES` in `src/app/10-basics.js`.
+- `tests/` checks the built app: serve the folder on your own computer and open `/tests/`.
+- Companion sprites are text grids in `SPR` in `src/app/15-sprite-art.js`.
 
 To host your own copy: fork this repository, run `./build.sh`, commit, then turn on **Settings → Pages → Deploy from a branch → main / root**.

@@ -1,0 +1,45 @@
+# Hero's Codex: guide for Claude
+
+A pixel-art habit tracker: one web page, no server, no framework, saved on the phone. The owner isn't a developer. Explain changes by what they'll see in the app. **This repository is public: no personal details in any file or commit.**
+
+## Rules
+- Edit only `src/`. `index.html`, `preview.html`, `sw.js` and `version.json` are built: run `./build.sh` (Git Bash).
+- Every push to `main` goes live within minutes. Commit and push only when the owner says to put that version online.
+- No em dashes in app text. Keep the pixel-art style and the spirit of the original.
+- The Friends tab writes to a database run by the original author. Never press "Create my friend card" in a test. Keep the friend card format (`v:1`) and the levelling curve as they are, so cards still compare.
+- Progress already earned never goes down because of an update.
+
+## Working cheaply
+- Search first, then read only the part you need. Don't read `15-sprite-art.js` (20k tokens of pixels) or all of `05-styles.css` (17k).
+- One feature per chat. Put a new feature in its own file, such as `src/app/25-boss.js`.
+- Add tests to `tests/tests.js` instead of writing one-off scripts. Take one or two screenshots for looks only.
+
+## Map: `src/app/`, joined in name order into one script
+| File | What's in it |
+|---|---|
+| 05-styles.css, 09-page.html | Styles and the empty page |
+| 10-basics.js | `RULES`, icons, dates, `esc`, `fmt` |
+| 15-sprite-art.js | Pixel art as text grids (`SPR`) |
+| 18-companions.js | Drawing sprites, `petDefs()`, names, tiers |
+| 20-balance.js | What a quest is worth, from its name and size |
+| 22-camp.js | Egg, embers, `CAMP` buildings, fire |
+| 24-trips.js | Expeditions, supplies, `FINDS` decorations |
+| 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
+| 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
+| 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |
+| 45-friends.js | Friend cards |
+| 50-render.js, 55-scene.js, 58-effects.js | `render()`, the campfire canvas (`Camp`), sparks, sound, celebrations |
+| 60-changes.js | `mutate()`, ticking quests |
+| 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset, welcome |
+| 80-events.js | One click handler for every `data-act`, midnight, updates, start |
+
+## How it fits together
+- `state` is the save. `R` is everything worked out from it, never saved. Change things with `mutate(() => { ... })`: it saves, recomputes, redraws and celebrates.
+- Store facts and derive the rest in `compute()`. Anything random is decided once and saved.
+- New saved data: give it a `newThing()` with starting values and add it to `fillGaps()` in 30-saving.js, so older saves get it. Clear it in `resetProgress()`. Add it to `demoState()` so the sample shows it.
+- Spendable totals (embers, supplies) must survive deleting a quest: see `keep` in `purgeQuest`.
+- Use `esc()` on any text a person typed. Backups are cleaned in `cleanBackup`: if a new field holds free text, add its name to `FREE_TEXT`.
+- Clocks can jump: handle the phone's clock going backwards.
+
+## Testing
+Start the `tests` server in `.claude/launch.json` and open `http://localhost:8123/tests/`. It takes about 10 seconds and prints one line, also in `window.result`. `?only=word` runs matching tests. To see that a new test catches a bug, build the old version elsewhere and pass `?app=../folder/`. `preview.html` shows the sample save. Real iPhones, sound and offline use can't be tested here.
