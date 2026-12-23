@@ -24,7 +24,8 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 10-basics.js | `RULES`, icons, dates, `esc`, `fmt` |
 | 15-sprite-art.js, 16-boss-art.js | Pixel art as text grids (`SPR`); bosses and portrait frames |
 | 18-companions.js | Drawing sprites, `petDefs()`, names, tiers |
-| 19-companion-models.js | `MODELS`: companions redrawn in 16-bit from lit shapes, 48x48, with 12 frames of movement. Redraw more by adding a function here. Friend cards and the star map keep the old grid (`flat:true`) |
+| 19-companion-models.js | `MODELS`: companions redrawn in 16-bit from lit shapes, 48x48, with 12 frames of movement. `MODKIT` holds the drawing tools. Redraw more by adding a function in a `19-models-*.js` file. Friend cards and the star map keep the old grid (`flat:true`) |
+| 19-models-level5.js | The 13 other companions found at level 5, drawn the same way |
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |

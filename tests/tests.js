@@ -151,6 +151,10 @@ test('Friend cards keep the old 40-pixel picture', async () => { const a = await
 test('Each starter moves by the fire, in any colour', async () => { for(const [pet, col] of [['p_cat',''],['p_dog','blue'],['p_parrot','black']]){ const s = sample(); s.profile.pet = s.profile.starter = pet; s.profile.starterColor = col; s.travelLog = [{ pet, from:s.created }]; const a = await app(s), c = a.q('.campcv'), W = c.width, seen = new Set(); for(let i=0;i<8;i++){ seen.add(c.getContext('2d').getImageData(Math.round(W*.27)-25,34,50,46).data.join()); await wait(120); a.w.dispatchEvent(new a.w.Event('resize')); }   // a resize draws at once, even in a frame the browser has paused
      eq(a.errors, []); ok(a.q('.camp-scene').getAttribute('aria-label').length>5, 'no companion'); ok(a.w.matchMedia('(prefers-reduced-motion:reduce)').matches || seen.size>3, pet+' stands still'); } });
 
+test('Level 5 companions move by the campfire, on foot or in the air', async () => { const tasks = demo.skills.map(k=>({ id:'q_'+k.id, skill:k.id, name:k.id })), log = days(200, ()=>Object.fromEntries(tasks.map(t=>[t.id, 1])));
+  for(const [pet, sprite] of [['p_selfconcept_5','fox'],['p_culture_5','bat']]){ const s = save(tasks, log); s.profile.pet = pet; s.travelLog = [{ pet, from:s.created }]; const a = await app(s), c = a.q('.campcv'), W = c.width, seen = new Set(); eq(a.q('.camp-scene').dataset.id, pet); eq(a.H.petDefs().find(p=>p.id===pet).sprite, sprite);
+    for(let i=0;i<8;i++){ seen.add(c.getContext('2d').getImageData(Math.round(W*.27)-25,34,50,46).data.join()); await wait(120); a.w.dispatchEvent(new a.w.Event('resize')); } eq(a.errors, []); ok(a.w.matchMedia('(prefers-reduced-motion:reduce)').matches || seen.size>3, sprite+' stands still'); } });
+
 (async () => {
   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
   if(!PART && PARTS > 1){   // hand the tests out to the frames and add up what comes back

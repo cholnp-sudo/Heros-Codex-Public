@@ -1,10 +1,10 @@
 /* ============ Companions in 16-bit ============ */
 // Redrawn companions are small models made of lit shapes, drawn as 48x48 pixels with six tones per colour. A sprite listed in MODELS uses its model
-// everywhere; the rest keep their pixel grid from 15. To redraw one, add a function here that takes f (0 to 1, a point in its movement) and returns its shapes.
+// everywhere (air: it hovers, so its shadow stays on the ground); the rest keep their pixel grid from 15. To redraw one, add a function here that takes f (0 to 1, a point in its movement) and returns its shapes.
 // Space is 100x100 with the ground near 95. Colour letters are the ones in SPR, so shiny and custom colours carry over. mats() adds colours made from those.
 // Friend cards and the star map still use the old grid: sprSVG(name, { flat:true }).
 const MOD_N = 48, MOD_TONES = 6;
-const MODELS = (()=>{
+const MODKIT = (()=>{
   const TAU = Math.PI*2, sin = Math.sin, cos = Math.cos, rad = d => d*Math.PI/180, lerp = (a,b,t)=>a+(b-a)*t;
   // E: a rounded lump. T: a tube through points (limbs, tails, feathers); its colour can change along it. F: a flat shape such as an ear or a wing.
   const E = (x,y,z,rx,ry,rz,m,o={}) => { const a = rad(o.rot||0), c = cos(a), s = sin(a), w = Math.hypot(rx*c,ry*s), h = Math.hypot(rx*s,ry*c); return { k:0, x,y,z,rx,ry,rz,m,c,s, tag:o.tag, top:z+rz, box:[x-w,y-h,x+w,y+h] }; };
@@ -14,6 +14,14 @@ const MODELS = (()=>{
     P.push(at(pts.length-1)); const rr = o.r || (t=>r0+(r1-r0)*t), xs = P.map(p=>p[0]), ys = P.map(p=>p[1]); let R = 0; for(let i=0;i<=20;i++) R = Math.max(R, rr(i/20));
     return { k:1, P, rr, R, z:o.z||0, m, tag:o.tag, top:(o.z||0)+R, box:[Math.min(...xs)-R,Math.min(...ys)-R,Math.max(...xs)+R,Math.max(...ys)+R] }; }
   const F = (pts, z, m, o={}) => { const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]); return { k:2, pts, z, m, tag:o.tag, bev:o.bev||5, tilt:o.tilt||[0,0], top:z+2, box:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)] }; };
+  // Eyes are placed by hand, pixel by pixel, because they carry the whole face. px is open, lid is closed.
+  const eye = (x,y,b=[104,62,38]) => ({ x, y, col:{ k:[24,14,16], w:[255,255,255], b }, px:['.kk.','kwkk','kkbk','.kk.'], lid:['....','....','kkkk','....'] });
+  const bigEye = (x,y,b,l) => ({ x, y, col:{ k:[24,14,16], w:[255,255,255], b, l }, px:['.bbbb.','bbkkbb','bkwkkb','bkkkkb','blkklb','.llll.'], lid:['......','......','......','kkkkkk','.kkkk.','......'] });
+  const dotEye = (x,y,b) => ({ x, y, col:{ k:[24,14,16], w:[255,255,255], b }, px:['.kkk.','kwwkk','kwkkk','kkkbk','kkbbk','.kkk.'], lid:['.....','.....','.....','k...k','.kkk.','.....'] });
+  return { TAU, sin, cos, rad, lerp, E, T, F, eye, bigEye, dotEye };
+})();
+const MODELS = (()=>{
+  const { TAU, sin, cos, rad, lerp, E, T, F, eye } = MODKIT;
   function cat(f){
     const w=sin(f*TAU), b=.8*sin(f*TAU), sw=w*5, hx=sin(f*TAU)*.8, hy=b*.9;
     const band=t=>t>.82?'c':(t*7%1<.36&&t>.12)?'d':'a';
@@ -108,14 +116,14 @@ function modelFrame(name, i){
     minX = Math.min(minX,x); maxX = Math.max(maxX,x); maxY = Math.max(maxY,y); let ao = 0; for(const [a,c,w] of [[-1,0,.5],[0,-1,1],[-1,-1,.7],[1,0,.35],[0,1,.2]]){ const o = at(x+a,y+c); if(o && o.z-b.z>4) ao = Math.max(ao,w); }   // shade where one part sits in front of another
     out.push([x,y,b.m, Math.max(0,Math.min(MOD_TONES-1,Math.floor((b.l-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)])))]); }
   const open = [], shut = []; for(const e of M.eyes||[]) for(const [G,L] of [[e.px,open],[e.lid,shut]]){ const X = Math.round(e.x/u-G[0].length/2), Y = Math.round(e.y/u-e.px.length/2); G.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') L.push([X+i,Y+j,'#'+e.col[ch].map(v=>v.toString(16).padStart(2,'0')).join('')]); })); }
-  return modFrameMemo[memoKey] = { out, open, shut, minX, maxX, maxY, mats:M.mats };
+  return modFrameMemo[memoKey] = { out, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats };
 }
 // Shadows lean to violet and highlights to yellow, the way 16-bit games picked their colours.
 function modelTone([h,s,l], v){ const d = v-.55, to = (b,t) => h+(((b-h+540)%360+360)%360-180)*t; return hslc(d<0 ? to(285,Math.min(.34,-d*.55)) : to(52,Math.min(.4,d*.6)), s*(d<0?1-d*.1:1-d*.25), l+d*(d<0?l*1.15:(100-l)*.95)); }
 // One frame in its final colours: { out, open, shut } as [x, y, colour].
 function modelPixels(name, opts, i){
   const F = modelFrame(name, i||0), sp = SPR[name], shiny = !!opts.shiny, hand = shiny && sp.shinyPal, shift = (shiny && !hand ? (sp.shinyShift!=null ? sp.shinyShift : 150) : 0)+(opts.hue||0), pal = Object.assign({}, hand ? sp.shinyPal : sp.pal, opts.pal||{}), memo = {};
-  for(const k in pal) pal[k] = [pal[k][0]+shift, Math.min(100,pal[k][1]+(shiny?10:0)), Math.min(96,pal[k][2]+(shiny?4:0))]; const all = Object.assign(F.mats ? F.mats(pal) : {}, pal);
+  for(const k in pal) pal[k] = [pal[k][0]+shift, Math.min(100,pal[k][1]+(shiny?10:0)), Math.min(96,pal[k][2]+(shiny?4:0))]; const all = Object.assign({ w:[45,35,93], k:[255,25,9] }, F.mats ? F.mats(pal) : {}, pal);
   const col = (m,t) => memo[m+t] = memo[m+t] || (opts.locked ? (t<0?'#000':'#2c2522') : t<0 ? modelTone([all[m][0],all[m][1],all[m][2]*.55],0) : modelTone(all[m],t/(MOD_TONES-1)));
   return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t)]), glowCol: modelTone(pal.a,.85) };
 }
