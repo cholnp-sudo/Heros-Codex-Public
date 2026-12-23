@@ -24,18 +24,21 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 - **Oaths.** The morning vow is called an oath now (still `vow` in the code).
 
 ## Next (the owner picks; one feature at a time)
-1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
-   - New places start from the standard set by the camp makeover.
-2. **A livelier camp and a calmer bar at the bottom.** Asked for by the owner. Ideas to settle first, nothing is approved yet.
+1. **A livelier camp and a calmer bar at the bottom.** **Up next.** Asked for by the owner. Talk through the ideas and settle the open questions first: nothing here is approved yet.
    - **The camp is the way in.** Tapping something in the scene opens it. Today the boss, the tent, the egg, the fire and the companion already react. Ideas: the boss opens the fight, the tent holds your trophies, medals and decorations to change around, the forge opens the relics, the bounty board opens the posters, the watchtower opens the star map.
    - **Things should answer.** A small movement, sound or glow when tapped, and a sign on whatever has something waiting. New players need a hint that the scene can be tapped, and everything needs a second way in for people who can't tap small things.
    - **Fewer tabs.** Friends could be a small person icon in a top corner, with a dot when there is a thumbs-up. Settings (sound, backup, reset, updates) could be a gear icon in the other corner. That leaves Quests, Skills, Boss and Hero at the bottom.
    - **What is where today.** Friends: add a friend, their cards, your own card and code. Hero: portrait, name, title, records, managing quests and skills, companion, badges, conditions, sound, backup, reset.
    - To settle: which icon goes in which corner, whether Trophies moves from the Boss tab into the tent, and whether the four tiles under the camp (Camp, boss, relics, trips) are still needed once the scene itself can be tapped.
+   - Suggested order: taps in the camp, then the corner icons and fewer tabs, then moving trophies and decorations into the tent.
+   - Where to start in the code: `onBoss`, `onTent`, `onEgg` and `pointOf` in `55-scene.js` say what was tapped and where things stand. The `pet` action in `80-events.js` decides what opens. The tiles under the camp are `campBarHTML()` in `40-quests-page.js`, the tabs are `renderTabs()` in `50-render.js`.
+   - Ask the owner first how the Boss tab runs on their phone (smooth in the first seconds? do the hits play?). It could not be tested on a real iPhone.
+2. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
+   - New places start from the standard set by the camp makeover.
 3. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next.
 4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
 5. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
-6. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
+6. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
 
 ## Later: feats of strength (the owner wants this; not started)
 One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
