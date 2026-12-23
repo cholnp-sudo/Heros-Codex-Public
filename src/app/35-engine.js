@@ -120,7 +120,7 @@ function achDefs(){
     {id:'findall', name:'Curator',             desc:'Find every camp decoration',        icon:'crown',  tier:'gold',   meta:true, test:m=>m.finds>=FINDS.length},
     {id:'boss1',   name:'Giant Slayer',        desc:'Beat a weekly boss',                icon:'sword',  tier:'bronze', meta:true, test:m=>m.bosses>=1},
     {id:'boss10',  name:'Bane of Beasts',      desc:'Beat 10 weekly bosses',             icon:'skull',  tier:'silver', meta:true, test:m=>m.bosses>=10},
-    {id:'bossall', name:'Trophy Hall',         desc:'Beat every kind of boss',           icon:'crown',  tier:'gold',   meta:true, test:m=>m.bossKinds>=BOSSES.length},
+    {id:'bossall', name:'Trophy Hall',         desc:'Beat six different bosses',         icon:'crown',  tier:'gold',   meta:true, test:m=>m.bossKinds>=6},
     {id:'gear1',   name:'Hammer and Anvil',    desc:'Forge a piece of relic gear',       icon:'shield', tier:'silver', meta:true, test:m=>m.gear>=1},
     {id:'gearall', name:'Dressed for Legend',  desc:'Forge all six pieces of relic gear', icon:'crown', tier:'gold',   meta:true, test:m=>m.gear>=GEAR.length},
     {id:'gearmax', name:'Master Smith',        desc:'Make every piece of relic gear a masterwork', icon:'crown', tier:'red', meta:true, test:m=>m.masters>=GEAR.length},
