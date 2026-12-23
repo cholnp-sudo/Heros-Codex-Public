@@ -22,6 +22,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Exercise group:** quests marked "counts as exercise" share one slot toward the day's medal. Do one; extras still earn XP.
 - **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up.
 - **XP is set for you.** The app works out what a quest is worth from its name, how long it takes and how often you do it. Pick Quick, Medium or Big if it guesses wrong. Days already played keep the XP they earned.
+- **The camp:** quests earn embers, about 60 to 100 for finishing them all. The fire makes more while you're away, faster with longer streaks. Tap it to gather them, then build up the fire pit, tent, garden, forge and watchtower. Missing a day never costs embers.
 - **The egg:** every hero starts with an egg by the campfire. Five days with at least one finished quest hatch it. They don't have to be in a row.
 - **Campfire:** your companion rests by a fire on the Quests page. The fire grows with the day's medal progress, the sky follows the clock and the weather follows the season.
 - **Streaks:** +10% XP from day 2 of a streak, +20% from day 7.
