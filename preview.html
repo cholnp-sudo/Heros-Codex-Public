@@ -825,7 +825,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-1945';
+const APP_VERSION = '2026.12.23-1952';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -3908,7 +3908,7 @@ function modelPixels(name, opts, i){
   const F = modelFrame(name, i||0), sp = SPR[name], shiny = !!opts.shiny, hand = shiny && sp.shinyPal, shift = (shiny && !hand ? (sp.shinyShift!=null ? sp.shinyShift : 150) : 0)+(opts.hue||0), pal = Object.assign({}, hand ? sp.shinyPal : sp.pal, opts.pal||{}), memo = {};
   for(const k in pal) pal[k] = [pal[k][0]+shift, Math.min(100,pal[k][1]+(shiny?10:0)), Math.min(96,pal[k][2]+(shiny?4:0))]; const all = Object.assign({ w:[45,35,93], k:[255,25,9] }, F.mats ? F.mats(pal) : {}, pal);
   const col = (m,t) => memo[m+t] = memo[m+t] || (opts.locked ? (t<0?'#000':'#2c2522') : t<0 ? modelTone([all[m][0],all[m][1],all[m][2]*.55],0) : modelTone(all[m],t/(MOD_TONES-1)));
-  return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t)]), glowCol: modelTone(pal.a,.85) };
+  return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t)]), glowCol: modelTone(pal.a||pal.y,.85) };
 }
 function modelSVG(name, opts){
   const N = MOD_N, width = opts.width||96, key = ['m',name,!!opts.shiny,!!opts.locked,opts.hue||0,JSON.stringify(opts.pal||'')].join('|'), P = sprSVG.memo[key] = sprSVG.memo[key] || (()=>{ const p = modelPixels(name,opts,0), eyes = {}; if(!opts.locked) p.open.forEach(e=>eyes[e[0]+','+e[1]] = e[2]); const out = p.out.map(([x,y,c])=>[x,y,eyes[x+','+y]||c]); return { ...p, out, paths:pixelPaths(out) }; })();
@@ -3918,6 +3918,185 @@ function modelSVG(name, opts){
   return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${extra}<ellipse cx="${(P.minX+P.maxX+1)/2}" cy="${Math.min(N-1.6,P.maxY+1.6)}" rx="${Math.max(6,(P.maxX-P.minX+1)*.38)}" ry="1.6" fill="#000" opacity=".38"/>${P.paths}${pixelPaths(tw)}</svg>`;
 }
 const modelTwinkles = P => { const has = new Set(P.out.map(p=>p[0]+','+p[1])); return [[2,6],[43,10],[5,31],[44,32],[36,1]].filter(([x,y])=>!has.has(x+','+y)).map(([x,y])=>[x,y,'#fff6b0']); };
+/* ============ 16-bit companions: the ones that hatch from eggs ============ */
+// The rest of TIER_POOLS[0]. See 19-companion-models.js for how a model works.
+Object.assign(MODELS, (()=>{
+  const { TAU, sin, cos, rad, E, T, F, eye, dotEye } = MODKIT, abs = Math.abs, PI = Math.PI, hyp = Math.hypot, max = Math.max;
+  const both = fn => [-1,1].flatMap(s=>fn(s, v=>50+s*v));
+  const ring = (n, fn) => Array.from({ length:n }, (_,i)=>fn(i/n*TAU, i));
+  const star = (x,y,r,z,m) => F(ring(8, (a,i)=>{ const q = i%2 ? r*.42 : r; return [x+sin(a)*q, y-cos(a)*q]; }), z, m, { bev:2 });
+  const GOLD = [45,88,60];
+  function mimic(f){
+    const w = sin(f*TAU), o = 7+w*5+max(0,sin(f*TAU*2))*2, L = 58-o, P = [];
+    P.push(F([[21,66],[79,66],[78,L-6],[22,L-6]],-8,'d',{bev:3}), F([[16,62],[84,62],[81,90],[19,90]],4,'a',{bev:7,tag:'box'}), F([[15,L],[16,L-13],[24,L-23],[38,L-27],[62,L-27],[76,L-23],[84,L-13],[85,L]],6,'a',{bev:10,tilt:[0,-.15],tag:'lid'}));
+    for(const x of [25,42,58,75]) P.push(E(x,91,3,5.5,4,5,'n'));
+    for(let i=0;i<7;i++){ const x = 21+i*9.7; P.push(F([[x-4,L-1],[x+4,L-1],[x,L+6.5]],10,'w',{bev:2})); if(i<6) P.push(F([[x+1.5,63],[x+8.5,63],[x+5,56.5]],8,'w',{bev:2})); }
+    P.push(T([[50,62],[56,65],[59,73],[58+w*2,81]],6,4.6,'z',{z:14}), F([[44,L-8],[56,L-8],[55,L+1],[45,L+1]],12,'x',{bev:3}), E(50,L-3.5,14,1.6,2,2,'d'));
+    return { parts:P, decals:[ { on:'box', m:'n', test:(x,y)=>abs(y-76)<.8 }, { on:'lid', m:'n', test:(x,y)=>abs(y-L+12)<.7 }, ...['box','lid'].map(on=>({ on, m:'x', test:(x,y)=>abs(abs(x-50)-26)<3 })), { on:'box', m:'x', test:(x,y)=>y>86 }, { on:'lid', m:'x', test:(x,y)=>y>L-3.4 } ],
+      eyes:[38,62].map((x,i)=>({ x, y:L-15, col:{ k:[24,14,16], y:[255,210,58], l:[255,246,180] }, px:(i?['.kkkk','kklyk','kykyk','kyyyk','.kkk.']:['kkkk.','klykk','kykyk','kyyyk','.kkk.']), lid:['.....','.....','kkkkk','.....','.....'] })), mats:P=>({ n:[P.a[0]-4,P.a[1],P.a[2]*.5] }) };
+  }
+  function wisp(f){
+    const w = sin(f*TAU), y = w*3, P = [], lick = (i)=>sin(f*TAU*2+i*2)*3;
+    P.push(T([[50,58+y],[47+lick(0)*.4,34+y],[53+lick(1),12+y]],0,0,'a',{z:-4,r:t=>max(1,21*(1-t))}), T([[34,60+y],[27+lick(2)*.4,44+y],[31+lick(2),27+y]],0,0,'a',{z:-6,r:t=>max(1,13*(1-t))}), T([[66,60+y],[73+lick(3)*.4,46+y],[68+lick(3),31+y]],0,0,'a',{z:-6,r:t=>max(1,13*(1-t))}));
+    P.push(E(50,60+y,0,26,22,20,'a',{tag:'core'}), E(50,64+y,12,18,15,12,'c'), T([[50,80+y],[54-w*2,87+y],[49-w*4,92+y*.4]],6,1.2,'a',{z:-3}), T([[45,70.5+y],[50,73+y],[55,70.5+y]],1.3,1.3,'k',{z:27}), E(34.5,68+y,20,3.2,2,3,'p'), E(65.5,68+y,20,3.2,2,3,'p'));
+    for(let i=0;i<5;i++){ const a = f*TAU+i*TAU/5; P.push(star(50+cos(a)*40, 56+sin(a)*17-i%2*8, 4.6+sin(a*2)*.8, sin(a)>0 ? 34 : -20, 'y')); }
+    return { parts:P, glow:{ a:.5, c:.72, y:.86 }, eyes:[dotEye(41,62+y,[150,90,220]), dotEye(59,62+y,[150,90,220])], mats:P=>({ p:[P.a[0]+50,75,74] }) };
+  }
+  function jackalope(f){
+    const M = MODELS.hare.f(f), w = sin(f*TAU), b = w*.6, H = (x,y)=>[x,y+b], P = M.parts.filter(p=>!(p.k===1 && (p.z===10 || p.z===15)));
+    P.push(...both((s,X)=>[ T([H(X(14),38),H(X(27),33),H(X(38),39+s*w*2)],0,0,'a',{z:6,r:t=>3.6+3.4*sin(t*PI)}), T([H(X(16),37),H(X(27),34),H(X(36),39+s*w*2)],0,0,'x',{z:11,r:t=>1.6+2.2*sin(t*PI)}),
+      T([H(X(7),32),H(X(10),20),H(X(19),13),H(X(20),4)],2.8,1.2,'y',{z:12}), T([H(X(11),19),H(X(8),11),H(X(9),5)],2,.9,'y',{z:12}), T([H(X(17),14),H(X(25),13),H(X(28),8)],2,.9,'y',{z:12}) ]));
+    P.push(...[36,43,50,57,64].map((x,i)=>E(x,62+b-abs(i-2)*1.2,12,6,6,8,'c')));
+    return { ...M, parts:P };
+  }
+  function bookmouse(f){
+    const w = sin(f*TAU), b = w*.7, flip = f*2%1, H = (x,y)=>[x,y+b], P = [];
+    P.push(T([[66,86],[82,90],[92,80],[88+w*2,68]],2.4,1.2,'c',{z:-8}), E(50,77,0,19,17,16,'a'), E(41,93,6,8,3.2,7,'c'), E(59,93,6,8,3.2,7,'c'));
+    P.push(...both((s,X)=>[ E(X(25),24+b-w*s,4,15,15,6,'a'), E(X(25),25+b-w*s,8,10,10,4,'c'), T([[X(16),68],[X(24),73],[X(20),79]],4.4,3.8,'a',{z:16}), E(X(20),79,26,4,3.6,4,'c') ]));
+    P.push(E(50,44+b,14,22,18.5,17,'a',{tag:'head'}), E(50,53+b,25,9,7,9,'l'), E(50,48.5+b,35,3.4,2.6,3,'c'), F([H(47.5,58),H(52.5,58),H(52,62.5),H(48,62.5)],33,'w',{bev:1}));
+    for(const s of [-1,1]) for(const d of [0,3.4]) P.push(T([H(50+s*9,52+d),H(50+s*21,50+d*1.8)],.55,.45,'d',{z:36}));
+    P.push(...[39,61].map(x=>T(ring(9,a=>H(x+cos(a)*8.4,42+sin(a)*8.4)).concat([H(x+8.4,42)]),1.3,1.3,'y',{z:33})), T([H(47.5,41),H(52.5,41)],1.2,1.2,'y',{z:36}));
+    P.push(F([[26,72],[50,76],[74,72],[76,90],[50,94],[24,90]],22,'x',{bev:3}), F([[28,69],[49,73.5],[49,89],[28,85.5]],25,'w',{bev:3,tilt:[-.15,-.1],tag:'page'}), F([[72,69],[51,73.5],[51,89],[72,85.5]],25,'w',{bev:3,tilt:[.2,-.1],tag:'page'})); if(flip<.5) P.push(F([[50,73],[50+cos(flip*TAU)*20,66-sin(flip*TAU)*6],[50+cos(flip*TAU)*20,82-sin(flip*TAU)*6],[50,89]],29,'w',{bev:2}));
+    return { parts:P, decals:[ { on:'page', m:'d', test:(x,y)=>abs((y-abs(50-x)*-.18-80)%3.9)<.6&&abs(x-50)>4&&abs(x-50)<18 } ], eyes:[eye(39,42+b,[90,60,40]), eye(61,42+b,[90,60,40])], mats:P=>({ l:[P.a[0],P.a[1]+4,82], d:[P.a[0],14,48] }) };
+  }
+  function chefrat(f){
+    const w = sin(f*TAU), b = w*.8, st = sin(f*TAU*2)*3, H = (x,y)=>[x,y+b], P = [];
+    P.push(T([[34,86],[16,92],[7,80],[14+w*2,68]],2.8,1.3,'c',{z:-8}), E(50,76,0,20,18,16,'a'), F([[37,66],[63,66],[68,90],[32,90]],14,'w',{bev:6}), T([[38,67],[50,71],[62,67]],3,3,'r',{z:15}), E(41,93,8,8.5,3.2,7,'c'), E(59,93,8,8.5,3.2,7,'c'));
+    P.push(T([[33,68],[26,75],[33,80]],4.6,4,'a',{z:14}), E(35,80,22,4,3.8,4,'c'), T([[67,68],[76,70],[81,63+b]],4.6,4,'a',{z:10}), T([[79+st*.3,78],[82,62+b],[85-st*.3,42]],1.7,1.5,'s',{z:15}), E(85.5-st*.3,37,16,5.4,7,3.5,'s'), E(81,64+b,20,4.2,4,4,'c'));
+    P.push(...both((s,X)=>[ E(X(21),39+b,6,9.5,9.5,5,'a'), E(X(21),40+b,10,6,6,3,'c') ]), E(50,49+b,14,20.5,16.5,16,'a'), E(50,56+b,24,10.5,7.4,10,'l'), E(50,51+b,35,3.8,2.8,3,'c'), F([H(46.8,61),H(53.2,61),H(52.6,66),H(47.4,66)],33,'w',{bev:1}));
+    for(const s of [-1,1]) for(const d of [0,3.4]) P.push(T([H(50+s*10,55+d),H(50+s*23,53+d*1.8)],.55,.45,'d',{z:36}));
+    P.push(F([H(35,36),H(65,36),H(64,23),H(36,23)],28,'w',{bev:5,tag:'band'}), E(38+w*.5,17+b,26,11,9.5,10,'w'), E(62+w*.5,17+b,26,11,9.5,10,'w'), E(50+w*.7,13+b,28,13,10.5,11,'w'));
+    return { parts:P, decals:[ { on:'band', m:'l', test:(x,y)=>abs((x-50)%7.5)<.8&&y-b<33 } ], eyes:[eye(41,47+b,[90,50,40]), eye(59,47+b,[90,50,40])], mats:P=>({ l:[P.a[0],P.a[1]+4,76], r:[355,68,48], s:[32,50,48] }) };
+  }
+  function armadillo(f){
+    const w = sin(f*TAU), b = w*.7, st = w*2.2, nod = sin(f*TAU+1)*1.4, P = [], cx = 43, cy = 68+b, an = (x,y)=>Math.atan2(y-cy-22,x-cx);
+    P.push(T([[18,78],[9,84],[3.5,92]],5.4,1.3,t=>(t*7%1)<.4?'d':'a',{z:-4}), T([[34,82],[34-st,91]],5,4,'d',{z:-10}), T([[60,82],[60+st,91]],5,4,'d',{z:-10}));
+    P.push(E(cx,cy,0,33,26,22,'a',{tag:'shell'}), E(cx+2,86,-2,28,6,14,'c'), T([[27,83],[27+st,91]],6,4.6,'c',{z:10}), T([[56,83],[56-st,91]],6,4.6,'c',{z:10}), ...[27+st,56-st].map(x=>E(x+2.5,93,13,6,2.6,5,'d')));
+    P.push(T([[66,70+b],[76,70+nod],[85,77+nod],[93.5,83+nod]],0,0,'c',{z:6,r:t=>13-t*10,tag:'head'}), F([[66,58+nod],[62,40+nod],[72,46+nod],[74,60+nod]],14,'x',{bev:4,tilt:[-.1,-.1]}), F([[76,58+nod],[78,41+nod],[85,49+nod],[82,62+nod]],4,'x',{bev:4}), E(94,83.5+nod,10,2.4,2.2,2,'d'), T([[84,86+nod],[89,87+nod]],.7,.7,'d',{z:17}));
+    return { parts:P, decals:[ { on:'shell', m:'d', test:(x,y)=>{ const a = an(x,y)*180/PI; return a>-128&&a<-52 ? abs((a+128)%12.6-1.3)<1.7 : hyp(((x+y*.5)%7)-3.5,(y%6)-3)<1.4; } }, { on:'shell', m:'c', test:(x,y)=>hyp((x-cx)/33,(y-cy)/26)>.9&&y>cy+4 } ], eyes:[eye(79,68+nod)] };
+  }
+  function mole(f){
+    const w = sin(f*TAU), b = w*1.2, dig = sin(f*TAU*2)*2.4, P = [], H = (x,y)=>[x,y+b];
+    P.push(E(50,60+b,0,24,30,20,'a',{tag:'body'}), E(50,72+b,8,16,16,13,'l'), E(50,91,20,41,5.6,12,'s',{tag:'soil'}), E(24,89.5,22,12,6,9,'s'), E(77,89.5,22,13,6.2,9,'s'), E(38,91.5,30,8,4.2,6,'s'), E(63,92,30,9,3.8,6,'s'));
+    P.push(...both((s,X)=>[ T([[X(20),66+b],[X(28),74],[X(29),80+dig*s]],6,6,'a',{z:22}), E(X(29),83+dig*s,34,8.5,6.4,5,'c'), ...[-5,0,5].map(d=>T([[X(29+d),86+dig*s],[X(29.5+d*1.3),92+dig*s]],2,.9,'w',{z:38})) ]));
+    P.push(E(50,53+b,22,10.5,8,11,'l'), E(50,48+b,33,5.4,4.4,5,'c'), T([H(45,59),H(50,61.5),H(55,59)],1.1,1.1,'k',{z:33}), F([H(47.4,60.5),H(52.6,60.5),H(52,65),H(48,65)],36,'w',{bev:1}));
+    P.push(E(50,31+b,8,25.5,17,22,'y',{tag:'hat'}), E(50,36+b,16,29,4.6,18,'y'), F([H(43,31),H(57,31),H(55.5,17),H(44.5,17)],31,'g',{bev:3}), E(50,24+b,34,6.4,6.4,4,'x'));
+    return { parts:P, glow:{ x:.86+w*.1 }, decals:[ { on:'soil', m:'l', test:(x,y)=>hyp((x%13)-6,(y%7)-3)<1.3 }, { on:'hat', m:'g', test:(x,y)=>abs(abs(x-50)-15)<1.1&&y-b<31 } ], eyes:[eye(39,44+b,[80,50,40]), eye(61,44+b,[80,50,40])], mats:P=>({ l:[P.a[0],P.a[1]+4,44], s:[22,38,30], g:[P.y[0]-9,80,42] }) };
+  }
+  function platypus(f){
+    const w = sin(f*TAU), b = w*.8, chop = sin(f*TAU*2)*3, P = [], H = (x,y)=>[x,y+b];
+    P.push(T([[66,80],[78,84],[86,76+w*2]],0,0,'x',{z:-6,r:t=>6+4.5*sin(t*PI*.8),tag:'tail'}), T([H(33,32),H(20,30+w*2),H(9,35+w*4)],2.8,1.2,'z',{z:-2}), T([H(33,33),H(22,38+w*2),H(13,46+w*3)],2.4,1,'z',{z:-3}));
+    P.push(E(50,71,0,20,22,17,'a'), E(50,75,9,13,16,11,'c'), F([[31,74],[69,74],[68,80],[32,80]],21,'z',{bev:3}), E(50,77,23,4,4,3,'z'), T([[50,79],[46-w,87]],1.8,1.3,'z',{z:24}), T([[52,79],[57+w,86]],1.8,1.3,'z',{z:24}), E(39,93,8,10,3.4,8,'o'), E(61,93,8,10,3.4,8,'o'));
+    P.push(T([[33,62],[25,68],[31,72+chop]],5,4,'a',{z:18}), E(33,70+chop,26,4.4,4.2,4,'o'), T([[67,62],[78,60],[82,50-chop]],5,4,'a',{z:12}), E(82,47-chop,18,4.6,4.6,4,'o'));
+    P.push(E(50,34+b,12,21.5,19.5,17,'a',{tag:'head'}), E(50,47+b,24,17,6.4,13,'o'), E(50,51+b,20,14.5,4.4,12,'q'), E(46,44.5+b,37,1.1,.9,1,'k'), E(54,44.5+b,37,1.1,.9,1,'k'), T([H(47,16),H(45,10),H(49+w,7)],2,.7,'a',{z:14}), T([H(52,16),H(54,10),H(58+w,9)],2,.7,'a',{z:14}));
+    return { parts:P, decals:[ { on:'head', m:'z', test:(x,y)=>y-b>25&&y-b<38 }, { on:'tail', m:'a', test:(x,y)=>((x+y)%6)<1.2||((x-y+200)%6)<1.2 } ], eyes:[eye(41,31.5+b,[40,30,30]), eye(59,31.5+b,[40,30,30])], mats:()=>({ o:[32,78,54], q:[24,70,40] }) };
+  }
+  function raccoon(f){
+    const w = sin(f*TAU), b = w*.7, sw = w*3, toss = max(0,sin(f*TAU))*9, P = [], H = (x,y)=>[x,y+b];
+    P.push(T([[60,86],[80,88],[87+sw*.4,72],[83+sw,55],[89+sw,43]],0,0,t=>(t*5.4%1)<.45||t>.93?'d':'a',{z:-8,r:t=>5+5.6*sin(Math.min(1,t*.9+.08)*PI)}));
+    P.push(E(47,75,0,20,19,16,'a'), E(47,78,8,13.5,14.5,11,'c'), E(37,93,8,8,3.4,7,'d'), E(57,93,8,8,3.4,7,'d'), T([[31,68],[27,76],[37,80]],4.8,4,'a',{z:16}), T([[63,68],[67,76],[57,80]],4.8,4,'a',{z:16}), E(40,80,25,4.2,3.8,4,'d'), E(54,80,25,4.2,3.8,4,'d'));
+    P.push(E(47,73-toss,30,7.4,7.4,3,'y',{tag:'coin'}));
+    P.push(...[[-1,27],[1,67]].flatMap(([s,x])=>[ E(x,21+b,8,8.6,9.4,6,'d'), E(x+s*-.8,23+b,12,5.4,6,4,'c') ]), E(47,41+b,14,25,18.5,17,'a',{tag:'head'}), F([H(24,42),H(17,51),H(30,56),H(38,50)],22,'c',{bev:5,tilt:[-.2,.1]}), F([H(70,42),H(77,51),H(64,56),H(56,50)],22,'c',{bev:5,tilt:[.25,.1]}), E(47,50+b,24,9.5,7.4,11,'c'), E(47,46.5+b,35,3.8,2.8,3,'k'), T([H(43,54),H(47,55.5),H(51,54)],.9,.9,'k',{z:35}));
+    return { parts:P, decals:[ { on:'head', m:'d', test:(x,y)=>{ const dx = abs(x-47)-12, dy = y-b-41.5-dx*.18; return hyp(dx/10.5,dy/6.6)<1; } }, { on:'head', m:'c', test:(x,y)=>{ const dx = abs(x-47)-12; return y-b<34.5&&y-b>31-dx*.1&&abs(dx)<9; } }, { on:'head', m:'d', test:(x,y)=>abs(x-47)<1.8&&y-b<36 }, { on:'coin', m:'o', test:(x,y)=>{ const r = hyp(x-47,y-73+toss); return r>5&&r<6.2 || abs(x-47)<1&&abs(y-73+toss)<3; } } ], glow:{ y:.6 }, eyes:[eye(36,41+b,[210,160,60]), eye(58,41+b,[210,160,60])], mats:P=>({ o:[P.y[0]-12,85,40] }) };
+  }
+  function hedgehog(f){
+    const w = sin(f*TAU), b = w*.7, P = [], cx = 46, cy = 60+b, br = 1+w*.05;
+    P.push(E(50,91,-6,43,6.8,18,'x',{tag:'pad'}), E(10,91,0,4,3.4,4,'y'), E(90,91,0,4,3.4,4,'y'), E(cx,cy,0,30,25,20,'d'));
+    for(let r=0;r<3;r++) for(let i=0;i<13-r*2;i++){ const a = rad(-205+r*9+i*(205-r*20)/(12-r*2)), R = [1,.76,.5][r], x = cx+cos(a)*30*R, y = cy+sin(a)*25*R, L = (11-r)*br, q = a-.12+w*.04; P.push(T([[x-cos(a)*4,y-sin(a)*4],[x+cos(q)*L,y+sin(q)*L]],0,0,t=>t>.66?'a':'d',{z:8+r*8,r:t=>3.4*(1-t)+.5})); }
+    P.push(E(58,74+b*.5,16,21,14,14,'c'), E(66,62+b,24,17,14,14,'a',{tag:'face'}), E(77,67+b,28,11,8,9,'c'), T([[80,66+b],[87,64+b],[91,63+b]],5,3,'c',{z:30}), E(92.5,62+b,36,3.2,3,3,'k'), E(56,49+b,28,6,6.4,4,'a'), E(56.5,50+b,31,3.6,4,3,'p'), T([[79,73+b],[83,73.5+b],[86,71+b]],.8,.8,'k',{z:39}), E(67,71+b,37,3,2,3,'p'));
+    P.push(E(48,88,24,6.5,3.4,6,'a'), E(70,88,24,6.5,3.4,6,'a'), T([[60,75],[66,79],[72,77+w]],3.4,3,'a',{z:32}));
+    return { parts:P, decals:[ { on:'pad', m:'y', test:(x,y)=>abs(y-91+abs(x-50)*.01)<.9 } ], eyes:[eye(72,60+b,[90,55,40])], mats:()=>({ p:[352,58,70], y:GOLD }) };
+  }
+  function sheep(f){
+    const w = sin(f*TAU), b = w*.9, P = [], ch = sin(f*TAU*2)*1.1, puff = 1+w*.03, H = (x,y)=>[x,y+b];
+    for(const [x,z] of [[33,-6],[44,6],[58,6],[69,-6]]) P.push(T([[x,80],[x,92]],3.8,3.4,'d',{z}), E(x,93,z+2,4.6,2.6,4,'k'));
+    P.push(E(50,66+b*.5,-4,28,20,18,'a'), ...ring(11,a=>E(50+cos(a)*27*puff,66+b*.5+sin(a)*17*puff,2,10.5,9.5,10,'a')), ...[[38,70],[62,70],[50,76],[50,64]].map(([x,y])=>E(x,y+b*.5,12,11,9.5,9,'a')));
+    P.push(...both((s,X)=>[ T([H(X(14),38),H(X(24),40+s*w),H(X(32),46+s*w*2)],0,0,'d',{z:16,r:t=>3+2.6*sin(t*PI)}), T([H(X(18),39),H(X(24),41+s*w),H(X(29),45+s*w*2)],1.4,1.2,'p',{z:20.5}) ]));
+    P.push(T([[33,58+b],[42,63+b],[58,63+b],[67,58+b]],4.8,4.8,t=>(t*9%1)<.34?'y':'x',{z:24}), T([[60,62+b],[64,71+b],[62+w*2,81+b]],4,4.2,t=>t>.86||t>.5&&t<.62?'y':'x',{z:26}));
+    P.push(E(50,43+b,20,15,18,15,'d'), E(50,52+b,29,9,7.5,9,'l'), T([H(46,49),H(48,50)],1,.8,'k',{z:38}), T([H(54,49),H(52,50)],1,.8,'k',{z:38}), T([H(46+ch,56),H(50+ch,57.4),H(54+ch,56)],.9,.9,'k',{z:38}), ...[[38,28,8],[50,24,10],[62,28,8],[44,31,7],[56,31,7]].map(([x,y,r])=>E(x,y+b,24,r,r*.86,8,'a')));
+    return { parts:P, eyes:[eye(42.5,42+b,[230,180,80]), eye(57.5,42+b,[230,180,80])], mats:P=>({ l:[P.d[0],P.d[1]+4,38], p:[350,40,58] }) };
+  }
+  function piggybank(f){
+    const w = sin(f*TAU), hop = max(0,sin(f*TAU-2.4))*-3, q = f, P = [], H = (x,y)=>[x,y+hop], cy = q<.55 ? 6+q/.55*q/.55*17 : 99;
+    P.push(T([H(17,60),H(9,57),H(9,49),H(15,50),H(13,57)],2,1.4,'c',{z:-6}));
+    for(const [x,z] of [[33,-8],[66,-8],[27,8],[60,8]]) P.push(T([H(x,80),H(x,90)],6.4,5.6,'a',{z}), E(x,92.6+hop,z+1,6.2,2.8,6,'d'));
+    P.push(E(46,62+hop,0,34,26,24,'a',{tag:'body'}), E(69,57+hop,14,19,18,16,'a'), E(82,61+hop,24,9.5,8.5,9,'c'), E(80,60+hop,32,1.5,2.4,2,'d'), E(86,60+hop,31,1.5,2.4,2,'d'), T([H(72,71),H(77,73.5),H(82,72)],1,1,'d',{z:32}), E(63,65+hop,28,4,2.8,3,'p'));
+    P.push(F([H(54,46),H(52,28),H(66,38)],24,'a',{bev:5,tilt:[-.2,-.1]}), F([H(56,42),H(55,32),H(62,38)],27,'c',{bev:3}), F([H(76,43),H(83,29),H(86,45)],18,'a',{bev:5,tilt:[.2,-.1]}), T([H(33,38.4),H(44,36.6)],2.3,2.3,'d',{z:20}));
+    if(cy<30) P.push(F(ring(14,a=>[39+cos(a)*8.2,cy+4+sin(a)*8.2]),-30,'y',{bev:3,tag:'coin'}));
+    if(q>.55&&q<.85) for(const [x,y] of [[26,28],[39,20],[52,24]]) P.push(star(39+(x-39)*(1+q-.55),y-(q-.55)*14,4.4,34,'y'));
+    return { parts:P, glow:{ y:.64 }, decals:[ { on:'coin', m:'o', test:(x,y)=>{ const r = hyp(x-39,y-cy-4); return r>5.4&&r<6.6 || abs(x-39)<1&&abs(y-cy-4)<3; } }, { on:'body', m:'c', test:(x,y)=>[[24,56,3.4],[33,70,4],[45,58,2.6]].some(([a,c,r])=>hyp(x-a,(y-hop-c)*1.1)<r) } ], eyes:[eye(68,53+hop,[90,50,60])], mats:P=>({ y:GOLD, o:[34,80,40], p:[P.a[0]+5,80,66] }) };
+  }
+  function rubberduck(f){
+    const w = sin(f*TAU), b = w*2, r = w*.05, P = [], H = (x,y)=>{ const dx = x-50, dy = y-80; return [50+dx*cos(r)-dy*sin(r),80+dy*cos(r)+dx*sin(r)+b]; }, e = (x,y,z,...a)=>{ const [X,Y] = H(x,y); return E(X,Y,z,...a); };
+    P.push(e(47,69,0,32,19,22,'a'), T([H(27,66),H(16,58),H(12,46)],0,0,'a',{z:-2,r:t=>max(1.4,13*(1-t))}), e(43,67,16,17,11,10,'a',{rot:-12}), T([H(33,61),H(28,66),H(32,74)],2,1.4,'l',{z:25}), e(63,38,10,20,18.5,18,'a'), e(61,57,4,15,12,14,'a'));
+    P.push(T([H(62,21),H(59,14),H(53,12)],3,1,'a',{z:10}), T([H(65,21),H(65,13),H(61,8)],2.8,1,'a',{z:9}), T([H(78,40),H(86,40),H(92,37)],5,2.4,'x',{z:22}), T([H(78,44),H(85,46),H(89,45)],3.8,2,'x',{z:18}), e(58,46,26,4.2,2.8,3,'p'), e(54,28,24,5,3,3,'h',{rot:-30}));
+    const wave = (x,k)=>84+sin(x*.16+f*TAU+k)*1.8, line = (k,d)=>[...Array.from({length:12},(_,i)=>[5+i*8.2,wave(5+i*8.2,k)+d]),[95,96],[5,96]];
+    P.push(F(line(0,-1.5),-12,'c',{bev:3}), F(line(2,3),30,'c',{bev:4,tag:'sea'})); for(const [x,y] of [[14,79],[87,80]]) P.push(E(x,y-w*3,31,2.4,2.6,2,'c'));
+    return { parts:P, glow:{ c:.5, h:.95 }, decals:[ { on:'sea', m:'w', test:(x,y)=>y-wave(x,2)<4.6 } ], eyes:[eye(...H(69,34),[80,50,30])], mats:P=>({ p:[P.x[0]-5,90,66], h:[P.a[0],70,92], l:[P.a[0]-8,90,44] }) };
+  }
+  function rooster(f){
+    const w = sin(f*TAU), peck = sin(f*TAU*2), b = w*.6, hx = max(0,peck)*2.6, crow = f>.55&&f<.85, P = [], H = (x,y)=>[x+hx,y+b];
+    for(let i=0;i<6;i++){ const a = rad(-172+i*19+w*3), L = 27-abs(i-2)*1.6; P.push(T([[33,66],[34+cos(a)*L*.75,64+sin(a)*L*.95-4],[32+cos(a+rad(-20))*L,68+sin(a+rad(-20))*L]],0,0,['z','n','z','x','z','n'][i],{z:-4-i,r:t=>1.6+4.4*sin(Math.min(1,t*.85+.12)*PI)})); }
+    for(const x of [44,54]) P.push(T([[x,80],[x,91]],1.9,1.7,'y',{z:6}), T([[x-4,93],[x+6,93]],1.7,1.3,'y',{z:8}), T([[x,92],[x+5,90]],1.4,1.1,'y',{z:9}));
+    P.push(E(47,65,0,23,18,17,'a'), T([[56,64],[62,50],H(65,36)],0,0,'c',{z:4,r:t=>17-t*6.5,tag:'neck'}), E(41,66,14,14,10,8,'n',{rot:14,tag:'wing'}), T([[31,64],[24,70],[20,74]],4,1.4,'n',{z:16}), E(65+hx,31+b,14,12,11,11,'c'));
+    for(const [x,y,r] of [[56,19,4.6],[62,14.5,5.4],[69,15,5],[74.5,19.5,3.8]]) P.push(E(x+hx,y+b,16,r,r*1.15,4,'x'));
+    P.push(T([H(75,43),H(76,48),H(75,53)],3,3.4,'x',{z:18}), F([H(75,crow?25:28),H(90,crow?25:33),H(76,35)],20,'y',{bev:3,tilt:[0,-.2]}), F([H(75,35),H(87,crow?42:34.5),H(74,40)],17,'y',{bev:3,tilt:[0,.2]}), E(66+hx,36+b,24,4,3.4,2,'x'));
+    if(crow) for(const k of [0,1,2]) P.push(T([H(92,18+k*9),H(96-(k%2?0:1),16+k*10)],1.1,.9,'w',{z:20}));
+    return { parts:P, decals:[ { on:'neck', m:'y', test:(x,y)=>y>50&&((x+abs((y%8)-4))%6)<1.6 }, { on:'wing', m:'z', test:(x,y)=>x<35&&((x+y)%6)<3 } ], eyes:[eye(69+hx,29.5+b,[190,90,30])], mats:P=>({ n:[P.y[0]-19,55,44] }) };
+  }
+  function axolotl(f){
+    const w = sin(f*TAU), b = w*.9, P = [], H = (x,y)=>[x,y+b];
+    P.push(T([[60,80],[80,86],[90,76+w*3],[93,62+w*5]],0,0,'a',{z:-10,r:t=>max(1.4,10-t*8.5)}), T([[66,74],[82,77],[91,62+w*4]],0,0,'x',{z:-13,r:t=>max(1,8-t*6)}));
+    P.push(E(50,77,0,20,16.5,15,'a'), E(50,80,8,13.5,12.5,10,'c'), ...both((s,X)=>[ T([[X(16),80],[X(24),87],[X(26),92]],5,3.6,'a',{z:10}), ...[-4,0,4].map(d=>E(X(26+d),93.4,14,2.2,1.9,3,'x')), T([[X(12),70],[X(17),77+s*w],[X(12),82+s*w]],4,3.2,'a',{z:18}) ]));
+    P.push(...both((s,X)=>[-34,-6,24].flatMap((a,i)=>{ const q = rad(a+s*w*0+w*6), at = d=>H(X(24+cos(q)*d),42+i*4.5+sin(q)*d), out = [T([at(-4),at(9),at(19)],3.6,1.4,'x',{z:2+i})]; for(let k=0;k<4;k++) for(const e of [-1,1]){ const [x,y] = at(5+k*4); out.push(T([[x,y],[x+s*3.4,y+e*4.6]],1.5,.6,'x',{z:1+i})); } return out; })));
+    P.push(E(50,46+b,14,29,20.5,18,'a',{tag:'head'}), E(50,54+b,20,20,10,14,'c'), T([H(38,53),H(44,57),H(50,58),H(56,57),H(62,53)],1.2,1.2,'k',{z:35}), E(30,53+b,28,4.4,2.8,3,'x'), E(70,53+b,28,4.4,2.8,3,'x'));
+    return { parts:P, decals:[ { on:'head', m:'x', test:(x,y)=>[[42,33,1.5],[56,31,1.8],[50,36,1.2]].some(([a,c,r])=>hyp(x-a,y-b-c)<r) } ], eyes:[dotEye(34,45+b,[120,60,90]), dotEye(66,45+b,[120,60,90])] };
+  }
+  function chameleon(f){
+    const w = sin(f*TAU), b = w*.7, P = [], out = max(0,sin(f*TAU-1.2)-.55)/.45, look = Math.round(w);
+    P.push(T([[6.5,88],[40,91],[92.5,85]],3.6,2.8,'n',{z:-2,tag:'wood'}), T([[80,86],[86,79],[91,77]],1.8,1,'n',{z:-3}), F([[85.5,77],[91,68],[94,77],[90,80]],0,'g',{bev:3}));
+    P.push(T([[28,64],[14,68],[9,80],[17,86],[23,79],[17,75]],0,0,t=>(t*8%1)<.3?'z':'a',{z:8,r:t=>7.4-t*5}));
+    P.push(T([[36,74],[31,82],[36,88]],4.6,3.2,'a',{z:-6}), T([[62,72],[67,80],[62,87]],4.6,3.2,'a',{z:-6}), E(46,61+b,0,25,18,16,'a',{tag:'body'}), E(47,70+b,4,19,8,12,'c'));
+    for(let i=0;i<7;i++){ const x = 27+i*6; P.push(F([[x-3,47-sin(i/6*PI)*5+b],[x,40-sin(i/6*PI)*5+b],[x+3.4,47-sin(i/6*PI)*5+b]],2,'x',{bev:2})); }
+    P.push(T([[41,68],[36,78],[44,86]],5.4,3.6,'a',{z:12}), E(46,87.5,16,5,3,4,'a'), T([[59,68],[66,77],[60,86]],5.4,3.6,'a',{z:12}), E(62,87.5,16,5,3,4,'a'));
+    P.push(E(73,50+b,10,17,14.5,14,'a',{tag:'head'}), F([[62,44+b],[58,20+b],[72,28+b],[82,41+b]],12,'a',{bev:7,tilt:[-.1,-.1],tag:'casque'}), E(80,56+b,12,12,7,11,'c'), T([[72,58+b],[80,59.5+b],[90,55+b]],.9,.8,'k',{z:26}), E(74,46+b,22,8.4,8.4,8,'x'), E(74,46+b,27,6,6,6,'y'));
+    if(out>0) P.push(T([[88,56+b],[92,55+b],[88+out*9,54+b]],1.7,1.5,'x',{z:20}), E(88+out*8.5,54+b,21,2.6,2.6,2,'x'));
+    return { parts:P, decals:[ { on:'body', m:'z', test:(x,y)=>((x+sin(y*.2)*2)%11)<2.6&&y-b>50 }, { on:'body', m:'y', test:(x,y)=>hyp(((x+5)%11)-5.5,y-b-60)<1.8 }, { on:'casque', m:'x', test:(x,y)=>x<63+(y-b-20)*.12 }, { on:'wood', m:'d', test:(x,y)=>((x*1.2+y*3)%17)<1.6 } ],
+      eyes:[{ x:75+look*2, y:46+b, col:{ k:[24,14,16], w:[255,255,255] }, px:['wk','kk'], lid:['..','kk'] }], mats:()=>({ n:[26,38,36], d:[24,40,24], g:[100,48,40] }) };
+  }
+  function snail(f){
+    const w = sin(f*TAU), s = w*1.6, P = [], cx = 40, cy = 55+w*.5;
+    P.push(T([[6-s,92],[34,89.5],[66+s,87]],0,0,'a',{z:-2,r:t=>2+7*Math.pow(t,.6),tag:'foot'}), T([[60+s,86],[74+s,74],[78+s,56]],10,8.6,'a',{z:4}), E(80+s,54,8,12.5,11,11,'a'), T([[80+s,60],[85+s,62.5],[89+s,59]],.9,.9,'k',{z:20}), E(76+s,60,18,3.2,2,2,'p'));
+    P.push(...[[74,68+w*2,28],[86,87.5+w*2,30]].flatMap(([x,X,y])=>[ T([[x+s,46],[(x+X)/2+s,38],[X+s,y]],2.5,1.9,'a',{z:x>80?14:4}), E(X+s,y-1,x>80?20:12,5,5,4,'w') ]));
+    P.push(E(cx,cy,10,29,28,22,'y',{tag:'shell'}), E(29,37,27,5,3.2,4,'h',{rot:-40}));
+    for(let i=0;i<3;i++) P.push(E(10+i*13-s*.6,94.5,4,4,1.4,3,'c'));
+    return { parts:P, glow:{ h:.95 }, decals:[ { on:'shell', m:'x', test:(x,y)=>{ const d = hyp(x-cx,(y-cy)*1.03); return d<2.6 || d>25.5 || ((d/9-Math.atan2(y-cy,x-cx)/TAU+3)%1)<.34; } } ], eyes:[[68,28],[87.5,30]].map(([x,y])=>({ x:x+w*2+s, y:y-1, col:{ k:[24,14,16], w:[255,255,255] }, px:['wk','kk'], lid:['..','kk'] })), mats:P=>({ h:[P.y[0],70,86], p:[350,55,68], c:[P.a[0],P.a[1]+10,P.a[2]+16] }) };
+  }
+  function bee(f){
+    const w = sin(f*TAU), flap = sin(f*TAU*3), y = w*2.6, P = [], H = (x,q)=>[x,q+y];
+    P.push(...both((s,X)=>[ F(ring(16,a=>{ const u = cos(a)*17, v = sin(a)*10.5, k = rad(-32-flap*20); return H(X(27+u*cos(k)-v*sin(k)),36+u*sin(k)+v*cos(k)); }),-10,'c',{bev:5,tag:'wing',tilt:[0,-.15]}), F(ring(12,a=>{ const u = cos(a)*11, v = sin(a)*7, k = rad(14-flap*14); return H(X(27+u*cos(k)-v*sin(k)),53+u*sin(k)+v*cos(k)); }),-12,'c',{bev:4}), T([H(X(8),80),H(X(10),86)],1.8,1.3,'d',{z:4}), T([H(X(6),22),H(X(9),12),H(X(15),8)],1.4,1.1,'d',{z:8}), E(X(15.5),7.6+y,10,3.4,3.4,3,'y'), T([H(X(17),62),H(X(22),67+s*w),H(X(18),71)],2.4,1.8,'d',{z:12}) ]));
+    P.push(F([H(46,82),H(54,82),H(50,92)],-2,'d',{bev:3}), E(50,64+y,0,20.5,20.5,18,'y',{tag:'body'}), E(50,36+y,12,20.5,17.5,16,'y'), E(50,51+y,15,16,5.5,9,'h'), E(43,50+y,20,6,4.4,7,'h'), E(57,50+y,20,6,4.4,7,'h'), T([H(46,43),H(50,45),H(54,43)],1.1,1.1,'k',{z:29}), E(35,42+y,22,3.4,2.2,3,'p'), E(65,42+y,22,3.4,2.2,3,'p'));
+    return { parts:P, glow:{ c:.62 }, decals:[ { on:'body', m:'d', test:(x,q)=>{ const v = q-y+abs(x-50)*-.08; return v>59&&v<65 || v>71&&v<77; } }, { on:'wing', m:'v', test:(x,q)=>abs(q-y-36+(abs(x-50)-27)*.55)<.7 } ], eyes:[dotEye(41,35+y,[90,60,30]), dotEye(59,35+y,[90,60,30])], mats:P=>({ p:[14,90,64], h:[P.y[0]-2,70,88], v:[P.c[0],40,70] }) };
+  }
+  function koi(f){
+    const w = sin(f*TAU), v = sin(f*TAU-1), y = cos(f*TAU)*2, P = [], H = (x,q)=>[x,q+y];
+    P.push(F([H(26,52),H(16,38+v*4),H(4,27+v*7),H(8,44+v*6),H(13,53+v*4),H(7,63+v*6),H(5,80+v*5),H(18,68+v*3)],-4,'f',{bev:6,tilt:[v*.3,0],tag:'fin'}), F([H(40,40),H(35,21+v*2),H(48,17+v*2),H(62,27),H(66,40)],-6,'f',{bev:6,tilt:[0,-.1],tag:'fin'}), F([H(38,64),H(28,80+w*2),H(41,78+w*2),H(48,67)],-5,'f',{bev:4,tag:'fin'}));
+    P.push(T([H(22,53+v*2),H(38,51),H(58,50),H(78,53)],0,0,'a',{z:0,r:t=>5+13.5*Math.pow(sin(Math.min(1,t*.72+.05)*PI),.9),tag:'body'}), E(76,53+y,6,15.5,14,14,'a',{tag:'head'}), E(80,61+y,10,10,6,9,'w'), E(90,56+y,14,3.6,3.4,4,'x'), T([H(88,60),H(86,67),H(90,71+w)],1,.6,'x',{z:18}), T([H(83,62),H(80,69),H(82,74+w)],1,.6,'x',{z:18}), F([H(57,60),H(48,74+w*4),H(60,79+w*4),H(68,64)],20,'f',{bev:5,tilt:[-.1,.1],tag:'fin'}));
+    for(let i=0;i<3;i++){ const q = (f+i/3)%1; P.push(E(91-i*4+sin(q*9)*2,40-q*30,20,1.6+i*.6,1.6+i*.6,2,'b')); }
+    return { parts:P, glow:{ b:.7 }, decals:[ { on:'body', m:'x', test:(x,q)=>((x+(Math.floor((q-y)/4)%2)*2.5+100)%5)<1&&((q-y+100)%4)<2 }, { on:'body', m:'w', test:(x,q)=>q-y>61 || hyp((x-34)/7,(q-y-46)/8)<1 || hyp((x-54)/8,(q-y-57)/7)<1 }, { on:'head', m:'w', test:(x,q)=>x>76&&q-y<48 || hyp((x-68)/5,(q-y-43)/6)<1 }, { on:'fin', m:'x', test:(x,q)=>((x*.6+(q-y)*.8+100)%6)<1.3 } ], eyes:[eye(80,51+y,[90,50,30])], mats:P=>({ f:[P.x[0],85,82], b:[195,65,82] }) };
+  }
+  function pufferfish(f){
+    const w = sin(f*TAU), k = .9+.1*w, y = cos(f*TAU)*1.8+3, R = 31*k, fl = sin(f*TAU*2), P = [], X0 = 50, Y0 = 48+y, H = (x,q)=>[X0+(x-50)*k,Y0+(q-48)*k];
+    ring(18,(a,i)=>{ const L = R+4+7*(w*.5+.5), q = a+.1; P.push(T([[X0+cos(q)*(R-4),Y0+sin(q)*(R-5)*.95],[X0+cos(q)*L,Y0+sin(q)*L*.95]],0,0,t=>t>.6?'d':'a',{z:-2,r:t=>3*(1-t)+.5})); });
+    P.push(...both((s,X)=>F([[X(R-3),Y0+1],[X(R+9),Y0-9+fl*s*0+fl*3],[X(R+13),Y0+1+fl*4],[X(R+8),Y0+10+fl*3]],4,'o',{bev:4,tag:'fin'})), F([[X0-7,Y0-R+4],[X0-9,Y0-R-9+fl],[X0+1,Y0-R-12+fl],[X0+9,Y0-R-7+fl],[X0+7,Y0-R+4]],0,'o',{bev:4,tag:'fin'}));
+    P.push(E(X0,Y0,0,R,R*.93,28,'a',{tag:'body'}), E(X0,Y0+R*.38,11,R*.78,R*.52,20,'c',{tag:'belly'}), E(...H(50,55),30,5,4,5,'o'), E(...H(50,55.4),34,2.6,1.8,3,'k'), E(...H(29,55),24,4,2.6,3,'p'), E(...H(71,55),24,4,2.6,3,'p'));
+    for(const [x,q] of [[37,69],[50,73],[63,69],[43,63.5],[57,63.5]]) P.push(F([H(x-1.8,q),H(x+1.8,q),H(x,q+2+3.4*k)],34,'d',{bev:1.4}));
+    for(let i=0;i<3;i++){ const q = (f+i/3)%1; P.push(E(84-i*5+sin(q*8)*2,24-q*17,20,1.5+i*.5,1.5+i*.5,2,'b')); }
+    return { parts:P, glow:{ b:.7 }, decals:[ { on:'body', m:'d', test:(x,q)=>[[36,26,3],[50,22,3.6],[64,26,3],[28,38,2],[72,38,2],[43,30,1.7],[58,31,1.7]].some(([a,c,r])=>{ const [u,v] = H(a,c); return hyp(x-u,q-v)<r*k; }) }, { on:'fin', m:'d', test:(x,q)=>((q+x*.3+100)%5)<1.1 } ], eyes:[dotEye(...H(36,45),[70,110,140]), dotEye(...H(64,45),[70,110,140])], mats:P=>({ o:[P.a[0]-14,85,56], p:[8,85,70], b:[195,65,82] }) };
+  }
+  return { mimic:{ f:mimic, ms:1700 }, wisp:{ f:wisp, ms:2600, air:1 }, jackalope:{ f:jackalope, ms:1600 }, bookmouse:{ f:bookmouse, ms:2800 }, chefrat:{ f:chefrat, ms:2000 }, armadillo:{ f:armadillo, ms:1700 }, mole:{ f:mole, ms:1600 }, platypus:{ f:platypus, ms:1800 }, raccoon:{ f:raccoon, ms:2000 }, hedgehog:{ f:hedgehog, ms:2600 },
+    sheep:{ f:sheep, ms:2200 }, piggybank:{ f:piggybank, ms:2000 }, rubberduck:{ f:rubberduck, ms:2400 }, rooster:{ f:rooster, ms:2200 }, axolotl:{ f:axolotl, ms:2400 }, chameleon:{ f:chameleon, ms:3000 }, snail:{ f:snail, ms:3000 }, bee:{ f:bee, ms:1200, air:1 }, koi:{ f:koi, ms:2000, air:1 }, pufferfish:{ f:pufferfish, ms:2600, air:1 } };
+})());
 /* ============ 16-bit companions: the ones found at level 5 ============ */
 // See 19-companion-models.js for how a model works.
 Object.assign(MODELS, (()=>{
@@ -7018,6 +7197,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, MODELS, MOD_FRAMES, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, eggPool:TIER_POOLS[0], MODELS, MOD_FRAMES, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>

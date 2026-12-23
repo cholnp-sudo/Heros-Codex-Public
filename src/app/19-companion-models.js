@@ -125,7 +125,7 @@ function modelPixels(name, opts, i){
   const F = modelFrame(name, i||0), sp = SPR[name], shiny = !!opts.shiny, hand = shiny && sp.shinyPal, shift = (shiny && !hand ? (sp.shinyShift!=null ? sp.shinyShift : 150) : 0)+(opts.hue||0), pal = Object.assign({}, hand ? sp.shinyPal : sp.pal, opts.pal||{}), memo = {};
   for(const k in pal) pal[k] = [pal[k][0]+shift, Math.min(100,pal[k][1]+(shiny?10:0)), Math.min(96,pal[k][2]+(shiny?4:0))]; const all = Object.assign({ w:[45,35,93], k:[255,25,9] }, F.mats ? F.mats(pal) : {}, pal);
   const col = (m,t) => memo[m+t] = memo[m+t] || (opts.locked ? (t<0?'#000':'#2c2522') : t<0 ? modelTone([all[m][0],all[m][1],all[m][2]*.55],0) : modelTone(all[m],t/(MOD_TONES-1)));
-  return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t)]), glowCol: modelTone(pal.a,.85) };
+  return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t)]), glowCol: modelTone(pal.a||pal.y,.85) };
 }
 function modelSVG(name, opts){
   const N = MOD_N, width = opts.width||96, key = ['m',name,!!opts.shiny,!!opts.locked,opts.hue||0,JSON.stringify(opts.pal||'')].join('|'), P = sprSVG.memo[key] = sprSVG.memo[key] || (()=>{ const p = modelPixels(name,opts,0), eyes = {}; if(!opts.locked) p.open.forEach(e=>eyes[e[0]+','+e[1]] = e[2]); const out = p.out.map(([x,y,c])=>[x,y,eyes[x+','+y]||c]); return { ...p, out, paths:pixelPaths(out) }; })();
