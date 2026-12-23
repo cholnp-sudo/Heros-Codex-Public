@@ -29,21 +29,22 @@ function loyaltyHTML(p){
     <span class="hint">${pts} point${pts===1?'':'s'} \u00b7 ${next ? `${next[0]-pts} more to ${next[1]}` : 'As close as companions get'}</span>
     <span class="hint">Your traveling companion earns 1, 2 or 3 points for each bronze, silver or gold day you finish together.</span></div>`;
 }
-function campSheet(){
+function campSheet(go){
   const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length;
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Your camp</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn gold" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
     <div class="field"><div class="worth"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}
       <span class="hint">${C.lit ? `Longer streaks burn hotter. Full heat takes two weeks without missing a daily quest.` : 'Finish any quest to light the fire.'} It holds ${hrs} hours of embers, then waits for you to gather them.</span></div>
     <p class="hint" style="margin:0">Bigger quests earn more embers. Finishing them all brings in about 60 to 100 a day before bonuses. Missing a day never costs you any.</p>
+    ${placesHTML()}
+    <div class="label">Buildings</div>
     <div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
-      return `<div class="camprow ${l?'own':''}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
+      return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
         <p>${l ? b.eff(l) : 'Not built yet.'}</p>${c ? `<p class="nx"><b>Next:</b> ${b.eff(l+1)}</p>${ok ? '' : bar('cb-'+b.id, n/c*100, 'goldfill')}` : ''}</div>
         ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}</div>
     <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built`}</p>
-    ${campLv('forge') ? gearBannerHTML() : ''}
     ${tripsOpen() ? '' : '<p class="hint" style="margin:0;text-align:center">Expeditions open when you have a second companion.</p>'}
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); }; });
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); }; const row = go && root.querySelector(`[data-row=${go}]`); if(row){ row.classList.add('here'); row.scrollIntoView({ block:'center' }); } });
 }
 function eggSheet(){
   const E = R.egg; if(E.hatched) return petSheet(E.id);

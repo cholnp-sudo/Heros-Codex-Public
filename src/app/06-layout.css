@@ -125,3 +125,29 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .fsig{display:grid;place-items:center;height:32px;color:var(--red-hi)}.fsig .pxi{width:26.667px;height:26.667px}
 button.fighter:active{transform:translateY(2px)}
 .goers button:disabled{opacity:.45}.goers small{font-size:12px;font-weight:400;color:var(--muted)}
+/* The top of every page: Friends on the left, Settings on the right. */
+.corners{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;max-width:560px;height:44px;margin:0 auto;padding:4px max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));box-sizing:content-box;text-align:center}
+.corners span{font-family:var(--display);font-size:16px;letter-spacing:.06em;color:var(--gold)}
+.corner{position:relative;width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.corner .pxi{width:21.333px;height:21.333px}
+.corner[aria-current]{color:var(--gold)}
+.corner i{position:absolute;right:7px;top:8px;width:8px;height:8px;background:var(--red-hi);box-shadow:0 0 0 2px var(--bg)}
+.corner:active>*{transform:translateY(2px)}
+.corners+.wrap{padding-top:6px}
+.tabs nav{grid-template-columns:repeat(4,1fr)}
+@media (min-width:1024px){.corners{max-width:1320px;padding:12px 28px 0}.corners .brand{visibility:hidden}}
+/* In the camp: the small Decorate button, and the places as big buttons on the Camp screen. */
+.decobtn{position:absolute;right:0;bottom:0;width:48px;height:48px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 6px 7px 0;color:var(--gold)}
+.decobtn span{display:grid;place-items:center;width:30px;height:30px;background:rgba(11,10,9,.72);border:1px solid rgba(217,173,85,.5)}
+.decobtn:active span{transform:translateY(2px)}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.places button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:8px 4px;border:1px solid var(--line-hi);background:var(--inset);font-size:13px;font-weight:700;line-height:1.2;text-align:center}
+.places .pxi{width:21.333px;height:21.333px;color:var(--gold)}
+.places .new{border-color:var(--gold);background:rgba(217,173,85,.14)}.places small{font-size:12px;font-weight:400;color:var(--gold)}
+.places button:active{transform:translateY(2px)}
+.camprow.here{background:rgba(217,173,85,.12)}
+.campphoto{display:block;width:100%;height:auto;border:1px solid rgba(217,173,85,.45);image-rendering:pixelated}
+/* The tent */
+#tentslot{overflow:hidden}.tentcv{image-rendering:pixelated}
+.tentnews{margin:0;padding:10px 14px;border-top:1px solid rgba(217,173,85,.3);font-size:14px;text-align:center}.tentnews b{color:var(--gold)}
+.tentbanner>svg{flex:none}

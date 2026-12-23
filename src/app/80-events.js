@@ -3,7 +3,7 @@ document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.dataset.id;
   if(opened && !$('#sheet') && (adoptOtherWindow() || newDay())) return toast('Page refreshed', 'Tap again to continue.', 'sun');   // the page was out of date, so this tap could have gone to the wrong day
-  if(a==='tab'){ if(id==='friends'){ refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
+  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
   else if(a==='toggle'){ const t = state.tasks.find(x=>x.id===id), cur = ((state.log[viewDate]||{})[id])||0, k = viewDate, pt = winPoint(b, e);
     if(!cur) justDone = id;
     mutate(()=>{ setVal(id, cur?0:1); if(cur) setAmount(k, id, 0); }, pt);
@@ -34,7 +34,11 @@ document.addEventListener('click', e=>{
   else if(a==='build') buildCamp(id);
   else if(a==='shields') shieldSheet();
   else if(a==='egg') eggSheet();
-  else if(a==='pet'){ if(R.eggs.some(x=>x.id===id && !x.hatched) || b.classList.contains('camp-scene') && Camp.onEgg(e)) eggSheet(); else if(b.classList.contains('camp-scene') && Camp.onBoss(e)) openBoss(); else if(b.classList.contains('camp-scene') && Camp.onTent(e)) campSheet(); else petSheet(id); }
+  else if(a==='pet'){ if(R.eggs.some(x=>x.id===id && !x.hatched)) eggSheet(); else petSheet(id); }
+  else if(a==='scene') tapCamp(e);
+  else if(a==='tent') openTent();
+  else if(a==='decorate') decorateSheet();
+  else if(a==='put') putDecoration(id);
   else if(a==='check-update'){ checkForUpdate(true); }
   else if(a==='social-on'){ const S = soc(); if(!S.code){ S.code = randCode(); S.secret = randSecret(); } S.on = true; save(); render(); publishCard().then(ok=>{ if(!ok) friendsMsg = 'Your card couldn\u2019t be published yet. It will try again next time you open the app.'; else friendsMsg = ''; if(view==='friends') render(); }); }
   else if(a==='social-off'){ const S = soc(); rpc('publish_card', { p_code:S.code, p_secret:S.secret, p_card:{ v:1, hidden:true } }).catch(()=>{}); S.on = false; save(); render(); }

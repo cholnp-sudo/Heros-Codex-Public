@@ -48,13 +48,15 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 29-tales.js | Stories: `TALES` text, endings and keepsakes, `taleDays()` |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
 | 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
-| 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |
-| 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins. `bossSwitch()` leads to the Trophies page |
+| 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, the tent (`viewTrophies`, still `trophies` in the code), hero, settings |
+| 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins |
 | 45-friends.js | Friend cards |
 | 54-scenery.js | `Scenery`: sky, sun, moon, mountains, trees (`pine`, `leafy`, `shroom`, `burnt`), volcano, ground, clouds, birds, smoke, firelight. `ramp()` gives six tones of a colour, `step()` picks one with light dithering. Called from 55, where `THEMES` holds each boss scene's colours |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
 | 55-items.js | `ITEMS({ id })`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a drawing here |
-| 50-render.js, 55-scene.js, 58-effects.js | `render()`, the campfire canvas (`Camp`), sparks, sound, celebrations |
+| 50-render.js, 55-scene.js, 58-effects.js | `render()`, the top corners (`cornersHTML()`), the campfire canvas (`Camp`), sparks, sound, celebrations. In `Camp`, `AT` says where each place stands (132 art pixels high); `whatAt()` says what a tap hit, `poke()` makes it answer |
+| 57-tent.js | `Tent`: the picture inside the tent |
+| 59-camp-places.js | `PLACES`: what each place in the camp opens. `campSigns()` says which have something waiting. The Decorate screen: decorations can't be tapped in the scene, and at most `MAX_DECO` stand there. `state.look` keeps what was already seen |
 | 56-arena.js | `Arena`: the battle on the Boss tab. `LAND` holds each boss's scenery, `step()` how each kind moves in, `effect()` what it throws |
 | 60-changes.js | `mutate()`, ticking quests |
 | 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it. Ask the owner before changing the list |

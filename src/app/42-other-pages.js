@@ -90,7 +90,7 @@ function viewTrophies(){
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]); const ownedN = pets.filter(p=>R.pets[p.id]).length;   // ability shinies stay hidden until their normal form is found
   const petCardHTML = p=>{ const got = !!R.pets[p.id];
     return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
-  return `${bossSwitch()}<div class="rule">Medals</div>
+  return `${tentTopHTML()}<div class="rule">Medals</div>
   <div class="medalcount">
     ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
   </div>
@@ -105,6 +105,7 @@ function viewTrophies(){
     <p class="hint" style="margin:0;text-align:center">Tap a day to see how it went.</p>
     <p class="hint" style="margin:0">Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday. A dashed gold ring means a shield protected your streaks.</p>
   </div></section>
+  ${prizesHTML()}
   <div class="rule">Companions · ${ownedN}/${pets.length}</div>
   <p class="hint" style="margin:-8px 0 0;text-align:center">Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests. Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.</p>
   ${[['starter','Starter and egg'],['skill','Skill companions'],['ability','Ability companions']].map(([g,label])=>`<div class="label" style="text-align:center">${label}</div><div class="pets ${g==='skill'?'pets4':''}">${pets.map((p,i)=>[p,i]).filter(([p])=>(p.group==='egg' ? 'starter' : p.group)===g).map(([p])=>petCardHTML(p)).join('')}</div>`).join('')}
@@ -168,6 +169,7 @@ function viewHero(){
     <div class="stat"><b class="num">${fmtMin(totalTime)}</b><span>Time trained</span></div>
     <div class="stat"><b class="num">${R.c.bestStreak}</b><span>Longest streak</span></div>
   </div>
+  ${tentBannerHTML()}
   ${gearBannerHTML()}
   ${tomeHTML()}
   <div class="rule">Quests</div>
@@ -182,20 +184,21 @@ function viewHero(){
     return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })()}
   <div class="rule">Friend card badges</div>
   ${(()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
-    if(!earned.length) return `<p class="hint" style="margin:0;text-align:center">Earn achievements first (they’re under Trophies on the Boss tab), then choose up to 3 to show on your friend card.</p>`;
+    if(!earned.length) return `<p class="hint" style="margin:0;text-align:center">Earn achievements first (they’re in your tent at the camp), then choose up to 3 to show on your friend card.</p>`;
     return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card \u00b7 ${sel.length}/3 chosen</p>
     <div class="achs">${earned.map(d=>{ const on = sel.includes(d.id); return `<button class="ach got t-${d.tier} pickbadge ${on?'sel':''}" data-act="badge" data-id="${d.id}" aria-pressed="${on}"><div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div>${on?`<div class="ad">Showing #${sel.indexOf(d.id)+1}</div>`:''}</button>`; }).join('')}</div>`; })()}
   <div class="rule">Conditions</div>
   <div class="mlist">${state.conditionDefs.map(c=>`<div class="mrow"><div class="sigil cond-${c.kind}">${svg(c.icon)}</div><div class="mm"><b>${esc(c.name)}</b><span>${c.kind==='good'?'Positive':'Negative'}${c.desc?' · '+esc(c.desc):''}</span></div><button class="btn" data-act="edit-cond" data-id="${c.id}">Edit</button></div>`).join('') || '<div class="mrow"><span class="muted">No conditions yet.</span></div>'}</div>
   <button class="btn block" data-act="new-cond">Add a condition</button>
-  <div class="rule">Sound</div>
+  <p class="hint" style="text-align:center;margin:0">Leveling is measured in full days: a day where you complete every daily quest for that skill, ability or your character (weekly quests count as often as you plan to do them). Level 2 takes 4 full days, then 6, 10, 13, 16, 19, then 2 more days each level. Partial days, streak bonuses, weekly and side quests all count, and adding quests raises what future levels need without taking away levels you have earned.</p>`;
+}
+function viewSettings(){
+  return `<div class="rule">Sound</div>
   <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div><button class="btn ${soundOn()?'gold':''}" data-act="sound" aria-pressed="${soundOn()}">${soundOn()?'On':'Off'}</button></div></div>
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
   ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button>` : ''}
   <button class="btn danger block" data-act="reset-ask">${DEMO?'Clear sample data and start fresh':'Reset all progress'}</button>
-  <div class="verrow"><span class="hint">App version ${esc(APP_VERSION)}</span><button class="linkbtn" data-act="check-update">Check for updates</button></div>
-  <p class="hint" style="text-align:center;margin:0">Leveling is measured in full days: a day where you complete every daily quest for that skill, ability or your character (weekly quests count as often as you plan to do them). Level 2 takes 4 full days, then 6, 10, 13, 16, 19, then 2 more days each level. Partial days, streak bonuses, weekly and side quests all count, and adding quests raises what future levels need without taking away levels you have earned.</p>`;
+  <div class="verrow"><span class="hint">App version ${esc(APP_VERSION)}</span><button class="linkbtn" data-act="check-update">Check for updates</button></div>`;
 }
-

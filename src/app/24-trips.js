@@ -8,17 +8,18 @@ const TRIPS = [
 const MAX_TRAIL_EGGS = 5, tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
 // Decorations. at: how far across the camp (0 to 1), and the ground line. Each is drawn by its id in 55-items.
 const FINDS = [
-  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.385,83], front:1 },
-  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.1,68] },
-  { id:'garland', name:'Leaf garland', trip:'woods', at:[.575,66] },
-  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.512,75], front:1 },
-  { id:'statue', name:'Fox statue', trip:'ruins', at:[.365,67] },
-  { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.735,67] },
-  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.155,83], front:1 },
-  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.66,83], front:1 },
-  { id:'kite', name:'Wind kite', trip:'peaks', at:[.33,24] },
+  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.42,129], front:1 },
+  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.545,102] },
+  { id:'garland', name:'Leaf garland', trip:'woods', at:[.32,86] },
+  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.7,114], front:1 },
+  { id:'statue', name:'Fox statue', trip:'ruins', at:[.665,101] },
+  { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.32,89] },
+  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.68,128], front:1 },
+  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.82,127], front:1 },
+  { id:'kite', name:'Wind kite', trip:'peaks', at:[.2,36] },
 ];
-function findArt(f, width){ const A = ITEMS(f), X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X)-x0+1, h = Math.max(...Y)-y0+1, n = Math.max(w,h); return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(A.px.map(([x,y,c])=>[x,y,Scenery.css(c)]))}</svg>`; }
+const findArt = (f, width) => artSVG(ITEMS(f), width);
+function artSVG(A, width){ const X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X)-x0+1, h = Math.max(...Y)-y0+1, n = Math.max(w,h); return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(A.px.map(([x,y,c])=>[x,y,Scenery.css(c)]))}</svg>`; }
 function newTrips(){ state.trips = { from: state.camp ? state.camp.from > addDays(todayKey(),-3) ? state.camp.from : todayKey() : todayKey(), used:0, extra:0, out:[], finds:{}, away:{}, eggs:[], dry:{}, done:0 }; }
 const supplies = () => Math.max(0, R.supplies + state.trips.extra - state.trips.used);
 const tripMs = t => t.hours*36e5*(skyOn('hare', R.today) ? .85 : 1)*(1-.05*gearLv('toad'));
@@ -64,14 +65,12 @@ function tripSheet(){
       <span class="hint" id="f-bond"></span></div>
     <div class="field"><label>Where to?</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
       return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
-    <div class="field"><label>Decorations · ${found} of ${FINDS.length}</label><div class="finds">${FINDS.map(f=>{ const got = T.finds[f.id], off = T.away[f.id]; return got ? `<button type="button" class="got ${off?'off':''}" data-find="${f.id}" aria-pressed="${!off}">${findArt(f, 44)}<span>${f.name}</span><small>${off?'Put away':'On show'}</small></button>` : `<div><i>?</i><span>Not found</span><small>${tripById(f.trip).name}</small></div>`; }).join('')}</div>
-      ${found ? '<span class="hint">Tap one to put it away or set it out again.</span>' : ''}</div>
+    ${found ? `<button class="btn gold block" data-act="decorate">Decorate your camp · ${found} of ${FINDS.length} found</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
     const bond = ()=>{ const el = root.querySelector('#f-bond'), l = bondLevel(tripPick); if(el) el.textContent = l ? `${LOYALTY[l-1][1]}: brings back ${10*l}% more embers.` : 'Companions with more loyalty bring back more embers.'; }; bond();
     root.querySelectorAll('[data-goer]').forEach(b=>b.onclick = ()=>{ tripPick = b.dataset.goer; root.querySelectorAll('[data-goer]').forEach(x=>{ const on = x===b; x.classList.toggle('sel',on); x.setAttribute('aria-pressed',on); }); bond(); });
     root.querySelectorAll('[data-send]').forEach(b=>b.onclick = ()=>sendTrip(tripPick, b.dataset.send));
-    root.querySelectorAll('[data-find]').forEach(b=>b.onclick = ()=>{ const id = b.dataset.find, off = !T.away[id]; if(off) T.away[id] = 1; else delete T.away[id]; save(); dataDirty = false; render(); b.classList.toggle('off',off); b.setAttribute('aria-pressed',!off); b.querySelector('small').textContent = off ? 'Put away' : 'On show'; });
   });
 }
 function tripBarHTML(){

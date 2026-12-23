@@ -11,10 +11,10 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
       ['The Signpost','mole','The road splits at an old signpost. To the left the lamps climb to the pass, where travelers lose their way in the snow. To the right they wind down to a village without a light in any window. There is only enough oil for one road. The wisp and the mole both look at you.'] ],
     ask:'Which way do the lamps go?',
     ends:[
-      { id:'stormlamp', pick:'Up to the pass', name:'Storm lamp', at:[.14,67], pages:[
+      { id:'stormlamp', pick:'Up to the pass', name:'Storm lamp', at:[.025,104], pages:[
         ['Into the Wind','yeti','The wind takes your matches, then your hat. Halfway up, something huge and white is sitting beside a dead lamp. It has been trying to light it with two stones and has got very good at being patient. You show it how. It carries the ladder the rest of the way.'],
         ['The Light on the Pass','wisp','On the last night you light the last lamp, right at the top. Far below, a line of travelers stops, turns, and starts walking toward it. The wisp settles into the glass and stays there. It leaves you a lamp of your own, the kind no storm can put out.'] ] },
-      { id:'paperlights', pick:'Down to the village', name:'Paper lanterns', at:[.27,67], pages:[
+      { id:'paperlights', pick:'Down to the village', name:'Paper lanterns', at:[.77,128], pages:[
         ['Closed Doors','sheep','The first night, one curtain moves. The second night, somebody has left a jar of oil on a step. By the end of the week an old sheep is knitting under the lamp by the well, because, she says, the light is better out here. It isn’t the light. It’s that other people are there.'],
         ['Every Window','gnome','You light the last lamp and turn around, and there is a candle in every window behind you. Somebody has brought a table out. Somebody has brought a drum. The children have made paper lanterns, far too many, so you take a string of them home. The wisp is in the red one.'] ] } ] },
   { id:'giant', name:'The Sleeping Giant', art:'rockgolem', tint:'104,186,112', blurb:'The river has stopped. Something very large is lying in it.',
@@ -25,10 +25,10 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
       ['One Eye Open','rockgolem','The giant opens one eye. It is the color of deep water. It has been so tired, for so long, that it has forgotten how to get up. You could stay and help it stand. Or you could let it sleep, and dig the river a new way around.'] ],
     ask:'What do you do?',
     ends:[
-      { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.628,63], pages:[
+      { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.6,99], pages:[
         ['Practice','hikerbear','On the first day it lifts a hand. On the second, only a finger. “That’s worse,” it rumbles. “That’s Tuesday,” says a bear with a walking stick, who has come to watch. By the end of the week the giant is sitting up, with a view it hasn’t had in a hundred years.'],
         ['The Long View','titan','It stands. Birds pour out of its hair. The river comes roaring down behind it, and the frog is so happy that he forgets to complain. Before it walks off, the giant bends down and gives you a pebble from its pocket. It takes you, the bear and a cart to get it home.'] ] },
-      { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.03,61], pages:[
+      { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.15,107], pages:[
         ['Around','mole','A spadeful at a time, the ditch goes around the giant’s feet, past its elbow and under its beard. Moles turn up, because moles can’t help it. Some days you dig a yard and some days you dig a boot’s length. The ditch doesn’t seem to know the difference.'],
         ['A River With a Bend in It','frog','The last bit of bank gives way by itself, and the water comes through laughing. In its sleep the giant smiles, and trails one hand in the new river. The frog moves in before it is even full. There is just enough current at your camp for a very small waterwheel.'] ] } ] },
   { id:'book', name:'The Unwritten Book', art:'bookmouse', tint:'100,162,230', blurb:'Every page is blank. Every morning, one of them isn’t.',
@@ -39,10 +39,10 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
       ['The Middle','owl','Halfway through, the book gets heavy. An owl lands on the tent and asks the question you’ve been avoiding. “Who is it for?” You could keep it, a book only you will ever read. Or you could read it aloud by the fire, soup stains and all.'] ],
     ask:'Who is the book for?',
     ends:[
-      { id:'openbook', pick:'It’s for me', name:'The open book', at:[.955,83], pages:[
+      { id:'openbook', pick:'It’s for me', name:'The open book', at:[.745,128], pages:[
         ['Small Print','owl','Without an audience the lines get shorter, and truer. Some days there are three words. You find a page from two weeks ago and hardly recognize who wrote it. “That one complains a lot,” says the owl. “But they kept writing,” you say. The owl has no answer to that. It is a rare day.'],
         ['The Last Page','bookmouse','You turn the last page, and there is another one behind it. You turn that, and there’s another. The mouse is trying hard not to look pleased. “Yes, well,” he says. “It’s that sort of book.” He sets it on a stump by your tent, open, where you’ll walk past it every morning.'] ] },
-      { id:'paperbirds', pick:'I’ll read it aloud', name:'Paper birds', at:[.59,17], pages:[
+      { id:'paperbirds', pick:'I’ll read it aloud', name:'Paper birds', at:[.42,34], pages:[
         ['First Reading','sheep','Your voice shakes on the first page. By the third somebody laughs, in the right place. The next night there are more of them on the logs: a sheep, a goblin, two hares who only came for the soup. “Do the bit with the raccoon again,” says the goblin. The raccoon takes a bow.'],
         ['Loose Pages','bookmouse','On the last night the wind gets into the book. Pages lift off, one after another, and fold themselves in the air. The mouse shouts at them about late fees. They circle your camp once and don’t leave. In the morning there’s a clean book on your doorstep, and it’s blank.'] ] } ] },
 ];
@@ -80,10 +80,9 @@ function taleSheet(){
     <p class="hint" style="margin:0">Tie a story to one habit. Every few days you finish it, the next chapter opens. Missed days don’t set it back, and halfway through you decide how it ends.</p>
     ${TALES.map(t=>{ const e = t.ends.filter(x=>D[x.id]).length; return `<button type="button" class="book" data-tale="${t.id}" style="--tint:${t.tint}">${sprSVG(t.art,{width:72})}<span class="vm"><b>${t.name}</b><small>${t.blurb}</small><small style="color:var(--gold)">${e ? `${e} of 2 endings found` : 'Two endings'}</small></span></button>`; }).join('')}
     ${keepsHTML(got)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; wireKeeps(root); root.querySelectorAll('[data-tale]').forEach(b=>b.onclick = ()=>pickTaleQuest(b.dataset.tale)); });
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tale]').forEach(b=>b.onclick = ()=>pickTaleQuest(b.dataset.tale)); });
 }
-function keepsHTML(got){ const D = state.tales.done; return `<div class="field"><label>Keepsakes · ${got} of ${KEEPS.length}</label><div class="finds">${KEEPS.map(k=>D[k.id] ? `<button type="button" class="got ${state.tales.away[k.id]?'off':''}" data-keep="${k.id}" aria-pressed="${!state.tales.away[k.id]}">${findArt(k,44)}<span>${k.name}</span><small>${state.tales.away[k.id]?'Put away':'On show'}</small></button>` : `<div><i>?</i><span>Not found</span><small>${TALES.find(t=>t.ends.includes(k)).name}</small></div>`).join('')}</div><span class="hint">Every ending leaves something at your camp.</span></div>`; }
-function wireKeeps(root){ root.querySelectorAll('[data-keep]').forEach(b=>b.onclick = ()=>{ const A = state.tales.away, id = b.dataset.keep, off = !A[id]; if(off) A[id] = 1; else delete A[id]; save(); dataDirty = false; render(); b.classList.toggle('off',off); b.setAttribute('aria-pressed',!off); b.querySelector('small').textContent = off ? 'Put away' : 'On show'; }); }
+const keepsHTML = got => got ? `<button class="btn gold block" data-act="decorate">Keepsakes from stories · ${got} of ${KEEPS.length}</button>` : `<p class="hint" style="margin:0;text-align:center">Every ending leaves a keepsake for your camp.</p>`;
 // Ties a tale to a quest: a new tale, or the one you are in when its quest is gone or no longer fits.
 function pickTaleQuest(id){
   const T = taleById(id), going = tale()===T;
@@ -103,7 +102,7 @@ function taleNowSheet(){
     <div class="field"><label>Read again</label><div class="vowlist">${Array.from({length:n.read+1},(_,i)=>`<button type="button" data-page="${i}">${sprSVG(talePage(i)[1],{width:36})}<span class="vm"><b>${talePage(i)[0]}</b><small>${i ? 'Chapter '+i : 'How it began'}</small></span>${svg('right')}</button>`).join('')}</div></div>
     ${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}
     <button class="btn ${q?'':'primary'} block" id="f-quest">${q ? 'Use a different quest' : 'Choose a quest'}</button><button class="btn block" id="f-stop">Put this story away</button><button class="btn block" id="f-cancel">Close</button>`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; settleBars(); wireKeeps(root); root.querySelector('#f-quest').onclick = ()=>pickTaleQuest(T.id);
+    root.querySelector('#f-cancel').onclick = closeSheet; settleBars(); root.querySelector('#f-quest').onclick = ()=>pickTaleQuest(T.id);
     root.querySelectorAll('[data-page]').forEach(x=>x.onclick = ()=>readPage(+x.dataset.page, true));
     const s = root.querySelector('#f-stop'); s.onclick = ()=>{ if(!s.dataset.sure){ s.dataset.sure = 1; s.textContent = 'Tap again to put it away'; return; } mutate(()=>{ state.tales.now = {}; }); closeSheet(); }; });
 }

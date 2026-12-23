@@ -58,6 +58,6 @@ function boardBannerHTML(){
   return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes on Monday` : 'Next week’s posters are up' : N ? 'You can still change your mind' : 'Choose who you fight this week'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
 }
 /* ---- Trophies on a pole beside the tent, drawn in 55-items ---- */
-const mountPole = gift => ({ id:'mount-'+gift, at:[.955,66] });
+const mountPole = gift => ({ id:'mount-'+gift, at:[.965,92] });
 const bossMount = () => bossUse('mount');
 const mountShown = () => bossMount() ? [mountPole(bossMount())] : [];

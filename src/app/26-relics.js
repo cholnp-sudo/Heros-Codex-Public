@@ -58,7 +58,7 @@ function relicArt(id, width, off){
   return `<svg width="${width}" height="${width}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`;
 }
 // The stand by the fire, drawn in 55-items. It fills up piece by piece: gold trim at level 2, a glint at level 3.
-const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.535,64] });
+const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.72,98] });
 const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [];
 
 /* ---- Screens ---- */
