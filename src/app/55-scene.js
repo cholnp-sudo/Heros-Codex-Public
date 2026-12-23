@@ -100,6 +100,7 @@ const Camp = (()=>{
   function loadPet(){
     const def = currentCompanion(), key = def ? [def.id, def.sprite, state.profile.starterColor||'', Math.round(dark*20)].join('|') : '';
     if(key===petKey) return; petKey = key; pet = null; if(!def) return;
+    if(MODELS[def.sprite]){ petArt(def, 48); const look = petLook(def), F = modelPixels(def.sprite, look, 0), glow = sprSVG.last.glow; pet = { model:def.sprite, look, glow, maxY:F.maxY, ms:MODELS[def.sprite].ms, twinkle: look.shiny ? modelTwinkles(F) : [], frames:[] }; return; }
     petArt(def, 40); const L = sprSVG.last, twinkle = L.out.filter(p=>p[2]==='#fff6b0'), px = L.out.filter(p=>p[2]!=='#fff6b0');
     const layer = ()=>{ const c = document.createElement('canvas'); c.width = c.height = 42; return c; }, has = new Set(px.map(p=>p[0]+','+p[1]));
     const base = layer(), rim = layer(), lids = layer(), b = base.getContext('2d'), r = rim.getContext('2d'), l = lids.getContext('2d');
@@ -112,6 +113,12 @@ const Camp = (()=>{
       let yy = y; while(yy>0 && eyes[yy][x]==='e') yy--; const c = at[x+','+yy]; if(c && eyes[yy][x]!=='.'){ l.fillStyle = c; l.fillRect(x+1,y+1,1,1); } }
     pet = { base, rim, lids, twinkle, glow: L.glow, minY, maxY, split: Math.round(minY+(maxY-minY)*.58) };
   }
+
+  // A redrawn companion moves: each frame is made the first time it is needed, as the picture, its firelit edge, and its open and closed eyes.
+  function petFrame(i){
+    if(pet.frames[i]) return pet.frames[i]; const P = modelPixels(pet.model, pet.look, i), N = MOD_N+2, layer = px => { const c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'); for(const [x,y,col] of px){ q.fillStyle = col; q.fillRect(x+1,y+1,1,1); } return c; };
+    const tint = c => { const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(16,18,52,${dark*.34})`; q.fillRect(0,0,N,N); return c; }, far = {}; for(const [x,y] of P.out) far[y] = Math.max(far[y]||0, x);
+    return pet.frames[i] = { base:tint(layer(P.out)), rim:layer(P.out.filter(([x,y])=>x===far[y]-1).map(([x,y])=>[x,y,'#ffb45c'])), open:layer(P.open), shut:tint(layer(P.shut)) }; }
 
   // The boss: haze over the body, eyes kept bright, and a pale copy for the flash when it is hit.
   function loadBoss(){
@@ -170,13 +177,14 @@ const Camp = (()=>{
     for(let y=0;y<FH;y++) for(let x=0;x<FW;x++){ const v = heat[y*FW+x]; if(v<6) continue; let c = ''; for(const [m,col] of FIRE) if(v>=m) c = col; g.fillStyle = c; g.fillRect(fx-(FW-1)/2+x, fy-1-FH+y, 1, 1); }
     // companion
     if(pet){
-      const px0 = Math.round(W*.27)-21, ground = 80, dt = t-hopAt, hop = moving && dt<760 ? Math.round(Math.abs(Math.sin(dt/760*Math.PI*2))*9*(dt<380?1:.6)) : 0;
+      const half = pet.model ? 25 : 21, px0 = Math.round(W*.27)-half, ground = 80, dt = t-hopAt, hop = moving && dt<760 ? Math.round(Math.abs(Math.sin(dt/760*Math.PI*2))*9*(dt<380?1:.6)) : 0;
       const y0 = ground-(pet.maxY+2), y1 = y0-hop, sag = moving && !hop && (s%2.6)>1.5 ? 1 : 0;
-      oval(px0+21, ground, 13-hop*.5, 2.2, '#000', .32);
-      if(pet.glow) [18,13,8].forEach(r=>oval(px0+21, y1+22, r, r*.9, pet.glow, .1));
+      oval(px0+half, ground, (pet.model?16:13)-hop*.5, 2.2, '#000', .32);
+      if(pet.glow) [18,13,8].forEach(r=>oval(px0+half, y1+half+1, r, r*.9, pet.glow, .1));
       const put = (c,a)=>{ g.globalAlpha = a; g.drawImage(c,0,pet.split+1,42,42-pet.split-1,px0,y1+pet.split+1,42,42-pet.split-1); g.drawImage(c,0,0,42,pet.split+1,px0,y1+sag,42,pet.split+1); g.globalAlpha = 1; };
-      put(pet.base,1); put(pet.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick));
-      if(moving){ if(t>blinkAt+140) blinkAt = t+2200+Math.random()*3200; else if(t>blinkAt) put(pet.lids,1); }
+      const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
+      if(pet.model){ const P = petFrame(moving ? Math.floor(t%pet.ms/pet.ms*MOD_FRAMES) : 0); g.drawImage(P.base,px0,y1); g.globalAlpha = rimA; g.drawImage(P.rim,px0,y1); g.globalAlpha = 1; g.drawImage(blink?P.shut:P.open,px0,y1); }
+      else { put(pet.base,1); put(pet.rim, rimA); if(blink) put(pet.lids,1); }
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1,y1+y+1,'#fff6b0',a); });
     }
     // the companion's attack, on its way to the boss

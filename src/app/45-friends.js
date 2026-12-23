@@ -15,7 +15,7 @@ async function rpc(fn, body){
 }
 // Companion as compact pixel data (40x40 grid + colour list) so any version of the app can draw it.
 function spriteData(def){
-  sprSVG(def.sprite, {width:32, shiny: !!def.rare, aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0});
+  sprSVG(def.sprite, { width:32, flat:true, ...petLook(def) });   // cards keep the old 40-pixel picture so every version of the app can show them
   const {out, glow} = sprSVG.last, colors = [], idx = {}, p = Array(SPR_N*SPR_N).fill('.');
   for(const [x,y,c] of out){ if(x<0||x>=SPR_N||y<0||y>=SPR_N) continue; if(idx[c]==null){ if(colors.length>=70) continue; idx[c]=colors.length; colors.push(c); } p[y*SPR_N+x] = String.fromCharCode(48+idx[c]); }
   return { p: p.join(''), c: colors, g: glow || '', s: SPR_N };

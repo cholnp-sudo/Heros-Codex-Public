@@ -70,3 +70,6 @@
 .ideabar .btn{padding:0 8px}
 .ideabar .btn:disabled{opacity:.5}
 .ideaslink{align-self:flex-start;min-height:44px}
+
+/* The big companion picture stands clear of the text under it. */
+.petpet{height:204px}

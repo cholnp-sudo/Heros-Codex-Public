@@ -46,7 +46,8 @@ function pixelPaths(px){
   return Object.entries(d).map(([c,p])=>`<path fill="${c}" d="${p}"/>`).join('');
 }
 function sprSVG(name, opts){
-  opts = opts || {}; const width = opts.width || 96, locked = !!opts.locked, shiny = !!opts.shiny, N = SPR_N, k5 = N/32;
+  opts = opts || {}; if(MODELS[name] && !opts.flat) return modelSVG(name, opts);   // redrawn in 16-bit: see 19-companion-models.js
+  const width = opts.width || 96, locked = !!opts.locked, shiny = !!opts.shiny, N = SPR_N, k5 = N/32;
   const sp = SPR[name] || SPR.slime, g = hdGrid(SPR[name] ? name : 'slime');
   const handPicked = shiny && sp.shinyPal;   // some creatures have hand-picked shiny colours
   const shift = (shiny && !handPicked ? (sp.shinyShift != null ? sp.shinyShift : 150) : 0) + (opts.hue || 0);
@@ -340,7 +341,8 @@ function starterPal(sprite){
     out[k] = [th + dh, Math.max(0, Math.min(100, s * ts / Math.max(1, as))), Math.max(6, Math.min(92, l + (tl - al)))]; }
   return out;
 }
-function petArt(def, width, locked){ return sprSVG(def.sprite, {width, locked, shiny: !!def.rare, aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0}); }
+const petLook = def => ({ shiny: !!def.rare, aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0 });
+function petArt(def, width, locked){ return sprSVG(def.sprite, { width, locked, ...petLook(def) }); }
 const DEFAULT_CONDITIONS = () => [
   { id:'poisoned',  name:'Poisoned',  desc:'Sick today',                icon:'drop', kind:'bad'  },
   { id:'exhausted', name:'Exhausted', desc:'Didn’t sleep well',     icon:'moon', kind:'bad'  },
