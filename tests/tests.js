@@ -5,6 +5,7 @@
 const LOCAL = /(^|\.)localhost$|^127\.0\.0\.1$/.test(location.hostname);   // the live site shares storage with the real app, so never run there
 const KEY = 'heros-codex-public-v1', DEMO_KEY = 'heros-codex-public-demo-v1', APP = new URLSearchParams(location.search).get('app') || '../', ONLY = new URLSearchParams(location.search).get('only') || '';
 const Q = new URLSearchParams(location.search), PART = +Q.get('part')||0, PARTS = +Q.get('parts')||(ONLY ? 1 : 4);
+const report = () => { if(Q.has('report') && !PART) fetch('/__result', { method:'POST', body:window.result }); };   // tells tests/run.py
 const tests = [], test = (name, fn) => tests.push([name, fn]), wait = ms => new Promise(r=>setTimeout(r, ms));
 const eq = (a, b, what='') => { if(JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what} got ${JSON.stringify(a)}, expected ${JSON.stringify(b)}`); };
 const ok = (x, what) => { if(!x) throw new Error(what); };
@@ -154,12 +155,12 @@ test('Each starter moves by the fire, in any colour', async () => { for(const [p
   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
   if(!PART && PARTS > 1){   // hand the tests out to the frames and add up what comes back
     const t0 = performance.now(), got = {}; window.addEventListener('message', e=>{ if(!e.data || !e.data.part || got[e.data.part]) return; got[e.data.part] = e.data; const L = Object.values(got); if(L.length < PARTS) return;
-      const bad = L.flatMap(x=>x.bad), n = L.reduce((a,x)=>a+x.good,0); window.result = `${n} passed, ${bad.length} failed (${Math.round((performance.now()-t0)/1000)} s)` + (n+bad.length===tests.length ? '' : `\nFAIL only ${n+bad.length} of ${tests.length} ran`) + bad.map(x=>'\n'+x).join(''); out.textContent = window.result; });
+      const bad = L.flatMap(x=>x.bad), n = L.reduce((a,x)=>a+x.good,0); window.result = `${n} passed, ${bad.length} failed (${Math.round((performance.now()-t0)/1000)} s)` + (n+bad.length===tests.length ? '' : `\nFAIL only ${n+bad.length} of ${tests.length} ran`) + bad.map(x=>'\n'+x).join(''); out.textContent = window.result; report(); });
     for(let i=1;i<=PARTS;i++){ const f = document.createElement('iframe'), q = new URLSearchParams(Q); q.set('part',i); q.set('parts',PARTS); f.style.cssText = 'position:fixed;left:0;top:0;width:1240px;height:900px;border:0;opacity:.01;pointer-events:none'; f.src = `http://p${i}.localhost:${location.port}${location.pathname}?${q}`; document.body.append(f); }
     return; }
   const bad = [], t0 = performance.now(); let good = 0; localStorage.clear();
   await app(undefined, { page:'preview.html' }); demo = JSON.parse(localStorage[DEMO_KEY]); frames[0].remove(); frames = [];
   for(const [name, fn] of tests.filter((_,i)=>!PART || i%PARTS===PART-1)){ if(ONLY && !name.toLowerCase().includes(ONLY.toLowerCase())) continue; localStorage.clear(); sessionStorage.clear(); try{ await fn(); good++; }catch(e){ bad.push(`FAIL ${name}: ${e.message}`); } frames.forEach(f=>f.remove()); frames = []; }
   localStorage.clear(); sessionStorage.clear();
-  window.result = `${good} passed, ${bad.length} failed (${Math.round((performance.now()-t0)/1000)} s)` + bad.map(x=>'\n'+x).join(''); out.textContent = window.result; if(PART) parent.postMessage({ part:PART, good, bad }, '*');
+  window.result = `${good} passed, ${bad.length} failed (${Math.round((performance.now()-t0)/1000)} s)` + bad.map(x=>'\n'+x).join(''); out.textContent = window.result; report(); if(PART) parent.postMessage({ part:PART, good, bad }, '*');
 })();

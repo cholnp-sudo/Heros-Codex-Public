@@ -2,6 +2,8 @@
 
 A pixel-art habit tracker: one web page, no server, no framework, saved on the phone. The owner isn't a developer. Explain changes by what they'll see in the app. **This repository is public: no personal details in any file or commit.**
 
+`PLAN.md` says what is live, what is next and what was decided. Read it before suggesting or starting a feature.
+
 ## Rules
 - Edit only `src/`. `index.html`, `preview.html`, `sw.js` and `version.json` are built: run `./build.sh` (Git Bash).
 - Every push to `main` goes live within minutes. Commit and push only when the owner says to put that version online.
@@ -52,5 +54,12 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 - Use `esc()` on any text a person typed. Backups are cleaned in `cleanBackup`: if a new field holds free text, add its name to `FREE_TEXT`.
 - Clocks can jump: handle the phone's clock going backwards.
 
+## Away from the owner's computer (cloud sessions)
+- The owner may be on a phone and can't open `preview.html`. Work on a branch, never push to `main`, and push the branch before you stop: unpushed work can be lost.
+- Run `python3 tests/run.py`. Show new screens with `python3 tests/run.py --shot out.png "[data-act=boss]"` (it taps each selector in turn). Keep pictures out of the commit.
+- Commit the built files too. When the owner is happy, open a pull request to `main`. Merging it puts it online, so that is the owner's step. Say so in plain words.
+- If `main` moved on, merge it into the branch, run `./build.sh` again instead of fixing conflicts in built files by hand, and retest.
+
 ## Testing
+`python3 tests/run.py` (`python` on Windows) runs everything without a window; add a word to run only matching tests. Or by hand:
 Start the `tests` server in `.claude/launch.json` and open `http://localhost:8123/tests/`. It splits the tests over four frames, takes about 10 seconds and prints one line, also in `window.result`. `?only=word` runs matching tests. To see that a new test catches a bug, build the old version elsewhere and pass `?app=../folder/`. `preview.html` shows the sample save. Boss tests depend on the weekday: set `at` before Monday to keep a boss's health fixed. Real iPhones, sound and offline use can't be tested here.
