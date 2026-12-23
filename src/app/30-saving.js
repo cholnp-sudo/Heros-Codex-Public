@@ -57,10 +57,12 @@ function demoState(){
   s.log[addDays(t,-6)].s_museum = 1;
   s.log[t] = { q_create: 30 };
   s.egg = { sprite:'axolotl', from: addDays(t,-3) }; s.shields = { from: addDays(t,-8), seen: t };
-  s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:620, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
+  s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:1020, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
   s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
-  { const wk = weekStart(t); s.boss = { from: addDays(wk,-14), weeks:{ [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk, ally:addDays(wk,-14) }; }
+  { const wk = weekStart(t), old = Object.fromEntries([[49,'bramble'],[42,'golem'],[35,'toad'],[28,'bramble'],[21,'golem']].map(([n,id])=>[addDays(wk,-n), { id, at:addDays(wk,-n), hp:400, won:addDays(wk,3-n), e:80 }]));
+    s.gear = { made:[{ id:'golem', l:1, k:addDays(t,-9), c:150, r:1 },{ id:'bramble', l:1, k:addDays(t,-5), c:150, r:1 }], away:false };
+    s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk, ally:addDays(wk,-14) }; }
   s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.sky = { from:addDays(t,-12), order:[], extra:17, seen:t }; s.road = { at:'', paid:0, n:0 };
   s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{} };
@@ -110,16 +112,17 @@ function cleanBackup(x, free){
   if(isObj(x)) return Object.fromEntries(Object.entries(x).map(([k,v])=>[stripped(k), cleanBackup(v, free || FREE_TEXT.includes(k))]));
   return x;
 }
-// Egg, shields, camp, trips, boss, vows, stars, road and tales: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
+// Egg, shields, camp, gear, trips, boss, vows, stars, road and tales: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','trips','boss','vows','sky','road','tales','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
     if(key==='boss') cleanBoss(had);
     if(key==='vows') cleanVows(had);
+    if(key==='gear') cleanGear(had);
     if(key==='sky') cleanSky(had);
     if(key==='tales') cleanTales(had);
     if(key==='camp') had.built = had.built.filter(isObj);

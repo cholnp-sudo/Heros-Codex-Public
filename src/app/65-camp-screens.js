@@ -30,7 +30,7 @@ function loyaltyHTML(p){
     <span class="hint">Your traveling companion earns 1, 2 or 3 points for each bronze, silver or gold day you finish together.</span></div>`;
 }
 function campSheet(){
-  const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = TENT_HOURS[campLv('tent')], done = state.camp.built.length;
+  const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length;
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Your camp</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn gold" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
     <div class="field"><div class="worth"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}
@@ -41,6 +41,7 @@ function campSheet(){
         <p>${l ? b.eff(l) : 'Not built yet.'}</p>${c ? `<p class="nx"><b>Next:</b> ${b.eff(l+1)}</p>${ok ? '' : bar('cb-'+b.id, n/c*100, 'goldfill')}` : ''}</div>
         ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}</div>
     <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built`}</p>
+    ${campLv('forge') ? gearBannerHTML() : ''}
     ${tripsOpen() ? '' : '<p class="hint" style="margin:0;text-align:center">Expeditions open when you have a second companion.</p>'}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); }; });
 }
@@ -77,7 +78,7 @@ function shieldNews(){
   openSheet(`<div class="label" style="color:var(--gold)">${news.length>1 ? `${news.length} shields used` : 'Shield used'}</div><h2>Your streaks are safe</h2>
     <div class="eggbig" style="height:120px">${shieldArtPx(88)}</div>
     <div class="list">${u.saved.map(([name,d])=>`<div><span>${esc(name)}</span><span class="streak hot">${svg('flame')}<b class="num">${d}-day</b></span></div>`).join('')}</div>
-    <p style="margin:0">A shield held your streaks on <b>${esc(niceDate(u.k))}</b>. ${n ? `You have ${n} left.` : 'You have none left, but medal days earn more.'}</p>
+    <p style="margin:0">A shield held your streaks on <b>${esc(niceDate(u.k))}</b>. ${n ? `You have ${n} left.` : 'You have none left, but medal days earn more.'}${u.e ? ` Your Runestone Shield also earned ${u.e} embers.` : ''}</p>
     <p class="hint" style="margin:0">Did it but forgot to check it off? Fill in that day and you get the shield back.</p>
     <button class="btn primary block" id="f-cancel">Carry on</button>
     <button class="btn block" data-act="goday" data-id="${u.k}">Fill in that day</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });

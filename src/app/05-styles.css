@@ -145,6 +145,14 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .skyinfo>b{font-family:var(--display);font-size:18px;color:var(--gold-hi)}
 .skyinfo p{margin:0;font-size:14px;line-height:1.4}
 .vow.skybanner{border:1px solid rgba(120,150,255,.4);background:linear-gradient(90deg,#141a3c,#0f1228)}
+.vow.gearbanner{border:1px solid rgba(217,130,70,.45);background:linear-gradient(90deg,rgba(236,106,34,.16),rgba(236,106,34,.03))}
+.relicbar>svg{flex:none}
+.gearstand{align-self:center;display:grid;place-items:center;width:210px;height:180px;background:radial-gradient(circle,rgba(236,106,34,.26),rgba(0,0,0,0) 68%)}
+.camprow.gearrow{grid-template-columns:56px minmax(0,1fr) auto}
+.gearrow .need{display:flex;align-items:center;gap:8px}
+.gearrow .need svg{flex:none}
+.gearrow .need.met span{color:var(--fg)}
+.gearrow .need.met b{color:var(--gold)}
 .vow.tale{border-style:solid;border-color:rgba(232,220,196,.28);background:rgba(232,220,196,.05)}
 .vow.tale .bar{margin-top:4px}
 .vow.tale.ready{border-color:var(--gold);background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));animation:glowpulse 2.4s ease-in-out infinite}

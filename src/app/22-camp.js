@@ -21,10 +21,11 @@ function newCamp(){ const t = todayKey(), c = state.created || t; state.camp = {
 const campLv = (id, k) => (state.camp.built||[]).reduce((n,b)=>b.id===id && (!k || b.k<=k) ? Math.max(n,b.l) : n, 0);
 const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3) + skyOn('tortoise',k); };
 const shieldEvery = k => RULES.shields.every - (campLv('forge',k)>=2);
-const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0);
+const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent();
+const fireHours = () => TENT_HOURS[campLv('tent')] + 4*gearLv('yeti');   // how long the fire can burn before it waits for you
 const embers = () => R.camp.earned + state.camp.got - emberSpent();
 // The fire keeps the rate it had when you left. Time only counts up to what the camp can hold.
-function campTick(){ const c = state.camp, now = Date.now(), use = Math.max(0, Math.min((now-c.at)/36e5, TENT_HOURS[campLv('tent')]-c.hours)); c.pile += c.rate*use; c.hours += use; c.at = now; return Math.floor(c.pile + 1e-9); }
+function campTick(){ const c = state.camp, now = Date.now(), use = Math.max(0, Math.min((now-c.at)/36e5, fireHours()-c.hours)); c.pile += c.rate*use; c.hours += use; c.at = now; return Math.floor(c.pile + 1e-9); }
 function campSync(){ const n = campTick(), c = state.camp; if(Math.abs(c.rate-R.camp.rate) > 1e-9){ c.rate = R.camp.rate; storeQuietly(); } return n; }
 const eggHue = sprite => { const p = (SPR[sprite]||{}).pal, c = p && (p.a || Object.values(p)[0]); return c ? c : [30,60,50]; };   // the shell hints at what is inside
 const EGG_W = [4,6,8,8,10,10,12,12,12,12,12,12,10,10,8];

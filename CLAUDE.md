@@ -26,6 +26,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, trophies (scenes are drawn in 55, `THEMES`) |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty. Added up in `bossHits()` (25) |
+| 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
 | 27-vow.js | The morning vow: `VOW` numbers, card, screen, wax seal |
 | 28-stars.js | Star map: `SKY` constellations and gifts. `skyOn(id, day)` says whether a gift counts that day. Stars come from gold days in `compute()` |
 | 29-road.js | The road back: welcome and three lanterns after days away |

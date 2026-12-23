@@ -55,7 +55,7 @@ function campHTML(){
 let lastEmbers = null;
 function campBarHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<button class="campbar ${can?'can':''}" data-act="camp"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b><span>${R.camp.lit ? `+${rateText()} an hour` : 'Finish a quest to light the fire'}</span><em>${can?'Build':'Camp'}${svg('right')}</em></button>${bossBarHTML()}${tripBarHTML()}`;
+  return `<button class="campbar ${can?'can':''}" data-act="camp"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b><span>${R.camp.lit ? `+${rateText()} an hour` : 'Finish a quest to light the fire'}</span><em>${can?'Build':'Camp'}${svg('right')}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}`;
 }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }

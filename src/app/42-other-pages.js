@@ -168,6 +168,7 @@ function viewHero(){
     <div class="stat"><b class="num">${fmtMin(totalTime)}</b><span>Time trained</span></div>
     <div class="stat"><b class="num">${R.c.bestStreak}</b><span>Longest streak</span></div>
   </div>
+  ${gearBannerHTML()}
   ${tomeHTML()}
   <div class="rule">Quests</div>
   <div class="mlist">${questRows}</div>
