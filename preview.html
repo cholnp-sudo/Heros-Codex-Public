@@ -922,7 +922,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-2334';
+const APP_VERSION = '2026.12.23-2343';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6854,11 +6854,12 @@ const STOPS = [
 ];
 const stopById = id => STOPS.find(p=>p.id===id);
 // from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week led to.
-// on: the day the camp last moved. chose: the day you last set out yourself. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
-function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, on:'', chose:'', trip:{}, seen:'' }; }
+// Bosses never leave their place. Once you arrive, or land your first hit, you stay until the boss is beaten or the week ends (held()). next: where you planned to go after that.
+// on: the day you last arrived by yourself, '' after a good week moved the camp. chose: the day you last set out yourself. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
+function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, on:'', chose:'', next:'', trip:{}, seen:'' }; }
 function cleanTrail(T){
   for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k];
-  if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; }
+  if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; if(T.next && (!T.found[T.next] || T.next===T.at)) T.next = ''; }
 const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), nextStop = () => STOPS.find(p=>!state.trail.found[p.id]) || STOPS[(STOPS.findIndex(p=>p.id===state.trail.at)+1)%STOPS.length];
 const inText = id => stopById(id).name.replace(/^The/,'the');   // for the middle of a sentence
 const placeName = () => onRoad() ? 'On the road' : stopById(state.trail.at).name, localsOf = id => BOSSES.filter(b=>b.place===id);
@@ -6873,11 +6874,16 @@ const tripShare = P => { const end = parseKey(arriveDay(P)).getTime(), t0 = Math
 // This week so far, rated the way a week is.
 function weekNow(){ const ws = weekStart(R.today); let e = 0, p = 0; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d){ e += d.earned; p += d.possible; } else if(k>R.today) p += dayPossible(k); } const ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
 
-// The boss you leave behind: one you have not hit yet stays in its place, one you have hit comes after you with the damage it took.
+// The fight that keeps you where you are.
+const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || state.trail.on>=X.wk); };
 function leaveBoss(){ const X = R.boss; if(X.open) delete state.boss.weeks[X.wk]; state.boss.next = {}; state.boss.scene = ''; }   // a scene won from a boss is rolled up, so the new place can be seen
 function setOut(id){
-  const T = state.trail; if(!T.found[id] || onRoad() || id===T.at) return false;
-  mutate(()=>{ leaveBoss(); T.trip = { to:id, start:R.today, days:tripDays(T.at, id), t:Date.now() }; T.chose = R.today; }); return true; }
+  const T = state.trail; if(!T.found[id] || onRoad() || id===T.at || held()) return false; depart(id, R.today); return true; }
+function depart(id, day){ const T = state.trail; mutate(()=>{ leaveBoss(); T.trip = { to:id, start:day, days:tripDays(T.at, id), t:day===R.today ? Date.now() : parseKey(day).getTime() }; T.chose = R.today; T.next = ''; }); }
+function planTrip(id){ const T = state.trail; if(id && (!T.found[id] || id===T.at || onRoad())) return; T.next = id; save(); dataDirty = false; render(); }
+// The fight is over: off to the place you planned. After a win the camp leaves the same day, otherwise it left on Monday.
+function claimNext(){
+  const T = state.trail, id = T.next; if(!id || onRoad() || held()) return false; const X = R.boss; depart(id, X.def && X.open ? X.wk : R.today); if(!claimTrip()) toast('The camp sets out', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); return true; }
 function turnBack(){ if(!onRoad()) return; mutate(()=>{ state.trail.trip = {}; state.trail.on = R.today; }); }   // you are back by the evening
 function claimTrip(){
   const P = onRoad(), T = state.trail; if(!P || R.today < arriveDay(P)) return false; const from = T.at;
@@ -6885,12 +6891,11 @@ function claimTrip(){
 // Good weeks that have not led anywhere yet. Filling in a day later counts, and nothing is ever taken back.
 const goodWeeks = () => Object.keys(R.weeks).filter(k=>k<weekStart(R.today) && addDays(k,6)>=state.trail.from && ['silver','gold'].includes(R.weeks[k].medal) && !state.trail.went[k]).sort();
 function claimTrail(){
-  if(claimTrip()) return true; const L = goodWeeks(), T = state.trail; if(!L.length) return false; const from = T.at, medal = R.weeks[L[L.length-1]].medal, news = []; let moved = false;
+  if(claimTrip() || claimNext()) return true; const L = goodWeeks(), T = state.trail; if(!L.length) return false; const from = T.at, medal = R.weeks[L[L.length-1]].medal, news = []; let moved = false;
   mutate(()=>{ for(const k of L){ const p = nextStop(), isNew = !T.found[p.id]; T.went[k] = p.id;
     if(isNew){ T.found[p.id] = R.today; news.push(p.id); }
-    if(onRoad() || (!isNew && T.chose>=k)) continue;   // you are going somewhere of your own choice: the map grows, the camp keeps its course
-    const X = R.boss, B = state.boss, w = X.open && B.weeks[X.wk]; T.at = p.id; T.on = weekStart(R.today); B.scene = ''; moved = true;
-    if(w){ if(w.sure){ w.place = p.id; w.hp = 0; } else delete B.weeks[X.wk]; }   // a boss you chose comes along, any other waits for you to come back
+    if(onRoad() || held() || R.boss.sure || (!isNew && T.chose>=k)) continue;   // on the road, in a fight or with a boss you chose, the map grows and the camp keeps its course
+    if(!moved) leaveBoss(); T.at = p.id; T.on = ''; moved = true;
   } });
   if(moved) arrive([from, T.at], { kicker:`A ${medal} week`, news:news.length>0, passed:news.slice(0,-1) }); else if(news.length) arrive([news[news.length-1]], { kicker:`A ${medal} week`, news:true, far:true }); return moved || news.length>0; }
 
@@ -6899,7 +6904,7 @@ function claimTrail(){
 const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dead ? 'won' : 'here' : X.restful===id ? 'rest' : 'awake'; };
 // Who you would meet in a place now, or '' while it rests. The same poster hangs on top when you get there.
 const bossIn = id => { const s = stopState(id); return s==='here' ? R.boss.def.id : s==='awake' ? boardFor(R.boss.wk, R.days, id).find(b=>!R.boss.def || R.boss.dead || b!==R.boss.def.id) || '' : ''; };
-const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${X.def && !X.dead ? `${X.def.name} is right behind you, so the fight goes on.` : 'The boss there will only have health for the days left in the week.'}` : X.quiet ? `You won here last week, so ${inText(state.trail.at)} is quiet until Monday. Bosses are awake in the other places you have found.` : X.restNext===state.trail.at ? `${n} will be quiet next week. Travel, or let a silver or gold week move the camp, to find the next boss.` : ''; };
+const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${X.dead ? 'The boss there waits for Monday.' : 'The boss there will only have health for the days left in the week.'}` : X.quiet ? `You won here last week, so ${inText(state.trail.at)} is quiet until Monday. Bosses are awake in the other places you have found.` : X.restNext===state.trail.at ? `${n} will be quiet next week. Travel, or let a silver or gold week move the camp, to find the next boss.` : ''; };
 const trailNews = () => !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.wk);
 // A picture of a place for a page, kept for ten minutes.
 const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6e5); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
@@ -6971,7 +6976,7 @@ function demoState(){
   s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.sky = { from:addDays(t,-12), order:[], extra:17, seen:t }; s.road = { at:'', paid:0, n:0 };
   s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{} };
-  s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, on:'', chose:'', trip:{}, seen:'' };
+  s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, on:'', chose:'', next:'', trip:{}, seen:'' };
   s.displays = { slots:{} };
   s.look = { day:'', seen:{}, stars:-1, tapped:false };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
@@ -9372,20 +9377,21 @@ const WAR = (()=>{
 
 /* ---- The map screen ---- */
 let mapPick = '';
-const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : `Your camp: ${stopById(state.trail.at).name}`}</small></span><em>Map${svg('right')}</em></button>`; };
+const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
 function tapTent(e){
   if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), slot = id.startsWith('slot:') ? id.slice(5) : '', c = currentCompanion(), go = { slot:()=>displaySheet(slot), table:()=>trailSheet(), pet:()=>c && petSheet(c.id), shelf:()=>displaySheet('shelf1'), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[slot ? 'slot' : id];
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
   const w = weekNow(), next = STOPS.find(p=>!state.trail.found[p.id]), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
   return `<div class="weekline"><span>${next ? w.ratio>=RULES.medals.silver ? 'On course: a new place opens on Monday' : 'A silver or gold week finds the next place' : 'A silver or gold week moves the camp along'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
+const goWhen = () => 'as soon as you win, or on Monday';
 function stopInfoHTML(id){
   const T = state.trail, p = stopById(id), P = onRoad(), here = !P && T.at===id;
   if(!T.found[id]){ const next = STOPS.find(q=>!T.found[q.id])===p; return `<div class="cm"><small class="ptag">${next ? 'Next on the trail' : 'Far away'}</small><h2>${next ? 'A shape on the horizon' : 'Nobody has drawn this yet'}</h2><p>${next ? `Travellers speak of ${p.live.toLowerCase()}.` : 'The map fills in one place at a time.'}</p></div>`; }
   const s = stopState(id), b = bossIn(id) && bossById(bossIn(id)), days = here || P ? 0 : tripDays(T.at, id);
   return `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">${here ? 'Your camp is here' : P && P.to===id ? `You get there ${whenArrive(P)}` : `${days || tripDays(T.at,id) || 1} ${(days || tripDays(T.at,id) || 1)===1 ? 'day' : 'days'} away`}</small><h2>${p.name}</h2><p>${p.say}</p>
-    <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : 'is waiting here'}. ${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : s==='won' ? 'Beaten. It is quiet here until the week after next.' : 'Quiet until Monday, after your win last week.'}</span></p></div>
-    ${here ? '' : P ? P.to===id || T.at===id ? `<button class="btn block" id="f-back">Turn back to ${inText(T.at)}</button>` : '<p class="hint" style="margin:0">The camp is already on the road.</p>' : `<button class="btn primary block" id="f-go">Set out for ${inText(id)}</button>${R.boss.def && !R.boss.dead && !R.boss.open ? `<p class="hint" style="margin:0">${R.boss.def.name} has already been hit, so it comes after you. The fight goes on.</p>` : ''}`}`; }
+    <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? 'is here, and the fight starts on Monday' : 'is waiting here'}. ${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : s==='won' ? 'Beaten. It is quiet here until the week after next.' : 'Quiet until Monday, after your win last week.'}</span></p></div>
+    ${here ? '' : P ? P.to===id || T.at===id ? `<button class="btn block" id="f-back">Turn back to ${inText(T.at)}</button>` : '<p class="hint" style="margin:0">The camp is already on the road.</p>' : held() ? T.next===id ? `<p class="hint" style="margin:0">Planned. The camp sets out ${goWhen()}.</p><button class="btn block" id="f-unplan">Cancel the plan</button>` : `<p class="hint" style="margin:0">You stay in ${inText(T.at)} until ${R.boss.def.name.replace(/^The/,'the')} is beaten or the week ends. Plan ahead and the camp sets out ${goWhen()}.</p><button class="btn primary block" id="f-plan">Go to ${inText(id)} next</button>` : `<button class="btn primary block" id="f-go">Set out for ${inText(id)}</button>`}`; }
 function trailSheet(){
   const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = mapPick && stopById(mapPick) ? mapPick : onRoad() ? onRoad().to : T.at; if(onRoad()) mapPick = onRoad().to;
   openSheet(`<div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && STOPS.find(q=>!T.found[q.id])===p, x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f?'':'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : next ? 'The next place, not found yet' : 'A place far away'}"><span>${f ? p.name.replace('The ','') : next ? 'Next' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
@@ -9400,12 +9406,14 @@ function trailSheet(){
       const s = (t-born)/1000, P = onRoad() || gone; g.drawImage(base,0,0); const way = path || gone && gone.path;
       const mark = stopById(mapPick), [mx,my] = mark.at, pulse = Math.round(Math.sin(s*4)); for(let i=0;i<40;i++){ const a = i/40*6.283; g.fillStyle = i%4<2 ? '#c8372a' : '#fff0c8'; g.fillRect(Math.round(mx+Math.cos(a+s*.5)*(33+pulse)), Math.round(my+2+Math.sin(a+s*.5)*(9+pulse*.5)), 2, 1); }
       if(way && P){ const q = gone ? gone.q : tripShare(P), n = Math.floor(q*(way.length-1)); way.forEach(([x,y],i)=>{ if(i%6===3){ g.fillStyle = i<n ? '#e8432e' : '#fff0c8'; g.fillRect(Math.round(x),Math.round(y),2,2); } }); }
-      const L = awake.map(([p,id])=>{ const Q = path && stopState(p.id)==='here' && path[Math.floor(tripShare(P||onRoad()||{t:0,start:R.today,days:1})*(path.length-1))], [x,y] = Q ? [Q[0]+(path[path.length-1][0]<path[0][0] ? 30 : -30), Q[1]-2] : [p.at[0]+12, p.at[1]+2]; return [y-2, ()=>WAR.bossOn(g, id, x, y, s+p.at[0]*.01)]; });   // a boss you have hit follows the wagon if(way && P){ const [x,y] = way[Math.floor((gone ? gone.q : tripShare(P))*(way.length-1))]; L.push([y+3, ()=>WAR.wagon(g, x, y+3, still ? 0 : s, !still)]); } else { const [x,y] = stopById(T.at).at; L.push([y+7, ()=>WAR.tentAt(g, x-22, y+7, still ? 0 : s)]); }
+      const L = awake.map(([p,id])=>[p.at[1], ()=>WAR.bossOn(g, id, p.at[0]+12, p.at[1]+2, s+p.at[0]*.01)]);
+      if(way && P){ const [x,y] = way[Math.floor((gone ? gone.q : tripShare(P))*(way.length-1))]; L.push([y+3, ()=>WAR.wagon(g, x, y+3, still ? 0 : s, !still)]); } else { const [x,y] = stopById(T.at).at; L.push([y+7, ()=>WAR.tentAt(g, x-22, y+7, still ? 0 : s)]); }
       L.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]()); };
     const loop = t => { if(!root.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!still) requestAnimationFrame(loop);
     const pick = id => { if(busy) return; mapPick = id; root.querySelectorAll('[data-stop]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.stop===id)); info.innerHTML = stopInfoHTML(id); if(still) draw(performance.now());
       const pic = info.querySelector('#stopview'), go = info.querySelector('#f-go'), back = info.querySelector('#f-back'); if(pic) stopScene(pic, id);
       if(back) back.onclick = ()=>{ if(busy) return; busy = true; shut(()=>{ turnBack(); toast('Back at camp', `${stopById(T.at).name} is just as you left it.`, 'home'); }); };
+      const plan = info.querySelector('#f-plan'), un = info.querySelector('#f-unplan'); if(plan) plan.onclick = ()=>{ sfx('medal'); planTrip(id); pick(id); }; if(un) un.onclick = ()=>{ sfx('tap'); planTrip(''); pick(id); };
       if(go) go.onclick = ()=>{ if(busy) return; busy = true; const from = T.at, way = WAR.road(routeTo(from, id)); info.innerHTML = `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">Breaking camp</small><h2>To ${inText(id)}</h2></div>`; root.scrollTop = 0; sfx('level');
         const done = ()=>{ if(root.isConnected) shut(leave); }, leave = ()=>{ if(!setOut(id)) return; view = 'today'; skillView = null; viewDate = R.today; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); toast('On the road', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); };
         if(still) return done(); breakCamp(info.querySelector('#stopview'), from, s=>{ gone = { path:way, q:Math.min(.12, Math.max(0,s-2.6)*.06) }; }, done); }; };
@@ -9428,7 +9436,7 @@ function breakCamp(cv, from, each, done){
 /* ---- Arriving: the road rolls by and the new place comes into view ---- */
 function arrive(way, o){
   const id = way[way.length-1], p = stopById(id), P = onRoad(), b = !o.far && R.boss.def && !R.boss.dead ? R.boss.def : null, from = o.far ? id : 'road';
-  showCelebration({ kind:'trail', kicker:o.kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:p.name, more:[p.say, ...(o.news ? [o.far ? `A new place on your map. The camp keeps its course${P ? ` for ${inText(P.to)}` : ''}.` : 'A new place on the trail.'] : []), ...(o.passed && o.passed.length ? [`Also on your map: ${o.passed.map(x=>stopById(x).name).join(', ')}`] : []), ...(b ? [`${b.name} is here.`] : [])], run:el=>{
+  showCelebration({ kind:'trail', kicker:o.kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:p.name, more:[p.say, ...(o.news ? [o.far ? `A new place on your map. ${P ? `The camp keeps its course for ${inText(P.to)}.` : 'Your camp stays for its fight.'}` : 'A new place on the trail.'] : []), ...(o.passed && o.passed.length ? [`Also on your map: ${o.passed.map(x=>stopById(x).name).join(', ')}`] : []), ...(b ? [`${b.name} is here.`] : [])], run:el=>{
     const cv = el.querySelector('.arrival'), g = cv.getContext('2d'), W = 236, H = 104, a = Camp.view(from, W), z = Camp.view(id, W), all = document.createElement('canvas'), q = all.getContext('2d'), team = WAR.friends(), born = performance.now(), D = o.far ? 0 : 3.4; cv.width = W; cv.height = H; all.width = W*2; all.height = H; q.drawImage(z,W,-14); q.drawImage(a,0,-14);
     const A = z.getContext('2d'); for(let y=0;y<H;y++) for(let x=0;x<56;x++) if((x/56)*16>[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(y&3)*4+(x&3)]+.5){ const d = A.getImageData(0,0,1,1); if(d) q.clearRect(W-56+x,y,1,1); } q.globalCompositeOperation = 'destination-over'; q.save(); q.translate(W,0); q.scale(-1,1); q.drawImage(z,0,-14); q.restore();   // the old view gives way to the new one, pixel by pixel
     const draw = s => { const k = D ? Math.min(1,s/D) : 1, e = k*k*(3-2*k); g.drawImage(all,-Math.round(W*e),0); if(o.far) return; const on = k<1; if(on || STILL.matches===false && s<D+.5) WAR.wagon(g, W*.62, H-9, s, on); else WAR.tentAt(g, Math.round(W*.64), H-10, s); if(s>D+.5 && s<D+1.1) WAR.puff(g, W*.64, H-10, (s-D-.5)/.6, 14); team.forEach((c,i)=>WAR.walker(g, c, W*.42-i*30, H-7+(i&1?2:0), s, on)); };
@@ -10144,6 +10152,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, Camp, LANDS, STOPS, claimTrail, setOut, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, eggPixels, shieldPixels, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, Camp, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, eggPixels, shieldPixels, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
