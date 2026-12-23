@@ -3,7 +3,7 @@
 const SKY = [
   { id:'cat',      name:'The Hearth Cat',     n:4,  gift:'The fire makes 10% more embers.',            say:'It curled up by the first campfire ever lit and never saw a reason to leave.' },
   { id:'hare',     name:'The Moon Hare',      n:5,  gift:'Expeditions come home 15% sooner.',          say:'It raced the moon across the sky and only lost by a whisker.' },
-  { id:'owl',      name:'The Quiet Owl',      n:6,  gift:'Kept vows earn twice the embers.',           say:'It remembers every promise ever made, and who kept them.' },
+  { id:'owl',      name:'The Quiet Owl',      n:6,  gift:'Kept oaths earn twice the embers.',           say:'It remembers every promise ever made, and who kept them.' },
   { id:'fox',      name:'The Sly Fox',        n:6,  gift:'Shiny companions are 25% more likely.',      say:'It stole a handful of stardust. You can still see it on its tail.' },
   { id:'elk',      name:'The Great Elk',      n:7,  gift:'Quests earn 10% more embers.',               say:'Its antlers hold up the northern half of the sky.' },
   { id:'tortoise', name:'The World Tortoise', n:8,  gift:'You can hold one more streak shield.',       say:'It has been crossing the sky since before there was one. No hurry.' },

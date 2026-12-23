@@ -90,7 +90,7 @@ function viewTrophies(){
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]); const ownedN = pets.filter(p=>R.pets[p.id]).length;   // ability shinies stay hidden until their normal form is found
   const petCardHTML = p=>{ const got = !!R.pets[p.id];
     return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
-  return `<div class="rule">Medals</div>
+  return `${bossSwitch()}<div class="rule">Medals</div>
   <div class="medalcount">
     ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
   </div>
@@ -182,7 +182,7 @@ function viewHero(){
     return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })()}
   <div class="rule">Friend card badges</div>
   ${(()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
-    if(!earned.length) return `<p class="hint" style="margin:0;text-align:center">Earn achievements in the Trophies tab, then choose up to 3 to show on your friend card.</p>`;
+    if(!earned.length) return `<p class="hint" style="margin:0;text-align:center">Earn achievements first (they’re under Trophies on the Boss tab), then choose up to 3 to show on your friend card.</p>`;
     return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card \u00b7 ${sel.length}/3 chosen</p>
     <div class="achs">${earned.map(d=>{ const on = sel.includes(d.id); return `<button class="ach got t-${d.tier} pickbadge ${on?'sel':''}" data-act="badge" data-id="${d.id}" aria-pressed="${on}"><div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div>${on?`<div class="ad">Showing #${sel.indexOf(d.id)+1}</div>`:''}</button>`; }).join('')}</div>`; })()}
   <div class="rule">Conditions</div>

@@ -39,21 +39,23 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
-| 25-bounty.js | The bounty board: `makeBoard()` picks three posters a week (saved with the week, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` and `MOTES` (25), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose relic it leaves |
-| 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty. Added up in `bossHits()` (25) |
+| 25-bounty.js | The bounty board: `makeBoard()` picks three posters a week (saved with the week, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` and `MOTES` (25), scenery in `LAND` (56), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose relic it leaves |
+| 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty, kept between the limits in `ALLY_FAIR`. Added up in `bossHits()` (25). `setParty()` works out inside `compute()` which two join the leader; `state.boss.party` keeps it by day |
 | 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
-| 27-vow.js | The morning vow: `VOW` numbers, card, screen, wax seal |
+| 27-vow.js | The morning oath, still called vow in the code and the save: `VOW` numbers, card, screen, wax seal |
 | 28-stars.js | Star map: `SKY` constellations and gifts. `skyOn(id, day)` says whether a gift counts that day. Stars come from gold days in `compute()` |
 | 29-road.js | The road back: welcome and three lanterns after days away |
 | 29-tales.js | Stories: `TALES` text, endings and keepsakes, `taleDays()` |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
 | 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |
+| 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins. `bossSwitch()` leads to the Trophies page |
 | 45-friends.js | Friend cards |
 | 54-scenery.js | `Scenery`: sky, sun, moon, mountains, trees (`pine`, `leafy`, `shroom`, `burnt`), volcano, ground, clouds, birds, smoke, firelight. `ramp()` gives six tones of a colour, `step()` picks one with light dithering. Called from 55, where `THEMES` holds each boss scene's colours |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
 | 55-items.js | `ITEMS({ id })`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a drawing here |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the campfire canvas (`Camp`), sparks, sound, celebrations |
+| 56-arena.js | `Arena`: the battle on the Boss tab. `LAND` holds each boss's scenery, `step()` how each kind moves in, `effect()` what it throws |
 | 60-changes.js | `mutate()`, ticking quests |
 | 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it. Ask the owner before changing the list |
 | 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset, welcome |

@@ -1,6 +1,6 @@
 # Boss tab and fair progression: ideas to settle
 
-Notes for the owner's request of 2026-12-23. Suggested steps 1 to 3 (the steady boss) are approved and built; the rest is not approved yet. No personal details: this file is public.
+Notes for the owner's request of 2026-12-23. Suggested steps 1 to 3 (the steady boss) and the Boss tab are approved and built; the rest is not approved yet. No personal details: this file is public.
 
 **The request.** A tab of its own for the boss fight, with a bigger boss and companions fighting it, where you can see who does what. And a progression that rewards being consistent without always asking for more: "I want it to encourage me to do better, but I also don't want it to punish me to do better."
 
@@ -69,25 +69,19 @@ Idea 3 clashes with the weekly boss, so it is kept only for a rare guest boss th
 
 Wins and gear already earned stay. A boss already here keeps its health; the change starts the next Monday.
 
-## The Boss tab
-- A big moving boss on one side, you and your companions on the other, with its health above. Trophies and the forge move here from the pop-up. Finishing a quest plays its hit, and hits made since your last visit play when you open it.
-- Three companions: the one you travel with leads, and two others from camp join. Suggested: the helpers add about a third of their skill, so having many companions helps but is never needed.
-- Every kind gets its own colour, icon and movement, so you can tell them apart without reading:
+## The Boss tab (built)
+Decided with the owner: Boss takes the place of Trophies, the bar on Quests opens it, three companions of different kinds, all attacking, helpers at a third of their strength, no healer.
 
-| Role | Skill today | What you see |
+**How the skills compared.** 18 kinds of player were simulated: six quest lists, each finished 50, 75 or 95% of the time. Extra damage until the boss falls, for a bonded companion:
+
+| Kind | Before | Now |
 |---|---|---|
-| Striker | Heavy Blow | Leaps in, one big red number |
-| Rogue | Quick Claws | Many small green slashes |
-| Guardian | Unshaken | Raises a shield, orange, grows with your streak |
-| Scout | Weak Spot | A blue mark on the boss that gets bigger every day |
-| Light mage | Medal Light | A beam in the colour of the day's medal |
-| Bard | Rallying Call | Pink notes, one for each skill you trained |
-| Healer | By Your Side | A golden glow around the party |
+| Strength | 9 to 56% | 12 to 25% |
+| Dexterity | 0 to 85% | 12 to 25% |
+| Constitution | 7 to 23% | 13 to 23% |
+| Intelligence | 9 to 18% | 17 to 20% |
+| Wisdom | 6 to 20% | 13 to 21% |
+| Charisma | 5 to 25% | 12 to 25% |
+| Starters and hatched | 18% | 18% |
 
-- **Healing.** You have no health to lose, and that was decided on purpose. So a healer could mend the week instead: after a day with nothing done, your next day hits harder. Coming back feels good, and a missed day still costs nothing. This would replace or join By Your Side.
-
-## To settle
-- Where the tab goes. There are five already (Quests, Skills, Trophies, Friends, Hero), and six is tight on a phone. Suggested: Boss takes the place of Trophies, with the trophies and medals inside it.
-- Healer: mend a missed day, or keep By Your Side as it is?
-- Two helpers, and at a third of their skill?
-- Does the Boss tab replace the bar on the Quests tab, or does the bar open the tab? Suggested: it opens the tab.
+Three companions at full strength would beat most bosses before Thursday is over, which is why the helpers hit at a third.

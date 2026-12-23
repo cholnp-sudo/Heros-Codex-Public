@@ -1,7 +1,7 @@
 /* ============ UI state ============ */
 let R = null;   // everything worked out from the save: see compute()
 let view = 'today', viewDate = todayKey(), skillView = null;
-try{ const v = sessionStorage.getItem('hcp-view'); if(v && ['today','skills','trophies','friends','hero'].includes(v)) view = v; }catch(e){}
+try{ const v = sessionStorage.getItem('hcp-view'); if(v && ['today','skills','boss','trophies','friends','hero'].includes(v)) view = v; }catch(e){}
 const barMem = {};
 
 function bar(id, pct, cls){

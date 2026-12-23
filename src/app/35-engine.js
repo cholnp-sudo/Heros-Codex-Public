@@ -124,9 +124,9 @@ function achDefs(){
     {id:'gear1',   name:'Hammer and Anvil',    desc:'Forge a piece of relic gear',       icon:'shield', tier:'silver', meta:true, test:m=>m.gear>=1},
     {id:'gearall', name:'Dressed for Legend',  desc:'Forge all six pieces of relic gear', icon:'crown', tier:'gold',   meta:true, test:m=>m.gear>=GEAR.length},
     {id:'gearmax', name:'Master Smith',        desc:'Make every piece of relic gear a masterwork', icon:'crown', tier:'red', meta:true, test:m=>m.masters>=GEAR.length},
-    {id:'vow1',    name:'Word of Honor',       desc:'Keep a morning vow',                icon:'quill',  tier:'bronze', meta:true, test:m=>m.vows>=1},
-    {id:'vow10',   name:'Oathkeeper',          desc:'Keep 10 morning vows',              icon:'quill',  tier:'silver', meta:true, test:m=>m.vows>=10},
-    {id:'vow50',   name:'Unbreakable Vow',     desc:'Keep 50 morning vows',              icon:'crown',  tier:'gold',   meta:true, test:m=>m.vows>=50},
+    {id:'vow1',    name:'Word of Honor',       desc:'Keep a morning oath',                icon:'quill',  tier:'bronze', meta:true, test:m=>m.vows>=1},
+    {id:'vow10',   name:'Oathkeeper',          desc:'Keep 10 morning oaths',              icon:'quill',  tier:'silver', meta:true, test:m=>m.vows>=10},
+    {id:'vow50',   name:'Unbreakable Oath',     desc:'Keep 50 morning oaths',              icon:'crown',  tier:'gold',   meta:true, test:m=>m.vows>=50},
     {id:'sky1',    name:'Stargazer',           desc:'Finish a constellation',            icon:'star',   tier:'silver', meta:true, test:m=>m.sky>=1},
     {id:'skyall',  name:'Keeper of the Sky',   desc:'Finish every constellation',        icon:'crown',  tier:'red',    meta:true, test:m=>m.sky>=SKY.length},
     {id:'tale1',   name:'The End',             desc:'Finish a story',                    icon:'book',   tier:'silver', meta:true, test:m=>m.tales>=1},
@@ -251,8 +251,8 @@ function compute(){
   for(const id in state.pets) if(!petDates[id]) petDates[id] = state.pets[id].date || today;
   if(!state.travelLog) state.travelLog = [{ pet: state.profile.pet || '', from: today }];
   const loyalty = {}, TL = state.travelLog;
-  for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(!who) continue;
-    if(petDates[who]) days[k].ally = { id:who, lv:loyaltyLevel(loyalty[who]||0) };   // who fought beside you, as loyal as they were that morning
+  for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(k===today) setParty(petDates[who] ? who : '', petDates, loyalty, today); if(!who) continue;
+    if(petDates[who]){ const as = id => ({ id, lv:loyaltyLevel(loyalty[id]||0) }); days[k].ally = as(who); days[k].pals = partyOn(k).filter(id=>id!==who && petDates[id]).map(as); }   // who fought beside you, as loyal as they were that morning
     const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
   const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
   res.boss = bossState(days, today); res.camp = campState(days, cur, earnedE + res.boss.hoards, today);

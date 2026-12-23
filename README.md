@@ -65,13 +65,13 @@ A new boss stands behind your camp every week, Monday to Sunday. Every XP you ea
 
 **The hoard:** beat the boss early and a chest of embers stands open in the camp until Sunday. Every 10 damage adds 1 ember, up to what you had planned for the week. Resting is fine too.
 
-**Companion skills:** the companion you travel with fights too. Its skill comes from its ability: Strength repeats part of your hardest hit, Dexterity boosts small quests, Constitution rewards streaks, Intelligence gets stronger through the week, Wisdom adds damage on medal days, and Charisma rewards training different skills. Starters and hatched companions boost everything a little. More loyalty makes every skill stronger.
+**Companion skills:** three companions fight with you. The one you travel with leads at full strength, and two others from camp help at a third of theirs, each of a different kind. The app picks them, and you can swap them on the Boss tab. The skill comes from the ability: Strength repeats part of your hardest hit, Dexterity boosts small quests, Constitution rewards streaks, Intelligence gets stronger through the week, Wisdom adds damage on medal days, and Charisma rewards training different skills. Starters and hatched companions boost everything a little. Every skill adds between 5% and 15% to a day’s damage when new, and between 12% and 25% when fully loyal.
 
-**The morning vow:** pick one daily or weekly quest you promise to finish today. Keeping it lands a critical hit on the boss (up to double damage, at most a tenth of its health) and earns 10 embers. You can change it until you finish your first quest of the day. Missing it costs nothing.
+**The morning oath:** pick one daily or weekly quest you promise to finish today. Keeping it lands a critical hit on the boss (up to double damage, at most a tenth of its health) and earns 10 embers. You can change it until you finish your first quest of the day. Missing it costs nothing.
 
 ## The star map, stories and the road back
 
-**The star map:** every gold day lights a star, including gold days from before the map was added. There are eight constellations with 57 stars. A finished one gives your camp a small gift for good, starting the next day: more embers from the fire or from quests, faster expeditions, double embers for kept vows, better shiny odds, one more streak shield, bigger boss rewards or more boss damage. You can choose which one to fill next. At night the one you're filling shines above your camp.
+**The star map:** every gold day lights a star, including gold days from before the map was added. There are eight constellations with 57 stars. A finished one gives your camp a small gift for good, starting the next day: more embers from the fire or from quests, faster expeditions, double embers for kept oaths, better shiny odds, one more streak shield, bigger boss rewards or more boss damage. You can choose which one to fill next. At night the one you're filling shines above your camp.
 
 **Stories:** tie one of three tales to a daily or weekly quest. Every few days you finish it, a chapter opens and earns embers. Days don't have to be in a row. After chapter three you decide how it ends, and each of the six endings leaves a keepsake at your camp. A tale takes about three weeks.
 
