@@ -22,21 +22,9 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 4. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
 
 ## Later: feats of strength (the owner wants this; not started)
-One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
+One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
 
-**Feats.** The owner's example: every goal met for 10 weeks straight. Ideas to choose from, not approved: a gold week ten weeks in a row, a quest every day for a year, ten boss wins in a row, every skill at level 10, coming back after a long time away and keeping a 30-day streak.
-
-**Running list of items.** Add to it whenever the owner names something. "Asked for" is the owner's own pick; the rest are suggestions.
-
-| Game | Item | Status |
-|---|---|---|
-| Hollow Knight: Silksong | Hornet's needle, with its thread | Asked for |
-| Baldur's Gate 3 | The Artifact (the Astral Prism) | Asked for |
-| Hollow Knight | The old nail | Suggested |
-| Outer Wilds | A marshmallow on a stick, a warp core or a banjo | Game named, item suggested |
-| Hades II | The Witch's Staff or the Moonstone Axe | Game named, item suggested |
-| Monster Hunter: World | A lantern of scoutflies or a well-done steak | Game named, item suggested |
-| Monster Hunter Wilds | The Hook Slinger | Game named, item suggested |
+**The running list is in `FEATS.md`:** items, titles and draft feats for each game, film and book the owner loves. Add to it whenever the owner names something. The owner wants the work under way finished first.
 
 **To settle before building**
 - Which feat earns which item, and the final list.

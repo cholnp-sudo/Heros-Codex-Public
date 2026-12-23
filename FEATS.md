@@ -1,0 +1,203 @@
+# Feats of strength: items, titles and draft feats
+
+A future feature, not started. `PLAN.md` says what it is and what has to be settled first. This file is the running list: **add a game, item or feat here whenever the owner names one.** No personal details: this file is public.
+
+- **Everything here is a draft.** The owner picked the games, Hornet's needle, the Artifact, and "every goal met for 10 weeks straight". The other items and all the pairings are suggestions.
+- ★ marks the suggested pick if a game gets only one item.
+- **Level:** 1 is a strong month or so. 2 is a season of effort. 3 is once in a lifetime.
+- Feats only count real habits, and only use what the app already records. "In a row" allows shields and rest days. Nothing earned is ever taken away.
+- Item descriptions avoid story spoilers. Keep it that way, above all for the newest games.
+
+## Games
+
+### Hollow Knight
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The old nail | The plain blade you start with and keep making better | Take one skill from level 1 to level 20 | 2 |
+| The delicate flower | One hit and it breaks, so you carry it with care | 14 perfect days in a row | 2 |
+| A rescued grub in its jar | Small good deeds that add up | Complete 100 side quests | 2 |
+
+### Hollow Knight: Silksong
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ Hornet's needle and thread | Her weapon and her signature | Every goal met for 10 weeks straight | 3 |
+| A full spool of silk | Built up strand by strand | Keep 7 different quests on a 30-day streak at once | 2 |
+
+### Baldur's Gate 3
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Artifact (the Astral Prism) | A mystery you carry the whole way | Finish every story in the app | 2 |
+| A golden d20 showing 20 | The perfect roll | 20 gold days in one month | 1 |
+| The owlbear cub's feather | A friend won by patience | Travel with one companion for 100 days | 2 |
+
+### Outer Wilds
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ A marshmallow on a stick | Every journey starts at the campfire | Complete a quest on 100 days in a row | 2 |
+| The advanced warp core | The heart of the whole mystery | Light every constellation on the star map | 3 |
+| Riebeck's banjo | Travellers playing one song together | Every skill earns XP every week for 8 weeks | 2 |
+
+### Hades II
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Witch's Staff | Melinoë's first weapon | Keep the morning vow 50 times | 2 |
+| The Moonstone Axe | Slow, heavy, worth it | Beat 10 weekly bosses in a row | 2 |
+
+### Monster Hunter: World
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The well-done steak | Perfect timing over a fire | 7 perfect days in a row | 1 |
+| A cage of scoutflies | They always find the trail | Send companions on 50 expeditions | 2 |
+
+### Monster Hunter Wilds
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Hook Slinger | The tool in every hunter's hand | Beat every weekly boss at least 3 times | 2 |
+| A Seikret feather | The mount that carries you across the wilds | Bring home every find from expeditions | 2 |
+
+### Terraria
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Zenith | One sword forged from many others | Every skill at level 20 | 3 |
+| The Magic Mirror | It always takes you home | Come back after a break and earn a gold week | 1 |
+| A Life Crystal | You grow by finding them one at a time | Reach character level 25 | 2 |
+
+### Slay the Spire 2
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Sovereign Blade | The Regent forges it stronger and stronger | Best week ever by XP, beaten 5 weeks in a row | 3 |
+| The Bound Phylactery | The Necrobinder's starting relic | Collect 50 companions | 2 |
+| The Ring of the Snake | The Silent's starting relic | 10 quests done in one day | 1 |
+
+### Elden Ring
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ A Great Rune | Proof of a mighty foe beaten | Beat all 6 bosses in a row, with a gold week each time | 3 |
+| The Flask of Crimson Tears | What keeps you going | 50 gold days | 2 |
+| Alexander, the warrior jar | Cheerful, stuck, never gives up | Finish a hard quest 100 times | 2 |
+
+### Elden Ring Nightreign
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ Wending Grace | It lets you rise once after falling | Come back after two weeks away, then keep a 30-day streak | 2 |
+| A Nightlord's relic | Given for a first victory over each one | Win a weekly boss fight by Wednesday | 1 |
+
+### Sekiro
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ Kusabimaru | The Wolf's sword, all timing and patience | A 100-day streak on one quest | 2 |
+| The Shinobi Prosthetic | Loss turned into strength | Lose a streak of 30 or more, then beat it | 2 |
+| The Healing Gourd | Small, and always refilled | Drink water, sleep or rest quests on 100 days | 2 |
+
+### Fire Emblem: Three Houses
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Sword of the Creator | The professor's own relic | Three skills at level 20 | 2 |
+| A Garreg Mach teacup | Time given to other people | 100 quests in a skill about friends or family | 2 |
+| Three house banners in one | Black Eagles, Blue Lions, Golden Deer | Three different skills each lead your week, three weeks in a row | 1 |
+
+### Fire Emblem: Fortune's Weave
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ Answerer | Dietrich's sword | Win the weekly boss fight and earn a gold week together, 5 times | 2 |
+| Leda's vihuela | She fights with music | 100 quests in a creative skill | 2 |
+| A victor's laurel | The Heroic Games are a contest in a great arena | 10 gold weeks in total | 2 |
+
+### Zelda: Breath of the Wild
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Master Sword | You must be strong enough to lift it | Reach character level 30 | 3 |
+| The paraglider | The whole world opens up | Train 8 different skills in one week | 1 |
+| A Korok seed | Hundreds of tiny discoveries | Complete 900 quests | 2 |
+
+### Zelda: Tears of the Kingdom
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Purah Pad | Map, tools and memories in one | Build every camp building to the top | 2 |
+| A Zonai flying machine | You built it yourself, and it flies | Create a skill of your own and take it to level 10 | 1 |
+
+### Zelda: Phantom Hourglass
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Phantom Hourglass | Time, saved grain by grain | 100 hours on quests that are counted in minutes | 2 |
+| Linebeck's steamship | Reluctant, then loyal | 25 expeditions brought home | 1 |
+
+### Zelda: Twilight Princess
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ Midna's helm | The Fused Shadow, and the friend who wears it | Reach the highest loyalty with 3 companions | 3 |
+| The Spinner | Pure fun | Level up 3 skills in one day | 1 |
+
+### Red Dead Redemption 2
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ Arthur's journal | A life written down, day by day | Use the app for a full year | 2 |
+| Arthur's hat | It is lost, found and always his | 200 days with at least one quest done | 2 |
+| The Legend of the East satchel | Crafted only after all the others | Forge every piece of boss gear | 3 |
+
+### Grand Theft Auto VI
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ A complete set of collectible cards | Hundreds hidden all over the map | Unlock 50 achievements | 2 |
+| A pink flamingo | Vice City in one object | 10 gold days in June, July or August | 1 |
+| A stack of cash | The big score | 100 quests in a skill about money or work | 2 |
+
+### God of War (2018)
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Leviathan Axe | Thrown away, it always comes back | Return after 7 days away and win that week's boss fight | 2 |
+| The Blades of Chaos | An old strength, used for better reasons | Restart a quest you had put away and keep it for 30 days | 2 |
+
+### God of War Ragnarök
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Draupnir Spear | A ring that makes endless copies of itself | The same quest done 365 times | 3 |
+| Mimir, still talking | Good company with a story for everything | Finish 5 stories with the same companion | 2 |
+
+### Skyrim
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Dragonborn's horned helmet | You know it at a glance | Beat the dragon boss, Cinderjaw, 3 times | 2 |
+| An Elder Scroll | Rare knowledge, hard to read | 100 quests in a skill about reading or learning | 2 |
+| A sweetroll | Somebody always steals it | A gold day on your birthday or a date you choose | 1 |
+
+### The Witcher 3
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The wolf medallion | It hums when something is near | Beat 25 weekly bosses in total | 2 |
+| Two swords, steel and silver | The right tool for each job | Two quests on 60-day streaks at the same time | 2 |
+| A Gwent deck | Always time for one more round | Complete 50 side quests just for fun | 1 |
+
+### Clair Obscur: Expedition 33
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The expedition armband and journal | "For those who come after" | 33 gold days | 2 |
+| Gustave's Lumina Converter | Small gains that make the whole team stronger | 5 skills at level 10 | 2 |
+| The baguette | A real weapon, and a very good joke | 33 cooking or food quests | 1 |
+
+### Balatro
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Joker | One card changes everything | Double your best day ever by XP | 1 |
+| A royal flush | The perfect hand | 5 perfect days in one week | 1 |
+| A gold stake chip | Won on the hardest setting | A gold month: every week in it gold | 2 |
+
+## Books and films
+
+### The Lord of the Rings
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The One Ring | The longest road, carried to the end | A quest every day for a year | 3 |
+| Andúril | The broken blade, made whole again | Return after a month away and earn 4 gold weeks | 3 |
+| The Phial of Galadriel | A light when all other lights go out | 7 gold days in the darkest week of winter | 1 |
+| The mithril shirt | Light as a feather, hard as dragon scales | 60 days without needing a shield | 2 |
+
+## Titles
+Earned with an item and worn under the hero's name. Drafts: Tarnished, Dragonborn, One-Armed Wolf, Nightfarer, Hunter of the Fifth Fleet, Ring-bearer, Hero of the Wild, Knight of Hallownest, Hearthian, The Professor, Protector of Pharloom, Princess of the Underworld or Prince of it, Ghost of Sparta, Outlaw, White Wolf, Expeditioner, High Roller.
+
+## Things to know before building
+- **Best first set:** the ★ items, 27 in all. Add the others in batches, as with companions.
+- **Two drafts overlap with achievements** the app already has: "The Gilded" (30 gold days) and "Year of the Hero" (a quest every day for a year). A feat could add the item to the same moment.
+- **Some need new counting:** minutes on a quest, a date chosen by the owner, skills grouped by theme, best weeks in a row. The rest can be worked out from the log and what is saved.
+- **The numbers are guesses.** Try them against real saves, so that level 3 is truly rare and level 1 is not a gift.
+- **Check each object against pictures before drawing it.** The newest games were looked up online in December 2026, mostly on fan sites that don't always agree: Fortune's Weave, GTA VI, Slay the Spire 2, Nightreign, and parts of Hades II and Monster Hunter Wilds. The others are mostly from general knowledge.
