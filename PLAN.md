@@ -18,16 +18,11 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 - **Four new bosses** with it: the Lord of the Lidless Tower, the Whispering Lich, the Queen of Five Storms and the Old King of the Deep. Each leaves a relic of one of the first six, and a trophy that stands on a pole beside the tent.
 - **Livelier bosses:** on the boss screen they blink, flinch when tapped and have something drifting around them. Beaten ones sleep.
 - The Trophy Hall achievement now asks for six different bosses, so nobody loses it as more are added.
-
-## Under way
-- **The camp makeover**, on branch `claude/dazzling-pasteur-jf46gp`: a check of everything in the camp, redrawn to match the 16-bit companions and bosses, in batches with before and after pictures.
-  1. **Buildings: live since 2026-12-23.** Tent, fire pit, forge, garden and watchtower at every level, with flags and lamp light.
-  2. **Small things: live since 2026-12-23.** The 9 decorations, 6 keepsakes, gear stand, 4 boss trophies, hoard chest, bounty board, egg (now in a nest, with light through the cracks) and streak shields. The same drawings show in the camp and on their screens.
-  3. **The land: built, waiting for the owner to look.** Sky with a real sunset, sun and moon, ribbed mountains with snow, trees that change with the season, flowers, leaves and stones on the ground, clouds, and the three boss scenes (mushroom forest, volcano, northern lights).
+- **The camp makeover, in 16-bit.** Buildings at every level, with flags and lamp light. The decorations, keepsakes, gear stand, boss trophies, hoard chest, bounty board, egg in a nest and streak shields, in the camp and on their screens. And the land: sky with a real sunset, sun and moon, snowy mountains, trees and ground that change with the season, clouds, and the three boss scenes.
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
-   - New places start from the standard set by the camp makeover (under way).
+   - New places start from the standard set by the camp makeover.
 2. **Boss tab.** Asked for by the owner. A tab with a big boss and companions fighting it, where you can see what each one does (healing, extra damage and so on). Ideas and what to settle are in `PROGRESSION.md`, with keeper ranks and a fierce boss by choice as later steps.
 3. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next.
 4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
