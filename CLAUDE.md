@@ -23,7 +23,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 06-layout.css | Camp dock, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
 | 10-basics.js | `RULES`, dates, `esc`, `fmt` |
 | 11-icons.js | `ICONS`: every icon as a 16x16 grid with light and dark tones; `svg(name)` draws one in the text colour around it. Sizes are in 06, in steps of 5.333px |
-| 15-sprite-art.js, 16-boss-art.js | Pixel art as text grids (`SPR`); bosses and portrait frames |
+| 15-sprite-art.js, 16-boss-art.js | Pixel art as text grids (`SPR`); boss colours and portrait frames |
 | 18-companions.js | Drawing sprites, `petDefs()`, names, tiers |
 | 19-companion-models.js | `MODELS`: companions redrawn in 16-bit from lit shapes, 48x48, with 12 frames of movement. `MODKIT` holds the drawing tools. Redraw more by adding a function in a `19-models-*.js` file. Friend cards and the star map keep the old grid (`flat:true`) |
 | 19-models-level5.js | The 13 other companions found at level 5, drawn the same way |
@@ -33,10 +33,11 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 19-models-level15a.js | The 13 legendary beasts of the level 15 tier, pegasus to fenrir. `wing()` draws feathered wings |
 | 19-models-level15b.js | The 12 giants and monsters of the level 15 tier, titan to emperorslime |
 | 19-models-level15c.js | The 12 magic folk and spirits, vampire to tengu, and the lich (reading skills only). With these, every companion is redrawn |
+| 19-models-bosses.js | The six weekly bosses in 16-bit: 64x64 on the boss screen, 48x48 in the camp (`n`). `lift` raises one above the trees, `fit` keeps it inside its picture. `bossAlive()` in 25 moves the big one |
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
-| 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, trophies (scenes are drawn in 55, `THEMES`) |
+| 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty. Added up in `bossHits()` (25) |
 | 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
 | 27-vow.js | The morning vow: `VOW` numbers, card, screen, wax seal |

@@ -7,24 +7,33 @@ What is live, what may come next, and what was decided. Kept here so any session
 ## Live (as of 2026-12-23)
 First-week egg, automatic XP, streak shields, growing camp, quests on chosen days, companion expeditions, weekly boss with trophies, companion skills, morning vow, star map, stories with two endings, the road back, boss relics and gear.
 
-Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then the level 10 tier, in two batches, and the 13 legendary beasts and 12 giants and monsters of the level 15 tier. All 46 line icons redrawn as pixel icons.
+Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then the level 10 tier in two batches, and the level 15 tier in three: beasts, giants, and magic folk with the lich. All 111 companions are redrawn. All 46 line icons redrawn as pixel icons.
 
 Owner's choices: every boss win leaves a relic, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
 
 ## Under way
-- **The last 16-bit companions**, on branch `claude/gracious-brahmagupta-7ha4w7`, waiting for the owner's yes: the 12 magic folk and spirits, and the lich, which only comes to reading skills. With these, all 111 are redrawn. They move only at the camp so far, not on the companion screens.
+- **The steady boss**, approved and built on branch `claude/sleepy-maxwell-ulwi8v`, in a pull request the owner can merge to put it online. Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
+- **The six bosses in 16-bit**, in the same pull request. They move in the camp and on the boss screen.
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
-2. **Boss tab and fair progression.** Asked for by the owner. A tab with a big boss and companions fighting it, where you can see what each one does (healing, extra damage and so on). And a boss that doesn't get harder because you are consistent. Ideas, an audit and what to settle are in `PROGRESSION.md`. Suggested order: the steady boss first (small), then the tab.
-3. **Monthly recap.** The month on one page.
-4. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
-5. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
+2. **Boss tab.** Asked for by the owner. A tab with a big boss and companions fighting it, where you can see what each one does (healing, extra damage and so on). Ideas and what to settle are in `PROGRESSION.md`, with keeper ranks and a fierce boss by choice as later steps.
+3. **New bosses, and choosing your boss.** Asked for by the owner. The six bosses are redrawn, so next come a bounty board to choose who you fight each week, and new bosses inspired by iconic villains, always as our own version with its own name and look. The list of 114 drafts and how choosing could work are in `BOSSES.md`.
+4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
+5. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+6. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
 
 ## Later: feats of strength (the owner wants this; not started)
 One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
 
-**The running list is in `FEATS.md`:** items, titles and draft feats for each game, film and book the owner loves. It also holds the owner's idea for guest bosses: famous monsters from those games as weekly bosses, with a head or trophy to mount at the camp. Add to it whenever the owner names something. The owner wants the work under way finished first.
+**Getting the item should feel like a moment** (asked for by the owner). It never just appears in the trophy room:
+- Completing a feat drops a chest into the camp. It lands with a thump and waits there, glowing, until you tap it.
+- Tapping plays a treasure opening: the chest shakes, bursts open in light, and the item rises out with its name, its story and the feat you did.
+- Only then does it go to the trophy haul, with **the date the feat was completed**. That is the day of the last quest it needed, not the day the chest was opened.
+- Suggested: several feats at once wait as several chests, opened one by one. An unopened chest is never lost. Feats already done in the past come as chests too, with their real dates from the log. People who turn off movement on their phone get the same reveal without the shaking.
+- The boss hoard chest (`hoardChest()` in 25-boss.js) is a start for the drawing, but this one should look different and richer, so the two are never mixed up.
+
+**The running list is in `FEATS.md`:** items, titles and draft feats for each game, film and book the owner loves. Bosses from the same worlds are in `BOSSES.md`. Add to it whenever the owner names something. The owner wants the work under way finished first.
 
 **To settle before building**
 - Which feat earns which item, and the final list.

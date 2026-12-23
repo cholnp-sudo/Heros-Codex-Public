@@ -83,3 +83,6 @@
 .ach.achbig .badge .pxi{width:42.667px;height:42.667px}
 .coin.xl .pxi{width:64px;height:64px}.medaldrop .coin.xl .pxi{width:48px;height:48px}
 svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
+/* The chest of embers a beaten boss leaves behind. */
+.hoard{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid rgba(217,173,85,.45);background:rgba(217,173,85,.07)}
+.hoard>svg{flex:none;image-rendering:pixelated}.hoard .field{flex:1;min-width:0}

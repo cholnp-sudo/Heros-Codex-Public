@@ -1,0 +1,283 @@
+# Bosses: the full list
+
+A future feature, not started. `PLAN.md` says where it fits. This file is the running list of weekly bosses inspired by the games, books and films the owner loves: **add one here whenever the owner names it.** No personal details: this file is public.
+
+- **114 bosses from 35 worlds.** All drafts: the owner picks. The owner named Sauron, Vecna, Tiamat, King Ghidorah, Godzilla and Radon; the rest are suggestions.
+- ★ marks the 31 suggested first, most of all for how well they would look as pixel art and how different they are from each other.
+- **Always our own version** in the app: our name, our shape and our colours. Never copy game art, logos, music or quotes. The original's name stays in this file and never appears in the app. Even a new name isn't enough if the drawing is a copy, so change the look too.
+- Every boss stands for an excuse, like the six the app has now. That is what makes them ours.
+- No late story twists in this list. Keep it that way, above all for the newest games.
+- Check each one against pictures before drawing it. Looked up online in December 2026, mostly on fan sites: Silksong, Slay the Spire 2, Nightreign, Monster Hunter Wilds, Hades II, Clair Obscur, Fortune's Weave, GTA VI, Borderlands 4. The rest is mostly from general knowledge.
+
+## Choosing your boss
+The owner's idea: each week you choose the boss you want to fight. Suggested, not settled:
+- **A bounty board on Monday.** Three posters, each with the boss, its excuse and its trophy. Tap one and it comes to your camp. Three is easy to pick from on a phone; the full list lives in a book of bosses that fills up as you beat them.
+- **All three have the same health.** The choice is about taste and trophies, never about which is easier. The steady boss rules stay as they are.
+- **No choice, no problem.** Finish a quest first and the top poster comes by itself, so no damage is ever lost.
+- **New ones first,** and one that got away can come back on a poster. Once beaten, a boss can be called again from the book.
+- **Relics.** Gear needs relics from the six bosses of today. So each new boss belongs to one of those six families and leaves its relic, plus its own trophy to mount at the camp. The poster shows both.
+- **The excuse could help you choose:** pick the one that sounds most like your week.
+
+**Order of work.** The six bosses of today are redrawn in 16-bit. Next comes the board with those six and a first batch of new ones, then more in batches, as with the companions. The app's six stay.
+
+## Hollow Knight
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The False Knight | The Borrowed Armor | A tiny grub inside a huge dented suit | "I'm only pretending to be good at this" | A cracked helm |
+| Grimm | The Midnight Ringmaster | A tall moth in a cloak of red flame | "The show can't start until everything is perfect" | A scarlet lantern |
+| The Mantis Lords | The Three on Their Thrones | Three thin blades of insects, bowing before they strike | "They're all better than me" | A bone claw |
+| The Dung Defender | The Merry Mudknight | A round, laughing beetle throwing mud | "It's a mess, so why start" | A very smelly medal |
+
+## Hollow Knight: Silksong
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The Bell Beast | The Runaway Bell | A long-horned beast crusted with old bells | "I'll go when I hear the bell" | A bell that still rings |
+| The Last Judge | The Judge at the Gate | A tall robed guard swinging a burning censer | "I don't deserve a break or a win" | The censer |
+| The Cogwork Dancers | The Clockwork Pair | Two brass dancers, always in step | "I can't do it without a partner" | A wind-up key |
+| Lace | The Laughing Needle | A pale, quick fencer in white | "I was only joking about that goal" | A white pin |
+
+## Baldur's Gate 3
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| Raphael | The Devil with a Contract | A smiling gentleman whose shadow has horns | "Just sign here, and pay for it tomorrow" | A burnt contract |
+| Auntie Ethel | The Sweet Old Hag | A kind grandmother, until the green skin shows | "Have one more, dearie" | A jar with an eye |
+| Grym | The Forge That Woke Up | A giant of dark metal, glowing when hot | "I only work under pressure" | A cooling ingot |
+
+## Outer Wilds
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The anglerfish | The Light in the Fog | A vast mouth behind one small friendly light | "Just one quick look at my phone" | Its glowing lure |
+| The black hole inside a planet | The Hollow World | A cracked shell with darkness turning inside | "My time just disappears" | A floating shard |
+
+## Hades II
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Chronos | The Thief of Time | An old giant in gold, sand running from his hands | "I don't have time" | His stopped watch |
+| Scylla and the Sirens | The Loudest Band Below | A sea singer, a drummer and a lute player | "I can't focus with this song on" | A shell microphone |
+| Polyphemus | The Shepherd with One Eye | A one-eyed giant and his sheep | "I didn't see it on the list" | A golden fleece |
+| Typhon | The Mountain of Storms | A storm with far too many arms and mouths | "Everything is happening at once" | A bottled gale |
+
+## Monster Hunter: World
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Rathalos | The King of the Skies | A red fire wyvern, wings wide | "I need better gear first" | Its head and a wing |
+| Nergigante | The Beast That Grows Back | A black dragon whose spikes break and regrow | "It just keeps coming back" | A white spike |
+| Bazelgeuse | The Uninvited Guest | A fat flying wyvern dropping glowing scales | "Something else came up" | A scale that ticks |
+| Deviljho | The Endless Appetite | A hulking green jaw on two legs | "One more snack, then I'll start" | A chewed drumstick |
+
+## Monster Hunter Wilds
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Arkveld | The Chained Wing | A pale wyvern whipping long chains | "I'm chained to my old ways" | A broken link |
+| Rey Dau | The Storm on the Plains | A golden wyvern whose horns fire lightning | "I'll wait for a flash of inspiration" | A forked horn |
+| Nu Udra | The Burning Octopus | A black oil-soaked octopus on fire | "I've got my hands full" | A smoking tentacle |
+| Jin Dahaad | The Frozen Colossus | A huge icy sea dragon with an iron face | "It's too cold to get up" | A block with a scale inside |
+
+## Terraria
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| The Eye of Cthulhu | The Watching Eye | One enormous eye trailing red threads | "What will people think?" | The eye in a jar |
+| ★ The Wall of Flesh | The Wall That Walks | A whole wall with eyes and a mouth, coming closer | "The deadline is still far away" | A brick that blinks |
+| Skeletron | The Skull at the Door | A giant skull with two loose hands | "I'll do it after dark" | A bony finger |
+| King Slime | The Crowned Slime | A mountain of blue jelly in a tiny crown | "I'm too comfortable to move" | A sticky crown |
+
+## Slay the Spire 2
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The Insatiable | The Bottomless Worm | A sand worm, and the sand sliding toward it | "I've already sunk too far" | A jar of moving sand |
+| Kaiser Crab | The Emperor of Claws | A giant crab, each claw with a mind of its own | "I only ever go sideways" | One proud claw |
+| The Waterfall Giant | The Boiling Falls | A giant of water and steam about to burst | "I'll hold it all in until it blows" | A hot kettle |
+| The Queen | The Queen of the Last Floor | A cold royal figure high above | "I've come this far, that's enough" | A black ribbon |
+
+## Elden Ring
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Margit, the Fell Omen | The Gatekeeper with the Golden Cane | A horned old man on a stormy bridge | "Give up those silly ambitions" | His broken cane |
+| Malenia | The Undefeated Swordswoman | A one-armed knight in a winged helm | "I must never lose, not even once" | A golden arm |
+| Radahn | The General on the Small Horse | A mountain of a man on a very thin horse | "I have to carry it all alone" | A lion mane |
+| The Fire Giant | The Last Giant of the Snow | A limping giant tending one great flame | "I'm the only one still doing this" | A coal that never cools |
+
+## Elden Ring Nightreign
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Gladius | The Hound of Three Minds | Three wolf heads and one chained sword | "I can't decide what to do first" | One of three collars |
+| Libra | The Goat with the Scales | A robed goat with a golden balance | "I was good today, so I've earned a week off" | A tipped scale |
+| Maris | The Drifting Deep | A great sea creature of veils and mist | "I'll just rest my eyes" | A sleeping pearl |
+| Caligo | The Fog on the Ice | A pale ice dragon in the mist | "I can't see where this is going" | A frozen breath |
+
+## Sekiro
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The Guardian Ape | The Ape That Got Up Again | A white ape who will not stay down | "I already did this once" | The great blade from its neck |
+| The Great Serpent | The White Snake of the Valley | A snake as long as the valley | "If I don't move, it will go away" | A shed scale |
+| Lady Butterfly | The Lady of Paper Moths | An old warrior on wires, in a cloud of moths | "I was better when I was young" | A paper moth |
+
+## Fire Emblem: Three Houses
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| The Death Knight | The Rider at Midnight | A horned knight on an armoured horse | "I'll stay up a little longer" | His horned mask |
+| The Flame Emperor | The Mask of Flames | A masked ruler in red and white | "Nobody can know I'm struggling" | A cracked mask |
+
+## Fire Emblem: Fortune's Weave
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| Cetus | The Tyrant of the Sea | A sea monster as big as a harbour | "I'm in over my head" | A barnacled tooth |
+| A rukh | The Bird That Blots Out the Sun | An eagle the size of a ship | "My big plans are all up in the air" | A feather as long as a spear |
+| Lind | The Lord of the Long Spear | A grim general with a wall of spears | "There's no point in arguing with the past" | A bent spearhead |
+
+## Zelda: Breath of the Wild
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ A lynel | The Lion of the High Plain | A lion centaur with a bow and a great blade | "I'll sneak around it" | Its mane and horns |
+| A hinox | The Sleeping Giant | A one-eyed giant asleep on his belly | "Five more minutes" | A huge toenail |
+| A guardian | The Old Machine | A six-legged machine with one red beam | "The screen has got me" | A blue screw |
+
+## Zelda: Tears of the Kingdom
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| Colgera | The Worm in the Blizzard | A flying armoured creature of ice, circling in the storm | "I'm going round in circles" | A ring of ice |
+| A gleeok | The Bridge Dragon | Three heads of fire, frost and thunder | "I'm hot and cold about this" | Three horns in a frame |
+
+## Zelda: Phantom Hourglass
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| Bellum | The Drinker of Hours | A many-eyed squid wrapped around a ghost ship | "The day has already run out" | A cracked hourglass |
+| Crayk | The Hermit Crab You Can't See | An invisible crab whose eyes you borrow | "Nobody notices what I do" | A clear shell |
+
+## Zelda: Twilight Princess
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Stallord | The Spinning Skeleton | A giant horned skeleton rising out of the sand | "I thought I had finished this" | A spinning top of bone |
+| Zant | The King in the Tall Helmet | A strange king who twitches and copies others | "I'll do it exactly the way they do" | His odd helmet |
+| Blizzeta | The Lady in the Cold Mansion | A gentle host turned into a palace of ice | "I'm too kind to say no" | A bowl of frozen soup |
+
+## Red Dead Redemption 2
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The legendary bear | The Old Bear of the North | A huge scarred grizzly in the snow | "It's warm in bed" | Its head on a plaque |
+| The legendary wolf | The Pale Wolf | A white wolf watching from the trees | "I'm a lone wolf, I don't need help" | A white pelt |
+
+## Grand Theft Auto VI
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The giant crab, Karkinos | The Crab Under the Pier | A crab the size of a beach house | "Some other day, when the tide is right" | A claw with a parking ticket |
+| The swamp alligator | The Boss of the Swamp | An old alligator in sunglasses | "I'm just floating today" | Cracked sunglasses |
+
+## God of War (2018)
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Hræzlyr | The Lightning on the Mountain | A blue dragon crackling with sparks | "The goal is too high up" | A sparking tooth |
+| Baldur | The Man Who Feels Nothing | A thin, tattooed stranger who shrugs off every blow | "I don't feel like it" | A bent arrow |
+| Sigrun | The Queen of the Winged Guard | A masked valkyrie with wings like blades | "I can't afford a single mistake" | A steel feather |
+
+## God of War Ragnarök
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Thor | The Tired Thunderer | A massive, tired man with a hammer | "I'll just be angry about it instead" | A dented mug |
+| Garm | The Wolf Who Broke the World | A giant wolf dragging a broken chain | "I bit off more than I could chew" | A link as big as a door |
+| Níðhögg | The Root Biter | A long dragon gnawing at a great tree | "It's one small bad habit, it won't hurt the tree" | A chewed root |
+
+## Skyrim
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Alduin | The World-Eater's Shadow | A black, spined dragon | "What's the point anyway?" | A black dragon skull |
+| A dragon priest | The Floating Mask | A dry old priest in a metal mask | "We've always done it this way" | A dented metal mask |
+| A giant with mammoths | The Giant Who Hits You into the Sky | A calm giant with a very big club | "I tried once and it went badly" | A mammoth tusk |
+
+## The Witcher 3
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The griffin | The Crossroads Griffin | Half eagle, half lion, all temper | "I'll wait until the danger passes" | Its head on a hook |
+| The Crones | The Three Ladies of the Bog | Three awful sisters stirring one pot | "Everyone says it won't work" | A braid of hair |
+| Eredin and the Wild Hunt | The Winter Rider | A skeletal rider in black armour, with frost behind him | "I've got a hundred things chasing me" | A frozen horn |
+| A leshen | The Deer Skull in the Woods | A tall figure of roots with a deer skull and crows | "I've lost my way" | A moss-grown antler |
+
+## Clair Obscur: Expedition 33
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The Paintress | The One Who Paints the Numbers | A giant grey figure sitting by a tall glowing stone | "I'm too old to start" | A brush with wet paint |
+| Goblu | The Flower with a Temper | A big blue creature that grows flowers | "I'll start when spring comes" | A flower that sulks |
+| The Dualliste | The Duellist in the Robe | A thin four-armed duellist in golden armour | "I have to beat somebody" | A golden sleeve |
+| The Lampmaster | The Keeper of Lamps | A floating tangle of arms and lamps | "I'll wait until the light is right" | A warm lamp |
+
+## Balatro
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| The Wall | The Twice-Tall Wall | A wall with a grin, twice as tall as it should be | "The target is too high" | A cracked chip |
+| The Needle | The One-Chance Needle | One thin needle with a tiny hat | "I only get one shot at this" | A bent needle |
+| Crimson Heart | The Fickle Heart | A red heart that keeps switching things off | "I've lost interest again" | A half-mended heart |
+
+## Oblivion
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Mehrunes Dagon | The Lord Beyond the Gate | A four-armed red giant stepping out of a fiery gate | "Everything is on fire" | A shard of the gate |
+| The Gray Prince | The Champion of the Arena | A pale champion in the sand | "I've already peaked" | An arena banner |
+
+## Borderlands (the series)
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Handsome Jack | The Man in the Mask | A smug man in a mask and a nice waistcoat | "I'm already perfect" | His mask |
+| Crawmerax | The Crawling Mountain | A crab-like horror with glowing weak spots | "It's impossible, so why try" | A purple eye |
+| Terramorphous | The Thousand Cuts | A monster of tentacles in a deep pit | "A thousand little things got in the way" | A tentacle tip |
+| The Timekeeper | The Keeper of the Schedule | A calm ruler with a planet of clocks | "My schedule won't allow it" | A cog |
+
+## RuneScape
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ TzTok-Jad | The Ember Colossus | A huge volcanic beast with a burning mouth | "It's too big to even start" | Its smoking head |
+| The King Black Dragon | The Black Dragon with Three Heads | A classic black dragon, three times over | "I'll do three things at once" | A heavy black scale |
+| Zulrah | The Serpent of Changing Colours | A swamp snake that turns green, red and blue | "I keep changing my plan" | A three-coloured fang |
+
+## Ghost of Tsushima
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Khotun Khan | The Polite Conqueror | A calm war leader with a cup of wine | "It's easier to surrender" | His cup |
+| The Six Blades of Kojiro | The Six Straw Hats | Six duellists in straw hats, one after another | "There's always another one waiting" | A straw hat |
+
+## The Last of Us Part I and Part II
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| The bloater | The Overgrown One | A giant covered in mushrooms | "I've left it too long now" | A fungus in a sealed jar |
+| The clicker | The One That Listens | A blind, clicking shape in the dark | "If I'm quiet, nobody will ask" | A mushroom cap |
+
+## Marvel's Spider-Man and Spider-Man 2
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Venom | The Clinging Shadow | A black, dripping shape with a wide grin | "The bad habit feels good" | A black scrap that still moves |
+| Doctor Octopus | The Professor with Too Many Arms | A scientist with four metal arms | "I can fix everything myself" | A metal claw |
+| The Lizard | The Thing in the Sewer | A huge lizard in a torn lab coat | "I'm just not myself today" | A torn sleeve |
+
+## The Lord of the Rings (and The Hobbit)
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ The Balrog | The Shadow Under the Bridge | A giant of smoke and flame on a narrow bridge | "I can't get past this" | A burning whip |
+| ★ Sauron | The Lord of the Lidless Tower | A towering dark lord in spiked armour | "I need to watch everything before I begin" | His spiked helm |
+| Shelob | The Mother of Webs | A giant old spider in a dark tunnel | "I'm all tangled up" | A phial of light |
+| The Witch-king | The Crown with No Face | An empty crown on a flying beast | "No one could possibly do this" | A broken iron crown |
+| Smaug | The Dragon on the Gold | A red-gold dragon asleep on treasure | "I'm saving it for a special day" | One stolen cup |
+
+## Dungeons & Dragons
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Vecna | The Whispering Lich | A crowned skeleton missing one hand and one eye | "I'll do it once I know every secret" | A withered hand holding an eye |
+| ★ Tiamat | The Queen of Five Storms | A dragon with five heads, each a different storm | "I have five things to do, so I'll do none" | One of five heads |
+| A beholder | The Court of Eyes | A floating ball of eyes that all disagree | "I need to look at it from every side" | An eye on a stalk |
+| Demogorgon | The Prince of Two Minds | A two-headed ape with tentacles for arms | "Part of me wants to" | Two small crowns |
+| Strahd | The Count in the Fog | An elegant vampire at a castle window | "I'm more of a night person" | A wine-red cloak |
+| A mind flayer | The Thinker with Tentacles | A robed figure with a squid's face | "I'm overthinking it" | A brain in a jar |
+| A gelatinous cube | The Tidy Cube | A clear cube with old swords floating inside | "I'll clean the whole house first" | A cube with a boot in it |
+
+## Giant monster films
+| Boss | Our version | How it looks | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ King Ghidorah | The Three-Crowned Storm | A golden dragon with three heads and huge wings | "I'm too tired, too busy and too late" | One golden scale crown |
+| ★ Godzilla | The Old King of the Deep | A giant sea lizard with glowing back fins | "One small step won't matter" | A glowing spine |
+| Radon (Rodan) | The Wind over the Volcano | A giant winged reptile above a crater | "I'll do it in a rush at the end" | A singed wing claw |
+
+## Better as companions
+| Creature | From | Our version | Idea |
+|---|---|---|---|
+| ★ Mothra | Giant monster films | The Lantern Moth | Decided: a companion. A gentle guardian. Her egg could hatch into a caterpillar that spins a cocoon and later comes out as a moth: a companion that changes as you keep going |
+| The skunk ape | GTA VI | The Shy One of the Swamp | It never attacks anyone |
+
+The app already has a companion called Kaiju. It should stay its own creature, with blue fins and a nose horn.

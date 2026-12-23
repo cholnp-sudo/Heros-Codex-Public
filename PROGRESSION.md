@@ -1,10 +1,10 @@
 # Boss tab and fair progression: ideas to settle
 
-Notes for the owner's request of 2026-12-23. Nothing here is built or approved yet. No personal details: this file is public.
+Notes for the owner's request of 2026-12-23. Suggested steps 1 to 3 (the steady boss) are approved and built; the rest is not approved yet. No personal details: this file is public.
 
 **The request.** A tab of its own for the boss fight, with a bigger boss and companions fighting it, where you can see who does what. And a progression that rewards being consistent without always asking for more: "I want it to encourage me to do better, but I also don't want it to punish me to do better."
 
-## What happens today
+## What happened before the steady boss
 - A boss's health is a share of the XP your quests could give that week. It starts at 60%, goes up 4 points after every win (to 80% at most) and down 5 after a loss (to 45% at least).
 - So winning makes the next fight harder, and planning more quests does too.
 - Companions, gear and stars push the other way, but the rising bar eats what they give.
@@ -88,8 +88,6 @@ Wins and gear already earned stay. A boss already here keeps its health; the cha
 
 ## To settle
 - Where the tab goes. There are five already (Quests, Skills, Trophies, Friends, Hero), and six is tight on a phone. Suggested: Boss takes the place of Trophies, with the trophies and medals inside it.
-- Steady bar: yes or no? And is 60% right?
 - Healer: mend a missed day, or keep By Your Side as it is?
 - Two helpers, and at a third of their skill?
-- Where the ceiling sits.
 - Does the Boss tab replace the bar on the Quests tab, or does the bar open the tab? Suggested: it opens the tab.

@@ -119,8 +119,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .bossmid .bar{height:7px;width:100%}
 .campbar .bossmid span{color:var(--fg);font-weight:700;line-height:1.2}
 .bar.hpfill>i{background:linear-gradient(180deg,#ff7a5c,var(--red-hi) 55%,var(--red-deep))}
-.bossbig{align-self:center;display:grid;place-items:center;width:210px;height:180px;background:radial-gradient(circle,rgba(229,69,46,.24),rgba(0,0,0,0) 68%)}
-.bossbig svg,.bosswon svg{image-rendering:pixelated}
+.bossbig{align-self:center;display:grid;place-items:center;width:220px;height:196px;background:radial-gradient(circle,rgba(229,69,46,.24),rgba(0,0,0,0) 68%)}
+.bossbig svg,.bossbig canvas,.bosswon svg{image-rendering:pixelated}
 .bossbig.dead{filter:grayscale(.85) brightness(.7)}
 .finds .on{border-color:var(--gold);background:rgba(217,173,85,.14)}
 .finds .on small{color:var(--gold)}
@@ -813,6 +813,9 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .ach.achbig .badge .pxi{width:42.667px;height:42.667px}
 .coin.xl .pxi{width:64px;height:64px}.medaldrop .coin.xl .pxi{width:48px;height:48px}
 svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
+/* The chest of embers a beaten boss leaves behind. */
+.hoard{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid rgba(217,173,85,.45);background:rgba(217,173,85,.07)}
+.hoard>svg{flex:none;image-rendering:pixelated}.hoard .field{flex:1;min-width:0}
 </style>
 
 <div id="app"></div>
@@ -835,7 +838,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-2056';
+const APP_VERSION = '2026.12.23-2119';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -4001,183 +4004,14 @@ gargoyle: { pal:{a:[210,12,46], c:[210,10,62], d:[215,15,28], y:[40,25,75]}, e:'
 };
 
 /* ============ Weekly boss art ============ */
-// Same format as SPR in 15-sprite-art.js: the left half of each row, mirrored. e is the glowing eyes.
+// Only their colours: the bosses themselves are models in 19-models-bosses.js.
 Object.assign(SPR, {
-boss_toad: { pal:{a:[96,38,34], c:[62,42,66], x:[104,44,20], y:[44,82,54]}, e:'#ffd23e', rows:[
-"............y..y",
-"............yy.y",
-"............yyyy",
-".....aaaa...yyyy",
-"....aaaaaa.aaaaa",
-"...aaneeeaaaaaaa",
-"...aaneeeaaaaaaa",
-"....aaeeaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"..aaxxaaaaaaaaaa",
-"..aaxaaaaaaaanaa",
-"..aaaaaaaaaaaaaa",
-"..annnnnnnnnnnnn",
-"..aacwcccccccccc",
-"..aaaccccccccccc",
-"...aaacccccccccc",
-"..aaaaaacccccccc",
-".aaxxaaacccccccc",
-".aaxxaaacccccccc",
-"aaaaaaaacccccccc",
-"aaaaaxaccccccccc",
-"aaaaaaaccccccccc",
-"aaxxaaaacccccccc",
-"aaxxaaaaaccccccc",
-".aaaaaaaaaaccccc",
-".aaaaaaaaaaaaccc",
-"xxaxxaa.xaxxaaaa"]},
-boss_bramble: { pal:{a:[128,34,24], d:[30,34,30], x:[32,30,46], y:[348,70,52]}, e:'#ff9a2e', rows:[
-"..x....x........",
-"..xx...x...x....",
-"...x..xx..xx....",
-"x..xx.x...x.....",
-"xx..xxx..xx.....",
-".xxxxxx..x......",
-"...xxxxxxx...aaa",
-"......xxxxxaaaaa",
-"........xxaaaaaa",
-".....aa.aaaaaaaa",
-"....aaaaaaddaaaa",
-".....aaadeedddaa",
-"......aadeeedddd",
-".....aaaaddeeddd",
-"....aaaaaadddddd",
-"...aayaaaaaddddd",
-"..aayyyaaaaaddnn",
-".aaaayaaaaaaadnn",
-".aaaaaaaxaaaaadd",
-"aaaxaaaaaxaaaaaa",
-"aaaaxaaaaaxaaaaa",
-"aaaaaxaaaaayaaaa",
-"aaaaaaaaaayyyaaa",
-".aaxaaaaaaayaaxa",
-".aaaxaaxaaaaaaax",
-"..aaaaaaxaaaaaaa",
-"..ddda..adddaaaa",
-"..ddd....ddd...."]},
-boss_yeti: { pal:{a:[206,38,82], c:[214,34,46], d:[204,40,92], x:[222,22,30]}, e:'#7af0ff', rows:[
-"...xx...........",
-"..xx............",
-"..xxx....aaaaaaa",
-"...xxx.aaaaaaaaa",
-"....xxxaaaaaaaaa",
-"......aaaaaaaaaa",
-".....aaaaacccccc",
-".....aaaaaaacccc",
-".....aaaceeaaccc",
-".....aaacceeeccc",
-".....aaaccceeccc",
-"....aaaacccccccn",
-"....aaaaccnnnnnn",
-"...aaaaaccnwnnnn",
-"...aaaaaaccnnnww",
-"..aaaaaaaacccccc",
-".aaaaaaaaaaaaaaa",
-"aaaaaaaaaaaaaaaa",
-"aaaaaaaaaaaadddd",
-"aaaaaaaaaaaddddd",
-"aaaaa.aaaadddddd",
-"aaaaa.aaaadddddd",
-"aaaaa.aaaadddddd",
-"ccccc.aaaaaddddd",
-"ccccc.aaaaaaaaaa",
-".c.cc..aaaaaaaaa",
-".......aaaaaaa.a",
-"......cccccccc..",
-"......cccccccc.."]},
-boss_golem: { pal:{a:[36,8,46], x:[30,10,26], y:[176,82,58], d:[92,40,34]}, e:'#5ff5e0', rows:[
-"..........dddddd",
-".........ddaaaaa",
-".........aaaaaaa",
-".........axxxxxx",
-".........axeeexx",
-".........axeeexx",
-".........aaaaaaa",
-"...dddd..aaxxxxx",
-"..ddaaadaaaaaaaa",
-".daaaaaaaaaaaaaa",
-".aaaaaaaxaaaaaaa",
-"aaaaaaaaxaaaaaay",
-"aaaaaaaaxaaaaayy",
-"aaaxaaaaxaaaayya",
-"aaaaaaaaxaaaayaa",
-".aaaaaaxxaaaayya",
-".xxxxxx.xaaaaayy",
-".aaaaaa.xaaaaaay",
-"aaaaaaa.xaaaaaaa",
-"aaaaaaa..xaaaaaa",
-"aayaaaa..xxxxxxx",
-"ayyaaaa..aaaaaaa",
-"aaaaaaa.aaaaaaaa",
-"aaaaaaa.aaaaaa..",
-".aa.aa..aaaaaa..",
-"........xaaaaa..",
-".......aaaaaaa..",
-".......aaaaaaa.."]},
-boss_dragon: { pal:{a:[4,66,38], c:[30,78,56], x:[352,50,22], y:[42,60,72]}, e:'#ffe14a', rows:[
-".........yy.....",
-"..........yy....",
-"x.........yyaaaa",
-"xx.........aaaaa",
-"xxx.......aaaaaa",
-"xxxx......aeeaaa",
-"xaxxx.....aeeeaa",
-"xaxxxx....aaaeaa",
-"xxaxxxx....aaaaa",
-"xxaxxxxx...aaaaa",
-"xxxaxxxxx..aanaa",
-"xxxaxxxxx.aaaaaa",
-"xxxxaxxxx.awnwnn",
-"xxxxaxxxxx.ncccc",
-"xx.xxaxxxx.awnwn",
-"x..xxaxxxx..aaaa",
-"...x.xaxxaaaaacc",
-".....xxaaaaaaccc",
-"......xaaaaacccc",
-".......aaaaacccc",
-"......aaaaaccccc",
-"......aaaaaccccc",
-".....aaaaaaccccc",
-".....aaaaaaacccc",
-".....aaaaaaacccc",
-"......aaaaa.accc",
-".....aaaaaa...aa",
-".....yayay......"]},
-boss_king: { pal:{a:[46,22,78], d:[268,36,30], c:[272,40,18], y:[44,80,54], x:[350,74,46]}, e:'#7dff9a', rows:[
-".........y..y..y",
-".........yy.yy.y",
-".........yyyyyyy",
-".........yyxyyyx",
-".........aaaaaaa",
-"........aaaaaaaa",
-"........aannnnaa",
-"........aaneenaa",
-"........aaneenaa",
-"........aannnnaa",
-".........aaaaaan",
-".........aaaaaan",
-"..........anaana",
-"....dddd..anaana",
-"..dddddddd.aaaaa",
-".dddddddddddaaaa",
-".ddddddddddddddd",
-"ddddddddddddyddd",
-"dddddcdddddddydd",
-"ddddccddddddddyd",
-"ddddcdddddddddyx",
-"ddddcddddddddddy",
-"ddddccdddddddddd",
-"aaddccdddddddddd",
-"aaa.ccdddddddddd",
-"a.a.cdddddddcddd",
-"....cddddddcdddd",
-"....ddd.dddc.ddd",
-".....d...dd...dd"]},
+boss_toad: { pal:{a:[96,38,34], c:[62,42,66], x:[104,44,20], y:[44,82,54]} },
+boss_bramble: { pal:{a:[128,34,24], d:[30,34,30], x:[32,30,46], y:[348,70,52]} },
+boss_yeti: { pal:{a:[206,38,82], c:[214,34,46], d:[204,40,92], x:[222,22,30]} },
+boss_golem: { pal:{a:[36,8,46], x:[30,10,26], y:[176,82,58], d:[92,40,34]} },
+boss_dragon: { pal:{a:[4,66,38], c:[30,78,56], x:[352,50,22], y:[42,60,72]} },
+boss_king: { pal:{a:[46,22,78], d:[268,36,30], c:[272,40,18], y:[44,80,54], x:[350,74,46]} },
 });
 // A frame around your portrait, won from a boss: pixels on a 36 by 36 grid.
 function ringArt(id){
@@ -4634,9 +4468,9 @@ const MODELS = (()=>{
 })();
 const MOD_FRAMES = 12, modFrameMemo = {}, MOD_LIGHT = [-.5,-.66,.56], MOD_DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>((v+.5)/16-.5)*.14);
 // Work out one frame: which colour letter and tone (0 to 5, or -1 for the outline) every pixel gets. Colours come later, so every version of a companion shares this.
-function modelFrame(name, i){
-  const memoKey = name+i; if(modFrameMemo[memoKey]) return modFrameMemo[memoKey];
-  const M = MODELS[name].f(i/MOD_FRAMES), N = MOD_N, u = 100/N, SS = 3, parts = M.parts.slice().sort((a,b)=>b.top-a.top), decals = M.decals||[], glow = M.glow||{}, buf = Array(N*N).fill(null);
+function modelFrame(name, i, n){   // n: pixels across, for the bosses, which are drawn in two sizes
+  const N = n||MODELS[name].n||MOD_N, memoKey = name+'|'+N+'|'+i; if(modFrameMemo[memoKey]) return modFrameMemo[memoKey];
+  const M = MODELS[name].f(i/MOD_FRAMES), fit = MODELS[name].fit||1, ox = 50-50*fit, oy = 96-96*fit, u = 100*fit/N, SS = 3, parts = M.parts.slice().sort((a,b)=>b.top-a.top), decals = M.decals||[], glow = M.glow||{}, buf = Array(N*N).fill(null);
   const h = { z:0, x:0, y:0, w:0, t:0 };   // the last thing hit(): height, the way it faces, and how far along a tube
   function hit(p, x, y, segs){
     if(p.k===0){ const dx = x-p.x, dy = y-p.y, a = (dx*p.c+dy*p.s)/p.rx, b = (-dx*p.s+dy*p.c)/p.ry, q = 1-a*a-b*b; if(q<=0) return false; const w = Math.sqrt(q), nx = a/p.rx, ny = b/p.ry, nz = w/p.rz, L = Math.sqrt(nx*nx+ny*ny+nz*nz); h.z = p.z+p.rz*w; h.x = (nx*p.c-ny*p.s)/L; h.y = (nx*p.s+ny*p.c)/L; h.w = nz/L; h.t = 0; return true; }
@@ -4644,10 +4478,10 @@ function modelFrame(name, i){
     let inside = false, dm = 1e9, ex = 0, ey = 0; const Q = p.pts; for(let i=0,j=Q.length-1;i<Q.length;j=i++){ const ax = Q[j][0], ay = Q[j][1], bx = Q[i][0], by = Q[i][1], vx = bx-ax, vy = by-ay; if((ay>y)!==(by>y) && x<vx*(y-ay)/vy+ax) inside = !inside; const q = Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1))), dx = ax+vx*q-x, dy = ay+vy*q-y, d = Math.sqrt(dx*dx+dy*dy); if(d<dm){ dm = d; ex = dx/(d||1); ey = dy/(d||1); } }
     if(!inside) return false; const b = Math.max(0,1-dm/p.bev)*.75; h.x = ex*b+p.tilt[0]; h.y = ey*b+p.tilt[1]; h.w = Math.sqrt(Math.max(.05,1-h.x*h.x-h.y*h.y)); h.z = p.z+(1-b)*2; h.t = 0; return true; }
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){
-    const x0 = i*u, y0 = j*u, near = []; for(const p of parts){ const B = p.box; if(B[0]>x0+u || B[1]>y0+u || B[2]<x0 || B[3]<y0) continue;
+    const x0 = i*u+ox, y0 = j*u+oy, near = []; for(const p of parts){ const B = p.box; if(B[0]>x0+u || B[1]>y0+u || B[2]<x0 || B[3]<y0) continue;
       let segs = null; if(p.k===1){ segs = []; const cx = x0+u/2, cy = y0+u/2, R = p.R+u*.75; for(let s=0;s<p.P.length-1;s++){ const A = p.P[s], C = p.P[s+1]; if(Math.min(A[0],C[0])-R<cx && Math.max(A[0],C[0])+R>cx && Math.min(A[1],C[1])-R<cy && Math.max(A[1],C[1])+R>cy) segs.push(s); } if(!segs.length) continue; } near.push([p,segs]); }
     if(!near.length) continue; const sum = {}; let n = 0, zs = 0;
-    for(let b=0;b<SS;b++) for(let a=0;a<SS;a++){ const x = (i+(a+.5)/SS)*u, y = (j+(b+.5)/SS)*u; let z = -1e9, hx = 0, hy = 0, hw = 0, ht = 0, tp = null;
+    for(let b=0;b<SS;b++) for(let a=0;a<SS;a++){ const x = (i+(a+.5)/SS)*u+ox, y = (j+(b+.5)/SS)*u+oy; let z = -1e9, hx = 0, hy = 0, hw = 0, ht = 0, tp = null;
       for(const [p,segs] of near){ if(p.top<=z) break; if(hit(p,x,y,segs) && h.z>z){ z = h.z; hx = h.x; hy = h.y; hw = h.w; ht = h.t; tp = p; } } if(!tp) continue;
       let m = typeof tp.m==='function' ? tp.m(ht) : tp.m; for(const d of decals) if(d.on===tp.tag && d.test(x,y)) m = d.m;
       let l = .2+.72*Math.max(0,hx*MOD_LIGHT[0]+hy*MOD_LIGHT[1]+hw*MOD_LIGHT[2])-.07*hy; if(glow[m]) l = Math.max(l,glow[m]); const S = sum[m] = sum[m] || [0,0]; S[0]++; S[1] += l; n++; zs += z; }
@@ -4657,26 +4491,136 @@ function modelFrame(name, i){
     if(!b){ const o = at(x+1,y)||at(x-1,y)||at(x,y+1)||at(x,y-1); if(o) out.push([x,y,o.m,-1]); continue; }
     minX = Math.min(minX,x); maxX = Math.max(maxX,x); maxY = Math.max(maxY,y); let ao = 0; for(const [a,c,w] of [[-1,0,.5],[0,-1,1],[-1,-1,.7],[1,0,.35],[0,1,.2]]){ const o = at(x+a,y+c); if(o && o.z-b.z>4) ao = Math.max(ao,w); }   // shade where one part sits in front of another
     out.push([x,y,b.m, Math.max(0,Math.min(MOD_TONES-1,Math.floor((b.l-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)])))]); }
-  const open = [], shut = []; for(const e of M.eyes||[]) for(const [G,L] of [[e.px,open],[e.lid,shut]]){ const X = Math.round(e.x/u-G[0].length/2), Y = Math.round(e.y/u-e.px.length/2); G.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') L.push([X+i,Y+j,'#'+e.col[ch].map(v=>v.toString(16).padStart(2,'0')).join('')]); })); }
-  return modFrameMemo[memoKey] = { out, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats };
+  const open = [], shut = []; for(const e of M.eyes||[]) for(const [G,L] of [[e.px,open],[e.lid,shut]]){ const X = Math.round((e.x-ox)/u-G[0].length/2), Y = Math.round((e.y-oy)/u-e.px.length/2); G.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') L.push([X+i,Y+j,'#'+e.col[ch].map(v=>v.toString(16).padStart(2,'0')).join('')]); })); }
+  return modFrameMemo[memoKey] = { out, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats, N, glow };
 }
 // Shadows lean to violet and highlights to yellow, the way 16-bit games picked their colours.
 function modelTone([h,s,l], v){ const d = v-.55, to = (b,t) => h+(((b-h+540)%360+360)%360-180)*t; return hslc(d<0 ? to(285,Math.min(.34,-d*.55)) : to(52,Math.min(.4,d*.6)), s*(d<0?1-d*.1:1-d*.25), l+d*(d<0?l*1.15:(100-l)*.95)); }
 // One frame in its final colours: { out, open, shut } as [x, y, colour].
 function modelPixels(name, opts, i){
-  const F = modelFrame(name, i||0), sp = SPR[name], shiny = !!opts.shiny, hand = shiny && sp.shinyPal, shift = (shiny && !hand ? (sp.shinyShift!=null ? sp.shinyShift : 150) : 0)+(opts.hue||0), pal = Object.assign({}, hand ? sp.shinyPal : sp.pal, opts.pal||{}), memo = {};
+  const F = modelFrame(name, i||0, opts.n), sp = SPR[name], shiny = !!opts.shiny, hand = shiny && sp.shinyPal, shift = (shiny && !hand ? (sp.shinyShift!=null ? sp.shinyShift : 150) : 0)+(opts.hue||0), pal = Object.assign({}, hand ? sp.shinyPal : sp.pal, opts.pal||{}), memo = {};
   for(const k in pal) pal[k] = [pal[k][0]+shift, Math.min(100,pal[k][1]+(shiny?10:0)), Math.min(96,pal[k][2]+(shiny?4:0))]; const all = Object.assign({ w:[45,35,93], k:[255,25,9] }, F.mats ? F.mats(pal) : {}, pal);
   const col = (m,t) => memo[m+t] = memo[m+t] || (opts.locked ? (t<0?'#000':'#2c2522') : t<0 ? modelTone([all[m][0],all[m][1],all[m][2]*.55],0) : modelTone(all[m],t/(MOD_TONES-1)));
-  return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t)]), glowCol: modelTone(pal.a||pal.y,.85) };
+  return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t),m,t]), glowCol: modelTone(pal.a||pal.y,.85) };
 }
 function modelSVG(name, opts){
-  const N = MOD_N, width = opts.width||96, key = ['m',name,!!opts.shiny,!!opts.locked,opts.hue||0,JSON.stringify(opts.pal||'')].join('|'), P = sprSVG.memo[key] = sprSVG.memo[key] || (()=>{ const p = modelPixels(name,opts,0), eyes = {}; if(!opts.locked) p.open.forEach(e=>eyes[e[0]+','+e[1]] = e[2]); const out = p.out.map(([x,y,c])=>[x,y,eyes[x+','+y]||c]); return { ...p, out, paths:pixelPaths(out) }; })();
+  const N = opts.n||MODELS[name].n||MOD_N, width = opts.width||96, key = ['m',name,N,!!opts.shiny,!!opts.locked,opts.hue||0,JSON.stringify(opts.pal||'')].join('|'), P = sprSVG.memo[key] = sprSVG.memo[key] || (()=>{ const p = modelPixels(name,opts,0), eyes = {}; if(!opts.locked) p.open.forEach(e=>eyes[e[0]+','+e[1]] = e[2]); const out = p.out.map(([x,y,c])=>[x,y,eyes[x+','+y]||c]); return { ...p, out, paths:pixelPaths(out) }; })();
   let extra = '', glow = ''; const halo = c => { const id = 'mg'+(++sprSVG.n); glow = c; extra += `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${N/2}" cy="${N*.53}" rx="${N/2}" ry="${N*.47}" fill="url(#${id})"/>`; };
   if(!opts.locked && opts.aura) halo(opts.aura); const tw = opts.shiny && !opts.locked ? modelTwinkles(P) : []; if(opts.shiny && !opts.locked) halo(P.glowCol);
   sprSVG.last = { out:P.out.concat(tw), glow };
   return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${extra}<ellipse cx="${(P.minX+P.maxX+1)/2}" cy="${Math.min(N-1.6,P.maxY+1.6)}" rx="${Math.max(6,(P.maxX-P.minX+1)*.38)}" ry="1.6" fill="#000" opacity=".38"/>${P.paths}${pixelPaths(tw)}</svg>`;
 }
 const modelTwinkles = P => { const has = new Set(P.out.map(p=>p[0]+','+p[1])); return [[2,6],[43,10],[5,31],[44,32],[36,1]].filter(([x,y])=>!has.has(x+','+y)).map(([x,y])=>[x,y,'#fff6b0']); };
+/* ============ 16-bit bosses ============ */
+// The weekly bosses, drawn like the companions (see 19-companion-models.js) but on a finer grid: 64x64 on the boss screen, 48x48 in the camp.
+// In the camp the trees hide their feet, so the best parts sit in the upper half. Colours in glow keep shining at night, like their eyes.
+Object.assign(MODELS, (()=>{
+  const { TAU, sin, cos, rad, lerp, E, T, F } = MODKIT, abs = Math.abs, hyp = Math.hypot, max = Math.max;
+  const both = fn => [-1,1].flatMap(s=>fn(s, v=>50+s*v));
+  const tuft = (x,y,dx,dy,r,m,z,o) => T([[x,y],[x+dx*.35,y+dy*.55],[x+dx,y+dy]],r,.4,m,{ z, ...o });
+  // Slanted, shining eyes: c is the light, l its bright heart.
+  const stare = (d,y,c,l,px=['cc....','cccc..','clllcc','.cllcc','..ccc.']) => [-1,1].map(s=>({ x:50+s*d, y, col:{ c, l }, px: s<0 ? px : px.map(r=>[...r].reverse().join('')), lid:['......','......','cccccc'] }));
+  // Overlapping leaves, scales or fur, as a pattern to paint on a part.
+  const shingle = (x,y,s,w) => { const r = Math.floor((y+90)/s), u = (x+(r%2)*s*.65+90)%(s*1.3)-s*.65, q = (y+90)%s; return abs(q-s*.74+abs(u)*.8)<w; };
+  function toad(f){
+    // The lazy king of the bog: his throat swells as he makes promises, and glowing caps grow on his back.
+    const w = sin(f*TAU), b = w*.7, puff = .5+.5*sin(f*TAU-.8), P = [], H = (x,y)=>[x,y+b];
+    const cap = (x,y,r,k,z=-8) => { const t = sin(f*TAU+k)*.8; P.push(T([[x,y+r*2.2],[x+t*.4,y+r],[x+t,y]],r*.36,r*.3,'c',{z}), E(x+t,y,z+3,r,r*.72,r,'m',{tag:'cap'}), E(x+t,y+r*.42,z+4,r*.9,r*.26,r*.8,'n')); };
+    cap(9,46,6.4,0); cap(17,36,5,1.4,-10); cap(92,44,7,2.2); cap(82,35,4.4,3.4,-10); cap(3.8,58,3.8,2.8,-6); cap(97,59,3.6,.7,-6);
+    P.push(E(50,74,0,40,21+puff*.6,22,'a',{tag:'skin'}), E(50,51+b,9,37,18,18,'a',{tag:'skin'}), E(50,76,15,27,17.4+puff,14,'c',{tag:'belly'}), E(50,63+b*.6,20,25+puff*4,8.6+puff*3.4,12,'c',{tag:'throat'}));
+    P.push(...both((s,X)=>[ E(X(37),81,-3,13,14,14,'a',{tag:'skin'}), E(X(24),33+b,15,11.6,11,10,'a',{tag:'lid'}), E(X(25),33.6+b,20,7.6,7,6.6,'x'), T([[X(33),63+b*.5],[X(39),76],[X(30),89]],8.4,6.4,'a',{z:16,tag:'skin'}),
+      ...[20,27,34,40].map((v,i)=>T([[X(30+(v-30)*.4),89],[X(v),94]],2.9,2.5,'a',{z:23-i})), ...[19.6,26.8,34,40.6].map(v=>E(X(v),94.4,25,2.4,1.9,2.4,'c')), E(X(5),45+b,27,1.5,1.2,1.4,'k'),
+      ...[[13,40,2.4],[36,50,2.8],[31,45,1.8],[41,70,2.8],[36,75,1.8],[44,80,2.2],[18,36,1.6]].map(([v,y,r])=>E(X(v),y+(y<55?b:0),y<55?22:21,r,r*.9,3.4,'d')), F([H(X(27),55.6),H(X(23),56.6),H(X(25.6),50.6)],31,'w',{bev:1.4}) ]));
+    P.push(T([H(13,51),H(22,55),H(36,57),H(50,57.4),H(64,57),H(78,55),H(87,51)],1.5,1.5,'k',{z:32}), T([H(24,57.6),H(50,60),H(76,57.6)],1.3,1.3,'d',{z:27}));
+    P.push(F([H(37,33),H(34.6,14),H(42.4,22),H(50,10),H(57.6,22),H(65.4,14),H(63,33)],24,'y',{bev:3.4,tilt:[-.1,-.1]}), T([H(37,31.6),H(50,34),H(63,31.6)],2.6,2.6,'y',{z:27}), ...[[34.6,13],[50,9],[65.4,13]].map(([x,y])=>E(x,y+b,28,2.2,2.2,2,'r')), E(50,32.8+b,31,2.7,2.5,2,'r'), E(41.6,31.6+b,30,1.6,1.6,2,'m'), E(58.4,31.6+b,30,1.6,1.6,2,'m'));
+    return { parts:P, glow:{ m:.62+.14*w }, decals:[ { on:'cap', m:'n', test:(x,y)=>hyp((x%5.4)-2.7,(y%5)-2.5)<1 }, { on:'skin', m:'d', test:(x,y)=>hyp(((x+y*.4)%13)-6,(y%11)-5)<1.6 }, { on:'belly', m:'q', test:(x,y)=>y>70&&(y+abs(x-50)*.12)%6<1.2 }, { on:'throat', m:'q', test:(x,y)=>(y+abs(x-50)*.2)%7<.9 } ],
+      eyes:[-1,1].map(s=>({ x:50+s*25, y:33.4+b, col:{ c:[255,196,40], l:[255,240,150], k:[30,16,8] }, px:['.cllc.','clccll','kkkkkk','cckkcc','.cccc.'], lid:['......','......','kkkkkk'] })), mats:P=>({ m:[176,72,58], n:[168,60,84], d:[P.a[0]+10,P.a[1],P.a[2]*.72], q:[P.c[0]-8,P.c[1],P.c[2]*.8], r:[352,72,48] }) };
+  }
+  function bramble(f){
+    // A hedge that walks. Every excuse is another thorn.
+    const w = sin(f*TAU), b = w*.7, P = [], H = (x,y)=>[x,y+b];
+    const leaf = (x,y,a,L,m,z) => { const c = cos(rad(a)), d = sin(rad(a)); P.push(F([[x-d*L*.3,y+c*L*.3],[x+c*L*.5-d*L*.34,y+d*L*.5+c*L*.34],[x+c*L,y+d*L],[x+c*L*.5+d*L*.34,y+d*L*.5-c*L*.34],[x+d*L*.3,y-c*L*.3]],z,m,{bev:2.4,tilt:[c*.25,d*.3-.1]})); };
+    P.push(...both((s,X)=>[ T([H(X(12),34),H(X(21),24),H(X(25),13),H(X(23),2.6)],3.6,1,'h',{z:4}), T([H(X(21),24),H(X(31),20),H(X(37),9)],2.6,.8,'h',{z:3}), T([H(X(30),20),H(X(40),21),H(X(46.6),14)],2,.7,'h',{z:2}), T([H(X(25),13),H(X(31),7),H(X(32),1.6)],1.9,.6,'h',{z:3}), T([H(X(22),19),H(X(15),14),H(X(13.6),7)],1.8,.6,'h',{z:5}) ]));
+    for(let i=0;i<30;i++){ const a = 168+i*204/29, q = sin(f*TAU+i*1.7)*2.4; leaf(50+cos(rad(a))*36,64+sin(rad(a))*28+b*.5,a+q+(i%2?14:-14),12.6,i%3?'a':'g',-6+(i%4)); }
+    P.push(E(50,71,0,40,24,22,'a',{tag:'leaf'}), E(50,50+b,5,30,21,19,'a',{tag:'leaf'}));
+    for(let i=0;i<13;i++) leaf(26+i*4,39-sin(i/12*3.14)*8+b,-90+(i-6)*13+w*1.6,10.4,i%2?'a':'g',20+(i%3));
+    P.push(F([H(33,42),H(50,38),H(67,42),H(66,55),H(58,66),H(50,69),H(42,66),H(34,55)],25,'x',{bev:6,tag:'bark'}), E(50,58+b,29,9,7.6,8,'x',{tag:'bark'}), E(50,54.6+b,37,4.4,2.9,3,'k'), T([H(43.6,62.4),H(50,60.6),H(56.4,62.4)],1.3,1.3,'k',{z:38}));
+    P.push(...both((s,X)=>[ T([H(X(15.6),40.6),H(X(9),44.6),H(X(3.4),47.4)],2.9,1.6,'g',{z:33}), E(X(9.6),48.4+b,27,6,4.4,5,'k'), F([H(X(8.6),61),H(X(5.6),62.6),H(X(8.2),68.6)],40,'w',{bev:1.4}),
+      T([[X(34),58],[X(41),72],[X(33),86]],9,7,'a',{z:12,tag:'leaf'}), E(X(31),90,16,10,5.6,9,'x',{tag:'bark'}), ...[24,30.4,37].map(v=>F([[X(v-2),91],[X(v+2),91],[X(v-.6),97]],26,'w',{bev:1.6})) ]));
+    const vines = [[[12,70],[28,79],[48,74],[70,82],[88,72]],[[20,86],[40,84],[58,91],[80,87]],[[22,55],[26,66],[20,76]],[[78,54],[72,66],[80,78]]];
+    vines.forEach((v,i)=>{ P.push(T(v,1.9,1.5,'v',{z:i<2?25:28})); for(let j=0;j<v.length-1;j++) for(const t of [.25,.75]){ const x = lerp(v[j][0],v[j+1][0],t), y = lerp(v[j][1],v[j+1][1],t), up = (j+(t>.5))%2?1:-1; P.push(F([[x-1.7,y],[x+1.7,y],[x+1,y+up*5.4]],i<2?25:28,'t',{bev:1})); } });
+    for(const [x,y,r,z] of [[28,77,4.4,29],[70,81,4.8,29],[19,60,3.6,33],[81,62,3.8,33],[50,83,3.4,29],[36,37,3,30],[66,36,3.4,30]]){ const q = y<50?b:0; for(let i=0;i<5;i++) P.push(E(x+cos(i*TAU/5-1.57)*r*.72,y+q+sin(i*TAU/5-1.57)*r*.72,z,r*.6,r*.6,2.6,'y')); P.push(E(x,y+q,z+3,r*.42,r*.42,2,'s')); }
+    return { parts:P, glow:{ s:.7 }, decals:[ { on:'leaf', m:'j', test:(x,y)=>shingle(x,y,6.4,.9) }, { on:'leaf', m:'g', test:(x,y)=>((x*7+y*13)%23)<2.2 }, { on:'bark', m:'v', test:(x,y)=>abs(((x+sin(y*.3)*2)%6)-3)<.6 } ],
+      eyes:stare(9.6,48.6+b,[255,138,34],[255,236,150]), mats:P=>({ j:[P.a[0]+18,P.a[1]+4,P.a[2]*.6], g:[P.a[0]-24,P.a[1]+8,P.a[2]+16], h:[36,30,60], v:[P.x[0]-10,P.x[1],P.x[2]*.62], t:[36,34,66], s:[46,90,62] }) };
+  }
+  function yeti(f){
+    // It howls at dawn: the mouth opens, frost pours out, and the fur stands up.
+    const w = sin(f*TAU), b = w*.8, howl = .5+.5*sin(f*TAU-1.2), P = [], H = (x,y)=>[x,y+b];
+    P.push(...both((s,X)=>[ T([H(X(17),25),H(X(29),25),H(X(37),17),H(X(34),6),H(X(28),4)],0,0,t=>(t*6%1)<.25?'n':'o',{z:-2,r:t=>6.6*(1-t)+.7}), T([[X(24),52+b],[X(38),62+b],[X(39),80+w*1.4]],0,0,'a',{z:9,tag:'fur',r:t=>11.4-t*2.4}), E(X(39),86+w*1.4,13,8.6,7.4,8.6,'c'), ...[33.4,38.6,44].map((v,i)=>F([[X(v-2.2),88+w*1.4],[X(v+2.2),88+w*1.4],[X(v-.4),96.4+w*1.4]],22-i,'i',{bev:1.8})),
+      ...[0,1,2,3,4].map(i=>tuft(X(30+i*3.6),70+w*1.2+(i%2)*2,s*(i-2)*1.2,11,3.4,'a',14+i%2,{tag:'fur'})), ...[0,1,2,3].map(i=>tuft(X(34+i*2.4),48+i*6+b,s*9,5,4,'a',4,{tag:'fur'})), E(X(16),90.6,10,13,5.6,11,'c'), ...[8.6,14.6,20.6,26].map(v=>E(X(v),94,18,2.6,2.2,3,'i')) ]));
+    P.push(E(50,69,0,32,25,22,'a',{tag:'fur'}), E(50,72,14,18,13.6,10,'e',{tag:'fur'}), E(50,39+b,9,27,23,20,'a',{tag:'fur'}));
+    for(let i=0;i<9;i++) P.push(tuft(24+i*6.5,82+(i%2)*2,(i-4)*.7,9,4,'a',16,{tag:'fur'}));
+    for(let i=0;i<9;i++){ const a = 200+i*17.5; P.push(tuft(50+cos(rad(a))*23,38+sin(rad(a))*19+b,cos(rad(a))*8+w*.8,sin(rad(a))*7-howl*1.6,4.6,'a',6,{tag:'fur'})); }
+    P.push(E(50,42.6+b,20,20.6,15,11,'c'), T([H(31,37),H(39,33.6),H(50,37.4),H(61,33.6),H(69,37)],3.8,3.8,'a',{z:30,tag:'fur'}), ...both((s,X)=>[ E(X(10),40.4+b,29,7,4.6,4,'k'), ...[0,1,2,3].map(i=>tuft(X(20-i*1.4),42+i*4.6+b,s*-3.4,6.4,3.4,'a',28,{tag:'fur'})) ]), E(50,46+b,32,3.2,2.2,2.4,'n'));
+    P.push(E(50,54+b+howl,31,12.6,4+howl*3,3,'k'), E(50,57+b+howl*3,33,6.4,1.4+howl*1.4,2,'t'), ...[-9,-4.6,4.6,9].map((d,i)=>F([H(50+d-1.8,50.6+abs(d)*.1),H(50+d+1.8,50.6+abs(d)*.1),H(50+d,i%3?54.4:56.8)],36,'w',{bev:1.2})), ...[-6.6,6.6].map(d=>F([H(50+d-1.8,58+howl*3.4),H(50+d+1.8,58+howl*3.4),H(50+d,53.4+howl*2.4)],36,'w',{bev:1.2})));
+    for(let i=0;i<4;i++) P.push(tuft(42+i*5.4,60+b+howl*3.6,(i-1.5)*1.2,10+(i%2)*3,3.4,'e',34,{tag:'fur'}));
+    for(const [x,y,L] of [[27,63,8],[73,63,8],[33,60,5],[67,60,5]]) P.push(F([H(x-1.8,y),H(x+1.8,y),H(x,y+L)],27,'i',{bev:1.4}));
+    for(let i=0;i<5;i++){ const q = (f+i/5)%1, s = i%2?1:-1; if(q<.8) P.push(E(50+s*(13+q*28),55+b-q*8+i,40,1.2+q*2.4*(1-q)*1.6,1+q*1.8*(1-q)*1.6,1.6,'i')); }
+    return { parts:P, glow:{ i:.72 }, decals:[ { on:'fur', m:'h', test:(x,y)=>shingle(x+sin(y)*.6,y,7.4,.55) } ], eyes:stare(10,40+b,[84,226,255],[236,255,255]), mats:P=>({ e:[P.a[0],26,93], h:[P.a[0]+4,36,72], i:[190,80,82], n:[226,34,22], o:[230,36,46], t:[350,48,50] }) };
+  }
+  function golem(f){
+    // Hills grow on anyone who sits still for an age.
+    const w = sin(f*TAU), b = w*.7, hum = .6+.24*sin(f*TAU), P = [], H = (x,y)=>[x,y+b], lift = s => sin(f*TAU+s*.9)*1.5;
+    const rock = (p,z,m='a',o={}) => F(p,z,m,{ bev:5, tag:'rock', ...o }), moss = (x,y,rx,ry,z) => P.push(E(x,y,z,rx,ry,7,'m',{tag:'moss'}), ...[-.7,-.2,.3,.75].map((q,i)=>T([[x+q*rx,y],[x+q*rx,y+ry+3+(i%2)*3]],2.4,1,'m',{z:z+4,tag:'moss'})));
+    P.push(...both((s,X)=>{ const l = lift(s); return [ rock([[X(7),74],[X(24),74],[X(27),95],[X(5),95]],2), rock([[X(4),88],[X(29),88],[X(31),96],[X(3),96]],7,'u',{bev:3}), E(X(33),45+l*.6,9,14,12.6,13,'a',{tag:'rock'}), rock([[X(31),57+l],[X(43),56+l],[X(45),66+l],[X(33),68+l]],8,'u',{bev:4}),
+      rock([[X(28),67+l*1.4],[X(41),64+l*1.4],[X(48.6),70+l*1.4],[X(48),86+l*1.4],[X(40),91+l*1.4],[X(29),88+l*1.4]],17,'a',{bev:6}), ...[31.6,37.6,43.6].map(v=>rock([[X(v-2.8),85+l*1.4],[X(v+2.8),85+l*1.4],[X(v+2.2),95+l*1.4],[X(v-2.2),95+l*1.4]],20,'u',{bev:2})), T([[X(34),73+l*1.4],[X(38),79+l*1.4],[X(43),73+l*1.4]],1.5,1.5,'y',{z:25}), T([[X(38),79+l*1.4],[X(38),84+l*1.4]],1.4,1.4,'y',{z:25}), T([[X(30),42+l*.6],[X(35),47+l*.6],[X(33),52+l*.6]],1.2,1.2,'y',{z:22}) ]; }));
+    P.push(rock([H(27,40),H(73,40),H(79,54),H(73,76),H(60,82),H(40,82),H(27,76),H(21,54)],6,'a',{bev:8}), rock([H(35,72),H(65,72),H(62,84),H(38,84)],12,'u',{bev:4}), E(50,59+b,16,15.4,14.4,3,'u',{tag:'ring'}));
+    P.push(rock([H(35,12),H(62,10),H(68,20),H(67,38),H(58,43),H(41,43),H(33,37),H(32,20)],16,'a',{bev:6}), rock([H(30,20.6),H(50,23),H(70,20.6),H(70,26),H(50,29),H(30,26)],24,'a',{bev:3}), F([H(35,27.4),H(65,27.4),H(64,34),H(36,34)],20,'k',{bev:1}), rock([H(37,36.6),H(63,36.6),H(60,46),H(40,46)],24,'u',{bev:4}), T([H(43,41),H(57,41)],.9,.9,'k',{z:30}));
+    moss(49,12+b,17,4.8,22); moss(17,35+lift(-1)*.6,12.6,4.6,17); moss(83,35+lift(1)*.6,12.6,4.6,17); moss(28,41+b,6,3,14); moss(72,41+b,6,3,14);
+    P.push(T([[87,33],[88,24],[86+w,16]],1.6,1,'t',{z:14}), E(82.6+w,16,16,5.6,4.8,5,'m',{tag:'moss'}), E(90+w,14,15,5.4,5,5,'m',{tag:'moss'}), E(86+w,9.4,16,5.4,4.8,5,'m',{tag:'moss'}), ...[[41,8],[56,7],[13,31],[20,30]].map(([x,y],i)=>E(x+w*.3,y+b,28,2,2,2,i%2?'q':'w')), ...[[41,8],[56,7],[13,31],[20,30]].map(([x,y])=>E(x+w*.3,y+b,31,.9,.9,1.4,'g')));
+    for(let i=0;i<4;i++){ const q = (f+i/4)%1; P.push(E([26,74,38,62][i]+sin(q*6+i)*2,56-q*30,34,1.3*(1-q)+.5,1.3*(1-q)+.5,1,'y')); }
+    return { parts:P, glow:{ y:hum }, decals:[ { on:'ring', m:'y', test:(x,y)=>{ const u = x-50, v = y-b-59, d = hyp(u,v); return abs(d-11.4)<1.7 || d<8 && (abs(u)<1.1 || abs(abs(u)-(v+4)*.8)<1.1 && v>-4 && v<3); } }, { on:'rock', m:'v', test:(x,y)=>abs(sin(x*.21+1)*9+cos(y*.27)*8)<.5 }, { on:'moss', m:'z', test:(x,y)=>((x*5+y*11)%17)<4 } ],
+      eyes:[-1,1].map(s=>({ x:50+s*8, y:30.6+b, col:{ c:[74,240,222], l:[226,255,250] }, px:['ccccc','cllcc','.ccc.'], lid:['.....','ccccc'] })), mats:P=>({ m:[96,46,38], z:[84,52,50], u:[P.a[0]-6,P.a[1]+2,P.a[2]*.78], v:[P.a[0]-10,10,25], t:[28,32,30], q:[330,60,78], g:[46,90,60] }) };
+  }
+  function dragon(f){
+    // The hoarder of half-finished things. Its throat glows brighter just before each breath.
+    const w = sin(f*TAU), b = w*.8, fl = w*4, jaw = .5+.5*sin(f*TAU-.9), P = [], H = (x,y)=>[x,y+b];
+    for(const s of [-1,1]){ const X = v=>50+s*v, sh = [X(12),58], el = [X(27),20-fl*.7], tip = [X(46),6-fl], e = [[X(49),32-fl*.7],[X(48),52-fl*.5],[X(40),66-fl*.2],[X(26),72]];
+      P.push(F([sh,el,tip,[X(43),20-fl*.8],e[0],[X(43.6),41-fl*.5],e[1],[X(40),56-fl*.3],e[2],[X(31),64],e[3]],-18,'x',{bev:4,tilt:[s*.16,.1],tag:'wing'}), T([sh,[X(17),38],el],4.6,3.4,'a',{z:-11}), T([el,tip],3.2,1,'a',{z:-11}), ...e.map(q=>T([el,[(el[0]+q[0])/2+s*1.8,(el[1]+q[1])/2],q],2.1,.7,'a',{z:-13})), T([el,[X(25),11-fl*.7]],2,.5,'y',{z:-9})); }
+    P.push(E(50,77,0,25,20,17,'a',{tag:'scale'}), E(50,79+b*.3,9,15,17,12,'c',{tag:'belly'}), T([[50,72],[50,60+b],[50,50+b]],15,13,'a',{z:4,tag:'scale'}), T([[50,72],[50,62+b],[50,54+b]],9.6,9,'c',{z:12,tag:'belly'}));
+    P.push(...both((s,X)=>[ E(X(25),84,5,13,12,12,'a',{tag:'scale'}), E(X(28),92,12,11,4.6,8,'a'), ...[20.6,27.6,34.6].map(v=>F([[X(v-2.2),90.6],[X(v+2.2),90.6],[X(v),97]],21,'y',{bev:1.6})), T([[X(18),64],[X(28),71],[X(18),79]],5.6,4.4,'a',{z:15}), ...[0,3.8,7.6].map(d=>F([[X(12+d-1.7),79],[X(12+d+1.7),79],[X(11+d),86]],22,'y',{bev:1.4})),
+      T([H(X(13),25),H(X(22),17),H(X(25),7),H(X(20),1)],0,0,t=>(t*7%1)<.22?'n':'y',{z:14,r:t=>5*(1-t)+.6}), T([H(X(20),33),H(X(30),28),H(X(35),21)],3.2,.6,'y',{z:12}), T([H(X(20),41),H(X(29),40),H(X(34),35)],2.6,.5,'y',{z:12}), F([H(X(15),35),H(X(29),32),H(X(27),40),H(X(32),45),H(X(20),50)],10,'x',{bev:3}) ]));
+    // the lower jaw, the fire behind the teeth, then the skull above it
+    const jy = 58+jaw*5; P.push(E(50,jy+b,16,16,7,12,'a',{tag:'scale'}), E(50,jy-5+b,24,14,6+jaw*2,5,'k'), E(50,jy-4.4+b,26,11,4+jaw*2,4,'f',{tag:'fire'}), ...[-11,-6,6,11].map((d,i)=>F([H(50+d-1.9,jy-1),H(50+d+1.9,jy-1),H(50+d*.98,jy-(i%3?6:8.4))],34,'w',{bev:1.3})), T([H(37,jy-1.6),H(43,jy+1),H(50,jy+1.8),H(57,jy+1),H(63,jy-1.6)],2.3,2.3,'a',{z:33}), ...[-7,0,7].map(d=>F([H(50+d-2,jy+5),H(50+d+2,jy+5),H(50+d,jy+11-abs(d)*.2)],26,'y',{bev:1.4})));
+    P.push(E(50,31+b,18,19,14,15,'a',{tag:'scale'}), E(50,42+b,24,16,9,13,'a',{tag:'scale'}), ...both((s,X)=>[ T([H(X(17),27.6),H(X(11),30),H(X(4.6),34.6)],3.6,2.4,'x',{z:36}), E(X(9.8),35.4+b,31,6.4,4,4,'k'), E(X(5),43+b,37,2.8,2.2,2.6,'x'), E(X(4.8),43.4+b,39.6,1.3,1,1,'k'), F([H(X(12.6),47),H(X(8.4),47.6),H(X(10.8),57.4)],38,'w',{bev:1.6}), F([H(X(6),48.4),H(X(3),48.8),H(X(4.6),53.4)],38,'w',{bev:1.2}), F([H(X(16.4),45),H(X(13.6),46),H(X(15.4),52)],37,'w',{bev:1.2}) ]), T([H(35,46),H(42,48.6),H(50,49.6),H(58,48.6),H(65,46)],1.6,1.6,'x',{z:35}));
+    P.push(...[[50,12,20],[43,14.6,20.6],[57,14.6,20.6]].map(([x,t,y])=>F([H(x-3,y),H(x+3,y),H(x+(x-50)*.2,t-3)],12,'y',{bev:1.8})));
+    for(let i=0;i<7;i++){ const q = (f+i/7)%1, s = i%2?1:-1; P.push(E(50+s*(10+i*1.4+q*20)+sin(q*7+i)*2,60+b-q*42,42,1.7*(1-q)+.5,1.7*(1-q)+.5,1,'f')); }
+    return { parts:P, glow:{ f:.72+.2*jaw, l:.96 }, decals:[ { on:'fire', m:'l', test:(x,y)=>hyp((x-50)*.8,(y-b-jy+3))<3.2+jaw*2.6 }, { on:'scale', m:'x', test:(x,y)=>shingle(x,y,5.8,.7) }, { on:'belly', m:'o', test:(x,y)=>(y+abs(x-50)*.25)%6.4<1.4 }, { on:'wing', m:'n', test:(x,y)=>((x*3+y*5)%31)<1.6 } ],
+      eyes:stare(9.8,35+b,[255,206,44],[255,250,190],['cc...','cccc.','clllc','.cclc','..cc.']), mats:P=>({ o:[P.c[0]-10,P.c[1],P.c[2]*.7], n:[P.x[0],56,14], f:[24,96,54], l:[48,100,72], w:[45,40,94] }) };
+  }
+  function king(f){
+    // A crown, a cloak and nothing inside: just his great plans, still burning.
+    const w = sin(f*TAU), b = w*1.1, P = [], H = (x,y)=>[x,y+b], lick = i => sin(f*TAU+i*1.3);
+    P.push(...both((s,X)=>[ F([H(X(6),58),H(X(16),50),H(X(23),30),H(X(34),20),H(X(33),42),H(X(41),50),H(X(30),66)],-4,'d',{bev:4,tilt:[s*.2,0]}), F([H(X(8),56),H(X(17),48),H(X(23),35),H(X(31),26),H(X(29),46),H(X(24),62)],1,'r',{bev:3}) ]));
+    P.push(F([H(20,56),H(35,50),H(65,50),H(80,56),[90,78],[93,90],[7,90],[10,78]],-2,'d',{bev:9,tag:'cloak'}));
+    for(let i=0;i<10;i++) P.push(tuft(11+i*8.7,85,lick(i)*2.6,8+(i%3)*2.4,5.2,'d',-2+(i%2)*2,{tag:'cloak'}));
+    P.push(...both((s,X)=>[ E(X(28),58+b,7,15.6,11,14,'d',{tag:'cloak'}), T([H(X(15),53),H(X(27),49.4),H(X(41),56)],3.6,3,'h',{z:18,tag:'fur'}), T([H(X(11),56),[X(16),72],[X(20),90]],2.2,2.2,'y',{z:13}) ]));
+    P.push(F([H(39,54),H(61,54),[65,74],[69,92],[31,92],[35,74]],8,'k',{bev:1}), T([H(50,54),[50,66],[50,80]],1.7,1.3,'e',{z:12}), ...[0,1,2,3].flatMap(i=>both((s,X)=>[ T([[X(1),60+i*5.4+b*.6],[X(8-i*.6),58.6+i*5.4+b*.6],[X(9.6-i),64+i*5.4+b*.6]],1.6,1,'e',{z:12}) ])));
+    P.push(E(50,71+lick(0),10,4.6+w*.6,5.4+w*.6,4,'g'), E(50,72+lick(0),13,2.4,3,3,'l'), ...[0,1,2].map(i=>{ const q = (f+i/3)%1; return E(50+sin(q*7+i*2)*4,68-q*13,11,2.4*(1-q)+.4,3*(1-q)+.5,2,'g'); }));
+    // hands of bone: one keeps the sceptre, the other still beckons
+    P.push(T([[88,96],[86,60+b],[84.6,33+b]],1.9,1.7,'y',{z:22}), E(84.4,30+b,24,4.6,2,4,'y'), E(84,22+b,24,5,5.6,5,'g',{tag:'orb'}), ...both((s)=>[ T([[84.4+s*2,30+b],[84+s*7,25+b],[84+s*4.6,16+b]],1.5,.7,'y',{z:27}) ]), T([[76,62+b],[84,72+b],[86,66+b]],7,5,'d',{z:17,tag:'cloak'}), ...[0,1,2,3].map(i=>T([[82.6,59+i*2.9+b],[89.4,59.6+i*2.9+b]],1.5,1.3,'e',{z:28-i})));
+    P.push(T([[24,62+b],[13,70+b],[12,62+b]],7,5.4,'d',{z:17,tag:'cloak'}), E(12.6,57+b,22,4,4,3,'e'), ...[-4.6,-1.6,1.6,4.8].map((d,i)=>T([[12.6+d*.7,55+b],[12+d*1.3,49+b+abs(d)*.4],[13.4+d*1.2+lick(i)*.7,44.6+b+abs(d)*.7]],1.4,.9,'e',{z:24})), E(13,38+lick(2)*1.6,24,3.2,4,3,'g'), E(13,39+lick(2)*1.6,27,1.6,2,2,'l'));
+    // the skull
+    P.push(E(50,33+b,18,18.6,16,16,'e',{tag:'skull'}), E(50,47.4+b+w*.4,18,11.4,7.6,12,'e',{tag:'jaw'}), ...both((s,X)=>[ E(X(12.6),41+b,24,5,3.6,6,'e'), E(X(8),34.6+b,30.4,6.6,5.6,4,'k'), T([H(X(15),28),H(X(9),27.4),H(X(3),31.6)],2.3,1.7,'e',{z:33}) ]), F([H(50,39),H(47,44.4),H(53,44.4)],36,'k',{bev:.6}), F([H(41,46.6),H(59,46.6),H(57.6,51.4),H(42.4,51.4)],31,'w',{bev:1,tag:'teeth'}));
+    P.push(F([H(31,24),H(28,6),H(36,14),H(40,2.6),H(45,13),H(50,0.6),H(55,13),H(60,2.6),H(64,14),H(72,6),H(69,24)],30,'y',{bev:3.2,tilt:[-.1,-.1]}), T([H(31,22.6),H(40,25.6),H(50,26.4),H(60,25.6),H(69,22.6)],2.9,2.9,'y',{z:35}), E(50,25+b,39,3,2.8,2.4,'x'), ...both((s,X)=>[ E(X(10.6),24.4+b,38,2,2,2,'g'), E(X(17),22+b,36,1.7,1.7,2,'x') ]), ...[[28,5.6],[40,2.4],[60,2.4],[72,5.6]].map(([x,y])=>E(x,y+b,33,1.7,1.7,1.6,'x')));
+    P.push(T([H(36,56),H(43,63),H(50,65.4),H(57,63),H(64,56)],1.8,1.8,'y',{z:24}), F([H(46,64),H(54,64),H(50,71.6)],26,'x',{bev:2}));
+    return { parts:P, glow:{ g:.66+.12*w, l:.95 }, decals:[ { on:'cloak', m:'c', test:(x,y)=>abs(((x-50)*(1-(y-60)*.004)+60)%9-4.5)<.7&&y>60 }, { on:'fur', m:'n', test:(x,y)=>((x*3+y*7)%19)<4 }, { on:'teeth', m:'k', test:(x,y)=>((x+1)%4.2)<1.3||abs(y-b-49)<.4 }, { on:'skull', m:'n', test:(x,y)=>{ const u = x-59, v = y-b-26; return v>-8&&v<4&&abs(u-sin(v*1.1)*1.4-v*.3)<.6; } }, { on:'orb', m:'l', test:(x,y)=>hyp(x-83,y-b-21)<2.4 } ],
+      eyes:[-1,1].map(s=>({ x:50+s*8, y:34.8+b, col:{ c:[74,232,112], l:[230,255,220] }, px:['.cc.','cllc','cllc','.cc.'], lid:['....','....','cccc'] })), mats:P=>({ e:[42,24,74], r:[340,60,26], h:[262,12,62], n:[262,14,30], g:[132,74,50], l:[100,90,84] }) };
+  }
+  // lift: how far it stands up in the camp, so its eyes clear the trees. fit: seen from a little further away, so nothing is cut off.
+  const of = (f,ms,lift,fit) => ({ f, ms, lift, fit, n:64 });
+  return { boss_toad:of(toad,3400,1,1.1), boss_bramble:of(bramble,3600,8,1.04), boss_yeti:of(yeti,3000,4,1.05), boss_golem:of(golem,4200,1,1.02), boss_dragon:of(dragon,2800,3,1.06), boss_king:of(king,3600,2,1.05) };
+})());
 /* ============ 16-bit companions: the ones that hatch from eggs ============ */
 // The rest of TIER_POOLS[0]. See 19-companion-models.js for how a model works.
 Object.assign(MODELS, (()=>{
@@ -6067,7 +6011,9 @@ function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML
 /* ============ The weekly boss ============ */
 // A boss stands behind the trees from Monday to Sunday. Every XP you earn is a point of damage, and weekly quests count double.
 // Its health is settled when it arrives, from the quests you have then. If the week runs out, it just leaves.
-const BOSS = { weekly:2, sideCap:.25, share:.6, up:.04, down:.05, most:.8, least:.45, minHp:30, embers:80, more:10 };
+// The steady boss: health is a fixed share of a normal week. A win never raises it, a loss eases it for good. A new quest adds nothing to it for its first weeks,
+// and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
+const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10 };
 const BOSSES = [
   { id:'toad',    name:'Bogbelly',        kind:'scene', gift:'caps',   prize:'Glowcap Hollow',   say:'He promises you’ll start tomorrow. He has been promising that for three hundred years.' },
   { id:'bramble', name:'Bramblehide',     kind:'frame', gift:'briar',  prize:'Briar frame',      say:'Every excuse it hears grows another thorn.' },
@@ -6077,9 +6023,17 @@ const BOSSES = [
   { id:'king',    name:'The Hollow King', kind:'frame', gift:'hollow', prize:'Hollow Crown frame', say:'He had great plans. He is still having them.' },
 ];
 const bossById = id => BOSSES.find(b=>b.id===id);
-const bossArt = (id, width, locked) => sprSVG('boss_'+id, { width, locked });
+const bossArt = (id, width, locked) => sprSVG('boss_'+id, { width, locked, n: width<100 ? 48 : 64 });
+// Sets the big picture on the boss screen moving, at the same size and place. It stops when the screen closes.
+function bossAlive(box, id){
+  const name = 'boss_'+id, still = box && box.querySelector('svg'); if(!still || STILL.matches) return;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), frames = [], from = performance.now(); let at = 0; cv.width = cv.height = 64; cv.style.cssText = `width:${still.getAttribute('width')}px;height:${still.getAttribute('width')}px`; cv.setAttribute('aria-hidden','true');
+  const paint = i => { const c = document.createElement('canvas'), q = c.getContext('2d'), P = modelPixels(name, {}, i); c.width = c.height = 64; q.fillStyle = 'rgba(0,0,0,.38)'; q.beginPath(); q.ellipse(32,62.2,24,1.6,0,0,6.3); q.fill(); for(const [x,y,col] of P.out.concat(P.open)){ q.fillStyle = col; q.fillRect(x,y,1,1); } return c; };
+  frames[0] = paint(0); g.drawImage(frames[0],0,0); still.replaceWith(cv);
+  (function step(t){ if(!cv.isConnected) return; const i = Math.floor(Math.max(0,t-from)/MODELS[name].ms*MOD_FRAMES)%MOD_FRAMES; if(i!==at){ at = i; frames[i] = frames[i] || paint(i); g.clearRect(0,0,64,64); g.drawImage(frames[i],0,0); } requestAnimationFrame(step); })(from);
+}
 function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', seen:'', ally: todayKey() }; }   // ally: companions help from this day on, so older weeks keep their result
-function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; } }
+function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
 // Damage done to a week's boss, quest by quest, then what the companion (help) and kept vows (crit) add to it.
 function bossHits(k0, w, days){
   const by = {}; let sum = 0, help = 0, crit = 0, fought = 0;
@@ -6094,12 +6048,22 @@ function bossHits(k0, w, days){
   if(w.keep != null){ w.extra = Math.max(0, w.keep - sum); delete w.keep; }   // deleting a quest never heals a boss
   return { sum: sum + (w.extra||0), by, help, crit };
 }
+// Quests that are still a bonus on day k: added in the last two weeks, and after the day you started (or the day your oldest quest did).
+function bonusQuests(k){
+  const L = state.tasks.filter(t=>isActive(t,k) && !isSide(t)), born = t => t.created||'0000', first = L.reduce((a,t)=>born(t) < a ? born(t) : a, k), base = first > (state.created||'') ? first : state.created, from = addDays(k,-BOSS.newDays);
+  return new Set(L.filter(t=>born(t) > base && born(t) > from));
+}
 // What your quests could do to a boss from day k to the end of its week, with weekly quests done about half as often as planned.
 function bossPlan(k){
-  let p = 0, n = 0; const end = addDays(weekStart(k), 6), wk = state.tasks.filter(t=>isWeekly(t) && isActive(t,k)).reduce((a,t)=>a+possibleXP(t)*perWeek(t),0);
-  for(let d = k; d <= end; d = addDays(d,1)){ p += dayPossible(d); n++; }
-  return p + wk*BOSS.weekly/2*n/7;
+  const end = addDays(weekStart(k), 6), sum = skip => {
+    let p = 0, n = 0; const wk = state.tasks.filter(t=>isWeekly(t) && isActive(t,k) && !skip.has(t)).reduce((a,t)=>a+possibleXP(t)*perWeek(t),0);
+    for(let d = k; d <= end; d = addDays(d,1)){ p += dayPossible(d, skip); n++; }
+    return Math.min(BOSS.dayCap*n, p + wk*BOSS.weekly/2*n/7); };
+  return sum(bonusQuests(k)) || sum(new Set());
 }
+// Embers in the hoard of a beaten boss: 1 for every 10 damage past its health, up to what you had planned. Bosses from before the hoard have no plan saved.
+const hoardMax = w => w && w.plan ? Math.max(0, Math.floor((w.plan-w.hp)/BOSS.hoard)) : 0;
+const hoardOf = (w, dmg) => Math.max(0, Math.min(hoardMax(w), Math.floor((dmg-w.hp)/BOSS.hoard)));
 // Called at the end of compute(), so it may not use R.
 function bossState(days, today){
   const B = state.boss, wk = weekStart(today); if(B.from > today) B.from = today; if(B.ally > today) B.ally = today;
@@ -6115,14 +6079,15 @@ function bossState(days, today){
     }
     // Health may still change on the day it arrives, while you are setting up quests. After that it is fixed.
     if(!w.hp || (plan && bossHits(wk, w, days).sum < w.hp)){
-      const share = past.reduce((s,k)=>beat(k) ? Math.min(BOSS.most, s+BOSS.up) : Math.max(BOSS.least, s-BOSS.down), BOSS.share);   // tougher after a win, easier after one gets away
-      w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5);
+      const share = Math.max(BOSS.least, BOSS.share - BOSS.down*past.filter(k=>!beat(k)).length);   // easier after one gets away, never tougher after a win
+      w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
     }
   }
   const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK === addDays(wk,-7) ? Object.assign({ beat:beat(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
-  if(!w) return { wk, def:null, dmg:0, help:0, crit:0, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
+  const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
+  if(!w) return { wk, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
-  return { wk, def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
+  return { wk, hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
 }
 const bossScene = () => { const b = BOSSES.find(b=>b.kind==='scene' && b.gift===state.boss.scene); return b && R.boss.wins[b.id] ? b.gift : ''; };
 const bossFrame = () => { const b = BOSSES.find(b=>b.kind==='frame' && b.gift===state.boss.frame); return b && R.boss.wins[b.id] ? b.gift : ''; };
@@ -6130,8 +6095,8 @@ const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.tot
 // A beaten boss pays out once, right away. The win stays even if a quest is un-ticked later.
 function claimBoss(){
   const k = R.boss.due[0]; if(!k) return false;
-  const w = state.boss.weeks[k], b = bossById(w.id), first = !R.boss.wins[b.id], e = bossPay();
-  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 190)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`${b.kind==='scene' ? 'New camp scene' : 'New portrait frame'}: ${b.prize}`, 'Tap the boss bar on the Quests tab to use it.'] : []), `+1 ${gearById(b.id).relic}, a relic for your forge`] });
+  const w = state.boss.weeks[k], b = bossById(w.id), first = !R.boss.wins[b.id], e = bossPay(), now = k===R.boss.wk, h = now ? hoardMax(w) : hoardOf(w, bossHits(k, w, R.days).sum);
+  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 192)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`${b.kind==='scene' ? 'New camp scene' : 'New portrait frame'}: ${b.prize}`, 'Tap the boss bar on the Quests tab to use it.'] : []), `+1 ${gearById(b.id).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers by Sunday.` : `+${h} embers from its hoard`] : [])] });
   mutate(()=>{ w.won = todayKey(); w.e = e; state.camp.got += e; }); return true;
 }
 // Says once who has arrived.
@@ -6140,29 +6105,47 @@ function bossNews(){
   state.boss.seen = X.wk; storeQuietly();
   toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Your quests deal damage until Sunday.`, 'skull');
 }
+// The hoard: an open chest where the boss stood, in the same format as FINDS (24). It fills up in four steps.
+function hoardChest(){
+  const X = R.boss, l = X.hoard >= X.hoardMax ? 4 : 1+Math.floor(3*X.hoard/X.hoardMax), W1 = [140,88,48], W2 = [92,56,34], IN = [38,22,18], G = [222,178,86], G2 = [255,228,140], G3 = [168,116,48], E = [240,122,44], E2 = [255,206,110];
+  const px = [[-6,-13,13,1,W2],[-7,-12,15,4,W1],[-7,-9,15,1,W2],[-6,-11,13,3,IN],[-4,-13,1,2,G],[4,-13,1,2,G],[-6,-8,13,2,IN],[-6,-8,1,2,W2],[6,-8,1,2,W2]];
+  if(l===1) px.push([-4,-7,3,1,G3],[1,-7,4,1,G3],[-3,-7,1,1,G2,1]);
+  if(l>1) px.push([-5,-7,11,1,G,1],[-3,-8,6,1,G,1],[-1,-8,1,1,G2,1],[3,-7,1,1,G2,1]);
+  if(l>2) px.push([-4,-8,9,1,G,1],[-2,-10,5,2,G,1],[-1,-10,1,1,G2,1],[2,-9,1,1,G2,1],[-4,-9,1,1,E,1],[4,-9,1,1,E,1]);
+  if(l>3) px.push([-4,-9,9,1,G,1],[-3,-10,7,1,G,1],[-1,-12,3,1,G,1],[-2,-11,5,1,G,1],[0,-14,1,1,E,1],[-1,-13,3,2,E,1],[0,-13,1,1,E2,1],[0,-11,1,1,E,1],[-4,-10,1,1,G2,1],[3,-11,1,1,G2,1],[-10,-1,2,1,G],[-9,-2,1,1,G2,1],[9,-1,2,1,G],[8,-2,2,1,G3]);
+  px.push([-6,-6,13,6,W1],[-6,-6,13,1,G],[-6,-3,13,1,W2],[-6,-1,13,1,W2],[-4,-6,1,6,G3],[4,-6,1,6,G3],[-1,-6,3,3,G],[0,-5,1,1,IN]);
+  return { id:'hoard'+l, at:[.635,66], px };
+}
+const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
+function hoardHTML(){
+  const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;
+  return `<div class="hoard">${findArt(hoardChest(), 72)}<div class="field"><div class="worth"><span class="label">The hoard</span><b class="num">+${X.hoard} of ${X.hoardMax}</b></div>${bar('hoard-'+X.wk, X.hoard/X.hoardMax*100)}
+    <span class="hint">${full ? 'Every ember is yours. The rest of the week is just for you.' : `Every ${BOSS.hoard} damage until Sunday adds 1 ember. Resting is fine too.`}</span></div></div>`;
+}
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 function bossBarHTML(){
   const X = R.boss; if(!X.def) return '';
-  return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. See your trophies"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>Trophies</em></button>`
+  return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>${X.hoardMax ? `Hoard +${X.hoard}` : 'Trophies'}</em></button>`
     : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
 }
 function bossSheet(){
   const X = R.boss, b = X.def; if(!b) return;
   const top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]), got = BOSSES.filter(x=>X.wins[x.id]).length, prize = !X.wins[b.id];
   openSheet(`<div class="label" style="color:var(--gold)">${X.dead ? 'Beaten this week' : `This week’s boss · ${bossDays(X.days)}`}</div><h2>${esc(b.name)}</h2>
-    <div class="bossbig ${X.dead?'dead':''}">${bossArt(b.id, 176)}</div>
+    <div class="bossbig ${X.dead?'dead':''}">${bossArt(b.id, 192)}</div>
     <p style="margin:0;text-align:center">${b.say}</p>
-    ${X.dead ? `<p class="hint" style="margin:0;text-align:center">The next boss arrives on Monday.</p>` : `<div class="field"><div class="worth"><span class="label">Health</span><b class="num">${fmt(X.left)} of ${fmt(X.hp)}</b></div>${bar('bs-'+X.wk, X.left/X.hp*100, 'hpfill')}
-      <span class="hint">Every XP you earn deals 1 damage. Weekly quests hit twice as hard. If the week runs out, it just leaves and you lose nothing.</span></div>
+    ${X.dead ? `<p class="hint" style="margin:0;text-align:center">The next boss arrives on Monday, and winning never makes it tougher.</p>${hoardHTML()}` : `<div class="field"><div class="worth"><span class="label">Health</span><b class="num">${fmt(X.left)} of ${fmt(X.hp)}</b></div>${bar('bs-'+X.wk, X.left/X.hp*100, 'hpfill')}
+      <span class="hint">Every XP you earn deals 1 damage. Weekly quests hit twice as hard. If the week runs out, it just leaves and you lose nothing.</span>
+      <span class="hint">Winning never makes the next boss tougher, and a new quest is all bonus for its first two weeks.</span></div>
     <p class="hint" style="margin:0"><b style="color:var(--gold)">Reward:</b> ${bossPay()} embers${prize ? `, a ${b.kind==='scene' ? 'camp scene' : 'portrait frame'} (${b.prize})` : ''} and a relic for your forge (${gearById(b.id).relic}).</p>`}
     ${allyRowHTML()}
     ${top.length ? `<div class="field"><label>Hardest hits this week</label><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}${X.crit ? `<div><span>Critical hits from kept vows</span><b class="num" style="color:var(--gold)">${fmt(X.crit)}</b></div>` : ''}</div></div>` : ''}
     <div class="field"><label>Trophies · ${got} of ${BOSSES.length}</label><div class="finds">${BOSSES.map(x=>{ const n = X.wins[x.id], on = n && (x.kind==='scene' ? bossScene() : bossFrame())===x.gift;
-      return n ? `<button type="button" class="got ${on?'on':''}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 56)}<span>${x.prize}</span><small>${on ? 'In use' : x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></button>` : `<div>${bossArt(x.id, 56, true)}<span>Not beaten</span><small>${x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></div>`; }).join('')}</div>
+      return n ? `<button type="button" class="got ${on?'on':''}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></button>` : `<div>${bossArt(x.id, 48, true)}<span>Not beaten</span><small>${x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></div>`; }).join('')}</div>
       <span class="hint">${got ? 'Tap one to use it or put it away.' : 'Beat a boss to win its trophy.'} You can use one scene and one frame at a time.</span></div>
     ${gearBannerHTML()}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
+    root.querySelector('#f-cancel').onclick = closeSheet; settleBars(); if(!X.dead) bossAlive(root.querySelector('.bossbig'), b.id);
     root.querySelectorAll('[data-prize]').forEach(el=>el.onclick = ()=>{ const x = bossById(el.dataset.prize), B = state.boss; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render();
       root.querySelectorAll('[data-prize]').forEach(o=>{ const y = bossById(o.dataset.prize), on = B[y.kind]===y.gift; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); o.querySelector('small').textContent = on ? 'In use' : y.kind==='scene' ? 'Camp scene' : 'Portrait frame'; }); });
   });
@@ -6661,7 +6644,7 @@ function demoState(){
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
   { const wk = weekStart(t), old = Object.fromEntries([[49,'bramble'],[42,'golem'],[35,'toad'],[28,'bramble'],[21,'golem']].map(([n,id])=>[addDays(wk,-n), { id, at:addDays(wk,-n), hp:400, won:addDays(wk,3-n), e:80 }]));
     s.gear = { made:[{ id:'golem', l:1, k:addDays(t,-9), c:150, r:1 },{ id:'bramble', l:1, k:addDays(t,-5), c:150, r:1 }], away:false };
-    s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk, ally:addDays(wk,-14) }; }
+    s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, plan:1000, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk, ally:addDays(wk,-14) }; }
   s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.sky = { from:addDays(t,-12), order:[], extra:17, seen:t }; s.road = { at:'', paid:0, n:0 };
   s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{} };
@@ -6824,9 +6807,9 @@ const isSide = t => t.cadence === 'side';
 const sideTimes = id => { let n = 0; for(const k in state.log) if(((state.log[k]||{})[id]||0) > 0) n++; return n; };
 const noMedal = t => isWeekly(t) || isSide(t);   // weekly & side quests never count toward day medals
 // XP a day can count toward its medal: weekly quests never count; a group (e.g. exercise) counts once, at its best quest
-function dayPossible(k){
+function dayPossible(k, skip){
   let p = 0; const g = {};
-  for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t) || !dueOn(t,k)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
+  for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t) || !dueOn(t,k) || skip && skip.has(t)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
   return p + Object.values(g).reduce((a,b)=>a+b,0);
 }
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
@@ -7025,8 +7008,8 @@ function compute(){
   for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(!who) continue;
     if(petDates[who]) days[k].ally = { id:who, lv:loyaltyLevel(loyalty[who]||0) };   // who fought beside you, as loyal as they were that morning
     const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
-  res.boss = bossState(days, today);
+  const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+  res.boss = bossState(days, today); res.camp = campState(days, cur, earnedE + res.boss.hoards, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
@@ -7832,7 +7815,7 @@ const Camp = (()=>{
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown()], key = W + bossScene() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown()], key = W + bossScene() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
     theme = bossScene(); const TH = THEMES[theme]; season = TH && TH.season || seasonOf(now.getMonth());
     let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
     const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]); dark = A[5]+(B[5]-A[5])*t; const dim = c => c.map(v=>v*(1-dark*.62)), [top,bot,far,near] = [1,2,3,4].map(n=>{ const c = mix(A[n],B[n],t); return TH ? mix(c, dim([,TH.sky,TH.sky.map(v=>v*1.25),TH.far,TH.near][n]), n>2 ? .7 : TH.amt) : c; });
@@ -7919,19 +7902,20 @@ const Camp = (()=>{
     const tint = c => { const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(16,18,52,${dark*.34})`; q.fillRect(0,0,N,N); return c; }, far = {}; for(const [x,y] of P.out) far[y] = Math.max(far[y]||0, x);
     return pet.frames[i] = { base:tint(layer(P.out)), rim:layer(P.out.filter(([x,y])=>x===far[y]-1).map(([x,y])=>[x,y,'#ffb45c'])), open:layer(P.open), shut:tint(layer(P.shut)) }; }
 
-  // The boss: haze over the body, eyes kept bright, and a pale copy for the flash when it is hit.
+  // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
   function loadBoss(){
     const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
-    const name = 'boss_'+X.def.id; bossArt(X.def.id, 40); const px = sprSVG.last.out, eyes = hdGrid(name), layer = ()=>{ const c = document.createElement('canvas'); c.width = c.height = 42; return c; };
-    const base = layer(), glow = layer(), pale = layer(), b = base.getContext('2d'), e = glow.getContext('2d'), p = pale.getContext('2d'); let maxY = 0;
-    for(const [x,y,c] of px){ b.fillStyle = c; b.fillRect(x+1,y+1,1,1); p.fillStyle = '#ffd9c8'; p.fillRect(x+1,y+1,1,1); maxY = Math.max(maxY,y); if((eyes[y]||[])[x]==='e'){ e.fillStyle = SPR[name].e; e.fillRect(x+1,y+1,1,1); } }
-    b.globalCompositeOperation = 'source-atop'; b.fillStyle = `rgba(18,18,48,${.12+dark*.36})`; b.fillRect(0,0,42,42);
-    boss = { base, glow, pale, maxY };
+    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, MOD_N).maxY, frames:[] };
+  }
+  function bossStep(i){
+    if(boss.frames[i]) return boss.frames[i]; const P = modelPixels(boss.model, { n:MOD_N }, i), N = MOD_N+2, layer = (px, tint) => { const c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'); for(const [x,y,col] of px){ q.fillStyle = tint||col; q.fillRect(x+1,y+1,1,1); } return c; };
+    const base = layer(P.out), q = base.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(18,18,48,${.08+dark*.3})`; q.fillRect(0,0,N,N);
+    return boss.frames[i] = { base, shine:layer(P.out.filter(p=>P.glow[p[3]] && p[4]>=0)), eyes:layer(P.open), pale:layer(P.out, '#ffd9c8') };
   }
   const bossX = () => Math.round(W*.72);
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, x = bossX()-21+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2+Math.round((1-R.boss.left/R.boss.hp)*6)+(moving ? Math.round(Math.sin(s*1.1)) : 0);   // it sinks behind the trees as it weakens
-    g.drawImage(boss.base,x,y); if(!moving || s%5.3>.16) g.drawImage(boss.glow,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(boss.pale,x,y); g.globalAlpha = 1; }
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0), x = bossX()-25+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2-MODELS[boss.model].lift+Math.round((1-R.boss.left/R.boss.hp)*6);   // it sinks behind the trees as it weakens
+    g.drawImage(F.base,x,y); g.drawImage(F.shine,x,y); if(!moving || s%5.3>.16) g.drawImage(F.eyes,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(F.pale,x,y); g.globalAlpha = 1; }
   }
   function aurora(s){
     const a = .12+.5*dark; for(const [y0,amp,sp,c1,c2] of [[9,5,.25,'#58f0a8','#3aa0d8'],[17,4,-.18,'#8a7cff','#d070e8']]) for(let x=0;x<W;x++){ const y = y0+amp*Math.sin(x*.045+s*sp)+2*Math.sin(x*.13-s*sp*1.7), k = .55+.45*Math.sin(x*.21+s*.6);
@@ -8039,7 +8023,7 @@ const Camp = (()=>{
     setTimeout(()=>{ const at = view==='today' && pointOf('boss'); if(!at) return; hitAt = performance.now(); hitLen = 520; const [c1,c2] = ALLY_SHOT[kind]; Fx.burst(at.x, at.y, [c1,c2], 12, 180); damage({ x:at.x-26, y:at.y+6 }, n, 'ally', c1); }, wait+fly); }
   function damage(at, n, cls, col){
     if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num '+cls; if(col) el.style.color = col; el.setAttribute('aria-hidden','true'); el.textContent = (cls==='crit' ? 'Critical! −' : '−')+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
-  function onBoss(e){ if(!boss || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-bossX())<=17 && y<56; }
+  function onBoss(e){ if(!boss || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-bossX())<=21 && y<56; }
   const eggX = () => Math.round(W*.27 + (W*.58 - W*.27)*.6);
   function onEgg(e){ if(R.egg.hatched || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-eggX())<=11 && y>56; }
   function onTent(e){ if(!e || !e.clientX) return false; const r = cv.getBoundingClientRect(); return (e.clientX-r.left)/r.width > .66; }
@@ -8238,7 +8222,7 @@ const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{})
 function purgeQuest(id){
   if(state.camp && state.camp.keep == null) state.camp.keep = embers();
   if(state.trips && state.trips.keep == null) state.trips.keep = R.supplies + state.trips.extra;
-  for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if(!w.won && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
+  for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if((!w.won || w.plan) && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
   if(state.sky.keep == null) state.sky.keep = R.sky.lit;
   if(state.tales.now.quest===id) taleLetGo();
   purgeVows(id);
