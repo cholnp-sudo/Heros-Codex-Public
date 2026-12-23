@@ -158,6 +158,7 @@ test('Level 5 companions move by the campfire, on foot or in the air', async () 
 test('A hatched companion moves by the campfire', async () => { for(const sprite of ['axolotl','bee']){ const s = save([{ id:'a', name:'A' }], days(14, ()=>({ a:1 }))); s.egg.sprite = sprite; s.profile.pet = 'p_egg'; s.travelLog = [{ pet:'p_egg', from:s.created }]; const a = await app(s), c = a.q('.campcv'), W = c.width, seen = new Set(); eq(a.q('.camp-scene').dataset.id, 'p_egg');
   for(let i=0;i<8;i++){ seen.add(c.getContext('2d').getImageData(Math.round(W*.27)-25,34,50,46).data.join()); await wait(120); a.w.dispatchEvent(new a.w.Event('resize')); } eq(a.errors, []); ok(a.w.matchMedia('(prefers-reduced-motion:reduce)').matches || seen.size>3, sprite+' stands still'); } });
 test('Every companion an egg can hold has been redrawn', async () => { const a = await app(save([], {})); eq(a.H.eggPool.filter(x=>!a.H.MODELS[x]), []); });
+test('Every companion of the starting skills and abilities up to level 10 has been redrawn', async () => { const a = await app(sample()); eq(a.H.petDefs().filter(p=>/^p_.*_(5|10)(_shiny)?$/.test(p.id) && !a.H.MODELS[p.sprite]).map(p=>p.id), []); });
 (async () => {
   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
   if(!PART && PARTS > 1){   // hand the tests out to the frames and add up what comes back
