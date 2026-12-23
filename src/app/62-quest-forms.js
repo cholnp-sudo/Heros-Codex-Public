@@ -38,7 +38,7 @@ const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{})
 function purgeQuest(id){
   if(state.camp && state.camp.keep == null) state.camp.keep = embers();
   if(state.trips && state.trips.keep == null) state.trips.keep = R.supplies + state.trips.extra;
-  for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if(!w.won && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
+  for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if((!w.won || w.plan) && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
   if(state.sky.keep == null) state.sky.keep = R.sky.lit;
   if(state.tales.now.quest===id) taleLetGo();
   purgeVows(id);

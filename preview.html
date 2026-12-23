@@ -813,6 +813,9 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .ach.achbig .badge .pxi{width:42.667px;height:42.667px}
 .coin.xl .pxi{width:64px;height:64px}.medaldrop .coin.xl .pxi{width:48px;height:48px}
 svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
+/* The chest of embers a beaten boss leaves behind. */
+.hoard{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid rgba(217,173,85,.45);background:rgba(217,173,85,.07)}
+.hoard>svg{flex:none;image-rendering:pixelated}.hoard .field{flex:1;min-width:0}
 </style>
 
 <div id="app"></div>
@@ -835,7 +838,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-2056';
+const APP_VERSION = '2026.12.23-2105';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6067,7 +6070,9 @@ function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML
 /* ============ The weekly boss ============ */
 // A boss stands behind the trees from Monday to Sunday. Every XP you earn is a point of damage, and weekly quests count double.
 // Its health is settled when it arrives, from the quests you have then. If the week runs out, it just leaves.
-const BOSS = { weekly:2, sideCap:.25, share:.6, up:.04, down:.05, most:.8, least:.45, minHp:30, embers:80, more:10 };
+// The steady boss: health is a fixed share of a normal week. A win never raises it, a loss eases it for good. A new quest adds nothing to it for its first weeks,
+// and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
+const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10 };
 const BOSSES = [
   { id:'toad',    name:'Bogbelly',        kind:'scene', gift:'caps',   prize:'Glowcap Hollow',   say:'He promises you’ll start tomorrow. He has been promising that for three hundred years.' },
   { id:'bramble', name:'Bramblehide',     kind:'frame', gift:'briar',  prize:'Briar frame',      say:'Every excuse it hears grows another thorn.' },
@@ -6079,7 +6084,7 @@ const BOSSES = [
 const bossById = id => BOSSES.find(b=>b.id===id);
 const bossArt = (id, width, locked) => sprSVG('boss_'+id, { width, locked });
 function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', seen:'', ally: todayKey() }; }   // ally: companions help from this day on, so older weeks keep their result
-function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; } }
+function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
 // Damage done to a week's boss, quest by quest, then what the companion (help) and kept vows (crit) add to it.
 function bossHits(k0, w, days){
   const by = {}; let sum = 0, help = 0, crit = 0, fought = 0;
@@ -6094,12 +6099,22 @@ function bossHits(k0, w, days){
   if(w.keep != null){ w.extra = Math.max(0, w.keep - sum); delete w.keep; }   // deleting a quest never heals a boss
   return { sum: sum + (w.extra||0), by, help, crit };
 }
+// Quests that are still a bonus on day k: added in the last two weeks, and after the day you started (or the day your oldest quest did).
+function bonusQuests(k){
+  const L = state.tasks.filter(t=>isActive(t,k) && !isSide(t)), born = t => t.created||'0000', first = L.reduce((a,t)=>born(t) < a ? born(t) : a, k), base = first > (state.created||'') ? first : state.created, from = addDays(k,-BOSS.newDays);
+  return new Set(L.filter(t=>born(t) > base && born(t) > from));
+}
 // What your quests could do to a boss from day k to the end of its week, with weekly quests done about half as often as planned.
 function bossPlan(k){
-  let p = 0, n = 0; const end = addDays(weekStart(k), 6), wk = state.tasks.filter(t=>isWeekly(t) && isActive(t,k)).reduce((a,t)=>a+possibleXP(t)*perWeek(t),0);
-  for(let d = k; d <= end; d = addDays(d,1)){ p += dayPossible(d); n++; }
-  return p + wk*BOSS.weekly/2*n/7;
+  const end = addDays(weekStart(k), 6), sum = skip => {
+    let p = 0, n = 0; const wk = state.tasks.filter(t=>isWeekly(t) && isActive(t,k) && !skip.has(t)).reduce((a,t)=>a+possibleXP(t)*perWeek(t),0);
+    for(let d = k; d <= end; d = addDays(d,1)){ p += dayPossible(d, skip); n++; }
+    return Math.min(BOSS.dayCap*n, p + wk*BOSS.weekly/2*n/7); };
+  return sum(bonusQuests(k)) || sum(new Set());
 }
+// Embers in the hoard of a beaten boss: 1 for every 10 damage past its health, up to what you had planned. Bosses from before the hoard have no plan saved.
+const hoardMax = w => w && w.plan ? Math.max(0, Math.floor((w.plan-w.hp)/BOSS.hoard)) : 0;
+const hoardOf = (w, dmg) => Math.max(0, Math.min(hoardMax(w), Math.floor((dmg-w.hp)/BOSS.hoard)));
 // Called at the end of compute(), so it may not use R.
 function bossState(days, today){
   const B = state.boss, wk = weekStart(today); if(B.from > today) B.from = today; if(B.ally > today) B.ally = today;
@@ -6115,14 +6130,15 @@ function bossState(days, today){
     }
     // Health may still change on the day it arrives, while you are setting up quests. After that it is fixed.
     if(!w.hp || (plan && bossHits(wk, w, days).sum < w.hp)){
-      const share = past.reduce((s,k)=>beat(k) ? Math.min(BOSS.most, s+BOSS.up) : Math.max(BOSS.least, s-BOSS.down), BOSS.share);   // tougher after a win, easier after one gets away
-      w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5);
+      const share = Math.max(BOSS.least, BOSS.share - BOSS.down*past.filter(k=>!beat(k)).length);   // easier after one gets away, never tougher after a win
+      w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
     }
   }
   const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK === addDays(wk,-7) ? Object.assign({ beat:beat(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
-  if(!w) return { wk, def:null, dmg:0, help:0, crit:0, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
+  const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
+  if(!w) return { wk, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
-  return { wk, def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
+  return { wk, hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
 }
 const bossScene = () => { const b = BOSSES.find(b=>b.kind==='scene' && b.gift===state.boss.scene); return b && R.boss.wins[b.id] ? b.gift : ''; };
 const bossFrame = () => { const b = BOSSES.find(b=>b.kind==='frame' && b.gift===state.boss.frame); return b && R.boss.wins[b.id] ? b.gift : ''; };
@@ -6130,8 +6146,8 @@ const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.tot
 // A beaten boss pays out once, right away. The win stays even if a quest is un-ticked later.
 function claimBoss(){
   const k = R.boss.due[0]; if(!k) return false;
-  const w = state.boss.weeks[k], b = bossById(w.id), first = !R.boss.wins[b.id], e = bossPay();
-  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 190)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`${b.kind==='scene' ? 'New camp scene' : 'New portrait frame'}: ${b.prize}`, 'Tap the boss bar on the Quests tab to use it.'] : []), `+1 ${gearById(b.id).relic}, a relic for your forge`] });
+  const w = state.boss.weeks[k], b = bossById(w.id), first = !R.boss.wins[b.id], e = bossPay(), now = k===R.boss.wk, h = now ? hoardMax(w) : hoardOf(w, bossHits(k, w, R.days).sum);
+  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 190)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`${b.kind==='scene' ? 'New camp scene' : 'New portrait frame'}: ${b.prize}`, 'Tap the boss bar on the Quests tab to use it.'] : []), `+1 ${gearById(b.id).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers by Sunday.` : `+${h} embers from its hoard`] : [])] });
   mutate(()=>{ w.won = todayKey(); w.e = e; state.camp.got += e; }); return true;
 }
 // Says once who has arrived.
@@ -6140,10 +6156,27 @@ function bossNews(){
   state.boss.seen = X.wk; storeQuietly();
   toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Your quests deal damage until Sunday.`, 'skull');
 }
+// The hoard: an open chest where the boss stood, in the same format as FINDS (24). It fills up in four steps.
+function hoardChest(){
+  const X = R.boss, l = X.hoard >= X.hoardMax ? 4 : 1+Math.floor(3*X.hoard/X.hoardMax), W1 = [140,88,48], W2 = [92,56,34], IN = [38,22,18], G = [222,178,86], G2 = [255,228,140], G3 = [168,116,48], E = [240,122,44], E2 = [255,206,110];
+  const px = [[-6,-13,13,1,W2],[-7,-12,15,4,W1],[-7,-9,15,1,W2],[-6,-11,13,3,IN],[-4,-13,1,2,G],[4,-13,1,2,G],[-6,-8,13,2,IN],[-6,-8,1,2,W2],[6,-8,1,2,W2]];
+  if(l===1) px.push([-4,-7,3,1,G3],[1,-7,4,1,G3],[-3,-7,1,1,G2,1]);
+  if(l>1) px.push([-5,-7,11,1,G,1],[-3,-8,6,1,G,1],[-1,-8,1,1,G2,1],[3,-7,1,1,G2,1]);
+  if(l>2) px.push([-4,-8,9,1,G,1],[-2,-10,5,2,G,1],[-1,-10,1,1,G2,1],[2,-9,1,1,G2,1],[-4,-9,1,1,E,1],[4,-9,1,1,E,1]);
+  if(l>3) px.push([-4,-9,9,1,G,1],[-3,-10,7,1,G,1],[-1,-12,3,1,G,1],[-2,-11,5,1,G,1],[0,-14,1,1,E,1],[-1,-13,3,2,E,1],[0,-13,1,1,E2,1],[0,-11,1,1,E,1],[-4,-10,1,1,G2,1],[3,-11,1,1,G2,1],[-10,-1,2,1,G],[-9,-2,1,1,G2,1],[9,-1,2,1,G],[8,-2,2,1,G3]);
+  px.push([-6,-6,13,6,W1],[-6,-6,13,1,G],[-6,-3,13,1,W2],[-6,-1,13,1,W2],[-4,-6,1,6,G3],[4,-6,1,6,G3],[-1,-6,3,3,G],[0,-5,1,1,IN]);
+  return { id:'hoard'+l, at:[.635,66], px };
+}
+const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
+function hoardHTML(){
+  const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;
+  return `<div class="hoard">${findArt(hoardChest(), 72)}<div class="field"><div class="worth"><span class="label">The hoard</span><b class="num">+${X.hoard} of ${X.hoardMax}</b></div>${bar('hoard-'+X.wk, X.hoard/X.hoardMax*100)}
+    <span class="hint">${full ? 'Every ember is yours. The rest of the week is just for you.' : `Every ${BOSS.hoard} damage until Sunday adds 1 ember. Resting is fine too.`}</span></div></div>`;
+}
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 function bossBarHTML(){
   const X = R.boss; if(!X.def) return '';
-  return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. See your trophies"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>Trophies</em></button>`
+  return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>${X.hoardMax ? `Hoard +${X.hoard}` : 'Trophies'}</em></button>`
     : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
 }
 function bossSheet(){
@@ -6152,8 +6185,9 @@ function bossSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">${X.dead ? 'Beaten this week' : `This week’s boss · ${bossDays(X.days)}`}</div><h2>${esc(b.name)}</h2>
     <div class="bossbig ${X.dead?'dead':''}">${bossArt(b.id, 176)}</div>
     <p style="margin:0;text-align:center">${b.say}</p>
-    ${X.dead ? `<p class="hint" style="margin:0;text-align:center">The next boss arrives on Monday.</p>` : `<div class="field"><div class="worth"><span class="label">Health</span><b class="num">${fmt(X.left)} of ${fmt(X.hp)}</b></div>${bar('bs-'+X.wk, X.left/X.hp*100, 'hpfill')}
-      <span class="hint">Every XP you earn deals 1 damage. Weekly quests hit twice as hard. If the week runs out, it just leaves and you lose nothing.</span></div>
+    ${X.dead ? `<p class="hint" style="margin:0;text-align:center">The next boss arrives on Monday, and winning never makes it tougher.</p>${hoardHTML()}` : `<div class="field"><div class="worth"><span class="label">Health</span><b class="num">${fmt(X.left)} of ${fmt(X.hp)}</b></div>${bar('bs-'+X.wk, X.left/X.hp*100, 'hpfill')}
+      <span class="hint">Every XP you earn deals 1 damage. Weekly quests hit twice as hard. If the week runs out, it just leaves and you lose nothing.</span>
+      <span class="hint">Winning never makes the next boss tougher, and a new quest is all bonus for its first two weeks.</span></div>
     <p class="hint" style="margin:0"><b style="color:var(--gold)">Reward:</b> ${bossPay()} embers${prize ? `, a ${b.kind==='scene' ? 'camp scene' : 'portrait frame'} (${b.prize})` : ''} and a relic for your forge (${gearById(b.id).relic}).</p>`}
     ${allyRowHTML()}
     ${top.length ? `<div class="field"><label>Hardest hits this week</label><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}${X.crit ? `<div><span>Critical hits from kept vows</span><b class="num" style="color:var(--gold)">${fmt(X.crit)}</b></div>` : ''}</div></div>` : ''}
@@ -6661,7 +6695,7 @@ function demoState(){
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
   { const wk = weekStart(t), old = Object.fromEntries([[49,'bramble'],[42,'golem'],[35,'toad'],[28,'bramble'],[21,'golem']].map(([n,id])=>[addDays(wk,-n), { id, at:addDays(wk,-n), hp:400, won:addDays(wk,3-n), e:80 }]));
     s.gear = { made:[{ id:'golem', l:1, k:addDays(t,-9), c:150, r:1 },{ id:'bramble', l:1, k:addDays(t,-5), c:150, r:1 }], away:false };
-    s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk, ally:addDays(wk,-14) }; }
+    s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, plan:1000, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk, ally:addDays(wk,-14) }; }
   s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.sky = { from:addDays(t,-12), order:[], extra:17, seen:t }; s.road = { at:'', paid:0, n:0 };
   s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{} };
@@ -6824,9 +6858,9 @@ const isSide = t => t.cadence === 'side';
 const sideTimes = id => { let n = 0; for(const k in state.log) if(((state.log[k]||{})[id]||0) > 0) n++; return n; };
 const noMedal = t => isWeekly(t) || isSide(t);   // weekly & side quests never count toward day medals
 // XP a day can count toward its medal: weekly quests never count; a group (e.g. exercise) counts once, at its best quest
-function dayPossible(k){
+function dayPossible(k, skip){
   let p = 0; const g = {};
-  for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t) || !dueOn(t,k)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
+  for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t) || !dueOn(t,k) || skip && skip.has(t)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
   return p + Object.values(g).reduce((a,b)=>a+b,0);
 }
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
@@ -7025,8 +7059,8 @@ function compute(){
   for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(!who) continue;
     if(petDates[who]) days[k].ally = { id:who, lv:loyaltyLevel(loyalty[who]||0) };   // who fought beside you, as loyal as they were that morning
     const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
-  res.boss = bossState(days, today);
+  const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+  res.boss = bossState(days, today); res.camp = campState(days, cur, earnedE + res.boss.hoards, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
@@ -7832,7 +7866,7 @@ const Camp = (()=>{
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown()], key = W + bossScene() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown()], key = W + bossScene() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
     theme = bossScene(); const TH = THEMES[theme]; season = TH && TH.season || seasonOf(now.getMonth());
     let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
     const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]); dark = A[5]+(B[5]-A[5])*t; const dim = c => c.map(v=>v*(1-dark*.62)), [top,bot,far,near] = [1,2,3,4].map(n=>{ const c = mix(A[n],B[n],t); return TH ? mix(c, dim([,TH.sky,TH.sky.map(v=>v*1.25),TH.far,TH.near][n]), n>2 ? .7 : TH.amt) : c; });
@@ -8238,7 +8272,7 @@ const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{})
 function purgeQuest(id){
   if(state.camp && state.camp.keep == null) state.camp.keep = embers();
   if(state.trips && state.trips.keep == null) state.trips.keep = R.supplies + state.trips.extra;
-  for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if(!w.won && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
+  for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if((!w.won || w.plan) && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
   if(state.sky.keep == null) state.sky.keep = R.sky.lit;
   if(state.tales.now.quest===id) taleLetGo();
   purgeVows(id);

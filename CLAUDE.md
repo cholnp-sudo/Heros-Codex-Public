@@ -36,7 +36,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
-| 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, trophies (scenes are drawn in 55, `THEMES`) |
+| 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty. Added up in `bossHits()` (25) |
 | 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
 | 27-vow.js | The morning vow: `VOW` numbers, card, screen, wax seal |

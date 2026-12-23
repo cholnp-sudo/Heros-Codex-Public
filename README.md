@@ -61,7 +61,9 @@ Choose a companion to travel with you from the Hero tab. It appears on your char
 
 ## The weekly boss
 
-A new boss stands behind your camp every week, Monday to Sunday. Every XP you earn deals 1 damage, and weekly quests hit twice as hard. Its health comes from your own quests on the day it arrives. Beating it earns embers and, the first time, a camp scene or a portrait frame. If the week runs out, it just leaves. The next one is a little tougher after a win and a little easier after a loss.
+A new boss stands behind your camp every week, Monday to Sunday. Every XP you earn deals 1 damage, and weekly quests hit twice as hard. Its health comes from your own quests on the day it arrives. Beating it earns embers and, the first time, a camp scene or a portrait frame. If the week runs out, it just leaves. Winning never makes the next one tougher, and a loss makes the next ones a little easier. A new quest is all bonus for its first two weeks: it deals damage without adding health. Past about eight medium daily quests, more quests never add health either.
+
+**The hoard:** beat the boss early and a chest of embers stands open in the camp until Sunday. Every 10 damage adds 1 ember, up to what you had planned for the week. Resting is fine too.
 
 **Companion skills:** the companion you travel with fights too. Its skill comes from its ability: Strength repeats part of your hardest hit, Dexterity boosts small quests, Constitution rewards streaks, Intelligence gets stronger through the week, Wisdom adds damage on medal days, and Charisma rewards training different skills. Starters and hatched companions boost everything a little. More loyalty makes every skill stronger.
 

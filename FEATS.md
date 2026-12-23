@@ -238,6 +238,8 @@ A future feature, not started. `PLAN.md` says what it is and what has to be sett
 ## Guest bosses and mounted heads
 The owner's idea: some weekly bosses could be famous monsters from these games, drawn in our style, and beating one could leave its head or another trophy to mount at the camp. The six bosses the app has now stay. A guest could visit now and then, for example once a month. A lost fight costs nothing, as today.
 
+The owner also wants every boss redrawn in 16-bit, like the companions, and iconic villains as the starting point: Sauron, Vecna and Tiamat were named as examples. Always our own version, with its own name and look, never the original.
+
 The app's bosses each stand for an excuse, so guests should too. All of these are drafts. "Our version" is a nod for the public app.
 
 | Monster | From | Our version | The excuse it stands for | Trophy |
@@ -247,6 +249,9 @@ The app's bosses each stand for an excuse, so guests should too. All of these ar
 | ★ The griffin | The Witcher 3 | The Crossroads Griffin | "I'll wait until the danger passes" | Its head on a hook |
 | ★ Rathalos | Monster Hunter | The King of the Skies | "I need better gear first" | Its head and a wing |
 | ★ The Balrog | The Lord of the Rings | The Shadow Under the Bridge | "I can't get past this" | A burning whip |
+| ★ Sauron | The Lord of the Rings | The Lord of the Lidless Tower | "I need to watch everything before I begin" | His spiked helm |
+| ★ Vecna | Dungeons & Dragons | The Whispering Lich | "I'll do it once I know every secret" | A withered hand holding an eye |
+| ★ Tiamat | Dungeons & Dragons | The Queen of Five Storms | "I have five things to do, so I'll do none" | One of five heads |
 | The False Knight | Hollow Knight | The Borrowed Armor | "I'm only pretending to be good at this" | His cracked helm |
 | Gladius, the three-headed beast | Nightreign | The Hound of Three Minds | "I can't decide what to do first" | One of three collars |
 | The Guardian Ape | Sekiro | The Ape That Got Up Again | "I already did this once" | The great blade from its neck |
