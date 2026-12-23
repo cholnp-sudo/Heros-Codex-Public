@@ -17,6 +17,7 @@ Object.assign(MODELS, (()=>{
     P.push(T([N(73,14),N(79,16),N(82+w,22)],3,1,o.mane(1),{z:18}));
     return { P, N, w, b };
   }
+  MODKIT.horse = horse;   // the pegasus and the qilin use it too
   function nightmare(f){
     const { P } = horse(f, { up:1, mane:i=>t=>t<.5-(i%3)*.08 ? 'y' : 'x' });
     for(let i=0;i<4;i++){ const q = (f+i/4)%1; P.push(E([12,34,52,28][i]+sin(q*8+i)*2,[56,38,18,30][i]-q*18,24,1.8*(1-q)+.5,1.8*(1-q)+.5,2,'y')); }
