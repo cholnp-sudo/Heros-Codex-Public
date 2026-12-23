@@ -30,6 +30,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 19-models-eggs.js | The 20 others in the first tier: egg companions, wisp and jackalope |
 | 19-models-level10a.js | Half of the level 10 tier: the 12 tied to skills and abilities, gargoyle, wyvern, werewolf, naga, phantom |
 | 19-models-level10b.js | The other half: the 17 matched to skills people name themselves, hikerbear to penguin, and the panther |
+| 19-models-level15a.js | The 13 legendary beasts of the level 15 tier, pegasus to fenrir. `wing()` draws feathered wings |
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
