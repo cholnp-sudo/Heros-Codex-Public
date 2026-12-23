@@ -51,6 +51,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |
 | 45-friends.js | Friend cards |
 | 54-scenery.js | `Scenery`: mountains, trees, ground, clouds, birds, smoke, firelight. Called from 55 |
+| 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the campfire canvas (`Camp`), sparks, sound, celebrations |
 | 60-changes.js | `mutate()`, ticking quests |
 | 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it. Ask the owner before changing the list |
