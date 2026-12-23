@@ -1,6 +1,6 @@
 # Bosses: the full list
 
-A future feature, not started. `PLAN.md` says where it fits. This file is the running list of weekly bosses inspired by the games, books and films the owner loves: **add one here whenever the owner names it.** No personal details: this file is public.
+This file is the running list of weekly bosses inspired by the games, books and films the owner loves: **add one here whenever the owner names it.** No personal details: this file is public.
 
 - **114 bosses from 35 worlds.** All drafts: the owner picks. The owner named Sauron, Vecna, Tiamat, King Ghidorah, Godzilla and Radon; the rest are suggestions.
 - ★ marks the 31 suggested first, most of all for how well they would look as pixel art and how different they are from each other.
@@ -10,15 +10,9 @@ A future feature, not started. `PLAN.md` says where it fits. This file is the ru
 - Check each one against pictures before drawing it. Looked up online in December 2026, mostly on fan sites: Silksong, Slay the Spire 2, Nightreign, Monster Hunter Wilds, Hades II, Clair Obscur, Fortune's Weave, GTA VI, Borderlands 4. The rest is mostly from general knowledge.
 
 ## Choosing your boss
-The owner's idea: each week you choose the boss you want to fight. Suggested, not settled:
-- **A bounty board on Monday.** Three posters, each with the boss, its excuse and its trophy. Tap one and it comes to your camp. Three is easy to pick from on a phone; the full list lives in a book of bosses that fills up as you beat them.
-- **All three have the same health.** The choice is about taste and trophies, never about which is easier. The steady boss rules stay as they are.
-- **No choice, no problem.** Finish a quest first and the top poster comes by itself, so no damage is ever lost.
-- **New ones first,** and one that got away can come back on a poster. Once beaten, a boss can be called again from the book.
-- **Relics.** Gear needs relics from the six bosses of today. So each new boss belongs to one of those six families and leaves its relic, plus its own trophy to mount at the camp. The poster shows both.
-- **The excuse could help you choose:** pick the one that sounds most like your week.
+Built: the bounty board (`src/app/25-bounty.js`). How it works is in `PLAN.md`.
 
-**Order of work.** The six bosses of today are redrawn in 16-bit. Next comes the board with those six and a first batch of new ones, then more in batches, as with the companions. The app's six stay.
+**Drawn so far:** Sauron, Vecna, Tiamat and Godzilla, as our own versions. More come in batches, as with the companions. The app's first six stay.
 
 ## Hollow Knight
 | Boss | Our version | How it looks | The excuse it stands for | Trophy |

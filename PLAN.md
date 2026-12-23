@@ -11,14 +11,21 @@ Look and layout, round one: richer campfire scene, camp dock, one-row skills, qu
 
 Owner's choices: every boss win leaves a relic, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
 
+## Live since December 2026
+- **The steady boss.** Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
+- **The six bosses in 16-bit**, moving in the camp and on the boss screen.
+
 ## Under way
-- **The steady boss**, approved and built on branch `claude/sleepy-maxwell-ulwi8v`, in a pull request the owner can merge to put it online. Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
-- **The six bosses in 16-bit**, in the same pull request. They move in the camp and on the boss screen.
+- **The bounty board**, built on branch `claude/sleepy-maxwell-ulwi8v`, waiting for the owner to look at it. Three posters a week, all with the same health. You can swap until your first hit, and the top poster comes by itself if you don't choose. Next week's posters go up as soon as this week's boss is beaten. The one that got away comes back on a poster, and beaten bosses can be called back from the book of bosses. A boss already here stays.
+- **Four new bosses** with it: the Lord of the Lidless Tower, the Whispering Lich, the Queen of Five Storms and the Old King of the Deep. Each leaves a relic of one of the first six, and a trophy that stands on a pole beside the tent.
+- **Livelier bosses:** on the boss screen they blink, flinch when tapped and have something drifting around them. Beaten ones sleep.
+- The Trophy Hall achievement now asks for six different bosses, so nobody loses it as more are added.
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
+   - **Comes with a visual check of the whole camp** (asked for by the owner). Before drawing new places, go through everything in the camp of today and redraw what falls short of the 16-bit companions and bosses: the tent, fire, forge, garden and watchtower at every level, the egg, decorations, keepsakes, gear stand, trophies, trees, mountains, ground and sky. Look at it by day and night and in each boss scene, and show the owner before and after pictures. New places then start from that same standard.
 2. **Boss tab.** Asked for by the owner. A tab with a big boss and companions fighting it, where you can see what each one does (healing, extra damage and so on). Ideas and what to settle are in `PROGRESSION.md`, with keeper ranks and a fierce boss by choice as later steps.
-3. **New bosses, and choosing your boss.** Asked for by the owner. The six bosses are redrawn, so next come a bounty board to choose who you fight each week, and new bosses inspired by iconic villains, always as our own version with its own name and look. The list of 114 drafts and how choosing could work are in `BOSSES.md`.
+3. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next.
 4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
 5. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 6. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.

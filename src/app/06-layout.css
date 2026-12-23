@@ -86,3 +86,17 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 /* The chest of embers a beaten boss leaves behind. */
 .hoard{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid rgba(217,173,85,.45);background:rgba(217,173,85,.07)}
 .hoard>svg{flex:none;image-rendering:pixelated}.hoard .field{flex:1;min-width:0}
+/* The bounty board: three posters, one under the other */
+.posters{display:flex;flex-direction:column;gap:12px}
+.poster{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 14px;align-items:center;padding:12px;border:1px solid rgba(217,173,85,.35);background:var(--inset)}
+.poster.on{border-color:var(--gold);background:rgba(217,173,85,.12)}
+.poster .btn{grid-column:1/-1}
+.posterart{width:96px;height:96px;background:radial-gradient(circle,rgba(229,69,46,.2),rgba(0,0,0,0) 70%)}
+.posterart canvas,.posterart svg{display:block;image-rendering:pixelated}
+.poster .cm{display:flex;flex-direction:column;gap:5px;min-width:0}
+.poster .cm b{font-size:17px;line-height:1.2}
+.poster .cm p{margin:0;font-size:14px;line-height:1.35}
+.poster .ptag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.ploot{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted)}
+.poster .cm .ploot{font-size:13px}
+.ploot svg{flex:none}

@@ -34,10 +34,12 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 19-models-level15b.js | The 12 giants and monsters of the level 15 tier, titan to emperorslime |
 | 19-models-level15c.js | The 12 magic folk and spirits, vampire to tengu, and the lich (reading skills only). With these, every companion is redrawn |
 | 19-models-bosses.js | The six weekly bosses in 16-bit: 64x64 on the boss screen, 48x48 in the camp (`n`). `lift` raises one above the trees, `fit` keeps it inside its picture. `bossAlive()` in 25 moves the big one |
+| 19-models-bosses2.js | The first four from the bounty board: `tower`, `lich`, `storms`, `deep`. More go in a new file like this one |
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
+| 25-bounty.js | The bounty board: `makeBoard()` picks three posters a week (saved with the week, or in `state.boss.next`), the book of bosses, `MOUNTS` trophies on a pole. A new boss needs a line in `BOSSES` and `MOTES` (25), colours in 16, a model, and a trophy; `fam` says whose relic it leaves |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty. Added up in `bossHits()` (25) |
 | 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
 | 27-vow.js | The morning vow: `VOW` numbers, card, screen, wax seal |

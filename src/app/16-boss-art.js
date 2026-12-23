@@ -1,5 +1,5 @@
 /* ============ Weekly boss art ============ */
-// Only their colours: the bosses themselves are models in 19-models-bosses.js.
+// Only their colours: the bosses themselves are models in 19-models-bosses.js and 19-models-bosses2.js.
 Object.assign(SPR, {
 boss_toad: { pal:{a:[96,38,34], c:[62,42,66], x:[104,44,20], y:[44,82,54]} },
 boss_bramble: { pal:{a:[128,34,24], d:[30,34,30], x:[32,30,46], y:[348,70,52]} },
@@ -7,6 +7,10 @@ boss_yeti: { pal:{a:[206,38,82], c:[214,34,46], d:[204,40,92], x:[222,22,30]} },
 boss_golem: { pal:{a:[36,8,46], x:[30,10,26], y:[176,82,58], d:[92,40,34]} },
 boss_dragon: { pal:{a:[4,66,38], c:[30,78,56], x:[352,50,22], y:[42,60,72]} },
 boss_king: { pal:{a:[46,22,78], d:[268,36,30], c:[272,40,18], y:[44,80,54], x:[350,74,46]} },
+boss_tower: { pal:{a:[250,14,30], x:[248,10,48], y:[40,66,50], r:[356,48,30], g:[32,98,60]} },
+boss_lich: { pal:{a:[186,38,24], x:[172,44,38], e:[44,24,74], y:[42,66,52]} },
+boss_storms: { pal:{a:[226,18,46], c:[230,22,30]} },
+boss_deep: { pal:{a:[180,42,32], c:[158,30,66], y:[8,66,56]} },
 });
 // A frame around your portrait, won from a boss: pixels on a 36 by 36 grid.
 function ringArt(id){
