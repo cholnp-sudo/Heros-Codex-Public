@@ -25,6 +25,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **The egg:** every hero starts with an egg by the campfire. Five days with at least one finished quest hatch it. They don't have to be in a row.
 - **Campfire:** your companion rests by a fire on the Quests page. The fire grows with the day's medal progress, the sky follows the clock and the weather follows the season.
 - **Streaks:** +10% XP from day 2 of a streak, +20% from day 7.
+- **Streak shields:** you start with one and can hold two. When a streak of 7 days or more would break, a shield is used automatically and every streak is kept for that day. Five medal days earn a new one.
 - **Skills** each belong to one of six **abilities** (Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma). Quest XP goes to the skill, its ability and your character level. Levels need 1.5x more XP each time (1.2x from level 10 on), rounded up to the nearest 50.
 - **Weekly and side quests** are grouped by ability in collapsible lists, so long lists stay tidy.
 - **Friends:** create a friend card in the Friends tab and share your code. Friends see your name, title, level, companion, ability levels and up to three achievement badges you choose in the Hero tab. Nothing else is shared.
