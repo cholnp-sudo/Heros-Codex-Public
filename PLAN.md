@@ -24,21 +24,21 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 - **The Boss tab.** It takes the place of Trophies, which are one tap away inside it. A big moving boss, you and three companions fighting it, each kind with its own attack, and what each one did this week. Hits made since your last visit play when you open it. The bar on the Quests tab opens it.
 - **Three companions, balanced.** The one you travel with leads at full strength. Two more join at a third of theirs. All three are of different kinds, the app picks them, and you can swap them. Every skill now adds between 5 and 15% a day when new, and 12 to 25% when bonded, after a check showed Strength and Dexterity far ahead and Intelligence behind.
 - **Oaths.** The morning vow is called an oath now (still `vow` in the code).
+- **The livelier camp, four tabs and the tent.**
+  - **Roomier camp.** Everything but the boss is drawn at two thirds of its old size, in two rows with open ground between them. The owner found the old one too busy: keep empty space, and don't add things to the scene without taking something out.
+  - **Places can be tapped** and answer with a stretch, a shine and a sound: boss, bounty board, forge, watchtower (star map), tent, garden, fire, egg, companion, and the sky. A sign floats over what has something waiting. The Camp screen lists the same places as big buttons.
+  - **Decorations are only scenery** (owner's choice: not everything should be equal). A small brush button opens the Decorate screen. Six at a time (the owner looked at it and is happy with six); the rest wait on the shelf in the tent.
+  - **Four tabs.** Friends is top left and Settings top right, on every page. Settings holds sound, backup, reset and updates.
+  - **The tent** holds medals, the calendar, boss trophies, companions and achievements, and says what is new. It replaces the Trophies page.
 
 ## Next (the owner picks; one feature at a time)
-1. **The livelier camp: finish and polish.** Built, waiting for the owner's verdict before moving on. What it does now:
-   - **Roomier camp.** Everything but the boss is drawn at two thirds of its old size, in two rows with open ground between them. The owner found the old one too busy: keep empty space, and don't add things to the scene without taking something out.
-   - **Places can be tapped** and answer with a stretch, a shine and a sound: boss, bounty board, forge, watchtower (star map), tent, garden, fire, egg, companion, and the sky. A sign floats over what has something waiting. The Camp screen lists the same places as big buttons.
-   - **Decorations are only scenery** (owner's choice: not everything should be equal). A small brush button opens the Decorate screen. Six at a time; the rest wait on the shelf in the tent.
-   - **Four tabs.** Friends is top left and Settings top right, on every page. Settings holds sound, backup, reset and updates.
-   - **The tent** holds medals, the calendar, boss trophies, companions and achievements, and says what is new. It replaces the Trophies page.
-   - Open: whether the four tiles under the camp are still needed. They stay for now, because they are easier to hit than small things.
-2. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
+1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
    - New places start from the standard set by the camp makeover.
-3. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next.
-4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
-5. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
-6. **Apple Health.** Lowest priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+2. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next.
+3. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
+4. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
+5. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+6. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
 
 ## Later: feats of strength (the owner wants this; not started)
 One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
