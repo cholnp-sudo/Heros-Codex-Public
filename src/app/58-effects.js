@@ -50,7 +50,7 @@ function celebrate(before){
   if(!before.boss.dead && after.boss.k===before.boss.k && after.boss.dmg>before.boss.dmg && view==='today'){   // your hit first, then the companion's
     const all = after.boss.dmg-before.boss.dmg, help = after.boss.dead ? 0 : Math.max(0, Math.min(all-1, after.boss.help-before.boss.help));
     Camp.hit(all-help, after.boss.crit>before.boss.crit); if(help) Camp.strike(allyKind(state.profile.pet||''), help); }
-  if(after.vows > before.vows) toast('Vow kept', `You kept your word. +${vowPay(R.today)} embers.`, 'quill');
+  if(after.vows > before.vows) toast('Oath kept', `You kept your word. +${vowPay(R.today)} embers.`, 'quill');
   const newTitles = T.filter(t=>t.ok && !before.titles.has(t.id));
   const improved = state.skills.filter(s=>(after.skills[s.id]||1) > (before.skills[s.id]||1));
   if(after.lvl > before.lvl) showCelebration({ kind:'level', kicker:'Level up', art:shieldArt(after.lvl), what:`You reached level ${after.lvl}`, more:improved.map(s=>`${s.name} is now level ${after.skills[s.id]}`), titles:newTitles.map(t=>t.name) });

@@ -38,7 +38,6 @@ function boardSheet(){
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
     <div class="field"><label>Book of bosses · ${got} of ${BOSSES.length}</label><div class="finds">${BOSSES.map(b=>X.wins[b.id] ? `<button type="button" class="got ${c && c.id===b.id?'on':''}" data-page="${b.id}">${bossArt(b.id, 48)}<span>${b.name}</span><small>Beaten ${X.wins[b.id]===1 ? 'once' : X.wins[b.id]+' times'}</small></button>` : `<div>${bossArt(b.id, 48, true)}<span>Not beaten</span></div>`).join('')}</div>
       <span class="hint">${got ? `Tap a boss to visit it${c ? ', or to call it back for another fight' : ''}.` : 'Every boss you beat gets a page here.'}</span></div>
-    <button class="btn block" data-act="boss">Trophies and relic gear</button>
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
     root.querySelectorAll('[data-fight]').forEach(el=>el.onclick = ()=>chooseBoss(el.dataset.fight));

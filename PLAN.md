@@ -5,7 +5,7 @@ What is live, what may come next, and what was decided. Kept here so any session
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
 ## Live (as of 2026-12-23)
-First-week egg, automatic XP, streak shields, growing camp, quests on chosen days, companion expeditions, weekly boss with trophies, companion skills, morning vow, star map, stories with two endings, the road back, boss relics and gear.
+First-week egg, automatic XP, streak shields, growing camp, quests on chosen days, companion expeditions, weekly boss with trophies, companion skills, morning oath, star map, stories with two endings, the road back, boss relics and gear.
 
 Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then the level 10 tier in two batches, and the level 15 tier in three: beasts, giants, and magic folk with the lich. All 111 companions are redrawn. All 46 line icons redrawn as pixel icons.
 
@@ -19,11 +19,19 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 - **Livelier bosses:** on the boss screen they blink, flinch when tapped and have something drifting around them. Beaten ones sleep.
 - The Trophy Hall achievement now asks for six different bosses, so nobody loses it as more are added.
 - **The camp makeover, in 16-bit.** Buildings at every level, with flags and lamp light. The decorations, keepsakes, gear stand, boss trophies, hoard chest, bounty board, egg in a nest and streak shields, in the camp and on their screens. And the land: sky with a real sunset, sun and moon, snowy mountains, trees and ground that change with the season, clouds, and the three boss scenes.
+- **The Boss tab.** It takes the place of Trophies, which are one tap away inside it. A big moving boss, you and three companions fighting it, each kind with its own attack, and what each one did this week. Hits made since your last visit play when you open it. The bar on the Quests tab opens it.
+- **Three companions, balanced.** The one you travel with leads at full strength. Two more join at a third of theirs. All three are of different kinds, the app picks them, and you can swap them. Every skill now adds between 5 and 15% a day when new, and 12 to 25% when bonded, after a check showed Strength and Dexterity far ahead and Intelligence behind.
+- **Oaths.** The morning vow is called an oath now (still `vow` in the code).
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
    - New places start from the standard set by the camp makeover.
-2. **Boss tab.** Asked for by the owner. A tab with a big boss and companions fighting it, where you can see what each one does (healing, extra damage and so on). Ideas and what to settle are in `PROGRESSION.md`, with keeper ranks and a fierce boss by choice as later steps.
+2. **A livelier camp and a calmer bar at the bottom.** Asked for by the owner. Ideas to settle first, nothing is approved yet.
+   - **The camp is the way in.** Tapping something in the scene opens it. Today the boss, the tent, the egg, the fire and the companion already react. Ideas: the boss opens the fight, the tent holds your trophies, medals and decorations to change around, the forge opens the relics, the bounty board opens the posters, the watchtower opens the star map.
+   - **Things should answer.** A small movement, sound or glow when tapped, and a sign on whatever has something waiting. New players need a hint that the scene can be tapped, and everything needs a second way in for people who can't tap small things.
+   - **Fewer tabs.** Friends could be a small person icon in a top corner, with a dot when there is a thumbs-up. Settings (sound, backup, reset, updates) could be a gear icon in the other corner. That leaves Quests, Skills, Boss and Hero at the bottom.
+   - **What is where today.** Friends: add a friend, their cards, your own card and code. Hero: portrait, name, title, records, managing quests and skills, companion, badges, conditions, sound, backup, reset.
+   - To settle: which icon goes in which corner, whether Trophies moves from the Boss tab into the tent, and whether the four tiles under the camp (Camp, boss, relics, trips) are still needed once the scene itself can be tapped.
 3. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next.
 4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
 5. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.

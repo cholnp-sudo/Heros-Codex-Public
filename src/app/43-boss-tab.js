@@ -1,0 +1,61 @@
+/* ============ The Boss tab: the fight, your party, the boss trophies and the forge ============ */
+// The Trophies page (42) lives here too, one tap away. The moving battle is drawn in 56-arena.js.
+const bossSwitch = () => `<div class="segs" role="group" aria-label="Boss or trophies">${[['boss','Battle','skull'],['trophies','Trophies','trophy']].map(([id,l,ic])=>`<button data-act="tab" data-id="${id}" aria-pressed="${view===id}">${svg(ic)}${l}</button>`).join('')}</div>`;
+function openBoss(){ closeSheet(); view = 'boss'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
+// Who fights today: the companion you travel with first, then the two who joined.
+const partyNow = () => { const lead = currentCompanion(); return lead ? [lead, ...helpersNow()] : []; };
+const fighterName = p => petNick(p) || p.name;
+// Hits made since you last looked, in the order they are played. What was seen is remembered per week.
+function newHits(){
+  const X = R.boss, was = state.boss.saw.wk===X.wk ? state.boss.saw : {}, own = X.dmg-X.help-X.crit, now = { wk:X.wk, own, crit:X.crit, pals:X.pals }, more = (a, b) => Math.max(0, a-(+b||0)), out = [];
+  if(!X.def || document.hidden || JSON.stringify(state.boss.saw)===JSON.stringify(now)) return out;   // a window in the background has not shown you anything
+  const pals = isObj(was.pals) ? was.pals : {}; out.push({ who:-1, n:more(own, was.own) }, { who:-1, n:more(X.crit, was.crit), crit:true });
+  partyNow().forEach((p,i)=>out.push({ who:i, n:more(X.pals[p.id]||0, pals[p.id]) }));
+  state.boss.saw = now; storeQuietly(); return X.dead ? [] : out.filter(h=>h.n>0);
+}
+function fightRows(){
+  const X = R.boss, team = partyNow(), n = v => `<b class="num" aria-label="${fmt(v)} damage this week">${fmt(v)}</b>`, others = Object.keys(X.pals).filter(id=>!team.some(p=>p.id===id)).reduce((a,id)=>a+X.pals[id], 0);
+  return `<div class="fighters"><div class="fighter you"><span class="fsig">${svg('sword')}</span><span class="cm"><b>You</b><small>Every XP you earn is a hit. Weekly quests hit twice as hard.</small></span>${n(X.dmg-X.help-X.crit)}</div>
+    ${X.crit ? `<div class="fighter you"><span class="fsig">${svg('star')}</span><span class="cm"><b>Kept oaths</b><small>Critical hits</small></span>${n(X.crit)}</div>` : ''}
+    ${team.map((p,i)=>{ const k = allyKind(p.id); return `<button class="fighter" style="--c:${ALLY_SHOT[k][0]}" data-act="pet" data-id="${p.id}">${petArt(p, 48)}<span class="cm"><b>${esc(fighterName(p))}</b><small><i>${ALLY[k].name}</i>${i ? '' : ' · leads'}</small><small>${ALLY[k].plain}</small></span>${n(X.pals[p.id]||0)}</button>`; }).join('')}
+    ${others ? `<div class="fighter you"><span class="fsig">${svg('paw')}</span><span class="cm"><b>Others</b><small>Companions who fought earlier this week</small></span>${n(others)}</div>` : ''}</div>`;
+}
+function viewBoss(){
+  const X = R.boss, b = X.def;
+  if(!b) return `${bossSwitch()}<div class="frame"><div class="in" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center"><h2>No boss yet</h2><p style="margin:0">Add your first quest and one will come to your camp. Every quest you finish is a hit.</p><button class="btn primary block" data-act="ideas">Pick a quest</button></div></div>${prizesHTML()}${gearBannerHTML()}`;
+  Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
+  if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
+  return `${bossSwitch()}
+  <section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten this week' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
+      ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
+    <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
+  ${X.dead ? hoardHTML() : ''}
+  <div class="bosswords"><p>${b.say}</p>${X.dead ? '<p class="hint">The next boss arrives on Monday, and winning never makes it tougher.</p>' : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and a relic for your forge (${gearById(famOf(b)).relic}). If the week runs out, it just leaves and you lose nothing.</p>`}</div>
+  ${boardBannerHTML()}
+  <div class="rule">Your party</div>
+  ${fightRows()}
+  ${team.length ? `<button class="btn block" data-act="party">Choose who joins</button>` : `<p class="hint" style="margin:0;text-align:center">Travel with a companion and it will help you fight, with two friends from camp. Pick one on the Hero tab.</p>`}
+  ${top.length ? `<div class="rule">Hardest hits this week</div><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}</div>` : ''}
+  ${prizesHTML()}${gearBannerHTML()}`;
+}
+function prizesHTML(){
+  const X = R.boss, got = BOSSES.filter(x=>X.wins[x.id]).length;
+  return `<div class="rule">Boss trophies · ${got}/${BOSSES.length}</div><div class="finds">${BOSSES.map(x=>{ const n = X.wins[x.id], on = n && bossUse(x.kind)===x.gift;
+    return n ? `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>` : `<div>${bossArt(x.id, 48, true)}<span>Not beaten</span><small>${KIND[x.kind]}</small></div>`; }).join('')}</div>
+    <p class="hint" style="margin:0;text-align:center">${got ? 'Tap one to use it or put it away.' : 'Beat a boss to win its trophy.'} You can use one of each kind at a time.</p>`;
+}
+function usePrize(id){ const x = bossById(id), B = state.boss; if(!x || !R.boss.wins[id]) return; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render(); }
+/* ---- Choose the two who join. All three are of different kinds, so a pick takes the place of one of its own kind first. ---- */
+function pickFighter(id){
+  const cur = helpersNow().map(p=>p.id); if(cur.includes(id)) return; const same = cur.findIndex(x=>allyKind(x)===allyKind(id));
+  if(same>=0) cur[same] = id; else { if(cur.length>1) cur.shift(); cur.push(id); } state.boss.want = cur; save(); R = compute(); dataDirty = false; render(); }
+function partySheet(){
+  const lead = currentCompanion(); if(!lead) return; const mine = allyKind(lead.id), all = ownedPets().filter(p=>p.id!==lead.id), kinds = Object.keys(ALLY).filter(k=>k!==mine && all.some(p=>allyKind(p.id)===k)), kindName = k => ABILITY_NAME[k] || 'Starters and hatched';
+  openSheet(`<div class="label" style="color:var(--gold)">Your party</div><h2>Who joins the fight?</h2>
+    <p class="hint" style="margin:0">${esc(fighterName(lead))} leads because you travel together. Two friends help at a third of their strength, each of a different kind, so just take the ones you like. The party you end a day with is the one that fought that day.</p>
+    ${kinds.length ? kinds.map(k=>`<div class="field"><label>${kindName(k)} · ${ALLY[k].name}</label><div class="goers">${all.filter(p=>allyKind(p.id)===k).map(p=>{ const out = tripFor(p.id); return `<button type="button" data-fighter="${p.id}" ${out ? 'disabled' : ''}>${petArt(p, 56)}<span>${esc(fighterName(p))}</span>${out ? '<small>On a trip</small>' : ''}</button>`; }).join('')}</div></div>`).join('') : '<p style="margin:0">Nobody else is here yet. New companions come with skill levels, and they join by themselves.</p>'}
+    ${kinds.length ? '<button class="btn block" id="f-auto">Let them decide</button>' : ''}<button class="btn primary block" id="f-cancel">Done</button>`, root=>{
+    const mark = ()=>{ const on = helpersNow().map(p=>p.id); root.querySelectorAll('[data-fighter]').forEach(x=>{ x.classList.toggle('sel', on.includes(x.dataset.fighter)); x.setAttribute('aria-pressed', on.includes(x.dataset.fighter)); }); }; mark();
+    root.querySelector('#f-cancel').onclick = closeSheet; const auto = root.querySelector('#f-auto'); if(auto) auto.onclick = ()=>{ state.boss.want = []; save(); R = compute(); dataDirty = false; render(); mark(); };
+    root.querySelectorAll('[data-fighter]').forEach(x=>x.onclick = ()=>{ pickFighter(x.dataset.fighter); mark(); }); });
+}
