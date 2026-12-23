@@ -9,17 +9,17 @@ First-week egg, automatic XP, streak shields, growing camp, quests on chosen day
 
 Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then the level 10 tier, in two batches, and the 13 legendary beasts and 12 giants and monsters of the level 15 tier. All 46 line icons redrawn as pixel icons.
 
-Owner's choices: every boss win leaves a relic, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style.
+Owner's choices: every boss win leaves a relic, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
 
 ## Under way
-- **16-bit companions.** The first tier and the level 10 tier are done. So are the legendary beasts and the giants of the level 15 tier. 12 companions are left (`TIER_POOLS` in 18-companions.js), the magic folk and spirits (vampire, wingedeye, djinn, mindflayer, mermaid, centaur, fairy, dwarf, gnome, leprechaun, baku, tengu). So far they move only at the camp, not on the companion screens. Check `git log` and the open branches for the latest batch.
+- **The last 16-bit companions**, on branch `claude/gracious-brahmagupta-7ha4w7`, waiting for the owner's yes: the 12 magic folk and spirits, and the lich, which only comes to reading skills. With these, all 111 are redrawn. They move only at the camp so far, not on the companion screens.
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
-2. **Monthly recap.** The month on one page.
-3. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
-
-4. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
+2. **Boss tab and fair progression.** Asked for by the owner. A tab with a big boss and companions fighting it, where you can see what each one does (healing, extra damage and so on). And a boss that doesn't get harder because you are consistent. Ideas, an audit and what to settle are in `PROGRESSION.md`. Suggested order: the steady boss first (small), then the tab.
+3. **Monthly recap.** The month on one page.
+4. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+5. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
 
 ## Later: feats of strength (the owner wants this; not started)
 One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).

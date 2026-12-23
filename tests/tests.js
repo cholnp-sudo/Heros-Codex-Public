@@ -161,6 +161,7 @@ test('A hatched companion moves by the campfire', async () => { for(const sprite
 test('Every companion an egg can hold has been redrawn', async () => { const a = await app(save([], {})); eq(a.H.eggPool.filter(x=>!a.H.MODELS[x]), []); });
 test('Every companion of the starting skills and abilities up to level 10 has been redrawn', async () => { const a = await app(sample()); eq(a.H.petDefs().filter(p=>/^p_.*_(5|10)(_shiny)?$/.test(p.id) && !a.H.MODELS[p.sprite]).map(p=>p.id), []); });
 test('The whole level 10 tier has been redrawn', async () => { const a = await app(save([], {})); eq(a.H.tierPools[1].filter(x=>!a.H.MODELS[x]), []); });
+test('Every companion in the app has been redrawn', async () => { const a = await app(save([], {})); eq(a.H.tierPools.flat().concat('lich').filter(x=>!a.H.MODELS[x]), []); });
 test('Every icon is a whole 16 by 16 drawing', async () => { const { H } = await app(save([], {})); for(const [n, art] of Object.entries(H.ICONS)){ const g = art.trim().split('\n'); eq(g.length, 16, n); ok(g.every(r=>/^[.#lmdk]{16}$/.test(r)), n+': a row is off'); ok(/ d="M/.test(H.svg(n)) && !/undefined|NaN/.test(H.svg(n)), n); } eq(H.svg('constructor'), H.svg('star')); });
 test('Fold-out arrows turn when opened', async () => { const a = await app(sample()); await a.tab('hero'); const d = a.q('details:not([open]) > summary .chev'), was = d && a.w.getComputedStyle(d).transform; ok(d, 'no arrow'); d.closest('details').open = true; await wait(500); ok(a.w.getComputedStyle(d).transform!==was, 'the arrow did not turn'); });
 (async () => {

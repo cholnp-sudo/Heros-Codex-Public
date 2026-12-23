@@ -32,6 +32,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 19-models-level10b.js | The other half: the 17 matched to skills people name themselves, hikerbear to penguin, and the panther |
 | 19-models-level15a.js | The 13 legendary beasts of the level 15 tier, pegasus to fenrir. `wing()` draws feathered wings |
 | 19-models-level15b.js | The 12 giants and monsters of the level 15 tier, titan to emperorslime |
+| 19-models-level15c.js | The 12 magic folk and spirits, vampire to tengu, and the lich (reading skills only). With these, every companion is redrawn |
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
