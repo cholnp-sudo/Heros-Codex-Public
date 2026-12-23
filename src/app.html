@@ -255,6 +255,8 @@ button.logtag{background:none;color:var(--gold);border-color:rgba(217,173,85,.45
 /* Companion & conditions */
 .pwrap{position:relative;flex:none}
 .seg.seg3{grid-template-columns:repeat(3,1fr)}
+.seg.seg7{grid-template-columns:repeat(7,1fr)}
+.seg.seg7 button{padding:0;letter-spacing:0;font-size:15px}
 .sidedone summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:40px}
 .sidedone summary::-webkit-details-marker{display:none}
 .sidedone .chev{width:18px;height:18px;color:var(--gold);transition:transform .2s}
@@ -470,6 +472,7 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .cal .d.silver{background:var(--silver);color:#1b130b;border-color:var(--silver)}
 .cal .d.gold{background:var(--goldm);color:#1b130b;border-color:var(--goldm);box-shadow:0 0 8px rgba(240,194,76,.45)}
 .cal .d.some{border-color:var(--line-hi);color:var(--muted)}
+.cal .d.rest{border-color:transparent;background:none;color:var(--muted)}
 .cal .d.future{opacity:.35}
 .cal .d.today{outline:1px solid var(--gold);outline-offset:2px}
 .cal .w{display:grid;place-items:center}
@@ -3619,6 +3622,7 @@ let state = load();
 let firstRun = false;
 if(!state){ state = DEMO ? demoState() : defaultState(); firstRun = !DEMO; save(); }
 else if(loadIssue) save();
+else if(!DEMO && !state.met && !state.profile.name && !state.tasks.length && !Object.keys(state.log).length) firstRun = true;   // closed before tapping Begin
 if(!state.egg || !state.shields || !state.camp){ if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); save(); }
 
 /* ============ Engine ============ */
@@ -3630,15 +3634,20 @@ function levelFromDays(u){ let lvl = 1, start = 0; while(u >= start + daysForLev
 // Shown in XP: progress into the level and what the level needs, at today's full-day value.
 function levelView(units, pot, total){ const L = levelFromDays(units); return { level:L.level, into:Math.round((units-L.start)*pot), need:Math.max(1, Math.round(L.span*pot)), total, units }; }
 // XP in one full day for the quests matching pred, as they stood on day k. Exercise counts once.
-function fullDay(k, pred){
-  let p = 0; const g = {};
+// Quests on chosen days count as an average over the week, so light days don't level you faster than busy ones.
+// A quest done on one of its off days counts in full that day (not when plain, which is for showing levels).
+function fullDay(k, pred, plain){
+  let p = 0; const g = {}, e = state.log[k] || {}, wd = parseKey(k).getDay();
   for(const t of state.tasks){
     if(!isActive(t,k) || isSide(t) || !pred(t)) continue;
     if(t.created && t.created >= k && k !== state.created && t.created !== '2000-01-01') continue;   // new quests count from the next day
-    const tc = cfgAt(t,k), v = possibleXP(tc) * (isWeekly(t) ? perWeek(tc)/7 : 1);
-    if(t.oneOf && !isWeekly(t)) g[t.oneOf] = Math.max(g[t.oneOf]||0, v); else p += v;
+    const tc = cfgAt(t,k), v = possibleXP(tc);
+    if(isWeekly(t)){ p += v*perWeek(tc)/7; continue; }
+    const D = daysAt(t,k), all = !D || (!plain && e[t.id]>0 && !D.includes(wd));
+    if(t.oneOf){ const a = g[t.oneOf] = g[t.oneOf] || [0,0,0,0,0,0,0]; for(let d=0;d<7;d++) if(all || D.includes(d)) a[d] = Math.max(a[d], v); }
+    else p += all ? v : v*D.length/7;
   }
-  for(const x in g) p += g[x];
+  for(const x in g) p += g[x].reduce((a,b)=>a+b,0)/7;
   return p > 0 ? p : RULES.minFullDay;
 }
 function levelInfo(xp){ return levelView(xp / RULES.minFullDay, RULES.minFullDay, xp); }
@@ -3660,6 +3669,12 @@ const unitTitle = u => u==='min' ? 'Time trained' : (UNIT_PRESETS.find(x=>x[0]==
 const abilityOf = sid => (state.skills.find(s=>s.id===sid)||{}).ability || (state.goneSkills||{})[sid] || 'WIS';
 function cfgAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until) return Object.assign({}, t, h); return t; }
 function isActive(t, k){ return (t.created||'0000') <= k && (!t.retired || k < t.retired); }
+// The weekdays a daily quest runs on (0 is Sunday), as they stood on day k. Nothing means every day.
+function daysAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until && h.days !== undefined) return h.days; return t.days; }
+const dueOn = (t, k) => { if(noMedal(t)) return true; const D = daysAt(t,k); return !D || D.includes(parseKey(k).getDay()); };
+const WEEK = [1,2,3,4,5,6,0], DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const daysLabel = D => { const L = WEEK.filter(d=>D.includes(d)), j = L.join(''); return j==='12345' ? 'Weekdays' : j==='60' ? 'Weekends' : L.map(d=>L.length===1 ? DAY_NAMES[d]+'s' : DAY_NAMES[d].slice(0,3)).join(', '); };
+function nextDue(t, k){ for(let i=1;i<8;i++) if(dueOn(t, addDays(k,i))) return i===1 && k===R.today ? 'tomorrow' : DAY_NAMES[parseKey(addDays(k,i)).getDay()]; return ''; }
 const isWeekly = t => t.cadence === 'weekly';
 const perWeek = t => Math.min(7, Math.max(1, Math.round(t.perWeek || 3)));   // how often you plan to do a weekly quest
 const isSide = t => t.cadence === 'side';
@@ -3668,7 +3683,7 @@ const noMedal = t => isWeekly(t) || isSide(t);   // weekly & side quests never c
 // XP a day can count toward its medal: weekly quests never count; a group (e.g. exercise) counts once, at its best quest
 function dayPossible(k){
   let p = 0; const g = {};
-  for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
+  for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t) || !dueOn(t,k)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
   return p + Object.values(g).reduce((a,b)=>a+b,0);
 }
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
@@ -3752,6 +3767,7 @@ function compute(){
   let uChar = 0; const uSkill = {}, uAb = {};   // progress in full days, earned day by day
   const c = { quests:0, bestStreak:0, medals:{bronze:0,silver:0,gold:0}, weekMedals:{bronze:0,silver:0,gold:0}, perfect:0, sideDone:0, dayRun:0, bestDayRun:0, maxLevelUps:0, maxWS:0, allSkillsDay:false, level:1, total:0, skillQty, skillCount };
   let wkE=0, wkP=0; const weeks = {};
+  const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
   for(let k = start; k <= today; k = addDays(k,1)){
     if(parseKey(k).getDay()===1){ wkE=0; wkP=0; }
     if(k === today){
@@ -3766,15 +3782,16 @@ function compute(){
     let shielded = false;
     if(k < today && k >= state.shields.from && shN > 0){
       const didGroup = new Set(tasks.filter(t=>t.oneOf && e[t.id]>0).map(t=>t.oneOf));
-      const saved = tasks.filter(t=>!noMedal(t) && isActive(t,k) && !(e[t.id]>0) && streak[t.id] >= SH.guard && !(t.oneOf && didGroup.has(t.oneOf)));
+      const saved = tasks.filter(t=>!noMedal(t) && isActive(t,k) && dueOn(t,k) && !(e[t.id]>0) && streak[t.id] >= SH.guard && !(t.oneOf && didGroup.has(t.oneOf)));
       if(saved.length){ shielded = true; shN--; shUsed.push({ k, saved: saved.map(t=>[t.name, streak[t.id]]) }); }
     }
+    const daily = sched ? tasks.filter(t=>!noMedal(t) && isActive(t,k)) : [], rest = daily.length > 0 && !daily.some(t=>dueOn(t,k));   // nothing due all day
     let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0, levelUps = 0;
     for(const t of tasks){
-      const val = e[t.id] || 0, active = isActive(t,k), counts = active && !noMedal(t), tc = cfgAt(t,k);
+      const val = e[t.id] || 0, active = isActive(t,k), due = dueOn(t,k), counts = active && due && !noMedal(t), tc = cfgAt(t,k);
       if(counts && t.oneOf) gCap[t.oneOf] = Math.max(gCap[t.oneOf]||0, possibleXP(tc));
       prevStreak[t.id] = streak[t.id];
-      streak[t.id] = val>0 ? streak[t.id]+1 : shielded ? streak[t.id] : 0;
+      streak[t.id] = val>0 ? streak[t.id]+1 : shielded || (active && !due) ? streak[t.id] : 0;   // a rest day neither grows nor breaks a streak
       best[t.id] = Math.max(best[t.id], streak[t.id]);
       const b = baseXP(tc,val), m = val>0 ? multFor(streak[t.id]) : 1, x = Math.round(b*m);
       items[t.id] = {val, base:b, xp:x, streak:streak[t.id], mult:m, qty: t.type==='once' ? loggedAmt(k, t.id) : val};
@@ -3806,10 +3823,10 @@ function compute(){
     for(const sid of hit){ const lv = levelFromDays(uSkill[sid]||0).level; if(lv>=5 && !petDates[`p_${sid}_5`]) petDates[`p_${sid}_5`] = k; if(lv>=10 && !petDates[`p_${sid}_10`]) petDates[`p_${sid}_10`] = k; if(lv>=15 && !petDates[`p_${sid}_15`]) petDates[`p_${sid}_15`] = k; }
     if(hit.size && k >= state.egg.from && ++eggWarm === EGG_DAYS) petDates.p_egg = k;   // a day with any finished quest keeps the egg warm
     // skill-level streaks (any quest of that skill)
-    for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
+    for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
     const ratio = possible ? earned/possible : 0, medal = medalFor(ratio);
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded};
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest};
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
@@ -3818,7 +3835,7 @@ function compute(){
     wkE += earned; wkP += possible;
     if(parseKey(k).getDay()===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
     c.level = levelFromDays(uChar).level;
-    c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
+    c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
     c.maxLevelUps = Math.max(c.maxLevelUps, levelUps); c.maxWS = Math.max(c.maxWS, wsToday);
     for(const d of defs) if(!d.meta && !ach[d.id] && d.test(c)) ach[d.id] = k;
   }
@@ -3831,16 +3848,16 @@ function compute(){
     nextMult[t.id] = todayDone(t.id) ? days[today].items[t.id].mult : multFor((prevStreak[t.id]||0)+1);
   }
   const skills = {};
-  for(const s of state.skills) skills[s.id] = Object.assign(levelView(uSkill[s.id]||0, fullDay(today, t=>t.skill===s.id), skillXP[s.id]||0), {qty:skillQty[s.id]||{}, minutes:(skillQty[s.id]||{}).min||0, count:skillCount[s.id]||0, best:skillBest[s.id]||0, streak:skillStreak[s.id]||0});
+  for(const s of state.skills) skills[s.id] = Object.assign(levelView(uSkill[s.id]||0, fullDay(today, t=>t.skill===s.id, true), skillXP[s.id]||0), {qty:skillQty[s.id]||{}, minutes:(skillQty[s.id]||{}).min||0, count:skillCount[s.id]||0, best:skillBest[s.id]||0, streak:skillStreak[s.id]||0});
   const abilities = {};
-  for(const [ab] of ABILITIES){ const xp = state.skills.filter(s=>s.ability===ab).reduce((a,s)=>a+(skillXP[s.id]||0),0); abilities[ab] = levelView(uAb[ab]||0, fullDay(today, t=>abilityOf(t.skill)===ab), xp); }
+  for(const [ab] of ABILITIES){ const xp = state.skills.filter(s=>s.ability===ab).reduce((a,s)=>a+(skillXP[s.id]||0),0); abilities[ab] = levelView(uAb[ab]||0, fullDay(today, t=>abilityOf(t.skill)===ab, true), xp); }
   petDates[state.profile.starter || 'p_cat'] = start;
   for(const id in state.pets) if(!petDates[id]) petDates[id] = state.pets[id].date || today;
   if(!state.travelLog) state.travelLog = [{ pet: state.profile.pet || '', from: today }];
   const loyalty = {}, TL = state.travelLog;
   for(const k in days){ if(k >= today) continue; const pts = MEDAL_POINTS[days[k].medal]; if(!pts) continue;
     let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(who) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), egg: { warm: Math.min(EGG_DAYS, eggWarm), hatched: !!petDates.p_egg, today: Object.keys(state.log[today]||{}).length > 0 } };
+  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), egg: { warm: Math.min(EGG_DAYS, eggWarm), hatched: !!petDates.p_egg, today: Object.keys(state.log[today]||{}).length > 0 } };
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
   const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length };
@@ -3852,9 +3869,9 @@ function compute(){
 
 // How hot the fire burns: the average streak of your daily quests, full at 14 days.
 function campState(days, cur, earned, today){
-  const slots = {}; for(const t of state.tasks) if(isActive(t,today) && !noMedal(t)){ const g = t.oneOf || t.id; slots[g] = Math.max(slots[g]||0, cur[t.id]||0); }
+  const slots = {}; for(const t of state.tasks) if(isActive(t,today) && !noMedal(t)){ const g = t.oneOf || t.id; slots[g] = Math.max(slots[g]||0, (cur[t.id]||0) * (t.days ? 7/t.days.length : 1)); }   // two full weeks is full heat, however many days a quest runs
   const L = Object.values(slots), heat = L.length ? L.reduce((a,n)=>a+Math.min(1, n/EMBERS.heatDays),0)/L.length : 0;
-  const did = k => days[k] && (days[k].shielded || Object.values(days[k].items).some(i=>i.val>0)), lit = !!(did(today) || did(addDays(today,-1)));
+  const did = k => days[k] && (days[k].shielded || Object.values(days[k].items).some(i=>i.val>0)), last = ()=>{ let k = addDays(today,-1); while(days[k] && days[k].rest && !did(k)) k = addDays(k,-1); return k; }, lit = !!(did(today) || did(last()));
   const c = state.camp; if(c.keep != null){ c.got += c.keep - (earned + c.got - emberSpent()); delete c.keep; }   // deleting a quest never takes embers away
   return { earned, heat, lit, rate: lit ? (EMBERS.base + EMBERS.heat*heat) * (1+.5*campLv('fire')) : 0 };
 }
@@ -3978,7 +3995,7 @@ function viewToday(){
   else if(d.ratio < m.gold)   next = `${fmt(Math.ceil(m.gold*d.possible - d.earned))} to Gold`;
   else next = d.ratio>=1 ? 'Flawless day' : 'Gold secured';
   const all = state.tasks.filter(t=>isActive(t,k));
-  const tasks = all.filter(t=>!noMedal(t)), weekly = all.filter(isWeekly);
+  const tasks = all.filter(t=>!noMedal(t) && dueOn(t,k)), resting = all.filter(t=>!dueOn(t,k)), weekly = all.filter(isWeekly);
   const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
   const sidesDone = state.tasks.filter(t=>isSide(t) && !t.repeat && !t.deleted && R.sideDone[t.id] && R.sideDone[t.id]!==k).sort((a,b)=>R.sideDone[b.id].localeCompare(R.sideDone[a.id]));
   const e0 = state.log[k] || {};
@@ -4001,14 +4018,15 @@ function viewToday(){
     <div class="daybar">
       <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
       <div><h2>${isToday ? 'Today' : esc(niceDate(k).split(',')[0])} <span>${esc(niceDate(k).split(', ')[1])}</span></h2>
-        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : 'No daily quests yet'}</div></div>
+        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
       <button class="iconbtn" data-act="day" data-n="1" aria-label="Next day" ${isToday?'disabled':''}>${svg('right')}</button>
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="coin ${x} ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${x[0].toUpperCase()}</span>`).join('')}</div>
     </div>
   </div></section>
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
-  ${rows ? `<div class="quests">${rows}</div>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
-  <button class="btn ${rows?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
+  ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
+  ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','class="chev"')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
+  <button class="btn ${rows||resting.length?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
   <div class="qhead"><h2>Weekly quests</h2></div>
   ${abGroups('weekly', weekly, t=>questRow(t, k, d, {week:weekCount(t.id)}), k) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
@@ -4037,7 +4055,7 @@ function questRow(t, k, d, opt){
   const streakN = isToday ? R.cur[t.id] : it.streak;
   const mult = isToday ? (done ? it.mult : R.nextMult[t.id]) : it.mult;
   const bonusPct = Math.round((mult-1)*100);
-  const streakHTML = streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${streakN}-day</span></span>` : '';
+  const streakHTML = streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
   const bonusHTML = bonusPct && (done || isToday) ? `<span class="bonus">+${bonusPct}%</span>` : '';
   const shownXP = done ? it.xp : Math.round((t.type==='once'?t.xp:t.xp)*mult);
   let ctrl;
@@ -4069,7 +4087,7 @@ function questRow(t, k, d, opt){
   return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
     <div class="sigil">${svg(s.icon)}</div>
     <div class="qmain"><div class="qname">${esc(t.name)}</div>
-      <div class="qmeta">${meta}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : ''}${isWeekly(t) ? `<span class="tag ${(opt.week||0)>=perWeek(t)?'met':''}">${opt.week||0}/${perWeek(t)} this week</span>` : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
+      <div class="qmeta">${meta}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? `<span class="tag ${(opt.week||0)>=perWeek(t)?'met':''}">${opt.week||0}/${perWeek(t)} this week</span>` : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
     ${ctrl}</div></article>`;
 }
 
@@ -4140,8 +4158,7 @@ function viewTrophies(){
   const c = R.c;
   // current week
   const ws = weekStart(R.today); let e=0, p=0;
-  const todayPossible = dayPossible(R.today);
-  for(let i=0;i<7;i++){ const k=addDays(ws,i); const d=R.days[k]; if(d){ e+=d.earned; p+=d.possible; } else if(k>R.today) p+=todayPossible; }
+  for(let i=0;i<7;i++){ const k=addDays(ws,i); const d=R.days[k]; if(d){ e+=d.earned; p+=d.possible; } else if(k>R.today) p+=dayPossible(k); }
   const wr = p? e/p : 0, wm = medalFor(wr);
   // calendar: 5 weeks
   const calStart = addDays(ws, -28 - calPage*35);
@@ -4150,8 +4167,8 @@ function viewTrophies(){
     const wk = addDays(calStart, w*7);
     for(let i=0;i<7;i++){
       const k = addDays(wk,i), d = R.days[k], fut = k>R.today;
-      const cls = fut ? 'future' : d && d.medal ? d.medal : d && d.earned ? 'some' : '';
-      cal += (!fut && k >= R.start) ? `<button class="d ${cls} ${k===R.today?'today':''} ${(R.days[k]||{}).shielded?'shielded':''}" data-act="calday" data-id="${k}" aria-label="${esc(niceDate(k))}${(R.days[k]||{}).shielded?', shield used':''}">${parseKey(k).getDate()}</button>` : `<span class="d ${cls} ${k===R.today?'today':''}">${parseKey(k).getDate()}</span>`;
+      const cls = fut ? 'future' : d && d.medal ? d.medal : d && d.earned ? 'some' : d && d.rest ? 'rest' : '';
+      cal += (!fut && k >= R.start) ? `<button class="d ${cls} ${k===R.today?'today':''} ${(R.days[k]||{}).shielded?'shielded':''}" data-act="calday" data-id="${k}" aria-label="${esc(niceDate(k))}${(R.days[k]||{}).shielded?', shield used':''}${(R.days[k]||{}).rest?', rest day':''}">${parseKey(k).getDate()}</button>` : `<span class="d ${cls} ${k===R.today?'today':''}">${parseKey(k).getDate()}</span>`;
     }
     const W = R.weeks[wk];
     cal += `<span class="w">${W && W.medal ? `<span class="coin ${W.medal}" title="${W.medal} week">W</span>` : `<span class="none" title="${W?'No medal':'In progress'}"></span>`}</span>`;
@@ -4228,7 +4245,7 @@ function viewHero(){
   const p = state.profile, T = titleDefs(R), cur = currentTitle(R);
   const totalTime = Object.values(R.skills).reduce((a,s)=>a+s.minutes,0);
   const skillRows = state.skills.map(s=>`<div class="mrow" style="${abVar(s.ability)}"><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>${esc(ABILITY_NAME[s.ability]||'')} · ${state.tasks.filter(t=>t.skill===s.id && !t.retired).length} active quest(s)</span></div><button class="btn" data-act="edit-skill" data-id="${s.id}">Edit</button></div>`).join('');
-  const questRows = state.tasks.filter(t=>!t.deleted).map(t=>`<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`).join('');
+  const questRows = state.tasks.filter(t=>!t.deleted).map(t=>`<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${t.days && !noMedal(t)?' · '+daysLabel(t.days):''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`).join('');
   return `<section class="frame gold profile"><div class="in">
     ${portraitHTML()}
     <label class="btn gold" for="f-photo">Change portrait</label>
@@ -4828,7 +4845,7 @@ function mutate(fn, evt){
 // Skill shiny: 1 in (1,000 x the skill's daily quests) per quest, so more quests never means better odds.
 // Ability shinies: 1 in 1,000 per quest for that ability, only once that level's normal companion is found.
 function rollRarePet(task){
-  const daily = state.tasks.filter(t=>t.skill===task.skill && !noMedal(t) && !t.deleted && isActive(t, viewDate)).length;
+  const daily = state.tasks.filter(t=>t.skill===task.skill && !noMedal(t) && !t.deleted && isActive(t, viewDate) && dueOn(t, viewDate)).length;
   const id = `p_${task.skill}_rare`, luck = SHINY_LUCK[campLv('tower')];
   if(!state.pets[id] && Math.random() < luck*RULES.rarePetChance / Math.max(1, daily)) state.pets[id] = { date: viewDate };
   const ab = abilityOf(task.skill);
@@ -4919,7 +4936,7 @@ function confirmDelete(title, body, onYes){
 function abilitySelect(id, sel){ return `<select id="${id}">${ABILITIES.map(([ab,n])=>`<option value="${ab}" ${ab===sel?'selected':''}>${n} (${ab})</option>`).join('')}</select>`; }
 function taskSheet(id, preset){
   const t = id ? state.tasks.find(x=>x.id===id) : {name:'', skill: state.skills[0] ? state.skills[0].id : '__new', type:'once', xp: preset==='side' ? 50 : 30, cadence: preset==='daily' ? undefined : preset};
-  let size = t.size || '', type = t.type==='once' ? 'once' : 'tiers', icon = 'star', cadence = isSide(t) ? 'side' : isWeekly(t) ? 'weekly' : 'daily';
+  let size = t.size || '', type = t.type==='once' ? 'once' : 'tiers', icon = 'star', cadence = isSide(t) ? 'side' : isWeekly(t) ? 'weekly' : 'daily'; const on = new Set(t.days || WEEK);
   const tiers = t.type==='tiers' ? t.tiers.map(x=>({...x})) : TIME_TIERS();
   const unit = t.type==='tiers' ? t.unit : 'min';
   const opts = state.skills.map(s=>`<option value="${s.id}" ${s.id===t.skill?'selected':''}>${esc(s.name)} · ${ABILITY_NAME[s.ability]}</option>`).join('') + `<option value="__new" ${!state.skills.length?'selected':''}>+ New skill…</option>`;
@@ -4936,6 +4953,8 @@ function taskSheet(id, preset){
       <div class="field"><label>Icon</label>${iconPicker(icon)}</div></div>
     <div class="field"><label>How often</label><div class="seg seg3"><button type="button" id="f-daily">Daily</button><button type="button" id="f-weekly">Weekly</button><button type="button" id="f-side">Side quest</button></div>
       <span class="hint" id="f-cad-hint"></span></div>
+    <div class="field" id="f-days-wrap"><label>Which days</label><div class="seg seg7">${WEEK.map(d=>`<button type="button" data-wd="${d}" aria-label="${DAY_NAMES[d]}">${DAY_NAMES[d][0]}</button>`).join('')}</div>
+      <span class="hint" id="f-days-hint"></span></div>
     <div class="field" id="f-pw-wrap"><label for="f-pw">Times per week</label><select id="f-pw">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===perWeek(t)?'selected':''}>${n} time${n>1?'s':''} a week</option>`).join('')}</select>
       <span class="hint">How often you plan to do it. The app uses this to balance your leveling.</span></div>
     <label class="checkrow" id="f-rep-wrap"><input type="checkbox" id="f-rep" ${t.repeat?'checked':''}> <span>Repeatable<br><span class="hint">Stays on your side quest board after you complete it, so you can do it again any day. There\u2019s still no schedule.</span></span></label>
@@ -4996,12 +5015,16 @@ function taskSheet(id, preset){
       q('#f-ex-wrap').hidden = cadence!=='daily';
       q('#f-rep-wrap').hidden = cadence!=='side';
       q('#f-pw-wrap').hidden = cadence!=='weekly';
+      q('#f-days-wrap').hidden = cadence!=='daily';
+      root.querySelectorAll('[data-wd]').forEach(b=>b.setAttribute('aria-pressed', on.has(+b.dataset.wd)));
+      q('#f-days-hint').textContent = on.size===7 ? 'Every day. Tap a day to turn it off.' : !on.size ? 'Pick at least one day.' : `${daysLabel([...on])}. It rests on the other days, and resting never breaks a streak. If the day doesn’t matter, use Weekly.`;
       if(cadence==='side' && type!=='once'){ type='once'; return sync(); }
       q('#f-type-wrap').hidden = cadence==='side';
       q('#f-cad-hint').textContent = cadence==='weekly' ? 'Shows every day under Weekly Quests. Earns XP once a day but never counts toward day medals.'
         : cadence==='side' ? 'No schedule: complete it whenever you like for XP. It never counts toward day medals.' : 'Counts toward your bronze, silver and gold days.';
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };
+    root.querySelectorAll('[data-wd]').forEach(b=>b.onclick = ()=>{ const d = +b.dataset.wd; on.has(d) ? on.delete(d) : on.add(d); sync(); });
     const del = q('#f-del');
     if(del) del.onclick = ()=>{ const xp = questXP(id);
       confirmDelete(`Delete \u201c${t.name}\u201d?`, `This permanently deletes the quest and <b>all ${fmt(xp)} XP</b> it has earned. Your skill, ability and character levels may go down.${isSide(t) ? '' : ' To hide it but keep its XP, retire it instead.'}`, ()=>purgeQuest(id)); };
@@ -5023,6 +5046,7 @@ function taskSheet(id, preset){
       let skill = q('#f-tskill').value;
       const newName = q('#f-newskill').value.trim();
       if(!name) return fail('Give the quest a name.');
+      if(cadence==='daily' && !on.size) return fail('Pick at least one day for this quest.');
       if(skill==='__new' && !newName) return fail('Name the new skill.');
       let fields;
       if(type==='once'){ fields = {type:'once'};
@@ -5038,10 +5062,10 @@ function taskSheet(id, preset){
       }
       mutate(()=>{
         if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:q('#f-newab').value, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
-        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: +q('#f-pw').value} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
+        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: +q('#f-pw').value} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
         Object.assign(fields, balanced(Object.assign({name}, fields)));
-        if(id){ const snap = x=>JSON.stringify({type:x.type, xp:x.xp, unit:x.unit, tiers:x.tiers, target:x.target, perWeek:x.perWeek}); const before = snap(t), old = {type:t.type, xp:t.xp, unit:t.unit, tiers:t.tiers, target:t.target, perWeek:t.perWeek};
-          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
+        if(id){ const snap = x=>JSON.stringify({type:x.type, xp:x.xp, unit:x.unit, tiers:x.tiers, target:x.target, perWeek:x.perWeek, days:x.days||null}); const before = snap(t), old = {type:t.type, xp:t.xp, unit:t.unit, tiers:t.tiers, target:t.target, perWeek:t.perWeek, days:t.days||null};
+          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
           if(snap(t) !== before) (t.hist = t.hist || []).push(Object.assign({ until: todayKey() }, old)); }
         else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey()}, fields));
       });
@@ -5099,7 +5123,7 @@ function daySheet(k){
       <div class="stat"><b class="num">${fmt(d.xp)}</b><span>XP earned</span></div>
       <div class="stat"><b class="num">${done.length}</b><span>Quests done</span></div>
     </div>
-    ${done.length ? `<div class="list">${done.map(t=>{ const it = d.items[t.id]; return `<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${kind(t)} \u00b7 ${esc(skillById(t.skill).name)}${t.type==='tiers' ? ' \u00b7 '+esc(tierLabel(t, it.val)) : ''}</span></span><b class="num" style="color:var(--gold)">+${fmt(it.xp)}</b></div>`; }).join('')}</div>` : `<p class="hint" style="margin:0">No quests were completed this day.</p>`}
+    ${done.length ? `<div class="list">${done.map(t=>{ const it = d.items[t.id]; return `<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${kind(t)} \u00b7 ${esc(skillById(t.skill).name)}${t.type==='tiers' ? ' \u00b7 '+esc(tierLabel(t, it.val)) : ''}</span></span><b class="num" style="color:var(--gold)">+${fmt(it.xp)}</b></div>`; }).join('')}</div>` : `<p class="hint" style="margin:0">${d.rest ? 'A rest day. No daily quests were due.' : 'No quests were completed this day.'}</p>`}
     ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks.</span></div>` : ''}
     ${conds.length ? `<div class="field"><label>Conditions</label><div class="condchips">${conds.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('')}</div></div>` : ''}
     ${achs.length ? `<div class="field"><label>Achievements earned</label><div class="condchips">${achs.map(a=>`<span class="cond good">${svg(a.icon)}${esc(a.name)}</span>`).join('')}</div></div>` : ''}
@@ -5122,7 +5146,7 @@ function campSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Your camp</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn gold" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
     <div class="field"><div class="worth"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}
-      <span class="hint">${C.lit ? `Longer streaks burn hotter. Full heat is a ${EMBERS.heatDays}-day streak on every daily quest.` : 'Finish any quest to light the fire.'} It holds ${hrs} hours of embers, then waits for you to gather them.</span></div>
+      <span class="hint">${C.lit ? `Longer streaks burn hotter. Full heat takes two weeks without missing a daily quest.` : 'Finish any quest to light the fire.'} It holds ${hrs} hours of embers, then waits for you to gather them.</span></div>
     <p class="hint" style="margin:0">Bigger quests earn more embers. Finishing them all brings in about 60 to 100 a day before bonuses. Missing a day never costs you any.</p>
     <div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
       return `<div class="camprow ${l?'own':''}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
@@ -5322,7 +5346,7 @@ function welcomeSheet(){
       <div class="starters">${STARTERS.map(([id,sprite,name])=>`<button type="button" class="starter ${id===pick?'sel':''}" data-starter="${id}" aria-pressed="${id===pick}">${sprSVG(sprite,{width:80})}<span>${name}</span></button>`).join('')}</div></div>
     <button class="btn primary block" id="f-begin">Begin</button>`, root=>{
     root.querySelectorAll('[data-starter]').forEach(btn=>btn.onclick = ()=>{ pick = btn.dataset.starter; root.querySelectorAll('[data-starter]').forEach(x=>{ const on = x.dataset.starter===pick; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', on); }); });
-    root.querySelector('#f-begin').onclick = ()=>{ state.profile.name = root.querySelector('#f-wname').value.trim().slice(0,40); state.profile.starter = pick; setCompanion(pick); save(); R = compute(); closeSheet(); render(); };
+    root.querySelector('#f-begin').onclick = ()=>{ state.met = 1; state.profile.name = root.querySelector('#f-wname').value.trim().slice(0,40); state.profile.starter = pick; setCompanion(pick); save(); R = compute(); closeSheet(); render(); };
   });
 }
 
@@ -5416,6 +5440,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
