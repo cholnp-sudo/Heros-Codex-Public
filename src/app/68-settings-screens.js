@@ -78,7 +78,7 @@ function loadIssueSheet(after){
   const day = loadIssue.restored; loadIssue = null;
   openSheet(`<div class="label" style="color:var(--gold)">Save problem</div><h2>${day ? 'Your codex was restored' : 'Your save couldn\u2019t be read'}</h2>
     <p style="margin:0">${day ? `The save on this device was damaged, so the app went back to its own copy from <b>${esc(niceDate(day))}</b>. Anything you logged after that copy may be missing.` : 'The save on this device was damaged and there was no earlier copy to use. If you have a backup, restore it now.'}</p>
-    <p class="hint" style="margin:0">The damaged save hasn\u2019t been deleted. You can copy it here or later from the Hero tab.</p>
+    <p class="hint" style="margin:0">The damaged save hasn\u2019t been deleted. You can copy it here or later from Settings.</p>
     ${day ? '' : '<button class="btn primary block" id="f-restore">Restore a backup</button>'}
     <button class="btn gold block" id="f-copydmg">Copy the damaged save</button>
     <button class="btn block" id="f-cancel">Continue</button>`, root=>{
@@ -98,7 +98,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newLook();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){

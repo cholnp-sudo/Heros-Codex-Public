@@ -115,7 +115,7 @@ function bossNews(){
   toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Your quests deal damage until Sunday.`, 'skull');
 }
 // The hoard: an open chest where the boss stood, filling up in four steps. Drawn in 55-items.
-const hoardChest = () => ({ id:'hoard'+(R.boss.hoard >= R.boss.hoardMax ? 4 : 1+Math.floor(3*R.boss.hoard/R.boss.hoardMax)), at:[.635,66] });
+const hoardChest = () => ({ id:'hoard'+(R.boss.hoard >= R.boss.hoardMax ? 4 : 1+Math.floor(3*R.boss.hoard/R.boss.hoardMax)), at:[.62,98] });
 const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
 function hoardHTML(){
   const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;

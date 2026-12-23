@@ -44,6 +44,7 @@ function skyArt(id, lit, width){
 function skyChipHTML(){ const p = R.sky.cur; return `<button class="eggchip ${R.sky.lit?'warm':''}" data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}"><span>${svg('star')}<b class="num">${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></span></button>`; }
 function skyBannerHTML(){ const p = R.sky.cur || R.sky.plan[R.sky.plan.length-1]; return `<button class="vow skybanner" data-act="sky">${skyArt(p.id, p.lit, 52)}<span class="vm"><b>The star map</b><small>${R.sky.cur ? `${skyById(p.id).name}: ${p.lit} of ${p.n} stars` : 'Every constellation is finished'} · ${R.sky.n} of ${SKY.length} complete</small></span><em>Open${svg('right')}</em></button>`; }
 function skySheet(pick){
+  sawStars();
   const S = R.sky, first = pick || (S.cur || S.plan[S.plan.length-1]).id, rnd = seeded('skymap');
   const dust = Array.from({length:90}, ()=>{ const b = rnd(); return `<rect x="${Math.floor(rnd()*170)}" y="${Math.floor(rnd()*330)}" width="1" height="1" fill="${b>.8?'#fff6b0':'#9fb4ff'}" opacity="${(.2+b*.5).toFixed(2)}"/>`; }).join('');
   const info = id => { const p = S.plan.find(x=>x.id===id), c = skyById(id), full = p.lit===p.n, canNext = !p.lit && S.plan.find(x=>!x.lit).id!==id, last = p.lit ? starDay(p.a+p.lit-1) : '';

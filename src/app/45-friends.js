@@ -124,6 +124,7 @@ async function pullThumbs(){
     const qname = id => { const t = state.tasks.find(x=>x.id===id); return t ? t.name : 'a quest'; };
     if(fresh.length === 1) toast('Thumbs up!', `${fresh[0].n || 'A friend'} cheered you on for ${qname(fresh[0].q)}`, 'thumb');
     else if(fresh.length > 1) toast(`${fresh.length} thumbs up!`, [...new Set(fresh.map(x=>x.n || 'A friend'))].slice(0,3).join(', ') + ' cheered you on', 'thumb');
+    if(fresh.length && view!=='friends'){ S.unread = true; const el = $('.corners'); if(el) el.outerHTML = cornersHTML(); }
     if(changed) save(); else storeQuietly();
     if(changed && view==='friends') render();
   }catch(e){}
@@ -193,7 +194,7 @@ function viewFriends(){
   return `<div class="rule">Friends · ${S.friends.length}</div>
   <div class="addfriend"><input id="f-fcode" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" maxlength="9" aria-label="Friend code"><button class="btn primary" data-act="add-friend">${friendsBusy?'Adding…':'Add friend'}</button></div>
   ${friendsMsg ? `<p class="hint" style="margin:0;color:var(--err)">${esc(friendsMsg)}</p>` : ''}
-  ${list || `<p class="hint" style="text-align:center;margin:0">No friends yet. Ask a friend for their code, from the Friends tab in their app.</p>`}
+  ${list || `<p class="hint" style="text-align:center;margin:0">No friends yet. Ask a friend for their code, from the Friends page in their app.</p>`}
   <details class="mycard" id="mycard" ${myCardOpen?'open':''}><summary><span class="sectitle">Your friend card</span><span class="seccount">${S.on ? esc(S.code) : 'Not shared yet'}</span>${svg('chevron','chev')}</summary>
     <div class="mybody">${me}</div></details>`;
 }

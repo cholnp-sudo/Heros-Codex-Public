@@ -1,7 +1,7 @@
 /* ============ UI state ============ */
 let R = null;   // everything worked out from the save: see compute()
 let view = 'today', viewDate = todayKey(), skillView = null;
-try{ const v = sessionStorage.getItem('hcp-view'); if(v && ['today','skills','boss','trophies','friends','hero'].includes(v)) view = v; }catch(e){}
+try{ const v = sessionStorage.getItem('hcp-view'); if(v && ['today','skills','boss','trophies','friends','hero','settings'].includes(v)) view = v; }catch(e){}
 const barMem = {};
 
 function bar(id, pct, cls){
@@ -50,12 +50,12 @@ function topbarHTML(){
 function campHTML(){
   const E = R.egg, egg = E.hatched ? '' : `<button class="eggchip ${E.today?'warm':''}" data-act="egg" aria-label="Mysterious egg: ${E.warm} of ${EGG_DAYS} warm days"><span>Egg <b class="num">${E.warm}/${EGG_DAYS}</b></span></button>`;
   const n = R.shield.n;
-  return `<div class="campwrap">${sceneHTML()}<div class="chips">${skyChipHTML()}<button class="eggchip ${n?'warm':''}" data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}"><span>${svg('shield')}<b class="num">${n}</b></span></button>${egg}</div><button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button></div>${campBarHTML()}`;
+  return `<div class="campwrap">${sceneHTML()}<div class="chips">${skyChipHTML()}<button class="eggchip ${n?'warm':''}" data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}"><span>${svg('shield')}<b class="num">${n}</b></span></button>${egg}</div><button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${campBarHTML()}`;
 }
 let lastEmbers = null;
 function campBarHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
@@ -73,7 +73,7 @@ function buildCamp(id){
 }
 function sceneHTML(){
   const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';
-  return def ? `<button class="camp-scene" data-act="pet" data-id="${def.id}" aria-label="${esc(petTitle(def))}, resting by the campfire">${slot}<span class="campname">${esc(petNick(def) || def.name)}</span></button>` : `<div class="camp-scene">${slot}</div>`;
+  return `<button class="camp-scene" data-act="scene" ${def ? `data-id="${def.id}"` : ''} aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}${def ? `<span class="campname">${esc(petNick(def) || def.name)}</span>` : ''}</button>`;
 }
 
 /* ============ Views ============ */

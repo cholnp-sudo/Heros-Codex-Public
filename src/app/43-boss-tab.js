@@ -1,6 +1,5 @@
 /* ============ The Boss tab: the fight, your party, the boss trophies and the forge ============ */
-// The Trophies page (42) lives here too, one tap away. The moving battle is drawn in 56-arena.js.
-const bossSwitch = () => `<div class="segs" role="group" aria-label="Boss or trophies">${[['boss','Battle','skull'],['trophies','Trophies','trophy']].map(([id,l,ic])=>`<button data-act="tab" data-id="${id}" aria-pressed="${view===id}">${svg(ic)}${l}</button>`).join('')}</div>`;
+// The moving battle is drawn in 56-arena.js.
 function openBoss(){ closeSheet(); view = 'boss'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
 // Who fights today: the companion you travel with first, then the two who joined.
 const partyNow = () => { const lead = currentCompanion(); return lead ? [lead, ...helpersNow()] : []; };
@@ -22,11 +21,10 @@ function fightRows(){
 }
 function viewBoss(){
   const X = R.boss, b = X.def;
-  if(!b) return `${bossSwitch()}<div class="frame"><div class="in" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center"><h2>No boss yet</h2><p style="margin:0">Add your first quest and one will come to your camp. Every quest you finish is a hit.</p><button class="btn primary block" data-act="ideas">Pick a quest</button></div></div>${prizesHTML()}${gearBannerHTML()}`;
+  if(!b) return `<div class="frame"><div class="in" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center"><h2>No boss yet</h2><p style="margin:0">Add your first quest and one will come to your camp. Every quest you finish is a hit.</p><button class="btn primary block" data-act="ideas">Pick a quest</button></div></div>${prizesHTML()}${gearBannerHTML()}`;
   Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
-  return `${bossSwitch()}
-  <section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten this week' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
+  return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten this week' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
       ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
     <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
   ${X.dead ? hoardHTML() : ''}
