@@ -21,6 +21,31 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 
 4. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
 
+## Later: feats of strength (the owner wants this; not started)
+One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
+
+**Feats.** The owner's example: every goal met for 10 weeks straight. Ideas to choose from, not approved: a gold week ten weeks in a row, a quest every day for a year, ten boss wins in a row, every skill at level 10, coming back after a long time away and keeping a 30-day streak.
+
+**Running list of items.** Add to it whenever the owner names something. "Asked for" is the owner's own pick; the rest are suggestions.
+
+| Game | Item | Status |
+|---|---|---|
+| Hollow Knight: Silksong | Hornet's needle, with its thread | Asked for |
+| Baldur's Gate 3 | The Artifact (the Astral Prism) | Asked for |
+| Hollow Knight | The old nail | Suggested |
+| Outer Wilds | A marshmallow on a stick, a warp core or a banjo | Game named, item suggested |
+| Hades II | The Witch's Staff or the Moonstone Axe | Game named, item suggested |
+| Monster Hunter: World | A lantern of scoutflies or a well-done steak | Game named, item suggested |
+| Monster Hunter Wilds | The Hook Slinger | Game named, item suggested |
+
+**To settle before building**
+- Which feat earns which item, and the final list.
+- Whether feats already done in the past count. Suggested: yes, worked out from the log.
+- Whether unearned items show as dark shapes or stay a surprise. Avoid a countdown that makes one missed day feel like losing ten weeks: that goes against "a missed day never causes guilt".
+- Whether shields and rest days keep a run going. Suggested: yes.
+- The app is public and these belong to other studios. Draw everything from scratch as a tribute, never copy game art or logos, and decide whether to use the real names or a nod to them.
+- An item, once earned, is kept for good.
+
 ## Decided against
 - Losing health for missed days.
 - A coin shop. Embers are fine because they only build the camp and gear.
