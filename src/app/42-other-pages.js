@@ -64,9 +64,7 @@ function viewSkill(id){
 function viewTrophies(){
   const c = R.c;
   // current week
-  const ws = weekStart(R.today); let e=0, p=0;
-  for(let i=0;i<7;i++){ const k=addDays(ws,i); const d=R.days[k]; if(d){ e+=d.earned; p+=d.possible; } else if(k>R.today) p+=dayPossible(k); }
-  const wr = p? e/p : 0, wm = medalFor(wr);
+  const ws = weekStart(R.today), { e, p, ratio:wr, medal:wm } = weekNow();
   // calendar: 5 weeks
   const calStart = addDays(ws, -28 - calPage*35);
   let cal = ['M','T','W','T','F','S','S',''].map(x=>`<span class="h">${x}</span>`).join('');

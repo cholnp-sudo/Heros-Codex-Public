@@ -14,13 +14,15 @@ function newHits(){
 }
 function fightRows(){
   const X = R.boss, team = partyNow(), n = v => `<b class="num" aria-label="${fmt(v)} damage this week">${fmt(v)}</b>`, others = Object.keys(X.pals).filter(id=>!team.some(p=>p.id===id)).reduce((a,id)=>a+X.pals[id], 0);
-  return `<div class="fighters"><div class="fighter you"><span class="fsig">${svg('sword')}</span><span class="cm"><b>You</b><small>Every XP you earn is a hit. Weekly quests hit twice as hard.</small></span>${n(X.dmg-X.help-X.crit)}</div>
+  return `<div class="fighters"><div class="fighter you"><span class="fsig">${svg('sword')}</span><span class="cm"><b>You</b><small>Every XP you earn is a hit. Weekly quests hit twice as hard.</small></span>${n(X.dmg-X.help-X.crit-X.flow)}</div>
+    ${X.flow ? `<div class="fighter you"><span class="fsig">${svg('flame')}</span><span class="cm"><b>Your streaks</b><small>Longer streaks hit harder, up to ${Math.round(BOSS.edgeMax*100)}% more</small></span>${n(X.flow)}</div>` : ''}
     ${X.crit ? `<div class="fighter you"><span class="fsig">${svg('star')}</span><span class="cm"><b>Kept oaths</b><small>Critical hits</small></span>${n(X.crit)}</div>` : ''}
     ${team.map((p,i)=>{ const k = allyKind(p.id); return `<button class="fighter" style="--c:${ALLY_SHOT[k][0]}" data-act="pet" data-id="${p.id}">${petArt(p, 48)}<span class="cm"><b>${esc(fighterName(p))}</b><small><i>${ALLY[k].name}</i>${i ? '' : ' · leads'}</small><small>${ALLY[k].plain}</small></span>${n(X.pals[p.id]||0)}</button>`; }).join('')}
     ${others ? `<div class="fighter you"><span class="fsig">${svg('paw')}</span><span class="cm"><b>Others</b><small>Companions who fought earlier this week</small></span>${n(others)}</div>` : ''}</div>`;
 }
 function viewBoss(){
   const X = R.boss, b = X.def;
+  if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${boardBannerHTML()}${prizesHTML()}${gearBannerHTML()}`;
   if(!b) return `<div class="frame"><div class="in" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center"><h2>No boss yet</h2><p style="margin:0">Add your first quest and one will come to your camp. Every quest you finish is a hit.</p><button class="btn primary block" data-act="ideas">Pick a quest</button></div></div>${prizesHTML()}${gearBannerHTML()}`;
   Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
@@ -28,7 +30,7 @@ function viewBoss(){
       ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
     <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
   ${X.dead ? hoardHTML() : ''}
-  <div class="bosswords"><p>${b.say}</p>${X.dead ? '<p class="hint">The next boss arrives on Monday, and winning never makes it tougher.</p>' : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and a relic for your forge (${gearById(famOf(b)).relic}). If the week runs out, it just leaves and you lose nothing.</p>`}</div>
+  <div class="bosswords"><p>${b.say}</p>${X.dead ? '' : foeHTML(b, X)+`<p class="hint">${b.soft} ${b.hard}</p>`}${X.dead ? `<p class="hint">${restHint() || 'The next boss arrives on Monday.'}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}` : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and a relic for your forge (${gearById(famOf(b)).relic}). If the week runs out, it just leaves and you lose nothing.</p>`}</div>
   ${boardBannerHTML()}
   <div class="rule">Your party</div>
   ${fightRows()}

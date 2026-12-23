@@ -39,7 +39,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
-| 25-bounty.js | The bounty board: `makeBoard()` picks three posters a week (saved with the week, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` and `MOTES` (25), scenery in `LAND` (56), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose relic it leaves |
+| 25-bounty.js | The bounty board: `makeBoard()` picks three posters a week (saved with the week, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` (with its `place`, `weak` and `firm`) and `MOTES` (25), scenery in `LAND` (56), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose relic it leaves |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty, kept between the limits in `ALLY_FAIR`. Added up in `bossHits()` (25). `setParty()` works out inside `compute()` which two join the leader; `state.boss.party` keeps it by day |
 | 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
 | 27-vow.js | The morning oath, still called vow in the code and the save: `VOW` numbers, card, screen, wax seal |
@@ -52,11 +52,14 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins |
 | 45-friends.js | Friend cards |
 | 54-scenery.js | `Scenery`: sky, sun, moon, mountains, trees (`pine`, `leafy`, `shroom`, `burnt`), volcano, ground, clouds, birds, smoke, firelight. `ramp()` gives six tones of a colour, `step()` picks one with light dithering. Called from 55, where `THEMES` holds each boss scene's colours |
-| 29-trail.js, 54-trail-lands.js | The trail, being built (see `PLAN.md`). `LANDS`: the places painted behind the camp. `paintLand()` in 55 picks one by `campAt()`, and `Camp.view(place, width, hour)` gives a picture of it |
+| 29-trail.js | The trail: `STOPS` (nine places), `campAt()` ('road' while travelling), `setOut()`, `claimTrail()`, `stopState()` and `bossIn()` say who is where. A beaten place rests for a week |
+| 54-trail-lands.js, 54-trail-lands2.js | `LANDS`: the nine places painted behind the camp. `paintLand()` in 55 picks one, and `Camp.view(place, width, hour)` gives a picture of it |
+| 59-war-table.js | `WAR` draws the map, wagon and small tent. `trailSheet()` is the map screen, `breakCamp()` setting out, `arrive()` arriving |
+| 57-displays.js | `SLOTS`: what is on show in the tent. `displayThings()` lists what can be: add new kinds there |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
 | 55-items.js | `ITEMS({ id })`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a drawing here |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the top corners (`cornersHTML()`), the campfire canvas (`Camp`), sparks, sound, celebrations. In `Camp`, `AT` says where each place stands (132 art pixels high); `whatAt()` says what a tap hit, `poke()` makes it answer |
-| 57-tent.js | `Tent`: the picture inside the tent |
+| 57-tent.js | `Tent`: the picture inside the tent. `whatAt()` says what a tap hit |
 | 59-camp-places.js | `PLACES`: what each place in the camp opens. `campSigns()` says which have something waiting. The Decorate screen: decorations can't be tapped in the scene, and at most `MAX_DECO` stand there. `state.look` keeps what was already seen |
 | 56-arena.js | `Arena`: the battle on the Boss tab. `LAND` holds each boss's scenery, `step()` how each kind moves in, `effect()` what it throws |
 | 60-changes.js | `mutate()`, ticking quests |
@@ -79,5 +82,5 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 - If `main` moved on, merge it into the branch, run `./build.sh` again instead of fixing conflicts in built files by hand, and retest.
 
 ## Testing
-`python3 tests/run.py` (`python` on Windows) runs everything without a window; add a word to run only matching tests. In a cloud session the full run takes about 90 seconds and gives up after two minutes, so run nothing else beside it. Or by hand:
+`python3 tests/run.py` (`python` on Windows) runs everything without a window; add a word to run only matching tests. In a cloud session the full run takes about 90 seconds and gives up after two minutes, so run nothing else beside it. `--part 1/4` to `4/4`, started together, share the work over four Chromes. Or by hand:
 Start the `tests` server in `.claude/launch.json` and open `http://localhost:8123/tests/`. It splits the tests over four frames, takes about 10 seconds and prints one line, also in `window.result`. `?only=word` runs matching tests. To see that a new test catches a bug, build the old version elsewhere and pass `?app=../folder/`. `preview.html` shows the sample save. Boss tests depend on the weekday: set `at` before Monday to keep a boss's health fixed. Real iPhones, sound and offline use can't be tested here.

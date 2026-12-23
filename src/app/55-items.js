@@ -60,11 +60,15 @@ const ITEMS = (()=>{
     if(L.bramble){ S.part(()=>{ for(let j=0;j<15;j++){ S.put(8,-19+j,'steel',.98); S.put(9,-18+Math.min(j,14),'steel',.46); } }); S.part(()=>{ S.put(10,-14,'leaf',.7); S.put(7,-10,'leaf',.8); S.put(10,-8,'leaf',.5); S.put(9,-11,'berry',.7); }, true); S.part(()=>{ S.box(6,-4,6,1,trim(L.bramble,'wood'),(u)=>.9-u*.3); }); S.part(()=>{ S.box(8,-3,2,2,'wood',(u)=>.6-u*.3); S.put(8,-1,trim(L.bramble,'wood'),.9); S.put(9,-1,trim(L.bramble,'wood'),.6); }); glint(L.bramble,8,-19); }
   }
 
+  /* ---- Tomes for the tent's bookcase: a thick book standing with its cover to you ---- */
+  const TOMES = { bosses:['red',['.wwwww.','wwwwwww','w..w..w','wwwwwww','.wwwww.','.w.w.w.']], stars:['blue',['...w...','...w...','.wwwww.','..www..','.ww.ww.','.w...w.']], lamps:['violet',['..www..','.w...w.','.wwwww.','.wwwww.','.wwwww.','..www..']], giant:['green',['.wwww..','wwwwww.','w.ww.ww','wwwwwww','wwwwwww','.ww.ww.']], book:['wood',['ww...ww','w.w.w.w','w..w..w','w..w..w','ww.w.ww','..www..']] };
+  function tome(S, id){ const [m, rows] = TOMES[id] || TOMES.book; S.part(()=>{ S.box(-7,-18,14,18,m,(u,v)=>.72-u*.3-v*.14); S.box(-7,-18,2,18,m,.32); S.box(7,-17,2,16,'cream',(u,v,i,j)=>j%2?.7:.9); }); S.part(()=>{ for(const [x,y] of [[-5,-18],[5,-18],[-5,-2],[5,-2]]) S.box(x,y,2,2,'gold',.86); S.box(-4,-16,10,1,'gold',.6); S.box(-4,-3,10,1,'gold',.5); grid(S,-3,-13,rows,{ w:['gold',.94] }); }, true); }
+
   // The nest under the egg that is still hatching.
 draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i), top = a>8 ? -5 : a>6 ? -4 : -3, end = a>9 ? -2 : a>8 ? -1 : a>6 ? 0 : 1; for(let j=top;j<end;j++) S.put(i,j,'straw',.72-(i+10)*.012-(j-top)*.07+(rnd((i+j*2)>>1,j)-.5)*.5); } S.put(-11,-6,'straw',.8); S.put(11,-5,'straw',.6); S.put(-7,-5,'straw',.7); S.put(8,-5,'straw',.7); }); };
 
   const memo = {};
   return ({ id }) => { if(memo[id]) return memo[id]; const S = sheet();
-    if(draw[id]) draw[id](S); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
+    if(draw[id]) draw[id](S); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else if(id.startsWith('head-')){ const M = HEADS[id.slice(5)]; S.part(()=>grid(S,-6,-M.rows.length,M.rows,M.ch)); } else if(id.startsWith('tome-')) tome(S, id.slice(5)); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
     return memo[id] = S.done(); };
 })();

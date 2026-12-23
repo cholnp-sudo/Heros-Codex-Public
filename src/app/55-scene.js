@@ -81,7 +81,7 @@ const Camp = (()=>{
     const place = front => { for(const f of shown) if(!!f.front===front) stamp(ITEMS(f), Math.round(W*f.at[0]), f.at[1]); };
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
-    if(R.boss.def) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
+    if(R.boss.def || R.boss.quiet) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
     const flags = [], raise = (B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col)]); };
     if(LV.tower){ const x = ax('tower'), y = ay('tower'), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, y+1, 11); stand('tower', B, x, y); raise(B, x, y, [214,70,52]); }
     if(LV.garden){ stand('garden', BUILD('garden', LV.garden, 26), 2, ay('garden')); }
@@ -217,9 +217,10 @@ const Camp = (()=>{
       for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*(theme==='caps'?.2:.45)*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
       return; }
     const air = land && land.drift; if(air==='none'){ drift.length = 0; return; }
-    if(Array.isArray(air)){   // glowing motes, or sand on the wind
-      while(drift.length < 16) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = 16;
-      for(const d of drift){ const wind = air[2]==='wind'; if(wind){ d.x += d.v*1.5*PACE; d.y += Math.sin(s*1.1+d.p)*.2*PACE; if(d.x>W){ d.x = -1; d.y = HOR-24+Math.random()*(H-HOR+20); } } else { d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*.2*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } } const a = wind ? .4 : .25+.65*Math.abs(Math.sin(s*1.5+d.p)); spot(d.x,d.y,air[d.v>.85?0:1],a); if(wind) spot(d.x-1,d.y,air[1],a*.6); }
+    if(Array.isArray(air)){   // glowing motes, sand on the wind, or rain
+      const many = air[2]==='rain' ? 26 : 16;
+      while(drift.length < many) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = many;
+      for(const d of drift){ if(air[2]==='rain'){ d.y += (4+d.v*3)*PACE; d.x -= PACE; if(d.y>H){ d.y = -4; d.x = Math.random()*(W+20); } for(let i=0;i<4;i++) spot(d.x-Math.floor(i/3),d.y+i,air[i&1],.4); continue; } const wind = air[2]==='wind'; if(wind){ d.x += d.v*1.5*PACE; d.y += Math.sin(s*1.1+d.p)*.2*PACE; if(d.x>W){ d.x = -1; d.y = HOR-24+Math.random()*(H-HOR+20); } } else { d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*.2*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } } const a = wind ? .4 : .25+.65*Math.abs(Math.sin(s*1.5+d.p)); spot(d.x,d.y,air[d.v>.85?0:1],a); if(wind) spot(d.x-1,d.y,air[1],a*.6); }
       return; }
     const season = air==='snow' ? 'winter' : seasonNow();
     const want = season==='winter' ? 30 : season==='summer' ? (dark>.4 ? 9 : 0) : 9;
@@ -266,6 +267,6 @@ const Camp = (()=>{
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
-  return { mount, view, cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf };
+  return { SIGN, SIGNC, mount, view, cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf };
 })();
 

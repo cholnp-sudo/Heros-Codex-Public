@@ -1,23 +1,28 @@
 /* ============ The weekly boss ============ */
 // A boss stands behind the trees from Monday to Sunday. Every XP you earn is a point of damage, and weekly quests count double.
 // Its health is settled when it arrives, from the quests you have then. If the week runs out, it just leaves.
-// The steady boss: health is a fixed share of a normal week. A win never raises it, a loss eases it for good. A new quest adds nothing to it for its first weeks,
+// Health is a share of a normal week. Each win in a place makes that place's next boss a little tougher (tough, up to toughMax wins), and each loss eases every boss for good.
+// Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten place rests for a week (quiet). A new quest adds nothing to health for its first weeks,
 // and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
-const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10 };
-// kind and gift: the trophy a first win gives. fam: the boss whose relic it leaves (the first six leave their own). excuse: what it stands for, on its poster (25-bounty.js).
+const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
+const streakEdge = n => n<BOSS.edgeFrom ? 0 : Math.min(BOSS.edgeMax, n*BOSS.edge);   // the extra damage of a quest on a streak of n days
+const winsAt = (id, before) => Object.keys(state.boss.weeks).filter(k=>state.boss.weeks[k].won && state.boss.weeks[k].place===id && (!before || k<before)).length, toughAt = (id, before) => 1+BOSS.tough*Math.min(BOSS.toughMax, winsAt(id, before));
+// place: where it lives (STOPS in 29-trail). weak and firm: the attribute that hits it harder and the one it resists, with soft and hard to say why (all 120 are in BOSSES.md). kind and gift: the trophy a first win gives. fam: the boss whose relic it leaves (the first six leave their own). excuse: what it stands for, on its poster (25-bounty.js).
 const BOSSES = [
-  { id:'toad',    name:'Bogbelly',        kind:'scene', gift:'caps',   prize:'Glowcap Hollow',   excuse:'I’ll start tomorrow.', say:'He promises you’ll start tomorrow. He has been promising that for three hundred years.' },
-  { id:'bramble', name:'Bramblehide',     kind:'frame', gift:'briar',  prize:'Briar frame',      excuse:'I would, but...', say:'Every excuse it hears grows another thorn.' },
-  { id:'yeti',    name:'Rimehowl',        kind:'scene', gift:'aurora', prize:'Northern Lights',  excuse:'It’s too early and too cold.', say:'It howls at dawn so that nobody wants to leave their blankets.' },
-  { id:'golem',   name:'Gravelgut',       kind:'frame', gift:'rune',   prize:'Runestone frame',  excuse:'I’ll just sit down for a minute.', say:'It sat down for just a minute, an age ago, and never got up.' },
-  { id:'dragon',  name:'Cinderjaw',       kind:'scene', gift:'cinder', prize:'Cinder Peak',      excuse:'I’ll finish it some other time.', say:'It hoards half-finished things and breathes on anyone who tries to finish one.' },
-  { id:'king',    name:'The Hollow King', kind:'frame', gift:'hollow', prize:'Hollow Crown frame', excuse:'I’m still planning it.', say:'He had great plans. He is still having them.' },
-  { id:'tower',   name:'The Lord of the Lidless Tower', fam:'golem', kind:'mount', gift:'helm',  prize:'Spiked helm', excuse:'I need to watch everything before I begin.', say:'He has watched the road for a thousand years, just to be sure. Nobody has ever seen him take a step.' },
-  { id:'lich',    name:'The Whispering Lich',           fam:'king',  kind:'mount', gift:'hand',  prize:'Withered hand', excuse:'I’ll do it once I know every secret.', say:'He has read every book about beginning. He has never begun.' },
-  { id:'storms',  name:'The Queen of Five Storms',      fam:'dragon', kind:'mount', gift:'storm', prize:'Storm head', excuse:'I have five things to do, so I’ll do none.', say:'Five heads, five plans, and not one of them will let another go first.' },
-  { id:'deep',    name:'The Old King of the Deep',      fam:'toad',  kind:'mount', gift:'spine', prize:'Glowing spine', excuse:'One small step won’t matter.', say:'He laughs at small steps. Every wave that wore his mountain down was a small one.' },
+  { id:'toad',    place:'wood', weak:'STR', firm:'CHA', soft:'A body on the move never waits for tomorrow.', hard:'His promises are smoother than yours.', name:'Bogbelly',        kind:'scene', gift:'caps',   prize:'Glowcap Hollow',   excuse:'I’ll start tomorrow.', say:'He promises you’ll start tomorrow. He has been promising that for three hundred years.' },
+  { id:'bramble', place:'wood', weak:'INT', firm:'DEX', soft:'Think an excuse through and it falls apart.', hard:'Thorns catch quick fingers.', name:'Bramblehide',     kind:'frame', gift:'briar',  prize:'Briar frame',      excuse:'I would, but...', say:'Every excuse it hears grows another thorn.' },
+  { id:'yeti',    place:'frost', weak:'CON', firm:'STR', soft:'A good night’s sleep is stronger than any howl.', hard:'Fur as thick as a wall.', name:'Rimehowl',        kind:'scene', gift:'aurora', prize:'Northern Lights',  excuse:'It’s too early and too cold.', say:'It howls at dawn so that nobody wants to leave their blankets.' },
+  { id:'golem',   place:'deep', weak:'STR', firm:'CON', soft:'Stand up, that is all it takes.', hard:'It can sit for an age.', name:'Gravelgut',       kind:'frame', gift:'rune',   prize:'Runestone frame',  excuse:'I’ll just sit down for a minute.', say:'It sat down for just a minute, an age ago, and never got up.' },
+  { id:'dragon',  place:'ember', weak:'DEX', firm:'STR', soft:'Hands that finish things empty its hoard.', hard:'Its scales have seen hammers before.', name:'Cinderjaw',       kind:'scene', gift:'cinder', prize:'Cinder Peak',      excuse:'I’ll finish it some other time.', say:'It hoards half-finished things and breathes on anyone who tries to finish one.' },
+  { id:'king',    place:'keep', weak:'DEX', firm:'INT', soft:'Make one thing, however small.', hard:'He has better plans than you.', name:'The Hollow King', kind:'frame', gift:'hollow', prize:'Hollow Crown frame', excuse:'I’m still planning it.', say:'He had great plans. He is still having them.' },
+  { id:'tower',   place:'ember', weak:'STR', firm:'INT', soft:'He has no defence against somebody who sets off.', hard:'He has watched every plan being made.', name:'The Lord of the Lidless Tower', fam:'golem', kind:'mount', gift:'helm',  prize:'Spiked helm', excuse:'I need to watch everything before I begin.', say:'He has watched the road for a thousand years, just to be sure. Nobody has ever seen him take a step.' },
+  { id:'lich',    place:'keep', weak:'CHA', firm:'INT', soft:'A shared secret loses its power.', hard:'He has read everything.', name:'The Whispering Lich',           fam:'king',  kind:'mount', gift:'hand',  prize:'Withered hand', excuse:'I’ll do it once I know every secret.', say:'He has read every book about beginning. He has never begun.' },
+  { id:'storms',  place:'peaks', weak:'WIS', firm:'CHA', soft:'One thing at a time, and she has four heads too many.', hard:'Five heads, all talking over you.', name:'The Queen of Five Storms',      fam:'dragon', kind:'mount', gift:'storm', prize:'Storm head', excuse:'I have five things to do, so I’ll do none.', say:'Five heads, five plans, and not one of them will let another go first.' },
+  { id:'deep',    place:'shore', weak:'CON', firm:'STR', soft:'Small steady waves wear down any mountain.', hard:'He is the size of an island.', name:'The Old King of the Deep',      fam:'toad',  kind:'mount', gift:'spine', prize:'Glowing spine', excuse:'One small step won’t matter.', say:'He laughs at small steps. Every wave that wore his mountain down was a small one.' },
 ];
 const bossById = id => BOSSES.find(b=>b.id===id);
+// The two attributes that matter against a boss, as chips.
+const foeHTML = (b, X) => `<div class="foe"><span class="weak" style="${abVar(b.weak)}"><b>Weak to ${ABILITY_NAME[b.weak]}</b><small>+${Math.round(BOSS.weak*100)}% damage${X && X.weak ? `, ${fmt(X.weak)} extra so far` : ''}</small></span><span class="firm" style="${abVar(b.firm)}"><b>Resists ${ABILITY_NAME[b.firm]}</b><small>-${Math.round(BOSS.firm*100)}% damage${X && X.firm ? `, ${fmt(X.firm)} lost so far` : ''}</small></span></div>`;
 const bossArt = (id, width, locked) => sprSVG('boss_'+id, { width, locked, n: width<100 ? 48 : 64 });
 // What drifts around each boss: colours, and which way (1 falls, -1 rises).
 const MOTES = { toad:[-1,'#b8e07a','#7fd8c8'], bramble:[1,'#7fb84e','#e0607a'], yeti:[1,'#ffffff','#bfe4ff'], golem:[-1,'#5ff5e0','#a8fff2'], dragon:[-1,'#ff9a3c','#ffd76a'], king:[-1,'#7dffa0','#c8ffd4'], tower:[-1,'#ffc864','#ff9640'], lich:[-1,'#d68cff','#f4d8ff'], storms:[1,'#9fd0ff','#e8f4ff'], deep:[-1,'#a8f0e0','#ffffff'] };
@@ -36,26 +41,28 @@ function bossAlive(box, id, asleep){
   draw(from); still.replaceWith(cv); if(!asleep) cv.onclick = ()=>{ tapAt = performance.now(); sfx('undo'); };
   (function step(t){ if(!cv.isConnected) return; draw(t); requestAnimationFrame(step); })(from);
 }
-function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', mount:'', next:{}, seen:'', ally: todayKey(), band: todayKey(), want:[], party:[], saw:{} }; }   // next: next week's posters (25-bounty.js), and the one you chose (id)
-   // ally: companions help from this day on, so older weeks keep their result. band: three of them do, with the balanced skills (26). saw: the damage you have watched on the Boss tab
+function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', mount:'', next:{}, seen:'', ally: todayKey(), band: todayKey(), edge: todayKey(), want:[], party:[], saw:{} }; }   // next: next week's posters (25-bounty.js), and the one you chose (id)
+   // ally: companions help from this day on, so older weeks keep their result. band: three of them do, with the balanced skills (26). edge: streaks add damage. saw: the damage you have watched on the Boss tab
 function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
   b.want = b.want.filter(x=>typeof x==='string'); b.party = b.party.filter(p=>isObj(p) && typeof p.from==='string' && Array.isArray(p.pets) && p.pets.every(x=>typeof x==='string'));
   if(!boardOk(b.next.board) || typeof b.next.wk!=='string') b.next = {}; else if(!bossById(b.next.id)) b.next.id = ''; }
 // Damage done to a week's boss, quest by quest, then what the companions (help, and each one in pals) and kept vows (crit) add to it.
 function bossHits(k0, w, days){
-  const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, fought = 0;
+  const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, flow = 0, weak = 0, firm = 0, fought = 0; const foe = w.place ? bossById(w.id) : null;   // weeks from before the trail have no place, and keep their old damage
   for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at) continue;
     const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();
     for(const t of state.tasks){ const it = d.items[t.id]; if(!it || !(it.val>0)) continue;
       const n = isWeekly(t) ? it.xp*BOSS.weekly : isSide(t) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n;
       D.base += n; D.top = Math.max(D.top, n); if(it.base <= 10) D.small += n; if(it.streak >= 3) D.steady += n; kinds.add(t.skill);
+      if(k >= state.boss.edge) flow += n*streakEdge(it.streak);
+      if(foe){ const ab = abilityOf(t.skill); if(ab===foe.weak) weak += n*BOSS.weak; else if(ab===foe.firm) firm += n*BOSS.firm; }
       if(state.vows.days[k]===t.id) crit += vowCrit(n, w.hp, k); }
     D.kinds = kinds.size; const join = (a, n) => { if(n) pals[a.id] = (pals[a.id]||0)+n; help += n; };
     if(k >= state.boss.ally) join(d.ally, allyHit(d.ally, D, k)); if(k >= state.boss.band) for(const a of d.pals||[]) join(a, Math.round(allyHit(a, D, k)*ALLY_FAIR.part));
     sum += Math.round(D.base*((skyOn('dragon',k) ? .1 : 0) + .04*gearLv('bramble',k))); if(D.base) fought++; }
-  sum += help + crit;
+  flow = Math.round(flow); weak = Math.round(weak); firm = Math.round(firm); sum += help + crit + flow + weak - firm;
   if(w.keep != null){ w.extra = Math.max(0, w.keep - sum); delete w.keep; }   // deleting a quest never heals a boss
-  return { sum: sum + (w.extra||0), by, help, crit, pals };
+  return { sum: sum + (w.extra||0), by, help, crit, flow, weak, firm, pals };
 }
 // Quests that are still a bonus on day k: added in the last two weeks, and after the day you started (or the day your oldest quest did).
 function bonusQuests(k){
@@ -75,28 +82,32 @@ const hoardMax = w => w && w.plan ? Math.max(0, Math.floor((w.plan-w.hp)/BOSS.ho
 const hoardOf = (w, dmg) => Math.max(0, Math.min(hoardMax(w), Math.floor((dmg-w.hp)/BOSS.hoard)));
 // Called at the end of compute(), so it may not use R.
 function bossState(days, today){
-  const B = state.boss, wk = weekStart(today); if(B.from > today) B.from = today; if(B.ally > today) B.ally = today; if(B.band > today) B.band = today;
+  const B = state.boss, T = state.trail, wk = weekStart(today); if(B.from > today) B.from = today; if(B.ally > today) B.ally = today; if(B.band > today) B.band = today; if(B.edge > today) B.edge = today; if(T.on > today) T.on = today; if(T.chose > today) T.chose = today; if(T.trip.to && T.trip.start > today) T.trip.start = today;
   const past = Object.keys(B.weeks).filter(k=>k<wk).sort(), beat = k => !!B.weeks[k].won || bossHits(k, B.weeks[k], days).sum >= B.weeks[k].hp;
   const wins = {}; let total = 0; for(const k in B.weeks) if(B.weeks[k].won){ wins[B.weeks[k].id] = (wins[B.weeks[k].id]||0)+1; total++; }
-  let w = B.weeks[wk]; const at = w ? w.at : B.from > wk ? B.from : wk, plan = !w || (!w.won && w.at===today) ? bossPlan(at) : 0;
-  if(!w && !plan) B.from = today;   // nobody to fight until there are quests
+  // A place where you won last week rests this week, unless there is nowhere else to go.
+  const lastWk = addDays(wk,-7), roam = foundStops().length>1, restful = roam && B.weeks[lastWk] && B.weeks[lastWk].place && beat(lastWk) ? B.weeks[lastWk].place : '';
+  let w = B.weeks[wk]; const quiet = !w && (!!T.trip.to || restful===T.at), at = w ? w.at : [B.from, wk, T.on||''].sort().pop(), plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at) : 0;
+  if(quiet) B.next = {};
+  else if(!w && !plan) B.from = today;   // nobody to fight until there are quests
   else {
     if(!w){
-      const N = B.next.wk <= wk ? B.next : { board: makeBoard(past, beat, B.weeks) };
-      w = B.weeks[wk] = { id: N.id || N.board[0], at, hp: 0, board: N.board, sure: !!N.id }; B.next = {};
+      const N = B.next.wk <= wk ? B.next : { board: boardFor(wk, days) };
+      w = B.weeks[wk] = { id: N.id || N.board[0], at, hp: 0, board: N.board, sure: !!N.id, place: T.at }; B.next = {};
     }
     // Health may still change on the day it arrives, while you are setting up quests. After that it is fixed.
     if(!w.hp || (plan && bossHits(wk, w, days).sum < w.hp)){
-      const share = Math.max(BOSS.least, BOSS.share - BOSS.down*past.filter(k=>!beat(k)).length);   // easier after one gets away, never tougher after a win
+      const share = Math.max(BOSS.least, BOSS.share - BOSS.down*past.filter(k=>!beat(k)).length)*(w.place ? toughAt(w.place, wk) : 1);   // easier after one gets away, a little tougher for each win in this place
       w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
     }
   }
-  if(w && w.won && B.next.wk !== addDays(wk,7)) B.next = { wk: addDays(wk,7), board: makeBoard([...past, wk], beat, B.weeks), id:'' };   // beaten early: next week's posters go up
+  const restNext = !!w && !!w.won && roam && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: next week this place is quiet
+  else if(w && w.won && !T.trip.to && B.next.wk !== addDays(wk,7)) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: next week's posters go up
   const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK === addDays(wk,-7) ? Object.assign({ beat:beat(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
   const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
-  if(!w) return { wk, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
+  if(!w) return { wk, quiet, restful, restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
-  return { wk, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
+  return { wk, quiet, restful, restNext: w.won && roam && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
 }
 const bossUse = kind => { const b = BOSSES.find(b=>b.kind===kind && b.gift===state.boss[kind]); return b && R.boss.wins[b.id] ? b.gift : ''; }, bossScene = () => bossUse('scene'), bossFrame = () => bossUse('frame');
 const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.total))*(skyOn('phoenix', R.today) ? 1.5 : 1));
@@ -124,7 +135,7 @@ function hoardHTML(){
 }
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 function bossBarHTML(){
-  const X = R.boss; if(!X.def) return '';
+  const X = R.boss; if(X.quiet) return `<button class="campbar bossbar can" data-act="trail" aria-label="${esc(restHint())}"><span class="di">${svg('mountain')}</span><b>${onRoad() ? 'On the road' : 'Quiet'}</b><em>${onRoad() ? 'Map' : 'Travel'}</em></button>`; if(!X.def) return '';
   if(X.open && !X.sure) return `<button class="campbar bossbar can" data-act="board" aria-label="Choose the boss you fight this week"><span class="di">${svg('skull')}</span><b>Bounties</b><em>Choose</em></button>`;
   return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>${X.hoardMax ? `Hoard +${X.hoard}` : 'Trophies'}</em></button>`
     : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;

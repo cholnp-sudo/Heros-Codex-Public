@@ -32,22 +32,28 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
   - **The tent** holds medals, the calendar, boss trophies, companions and achievements, and says what is new. It replaces the Trophies page.
 
 ## Next (the owner picks; one feature at a time)
-1. **The trail.** Approved by the owner, being built. It replaces the older idea of big seasons every few months, which the owner found too slow.
-   - Each silver or gold week moves the camp to the next place. Camp, level and companions always come along. A quieter week means staying put: never backwards, and nothing scolds you. After the last place the trail loops round, and places change with the season.
-   - **A war table inside the tent** (owner's idea): a little map you tap. It opens the trail, where you travel between the places you have found. The next one shows as a dark outline.
-   - **Each place has its own bosses** (owner's idea), and the bounty board shows whoever lives where the camp is.
-   - **Nine places, worked out from the boss list** (owner's order: bosses first, then places). The grouping is a draft in `BOSSES.md`, for the owner to approve.
-   - Arriving is a moment: the camp packs up and the new view rolls in.
-   - Suggested: a place with fewer than three bosses drawn fills its board with visitors from places you have found.
-   - **State of the code:** the land is split from the camp (`paintLand()` in 55-scene). Five places are painted in `54-trail-lands.js` and not shown in the app yet: Wildwood, Long Shore, Amber Dunes, Frostgate, Glowing Deep. `campAt()` in `29-trail.js` always says `valley`, today's view. Still to do: the other four places, the saved trail, the war table, the map, the arrival, bosses by place. The worn path in `Scenery.ground` sits on the horizon since the camp became roomier: move it down.
-2. **Feats of strength.** Moved up from "Later" because the owner asked for it again. Magical artifacts for truly impressive feats, kept and shown **inside the tent**. Not started. The details are further down, and the items are in `FEATS.md`.
-3. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next. The trail needs 17 more for every place to have three of its own.
+1. **The trail, the war table and the new tent.** Built, waiting on a branch for the owner's yes. Then move this to what is live.
+   - Nine places, each painted, starting in the Wildwood. A silver or gold week finds the next one on Monday and the camp moves there. A quieter week means staying put. Once all are found, a good week moves the camp on round the ring, unless you set out yourself since.
+   - The war table in the tent unrolls a map: the continent takes on colour as you find places, bosses who are awake stand in theirs and move, a dotted road joins them. Setting out: the camp packs up, the scroll closes, and the wagon needs a day to a neighbour and two days for anything further. On the way the camp stands in the old pine valley.
+   - **A beaten place rests**: no boss there the week after a win (only once you know two places). One boss a week, as before. A boss you have hit follows you, one you have not stays home.
+   - **Tougher and stronger**: each win in a place makes its next boss 5% tougher, up to 30%. From three days on, a streak adds 1.5% damage a day, up to 30%.
+   - **Weak to and resists**: 20% more and 10% less damage, by attribute. All 120 bosses have theirs in `BOSSES.md`.
+   - **On display**: two plaques, three cubbies in the bookcase and a pedestal. You choose from boss trophies, tomes and decorations. Artifacts will join them.
+2. **More new bosses.** The owner wants these before the artifacts. 17 more give every place three of its own; the Amber Dunes and the Restless City have none and borrow for now. Always our own version with its own name and look, from `BOSSES.md`; the owner picks which come next.
+3. **Feats of strength.** Magical artifacts for truly impressive feats, shown in the tent's display places. First decide with the owner what the feats are. The details are further down, and the items are in `FEATS.md`.
 4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
 5. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
 6. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 7. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
 
-## Feats of strength in detail (number 2 above; not started)
+## Every now and then: optimization
+Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
+- Measure first, change second, and compare pictures before and after.
+- First look (sample save, cloud computer): working out the movement frames of companions and bosses (`modelFrame`, `modelPixels`, `hit` in 19-companion-models) costs the most, about a third of a second on opening the app and again in the tent and on the map. Painting a place takes about 50 ms.
+- Ideas: keep finished frames between screens (the camp, tent, map and arena each make their own), work frames out in quiet moments, stop every animation that is out of sight, drop pictures nobody has looked at for a while. The map already makes only one new frame at a time.
+- The tests take about 90 seconds, mostly for the same reason, so they gain too.
+
+## Feats of strength in detail (number 3 above; not started)
 One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul in the tent that you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
 
 **Getting the item should feel like a moment** (asked for by the owner). It never just appears in the trophy room:

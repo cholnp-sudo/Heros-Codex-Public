@@ -65,7 +65,7 @@ function celebrate(before){
   if(after.shields > before.shields) toast('Streak shield earned', `You now have ${after.shields}. It guards your streaks by itself.`, 'shield');
   for(const d of R.defs) if(R.ach[d.id] && !before.ach.has(d.id)) toast('Achievement', d.name, d.icon);
   skyCheer(before.sky);
-  if(!claimRoad() && !claimBoss()) bossNews();
+  if(!claimRoad() && !claimBoss() && !claimTrail()) bossNews();
 }
 const shieldArt = n => `<div class="lvl-shield xl"><span class="n num">${n}</span></div>`;
 function medalDrop(m){
@@ -92,8 +92,9 @@ function nextCelebration(){
   const close = ()=>{ if(!open) return reveal(); if(performance.now()-born < 400) return; el.remove(); nextCelebration(); };   // ignore a tap meant for the quest underneath
   el.addEventListener('click', close);
   el.addEventListener('keydown', e=>{ if(['Enter','Escape',' '].includes(e.key)){ e.preventDefault(); close(); } });
-  document.body.appendChild(el); el.focus({preventScroll:true});
+  document.body.appendChild(el); el.focus({preventScroll:true}); if(o.run) o.run(el);
   if(p){ if(STILL.matches) reveal(); else { sfx('wait'); timer = setTimeout(reveal, 1250); } }
+  else if(o.kind==='trail') sfx('medal');
   else { sfx(o.kind==='gold' ? 'medal' : 'level'); setTimeout(()=>{ if(el.isConnected){ const [x,y] = mid(); Fx.burst(x, y, GOLD_SPARKS, 40, 400); } }, 180); }
 }
 function toast(head, text, icon){

@@ -1,9 +1,9 @@
 /* ============ The places on the trail, painted behind the camp ============ */
-// One entry per place in BOSSES.md. Today's valley has none: it is painted in 55-scene, like the scenes won from bosses.
+// One entry per stop in STOPS (29-trail.js). The last four are in 54-trail-lands2. Scenes won from bosses are painted in 55-scene.
 // look: what the place does to the sky, hills, trees and ground, as in THEMES (55). far() is painted behind the boss, near() in front. move() is drawn behind the boss, every frame.
 // kind(season): what the ground looks like. drift: what floats by: [colour, colour, 'up' or 'wind'], 'snow', or nothing for the season's own.
 // E holds the light of now: W, H, HOR (where the ground starts), dark, season, sunX, up (is the sun out), top, bot, far, near, and shade() for things lit by the sky.
-const LANDS = (()=>{
+const LANDKIT = (()=>{   // brushes shared by all the places
   const { mix, css, ramp, step, rnd2, mark, flat } = Scenery, dot = (b,x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
   // Fills everything under a ridge line, tone by tone.
   const mass = (b, E, T, x0, x1, top, y1, tone, quiet) => { for(let x=Math.max(0,Math.round(x0));x<Math.min(E.W,x1);x++){ const y0 = Math.round(top(x)); for(let y=y0;y<y1;y++) dot(b,x,y,T[step(tone(x,y,y-y0),6,x,y,.45)]); if(!quiet && y0<y1) mark(x, y0-(E.HOR-60)); } };
@@ -20,6 +20,10 @@ const LANDS = (()=>{
   const crystal = (b, E, x, base, h, w, lean, col) => { const T = [.5,.72,1,1.18,1.45].map(k=>css(col.map(v=>v*k+(k>1.3?46:0)))); Scenery.glow(b, Math.round(x+lean*h*.5), base-Math.round(h*.5), Math.round(h*.9), col.map(Math.round), .3); for(let i=0;i<h;i++){ const q = i/h, r = q>.72 ? w*(1-q)/.28 : w*(.82+q*.25), X = x+lean*i; for(let k=-Math.round(r);k<=r;k++) dot(b,X+k,base-i,T[k<-r*.3 ? (q>.6?4:3) : k<r*.35 ? 2 : q>.75 ? 1 : 0]); } };
   const cactus = (b, E, x, base, h, bloom) => { const T = ramp(E.shade([86,140,84]),E.dark), stem = (X,y0,y1) => { for(let y=y0;y<=y1;y++) for(let k=-1;k<=1;k++) dot(b,X+k,y,T[y===y0 && k ? 1 : k<0 ? 4 : k ? 1 : y%3 ? 3 : 2]); }; stem(x,base-h,base); if(h>9) for(const [d,y,up] of [[-1,.42,.34],[1,.56,.3]]){ const Y = Math.round(base-h*y), U = Math.round(h*up); dot(b,x+(d<0?-4:2),Y,T[2],3,2); stem(x+d*5,Y-U,Y); if(bloom) dot(b,x+d*5-1,Y-U-1,bloom,3,1); } if(bloom){ dot(b,x-1,base-h-1,bloom,3,1); dot(b,x,base-h-2,'#fff0b0'); } };
   const boulder = (b, E, x, base, r, col) => { const T = ramp(E.shade(col),E.dark), side = E.sunX<x ? -1 : 1; for(let j=0;j<=r;j++){ const w = Math.round(Math.sqrt(1-((r-j)/(r+1))**2)*r*1.5); for(let i=-w;i<=w;i++) dot(b,x+i,base-r+j,T[step(.62+i/(w||1)*side*.28-j/r*.3+(rnd2(x+i,j)-.5)*.16,6,x+i,j,.4)]); } };
+  return { dot, mass, ball, trunk, palm, crystal, cactus, boulder };
+})();
+const LANDS = (()=>{
+  const { mix, css, ramp, step, rnd2, mark, flat } = Scenery, { dot, mass, ball, trunk, palm, crystal, cactus, boulder } = LANDKIT;
   // How a crystal's colour turns with the seasons.
   const GEM = { spring:[232,120,190], summer:[84,222,226], autumn:[244,166,78], winter:[142,140,250] };
 
