@@ -22,8 +22,8 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 ## Under way
 - **The camp makeover**, on branch `claude/dazzling-pasteur-jf46gp`: a check of everything in the camp, redrawn to match the 16-bit companions and bosses, in batches with before and after pictures.
   1. **Buildings: live since 2026-12-23.** Tent, fire pit, forge, garden and watchtower at every level, with flags and lamp light.
-  2. **Small things: built, waiting for the owner to look.** The 9 decorations, 6 keepsakes, gear stand, 4 boss trophies, hoard chest, bounty board, egg (now in a nest, with light through the cracks) and streak shields. The same drawings show in the camp and on their screens.
-  3. **The land: next.** Ground, trees, mountains, sky, and each boss scene (the volcano's glow is made of smooth circles and covers the sun).
+  2. **Small things: live since 2026-12-23.** The 9 decorations, 6 keepsakes, gear stand, 4 boss trophies, hoard chest, bounty board, egg (now in a nest, with light through the cracks) and streak shields. The same drawings show in the camp and on their screens.
+  3. **The land: built, waiting for the owner to look.** Sky with a real sunset, sun and moon, ribbed mountains with snow, trees that change with the season, flowers, leaves and stones on the ground, clouds, and the three boss scenes (mushroom forest, volcano, northern lights).
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
