@@ -55,7 +55,7 @@ function campHTML(){
 let lastEmbers = null;
 function campBarHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<button class="campbar ${can?'can':''}" data-act="camp"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b><span>${R.camp.lit ? `+${rateText()} an hour` : 'Finish a quest to light the fire'}</span><em>${can?'Build':'Camp'}${svg('right')}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}`;
+  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
@@ -77,6 +77,7 @@ function sceneHTML(){
 }
 
 /* ============ Views ============ */
+const pair = (a, b) => a && b ? `<div class="duo">${a}${b}</div>` : a + b;
 function viewToday(){
   const k = viewDate, d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
   const isToday = k === R.today;
@@ -117,11 +118,12 @@ function viewToday(){
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="coin ${x} ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${x[0].toUpperCase()}</span>`).join('')}</div>
     </div>
   </div></section>
-  ${isToday ? roadHTML() + (taleReady() ? taleHTML() : '') + vowHTML() : ''}
+  ${isToday ? roadHTML() + pair(taleReady() ? taleHTML() : '', vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','class="chev"')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
   <button class="btn ${rows||resting.length?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
+  ${rows||resting.length ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
   ${isToday && !taleReady() ? taleHTML() : ''}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
   <div class="qhead"><h2>Weekly quests</h2></div>

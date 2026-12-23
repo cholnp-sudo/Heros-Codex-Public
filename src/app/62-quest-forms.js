@@ -78,7 +78,7 @@ function taskSheet(id, preset){
       <input id="f-amt${i}" type="number" inputmode="numeric" min="1" value="${tiers[i]?tiers[i].amt:''}" aria-label="Bubble ${i+1} amount" placeholder="Amount">
       <output id="f-xp${i}" class="num" aria-label="Bubble ${i+1} XP"></output></div>`;
   openSheet(`<h2>${id ? (isSide(t)?'Edit side quest':'Edit quest') : (preset==='side'?'New side quest':preset==='weekly'?'New weekly quest':preset==='daily'?'New daily quest':'New quest')}</h2>
-    <div class="field"><label for="f-tname">Quest</label><input id="f-tname" value="${esc(t.name)}" placeholder="${(preset==='side'||isSide(t)) ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" autocomplete="off"></div>
+    <div class="field"><label for="f-tname">Quest</label><input id="f-tname" value="${esc(t.name)}" placeholder="${(preset==='side'||isSide(t)) ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" autocomplete="off">${id ? '' : `<button type="button" class="linkbtn ideaslink" data-act="ideas" data-id="${preset||'daily'}">Browse quest ideas</button>`}</div>
     <div class="field"><label for="f-tskill">Skill it trains</label><select id="f-tskill">${opts}</select></div>
     <div id="f-newskill-wrap" hidden style="display:flex;flex-direction:column;gap:10px">
       <div class="field"><label for="f-newskill">New skill name</label><input id="f-newskill" placeholder="e.g. Yoga" autocomplete="off"></div>

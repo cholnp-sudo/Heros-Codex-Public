@@ -31,7 +31,7 @@ function SAMPLE_TASKS(){
       { id:'q_reflect',  name:'Journal or reflect',  skill:'selfconcept', type:'once',  xp:10, created:C },
       { id:'q_stretch',  name:'Stretch',             skill:'pliability',  type:'once',  xp:10, created:C },
       { id:'w_friend',   name:'Reach out to a friend',      skill:'connection', type:'once', xp:10, cadence:'weekly', created:C },
-      { id:'w_newperson',name:'Meet someone new',           skill:'connection', type:'once', xp:30, cadence:'weekly', created:C },
+      { id:'w_newperson',name:'Meet someone new',           skill:'connection', type:'once', xp:30, size:'big', cadence:'side', repeat:true, created:C },
       { id:'w_culture',  name:'Experience something new',   skill:'culture',    type:'once', xp:30, cadence:'weekly', created:C },
       { id:'w_clean',    name:'Deep clean your space',      skill:'hygiene',    type:'once', xp:30, cadence:'weekly', created:C },
       { id:'w_cook',     name:'Cook a healthy meal',        skill:'health',     type:'once', xp:30, cadence:'weekly', created:C },

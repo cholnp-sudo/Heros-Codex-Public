@@ -77,8 +77,8 @@ function bossNews(){
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 function bossBarHTML(){
   const X = R.boss; if(!X.def) return '';
-  return X.dead ? `<button class="campbar bossbar" data-act="boss">${svg('trophy')}<span>${esc(X.def.name)} is beaten</span><em>Trophies${svg('right')}</em></button>`
-    : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left">${svg('skull')}<div class="bossmid"><span>${esc(X.def.name)}</span>${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</div><em class="num">${fmt(X.left)} HP${svg('right')}</em></button>`;
+  return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. See your trophies"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>Trophies</em></button>`
+    : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
 }
 function bossSheet(){
   const X = R.boss, b = X.def; if(!b) return;

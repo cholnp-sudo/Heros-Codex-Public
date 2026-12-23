@@ -22,12 +22,14 @@ function renderTabs(){
   const tabs = [['today','Quests','quests'],['skills','Skills','skills'],['trophies','Trophies','trophy'],['friends','Friends','users'],['hero','Hero','hero']];
   $('#tabs').innerHTML = tabs.map(([id,l,ic])=>`<button class="tab" data-act="tab" data-id="${id}" ${view===id?'aria-current="page"':''}>${svg(ic)}<span>${l}</span></button>`).join('');
 }
+let lastPage = '';
 function render(){
   // Anything saved since the last draw (naming a companion, adding a friend...) can earn achievements too.
   if(dataDirty && typeof snapshot === 'function'){ dataDirty = false; const before = snapshot(); R = compute(); setTimeout(()=>celebrate(before), 0); }
   fbadgeStore = [];
   const html = view==='today' ? viewToday() : view==='skills' ? viewSkills() : view==='trophies' ? viewTrophies() : view==='friends' ? viewFriends() : viewHero();
-  $('#app').innerHTML = `<main class="wrap">${html}</main>`;
+  const page = view+'|'+(skillView||''), fresh = lastPage && page!==lastPage; lastPage = page;
+  $('#app').innerHTML = `<main class="wrap ${fresh?'enter':''}">${html}</main>`;
   deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
   campSync(); if(view==='today'){ Camp.mount(); showPile(); }

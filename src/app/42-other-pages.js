@@ -3,10 +3,10 @@ function viewSkills(){
   const card = s=>{
     const L = R.skills[s.id];
     return `<button class="frame skillcard" style="${abVar(s.ability)}" data-act="skill" data-id="${s.id}"><div class="in">
-      <div class="skillhead"><div class="sigil">${svg(s.icon)}</div><div class="skillname">${esc(s.name)}</div></div>
+      <div class="sigil">${svg(s.icon)}</div>
+      <div class="skillmid"><div class="skillname">${esc(s.name)}</div>${bar('sk-'+s.id, L.into/L.need*100, 'thin abfill')}
+        <div class="xp-row num" style="font-size:12px"><span>${fmt(L.into)} / ${fmt(L.need)}</span><span>${fmt(L.total)} total</span></div></div>
       <div class="skilllvl"><span class="label">Level</span><b class="num">${L.level}</b></div>
-      ${bar('sk-'+s.id, L.into/L.need*100, 'thin abfill')}
-      <div class="xp-row num" style="font-size:12px"><span>${fmt(L.into)} / ${fmt(L.need)}</span><span>${fmt(L.total)} total</span></div>
     </div></button>`;
   };
   const boxes = ABILITIES.map(([ab,name])=>{ const A = R.abilities[ab]; return `<a class="abox" style="${abVar(ab)}" href="#ab-${ab}" data-act="ability" data-id="${ab}"><span class="an">${name}</span><b class="num">${A.level}</b><span class="ax num">${fmt(A.total)} XP</span>${bar('ab-'+ab, A.into/A.need*100, 'thin abfill')}</a>`; }).join('');

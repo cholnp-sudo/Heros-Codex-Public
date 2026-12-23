@@ -18,6 +18,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | File | What's in it |
 |---|---|
 | 05-styles.css, 09-page.html | Styles and the empty page |
+| 06-layout.css | Camp dock, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
 | 10-basics.js | `RULES`, icons, dates, `esc`, `fmt` |
 | 15-sprite-art.js, 16-boss-art.js | Pixel art as text grids (`SPR`); bosses and portrait frames |
 | 18-companions.js | Drawing sprites, `petDefs()`, names, tiers |
@@ -35,8 +36,10 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |
 | 45-friends.js | Friend cards |
+| 54-scenery.js | `Scenery`: mountains, trees, ground, clouds, birds, smoke, firelight. Called from 55 |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the campfire canvas (`Camp`), sparks, sound, celebrations |
 | 60-changes.js | `mutate()`, ticking quests |
+| 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it. Ask the owner before changing the list |
 | 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset, welcome |
 | 80-events.js | One click handler for every `data-act`, midnight, updates, start |
 

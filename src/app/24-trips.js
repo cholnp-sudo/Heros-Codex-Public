@@ -80,6 +80,6 @@ function tripSheet(){
 function tripBarHTML(){
   if(!tripsOpen()) return '';
   const T = state.trips, home = T.out.find(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = !home && T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id));
-  return `<button class="campbar tripbar ${home||go?'can':''}" id="tripbar" data-act="${home?'trip-back':'trips'}">${svg(home?'paw':'briefcase')}<b class="num">${home||next ? '' : n}</b><span>${home ? `${esc(shortName(home.pet))} is back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : n===1 ? 'supply' : 'supplies'}</span><em>${home?'Welcome':go?'Send':'Trips'}${svg('right')}</em></button>`;
+  return `<button class="campbar tripbar ${home||go?'can':''}" id="tripbar" data-act="${home?'trip-back':'trips'}" aria-label="Trips: ${home ? `${esc(shortName(home.pet))} is back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="di">${svg(home?'paw':'briefcase')}</span><b class="num">${home ? 'Back' : next ? leftText(tripLeft(next)) : n}</b><em>${home?'Welcome':go?'Send':'Trips'}</em></button>`;
 }
 function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML(); }

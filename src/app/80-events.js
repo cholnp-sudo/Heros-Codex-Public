@@ -64,6 +64,7 @@ document.addEventListener('click', e=>{
   else if(a==='new-side') taskSheet(null, 'side');
   else if(a==='new-weekly') taskSheet(null, 'weekly');
   else if(a==='new-daily') taskSheet(null, 'daily');
+  else if(a==='ideas') ideasSheet(id);
   else if(a==='side-undo'){ const k = R.sideDone[id]; if(k) mutate(()=>{ const e = state.log[k]; if(e){ delete e[id]; if(!Object.keys(e).length) delete state.log[k]; } }); }
   else if(a==='edit-skill') skillSheet(id);
   else if(a==='new-skill') skillSheet(null);

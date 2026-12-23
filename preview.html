@@ -728,6 +728,78 @@ button.ach.got:hover{border-color:var(--line-hi)}
 @media (min-width:1640px){.dmain .pets4{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:360px){.aboxes{grid-template-columns:repeat(2,minmax(0,1fr))}.achs{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{gap:4px 8px}}
+
+/* ============ Layout: the camp dock, paired cards, skill rows and the pixel finish ============ */
+/* The dock under the campfire: one tile per place in camp. The label turns gold when something is waiting there. */
+.dock{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid rgba(217,173,85,.3)}
+.dock .campbar{position:relative;flex-direction:column;justify-content:center;gap:3px;min-height:72px;padding:8px 4px 7px;border-bottom:0;text-align:center}
+.dock .campbar+.campbar{border-left:1px solid rgba(217,173,85,.18)}
+.dock .di{height:24px;display:grid;place-items:center;overflow:visible}
+.dock .di svg{width:20px;height:20px}
+.dock .relicbar .di svg{width:24px;height:24px}
+.dock .bossbar .di{color:var(--red-hi)}.dock .tripbar .di{color:var(--gold)}
+.dock .ember{width:13px;height:13px}
+.dock .campbar b{display:block;max-width:100%;height:18px;overflow:hidden;font-size:15px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
+.dock .hpslot{width:100%;height:18px;display:grid;align-items:center;padding:0 10px}
+.dock .hpslot .bar{height:10px}
+.dock .campbar em{margin:0;font-size:12px;line-height:14px}
+.dock .can{background:linear-gradient(180deg,rgba(247,165,49,.2),rgba(247,165,49,.05))}
+.dock .can::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold)}
+.docknote{margin:0;padding:6px 14px;font-size:13px;line-height:18px;text-align:center;color:var(--gold);border-bottom:1px solid rgba(217,173,85,.3)}
+
+/* The story and the vow share a row when both are waiting. */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duo .vow{gap:10px;padding:8px 8px 8px 10px}
+.duo .vow>svg{width:32px;height:auto}
+.duo .vm b{font-size:15px;line-height:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.duo .vm small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:15px}
+.duo .vow em{font-size:0;gap:0}
+
+/* Skills: one row each. */
+.skillcard .in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 14px 10px 12px}
+.skillcard .skillmid{display:flex;flex-direction:column;gap:6px;min-width:0}
+.skillcard .sigil{width:38px;height:38px}
+.skillcard .skilllvl{flex-direction:column;align-items:center;gap:0;min-width:34px}
+.skillcard .skilllvl .label{font-size:11px}
+.skillcard .skilllvl b{font-size:26px;line-height:1.1}
+.skillcard::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:3px;background:rgb(var(--abr));opacity:.75;z-index:2}
+
+/* Bars are cut into pixel blocks. */
+.bar{border-radius:0}
+.bar::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(11,10,9,.42) 6px 8px)}
+
+/* Everything you can press moves when you press it. */
+.btn.primary{box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.32)}
+.btn:active,.vow:is(button):active,.roadcard:active,.skillcard:active,.iconbtn:active{transform:translateY(2px)}
+.btn.primary:active{box-shadow:inset 0 3px 0 rgba(0,0,0,.3)}
+.dock .campbar:active{background:rgba(247,165,49,.26)}
+.dock .campbar:active>*,.tab:active>*{transform:translateY(2px)}
+.check:active::before{transform:rotate(45deg) scale(.86)}
+.bubble:active{transform:scale(.95)}
+
+/* A new page steps into place. */
+.wrap.enter{animation:pagein .2s steps(5)}
+@keyframes pagein{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:1023px){.grid2:has(.skillcard){grid-template-columns:minmax(0,1fr)}}
+
+/* Quest ideas */
+.ideas{display:flex;flex-direction:column;gap:16px}
+.ideas section{display:flex;flex-direction:column;gap:6px}
+.ideas h3{display:flex;align-items:center;gap:8px;font-size:15px}
+.ideas h3 .sigil{width:30px;height:30px}.ideas h3 .sigil svg{width:15px;height:15px}
+.idea{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:46px;padding:8px 12px;border:1px solid var(--line);background:var(--inset);text-align:left;font-weight:700;line-height:1.25}
+.idea i{width:22px;height:22px;display:grid;place-items:center;border:2px solid var(--line-hi)}
+.idea i svg{width:14px;height:14px;opacity:0;color:#fff}
+.idea small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.idea b{font-size:13px;color:var(--gold)}
+.idea[aria-pressed="true"]{border-color:rgb(var(--abr));background:rgba(var(--abr),.16)}
+.idea[aria-pressed="true"] i{border-color:rgb(var(--abr));background:rgb(var(--abr))}
+.idea[aria-pressed="true"] i svg{opacity:1}
+.idea:active{transform:translateY(2px)}
+.ideabar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:3fr 2fr;gap:8px;padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));background:#151110;border-top:1px solid var(--line-hi)}
+.ideabar .btn{padding:0 8px}
+.ideabar .btn:disabled{opacity:.5}
+.ideaslink{align-self:flex-start;min-height:44px}
 </style>
 
 <div id="app"></div>
@@ -750,7 +822,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-1857';
+const APP_VERSION = '2026.12.23-1907';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -3877,7 +3949,7 @@ function tripSheet(){
 function tripBarHTML(){
   if(!tripsOpen()) return '';
   const T = state.trips, home = T.out.find(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = !home && T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id));
-  return `<button class="campbar tripbar ${home||go?'can':''}" id="tripbar" data-act="${home?'trip-back':'trips'}">${svg(home?'paw':'briefcase')}<b class="num">${home||next ? '' : n}</b><span>${home ? `${esc(shortName(home.pet))} is back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : n===1 ? 'supply' : 'supplies'}</span><em>${home?'Welcome':go?'Send':'Trips'}${svg('right')}</em></button>`;
+  return `<button class="campbar tripbar ${home||go?'can':''}" id="tripbar" data-act="${home?'trip-back':'trips'}" aria-label="Trips: ${home ? `${esc(shortName(home.pet))} is back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="di">${svg(home?'paw':'briefcase')}</span><b class="num">${home ? 'Back' : next ? leftText(tripLeft(next)) : n}</b><em>${home?'Welcome':go?'Send':'Trips'}</em></button>`;
 }
 function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML(); }
 /* ============ The weekly boss ============ */
@@ -3959,8 +4031,8 @@ function bossNews(){
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 function bossBarHTML(){
   const X = R.boss; if(!X.def) return '';
-  return X.dead ? `<button class="campbar bossbar" data-act="boss">${svg('trophy')}<span>${esc(X.def.name)} is beaten</span><em>Trophies${svg('right')}</em></button>`
-    : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left">${svg('skull')}<div class="bossmid"><span>${esc(X.def.name)}</span>${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</div><em class="num">${fmt(X.left)} HP${svg('right')}</em></button>`;
+  return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. See your trophies"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>Trophies</em></button>`
+    : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
 }
 function bossSheet(){
   const X = R.boss, b = X.def; if(!b) return;
@@ -4097,7 +4169,7 @@ const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [
 /* ---- Screens ---- */
 const gearCount = () => GEAR.filter(g=>gearLv(g.id)).length, readyToForge = () => GEAR.find(g=>canForge(g.id));
 // On the Quests tab, only while something can be forged.
-function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics">${relicArt(g.id, 24)}<span>${gearLv(g.id) ? `${g.name} can be improved` : `${g.name} can be forged`}</span><em>Forge${svg('right')}</em></button>` : ''; }
+function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics" aria-label="${g.name} can be ${gearLv(g.id) ? 'improved' : 'forged'}"><span class="di">${relicArt(g.id, 24)}</span><b>${g.name}</b><em>Forge</em></button>` : ''; }
 function gearBannerHTML(){
   const n = gearCount(), have = GEAR.reduce((a,g)=>a+relics(g.id),0), g = readyToForge();
   return `<button class="vow gearbanner" data-act="relics">${findArt(gearStand(), 56)}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} relic${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
@@ -4446,7 +4518,7 @@ function SAMPLE_TASKS(){
       { id:'q_reflect',  name:'Journal or reflect',  skill:'selfconcept', type:'once',  xp:10, created:C },
       { id:'q_stretch',  name:'Stretch',             skill:'pliability',  type:'once',  xp:10, created:C },
       { id:'w_friend',   name:'Reach out to a friend',      skill:'connection', type:'once', xp:10, cadence:'weekly', created:C },
-      { id:'w_newperson',name:'Meet someone new',           skill:'connection', type:'once', xp:30, cadence:'weekly', created:C },
+      { id:'w_newperson',name:'Meet someone new',           skill:'connection', type:'once', xp:30, size:'big', cadence:'side', repeat:true, created:C },
       { id:'w_culture',  name:'Experience something new',   skill:'culture',    type:'once', xp:30, cadence:'weekly', created:C },
       { id:'w_clean',    name:'Deep clean your space',      skill:'hygiene',    type:'once', xp:30, cadence:'weekly', created:C },
       { id:'w_cook',     name:'Cook a healthy meal',        skill:'health',     type:'once', xp:30, cadence:'weekly', created:C },
@@ -4949,7 +5021,7 @@ function campHTML(){
 let lastEmbers = null;
 function campBarHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<button class="campbar ${can?'can':''}" data-act="camp"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b><span>${R.camp.lit ? `+${rateText()} an hour` : 'Finish a quest to light the fire'}</span><em>${can?'Build':'Camp'}${svg('right')}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}`;
+  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
@@ -4971,6 +5043,7 @@ function sceneHTML(){
 }
 
 /* ============ Views ============ */
+const pair = (a, b) => a && b ? `<div class="duo">${a}${b}</div>` : a + b;
 function viewToday(){
   const k = viewDate, d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
   const isToday = k === R.today;
@@ -5011,11 +5084,12 @@ function viewToday(){
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="coin ${x} ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${x[0].toUpperCase()}</span>`).join('')}</div>
     </div>
   </div></section>
-  ${isToday ? roadHTML() + (taleReady() ? taleHTML() : '') + vowHTML() : ''}
+  ${isToday ? roadHTML() + pair(taleReady() ? taleHTML() : '', vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','class="chev"')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
   <button class="btn ${rows||resting.length?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
+  ${rows||resting.length ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
   ${isToday && !taleReady() ? taleHTML() : ''}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
   <div class="qhead"><h2>Weekly quests</h2></div>
@@ -5086,10 +5160,10 @@ function viewSkills(){
   const card = s=>{
     const L = R.skills[s.id];
     return `<button class="frame skillcard" style="${abVar(s.ability)}" data-act="skill" data-id="${s.id}"><div class="in">
-      <div class="skillhead"><div class="sigil">${svg(s.icon)}</div><div class="skillname">${esc(s.name)}</div></div>
+      <div class="sigil">${svg(s.icon)}</div>
+      <div class="skillmid"><div class="skillname">${esc(s.name)}</div>${bar('sk-'+s.id, L.into/L.need*100, 'thin abfill')}
+        <div class="xp-row num" style="font-size:12px"><span>${fmt(L.into)} / ${fmt(L.need)}</span><span>${fmt(L.total)} total</span></div></div>
       <div class="skilllvl"><span class="label">Level</span><b class="num">${L.level}</b></div>
-      ${bar('sk-'+s.id, L.into/L.need*100, 'thin abfill')}
-      <div class="xp-row num" style="font-size:12px"><span>${fmt(L.into)} / ${fmt(L.need)}</span><span>${fmt(L.total)} total</span></div>
     </div></button>`;
   };
   const boxes = ABILITIES.map(([ab,name])=>{ const A = R.abilities[ab]; return `<a class="abox" style="${abVar(ab)}" href="#ab-${ab}" data-act="ability" data-id="${ab}"><span class="an">${name}</span><b class="num">${A.level}</b><span class="ax num">${fmt(A.total)} XP</span>${bar('ab-'+ab, A.into/A.need*100, 'thin abfill')}</a>`; }).join('');
@@ -5520,12 +5594,14 @@ function renderTabs(){
   const tabs = [['today','Quests','quests'],['skills','Skills','skills'],['trophies','Trophies','trophy'],['friends','Friends','users'],['hero','Hero','hero']];
   $('#tabs').innerHTML = tabs.map(([id,l,ic])=>`<button class="tab" data-act="tab" data-id="${id}" ${view===id?'aria-current="page"':''}>${svg(ic)}<span>${l}</span></button>`).join('');
 }
+let lastPage = '';
 function render(){
   // Anything saved since the last draw (naming a companion, adding a friend...) can earn achievements too.
   if(dataDirty && typeof snapshot === 'function'){ dataDirty = false; const before = snapshot(); R = compute(); setTimeout(()=>celebrate(before), 0); }
   fbadgeStore = [];
   const html = view==='today' ? viewToday() : view==='skills' ? viewSkills() : view==='trophies' ? viewTrophies() : view==='friends' ? viewFriends() : viewHero();
-  $('#app').innerHTML = `<main class="wrap">${html}</main>`;
+  const page = view+'|'+(skillView||''), fresh = lastPage && page!==lastPage; lastPage = page;
+  $('#app').innerHTML = `<main class="wrap ${fresh?'enter':''}">${html}</main>`;
   deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
   campSync(); if(view==='today'){ Camp.mount(); showPile(); }
@@ -5546,12 +5622,75 @@ function render(){
   if(photo) photo.addEventListener('change', ()=>{ if(photo.files[0]) setPortrait(photo.files[0]); });
 }
 
+/* ============ Scenery: the land behind the camp ============ */
+// Painting helpers for the campfire canvas in 55-scene.js. Everything is drawn in whole art pixels, with dithering instead of blur.
+// "Still" parts are painted into the backdrop every few minutes. "Moving" parts are drawn every frame and placed by the clock, so they never pile up.
+const Scenery = (()=>{
+  const mix = (a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), css = c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
+  const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16), dith = (x,y)=>BAYER[(y&3)*4+(x&3)];
+  const WHITE = [255,255,255], BLACK = [0,0,0];
+
+  /* ---- Still ---- */
+  // One range of peaks. The side facing the sun or moon is lit, the other side is in shade.
+  function range(b, W, H, seed, gap, hMin, hMax, base, body, cap, sunX){
+    const rnd = seeded(seed), peaks = []; for(let x=-12; x<W+34; x+=gap*(.65+rnd()*.7)){ const h = hMin+rnd()*(hMax-hMin); peaks.push({ x, h, w:h*(1.05+rnd()*.5) }); }
+    const lit = css(mix(body,WHITE,.1)), dark = css(mix(body,BLACK,.16)), capL = cap && css(cap), capD = cap && css(mix(cap,body,.42));
+    for(let x=0;x<W;x++){
+      let p = null, top = 0; for(const q of peaks){ const v = q.h*(1-Math.abs(x-q.x)/q.w); if(v>top){ top = v; p = q; } } if(!p) continue;
+      const y0 = Math.round(base-top+Math.sin(x*1.9)*.8);
+      for(let y=y0;y<H;y++){ const d = y-(base-p.h), ridge = p.x+Math.sin(d*.5+p.x)*2+d*.12, l = (x<ridge)===(sunX<p.x), snow = cap && p.h>hMax*.55 && d < p.h*.3+(x*7%4)+Math.sin(x*.9)*1.5;
+        b.fillStyle = snow ? (l?capL:capD) : l?lit:dark; b.fillRect(x,y,1,1); } }
+  }
+  function mountains(b, W, H, far, sky, cap, sunX){
+    range(b, W, H, 'range-far', 25, 20, 33, 54, mix(far,sky,.34), cap && mix(cap,sky,.35), sunX);
+    range(b, W, H, 'range-near', 31, 11, 25, 57, far, cap, sunX); }
+  // Mist lying between the hills and the forest.
+  function mist(b, W, y0, y1, col, amt){ const m = (y0+y1)/2, r = (y1-y0)/2; b.fillStyle = css(col); for(let y=y0;y<=y1;y++) for(let x=0;x<W;x++) if((1-Math.abs(y-m)/r)*amt+Math.sin(x*.05+y*.4)*.08 > dith(x,y)) b.fillRect(x,y,1,1); }
+  function pine(b, x, base, th, col, snow){
+    const l = css(mix(col,WHITE,.09)), m = css(col), d = css(mix(col,BLACK,.24));
+    for(let y=0;y<th;y++){ const w = Math.floor((y%5)*.7+y*.27), yy = base-th+y; b.fillStyle = y%5===4 ? d : m; b.fillRect(x-w,yy,w*2+1,1); if(y%5<4){ b.fillStyle = l; b.fillRect(x-w,yy,Math.max(1,w>>1),1); b.fillStyle = d; b.fillRect(x+Math.ceil(w*.45),yy,w-Math.ceil(w*.45)+1,1); }
+      if(snow && y%5===0 && y>0){ b.fillStyle = css(snow); b.fillRect(x-w-1,yy-1,2+w,1); } } }
+  // A paler row of trees behind the first, so the forest has depth.
+  function backwoods(b, W, base, col, snow){ const rnd = seeded('backwoods'); for(let x=-2;x<W+4;x+=4+Math.floor(rnd()*5)) pine(b, x, base, 9+Math.floor(rnd()*8), col, snow); }
+  function ground(b, W, H, top, gr, snowy, dark){
+    const rnd = seeded('ground'), hi = css(mix(gr,WHITE,.14)), lo = css(mix(gr,snowy?[92,112,156]:BLACK,.2)), path = css(mix(gr,[96,66,44],snowy?.26:.34)), blade = css(mix(gr,snowy?[70,60,60]:[210,230,120],snowy?.45:.26));
+    for(let x=0;x<W;x++){ const y0 = top+Math.round(1.5*Math.sin(x*.06)+1); b.fillStyle = css(gr); b.fillRect(x,y0,1,H-y0); b.fillStyle = hi; b.fillRect(x,y0,1,1);
+      b.fillStyle = lo; for(let y=y0+2;y<H;y++) if((y-top)/(H-top)*.5-.1+Math.sin(x*.045+y*.3)*.09 > dith(x,y)) b.fillRect(x,y,1,1); }
+    // the worn path from the tent to the fire
+    b.fillStyle = path; for(let x=Math.round(W*.5);x<W*.86;x++){ const m = 79-Math.sin((x/W-.5)/.36*Math.PI)*2.5; for(let y=Math.round(m-2);y<=m+2;y++) if(dith(x,y) < .8-Math.abs(y-m)*.22) b.fillRect(x,y,1,1); }
+    for(let n=0;n<W*.32;n++){ const x = Math.floor(rnd()*W), y = top+6+Math.floor(rnd()*(H-top-8)), k = rnd();
+      if(k<.6){ b.fillStyle = blade; b.fillRect(x,y-1,1,2); b.fillRect(x+2,y,1,1); if(k<.25) b.fillRect(x+1,y-2,1,2); } else if(snowy){ b.fillStyle = hi; b.fillRect(x,y,4,1); b.fillRect(x+1,y-1,2,1); } else { b.fillStyle = css(mix(gr,[150,150,158],.5)); b.fillRect(x,y,2,1); b.fillStyle = lo; b.fillRect(x,y+1,2,1); } } }
+  // A soft patch of shade so buildings stand on the ground instead of floating.
+  function shadow(b, x, y, r){ b.fillStyle = 'rgba(8,8,24,.26)'; for(let j=-1;j<=1;j++){ const w = j ? r-2 : r; b.fillRect(Math.round(x-w),y+j,w*2+1,1); } }
+
+  /* ---- Moving ---- */
+  let puffs = [], glowCv = null;
+  function makeClouds(top, bot, dark){
+    const rnd = seeded('clouds'), white = mix(bot,WHITE,.62*(1-dark)+.07), body = mix(bot,WHITE,.36*(1-dark)+.03), shade = mix(bot,top,.42);
+    puffs = [0,1,2,3,4].map(i=>{ const w = 24+Math.floor(rnd()*26), h = 7+Math.floor(rnd()*5), c = document.createElement('canvas'), n = 3+Math.floor(w/11); c.width = w; c.height = h; const p = c.getContext('2d'), D = [];
+      for(let j=0;j<n;j++){ const r = 2.5+rnd()*(h-4)*(1-Math.abs(j/(n-1)-.5)*1.1); D.push([4+(w-8)*j/(n-1), h-1-r*.35, r]); }
+      const inside = (x,y)=>D.some(([a,q,r])=>(x-a)**2/1.7+(y-q)**2<=r*r);
+      for(let x=0;x<w;x++) for(let y=0;y<h;y++) if(inside(x,y)){ p.fillStyle = css(!inside(x-1,y-2) ? white : y>=h-2 || (y>=h-4 && dith(x,y)<.5) ? shade : body); p.fillRect(x,y,1,1); }
+      return { c, w, x:rnd()*400, y:3+Math.round(i*4.5+rnd()*4), v:.7+rnd()*1.1 }; }); }
+  function clouds(g, W, s, dark){ g.globalAlpha = .92-dark*.45; for(const p of puffs) g.drawImage(p.c, Math.round((p.x+s*p.v)%(W+p.w+40))-p.w, p.y); g.globalAlpha = 1; }
+  // Every so often a few birds cross by day, and a star falls by night.
+  function birds(g, W, s){ const q = s%47; if(q>17) return; g.fillStyle = 'rgba(28,32,48,.8)'; const n = Math.floor(s/47), y0 = 12+n*7%14; [[0,0],[-7,3],[-13,-1],[-17,5]].forEach(([dx,dy],i)=>{ const x = Math.round(q/17*(W+34)+dx-4), y = Math.round(y0+dy+Math.sin(s*1.2+i)*1.4), up = Math.sin(s*9+i*1.9)>0; g.fillRect(x,y,1,1); g.fillRect(x-1,y+(up?-1:0),1,1); g.fillRect(x+1,y+(up?-1:0),1,1); g.fillRect(x-2,y+(up?-1:1),1,1); g.fillRect(x+2,y+(up?-1:1),1,1); }); }
+  function fallingStar(g, W, s){ const q = s%23/.9; if(q>1) return; const n = Math.floor(s/23), x0 = (n*53%60+20)/100*W, y0 = 3+n*11%12; for(let i=0;i<11;i++){ const v = q*34-i; if(v<0) break; g.globalAlpha = (1-i/11)*(1-q*q); g.fillStyle = i<2 ? '#fff' : '#b8c8ff'; g.fillRect(Math.round(x0+v),Math.round(y0+v*.42),1,1); } g.globalAlpha = 1; }
+  // Smoke climbs, sways and thins out.
+  function smoke(g, x, y, s, n, tall, a, dark){ g.fillStyle = dark>.5 ? '#8a90b4' : '#e6e4e4'; for(let i=0;i<n;i++){ const q = (s*.2+i/n)%1, w = q<.3 ? 1 : q<.65 ? 2 : 3; g.globalAlpha = a*Math.sin(Math.min(1,q*4)*1.57)*(1-q); g.fillRect(Math.round(x+Math.sin(q*5+i*2.1+s*.4)*(1+q*5)+q*6), Math.round(y-q*tall), w, w>1?2:1); } g.globalAlpha = 1; }
+  function flag(g, x, y, s, col, w){ g.fillStyle = css(col); for(let i=0;i<w;i++) g.fillRect(x+i, y+Math.round(Math.sin(s*4-i*.9)*Math.min(1,i*.5)), 1, 3); }
+  // Warm light from the fire that falls on everything near it.
+  function firelight(g, x, y, a){
+    if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  return { mix, css, mountains, mist, pine, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, firelight };
+})();
 /* ============ Campfire scene ============ */
 // A small pixel-art canvas (each art pixel is 2 screen pixels, same as the companion). The fire grows with the
 // day's medal progress, the sky follows the clock, and the weather follows the season.
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
 const Camp = (()=>{
-  const H = 84, HOR = 60, FPS = 12, FW = 17, FH = 30;
+  const H = 84, HOR = 60, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
   // hour, sky top, sky bottom, far hills, trees, darkness 0-1
   const SKY = [
     [0,   [10,14,34],   [28,31,68],    [24,27,56],    [12,15,34],  .92],
@@ -5574,8 +5713,8 @@ const Camp = (()=>{
   cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
   const farCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
-  let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, running = false, seen = true;
-  const mix = (a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), css = c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
+  let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = null, stack = null, running = false, seen = true;
+  const { mix, css } = Scenery;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
   const seasonOf = m => m===11||m<2 ? 'winter' : m<5 ? 'spring' : m<8 ? 'summer' : 'autumn';
 
@@ -5589,33 +5728,35 @@ const Camp = (()=>{
     for(let y=0;y<HOR+4;y++) for(let x=0;x<W;x++){ const q = y/(HOR+4)*12, n = Math.floor(q)+(q%1 > BAYER[(y%4)*4+x%4] ? 1 : 0), c = mix(top,bot,n/12), o = (y*W+x)*4; im.data[o]=c[0]; im.data[o+1]=c[1]; im.data[o+2]=c[2]; im.data[o+3]=255; }
     b.putImageData(im,0,0);
     const disc = (cx,cy,r,col,cut)=>{ b.fillStyle = col; for(let y=-r;y<=r;y++) for(let x=-r;x<=r;x++) if(x*x+y*y<=r*r+1 && !(cut && (x-3)*(x-3)+(y+2)*(y+2)<=r*r)) b.fillRect(Math.round(cx)+x,Math.round(cy)+y,1,1); };
-    if(h>=6.5 && h<17.5){ const p = (h-6.5)/11; disc(W*(.08+.84*p), 34-Math.sin(p*Math.PI)*24, 5, css(mix([255,214,130],[255,246,214],Math.sin(p*Math.PI)))); }
-    else { const p = ((h+24-17.5)%24)/13; disc(W*(.08+.84*p), 32-Math.sin(p*Math.PI)*20, 6, '#ece6cf', true); }
+    const up = h>=6.5 && h<17.5, sunP = up ? (h-6.5)/11 : ((h+24-17.5)%24)/13, sunX = W*(.08+.84*sunP);
+    if(up){ const p = sunP; disc(W*(.08+.84*p), 34-Math.sin(p*Math.PI)*24, 5, css(mix([255,214,130],[255,246,214],Math.sin(p*Math.PI)))); }
+    else { const p = sunP; disc(W*(.08+.84*p), 32-Math.sin(p*Math.PI)*20, 6, '#ece6cf', true); }
     const cap = mix(far,[236,240,248],.55-dark*.25);
-    for(let x=0;x<W;x++){ const y = Math.round(50 - 17*Math.abs(Math.sin(x*.031+.8)) - 5*Math.abs(Math.sin(x*.11+2))); b.fillStyle = css(far); b.fillRect(x,y,1,H-y); if(y<43){ b.fillStyle = css(cap); b.fillRect(x,y,1,Math.round((43-y)*.5)+(x*7%3>1?1:0)); } }
+    Scenery.mountains(b, W, HOR+6, far, bot, cap, sunX); Scenery.makeClouds(top, bot, dark);
     if(theme==='cinder'){ const cx = Math.round(W*.47);   // a volcano on the horizon
       for(let y=15;y<HOR+6;y++){ const w = Math.round(5+(y-15)*.95+Math.sin(y*1.7)); b.fillStyle = css(mix(far,[20,12,16],.45)); b.fillRect(cx-w,y,w*2+1,1); b.fillStyle = css(mix(far,[20,12,16],.2)); b.fillRect(cx-w,y,Math.round(w*.6),1); }
       for(const [dx,len,dir] of [[-3,20,-.5],[1,32,.18],[4,14,.7]]) for(let i=0;i<len;i++){ b.fillStyle = i<len*.3 ? '#ffc861' : i<len*.7 ? '#ec6a22' : '#a5281c'; b.fillRect(Math.round(cx+dx+i*dir+Math.sin(i*.9)),16+i,i<len*.5?2:1,1); }
       b.fillStyle = '#ffe9a0'; b.fillRect(cx-4,15,9,1); for(const [r,a] of [[16,.1],[10,.14],[6,.2]]){ b.fillStyle = `rgba(255,120,40,${a})`; b.beginPath(); b.arc(cx,14,r,0,6.3); b.fill(); } }
+    Scenery.mist(b, W, 44, 64, mix(bot,[255,255,255],.12*(1-dark)), .26+.24*dark);
     // everything so far is behind the boss, everything after stands in front
     farCv.width = W; farCv.height = H; farCv.getContext('2d').drawImage(bg,0,0); b.clearRect(0,0,W,H);
-    const snowy = season==='winter';
+    const snowy = season==='winter', drift1 = snowy && mix(near,[220,228,240],.5-dark*.25);
+    if(!theme || theme==='aurora') Scenery.backwoods(b, W, HOR+2, mix(near,far,.5), snowy && mix(drift1,far,.45));
     for(let x=-3;x<W+4;){ const th = 11+Math.floor(R1()*13), base = HOR+3;
       if(theme==='caps'){ const cw = 3+Math.floor(R1()*4), hue = R1()<.5, cap = mix(near, hue ? [64,190,190] : [170,84,190], .5), top = base-th; b.fillStyle = css(mix(near,[200,190,220],.35)); b.fillRect(x-1,top+3,3,th-3);
         for(let y=0;y<4;y++){ const w = Math.min(cw+1, Math.round((cw+1)*Math.sqrt((y+1)/4))); b.fillStyle = css(y ? cap : mix(cap,[255,255,255],.25)); b.fillRect(x-w,top+y,w*2+1,1); }
         b.fillStyle = hue ? '#a8fff0' : '#ffc4f6'; b.fillRect(x-cw+1,top+2,1,1); b.fillRect(x+1,top+1,1,1); b.fillRect(x+cw-1,top+3,1,1); x += 6+Math.floor(R1()*6); continue; }
       if(theme==='cinder'){ b.fillStyle = css(near); b.fillRect(x,base-th,1,th); b.fillRect(x-1,base-Math.round(th*.4),3,Math.round(th*.4)); for(const [q,d] of [[.3,1],[.5,-1],[.68,1]]) for(let i=1;i<4;i++) b.fillRect(x+d*i,base-Math.round(th*q)-i,1,1); x += 5+Math.floor(R1()*6); continue; }
-      for(let y=0;y<th;y++){ const w = Math.floor((y%5)*.7 + y*.27); b.fillStyle = css(near); b.fillRect(x-w, base-th+y, w*2+1, 1); if(snowy && y%5===0 && y>0){ b.fillStyle = css(mix(near,[220,228,240],.5-dark*.25)); b.fillRect(x-w-1, base-th+y-1, 2+w, 1); } }
+      Scenery.pine(b, x, base, th, near, drift1);
       x += 5+Math.floor(R1()*6); }
     const gr = shade(TH ? TH.ground : GROUND[season]);
-    for(let x=0;x<W;x++){ const y = HOR + Math.round(1.5*Math.sin(x*.06)+1); b.fillStyle = css(gr); b.fillRect(x,y,1,H-y); b.fillStyle = css(mix(gr,[255,255,255],.12)); b.fillRect(x,y,1,1); }
-    for(let n=0;n<W*.9;n++){ const x = Math.floor(R1()*W), y = HOR+5+Math.floor(R1()*(H-HOR-6)); b.fillStyle = css(mix(gr, R1()<.5?[0,0,0]:[255,255,255], .12)); b.fillRect(x,y,snowy?2:1,snowy?1:2); }
+    Scenery.ground(b, W, H, HOR, gr, snowy, dark);
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD = [124,82,48], WOOD2 = [88,56,34], STONE = [128,128,136], STONE2 = [92,92,102], GOLD = [217,173,85], glowC = dark>.4 ? '#ffc861' : '#8a6a3a';
     const halo = (x,y,r)=>{ if(dark<.4) return; b.fillStyle = `rgba(255,170,70,${.1*dark})`; for(const q of [r,r*.65,r*.35]){ b.beginPath(); b.arc(x,y,q,0,6.3); b.fill(); } };
     const place = front => { for(const f of shown) if(!!f.front===front){ const x = Math.round(W*f.at[0]), y = f.at[1], lamp = f.px.find(p=>p[5]); if(lamp) halo(x, y-7, 9); for(const [dx,dy,w,h,c,glow] of f.px) box(x+dx, y+dy, w, h, glow && dark>.4 ? css(c) : c, glow && dark>.4); } };
     place(false);
-    if(LV.tower){ const x = Math.round(W*.43), h = 18+LV.tower*6, top = 67-h;
+    if(LV.tower){ const x = Math.round(W*.43), h = 18+LV.tower*6, top = 67-h; Scenery.shadow(b, x, 67, 8);
       box(x-5,top+7,2,h-7,WOOD2); box(x+4,top+7,2,h-7,WOOD2); for(let y=top+9,i=0;y<64;y+=2,i++){ const o = i%8<4 ? i%4 : 3-i%4; box(x-3+o*2,y,1,1,WOOD); box(x+3-o*2,y,1,1,WOOD); }
       box(x-7,top+6,15,2,WOOD); box(x-7,top+3,1,3,WOOD2); box(x+7,top+3,1,3,WOOD2); for(let i=0;i<4;i++) box(x-6+i*1.6,top-i,13-i*3,1,[150,48,34]); box(x-4,top+1,1,5,WOOD2); box(x+4,top+1,1,5,WOOD2);
       if(LV.tower>1){ halo(x,top+4,11); box(x-1,top+3,2,3,glowC,true); }
@@ -5625,17 +5766,18 @@ const Camp = (()=>{
         for(let x=x0+1;x<x0+w-1;x+=3){ const tall = 1+Math.min(2,LV.garden-1)+(R3()<.5?1:0); box(x,75+r*5-tall,1,tall,[78,140,62]); box(x+1,75+r*5-tall+1,1,1,[104,168,78]);
           if(LV.garden>1 && R3()<.7) box(x,74+r*5-tall,1,1,R3()<.5?[214,64,56]:[240,196,84]); if(LV.garden>2 && r && R3()<.45){ box(x-1,75+r*5-2,3,2,[222,122,40]); box(x,75+r*5-3,1,1,[78,140,62]); } } }
       if(LV.garden>3){ for(let x=x0-1;x<=x0+w;x+=4) box(x,66,1,4,WOOD); box(x0-1,67,w+2,1,WOOD); } }
-    if(LV.forge){ const x = Math.round(W*.7), y = 73;
+    stack = LV.forge>1 ? [Math.round(W*.7)+3, 54] : null;
+    if(LV.forge){ const x = Math.round(W*.7), y = 73; Scenery.shadow(b, x, y, 9);
       halo(x,y-3,12); box(x-6,y-9,12,9,STONE2); box(x-5,y-10,10,1,STONE); for(const [i,j] of [[-5,-8],[-1,-9],[3,-8],[-6,-5],[4,-4],[-5,-2]]) box(x+i,y+j,2,1,STONE);
       box(x-2,y-5,4,5,'#20100a',true); box(x-2,y-3,4,3,'#ec6a22',true); box(x-1,y-2,2,2,'#ffe9a0',true);
       if(LV.forge>1){ box(x+1,y-17,4,8,STONE2); box(x,y-18,6,1,STONE); box(x-12,y-3,5,1,[70,72,84]); box(x-11,y-2,3,1,[54,56,66]); box(x-12,y-1,5,1,[70,72,84]); }
       if(LV.forge>2){ box(x-6,y-10,12,1,GOLD); box(x,y-18,6,1,GOLD); box(x-6,y-9,1,9,GOLD); box(x+5,y-9,1,9,GOLD); } }
     // tent, larger with every upgrade
-    const tx = Math.round(W*.85), ty = 73, th = 23+LV.tent*3;
+    const tx = Math.round(W*.85), ty = 73, th = 23+LV.tent*3; Scenery.shadow(b, tx, ty, 20+LV.tent);
     if(LV.tent>2){ const x = tx+13; for(let y=0;y<18;y++){ const w = Math.round(y*.7); box(x-w,ty-20+y,w*2+1,1,[60,74,120]); box(x-w,ty-20+y,1,1,GOLD); } }
     for(let y=0;y<th;y++){ const w = Math.round(y*.72*(23/th)*(1+LV.tent*.07)), stripe = LV.tent && y%7>4; box(tx-w,ty-th+y,w*2+1,1,stripe?[206,160,96]:[150,48,34]); box(tx+Math.round(w*.35),ty-th+y,w-Math.round(w*.35)+1,1,stripe?[160,118,68]:[112,32,24]); box(tx-w,ty-th+y,1,1,GOLD); box(tx+w,ty-th+y,1,1,GOLD); }
     for(let y=0;y<13;y++){ const w = Math.round(y*.4); b.fillStyle = dark>.4 ? css(mix([120,60,24],[236,160,70],y/13)) : css(shade([48,20,16])); b.fillRect(tx-w-2,ty-13+y,w*2+1,1); }
-    if(LV.tent){ box(tx,ty-th-6,1,6,WOOD2); box(tx+1,ty-th-6,5,3,GOLD); }
+    pole = LV.tent ? [tx+1, ty-th-6, shade(GOLD)] : null; if(LV.tent) box(tx,ty-th-6,1,6,WOOD2);
     if(LV.tent>1) for(let i=0;i<5;i++){ const x = tx-22+i*4, y = ty-13-i*3+(i%2); box(x,y,1,1,glowC,true); halo(x,y,5); }
     place(true);
     stars = []; const R2 = seeded('stars'); for(let n=0;n<34;n++) stars.push([Math.floor(R2()*W), Math.floor(R2()*36), R2()*6.28, R2()<.2]);
@@ -5689,24 +5831,29 @@ const Camp = (()=>{
 
   function draw(t){
     if(!W) return; paintBackdrop(); loadPet(); loadBoss();
-    const s = t/1000, fx = Math.round(W*.58), fy = 78, flick = .9+Math.random()*.2, moving = !STILL.matches;
+    const s = t/1000, fx = Math.round(W*.58), fy = 78, moving = !STILL.matches, tick = t-fireAt >= 1000/12-4;   // flames keep their crisp 12 steps a second
+    if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); }
     g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
     const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p)); spot(x,y,'#fff',a); if(big && a>.6){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
+    if(sa>.3 && moving) Scenery.fallingStar(g, W, s);
     // the constellation you are filling, above the hills at night
     if(sa){ const S = R.sky, p = S.cur && S.cur.lit ? S.cur : [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur; if(p){
       const full = p.lit===p.n, P = starPoints(p.id).map(([x,y])=>[Math.round(W*.33+x*.56), Math.round(y*.56)+13]);
       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
-    if(theme==='aurora') aurora(s); drawBoss(t, s, moving); g.drawImage(bg,0,0);
+    if(theme==='aurora') aurora(s); Scenery.clouds(g, W, s, dark); if(moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(bg,0,0);
+    if(pole) Scenery.flag(g, pole[0], pole[1], moving?s:0, pole[2], 6);
+    if(stack && moving) Scenery.smoke(g, stack[0], stack[1], s, 6, 30, .5, dark);
     // firelight on the ground
     const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow));
     // logs, stones, flames
     g.fillStyle = css(shade([92,92,100])); [-10,-7,7,10].forEach((x,i)=>g.fillRect(fx+x-1,fy-1+(i%2),3,2)); g.fillStyle = css(shade([120,120,128])); [-9,8].forEach(x=>g.fillRect(fx+x-1,fy-1,2,1));
     const fl = campLv('fire');   // the fire pit grows too
     if(fl>1){ const c1 = css(shade([74,54,40])); g.fillStyle = c1; for(let i=0;i<17;i++){ g.fillRect(fx-9+Math.round(i*.53),fy-i,1,1); g.fillRect(fx+9-Math.round(i*.53),fy-i,1,1); } g.fillStyle = css(shade([58,60,72])); g.fillRect(fx-3,fy-13,7,4); g.fillRect(fx-2,fy-9,5,1); g.fillStyle = css(shade([120,122,136])); g.fillRect(fx-3,fy-13,7,1); }
-    if(fl){ g.fillStyle = css(shade(fl>4 ? [217,173,85] : [120,120,128])); for(let i=-2;i<=2;i++) g.fillRect(fx+i*5-1,fy+2-(Math.abs(i)===2?1:0),3,2); if(fl>3) for(const x of [-14,13]){ g.fillRect(fx+x-1,fy-8,3,2); g.fillStyle = css(shade([74,54,40])); g.fillRect(fx+x,fy-6,1,8); g.fillStyle = Math.random()<.5 ? '#f7a531' : '#ffe9a0'; g.fillRect(fx+x,fy-10,1,2); g.fillStyle = '#ec6a22'; g.fillRect(fx+x-1,fy-9,3,1); g.fillStyle = css(shade(fl>4 ? [217,173,85] : [120,120,128])); } }
+    if(fl){ g.fillStyle = css(shade(fl>4 ? [217,173,85] : [120,120,128])); for(let i=-2;i<=2;i++) g.fillRect(fx+i*5-1,fy+2-(Math.abs(i)===2?1:0),3,2); if(fl>3) for(const x of [-14,13]){ g.fillRect(fx+x-1,fy-8,3,2); g.fillStyle = css(shade([74,54,40])); g.fillRect(fx+x,fy-6,1,8); g.fillStyle = (gust*7+x)%1<.5 ? '#f7a531' : '#ffe9a0'; g.fillRect(fx+x,fy-10,1,2); g.fillStyle = '#ec6a22'; g.fillRect(fx+x-1,fy-9,3,1); g.fillStyle = css(shade(fl>4 ? [217,173,85] : [120,120,128])); } }
     g.fillStyle = '#4a2c18'; g.fillRect(fx-7,fy-2,15,2); g.fillStyle = '#6b4224'; g.fillRect(fx-6,fy-3,13,1); g.fillStyle = '#2c190e'; g.fillRect(fx-4,fy,9,1);
-    if(moving) stepFire(); else for(let i=0;i<30;i++) stepFire();
+    if(moving && R.camp.lit) Scenery.smoke(g, fx, fy-12-ratio*13, s+3, 7, 34, .34, dark);
+    if(moving){ if(tick) stepFire(); } else for(let i=0;i<30;i++) stepFire();
     for(let y=0;y<FH;y++) for(let x=0;x<FW;x++){ const v = heat[y*FW+x]; if(v<6) continue; let c = ''; for(const [m,col] of FIRE) if(v>=m) c = col; g.fillStyle = c; g.fillRect(fx-(FW-1)/2+x, fy-1-FH+y, 1, 1); }
     // companion
     if(pet){
@@ -5735,20 +5882,21 @@ const Camp = (()=>{
       oval(ex, 80, 7, 1.6, '#000', .32); if(R.egg.today) oval(ex, 74, 11, 10, '#ff9a3c', .13*flick);
       g.drawImage(eggC,0,0,14,9,ex-7+rock,64,14,9); g.drawImage(eggC,0,9,14,8,ex-7,73,14,8);
     }
+    if(R.camp.lit) Scenery.firelight(g, fx, fy-4, (.1+.5*dark)*(.5+.5*ratio)*flick);
     if(!moving) return;
-    if(Math.random() < .12+ratio*.6) parts.push({ x:fx+(Math.random()-.5)*(4+ratio*8), y:fy-6-ratio*12, vx:(Math.random()-.5)*6, vy:-10-Math.random()*14, life:1.4+Math.random(), c: ratio>=RULES.medals.gold ? '#ffe9a0' : '#f7a531' });
+    if(Math.random() < (.12+ratio*.6)*PACE) parts.push({ x:fx+(Math.random()-.5)*(4+ratio*8), y:fy-6-ratio*12, vx:(Math.random()-.5)*6, vy:-10-Math.random()*14, life:1.4+Math.random(), c: ratio>=RULES.medals.gold ? '#ffe9a0' : '#f7a531' });
     parts = parts.filter(p=>(p.life -= 1/FPS)>0);
     for(const p of parts){ p.x += p.vx/FPS; p.y += p.vy/FPS; if(p.heart){ g.globalAlpha = Math.min(1,p.life*2); g.fillStyle = p.c; HEART.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch==='x') g.fillRect(Math.round(p.x)+i,Math.round(p.y)+j,1,1); })); g.globalAlpha = 1; } else spot(p.x,p.y,p.c,p.life); }
     // season
     if(theme==='caps' || theme==='cinder'){   // glowing spores, or ash rising from the volcano
       while(drift.length < 14) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = 14;
-      for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3; d.y -= d.v*(theme==='caps'?.2:.45); if(d.y<0){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
+      for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*(theme==='caps'?.2:.45)*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
       return; }
     const want = season==='winter' ? 30 : season==='summer' ? (dark>.4 ? 9 : 0) : 9;
     while(drift.length < want) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = Math.min(drift.length,want);
     for(const d of drift){
-      if(season==='summer'){ d.x += Math.sin(s*.7+d.p)*.35; d.y += Math.cos(s*.9+d.p*2)*.25; spot(d.x,40+(d.y%38),'#e8f58a',.2+.8*Math.sin(s*2+d.p)); continue; }
-      d.y += d.v*(season==='winter'?.75:.6); d.x += Math.sin(s*.9+d.p)*.35-.1; if(d.y>H){ d.y = -1; d.x = Math.random()*W; } if(d.x<0) d.x += W; if(d.x>W) d.x -= W;
+      if(season==='summer'){ d.x += Math.sin(s*.7+d.p)*.35*PACE; d.y += Math.cos(s*.9+d.p*2)*.25*PACE; spot(d.x,40+(d.y%38),'#e8f58a',.2+.8*Math.sin(s*2+d.p)); continue; }
+      d.y += d.v*(season==='winter'?.75:.6)*PACE; d.x += (Math.sin(s*.9+d.p)*.35-.1)*PACE; if(d.y>H){ d.y = -1; d.x = Math.random()*W; } if(d.x<0) d.x += W; if(d.x>W) d.x -= W;
       spot(d.x,d.y, season==='winter' ? '#fff' : season==='spring' ? '#f4b8cc' : '#d9813a', season==='winter' ? .35+d.v*.45 : .9); }
   }
   function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last >= 1000/FPS-4){ last = t; draw(t); } requestAnimationFrame(loop); }
@@ -6010,7 +6158,7 @@ function taskSheet(id, preset){
       <input id="f-amt${i}" type="number" inputmode="numeric" min="1" value="${tiers[i]?tiers[i].amt:''}" aria-label="Bubble ${i+1} amount" placeholder="Amount">
       <output id="f-xp${i}" class="num" aria-label="Bubble ${i+1} XP"></output></div>`;
   openSheet(`<h2>${id ? (isSide(t)?'Edit side quest':'Edit quest') : (preset==='side'?'New side quest':preset==='weekly'?'New weekly quest':preset==='daily'?'New daily quest':'New quest')}</h2>
-    <div class="field"><label for="f-tname">Quest</label><input id="f-tname" value="${esc(t.name)}" placeholder="${(preset==='side'||isSide(t)) ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" autocomplete="off"></div>
+    <div class="field"><label for="f-tname">Quest</label><input id="f-tname" value="${esc(t.name)}" placeholder="${(preset==='side'||isSide(t)) ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" autocomplete="off">${id ? '' : `<button type="button" class="linkbtn ideaslink" data-act="ideas" data-id="${preset||'daily'}">Browse quest ideas</button>`}</div>
     <div class="field"><label for="f-tskill">Skill it trains</label><select id="f-tskill">${opts}</select></div>
     <div id="f-newskill-wrap" hidden style="display:flex;flex-direction:column;gap:10px">
       <div class="field"><label for="f-newskill">New skill name</label><input id="f-newskill" placeholder="e.g. Yoga" autocomplete="off"></div>
@@ -6175,6 +6323,56 @@ function skillSheet(id){
 }
 const PET_SOUNDS = ['Moo!','Meow!','Bark!','Caw!','Woof!','Purr\u2026','Quack!','Oink!','Baa!','Neigh!','Hoot!','Ribbit!','Squeak!','Chirp!','Hiss!','Roar!','Cluck!','Honk!','Tweet!','Grr\u2026','Bzzz!','Awoo!','Squawk!','Blub!'];
 let calPage = 0;
+/* ============ Quest ideas: a list to pick from, by skill ============ */
+// The owner approved this list on 2026-12-23. Ask before adding or removing anything.
+// Each idea is [name, size, extra fields]. Quests people already have never change when this list does.
+const IDEAS = (()=>{
+  const ex = { oneOf:'exercise' }, mins = { type:'tiers', unit:'min', tiers:TIME_TIERS() }, pages = { type:'tiers', unit:'pages', tiers:PAGE_TIERS() }, again = { repeat:true };
+  return {
+    exercise:    { daily:[['Cardio','big',ex],['Strength training','big',ex],['Go for a walk','medium',ex],['Play a sport','big',ex]], weekly:[['Long run, ride or hike','big']], side:[['Finish a race','big']] },
+    pliability:  { daily:[['Stretch','quick'],['Yoga','medium'],['Mobility work','quick'],['Balance practice','quick']], weekly:[['Foam roll','quick']], side:[['Learn to touch your toes','big']] },
+    creativity:  { daily:[['Creative practice','',mins],['Practice an instrument','',mins],['Write or sketch','medium']], weekly:[['Share something you made','quick']], side:[['Finish a creative project','big']] },
+    hygiene:     { daily:[['Brush and floss','quick'],['Take medication','quick'],['Shower','quick'],['Skincare','quick'],['Tidy up for 10 minutes','quick']], weekly:[['Deep clean your space','big'],['Do the laundry','medium'],['Change the sheets','quick']], side:[['Book a dentist visit','quick']] },
+    health:      { daily:[['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Go to bed on time','quick'],['Get outside for 15 minutes','medium']], weekly:[['Cook a healthy meal','big']], side:[['Book a check-up','quick']] },
+    intellect:   { daily:[['Read','',pages],['Study','',mins],['Practice a language','medium']], weekly:[['Watch a documentary or talk','big']], side:[['Finish a book','big'],['Finish a course','big']] },
+    selfconcept: { daily:[['Journal or reflect','quick'],['Meditate','quick'],['Name three good things','quick']], weekly:[['Plan the week','medium'],['Spend time on your own','medium']], side:[['Write a letter to your future self','quick']] },
+    culture:     { daily:[['Listen to a new album','medium']], weekly:[['Experience something new','big'],['Watch a film you chose on purpose','big'],['Cook a dish from another culture','big']], side:[['Visit a museum or gallery','big'],['See a live show','big']] },
+    connection:  { daily:[['Check in with someone','quick'],['Share a phone-free meal','medium']], weekly:[['Reach out to a friend','quick'],['Call family','quick'],['Spend time with friends','big']], side:[['Meet someone new','big',again],['Host a dinner','medium'],['Volunteer','medium']] },
+  };
+})();
+const IDEA_KINDS = [['daily','Daily'],['weekly','Weekly'],['side','Side quest']];
+const sameName = (a, b) => String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+function ideaQuest(skill, kind, [name, size, extra]){
+  const t = JSON.parse(JSON.stringify(Object.assign({ name, skill, type:'once' }, size ? { size } : {}, kind==='daily' ? {} : { cadence:kind }, kind==='weekly' ? { perWeek:1 } : {}, extra)));
+  return Object.assign(t, balanced(t));
+}
+// Ideas for the skills this person still has, minus quests already on their board.
+function ideasFor(kind){
+  const have = state.tasks.filter(t=>!t.retired && !t.deleted);
+  return state.skills.map(s=>({ s, list:((IDEAS[s.id]||{})[kind]||[]).filter(x=>!have.some(t=>sameName(t.name, x[0]))).map(x=>ideaQuest(s.id, kind, x)) })).filter(x=>x.list.length);
+}
+function ideasSheet(kind){
+  kind = kind || 'daily'; const picked = new Map();   // name and kind to quest, kept while switching between the three lists
+  openSheet(`<h2>Quest ideas</h2><p class="hint" style="margin:0">Tick the ones you like. Three or four is plenty to begin with, and you can edit or add more any day.</p>
+    <div class="seg seg3">${IDEA_KINDS.map(([k,l])=>`<button type="button" data-kind="${k}">${l}</button>`).join('')}</div>
+    <div class="ideas" id="f-ideas"></div>
+    <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Write my own</button></div>`, root=>{
+    const q = x=>root.querySelector(x), key = t => kind+'|'+t.name;
+    const count = ()=>{ const n = picked.size; q('#f-addideas').disabled = !n; q('#f-addideas').textContent = n ? `Add ${n} quest${n===1?'':'s'}` : 'Pick a quest'; };
+    const draw = ()=>{
+      root.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.kind===kind));
+      const L = ideasFor(kind), all = L.flatMap(x=>x.list);
+      q('#f-ideas').innerHTML = L.map(({ s, list })=>`<section style="${abVar(s.ability)}"><h3><span class="sigil">${svg(s.icon)}</span>${esc(s.name)}</h3>${list.map(t=>`<button type="button" class="idea" data-idea="${all.indexOf(t)}" aria-pressed="${picked.has(key(t))}"><i>${svg('check')}</i><span>${esc(t.name)}${t.repeat ? '<small>Repeatable</small>' : ''}</span><b class="num">${t.type==='tiers'?'up to ':''}${possibleXP(t)} XP</b></button>`).join('')}</section>`).join('') || '<p class="hint" style="margin:0">Everything on this list is already on your board.</p>';
+      root.querySelectorAll('[data-idea]').forEach(b=>b.onclick = ()=>{ const t = all[+b.dataset.idea], k = key(t); picked.has(k) ? picked.delete(k) : picked.set(k, t); b.setAttribute('aria-pressed', picked.has(k)); count(); });
+      count(); };
+    root.querySelectorAll('[data-kind]').forEach(b=>b.onclick = ()=>{ kind = b.dataset.kind; draw(); });
+    q('#f-own').onclick = ()=>taskSheet(null, kind);
+    q('#f-addideas').onclick = ()=>{ const L = [...picked.values()]; if(!L.length) return; closeSheet();
+      mutate(()=>L.forEach(t=>state.tasks.push(Object.assign({ id:uid('t'), created:todayKey() }, t))));
+      toast(L.length===1 ? 'Quest added' : `${L.length} quests added`, L.slice(0,3).map(t=>t.name).join(' \u00b7 ')+(L.length>3 ? ` and ${L.length-3} more` : ''), 'quests'); };
+    draw();
+  });
+}
 function daySheet(k){
   const d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
   const done = state.tasks.filter(t=>((d.items[t.id]||{}).val||0) > 0);
@@ -6492,6 +6690,7 @@ document.addEventListener('click', e=>{
   else if(a==='new-side') taskSheet(null, 'side');
   else if(a==='new-weekly') taskSheet(null, 'weekly');
   else if(a==='new-daily') taskSheet(null, 'daily');
+  else if(a==='ideas') ideasSheet(id);
   else if(a==='side-undo'){ const k = R.sideDone[id]; if(k) mutate(()=>{ const e = state.log[k]; if(e){ delete e[id]; if(!Object.keys(e).length) delete state.log[k]; } }); }
   else if(a==='edit-skill') skillSheet(id);
   else if(a==='new-skill') skillSheet(null);
