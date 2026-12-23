@@ -23,6 +23,7 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
+   - **Comes with a visual check of the whole camp** (asked for by the owner). Before drawing new places, go through everything in the camp of today and redraw what falls short of the 16-bit companions and bosses: the tent, fire, forge, garden and watchtower at every level, the egg, decorations, keepsakes, gear stand, trophies, trees, mountains, ground and sky. Look at it by day and night and in each boss scene, and show the owner before and after pictures. New places then start from that same standard.
 2. **Boss tab.** Asked for by the owner. A tab with a big boss and companions fighting it, where you can see what each one does (healing, extra damage and so on). Ideas and what to settle are in `PROGRESSION.md`, with keeper ranks and a fierce boss by choice as later steps.
 3. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next.
 4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
