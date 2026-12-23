@@ -27,12 +27,13 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
+  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'); let theme = '', land = null, light = null, boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, things = [], signs = [], poked = null, eggAt = -1e9, bossAt = -1e9, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = [], stack = null, pit = null, running = false, seen = true;
   const { mix, css } = Scenery;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
   const dusk = c => mix(c.map(v=>v*(1-dark*.6)), [40,44,100], dark*.2);   // buildings keep a little more light, so their shapes show at night
+  const seasonNow = () => season;
   const seasonOf = m => m===11||m<2 ? 'winter' : m<5 ? 'spring' : m<8 ? 'summer' : 'autumn';
 
   // Paints a drawing from 55-buildings or 55-items: darker at night, warm where it faces the fire. at is where it really stands, when q is a canvas of its own.
@@ -40,28 +41,41 @@ const Camp = (()=>{
     const side = (at||x)<ax('fire') ? 1 : -1; if(!at && dark>=.4) for(const [dx,dy,r] of B.lamps) Scenery.glow(q, x+dx, y+dy, r, [255,170,80], .3*dark);
     for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light; q.fillStyle = css(light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0)); q.fillRect(x+dx, y+dy, 1, 1); } }
 
+  // The land without the camp: the sky and everything behind the boss go on b0, the rest on b. place is a stop on the trail, scene a scene won from a boss, which hides it.
+  function paintLand(b0, b, w, place, scene, h, month){
+    const L = !scene && LANDS[place] || null, TH = THEMES[scene] || L && L.look; season = THEMES[scene] && TH.season || seasonOf(month);
+    let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
+    const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]); dark = L && L.dark || A[5]+(B[5]-A[5])*t; const dim = c => c.map(v=>v*(1-dark*.62)), [top,bot,far,near] = [1,2,3,4].map(n=>{ const c = mix(A[n],B[n],t); return TH ? mix(c, dim([,TH.sky,TH.sky.map(v=>v*1.25),TH.far,TH.near][n]), n>2 ? .7 : TH.amt) : c; });
+    const R1 = seeded('camp'), snowy = season==='winter';
+    const up = h>=6.5 && h<17.5, sunP = up ? (h-6.5)/11 : ((h+24-17.5)%24)/13, sunX = w*(.08+.84*sunP), arc = Math.sin(sunP*Math.PI), low = Math.max(0, 1-Math.abs(h-17.1)/1.7, 1-Math.abs(h-6.7)/1.6)*(THEMES[scene] ? .4 : 1);
+    const E = { W:w, H, HOR, dark, season, sunX, up, top, bot, far, near, shade };
+    if(!(L && L.inside)){ Scenery.sky(b0, w, HOR+4, top, bot, low); if(up) Scenery.sun(b0, sunX, 44-arc*30, arc); else Scenery.moon(b0, sunX, 42-arc*24, top); }
+    if(L){ L.far(b0, E); Scenery.makeClouds(top, bot, dark, low); if(!L.inside) Scenery.mist(b0, w, HOR-9, HOR+2, mix(bot,[255,255,255],.12*(1-dark)), .22+.1*dark); L.near(b, E); }
+    else {
+      b0.save(); b0.translate(0, HOR-60); Scenery.mountains(b0, w, 66, far, bot, scene==='cinder' ? null : mix(far,[236,240,248],.62-dark*.25), sunX, dark); if(scene==='cinder') Scenery.makeClouds(top, mix(bot,[34,24,30],.6), Math.max(dark,.85), 0); else Scenery.makeClouds(top, bot, dark, low);
+      if(scene==='cinder') Scenery.volcano(b0, Math.round(w*.45), 19, 66, mix(far,[20,12,16],.35), dark); b0.restore();
+      Scenery.mist(b0, w, HOR-20, HOR+2, mix(bot,[255,255,255],.12*(1-dark)), .34+.14*dark);
+      const snow = snowy && mix(near,[220,228,240],.62-dark*.28), leaves = { spring:[[238,160,190],[128,176,84]], summer:[[88,146,70],[112,160,72]], autumn:[[214,104,40],[190,52,44],[230,176,58]] }[season];
+      if(!scene || scene==='aurora') Scenery.backwoods(b, w, HOR+2, mix(near,far,.5), snow && mix(snow,far,.45), dark);
+      for(let x=-3,n=0,lv=0;x<w+4;n++){ const th = 12+Math.floor(R1()*13), base = HOR+3, side = sunX<x ? -1 : 1, k = R1();
+        if(scene==='caps'){ const hue = k<.5; Scenery.shroom(b, x, base, th+2, 4+Math.floor(R1()*4), mix(near,[206,196,226],.42), mix(near, hue ? [54,196,196] : [186,84,206], .62), hue ? '#b4fff2' : '#ffd0f8', side, dark); x += 7+Math.floor(R1()*6); continue; }
+        if(scene==='cinder'){ Scenery.burnt(b, x, base, th, near, '#ff9c3a', side, n); x += 5+Math.floor(R1()*6); continue; }
+        if(leaves && !scene && k<.34){ Scenery.leafy(b, x, base, 11+Math.round(th*.3), mix(near, leaves[lv++%leaves.length], .62-dark*.36), side, dark, n); x += 7+Math.floor(R1()*5); continue; }
+        Scenery.pine(b, x, base, th, near, snow, side, dark); x += 5+Math.floor(R1()*6); }
+    }
+    Scenery.ground(b, w, H, HOR, shade(L && (L.ground||{})[season] || (TH ? TH.ground : GROUND[season])), L ? L.kind(season) : scene || season, shade, dark);
+    return E;
+  }
+  // A picture of a place for the map and the journey, w art pixels wide. h: the hour it shows, or now.
+  function view(place, w, h){
+    const now = new Date(), was = [dark, season], c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
+    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, now.getMonth()); c.getContext('2d').drawImage(n,0,0); [dark, season] = was; bgKey = ''; return c; }   // the camp paints itself again after this
+
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
-    theme = bossScene(); const TH = THEMES[theme]; season = TH && TH.season || seasonOf(now.getMonth());
-    let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
-    const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]); dark = A[5]+(B[5]-A[5])*t; const dim = c => c.map(v=>v*(1-dark*.62)), [top,bot,far,near] = [1,2,3,4].map(n=>{ const c = mix(A[n],B[n],t); return TH ? mix(c, dim([,TH.sky,TH.sky.map(v=>v*1.25),TH.far,TH.near][n]), n>2 ? .7 : TH.amt) : c; });
-    things = []; bg.width = W; bg.height = H; const b = bg.getContext('2d'), R1 = seeded('camp'), snowy = season==='winter';
-    const up = h>=6.5 && h<17.5, sunP = up ? (h-6.5)/11 : ((h+24-17.5)%24)/13, sunX = W*(.08+.84*sunP), arc = Math.sin(sunP*Math.PI), low = Math.max(0, 1-Math.abs(h-17.1)/1.7, 1-Math.abs(h-6.7)/1.6)*(TH ? .4 : 1);
-    Scenery.sky(b, W, HOR+4, top, bot, low); if(up) Scenery.sun(b, sunX, 44-arc*30, arc); else Scenery.moon(b, sunX, 42-arc*24, top);
-    b.save(); b.translate(0, HOR-60); Scenery.mountains(b, W, 66, far, bot, theme==='cinder' ? null : mix(far,[236,240,248],.62-dark*.25), sunX, dark); if(theme==='cinder') Scenery.makeClouds(top, mix(bot,[34,24,30],.6), Math.max(dark,.85), 0); else Scenery.makeClouds(top, bot, dark, low);
-    if(theme==='cinder') Scenery.volcano(b, volcanoX(), 19, 66, mix(far,[20,12,16],.35), dark); b.restore();
-    Scenery.mist(b, W, HOR-20, HOR+2, mix(bot,[255,255,255],.12*(1-dark)), .34+.14*dark);
-    // everything so far is behind the boss, everything after stands in front
-    farCv.width = W; farCv.height = H; farCv.getContext('2d').drawImage(bg,0,0); b.clearRect(0,0,W,H);
-    const snow = snowy && mix(near,[220,228,240],.62-dark*.28), leaves = { spring:[[238,160,190],[128,176,84]], summer:[[88,146,70],[112,160,72]], autumn:[[214,104,40],[190,52,44],[230,176,58]] }[season];
-    if(!theme || theme==='aurora') Scenery.backwoods(b, W, HOR+2, mix(near,far,.5), snow && mix(snow,far,.45), dark);
-    for(let x=-3,n=0,lv=0;x<W+4;n++){ const th = 12+Math.floor(R1()*13), base = HOR+3, side = sunX<x ? -1 : 1, k = R1();
-      if(theme==='caps'){ const hue = k<.5; Scenery.shroom(b, x, base, th+2, 4+Math.floor(R1()*4), mix(near,[206,196,226],.42), mix(near, hue ? [54,196,196] : [186,84,206], .62), hue ? '#b4fff2' : '#ffd0f8', side, dark); x += 7+Math.floor(R1()*6); continue; }
-      if(theme==='cinder'){ Scenery.burnt(b, x, base, th, near, '#ff9c3a', side, n); x += 5+Math.floor(R1()*6); continue; }
-      if(leaves && !theme && k<.34){ Scenery.leafy(b, x, base, 11+Math.round(th*.3), mix(near, leaves[lv++%leaves.length], .62-dark*.36), side, dark, n); x += 7+Math.floor(R1()*5); continue; }
-      Scenery.pine(b, x, base, th, near, snow, side, dark); x += 5+Math.floor(R1()*6); }
-    Scenery.ground(b, W, H, HOR, shade(TH ? TH.ground : GROUND[season]), theme || season, shade, dark);
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
+    theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
+    bg.width = farCv.width = W; bg.height = farCv.height = H; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth());
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
     const place = front => { for(const f of shown) if(!!f.front===front) stamp(ITEMS(f), Math.round(W*f.at[0]), f.at[1]); };
@@ -77,7 +91,7 @@ const Camp = (()=>{
     // the front of the fire pit and the pot are drawn around the moving flames
     [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
     place(true);
-    stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*54), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }
+    stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*54), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
   }
 
   // The companion, split into the picture itself, its firelit edge and its closed eyes.
@@ -140,14 +154,14 @@ const Camp = (()=>{
     const s = t/1000, fx = ax('fire'), fy = ay('fire'), moving = !STILL.matches, tick = t-fireAt >= 1000/12-4;   // flames keep their crisp 12 steps a second
     if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); }
     g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
-    const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p)); spot(x,y,'#fff',a); if(big && a>.6){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
-    if(sa>.3 && moving) Scenery.fallingStar(g, W, s);
+    const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p)); spot(x,y,land && land.inside ? '#8ff7e0' : '#fff',a); if(big && a>.6){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
+    const open = !(land && land.inside); if(open && sa>.3 && moving) Scenery.fallingStar(g, W, s);
     // the constellation you are filling, above the hills at night
     if(sa){ const S = R.sky, p = S.cur && S.cur.lit ? S.cur : [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur; if(p){
       const full = p.lit===p.n, P = starPoints(p.id).map(([x,y])=>[Math.round(W*.3+x*.7), Math.round(y*.7)+22]);
       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
-    if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); Scenery.clouds(g, W, s, dark); if(moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(bg,0,0);
+    if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(bg,0,0);
     // what you just tapped stretches and shines for a moment
     if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ g.globalAlpha = q>.6 ? .5 : 1; g.drawImage(poked.c, 0, -Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4)); g.globalAlpha = 1; } }
     pole.forEach(([x,y,col],i)=>Scenery.flag(g, x, y, moving?s+i*1.7:0, col, 8));
@@ -202,6 +216,12 @@ const Camp = (()=>{
       while(drift.length < 14) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = 14;
       for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*(theme==='caps'?.2:.45)*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
       return; }
+    const air = land && land.drift; if(air==='none'){ drift.length = 0; return; }
+    if(Array.isArray(air)){   // glowing motes, or sand on the wind
+      while(drift.length < 16) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = 16;
+      for(const d of drift){ const wind = air[2]==='wind'; if(wind){ d.x += d.v*1.5*PACE; d.y += Math.sin(s*1.1+d.p)*.2*PACE; if(d.x>W){ d.x = -1; d.y = HOR-24+Math.random()*(H-HOR+20); } } else { d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*.2*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } } const a = wind ? .4 : .25+.65*Math.abs(Math.sin(s*1.5+d.p)); spot(d.x,d.y,air[d.v>.85?0:1],a); if(wind) spot(d.x-1,d.y,air[1],a*.6); }
+      return; }
+    const season = air==='snow' ? 'winter' : seasonNow();
     const want = season==='winter' ? 30 : season==='summer' ? (dark>.4 ? 9 : 0) : 9;
     while(drift.length < want) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = Math.min(drift.length,want);
     for(const d of drift){
@@ -246,6 +266,6 @@ const Camp = (()=>{
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
-  return { mount, cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf };
+  return { mount, view, cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf };
 })();
 

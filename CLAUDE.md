@@ -52,6 +52,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins |
 | 45-friends.js | Friend cards |
 | 54-scenery.js | `Scenery`: sky, sun, moon, mountains, trees (`pine`, `leafy`, `shroom`, `burnt`), volcano, ground, clouds, birds, smoke, firelight. `ramp()` gives six tones of a colour, `step()` picks one with light dithering. Called from 55, where `THEMES` holds each boss scene's colours |
+| 29-trail.js, 54-trail-lands.js | The trail, being built (see `PLAN.md`). `LANDS`: the places painted behind the camp. `paintLand()` in 55 picks one by `campAt()`, and `Camp.view(place, width, hour)` gives a picture of it |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
 | 55-items.js | `ITEMS({ id })`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a drawing here |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the top corners (`cornersHTML()`), the campfire canvas (`Camp`), sparks, sound, celebrations. In `Camp`, `AT` says where each place stands (132 art pixels high); `whatAt()` says what a tap hit, `poke()` makes it answer |

@@ -32,16 +32,23 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
   - **The tent** holds medals, the calendar, boss trophies, companions and achievements, and says what is new. It replaces the Trophies page.
 
 ## Next (the owner picks; one feature at a time)
-1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
-   - New places start from the standard set by the camp makeover.
-2. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next.
-3. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
-4. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
-5. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
-6. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
+1. **The trail.** Approved by the owner, being built. It replaces the older idea of big seasons every few months, which the owner found too slow.
+   - Each silver or gold week moves the camp to the next place. Camp, level and companions always come along. A quieter week means staying put: never backwards, and nothing scolds you. After the last place the trail loops round, and places change with the season.
+   - **A war table inside the tent** (owner's idea): a little map you tap. It opens the trail, where you travel between the places you have found. The next one shows as a dark outline.
+   - **Each place has its own bosses** (owner's idea), and the bounty board shows whoever lives where the camp is.
+   - **Nine places, worked out from the boss list** (owner's order: bosses first, then places). The grouping is a draft in `BOSSES.md`, for the owner to approve.
+   - Arriving is a moment: the camp packs up and the new view rolls in.
+   - Suggested: a place with fewer than three bosses drawn fills its board with visitors from places you have found.
+   - **State of the code:** the land is split from the camp (`paintLand()` in 55-scene). Five places are painted in `54-trail-lands.js` and not shown in the app yet: Wildwood, Long Shore, Amber Dunes, Frostgate, Glowing Deep. `campAt()` in `29-trail.js` always says `valley`, today's view. Still to do: the other four places, the saved trail, the war table, the map, the arrival, bosses by place. The worn path in `Scenery.ground` sits on the horizon since the camp became roomier: move it down.
+2. **Feats of strength.** Moved up from "Later" because the owner asked for it again. Magical artifacts for truly impressive feats, kept and shown **inside the tent**. Not started. The details are further down, and the items are in `FEATS.md`.
+3. **More new bosses**, in batches, for the bounty board. Always our own version with its own name and look. The list is in `BOSSES.md`; the owner picks which come next. The trail needs 17 more for every place to have three of its own.
+4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
+5. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
+6. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+7. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
 
-## Later: feats of strength (the owner wants this; not started)
-One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
+## Feats of strength in detail (number 2 above; not started)
+One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul in the tent that you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
 
 **Getting the item should feel like a moment** (asked for by the owner). It never just appears in the trophy room:
 - Completing a feat drops a chest into the camp. It lands with a thump and waits there, glowing, until you tap it.

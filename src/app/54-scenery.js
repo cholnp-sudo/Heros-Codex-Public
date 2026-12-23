@@ -22,6 +22,7 @@ const Scenery = (()=>{
   // One range of peaks, the tall ones at the back. Each has a wandering ridge: the side facing the light is bright, the other in shade, with ribs of rock running down and snow lying between them.
   let line = [];   // the skyline: the highest rock in each column, so no star shines through a mountain
   const skyline = x => line[x] == null ? 99 : line[x];
+  const flat = () => { line = []; }, mark = (x, y) => { if(line[x]==null || y<line[x]) line[x] = y; };   // for the painters of the trail (54-trail-lands)
   function range(b, W, H, seed, gap, hMin, hMax, base, body, cap, sunX, dark){
     const rnd = seeded(seed), peaks = []; for(let x=-10; x<W+30; x+=gap*(.65+rnd()*.7)) peaks.push({ x, h:hMin+rnd()*(hMax-hMin), l:.85+rnd()*.5, r:.85+rnd()*.5, k:rnd()*9 });
     const T = ramp(body, dark), S = cap && ramp(cap, dark);
@@ -63,20 +64,23 @@ const Scenery = (()=>{
     for(let y=top;y<H;y++){ const d = y-top; if(rnd()<.45) jl = Math.round(rnd()*2-1); if(rnd()<.45) jr = Math.round(rnd()*2-1); const l = Math.round(6+d*.72+d*d*.009)+jl, r = Math.round(6+d*.72+d*d*.009)+jr; for(let x=-l;x<=r;x++){ const u = x/(l+3), rib = Math.sin(u*13+d*.12*(u<0?-1:1)+Math.sin(d*.5)*.6), rim = d<2 && Math.abs(x)<5; if(d===0 && rnd2(x,3)<.35) continue; b.fillStyle = rim ? '#ff9c3a' : T[Math.max(0,Math.min(5,(u<-.35?3:u<.1?2:1)+(rib>.55?1:rib<-.6?-1:0)))]; b.fillRect(cx+x,y,1,1); if(line[cx+x]==null || y<line[cx+x]) line[cx+x] = y; } }
     for(const [x0,len,dir,w0] of [[-4,24,-.62,2],[0,40,.1,3],[4,19,.66,2]]){ let x = cx+x0; for(let i=0;i<len;i++){ x += dir+Math.sin(i*.7+x0)*.55; const q = i/len, w = q<.55 ? w0 : q<.85 ? Math.max(1,w0-1) : 1, X = Math.round(x), y = top+1+i; if(y>=H) break; b.fillStyle = q<.5 ? '#c93a1c' : '#7c1f1a'; b.fillRect(X-1,y,w+2,1); b.fillStyle = q<.3 ? '#ffe08a' : q<.6 ? '#ff9c3a' : q<.85 ? '#ec5a22' : '#b8321c'; b.fillRect(X,y,w,1); } } }
 
-  // Grass, snow, moss or ash: patches of light and dark, a worn path, and what grows or lies there. kind is a boss scene or a season; tint(c) turns a day colour into the light of now.
+  // Grass, snow, moss, sand, rock or ash: patches of light and dark, a worn path, and what grows or lies there. kind is a boss scene or a season; tint(c) turns a day colour into the light of now.
   const FLOWERS = { spring:[[244,170,200],[250,240,236],[248,214,96],[180,150,236]], summer:[[250,240,236],[248,214,96],[226,96,84]], autumn:[[222,120,46],[196,70,44],[232,178,70]] };
   function ground(b, W, H, top, gr, kind, tint, dark){
-    const rnd = seeded('ground'), snowy = kind==='winter' || kind==='aurora', T = ramp(gr, dark), edge = x => top+Math.round(1.6*Math.sin(x*.06)+.8*Math.sin(x*.17+1)+1), dot = (x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(x,y,w,h); };
+    const rnd = seeded('ground'), snowy = kind==='winter' || kind==='aurora', bare = ['cinder','sand','dune','cave'].includes(kind), T = ramp(gr, dark), edge = x => top+Math.round(1.6*Math.sin(x*.06)+.8*Math.sin(x*.17+1)+1), dot = (x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(x,y,w,h); };
     for(let x=0;x<W;x++) for(let y=edge(x);y<H;y++){ const d = (y-top)/(H-top), v = .6-d*.2+Math.sin(x*.052+y*.3)*.09+Math.sin(x*.021-y*.36+2)*.09+Math.sin(x*.13+y*.7)*.035+(y===edge(x)?.3:0); dot(x,y,T[step(snowy?v+.12:v,6,x,y,.45)]); }
     // the worn path from the tent to the fire, with a ragged edge
-    const dirt = ramp(mix(gr,kind==='cinder'?[40,28,32]:[122,84,54],snowy?.24:.5), dark); for(let x=Math.round(W*.5);x<W*.9;x++){ const q = (x/W-.5)/.4, m = 80-Math.sin(q*Math.PI)*2.5, r = 2.4+Math.sin(x*.5)*.5+rnd()*.7; for(let y=Math.round(m-r);y<=m+r && y<H;y++) dot(x,y,dirt[Math.abs(y-m)>r-.8 ? 2 : rnd()<.1 ? 1 : rnd()<.14 ? 5 : y<m ? 4 : 3]); }
+    const dirt = ramp(mix(gr,kind==='cinder'?[40,28,32]:[122,84,54],snowy?.24:kind==='sand'||kind==='dune'?.28:.5), dark); for(let x=Math.round(W*.5);x<W*.9;x++){ const q = (x/W-.5)/.4, m = 80-Math.sin(q*Math.PI)*2.5, r = 2.4+Math.sin(x*.5)*.5+rnd()*.7; for(let y=Math.round(m-r);y<=m+r && y<H;y++) dot(x,y,dirt[Math.abs(y-m)>r-.8 ? 2 : rnd()<.1 ? 1 : rnd()<.14 ? 5 : y<m ? 4 : 3]); }
     // tufts along the far edge, then bigger ones nearer by
-    if(!snowy && kind!=='cinder') for(let x=1;x<W;x+=2+Math.floor(rnd()*4)) dot(x, edge(x)-1-(rnd()<.3?1:0), T[rnd()<.5?4:3], 1, 2);
-    const stone = ramp(tint(kind==='cinder' ? [92,74,78] : [138,138,150]), dark), spots = Math.round(W*(snowy?.2:kind==='cinder'?.24:.42));
+    if(!snowy && !bare) for(let x=1;x<W;x+=2+Math.floor(rnd()*4)) dot(x, edge(x)-1-(rnd()<.3?1:0), T[rnd()<.5?4:3], 1, 2);
+    const stone = ramp(tint(kind==='cinder' ? [92,74,78] : kind==='dune' ? [186,118,82] : kind==='cave' ? [104,98,142] : [138,138,150]), dark), spots = Math.round(W*(snowy?.2:bare?.24:.42));
     for(let n=0;n<spots;n++){ const x = Math.floor(rnd()*W), y = top+5+Math.floor(rnd()**.8*(H-top-6)), k = rnd(), near = y>top+13;
       if(k<.1){ dot(x,y-1,stone[4],2); dot(x-1,y,stone[3],2); dot(x+1,y,stone[1],2); dot(x-1,y+1,T[0],4); }
       else if(snowy){ if(k<.55){ dot(x,y-1,T[5],4); dot(x-1,y,T[4],6); dot(x,y+1,T[1],6); } else { const tw = css(tint([104,80,72])); dot(x,y-2,tw,1,3); dot(x+1,y-1,tw); dot(x-1,y-2,tw); } }
       else if(kind==='cinder'){ if(k<.6){ let px = x, py = y; for(let i=0;i<5+rnd()*6;i++){ dot(px,py,i%3 ? '#8e2a1c' : '#ec6a22'); dot(px,py+1,T[0]); px++; if(rnd()<.45) py += rnd()<.5?-1:1; } } else dot(x,y,T[0],3); }
+      else if(kind==='sand'){ if(k<.35){ dot(x,y-1,css(tint([250,222,206])),2); dot(x,y,css(tint([222,150,134])),3); } else if(k<.42){ const c = css(tint([226,104,72])); dot(x-1,y,c,3); dot(x,y-1,c,1,3); } else for(let i=0;i<7;i++) dot(x+i,y+Math.round(Math.sin(i*.8)*.6),T[i&1?1:2]); }   // shells, starfish, ripples
+      else if(kind==='dune'){ const n = 8+Math.floor(rnd()*14); for(let i=0;i<n;i++){ const q = y+Math.round(Math.sin(i*.35+x)*1.2); dot(x+i,q,T[5]); dot(x+i,q+1,T[2]); } }
+      else if(kind==='cave'){ if(k<.4){ const c = rnd()<.5 ? ['#a8fff0','#3a9aa8'] : ['#dccbff','#7a62c8']; dot(x,y-3,c[0],1,3); dot(x+1,y-2,c[1],1,2); dot(x-1,y-1,c[1]); } else dot(x,y,T[0],3); }
       else { dot(x,y-(near?2:1),T[5],1,near?2:1); dot(x+1,y-1,T[4],1,2); dot(x-1,y-1,T[3],1,2); if(near) dot(x+2,y-2,T[4],1,2); dot(x-1,y+1,T[1],near?4:3); } }
     if(kind==='caps') for(let n=0;n<W*.12;n++){ const x = Math.floor(rnd()*W), y = top+6+Math.floor(rnd()*(H-top-9)), c = rnd()<.5 ? ['#a8fff0','#3aa8a8'] : ['#ffc4f6','#a452b4']; dot(x,y,css(tint([200,190,214])),1,2); dot(x-1,y-1,c[1],3); dot(x,y-2,c[0]); }
     const F = FLOWERS[kind]; if(F) for(let n=0;n<W*(kind==='summer'?.12:.24);n++){ const x = Math.floor(rnd()*W), y = top+4+Math.floor(rnd()*(H-top-6)), c = tint(F[Math.floor(rnd()*F.length)]); if(kind==='autumn'){ dot(x,y,css(c),2); dot(x+1,y+1,css(mix(c,[40,20,30],.4))); } else { dot(x,y,T[1],1,2); dot(x-(y>top+12?1:0),y-1,css(c),y>top+12?3:1); if(y>top+12){ dot(x,y-2,css(c)); dot(x,y-1,css(mix(c,[255,220,90],.6))); } } }
@@ -107,5 +111,5 @@ const Scenery = (()=>{
   function firelight(g, x, y, a){
     if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { mix, css, ramp, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, firelight };
+  return { mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, firelight };
 })();
