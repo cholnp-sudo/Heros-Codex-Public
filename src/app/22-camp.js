@@ -29,15 +29,17 @@ function campTick(){ const c = state.camp, now = Date.now(), use = Math.max(0, M
 function campSync(){ const n = campTick(), c = state.camp; if(Math.abs(c.rate-R.camp.rate) > 1e-9){ c.rate = R.camp.rate; storeQuietly(); } return n; }
 const eggHue = sprite => { const p = (SPR[sprite]||{}).pal, c = p && (p.a || Object.values(p)[0]); return c ? c : [30,60,50]; };   // the shell hints at what is inside
 const EGG_W = [4,6,8,8,10,10,12,12,12,12,12,12,10,10,8];
-const EGG_CRACKS = [[], [[7,3],[8,4],[7,5]], [[6,5],[5,6],[6,7]], [[8,6],[9,7],[8,8],[9,9]], [[4,7],[3,8],[4,9],[5,8],[7,8],[6,9],[2,7],[10,8]]];
+const EGG_CRACKS = [[], [[6,6],[7,7]], [[5,7],[8,8]], [[3,7],[4,8],[9,7],[10,6]], [[1,7],[2,6],[4,9],[5,10],[8,9],[6,5],[7,4]]];
+// Lit like a ball from the upper left, with speckles. Light shines through the cracks on the last days.
 function eggPixels(warm, sprite){
-  const [h,sat,lit] = eggHue(sprite || R.egg.sprite), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), tone = d => hslc(h, S*(d>14?.55:1), Math.max(10,Math.min(94,L+d))), spots = new Set(['4,4','5,4','4,5','8,9','9,9','8,10','3,10','6,12','9,4']);
-  const crack = new Set(EGG_CRACKS.slice(0,Math.min(warm,4)+1).flat().map(p=>p.join()));
+  const [h,sat,lit] = eggHue(sprite || R.egg.sprite), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), stage = Math.min(warm,4), DI = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const tone = (k, spot) => { const d = [-24,-13,0,11,21,30][k]-(spot?17:0); return hslc(h+(2.5-k)*3, S*(d>16?.6:1)+(k<2?6:0), Math.max(12,Math.min(95,L+d))); };
+  const spots = new Set(['3,3','4,3','3,4','8,2','9,9','10,9','9,10','10,10','2,10','3,10','2,11','6,12','7,12','10,5','5,1']), crack = new Set(EGG_CRACKS.slice(0,stage+1).flat().map(p=>p.join()));
   const inside = (x,y)=> y>=0 && y<EGG_W.length && x>=6-EGG_W[y]/2 && x<6+EGG_W[y]/2;
   for(let y=-1;y<=EGG_W.length;y++) for(let x=-1;x<=12;x++){
-    if(!inside(x,y)){ if(inside(x-1,y)||inside(x+1,y)||inside(x,y-1)||inside(x,y+1)) px.push([x+1,y+1,'#100a08']); continue; }
-    const at = x+','+y, side = (x-5.5)/6 + (y-6)/14;
-    px.push([x+1,y+1, crack.has(at) ? '#2a1510' : spots.has(at) ? tone(side>.35?-22:-13) : side<-.55 ? tone(28) : side<.05 ? tone(20) : side<.5 ? tone(10) : tone(0)]);
+    if(!inside(x,y)){ if(inside(x-1,y)||inside(x+1,y)||inside(x,y-1)||inside(x,y+1)) px.push([x+1,y+1,hslc(h-8, S*.6, 9)]); continue; }
+    const at = x+','+y, nx = (x-5.5)/6.4, ny = (y-8)/8.4, nz = Math.sqrt(Math.max(0,1-nx*nx-ny*ny)), l = .3-nx*.42-ny*.34+nz*.36+(DI[(y&3)*4+(x&3)]/16-.5)*.09;
+    px.push([x+1,y+1, crack.has(at) ? '#2a1510' : stage>2 && y<9 && crack.has(x+','+(y-1)) && x>1 ? '#ffe08a' : x===3&&y===5||x===4&&y===5 ? hslc(h, S*.4, 97) : tone(Math.max(0,Math.min(5,Math.floor(l*6))), spots.has(at))]);
   }
   return px;
 }

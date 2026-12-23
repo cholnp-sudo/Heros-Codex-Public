@@ -53,22 +53,12 @@ function bossPage(id){
     ${c && c.id!==id ? `<button class="btn primary block" id="f-again">${c.next ? 'Fight again on Monday' : 'Fight again this week'}</button>` : ''}
     <button class="btn block" id="f-back">Back to the board</button>`, root=>{ bossAlive(root.querySelector('.bossbig'), id); root.querySelector('#f-back').onclick = boardSheet; const again = root.querySelector('#f-again'); if(again) again.onclick = ()=>chooseBoss(id); });
 }
-const boardPic = () => findArt({ px:[[-7,-9,15,11,[92,56,34]],[-6,-8,13,9,[140,88,48]],[-6,2,2,4,[92,56,34]],[5,2,2,4,[92,56,34]],[-5,-7,3,5,[232,220,196]],[-1,-6,3,5,[232,220,196]],[3,-7,3,5,[232,220,196]],[-4,-6,1,1,[196,58,44]],[-4,-4,1,1,[120,110,96]],[0,-5,1,1,[196,58,44]],[0,-3,1,1,[120,110,96]],[4,-6,1,1,[196,58,44]],[4,-4,1,1,[120,110,96]]] }, 56);
+const boardPic = () => findArt({ id:'board' }, 56);
 function boardBannerHTML(){
   const c = bountyNow(), N = c && c.id && bossById(c.id);
   return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes on Monday` : 'Next week’s posters are up' : N ? 'You can still change your mind' : 'Choose who you fight this week'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
 }
-/* ---- Trophies on a pole beside the tent, in the same format as FINDS (24) ---- */
-const MOUNTS = {
-  helm:{ a:[86,86,104], b:[56,54,72], c:[132,132,150], g:[255,190,90], rows:['.b.b.b.b.','.a.a.a.a.','.aaaaaaa.','cacccccaa','ca.gc.gab','cabbcbbab','.aabcbab.','.ababab..','..b.b.b..'] },
-  hand:{ a:[206,196,168], b:[150,138,112], c:[236,230,206], g:[214,140,255], rows:['.a..a....','.a.ca.a..','.a.ca.a.a','.accccc.a','.accgcca.','..ccccca.','..baaaa..','...baa...','...baa...'] },
-  storm:{ a:[232,196,84], b:[164,122,46], c:[255,238,150], g:[255,255,255], rows:['b.......b','.a.....a.','.aa...aa.','..acccaa.','..gccgab.','..aacaab.','...aaab..','...babb..','....b....'] },
-  spine:{ a:[222,86,66], b:[150,46,44], c:[255,150,110], g:[150,255,226], rows:['....g....','...cg....','..ccgb...','..cagb.g.','g.cagab..','.ccagabb.','.caagaab.','..aagab..','...bbb...'] },
-};
-function mountPole(gift){
-  const M = MOUNTS[gift], W1 = [124,82,48], W2 = [88,56,34], px = [[0,-15,1,15,W1],[1,-15,1,15,W2],[-1,-1,4,1,W2],[-3,-16,8,1,W2]];
-  M.rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') px.push([i-4,j-25,1,1,M[ch],...(ch==='g' ? [1] : [])]); }));
-  return { id:'mount-'+gift, at:[.955,66], px };
-}
+/* ---- Trophies on a pole beside the tent, drawn in 55-items ---- */
+const mountPole = gift => ({ id:'mount-'+gift, at:[.955,66] });
 const bossMount = () => bossUse('mount');
 const mountShown = () => bossMount() ? [mountPole(bossMount())] : [];

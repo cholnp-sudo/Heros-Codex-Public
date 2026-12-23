@@ -6,22 +6,19 @@ const TRIPS = [
   { id:'peaks', name:'Far Peaks',  icon:'mountain', hours:48, cost:4, embers:46, find:.50, egg:.12 },
 ];
 const MAX_TRAIL_EGGS = 5, tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
-// Decorations: where they stand (share of the width, ground line) and their pixels as [x, y, width, height, colour, glows].
-const FINDS = (()=>{ const W1 = [124,82,48], W2 = [88,56,34], S1 = [138,138,146], S2 = [98,98,108], RED = [196,58,44], CREAM = [232,220,196], GOLD = [217,173,85], C1 = [110,214,230], C2 = [70,160,200];
-  const leaf = [[214,120,50],[196,58,44],[222,176,72],[122,150,66]];
-  return [
-  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.385,83], front:1, px:[[-4,-2,1,2,CREAM],[-5,-4,3,2,RED],[-4,-4,1,1,CREAM],[1,-3,1,3,CREAM],[-1,-6,5,3,RED],[0,-6,1,1,CREAM],[2,-5,1,1,CREAM],[5,-1,1,1,CREAM],[4,-2,3,1,RED]] },
-  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.1,68], px:[[0,-9,1,9,W2],[-3,-15,7,6,W1],[0,-13,1,2,[30,18,12]],[-1,-10,3,1,W2],[-4,-16,9,1,RED],[-3,-17,7,1,RED],[-2,-18,5,1,RED],[-1,-19,3,1,RED]] },
-  { id:'garland', name:'Leaf garland', trip:'woods', at:[.575,66], px:[[-19,-21,1,21,W2],[19,-21,1,21,W2], ...Array.from({length:37},(_,i)=>[i-18, -20+Math.round(5*(1-((i-18)/18)**2)), 1, 1, CREAM]), ...Array.from({length:8},(_,i)=>[i*5-18, -19+Math.round(5*(1-((i*5-18)/18)**2)), 2, 3, leaf[i%4]])] },
-  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.512,75], front:1, px:[[-2,-2,5,2,S2],[-1,-5,3,3,S1],[-3,-6,7,1,S2],[-2,-10,5,4,S1],[-1,-9,3,2,[255,200,97],1],[-3,-11,7,1,S2],[-2,-12,5,1,S2],[0,-13,1,1,S1]] },
-  { id:'statue', name:'Fox statue', trip:'ruins', at:[.365,67], px:[[-4,-3,9,3,S2],[-4,-3,3,1,[92,120,70]],[-2,-9,5,6,S1],[3,-7,2,4,S1],[-2,-13,5,4,S1],[-2,-15,1,2,S1],[2,-15,1,2,S1],[-1,-11,1,1,S2],[1,-11,1,1,S2],[2,-9,1,6,S2]] },
-  { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.735,67], px:[[0,-28,1,28,W2],[1,-27,7,11,[58,82,142]],[1,-16,2,2,[58,82,142]],[6,-16,2,2,[58,82,142]],[1,-27,7,1,GOLD],[3,-23,3,3,GOLD],[4,-24,1,5,GOLD]] },
-  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.155,83], front:1, px:[[-1,-9,3,9,C1,1],[0,-10,1,1,C1,1],[2,-5,2,5,C2,1],[-3,-4,2,4,C2,1],[-1,-8,1,6,[222,250,255],1]] },
-  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.66,83], front:1, px:[[-4,-2,9,2,S2],[-3,-4,7,2,S1],[-2,-6,5,2,S2],[-1,-8,3,2,S1],[0,-13,1,5,W2],[1,-13,4,3,RED]] },
-  { id:'kite', name:'Wind kite', trip:'peaks', at:[.33,24], px:[[0,-5,1,1,RED],[-1,-4,3,1,RED],[-2,-3,5,1,RED],[-3,-2,7,1,GOLD],[-2,-1,5,1,GOLD],[-2,0,5,1,RED],[-1,1,3,1,RED],[-1,2,3,1,GOLD],[0,3,1,1,GOLD],[1,5,1,1,CREAM],[2,7,1,1,RED],[1,9,1,1,CREAM],[0,11,1,1,RED]] },
-]; })();
-function findArt(f, width){ const X = f.px.map(p=>p[0]), Y = f.px.map(p=>p[1]), x0 = Math.min(...X)-1, y0 = Math.min(...Y)-1, w = Math.max(...f.px.map(p=>p[0]+p[2]))-x0+1, h = Math.max(...f.px.map(p=>p[1]+p[3]))-y0+1, n = Math.max(w,h);
-  return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${f.px.map(([x,y,a,b,c])=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="rgb(${c})"/>`).join('')}</svg>`; }
+// Decorations. at: how far across the camp (0 to 1), and the ground line. Each is drawn by its id in 55-items.
+const FINDS = [
+  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.385,83], front:1 },
+  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.1,68] },
+  { id:'garland', name:'Leaf garland', trip:'woods', at:[.575,66] },
+  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.512,75], front:1 },
+  { id:'statue', name:'Fox statue', trip:'ruins', at:[.365,67] },
+  { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.735,67] },
+  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.155,83], front:1 },
+  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.66,83], front:1 },
+  { id:'kite', name:'Wind kite', trip:'peaks', at:[.33,24] },
+];
+function findArt(f, width){ const A = ITEMS(f), X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X)-x0+1, h = Math.max(...Y)-y0+1, n = Math.max(w,h); return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(A.px.map(([x,y,c])=>[x,y,Scenery.css(c)]))}</svg>`; }
 function newTrips(){ state.trips = { from: state.camp ? state.camp.from > addDays(todayKey(),-3) ? state.camp.from : todayKey() : todayKey(), used:0, extra:0, out:[], finds:{}, away:{}, eggs:[], dry:{}, done:0 }; }
 const supplies = () => Math.max(0, R.supplies + state.trips.extra - state.trips.used);
 const tripMs = t => t.hours*36e5*(skyOn('hare', R.today) ? .85 : 1)*(1-.05*gearLv('toad'));
