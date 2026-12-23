@@ -245,6 +245,8 @@ test('Friends and Settings are in the corners of every page', async () => { cons
   await a.tab('settings'); for(const act of ['sound','export','import','reset-ask','check-update']) ok(a.q(`main [data-act=${act}]`), act+' is missing'); });
 test('A thumbs up puts a dot on Friends until you look', async () => { const s = sample(); s.social = { on:false, code:'', secret:'', friends:[], cache:{}, lastPub:0, lastPull:0, unread:true }; const a = await app(s); ok(a.q('.corner i'), 'no dot'); await a.tab('friends'); eq(a.q('.corner i'), null); eq(saved().social.unread, false); });
 
+test('A quest with an oath is tagged Oath, not Vow', async () => { const a = await app(sample()); eq([...a.d.querySelectorAll('.vowtag')].map(x=>x.textContent), ['Oath']); ok(!/\bvows?\b/i.test(a.text()), 'the old word is still on the page'); });
+
 (async () => {
   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
   if(!PART && PARTS > 1){   // hand the tests out to the frames and add up what comes back
