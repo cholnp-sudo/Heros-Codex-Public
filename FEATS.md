@@ -182,6 +182,27 @@ A future feature, not started. `PLAN.md` says what it is and what has to be sett
 | A royal flush | The perfect hand | 5 perfect days in one week | 1 |
 | A gold stake chip | Won on the hardest setting | A gold month: every week in it gold | 2 |
 
+### Oblivion
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ The Amulet of Kings | Handed to you at the very start, and everything follows | One full year since your first quest, with 40 silver or gold weeks | 3 |
+| A sigil stone | Taken from the top of a tower to close a gate | Beat a weekly boss with a day to spare, 10 times | 2 |
+| The Adoring Fan | He will follow you anywhere | Reach the highest loyalty with one companion | 1 |
+
+### Borderlands (the series)
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ A Vault Key | The thing everybody is after | Collect every boss trophy | 2 |
+| A legendary drop in its orange beam | The best sight in the game | Bring home 25 finds or eggs from expeditions | 2 |
+| A Psycho mask | Loud, silly, instantly known | 15 quests done in one day | 1 |
+
+### RuneScape
+| Item | Why it matters | Draft feat | Level |
+|---|---|---|---|
+| ★ A party hat | The rarest, silliest treasure of all | Complete a quest on New Year's Day three years running | 3 |
+| The fire cape | Proof you beat the great fire beast, TzTok-Jad | Beat 5 bosses in a row | 1 |
+| A skill cape | Worn by those who mastered a skill | Take one skill to level 30 | 3 |
+
 ## Books and films
 
 ### The Lord of the Rings
@@ -192,12 +213,39 @@ A future feature, not started. `PLAN.md` says what it is and what has to be sett
 | The Phial of Galadriel | A light when all other lights go out | 7 gold days in the darkest week of winter | 1 |
 | The mithril shirt | Light as a feather, hard as dragon scales | 60 days without needing a shield | 2 |
 
+## Guest bosses and mounted heads
+The owner's idea: some weekly bosses could be famous monsters from these games, drawn in our style, and beating one could leave its head or another trophy to mount at the camp. The six bosses the app has now stay. A guest could visit now and then, for example once a month. A lost fight costs nothing, as today.
+
+The app's bosses each stand for an excuse, so guests should too. All of these are drafts. "Our version" is a nod for the public app.
+
+| Monster | From | Our version | The excuse it stands for | Trophy |
+|---|---|---|---|---|
+| ★ Margit, the Fell Omen | Elden Ring | The Gatekeeper with the Golden Cane | "Give up those silly ambitions" | His broken cane |
+| ★ TzTok-Jad | RuneScape | The Ember Colossus | "It's too big to even start" | Its smoking head |
+| ★ The griffin | The Witcher 3 | The Crossroads Griffin | "I'll wait until the danger passes" | Its head on a hook |
+| ★ Rathalos | Monster Hunter | The King of the Skies | "I need better gear first" | Its head and a wing |
+| ★ The Balrog | The Lord of the Rings | The Shadow Under the Bridge | "I can't get past this" | A burning whip |
+| The False Knight | Hollow Knight | The Borrowed Armor | "I'm only pretending to be good at this" | His cracked helm |
+| Gladius, the three-headed beast | Nightreign | The Hound of Three Minds | "I can't decide what to do first" | One of three collars |
+| The Guardian Ape | Sekiro | The Ape That Got Up Again | "I already did this once" | The great blade from its neck |
+| The Eye of Cthulhu | Terraria | The Watching Eye | "What will people think?" | The eye in a jar |
+| A lynel | Breath of the Wild | The Lion of the High Plain | "I'll sneak around it" | Its mane and horns |
+| Alduin | Skyrim | The World-Eater | "What's the point anyway?" | A black dragon skull |
+| Mehrunes Dagon | Oblivion | The Lord Beyond the Gate | "Everything is on fire" | A shard of the gate |
+| Chronos | Hades II | The Thief of Time | "I don't have time" | His stopped watch |
+| The anglerfish | Outer Wilds | The Light in the Fog | "Just one quick look at my phone" | Its glowing lure |
+| The Death Knight | Three Houses | The Rider at Midnight | "I'll stay up a little longer" | His horned mask |
+| Handsome Jack | Borderlands | The Man in the Mask | "I'm already perfect" | His mask |
+| The Wall, a boss blind | Balatro | The Twice-Tall Wall | "The target is too high" | A cracked chip |
+| The legendary bear | Red Dead Redemption 2 | The Old Bear of the North | "It's warm in bed" | Its head on a plaque |
+
 ## Titles
-Earned with an item and worn under the hero's name. Drafts: Tarnished, Dragonborn, One-Armed Wolf, Nightfarer, Hunter of the Fifth Fleet, Ring-bearer, Hero of the Wild, Knight of Hallownest, Hearthian, The Professor, Protector of Pharloom, Princess of the Underworld or Prince of it, Ghost of Sparta, Outlaw, White Wolf, Expeditioner, High Roller.
+Earned with an item and worn under the hero's name. Drafts: Tarnished, Dragonborn, One-Armed Wolf, Nightfarer, Hunter of the Fifth Fleet, Ring-bearer, Hero of the Wild, Knight of Hallownest, Hearthian, The Professor, Protector of Pharloom, Princess of the Underworld or Prince of it, Ghost of Sparta, Outlaw, White Wolf, Expeditioner, High Roller, Hero of Kvatch, Vault Hunter, Champion of Cyrodiil.
 
 ## Things to know before building
-- **Best first set:** the ★ items, 27 in all. Add the others in batches, as with companions.
+- **Best first set:** the ★ items, 30 in all. Add the others in batches, as with companions.
 - **Two drafts overlap with achievements** the app already has: "The Gilded" (30 gold days) and "Year of the Hero" (a quest every day for a year). A feat could add the item to the same moment.
 - **Some need new counting:** minutes on a quest, a date chosen by the owner, skills grouped by theme, best weeks in a row. The rest can be worked out from the log and what is saved.
+- **Names and looks.** The app and its code are public, so being free doesn't settle the question of rights. The owner is happy with versions that are clearly our own but keep the spirit. Suggested: use those in the public app from the start. Draw our own shape, colours and name, and never copy game art, logos, music or quotes.
 - **The numbers are guesses.** Try them against real saves, so that level 3 is truly rare and level 1 is not a gift.
 - **Check each object against pictures before drawing it.** The newest games were looked up online in December 2026, mostly on fan sites that don't always agree: Fortune's Weave, GTA VI, Slay the Spire 2, Nightreign, and parts of Hades II and Monster Hunter Wilds. The others are mostly from general knowledge.

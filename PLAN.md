@@ -24,14 +24,14 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 ## Later: feats of strength (the owner wants this; not started)
 One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
 
-**The running list is in `FEATS.md`:** items, titles and draft feats for each game, film and book the owner loves. Add to it whenever the owner names something. The owner wants the work under way finished first.
+**The running list is in `FEATS.md`:** items, titles and draft feats for each game, film and book the owner loves. It also holds the owner's idea for guest bosses: famous monsters from those games as weekly bosses, with a head or trophy to mount at the camp. Add to it whenever the owner names something. The owner wants the work under way finished first.
 
 **To settle before building**
 - Which feat earns which item, and the final list.
 - Whether feats already done in the past count. Suggested: yes, worked out from the log.
 - Whether unearned items show as dark shapes or stay a surprise. Avoid a countdown that makes one missed day feel like losing ten weeks: that goes against "a missed day never causes guilt".
 - Whether shields and rest days keep a run going. Suggested: yes.
-- The app is public and these belong to other studios. Draw everything from scratch as a tribute, never copy game art or logos, and decide whether to use the real names or a nod to them.
+- The app is public and these belong to other studios. Draw everything from scratch and never copy game art or logos. The owner is fine with our own versions that keep the spirit; suggested as the rule for the public app, names included.
 - An item, once earned, is kept for good.
 
 ## Decided against
