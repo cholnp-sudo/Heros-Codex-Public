@@ -12,12 +12,12 @@ Look and layout, round one: richer campfire scene, camp dock, one-row skills, qu
 Owner's choices: every boss win leaves a relic, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
 
 ## Under way
-- **The steady boss**, approved and built on branch `claude/sleepy-maxwell-ulwi8v`, waiting for the owner's yes to put it online. Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
+- **The steady boss**, approved and built on branch `claude/sleepy-maxwell-ulwi8v`, in a pull request the owner can merge to put it online. Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
 2. **Boss tab.** Asked for by the owner. A tab with a big boss and companions fighting it, where you can see what each one does (healing, extra damage and so on). Ideas and what to settle are in `PROGRESSION.md`, with keeper ranks and a fierce boss by choice as later steps.
-3. **Bosses in 16-bit.** Asked for by the owner. Redraw the six bosses in the companions' style, and add new ones inspired by iconic villains (Sauron, Vecna, Tiamat), always as our own version with its own name and look. The list is in `FEATS.md` under guest bosses. Best done before or with the Boss tab, which shows them large.
+3. **Bosses in 16-bit, and choosing your boss.** Asked for by the owner. Redraw the six bosses in the companions' style, then add new ones inspired by iconic villains, always as our own version with its own name and look. Each week you choose which one to fight. The list of 114 drafts and how choosing could work are in `BOSSES.md`. Best done before or with the Boss tab, which shows them large.
 4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
 5. **Apple Health.** Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 6. **Look and layout, round two.** More companion movement (they only move at the camp so far) and the pop-up screens. Pixel icons are done.
@@ -25,7 +25,7 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 ## Later: feats of strength (the owner wants this; not started)
 One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).
 
-**The running list is in `FEATS.md`:** items, titles and draft feats for each game, film and book the owner loves. It also holds the owner's idea for guest bosses: famous monsters from those games as weekly bosses, with a head or trophy to mount at the camp. Add to it whenever the owner names something. The owner wants the work under way finished first.
+**The running list is in `FEATS.md`:** items, titles and draft feats for each game, film and book the owner loves. Bosses from the same worlds are in `BOSSES.md`. Add to it whenever the owner names something. The owner wants the work under way finished first.
 
 **To settle before building**
 - Which feat earns which item, and the final list.

@@ -235,49 +235,8 @@ A future feature, not started. `PLAN.md` says what it is and what has to be sett
 | The Phial of Galadriel | A light when all other lights go out | 7 gold days in the darkest week of winter | 1 |
 | The mithril shirt | Light as a feather, hard as dragon scales | 60 days without needing a shield | 2 |
 
-## Guest bosses and mounted heads
-The owner's idea: some weekly bosses could be famous monsters from these games, drawn in our style, and beating one could leave its head or another trophy to mount at the camp. The six bosses the app has now stay. A guest could visit now and then, for example once a month. A lost fight costs nothing, as today.
-
-The owner also wants every boss redrawn in 16-bit, like the companions, and iconic villains as the starting point: Sauron, Vecna and Tiamat were named as examples. Always our own version, with its own name and look, never the original.
-
-The app's bosses each stand for an excuse, so guests should too. All of these are drafts. "Our version" is a nod for the public app.
-
-| Monster | From | Our version | The excuse it stands for | Trophy |
-|---|---|---|---|---|
-| ★ Margit, the Fell Omen | Elden Ring | The Gatekeeper with the Golden Cane | "Give up those silly ambitions" | His broken cane |
-| ★ TzTok-Jad | RuneScape | The Ember Colossus | "It's too big to even start" | Its smoking head |
-| ★ The griffin | The Witcher 3 | The Crossroads Griffin | "I'll wait until the danger passes" | Its head on a hook |
-| ★ Rathalos | Monster Hunter | The King of the Skies | "I need better gear first" | Its head and a wing |
-| ★ The Balrog | The Lord of the Rings | The Shadow Under the Bridge | "I can't get past this" | A burning whip |
-| ★ Sauron | The Lord of the Rings | The Lord of the Lidless Tower | "I need to watch everything before I begin" | His spiked helm |
-| ★ Vecna | Dungeons & Dragons | The Whispering Lich | "I'll do it once I know every secret" | A withered hand holding an eye |
-| ★ Tiamat | Dungeons & Dragons | The Queen of Five Storms | "I have five things to do, so I'll do none" | One of five heads |
-| The False Knight | Hollow Knight | The Borrowed Armor | "I'm only pretending to be good at this" | His cracked helm |
-| Gladius, the three-headed beast | Nightreign | The Hound of Three Minds | "I can't decide what to do first" | One of three collars |
-| The Guardian Ape | Sekiro | The Ape That Got Up Again | "I already did this once" | The great blade from its neck |
-| The Eye of Cthulhu | Terraria | The Watching Eye | "What will people think?" | The eye in a jar |
-| A lynel | Breath of the Wild | The Lion of the High Plain | "I'll sneak around it" | Its mane and horns |
-| Alduin | Skyrim | The World-Eater | "What's the point anyway?" | A black dragon skull |
-| Mehrunes Dagon | Oblivion | The Lord Beyond the Gate | "Everything is on fire" | A shard of the gate |
-| Chronos | Hades II | The Thief of Time | "I don't have time" | His stopped watch |
-| The anglerfish | Outer Wilds | The Light in the Fog | "Just one quick look at my phone" | Its glowing lure |
-| The Death Knight | Three Houses | The Rider at Midnight | "I'll stay up a little longer" | His horned mask |
-| Handsome Jack | Borderlands | The Man in the Mask | "I'm already perfect" | His mask |
-| The Wall, a boss blind | Balatro | The Twice-Tall Wall | "The target is too high" | A cracked chip |
-| The bloater | The Last of Us | The Overgrown One | "I've left it too long now" | A fungus in a sealed jar |
-| Venom | Spider-Man 2 | The Clinging Shadow | "The bad habit feels good" | A black scrap that still moves |
-| The legendary bear | Red Dead Redemption 2 | The Old Bear of the North | "It's warm in bed" | Its head on a plaque |
-
-**Giant monster films.** The owner asked for these four and left the choice of boss or companion open. Decided: three to fight, one to raise.
-
-| Monster | Role | Our version | Idea | Trophy or gift |
-|---|---|---|---|---|
-| ★ King Ghidorah | Boss, the biggest of all | The Three-Crowned Storm | Three heads, three excuses at once: "too tired, too busy, too late" | One golden scale crown |
-| ★ Godzilla | Boss | The Old King of the Deep | "One small step won't matter", until you see how big the steps get. Beaten, it nods and walks back into the sea | A glowing spine |
-| Radon (Rodan) | Boss | The Wind over the Volcano | "I'll do it in a rush at the end" | A singed wing claw |
-| ★ Mothra | Companion | The Lantern Moth | A gentle guardian. Her egg could hatch into a caterpillar that spins a cocoon and later comes out as a moth: a companion that changes as you keep going | None: she stays with you |
-
-The app already has a companion called Kaiju. It should stay its own creature, with blue fins and a nose horn.
+## Bosses and mounted heads
+These have their own file now: `BOSSES.md`.
 
 ## Waiting for the owner
 Only games the owner has really played go on this list. To ask about:
