@@ -121,6 +121,9 @@ function achDefs(){
     {id:'boss1',   name:'Giant Slayer',        desc:'Beat a weekly boss',                icon:'sword',  tier:'bronze', meta:true, test:m=>m.bosses>=1},
     {id:'boss10',  name:'Bane of Beasts',      desc:'Beat 10 weekly bosses',             icon:'skull',  tier:'silver', meta:true, test:m=>m.bosses>=10},
     {id:'bossall', name:'Trophy Hall',         desc:'Beat every kind of boss',           icon:'crown',  tier:'gold',   meta:true, test:m=>m.bossKinds>=BOSSES.length},
+    {id:'vow1',    name:'Word of Honor',       desc:'Keep a morning vow',                icon:'quill',  tier:'bronze', meta:true, test:m=>m.vows>=1},
+    {id:'vow10',   name:'Oathkeeper',          desc:'Keep 10 morning vows',              icon:'quill',  tier:'silver', meta:true, test:m=>m.vows>=10},
+    {id:'vow50',   name:'Unbreakable Vow',     desc:'Keep 50 morning vows',              icon:'crown',  tier:'gold',   meta:true, test:m=>m.vows>=50},
     {id:'titles5', name:'Titled',              desc:'Earn 5 titles',                     icon:'crown',  tier:'bronze', meta:true, test:m=>m.titles>=5},
     {id:'titles10',name:'Renowned',            desc:'Earn 10 titles',                    icon:'crown',  tier:'silver', meta:true, test:m=>m.titles>=10},
     {id:'titles15',name:'Legend of Many Names',desc:'Earn 15 titles',                    icon:'crown',  tier:'gold',   meta:true, test:m=>m.titles>=15},
@@ -129,7 +132,7 @@ function achDefs(){
 }
 
 function compute(){
-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.trips) newTrips(); if(!state.boss) newBoss();
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows();
   const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
   let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
   for(const k in state.log) if(k < start) start = k;
@@ -141,7 +144,7 @@ function compute(){
   const skillXP = {}, skillQty = {}, skillCount = {}, skillBest = {}, skillStreak = {};
   state.skills.forEach(s=>{ skillXP[s.id]=0; skillQty[s.id]={}; skillCount[s.id]=0; skillBest[s.id]=0; skillStreak[s.id]=0; });
   const SH = RULES.shields; let shN = SH.start, shPts = 0; const shUsed = [];   // streak shields
-  let earnedE = 0;   // embers from quests
+  let earnedE = 0, vows = state.vows.old;   // embers from quests, and vows kept
   const days = {}, ach = {}, petDates = {}, sideDone = {};
   let uChar = 0; const uSkill = {}, uAb = {};   // progress in full days, earned day by day
   const c = { quests:0, bestStreak:0, medals:{bronze:0,silver:0,gold:0}, weekMedals:{bronze:0,silver:0,gold:0}, perfect:0, sideDone:0, dayRun:0, bestDayRun:0, maxLevelUps:0, maxWS:0, allSkillsDay:false, level:1, total:0, skillQty, skillCount };
@@ -164,6 +167,7 @@ function compute(){
       const saved = tasks.filter(t=>!noMedal(t) && isActive(t,k) && dueOn(t,k) && !(e[t.id]>0) && streak[t.id] >= SH.guard && !(t.oneOf && didGroup.has(t.oneOf)));
       if(saved.length){ shielded = true; shN--; shUsed.push({ k, saved: saved.map(t=>[t.name, streak[t.id]]) }); }
     }
+    if(vowKept(k, e)){ vows++; if(k >= state.camp.from) earnedE += VOW.embers; }
     const daily = sched ? tasks.filter(t=>!noMedal(t) && isActive(t,k)) : [], rest = daily.length > 0 && !daily.some(t=>dueOn(t,k));   // nothing due all day
     let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0, levelUps = 0;
     for(const t of tasks){
@@ -235,15 +239,16 @@ function compute(){
   for(const id in state.pets) if(!petDates[id]) petDates[id] = state.pets[id].date || today;
   if(!state.travelLog) state.travelLog = [{ pet: state.profile.pet || '', from: today }];
   const loyalty = {}, TL = state.travelLog;
-  for(const k in days){ if(k >= today) continue; const pts = MEDAL_POINTS[days[k].medal]; if(!pts) continue;
-    let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(who) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+  for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(!who) continue;
+    if(petDates[who]) days[k].ally = { id:who, lv:loyaltyLevel(loyalty[who]||0) };   // who fought beside you, as loyal as they were that morning
+    const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
+  const res = { loyalty, vows, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
   res.boss = bossState(days, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
-  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: Object.keys(state.trips.finds).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length };
+  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: Object.keys(state.trips.finds).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, vows };
   meta.titles = titleDefs(res).filter(t=>t.ok).length;
   state.achSeen = state.achSeen || {};
   for(const d of defs) if(d.meta && !ach[d.id] && d.test(meta)){ ach[d.id] = state.achSeen[d.id] || today; state.achSeen[d.id] = ach[d.id]; }

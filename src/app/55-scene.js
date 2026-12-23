@@ -24,7 +24,7 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  const farCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9;
+  const farCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, running = false, seen = true;
   const mix = (a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), css = c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
@@ -121,7 +121,7 @@ const Camp = (()=>{
   }
   const bossX = () => Math.round(W*.72);
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<520, x = bossX()-21+(hurt ? Math.round(Math.sin(dt/28)*2.4*(1-dt/520)) : 0), y = HOR-boss.maxY+2+Math.round((1-R.boss.left/R.boss.hp)*6)+(moving ? Math.round(Math.sin(s*1.1)) : 0);   // it sinks behind the trees as it weakens
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, x = bossX()-21+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2+Math.round((1-R.boss.left/R.boss.hp)*6)+(moving ? Math.round(Math.sin(s*1.1)) : 0);   // it sinks behind the trees as it weakens
     g.drawImage(boss.base,x,y); if(!moving || s%5.3>.16) g.drawImage(boss.glow,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(boss.pale,x,y); g.globalAlpha = 1; }
   }
   function aurora(s){
@@ -166,6 +166,12 @@ const Camp = (()=>{
       if(moving){ if(t>blinkAt+140) blinkAt = t+2200+Math.random()*3200; else if(t>blinkAt) put(pet.lids,1); }
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1,y1+y+1,'#fff6b0',a); });
     }
+    // the companion's attack, on its way to the boss
+    shots = shots.filter(o=>t < o.at+SHOT);
+    for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const [c1,c2,rows] = ALLY_SHOT[o.kind], x0 = W*.27+8, y0 = 54, at = v => [x0+(bossX()-x0)*v, y0+(36-y0)*v-Math.sin(v*Math.PI)*16], [x,y] = at(q);
+      for(let i=1;i<5;i++){ const [a,b] = at(Math.max(0,q-i*.05)); spot(a,b,i%2?c1:c2,.8-i*.16); }
+      const px = Math.round(x), py = Math.round(y), each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(px+i-2, py+j-2, ch); }));
+      g.fillStyle = '#100a08'; each((a,b)=>{ g.fillRect(a-1,b,3,1); g.fillRect(a,b-1,1,3); }); each((a,b,ch)=>spot(a, b, ch==='o'?c2:c1)); }
     if(!shC){ shC = document.createElement('canvas'); shC.width = 11; shC.height = 12; const c = shC.getContext('2d'); for(const [x,y,col] of shieldPixels()){ c.fillStyle = col; c.fillRect(x,y,1,1); } }
     for(let i=0;i<R.shield.n;i++){ const x = Math.round(W*.85)+[-18,6,-28,16][i%4]; oval(x+5.5, 79, 6, 1.4, '#000', .3); g.drawImage(shC,x,67); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,68,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
@@ -203,9 +209,15 @@ const Camp = (()=>{
     seen = true; draw(performance.now()); start();
   }
   function cheer(){ if(STILL.matches || !W) return; hopAt = performance.now(); parts = parts.filter(p=>!p.heart); if(pet) for(let i=0;i<3;i++) parts.push({ heart:true, x:W*.27-4+(i-1)*11, y:38+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
-  // Your quest lands: the boss flashes and shakes, and the damage floats up.
-  function hit(n){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); Fx.burst(at.x, at.y, ['#ff7a5c','#ffe9a0','#e5452e'], 14, 200);
-    if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num'; el.setAttribute('aria-hidden','true'); el.textContent = '−'+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
+  // Your quest lands: the boss flashes and shakes, and the damage floats up. A kept vow makes it a critical hit.
+  function hit(n, crit){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); hitLen = crit ? 900 : 520; Fx.burst(at.x, at.y, crit ? ['#fff6b0','#f2cd78','#ff7a5c'] : ['#ff7a5c','#ffe9a0','#e5452e'], crit ? 40 : 14, crit ? 340 : 200); damage(at, n, crit ? 'crit' : ''); }
+  const SHOT = 560;
+  // The companion joins in a moment later with its own attack.
+  function strike(kind, n){
+    if(!W || !cv.isConnected) return; const wait = STILL.matches ? 0 : 420, fly = STILL.matches ? 0 : SHOT; if(fly) shots.push({ kind, at:performance.now()+wait });
+    setTimeout(()=>{ const at = view==='today' && pointOf('boss'); if(!at) return; hitAt = performance.now(); hitLen = 520; const [c1,c2] = ALLY_SHOT[kind]; Fx.burst(at.x, at.y, [c1,c2], 12, 180); damage({ x:at.x-26, y:at.y+6 }, n, 'ally', c1); }, wait+fly); }
+  function damage(at, n, cls, col){
+    if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num '+cls; if(col) el.style.color = col; el.setAttribute('aria-hidden','true'); el.textContent = (cls==='crit' ? 'Critical! −' : '−')+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
   function onBoss(e){ if(!boss || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-bossX())<=17 && y<56; }
   const eggX = () => Math.round(W*.27 + (W*.58 - W*.27)*.6);
   function onEgg(e){ if(R.egg.hatched || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-eggX())<=11 && y>56; }
@@ -213,6 +225,6 @@ const Camp = (()=>{
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = { fire:[.58,.86], tent:[.85,.72], garden:[.08,.9], forge:[.7,.8], tower:[.43,.6], boss:[.72,.42] }[id]; return { x:r.left+r.width*x, y:r.top+r.height*y }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*.58, y:r.top+r.height*.82 } : null; }
-  return { mount, cheer, hit, onBoss, firePoint, onEgg, onTent, pointOf };
+  return { mount, cheer, hit, strike, onBoss, firePoint, onEgg, onTent, pointOf };
 })();
 

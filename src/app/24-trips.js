@@ -29,7 +29,7 @@ const tripFor = id => state.trips.out.find(t=>t.pet===id);
 const ownedPets = () => petDefs().filter(p=>R.pets[p.id]);
 const tripsOpen = () => state.trips.done>0 || state.trips.out.length>0 || ownedPets().length>1;
 const shortName = id => { const p = petDefs().find(x=>x.id===id); return p ? petNick(p) || p.name : 'Your companion'; };
-const bondLevel = id => LOYALTY.filter(([n])=>(R.loyalty[id]||0)>=n).length;
+const bondLevel = id => loyaltyLevel(R.loyalty[id]||0);
 // Milliseconds until a trip is back. If the phone's clock was turned back, a trip never takes longer than it should.
 function tripLeft(t){ const now = Date.now(), full = tripById(t.trip).hours*36e5; if(t.back-now > full) t.back = now+full; return Math.max(0, t.back-now); }
 const leftText = ms => { const m = Math.ceil(ms/6e4), h = Math.floor(m/60); return m<60 ? `${m} min` : h<24 ? `${h} h${h<10 && m%60 ? ` ${m%60} min` : ''}` : `${Math.floor(h/24)} day${h>=48?'s':''}${h%24 ? ` ${h%24} h` : ''}`; };

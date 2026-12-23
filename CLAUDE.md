@@ -25,6 +25,8 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, trophies (scenes are drawn in 55, `THEMES`) |
+| 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty. Added up in `bossHits()` (25) |
+| 27-vow.js | The morning vow: `VOW` numbers, card, screen, wax seal |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
 | 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |

@@ -43,7 +43,7 @@ function demoState(){
   const s = defaultState(); const t = todayKey();
   s.profile.name = 'Sample Hero'; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
-  const days = 26; s.created = addDays(t, -days);
+  const days = 26; s.created = addDays(t, -days); s.profile.petSince = addDays(t,-12); s.travelLog = [{ pet:'p_cat', from:addDays(t,-12) }];
   for(let i=days; i>=1; i--){
     const k = addDays(t, -i), e = {}, dow = parseKey(k).getDay();
     if(dow===1 || dow===3 || dow===5) e.q_strength = 1; else if(rnd() < .6 || i<=4) e.q_cardio = 1;
@@ -60,7 +60,8 @@ function demoState(){
   s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:620, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
   s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
-  { const wk = weekStart(t); s.boss = { from: addDays(wk,-14), weeks:{ [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk }; }
+  { const wk = weekStart(t); s.boss = { from: addDays(wk,-14), weeks:{ [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk, ally:addDays(wk,-14) }; }
+  s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
 }
@@ -107,15 +108,16 @@ function cleanBackup(x, free){
   if(isObj(x)) return Object.fromEntries(Object.entries(x).map(([k,v])=>[stripped(k), cleanBackup(v, free || FREE_TEXT.includes(k))]));
   return x;
 }
-// Egg, shields, camp, trips and boss: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
+// Egg, shields, camp, trips, boss and vows: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','trips','boss','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['trips',newTrips],['boss',newBoss],['egg',newEgg]]){
+  for(const k of ['shields','camp','trips','boss','vows','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['trips',newTrips],['boss',newBoss],['vows',newVows],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
     if(key==='boss') cleanBoss(had);
+    if(key==='vows') cleanVows(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && SPR[e.sprite]); }
   }

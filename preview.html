@@ -127,6 +127,24 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .portrait.framed{position:relative;background:none}
 .portrait .ring{position:absolute;inset:-11%;width:122%;height:122%;max-width:none;pointer-events:none}
 .floatxp.dmg{color:#ff7a5c}
+.floatxp.crit{color:#ffe9a0;font-size:26px;text-shadow:0 0 14px rgba(247,165,49,.9),0 2px 8px #000}
+.vow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;text-align:left;border:1px dashed rgba(217,173,85,.5);background:rgba(217,173,85,.05)}
+.vow>svg{flex:none}
+.vow.made{border-style:solid;border-color:rgba(210,69,47,.6);background:linear-gradient(90deg,rgba(165,40,28,.2),rgba(165,40,28,.04))}
+.vow.kept{border-style:solid;border-color:var(--gold);background:linear-gradient(90deg,rgba(217,173,85,.2),rgba(217,173,85,.04))}
+.vm{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.vm b{line-height:1.25;overflow-wrap:anywhere}
+.vm small{font-size:13px;line-height:1.3;color:var(--muted)}
+.vow em{display:flex;align-items:center;gap:4px;flex:none;font-style:normal;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.vow em svg{width:14px;height:14px}
+.vow.stamp>svg{animation:stamp .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes stamp{from{transform:scale(2.6) rotate(-18deg);opacity:0}}
+.vowlist{display:flex;flex-direction:column;gap:8px}
+.vowlist button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px 8px 8px;text-align:left;border:1px solid var(--line);background:var(--inset)}
+.vowlist .sigil{flex:none}
+.vowlist .on{border-color:var(--gold);background:rgba(217,173,85,.12)}
+.vowlist em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.vow.stamp>svg{animation:none}}
 .camplist{display:flex;flex-direction:column;border:1px solid var(--line-hi)}
 .camprow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;--abr:217,173,85}
 .camprow+.camprow{border-top:1px solid var(--line)}
@@ -366,6 +384,7 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .fbadge.ach span{font-size:11px;font-weight:700;line-height:1.15;color:var(--fg)}
 .pickbadge.sel{border-color:var(--gold);background:rgba(217,173,85,.12);box-shadow:inset 0 0 0 1px rgba(217,173,85,.45)}
 .pickbadge .ad{color:var(--gold)!important;font-weight:700}
+.tag.vowtag{color:#ff9a80;border-color:rgba(210,69,47,.7)}
 .tag.met{color:var(--gold);border-color:var(--gold)}
 .cal button.d{font:inherit;font-size:12px;padding:0;cursor:pointer}
 .cal button.d:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -682,7 +701,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.23-1828';
+const APP_VERSION = '2026.12.23-1836';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -3757,7 +3776,7 @@ const tripFor = id => state.trips.out.find(t=>t.pet===id);
 const ownedPets = () => petDefs().filter(p=>R.pets[p.id]);
 const tripsOpen = () => state.trips.done>0 || state.trips.out.length>0 || ownedPets().length>1;
 const shortName = id => { const p = petDefs().find(x=>x.id===id); return p ? petNick(p) || p.name : 'Your companion'; };
-const bondLevel = id => LOYALTY.filter(([n])=>(R.loyalty[id]||0)>=n).length;
+const bondLevel = id => loyaltyLevel(R.loyalty[id]||0);
 // Milliseconds until a trip is back. If the phone's clock was turned back, a trip never takes longer than it should.
 function tripLeft(t){ const now = Date.now(), full = tripById(t.trip).hours*36e5; if(t.back-now > full) t.back = now+full; return Math.max(0, t.back-now); }
 const leftText = ms => { const m = Math.ceil(ms/6e4), h = Math.floor(m/60); return m<60 ? `${m} min` : h<24 ? `${h} h${h<10 && m%60 ? ` ${m%60} min` : ''}` : `${Math.floor(h/24)} day${h>=48?'s':''}${h%24 ? ` ${h%24} h` : ''}`; };
@@ -3824,16 +3843,21 @@ const BOSSES = [
 ];
 const bossById = id => BOSSES.find(b=>b.id===id);
 const bossArt = (id, width, locked) => sprSVG('boss_'+id, { width, locked });
-function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', seen:'' }; }
+function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', seen:'', ally: todayKey() }; }   // ally: companions help from this day on, so older weeks keep their result
 function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; } }
-// Damage done to a week's boss, quest by quest.
+// Damage done to a week's boss, quest by quest, then what the companion (help) and kept vows (crit) add to it.
 function bossHits(k0, w, days){
-  const by = {}; let sum = 0;
+  const by = {}; let sum = 0, help = 0, crit = 0, fought = 0;
   for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at) continue;
+    const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();
     for(const t of state.tasks){ const it = d.items[t.id]; if(!it || !(it.val>0)) continue;
-      const n = isWeekly(t) ? it.xp*BOSS.weekly : isSide(t) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n; } }
+      const n = isWeekly(t) ? it.xp*BOSS.weekly : isSide(t) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n;
+      D.base += n; D.top = Math.max(D.top, n); if(it.base <= 10) D.small += n; if(it.streak >= 3) D.steady += n; kinds.add(t.skill);
+      if(state.vows.days[k]===t.id) crit += vowCrit(n, w.hp); }
+    D.kinds = kinds.size; if(k >= state.boss.ally) help += allyHit(d.ally, D); if(D.base) fought++; }
+  sum += help + crit;
   if(w.keep != null){ w.extra = Math.max(0, w.keep - sum); delete w.keep; }   // deleting a quest never heals a boss
-  return { sum: sum + (w.extra||0), by };
+  return { sum: sum + (w.extra||0), by, help, crit };
 }
 // What your quests could do to a boss from day k to the end of its week, with weekly quests done about half as often as planned.
 function bossPlan(k){
@@ -3843,7 +3867,7 @@ function bossPlan(k){
 }
 // Called at the end of compute(), so it may not use R.
 function bossState(days, today){
-  const B = state.boss, wk = weekStart(today); if(B.from > today) B.from = today;
+  const B = state.boss, wk = weekStart(today); if(B.from > today) B.from = today; if(B.ally > today) B.ally = today;
   const past = Object.keys(B.weeks).filter(k=>k<wk).sort(), beat = k => !!B.weeks[k].won || bossHits(k, B.weeks[k], days).sum >= B.weeks[k].hp;
   const wins = {}; let total = 0; for(const k in B.weeks) if(B.weeks[k].won){ wins[B.weeks[k].id] = (wins[B.weeks[k].id]||0)+1; total++; }
   let w = B.weeks[wk]; const at = w ? w.at : B.from > wk ? B.from : wk, plan = !w || (!w.won && w.at===today) ? bossPlan(at) : 0;
@@ -3861,9 +3885,9 @@ function bossState(days, today){
     }
   }
   const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK === addDays(wk,-7) ? Object.assign({ beat:beat(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
-  if(!w) return { wk, def:null, dmg:0, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
+  if(!w) return { wk, def:null, dmg:0, help:0, crit:0, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
-  return { wk, def: bossById(w.id), dmg: h.sum, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
+  return { wk, def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
 }
 const bossScene = () => { const b = BOSSES.find(b=>b.kind==='scene' && b.gift===state.boss.scene); return b && R.boss.wins[b.id] ? b.gift : ''; };
 const bossFrame = () => { const b = BOSSES.find(b=>b.kind==='frame' && b.gift===state.boss.frame); return b && R.boss.wins[b.id] ? b.gift : ''; };
@@ -3895,7 +3919,8 @@ function bossSheet(){
     ${X.dead ? `<p class="hint" style="margin:0;text-align:center">The next boss arrives on Monday.</p>` : `<div class="field"><div class="worth"><span class="label">Health</span><b class="num">${fmt(X.left)} of ${fmt(X.hp)}</b></div>${bar('bs-'+X.wk, X.left/X.hp*100, 'hpfill')}
       <span class="hint">Every XP you earn deals 1 damage. Weekly quests hit twice as hard. If the week runs out, it just leaves and you lose nothing.</span></div>
     <p class="hint" style="margin:0"><b style="color:var(--gold)">Reward:</b> ${BOSS.embers + BOSS.more*Math.min(8, X.total)} embers${prize ? ` and a ${b.kind==='scene' ? 'camp scene' : 'portrait frame'}, ${b.prize}` : ''}.</p>`}
-    ${top.length ? `<div class="field"><label>Hardest hits this week</label><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}</div></div>` : ''}
+    ${allyRowHTML()}
+    ${top.length ? `<div class="field"><label>Hardest hits this week</label><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}${X.crit ? `<div><span>Critical hits from kept vows</span><b class="num" style="color:var(--gold)">${fmt(X.crit)}</b></div>` : ''}</div></div>` : ''}
     <div class="field"><label>Trophies · ${got} of ${BOSSES.length}</label><div class="finds">${BOSSES.map(x=>{ const n = X.wins[x.id], on = n && (x.kind==='scene' ? bossScene() : bossFrame())===x.gift;
       return n ? `<button type="button" class="got ${on?'on':''}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 56)}<span>${x.prize}</span><small>${on ? 'In use' : x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></button>` : `<div>${bossArt(x.id, 56, true)}<span>Not beaten</span><small>${x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></div>`; }).join('')}</div>
       <span class="hint">${got ? 'Tap one to use it or put it away.' : 'Beat a boss to win its trophy.'} You can use one scene and one frame at a time.</span></div>
@@ -3903,6 +3928,88 @@ function bossSheet(){
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
     root.querySelectorAll('[data-prize]').forEach(el=>el.onclick = ()=>{ const x = bossById(el.dataset.prize), B = state.boss; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render();
       root.querySelectorAll('[data-prize]').forEach(o=>{ const y = bossById(o.dataset.prize), on = B[y.kind]===y.gift; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); o.querySelector('small').textContent = on ? 'In use' : y.kind==='scene' ? 'Camp scene' : 'Portrait frame'; }); });
+  });
+}
+/* ============ Companion skills: the traveling companion fights the weekly boss ============ */
+// The skill comes from the companion's ability. Starters and hatched companions share one of their own.
+// p: how strong it is at each loyalty level (new, Pal, Friend, Bonded). hit(day, p) turns a day's fighting into extra damage.
+// day: base (damage from quests), top (hardest hit), small (from quests worth 10 XP or less), steady (from streaks of 3 or more), kinds (different skills), medal (0 to 3), fought (earlier days this week).
+const ALLY = {
+  STR:  { name:'Heavy Blow',    p:[35,45,55,70], say:p=>`Strikes after your hardest hit of the day, for ${p}% of its damage.`, hit:(d,p)=>d.top*p },
+  DEX:  { name:'Quick Claws',   p:[40,55,70,85], say:p=>`Quests worth 10 XP or less hit ${p}% harder.`, hit:(d,p)=>d.small*p },
+  CON:  { name:'Unshaken',      p:[12,16,20,25], say:p=>`Quests on a streak of 3 days or more hit ${p}% harder.`, hit:(d,p)=>d.steady*p },
+  INT:  { name:'Weak Spot',     p:[3,4,5,6],     say:p=>`Studies the boss. Your hits get ${p}% harder for each day you have already fought it this week.`, hit:(d,p)=>d.base*p*d.fought },
+  WIS:  { name:'Medal Light',   p:[4,5,6,7],     say:p=>`Adds ${p}% damage on a bronze day, ${p*2}% on silver and ${p*3}% on gold.`, hit:(d,p)=>d.base*p*d.medal },
+  CHA:  { name:'Rallying Call', p:[2,3,4,5],     say:p=>`Adds ${p}% damage for every different skill you train that day, up to 5 skills.`, hit:(d,p)=>d.base*p*Math.min(5,d.kinds) },
+  HEARTH:{ name:'By Your Side', p:[8,11,14,18],  say:p=>`Joins every fight. All your quests hit ${p}% harder.`, hit:(d,p)=>d.base*p },
+};
+function allyKind(id){
+  const ab = /^p_ab_([A-Z]{3})_/.exec(id), sk = /^p_(.+)_(?:5|10|15|rare)$/.exec(id), k = ab ? ab[1] : id==='p_egg' || id.startsWith('p_trail_') || !sk ? 'HEARTH' : abilityOf(sk[1]);
+  return ALLY[k] ? k : 'HEARTH';
+}
+const allyHit = (ally, day) => { if(!ally || !day.base) return 0; const A = ALLY[allyKind(ally.id)]; return Math.round(A.hit(day, A.p[ally.lv]/100)); };
+const loyaltyLevel = pts => LOYALTY.filter(([n])=>pts>=n).length;
+// On a companion's own page.
+function allyHTML(p){
+  const A = ALLY[allyKind(p.id)], lv = bondLevel(p.id), next = LOYALTY[lv];
+  return `<div class="loyal"><div class="loyaltop"><span class="label">Boss skill</span><b>${A.name}</b></div><span>${A.say(A.p[lv])}</span>
+    <span class="hint">${next ? `<b style="color:var(--gold)">As a ${next[1].toLowerCase()}${lv===2?' companion':''}:</b> ${A.p[lv]}% becomes ${A.p[lv+1]}%. ` : 'As strong as it gets. '}${state.profile.pet===p.id ? 'It helps you fight the weekly boss.' : 'Travel together to use it.'}</span></div>`;
+}
+// On the boss's page: who is helping, and how much they have done this week.
+function allyRowHTML(){
+  const def = currentCompanion(), X = R.boss;
+  if(!def) return `<p class="hint" style="margin:0">Travel with a companion and it will help you fight. Pick one on the Hero tab.</p>`;
+  const A = ALLY[allyKind(def.id)];
+  return `<div class="field"><label>Fighting beside you</label><div class="triprow">${petArt(def, 52)}<div class="cm"><b>${esc(petNick(def)||def.name)} · ${A.name}</b><p>${A.say(A.p[bondLevel(def.id)])}</p></div><b class="num" style="color:var(--gold)" aria-label="${fmt(X.help)} damage from companions this week">+${fmt(X.help)}</b></div>
+    <span class="hint">More loyalty makes the skill stronger. The companion you end a day with is the one that helped that day.</span></div>`;
+}
+// What it throws at the boss in the camp scene: [colour, highlight, pixels].
+const ALLY_SHOT = {
+  STR: ['#8a8a92','#c9c9d2',['.xxx.','xoxxx','xxxxx','xxxxx','.xxx.']], DEX: ['#68ba70','#d8ffd0',['x..x.','ox.ox','.ox.o','..x.x','...x.']], CON: ['#e49640','#ffe0b0',['xxxxx','xoxxx','xoxxx','.xxx.','..x..']],
+  INT: ['#64a2e6','#e0f2ff',['..x..','..o..','xooox','..o..','..x..']], WIS: ['#ae86e6','#fff6b0',['x...x','.xox.','.ooo.','.xox.','x...x']], CHA: ['#e676a6','#ffd6e8',['.x.x.','xoxxx','xxxxx','.xxx.','..x..']], HEARTH: ['#f7a531','#ffe9a0',['x.x.x','.....','.xxx.','xooox','.xxx.']],
+};
+/* ============ The morning vow: one quest you promise to finish today ============ */
+// Keeping it lands a critical hit on the boss (double damage, up to a share of its health) and earns a few embers. Missing it costs nothing.
+const VOW = { cap:.1, embers:10 };
+function newVows(){ state.vows = { days:{}, old:0 }; }   // days: which quest was vowed. old: kept vows whose quest was deleted since
+function cleanVows(v){ for(const k in v.days) if(typeof v.days[k]!=='string' || !v.days[k]) delete v.days[k]; }
+const vowCrit = (dmg, hp) => Math.min(dmg, Math.round(hp*VOW.cap));
+const vowKept = (k, e) => { const id = state.vows.days[k]; return !!id && ((e||{})[id]||0) > 0; };
+const vowTask = k => { const id = state.vows.days[k]; return id ? state.tasks.find(t=>t.id===id && isActive(t,k)) || null : null; };
+const canVow = k => state.tasks.filter(t=>isActive(t,k) && !isSide(t) && dueOn(t,k) && !((state.log[k]||{})[t.id]>0));
+// You can change your mind until you finish the first quest of the day.
+const vowOpen = k => !vowTask(k) || !Object.keys(state.log[k]||{}).length;
+// Deleting a quest keeps the vows you kept with it.
+function purgeVows(id){ const V = state.vows; for(const k in V.days) if(V.days[k]===id){ if(vowKept(k, state.log[k])) V.old++; delete V.days[k]; } }
+
+const SEAL_PX = ['....rrrr....','..rrrrrrrr..','.rrddddddrr.','.rdrrrrrrdr.','rrdrrrrgrdrr','rrdrrrggrdrr','rrdgrggrrdrr','rrdgggrrrdrr','.rdrggrrrdr.','.rrddddddrr.','..rrrrrrrr..','....rrrr....'];
+function sealArt(width, kept){
+  const C = kept ? { r:'#a5281c', d:'#7e1c14', g:'#ffe9a0' } : { r:'#3a302b', d:'#2a2320', g:'#3a302b' }, px = [];
+  SEAL_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x, y, kept && ch==='r' && x+y<8 ? '#d2452f' : C[ch]]); }));
+  return `<svg width="${width}" height="${width}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`;
+}
+const vowPrize = () => R.boss.def && !R.boss.dead ? `a critical hit on ${R.boss.def.name}` : `${VOW.embers} embers`;
+function vowHTML(){
+  const k = R.today, t = vowTask(k);
+  if(!t) return canVow(k).length ? `<button class="vow" data-act="vow">${sealArt(36)}<span class="vm"><b>Make today’s vow</b><small>Promise one quest. Keep it for ${esc(vowPrize())}.</small></span><em>Choose${svg('right')}</em></button>` : '';
+  if(vowKept(k, state.log[k])) return `<div class="vow kept">${sealArt(36, true)}<span class="vm"><b>Vow kept</b><small>${esc(t.name)} · +${VOW.embers} embers</small></span></div>`;
+  const inner = `${sealArt(36, true)}<span class="vm"><small>Today’s vow</small><b>${esc(t.name)}</b></span>`;
+  return vowOpen(k) ? `<button class="vow made" data-act="vow">${inner}<em>Change${svg('right')}</em></button>` : `<div class="vow made">${inner}</div>`;
+}
+function vowSheet(){
+  const k = R.today, list = canVow(k), cur = state.vows.days[k], X = R.boss, fight = X.def && !X.dead; if(!vowOpen(k) || !list.length) return;
+  const worth = t => { const xp = Math.round(possibleXP(t)*(R.nextMult[t.id]||1)); return vowCrit(isWeekly(t) ? xp*BOSS.weekly : xp, X.hp); };
+  openSheet(`<div class="label" style="color:var(--gold)">The morning vow</div><h2>What will you finish today?</h2>
+    <p style="margin:0">Pick the one quest that matters most. Keeping your word lands ${esc(fight ? vowPrize() : 'you '+vowPrize())}.</p>
+    <div class="vowlist">${list.map(t=>{ const s = skillById(t.skill); return `<button type="button" class="${t.id===cur?'on':''}" data-vow="${esc(t.id)}" aria-pressed="${t.id===cur}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isWeekly(t)?' · Weekly':''}</small></span>${fight ? `<em class="num">${t.type==='tiers'?'up to ':''}+${fmt(worth(t))} damage</em>` : ''}</button>`; }).join('')}</div>
+    <p class="hint" style="margin:0">${fight ? `A critical hit deals up to double damage. A kept vow also earns ${VOW.embers} embers. ` : ''}You can change it until you finish your first quest of the day. If the day gets away from you, nothing is lost.</p>
+    ${cur && vowTask(k) ? '<button class="btn block" id="f-novow">No vow today</button>' : ''}<button class="btn block" id="f-cancel">Close</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet;
+    const set = id => { closeSheet(); if(todayKey()!==k){ newDay(); return toast('A new day has begun', 'Make your vow for today.', 'sun'); }
+      mutate(()=>{ if(id) state.vows.days[k] = id; else delete state.vows.days[k]; }); if(!id) return;
+      const el = $('.vow'), r = el && el.getBoundingClientRect(); if(el){ el.classList.add('stamp'); Fx.burst(r.left+30, r.top+r.height/2, ['#d2452f','#a5281c','#ffe9a0'], 18, 180); } sfx('level'); };
+    root.querySelectorAll('[data-vow]').forEach(b=>b.onclick = ()=>set(b.dataset.vow));
+    const no = root.querySelector('#f-novow'); if(no) no.onclick = ()=>set('');
   });
 }
 function defaultState(){
@@ -3950,7 +4057,7 @@ function demoState(){
   const s = defaultState(); const t = todayKey();
   s.profile.name = 'Sample Hero'; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
-  const days = 26; s.created = addDays(t, -days);
+  const days = 26; s.created = addDays(t, -days); s.profile.petSince = addDays(t,-12); s.travelLog = [{ pet:'p_cat', from:addDays(t,-12) }];
   for(let i=days; i>=1; i--){
     const k = addDays(t, -i), e = {}, dow = parseKey(k).getDay();
     if(dow===1 || dow===3 || dow===5) e.q_strength = 1; else if(rnd() < .6 || i<=4) e.q_cardio = 1;
@@ -3967,7 +4074,8 @@ function demoState(){
   s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:620, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
   s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
-  { const wk = weekStart(t); s.boss = { from: addDays(wk,-14), weeks:{ [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk }; }
+  { const wk = weekStart(t); s.boss = { from: addDays(wk,-14), weeks:{ [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', seen:wk, ally:addDays(wk,-14) }; }
+  s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
 }
@@ -4014,15 +4122,16 @@ function cleanBackup(x, free){
   if(isObj(x)) return Object.fromEntries(Object.entries(x).map(([k,v])=>[stripped(k), cleanBackup(v, free || FREE_TEXT.includes(k))]));
   return x;
 }
-// Egg, shields, camp, trips and boss: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
+// Egg, shields, camp, trips, boss and vows: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','trips','boss','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['trips',newTrips],['boss',newBoss],['egg',newEgg]]){
+  for(const k of ['shields','camp','trips','boss','vows','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['trips',newTrips],['boss',newBoss],['vows',newVows],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
     if(key==='boss') cleanBoss(had);
+    if(key==='vows') cleanVows(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && SPR[e.sprite]); }
   }
@@ -4191,6 +4300,9 @@ function achDefs(){
     {id:'boss1',   name:'Giant Slayer',        desc:'Beat a weekly boss',                icon:'sword',  tier:'bronze', meta:true, test:m=>m.bosses>=1},
     {id:'boss10',  name:'Bane of Beasts',      desc:'Beat 10 weekly bosses',             icon:'skull',  tier:'silver', meta:true, test:m=>m.bosses>=10},
     {id:'bossall', name:'Trophy Hall',         desc:'Beat every kind of boss',           icon:'crown',  tier:'gold',   meta:true, test:m=>m.bossKinds>=BOSSES.length},
+    {id:'vow1',    name:'Word of Honor',       desc:'Keep a morning vow',                icon:'quill',  tier:'bronze', meta:true, test:m=>m.vows>=1},
+    {id:'vow10',   name:'Oathkeeper',          desc:'Keep 10 morning vows',              icon:'quill',  tier:'silver', meta:true, test:m=>m.vows>=10},
+    {id:'vow50',   name:'Unbreakable Vow',     desc:'Keep 50 morning vows',              icon:'crown',  tier:'gold',   meta:true, test:m=>m.vows>=50},
     {id:'titles5', name:'Titled',              desc:'Earn 5 titles',                     icon:'crown',  tier:'bronze', meta:true, test:m=>m.titles>=5},
     {id:'titles10',name:'Renowned',            desc:'Earn 10 titles',                    icon:'crown',  tier:'silver', meta:true, test:m=>m.titles>=10},
     {id:'titles15',name:'Legend of Many Names',desc:'Earn 15 titles',                    icon:'crown',  tier:'gold',   meta:true, test:m=>m.titles>=15},
@@ -4199,7 +4311,7 @@ function achDefs(){
 }
 
 function compute(){
-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.trips) newTrips(); if(!state.boss) newBoss();
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows();
   const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
   let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
   for(const k in state.log) if(k < start) start = k;
@@ -4211,7 +4323,7 @@ function compute(){
   const skillXP = {}, skillQty = {}, skillCount = {}, skillBest = {}, skillStreak = {};
   state.skills.forEach(s=>{ skillXP[s.id]=0; skillQty[s.id]={}; skillCount[s.id]=0; skillBest[s.id]=0; skillStreak[s.id]=0; });
   const SH = RULES.shields; let shN = SH.start, shPts = 0; const shUsed = [];   // streak shields
-  let earnedE = 0;   // embers from quests
+  let earnedE = 0, vows = state.vows.old;   // embers from quests, and vows kept
   const days = {}, ach = {}, petDates = {}, sideDone = {};
   let uChar = 0; const uSkill = {}, uAb = {};   // progress in full days, earned day by day
   const c = { quests:0, bestStreak:0, medals:{bronze:0,silver:0,gold:0}, weekMedals:{bronze:0,silver:0,gold:0}, perfect:0, sideDone:0, dayRun:0, bestDayRun:0, maxLevelUps:0, maxWS:0, allSkillsDay:false, level:1, total:0, skillQty, skillCount };
@@ -4234,6 +4346,7 @@ function compute(){
       const saved = tasks.filter(t=>!noMedal(t) && isActive(t,k) && dueOn(t,k) && !(e[t.id]>0) && streak[t.id] >= SH.guard && !(t.oneOf && didGroup.has(t.oneOf)));
       if(saved.length){ shielded = true; shN--; shUsed.push({ k, saved: saved.map(t=>[t.name, streak[t.id]]) }); }
     }
+    if(vowKept(k, e)){ vows++; if(k >= state.camp.from) earnedE += VOW.embers; }
     const daily = sched ? tasks.filter(t=>!noMedal(t) && isActive(t,k)) : [], rest = daily.length > 0 && !daily.some(t=>dueOn(t,k));   // nothing due all day
     let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0, levelUps = 0;
     for(const t of tasks){
@@ -4305,15 +4418,16 @@ function compute(){
   for(const id in state.pets) if(!petDates[id]) petDates[id] = state.pets[id].date || today;
   if(!state.travelLog) state.travelLog = [{ pet: state.profile.pet || '', from: today }];
   const loyalty = {}, TL = state.travelLog;
-  for(const k in days){ if(k >= today) continue; const pts = MEDAL_POINTS[days[k].medal]; if(!pts) continue;
-    let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(who) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+  for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(!who) continue;
+    if(petDates[who]) days[k].ally = { id:who, lv:loyaltyLevel(loyalty[who]||0) };   // who fought beside you, as loyal as they were that morning
+    const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
+  const res = { loyalty, vows, today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, camp: campState(days, cur, earnedE, today), supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
   res.boss = bossState(days, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
-  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: Object.keys(state.trips.finds).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length };
+  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: Object.keys(state.trips.finds).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, vows };
   meta.titles = titleDefs(res).filter(t=>t.ok).length;
   state.achSeen = state.achSeen || {};
   for(const d of defs) if(d.meta && !ach[d.id] && d.test(meta)){ ach[d.id] = state.achSeen[d.id] || today; state.achSeen[d.id] = ach[d.id]; }
@@ -4477,6 +4591,7 @@ function viewToday(){
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="coin ${x} ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${x[0].toUpperCase()}</span>`).join('')}</div>
     </div>
   </div></section>
+  ${isToday ? vowHTML() : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','class="chev"')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
@@ -4541,7 +4656,7 @@ function questRow(t, k, d, opt){
   return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
     <div class="sigil">${svg(s.icon)}</div>
     <div class="qmain"><div class="qname">${esc(t.name)}</div>
-      <div class="qmeta">${meta}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? `<span class="tag ${(opt.week||0)>=perWeek(t)?'met':''}">${opt.week||0}/${perWeek(t)} this week</span>` : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
+      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Vow</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? `<span class="tag ${(opt.week||0)>=perWeek(t)?'met':''}">${opt.week||0}/${perWeek(t)} this week</span>` : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
     ${ctrl}</div></article>`;
 }
 
@@ -5034,7 +5149,7 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  const farCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9;
+  const farCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, running = false, seen = true;
   const mix = (a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), css = c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
@@ -5131,7 +5246,7 @@ const Camp = (()=>{
   }
   const bossX = () => Math.round(W*.72);
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<520, x = bossX()-21+(hurt ? Math.round(Math.sin(dt/28)*2.4*(1-dt/520)) : 0), y = HOR-boss.maxY+2+Math.round((1-R.boss.left/R.boss.hp)*6)+(moving ? Math.round(Math.sin(s*1.1)) : 0);   // it sinks behind the trees as it weakens
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, x = bossX()-21+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2+Math.round((1-R.boss.left/R.boss.hp)*6)+(moving ? Math.round(Math.sin(s*1.1)) : 0);   // it sinks behind the trees as it weakens
     g.drawImage(boss.base,x,y); if(!moving || s%5.3>.16) g.drawImage(boss.glow,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(boss.pale,x,y); g.globalAlpha = 1; }
   }
   function aurora(s){
@@ -5176,6 +5291,12 @@ const Camp = (()=>{
       if(moving){ if(t>blinkAt+140) blinkAt = t+2200+Math.random()*3200; else if(t>blinkAt) put(pet.lids,1); }
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1,y1+y+1,'#fff6b0',a); });
     }
+    // the companion's attack, on its way to the boss
+    shots = shots.filter(o=>t < o.at+SHOT);
+    for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const [c1,c2,rows] = ALLY_SHOT[o.kind], x0 = W*.27+8, y0 = 54, at = v => [x0+(bossX()-x0)*v, y0+(36-y0)*v-Math.sin(v*Math.PI)*16], [x,y] = at(q);
+      for(let i=1;i<5;i++){ const [a,b] = at(Math.max(0,q-i*.05)); spot(a,b,i%2?c1:c2,.8-i*.16); }
+      const px = Math.round(x), py = Math.round(y), each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(px+i-2, py+j-2, ch); }));
+      g.fillStyle = '#100a08'; each((a,b)=>{ g.fillRect(a-1,b,3,1); g.fillRect(a,b-1,1,3); }); each((a,b,ch)=>spot(a, b, ch==='o'?c2:c1)); }
     if(!shC){ shC = document.createElement('canvas'); shC.width = 11; shC.height = 12; const c = shC.getContext('2d'); for(const [x,y,col] of shieldPixels()){ c.fillStyle = col; c.fillRect(x,y,1,1); } }
     for(let i=0;i<R.shield.n;i++){ const x = Math.round(W*.85)+[-18,6,-28,16][i%4]; oval(x+5.5, 79, 6, 1.4, '#000', .3); g.drawImage(shC,x,67); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,68,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
@@ -5213,9 +5334,15 @@ const Camp = (()=>{
     seen = true; draw(performance.now()); start();
   }
   function cheer(){ if(STILL.matches || !W) return; hopAt = performance.now(); parts = parts.filter(p=>!p.heart); if(pet) for(let i=0;i<3;i++) parts.push({ heart:true, x:W*.27-4+(i-1)*11, y:38+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
-  // Your quest lands: the boss flashes and shakes, and the damage floats up.
-  function hit(n){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); Fx.burst(at.x, at.y, ['#ff7a5c','#ffe9a0','#e5452e'], 14, 200);
-    if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num'; el.setAttribute('aria-hidden','true'); el.textContent = '−'+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
+  // Your quest lands: the boss flashes and shakes, and the damage floats up. A kept vow makes it a critical hit.
+  function hit(n, crit){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); hitLen = crit ? 900 : 520; Fx.burst(at.x, at.y, crit ? ['#fff6b0','#f2cd78','#ff7a5c'] : ['#ff7a5c','#ffe9a0','#e5452e'], crit ? 40 : 14, crit ? 340 : 200); damage(at, n, crit ? 'crit' : ''); }
+  const SHOT = 560;
+  // The companion joins in a moment later with its own attack.
+  function strike(kind, n){
+    if(!W || !cv.isConnected) return; const wait = STILL.matches ? 0 : 420, fly = STILL.matches ? 0 : SHOT; if(fly) shots.push({ kind, at:performance.now()+wait });
+    setTimeout(()=>{ const at = view==='today' && pointOf('boss'); if(!at) return; hitAt = performance.now(); hitLen = 520; const [c1,c2] = ALLY_SHOT[kind]; Fx.burst(at.x, at.y, [c1,c2], 12, 180); damage({ x:at.x-26, y:at.y+6 }, n, 'ally', c1); }, wait+fly); }
+  function damage(at, n, cls, col){
+    if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num '+cls; if(col) el.style.color = col; el.setAttribute('aria-hidden','true'); el.textContent = (cls==='crit' ? 'Critical! −' : '−')+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
   function onBoss(e){ if(!boss || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-bossX())<=17 && y<56; }
   const eggX = () => Math.round(W*.27 + (W*.58 - W*.27)*.6);
   function onEgg(e){ if(R.egg.hatched || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-eggX())<=11 && y>56; }
@@ -5223,7 +5350,7 @@ const Camp = (()=>{
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = { fire:[.58,.86], tent:[.85,.72], garden:[.08,.9], forge:[.7,.8], tower:[.43,.6], boss:[.72,.42] }[id]; return { x:r.left+r.width*x, y:r.top+r.height*y }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*.58, y:r.top+r.height*.82 } : null; }
-  return { mount, cheer, hit, onBoss, firePoint, onEgg, onTent, pointOf };
+  return { mount, cheer, hit, strike, onBoss, firePoint, onEgg, onTent, pointOf };
 })();
 
 /* ============ Sparks & sound ============ */
@@ -5272,10 +5399,13 @@ function winPoint(b, e){ const r = b.getBoundingClientRect(); return e && e.clie
 function questWin(pt, id){ const t = state.tasks.find(x=>x.id===id), c = `rgb(${AB_RGB[abilityOf(t && t.skill)]})`; Fx.burst(pt.x, pt.y, [c,c,'#ffe9a0'], 16); Fx.flyTo(pt.x, pt.y, Camp.firePoint(), ['#f7a531','#ffe9a0'], 6); Camp.cheer(); sfx('check'); }
 
 /* ============ Celebrations ============ */
-function snapshot(){ return { lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
+function snapshot(){ return { lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, vows:R.vows, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead, help:R.boss.help, crit:R.boss.crit }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
 function celebrate(before){
   const after = snapshot(), T = titleDefs(R);
-  if(!before.boss.dead && after.boss.k===before.boss.k && after.boss.dmg>before.boss.dmg && view==='today') Camp.hit(after.boss.dmg-before.boss.dmg);
+  if(!before.boss.dead && after.boss.k===before.boss.k && after.boss.dmg>before.boss.dmg && view==='today'){   // your hit first, then the companion's
+    const all = after.boss.dmg-before.boss.dmg, help = after.boss.dead ? 0 : Math.max(0, Math.min(all-1, after.boss.help-before.boss.help));
+    Camp.hit(all-help, after.boss.crit>before.boss.crit); if(help) Camp.strike(allyKind(state.profile.pet||''), help); }
+  if(after.vows > before.vows) toast('Vow kept', `You kept your word. +${VOW.embers} embers.`, 'quill');
   const newTitles = T.filter(t=>t.ok && !before.titles.has(t.id));
   const improved = state.skills.filter(s=>(after.skills[s.id]||1) > (before.skills[s.id]||1));
   if(after.lvl > before.lvl) showCelebration({ kind:'level', kicker:'Level up', art:shieldArt(after.lvl), what:`You reached level ${after.lvl}`, more:improved.map(s=>`${s.name} is now level ${after.skills[s.id]}`), titles:newTitles.map(t=>t.name) });
@@ -5412,6 +5542,7 @@ function purgeQuest(id){
   if(state.camp && state.camp.keep == null) state.camp.keep = embers();
   if(state.trips && state.trips.keep == null) state.trips.keep = R.supplies + state.trips.extra;
   for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if(!w.won && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
+  purgeVows(id);
   state.tasks = state.tasks.filter(x=>x.id!==id);
   for(const k in state.log){ delete state.log[k][id]; if(!Object.keys(state.log[k]).length) delete state.log[k]; }
   for(const k in (state.amounts||{})){ delete state.amounts[k][id]; if(!Object.keys(state.amounts[k]).length) delete state.amounts[k]; }
@@ -5714,7 +5845,7 @@ function petSheet(id){
   openSheet(`<div class="label" style="color:var(--gold)">${got ? (p.rare?'Shiny companion':'Companion') : 'Not yet found'}</div><h2 id="f-pettitle">${got ? esc(petTitle(p)) : '???'}</h2>
     ${got ? `<button type="button" class="petbig petpet ${p.form}" id="f-petpet" aria-label="${esc(petTitle(p))}" style="align-self:center">${petArt(p, 200)}</button>` : `<div class="petbig ${p.form}" style="align-self:center">${petArt(p, 200, true)}</div>`}
     ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
-    ${got ? loyaltyHTML(p) : ''}
+    ${got ? loyaltyHTML(p) + allyHTML(p) : ''}
     ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home from the Quests page.'}</p>` : ''}
     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span>${label}</button>`).join('')}</div></div>` : ''}
     ${got ? `<div class="field" id="f-namebox" hidden><label for="f-petname">Name your ${esc(p.name)}</label><input id="f-petname" maxlength="20" value="${esc(petNick(p))}" placeholder="e.g. Whiskers" autocomplete="off"></div>
@@ -5838,7 +5969,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newTrips(); newBoss();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newTrips(); newBoss(); newVows();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
@@ -5885,6 +6016,7 @@ document.addEventListener('click', e=>{
   else if(a==='gather') gather();
   else if(a==='camp') campSheet();
   else if(a==='boss') bossSheet();
+  else if(a==='vow') vowSheet();
   else if(a==='trips') tripSheet();
   else if(a==='trip-back') welcomeTrip();
   else if(a==='build') buildCamp(id);
@@ -5974,6 +6106,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, mayReload, supplies, sendTrip, BOSSES, BOSS, TRIPS, FINDS, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, mayReload, supplies, sendTrip, ALLY, allyKind, VOW, BOSSES, BOSS, TRIPS, FINDS, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>

@@ -20,6 +20,7 @@ document.addEventListener('click', e=>{
   else if(a==='gather') gather();
   else if(a==='camp') campSheet();
   else if(a==='boss') bossSheet();
+  else if(a==='vow') vowSheet();
   else if(a==='trips') tripSheet();
   else if(a==='trip-back') welcomeTrip();
   else if(a==='build') buildCamp(id);

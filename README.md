@@ -63,6 +63,10 @@ Choose a companion to travel with you from the Hero tab. It appears on your char
 
 A new boss stands behind your camp every week, Monday to Sunday. Every XP you earn deals 1 damage, and weekly quests hit twice as hard. Its health comes from your own quests on the day it arrives. Beating it earns embers and, the first time, a camp scene or a portrait frame. If the week runs out, it just leaves. The next one is a little tougher after a win and a little easier after a loss.
 
+**Companion skills:** the companion you travel with fights too. Its skill comes from its ability: Strength repeats part of your hardest hit, Dexterity boosts small quests, Constitution rewards streaks, Intelligence gets stronger through the week, Wisdom adds damage on medal days, and Charisma rewards training different skills. Starters and hatched companions boost everything a little. More loyalty makes every skill stronger.
+
+**The morning vow:** pick one daily or weekly quest you promise to finish today. Keeping it lands a critical hit on the boss (up to double damage, at most a tenth of its health) and earns 10 embers. You can change it until you finish your first quest of the day. Missing it costs nothing.
+
 ## Make your own version
 
 This is a single web page with no server and no accounts.
