@@ -38,6 +38,7 @@ const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{})
 function purgeQuest(id){
   if(state.camp && state.camp.keep == null) state.camp.keep = embers();
   if(state.trips && state.trips.keep == null) state.trips.keep = R.supplies + state.trips.extra;
+  for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if(!w.won && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
   state.tasks = state.tasks.filter(x=>x.id!==id);
   for(const k in state.log){ delete state.log[k][id]; if(!Object.keys(state.log[k]).length) delete state.log[k]; }
   for(const k in (state.amounts||{})){ delete state.amounts[k][id]; if(!Object.keys(state.amounts[k]).length) delete state.amounts[k]; }

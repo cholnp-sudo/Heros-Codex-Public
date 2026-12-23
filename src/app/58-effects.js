@@ -44,9 +44,10 @@ function winPoint(b, e){ const r = b.getBoundingClientRect(); return e && e.clie
 function questWin(pt, id){ const t = state.tasks.find(x=>x.id===id), c = `rgb(${AB_RGB[abilityOf(t && t.skill)]})`; Fx.burst(pt.x, pt.y, [c,c,'#ffe9a0'], 16); Fx.flyTo(pt.x, pt.y, Camp.firePoint(), ['#f7a531','#ffe9a0'], 6); Camp.cheer(); sfx('check'); }
 
 /* ============ Celebrations ============ */
-function snapshot(){ return { lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
+function snapshot(){ return { lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
 function celebrate(before){
   const after = snapshot(), T = titleDefs(R);
+  if(!before.boss.dead && after.boss.k===before.boss.k && after.boss.dmg>before.boss.dmg && view==='today') Camp.hit(after.boss.dmg-before.boss.dmg);
   const newTitles = T.filter(t=>t.ok && !before.titles.has(t.id));
   const improved = state.skills.filter(s=>(after.skills[s.id]||1) > (before.skills[s.id]||1));
   if(after.lvl > before.lvl) showCelebration({ kind:'level', kicker:'Level up', art:shieldArt(after.lvl), what:`You reached level ${after.lvl}`, more:improved.map(s=>`${s.name} is now level ${after.skills[s.id]}`), titles:newTitles.map(t=>t.name) });
@@ -60,6 +61,7 @@ function celebrate(before){
   }
   if(after.shields > before.shields) toast('Streak shield earned', `You now have ${after.shields}. It guards your streaks by itself.`, 'shield');
   for(const d of R.defs) if(R.ach[d.id] && !before.ach.has(d.id)) toast('Achievement', d.name, d.icon);
+  if(!claimBoss()) bossNews();
 }
 const shieldArt = n => `<div class="lvl-shield xl"><span class="n num">${n}</span></div>`;
 function medalDrop(m){

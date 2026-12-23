@@ -11,7 +11,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 
 ## Working cheaply
 - Search first, then read only the part you need. Don't read `15-sprite-art.js` (20k tokens of pixels) or all of `05-styles.css` (17k).
-- One feature per chat. Put a new feature in its own file, such as `src/app/25-boss.js`.
+- One feature per chat. Put a new feature in its own file, as `src/app/25-boss.js` does.
 - Add tests to `tests/tests.js` instead of writing one-off scripts. Take one or two screenshots for looks only.
 
 ## Map: `src/app/`, joined in name order into one script
@@ -19,11 +19,12 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 |---|---|
 | 05-styles.css, 09-page.html | Styles and the empty page |
 | 10-basics.js | `RULES`, icons, dates, `esc`, `fmt` |
-| 15-sprite-art.js | Pixel art as text grids (`SPR`) |
+| 15-sprite-art.js, 16-boss-art.js | Pixel art as text grids (`SPR`); bosses and portrait frames |
 | 18-companions.js | Drawing sprites, `petDefs()`, names, tiers |
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
+| 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, trophies (scenes are drawn in 55, `THEMES`) |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
 | 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |
@@ -42,4 +43,4 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 - Clocks can jump: handle the phone's clock going backwards.
 
 ## Testing
-Start the `tests` server in `.claude/launch.json` and open `http://localhost:8123/tests/`. It takes about 10 seconds and prints one line, also in `window.result`. `?only=word` runs matching tests. To see that a new test catches a bug, build the old version elsewhere and pass `?app=../folder/`. `preview.html` shows the sample save. Real iPhones, sound and offline use can't be tested here.
+Start the `tests` server in `.claude/launch.json` and open `http://localhost:8123/tests/`. It takes about 10 seconds and prints one line, also in `window.result`. `?only=word` runs matching tests. To see that a new test catches a bug, build the old version elsewhere and pass `?app=../folder/`. `preview.html` shows the sample save. Boss tests depend on the weekday: set `at` before Monday to keep a boss's health fixed. Real iPhones, sound and offline use can't be tested here.

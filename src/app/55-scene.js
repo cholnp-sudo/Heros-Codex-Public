@@ -19,9 +19,12 @@ const Camp = (()=>{
   const GROUND = { winter:[204,214,228], spring:[92,128,72], summer:[96,126,60], autumn:[128,96,54] };
   const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16);
   const FIRE = [[6,'#7a1c10'],[12,'#c9301c'],[19,'#ec6a22'],[25,'#f7a531'],[31,'#ffe9a0']];
+  // Scenes won from bosses: what they do to the sky, hills, trees and ground.
+  const THEMES = { caps:{ sky:[98,58,150], far:[78,58,124], near:[44,36,74], ground:[70,88,92], amt:.42 }, aurora:{ sky:[26,66,104], far:[70,100,140], near:[26,50,70], ground:[204,214,228], amt:.3, season:'winter' }, cinder:{ sky:[140,48,34], far:[74,44,48], near:[36,24,28], ground:[84,66,64], amt:.45 } };
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
+  const farCv = document.createElement('canvas'); let theme = '', boss = null, bossKey = '', hitAt = -1e9;
   let W = 0, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, running = false, seen = true;
   const mix = (a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), css = c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
@@ -30,10 +33,10 @@ const Camp = (()=>{
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), key = W + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
-    season = seasonOf(now.getMonth());
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), key = W + bossScene() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
+    theme = bossScene(); const TH = THEMES[theme]; season = TH && TH.season || seasonOf(now.getMonth());
     let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
-    const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]), [top,bot,far,near] = [1,2,3,4].map(n=>mix(A[n],B[n],t)); dark = A[5]+(B[5]-A[5])*t;
+    const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]); dark = A[5]+(B[5]-A[5])*t; const dim = c => c.map(v=>v*(1-dark*.62)), [top,bot,far,near] = [1,2,3,4].map(n=>{ const c = mix(A[n],B[n],t); return TH ? mix(c, dim([,TH.sky,TH.sky.map(v=>v*1.25),TH.far,TH.near][n]), n>2 ? .7 : TH.amt) : c; });
     bg.width = W; bg.height = H; const b = bg.getContext('2d'), R1 = seeded('camp'), im = b.createImageData(W,H);
     for(let y=0;y<HOR+4;y++) for(let x=0;x<W;x++){ const q = y/(HOR+4)*12, n = Math.floor(q)+(q%1 > BAYER[(y%4)*4+x%4] ? 1 : 0), c = mix(top,bot,n/12), o = (y*W+x)*4; im.data[o]=c[0]; im.data[o+1]=c[1]; im.data[o+2]=c[2]; im.data[o+3]=255; }
     b.putImageData(im,0,0);
@@ -42,11 +45,21 @@ const Camp = (()=>{
     else { const p = ((h+24-17.5)%24)/13; disc(W*(.08+.84*p), 32-Math.sin(p*Math.PI)*20, 6, '#ece6cf', true); }
     const cap = mix(far,[236,240,248],.55-dark*.25);
     for(let x=0;x<W;x++){ const y = Math.round(50 - 17*Math.abs(Math.sin(x*.031+.8)) - 5*Math.abs(Math.sin(x*.11+2))); b.fillStyle = css(far); b.fillRect(x,y,1,H-y); if(y<43){ b.fillStyle = css(cap); b.fillRect(x,y,1,Math.round((43-y)*.5)+(x*7%3>1?1:0)); } }
+    if(theme==='cinder'){ const cx = Math.round(W*.47);   // a volcano on the horizon
+      for(let y=15;y<HOR+6;y++){ const w = Math.round(5+(y-15)*.95+Math.sin(y*1.7)); b.fillStyle = css(mix(far,[20,12,16],.45)); b.fillRect(cx-w,y,w*2+1,1); b.fillStyle = css(mix(far,[20,12,16],.2)); b.fillRect(cx-w,y,Math.round(w*.6),1); }
+      for(const [dx,len,dir] of [[-3,20,-.5],[1,32,.18],[4,14,.7]]) for(let i=0;i<len;i++){ b.fillStyle = i<len*.3 ? '#ffc861' : i<len*.7 ? '#ec6a22' : '#a5281c'; b.fillRect(Math.round(cx+dx+i*dir+Math.sin(i*.9)),16+i,i<len*.5?2:1,1); }
+      b.fillStyle = '#ffe9a0'; b.fillRect(cx-4,15,9,1); for(const [r,a] of [[16,.1],[10,.14],[6,.2]]){ b.fillStyle = `rgba(255,120,40,${a})`; b.beginPath(); b.arc(cx,14,r,0,6.3); b.fill(); } }
+    // everything so far is behind the boss, everything after stands in front
+    farCv.width = W; farCv.height = H; farCv.getContext('2d').drawImage(bg,0,0); b.clearRect(0,0,W,H);
     const snowy = season==='winter';
     for(let x=-3;x<W+4;){ const th = 11+Math.floor(R1()*13), base = HOR+3;
+      if(theme==='caps'){ const cw = 3+Math.floor(R1()*4), hue = R1()<.5, cap = mix(near, hue ? [64,190,190] : [170,84,190], .5), top = base-th; b.fillStyle = css(mix(near,[200,190,220],.35)); b.fillRect(x-1,top+3,3,th-3);
+        for(let y=0;y<4;y++){ const w = Math.min(cw+1, Math.round((cw+1)*Math.sqrt((y+1)/4))); b.fillStyle = css(y ? cap : mix(cap,[255,255,255],.25)); b.fillRect(x-w,top+y,w*2+1,1); }
+        b.fillStyle = hue ? '#a8fff0' : '#ffc4f6'; b.fillRect(x-cw+1,top+2,1,1); b.fillRect(x+1,top+1,1,1); b.fillRect(x+cw-1,top+3,1,1); x += 6+Math.floor(R1()*6); continue; }
+      if(theme==='cinder'){ b.fillStyle = css(near); b.fillRect(x,base-th,1,th); b.fillRect(x-1,base-Math.round(th*.4),3,Math.round(th*.4)); for(const [q,d] of [[.3,1],[.5,-1],[.68,1]]) for(let i=1;i<4;i++) b.fillRect(x+d*i,base-Math.round(th*q)-i,1,1); x += 5+Math.floor(R1()*6); continue; }
       for(let y=0;y<th;y++){ const w = Math.floor((y%5)*.7 + y*.27); b.fillStyle = css(near); b.fillRect(x-w, base-th+y, w*2+1, 1); if(snowy && y%5===0 && y>0){ b.fillStyle = css(mix(near,[220,228,240],.5-dark*.25)); b.fillRect(x-w-1, base-th+y-1, 2+w, 1); } }
       x += 5+Math.floor(R1()*6); }
-    const gr = shade(GROUND[season]);
+    const gr = shade(TH ? TH.ground : GROUND[season]);
     for(let x=0;x<W;x++){ const y = HOR + Math.round(1.5*Math.sin(x*.06)+1); b.fillStyle = css(gr); b.fillRect(x,y,1,H-y); b.fillStyle = css(mix(gr,[255,255,255],.12)); b.fillRect(x,y,1,1); }
     for(let n=0;n<W*.9;n++){ const x = Math.floor(R1()*W), y = HOR+5+Math.floor(R1()*(H-HOR-6)); b.fillStyle = css(mix(gr, R1()<.5?[0,0,0]:[255,255,255], .12)); b.fillRect(x,y,snowy?2:1,snowy?1:2); }
     // what you have built, back to front
@@ -97,6 +110,25 @@ const Camp = (()=>{
     pet = { base, rim, lids, twinkle, glow: L.glow, minY, maxY, split: Math.round(minY+(maxY-minY)*.58) };
   }
 
+  // The boss: haze over the body, eyes kept bright, and a pale copy for the flash when it is hit.
+  function loadBoss(){
+    const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
+    const name = 'boss_'+X.def.id; bossArt(X.def.id, 40); const px = sprSVG.last.out, eyes = hdGrid(name), layer = ()=>{ const c = document.createElement('canvas'); c.width = c.height = 42; return c; };
+    const base = layer(), glow = layer(), pale = layer(), b = base.getContext('2d'), e = glow.getContext('2d'), p = pale.getContext('2d'); let maxY = 0;
+    for(const [x,y,c] of px){ b.fillStyle = c; b.fillRect(x+1,y+1,1,1); p.fillStyle = '#ffd9c8'; p.fillRect(x+1,y+1,1,1); maxY = Math.max(maxY,y); if((eyes[y]||[])[x]==='e'){ e.fillStyle = SPR[name].e; e.fillRect(x+1,y+1,1,1); } }
+    b.globalCompositeOperation = 'source-atop'; b.fillStyle = `rgba(18,18,48,${.12+dark*.36})`; b.fillRect(0,0,42,42);
+    boss = { base, glow, pale, maxY };
+  }
+  const bossX = () => Math.round(W*.72);
+  function drawBoss(t, s, moving){
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<520, x = bossX()-21+(hurt ? Math.round(Math.sin(dt/28)*2.4*(1-dt/520)) : 0), y = HOR-boss.maxY+2+Math.round((1-R.boss.left/R.boss.hp)*6)+(moving ? Math.round(Math.sin(s*1.1)) : 0);   // it sinks behind the trees as it weakens
+    g.drawImage(boss.base,x,y); if(!moving || s%5.3>.16) g.drawImage(boss.glow,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(boss.pale,x,y); g.globalAlpha = 1; }
+  }
+  function aurora(s){
+    const a = .12+.5*dark; for(const [y0,amp,sp,c1,c2] of [[9,5,.25,'#58f0a8','#3aa0d8'],[17,4,-.18,'#8a7cff','#d070e8']]) for(let x=0;x<W;x++){ const y = y0+amp*Math.sin(x*.045+s*sp)+2*Math.sin(x*.13-s*sp*1.7), k = .55+.45*Math.sin(x*.21+s*.6);
+      g.fillStyle = c1; g.globalAlpha = a*k; g.fillRect(x,Math.round(y),1,4); g.globalAlpha = a*k*.55; g.fillRect(x,Math.round(y)+4,1,4); g.fillStyle = c2; g.globalAlpha = a*k*.35; g.fillRect(x,Math.round(y)-5,1,5); } g.globalAlpha = 1;
+  }
+
   function stepFire(){
     const lit = R.camp.lit, fl = campLv('fire'), tall = lit ? 7+fl*.8+ratio*(19-fl*.6) : 3, wide = lit ? 3+fl*.2+ratio*4.5 : 1.5, mid = (FW-1)/2;
     for(let x=0;x<FW;x++) heat[(FH-1)*FW+x] = Math.abs(x-mid)<=wide ? 36 : 0;
@@ -108,10 +140,11 @@ const Camp = (()=>{
   const spot = (x,y,c,a)=>{ g.globalAlpha = a==null?1:Math.max(0,Math.min(1,a)); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),1,1); g.globalAlpha = 1; };
 
   function draw(t){
-    if(!W) return; paintBackdrop(); loadPet();
+    if(!W) return; paintBackdrop(); loadPet(); loadBoss();
     const s = t/1000, fx = Math.round(W*.58), fy = 78, flick = .9+Math.random()*.2, moving = !STILL.matches;
-    g.imageSmoothingEnabled = false; g.drawImage(bg,0,0);
+    g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
     const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p)); spot(x,y,'#fff',a); if(big && a>.6){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
+    if(theme==='aurora') aurora(s); drawBoss(t, s, moving); g.drawImage(bg,0,0);
     // firelight on the ground
     const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow));
     // logs, stones, flames
@@ -148,6 +181,10 @@ const Camp = (()=>{
     parts = parts.filter(p=>(p.life -= 1/FPS)>0);
     for(const p of parts){ p.x += p.vx/FPS; p.y += p.vy/FPS; if(p.heart){ g.globalAlpha = Math.min(1,p.life*2); g.fillStyle = p.c; HEART.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch==='x') g.fillRect(Math.round(p.x)+i,Math.round(p.y)+j,1,1); })); g.globalAlpha = 1; } else spot(p.x,p.y,p.c,p.life); }
     // season
+    if(theme==='caps' || theme==='cinder'){   // glowing spores, or ash rising from the volcano
+      while(drift.length < 14) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = 14;
+      for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3; d.y -= d.v*(theme==='caps'?.2:.45); if(d.y<0){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
+      return; }
     const want = season==='winter' ? 30 : season==='summer' ? (dark>.4 ? 9 : 0) : 9;
     while(drift.length < want) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = Math.min(drift.length,want);
     for(const d of drift){
@@ -166,12 +203,16 @@ const Camp = (()=>{
     seen = true; draw(performance.now()); start();
   }
   function cheer(){ if(STILL.matches || !W) return; hopAt = performance.now(); parts = parts.filter(p=>!p.heart); if(pet) for(let i=0;i<3;i++) parts.push({ heart:true, x:W*.27-4+(i-1)*11, y:38+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
+  // Your quest lands: the boss flashes and shakes, and the damage floats up.
+  function hit(n){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); Fx.burst(at.x, at.y, ['#ff7a5c','#ffe9a0','#e5452e'], 14, 200);
+    if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num'; el.setAttribute('aria-hidden','true'); el.textContent = '−'+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
+  function onBoss(e){ if(!boss || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-bossX())<=17 && y<56; }
   const eggX = () => Math.round(W*.27 + (W*.58 - W*.27)*.6);
   function onEgg(e){ if(R.egg.hatched || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-eggX())<=11 && y>56; }
   function onTent(e){ if(!e || !e.clientX) return false; const r = cv.getBoundingClientRect(); return (e.clientX-r.left)/r.width > .66; }
-  function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = { fire:[.58,.86], tent:[.85,.72], garden:[.08,.9], forge:[.7,.8], tower:[.43,.6] }[id]; return { x:r.left+r.width*x, y:r.top+r.height*y }; }
+  function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = { fire:[.58,.86], tent:[.85,.72], garden:[.08,.9], forge:[.7,.8], tower:[.43,.6], boss:[.72,.42] }[id]; return { x:r.left+r.width*x, y:r.top+r.height*y }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*.58, y:r.top+r.height*.82 } : null; }
-  return { mount, cheer, firePoint, onEgg, onTent, pointOf };
+  return { mount, cheer, hit, onBoss, firePoint, onEgg, onTent, pointOf };
 })();
 

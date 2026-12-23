@@ -59,6 +59,10 @@ When you first open the app you choose a starter companion: **Cat**, **Dog** or 
 
 Choose a companion to travel with you from the Hero tab. It appears on your character card.
 
+## The weekly boss
+
+A new boss stands behind your camp every week, Monday to Sunday. Every XP you earn deals 1 damage, and weekly quests hit twice as hard. Its health comes from your own quests on the day it arrives. Beating it earns embers and, the first time, a camp scene or a portrait frame. If the week runs out, it just leaves. The next one is a little tougher after a win and a little easier after a loss.
+
 ## Make your own version
 
 This is a single web page with no server and no accounts.
