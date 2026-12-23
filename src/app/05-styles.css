@@ -109,8 +109,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .bossmid .bar{height:7px;width:100%}
 .campbar .bossmid span{color:var(--fg);font-weight:700;line-height:1.2}
 .bar.hpfill>i{background:linear-gradient(180deg,#ff7a5c,var(--red-hi) 55%,var(--red-deep))}
-.bossbig{align-self:center;display:grid;place-items:center;width:210px;height:180px;background:radial-gradient(circle,rgba(229,69,46,.24),rgba(0,0,0,0) 68%)}
-.bossbig svg,.bosswon svg{image-rendering:pixelated}
+.bossbig{align-self:center;display:grid;place-items:center;width:220px;height:196px;background:radial-gradient(circle,rgba(229,69,46,.24),rgba(0,0,0,0) 68%)}
+.bossbig svg,.bossbig canvas,.bosswon svg{image-rendering:pixelated}
 .bossbig.dead{filter:grayscale(.85) brightness(.7)}
 .finds .on{border-color:var(--gold);background:rgba(217,173,85,.14)}
 .finds .on small{color:var(--gold)}

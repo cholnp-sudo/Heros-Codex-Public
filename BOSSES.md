@@ -18,7 +18,7 @@ The owner's idea: each week you choose the boss you want to fight. Suggested, no
 - **Relics.** Gear needs relics from the six bosses of today. So each new boss belongs to one of those six families and leaves its relic, plus its own trophy to mount at the camp. The poster shows both.
 - **The excuse could help you choose:** pick the one that sounds most like your week.
 
-**Order of work.** First the six bosses of today in 16-bit, then the board with those six and a first batch of new ones, then more in batches, as with the companions. The app's six stay.
+**Order of work.** The six bosses of today are redrawn in 16-bit. Next comes the board with those six and a first batch of new ones, then more in batches, as with the companions. The app's six stay.
 
 ## Hollow Knight
 | Boss | Our version | How it looks | The excuse it stands for | Trophy |

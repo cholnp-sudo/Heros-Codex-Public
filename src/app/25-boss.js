@@ -13,7 +13,15 @@ const BOSSES = [
   { id:'king',    name:'The Hollow King', kind:'frame', gift:'hollow', prize:'Hollow Crown frame', say:'He had great plans. He is still having them.' },
 ];
 const bossById = id => BOSSES.find(b=>b.id===id);
-const bossArt = (id, width, locked) => sprSVG('boss_'+id, { width, locked });
+const bossArt = (id, width, locked) => sprSVG('boss_'+id, { width, locked, n: width<100 ? 48 : 64 });
+// Sets the big picture on the boss screen moving, at the same size and place. It stops when the screen closes.
+function bossAlive(box, id){
+  const name = 'boss_'+id, still = box && box.querySelector('svg'); if(!still || STILL.matches) return;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), frames = [], from = performance.now(); let at = 0; cv.width = cv.height = 64; cv.style.cssText = `width:${still.getAttribute('width')}px;height:${still.getAttribute('width')}px`; cv.setAttribute('aria-hidden','true');
+  const paint = i => { const c = document.createElement('canvas'), q = c.getContext('2d'), P = modelPixels(name, {}, i); c.width = c.height = 64; q.fillStyle = 'rgba(0,0,0,.38)'; q.beginPath(); q.ellipse(32,62.2,24,1.6,0,0,6.3); q.fill(); for(const [x,y,col] of P.out.concat(P.open)){ q.fillStyle = col; q.fillRect(x,y,1,1); } return c; };
+  frames[0] = paint(0); g.drawImage(frames[0],0,0); still.replaceWith(cv);
+  (function step(t){ if(!cv.isConnected) return; const i = Math.floor(Math.max(0,t-from)/MODELS[name].ms*MOD_FRAMES)%MOD_FRAMES; if(i!==at){ at = i; frames[i] = frames[i] || paint(i); g.clearRect(0,0,64,64); g.drawImage(frames[i],0,0); } requestAnimationFrame(step); })(from);
+}
 function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', seen:'', ally: todayKey() }; }   // ally: companions help from this day on, so older weeks keep their result
 function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
 // Damage done to a week's boss, quest by quest, then what the companion (help) and kept vows (crit) add to it.
@@ -78,7 +86,7 @@ const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.tot
 function claimBoss(){
   const k = R.boss.due[0]; if(!k) return false;
   const w = state.boss.weeks[k], b = bossById(w.id), first = !R.boss.wins[b.id], e = bossPay(), now = k===R.boss.wk, h = now ? hoardMax(w) : hoardOf(w, bossHits(k, w, R.days).sum);
-  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 190)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`${b.kind==='scene' ? 'New camp scene' : 'New portrait frame'}: ${b.prize}`, 'Tap the boss bar on the Quests tab to use it.'] : []), `+1 ${gearById(b.id).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers by Sunday.` : `+${h} embers from its hoard`] : [])] });
+  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 192)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`${b.kind==='scene' ? 'New camp scene' : 'New portrait frame'}: ${b.prize}`, 'Tap the boss bar on the Quests tab to use it.'] : []), `+1 ${gearById(b.id).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers by Sunday.` : `+${h} embers from its hoard`] : [])] });
   mutate(()=>{ w.won = todayKey(); w.e = e; state.camp.got += e; }); return true;
 }
 // Says once who has arrived.
@@ -114,7 +122,7 @@ function bossSheet(){
   const X = R.boss, b = X.def; if(!b) return;
   const top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]), got = BOSSES.filter(x=>X.wins[x.id]).length, prize = !X.wins[b.id];
   openSheet(`<div class="label" style="color:var(--gold)">${X.dead ? 'Beaten this week' : `This week’s boss · ${bossDays(X.days)}`}</div><h2>${esc(b.name)}</h2>
-    <div class="bossbig ${X.dead?'dead':''}">${bossArt(b.id, 176)}</div>
+    <div class="bossbig ${X.dead?'dead':''}">${bossArt(b.id, 192)}</div>
     <p style="margin:0;text-align:center">${b.say}</p>
     ${X.dead ? `<p class="hint" style="margin:0;text-align:center">The next boss arrives on Monday, and winning never makes it tougher.</p>${hoardHTML()}` : `<div class="field"><div class="worth"><span class="label">Health</span><b class="num">${fmt(X.left)} of ${fmt(X.hp)}</b></div>${bar('bs-'+X.wk, X.left/X.hp*100, 'hpfill')}
       <span class="hint">Every XP you earn deals 1 damage. Weekly quests hit twice as hard. If the week runs out, it just leaves and you lose nothing.</span>
@@ -123,11 +131,11 @@ function bossSheet(){
     ${allyRowHTML()}
     ${top.length ? `<div class="field"><label>Hardest hits this week</label><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}${X.crit ? `<div><span>Critical hits from kept vows</span><b class="num" style="color:var(--gold)">${fmt(X.crit)}</b></div>` : ''}</div></div>` : ''}
     <div class="field"><label>Trophies · ${got} of ${BOSSES.length}</label><div class="finds">${BOSSES.map(x=>{ const n = X.wins[x.id], on = n && (x.kind==='scene' ? bossScene() : bossFrame())===x.gift;
-      return n ? `<button type="button" class="got ${on?'on':''}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 56)}<span>${x.prize}</span><small>${on ? 'In use' : x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></button>` : `<div>${bossArt(x.id, 56, true)}<span>Not beaten</span><small>${x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></div>`; }).join('')}</div>
+      return n ? `<button type="button" class="got ${on?'on':''}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></button>` : `<div>${bossArt(x.id, 48, true)}<span>Not beaten</span><small>${x.kind==='scene' ? 'Camp scene' : 'Portrait frame'}</small></div>`; }).join('')}</div>
       <span class="hint">${got ? 'Tap one to use it or put it away.' : 'Beat a boss to win its trophy.'} You can use one scene and one frame at a time.</span></div>
     ${gearBannerHTML()}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
+    root.querySelector('#f-cancel').onclick = closeSheet; settleBars(); if(!X.dead) bossAlive(root.querySelector('.bossbig'), b.id);
     root.querySelectorAll('[data-prize]').forEach(el=>el.onclick = ()=>{ const x = bossById(el.dataset.prize), B = state.boss; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render();
       root.querySelectorAll('[data-prize]').forEach(o=>{ const y = bossById(o.dataset.prize), on = B[y.kind]===y.gift; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); o.querySelector('small').textContent = on ? 'In use' : y.kind==='scene' ? 'Camp scene' : 'Portrait frame'; }); });
   });

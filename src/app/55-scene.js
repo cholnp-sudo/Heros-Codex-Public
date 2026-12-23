@@ -120,19 +120,20 @@ const Camp = (()=>{
     const tint = c => { const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(16,18,52,${dark*.34})`; q.fillRect(0,0,N,N); return c; }, far = {}; for(const [x,y] of P.out) far[y] = Math.max(far[y]||0, x);
     return pet.frames[i] = { base:tint(layer(P.out)), rim:layer(P.out.filter(([x,y])=>x===far[y]-1).map(([x,y])=>[x,y,'#ffb45c'])), open:layer(P.open), shut:tint(layer(P.shut)) }; }
 
-  // The boss: haze over the body, eyes kept bright, and a pale copy for the flash when it is hit.
+  // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
   function loadBoss(){
     const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
-    const name = 'boss_'+X.def.id; bossArt(X.def.id, 40); const px = sprSVG.last.out, eyes = hdGrid(name), layer = ()=>{ const c = document.createElement('canvas'); c.width = c.height = 42; return c; };
-    const base = layer(), glow = layer(), pale = layer(), b = base.getContext('2d'), e = glow.getContext('2d'), p = pale.getContext('2d'); let maxY = 0;
-    for(const [x,y,c] of px){ b.fillStyle = c; b.fillRect(x+1,y+1,1,1); p.fillStyle = '#ffd9c8'; p.fillRect(x+1,y+1,1,1); maxY = Math.max(maxY,y); if((eyes[y]||[])[x]==='e'){ e.fillStyle = SPR[name].e; e.fillRect(x+1,y+1,1,1); } }
-    b.globalCompositeOperation = 'source-atop'; b.fillStyle = `rgba(18,18,48,${.12+dark*.36})`; b.fillRect(0,0,42,42);
-    boss = { base, glow, pale, maxY };
+    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, MOD_N).maxY, frames:[] };
+  }
+  function bossStep(i){
+    if(boss.frames[i]) return boss.frames[i]; const P = modelPixels(boss.model, { n:MOD_N }, i), N = MOD_N+2, layer = (px, tint) => { const c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'); for(const [x,y,col] of px){ q.fillStyle = tint||col; q.fillRect(x+1,y+1,1,1); } return c; };
+    const base = layer(P.out), q = base.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(18,18,48,${.08+dark*.3})`; q.fillRect(0,0,N,N);
+    return boss.frames[i] = { base, shine:layer(P.out.filter(p=>P.glow[p[3]] && p[4]>=0)), eyes:layer(P.open), pale:layer(P.out, '#ffd9c8') };
   }
   const bossX = () => Math.round(W*.72);
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, x = bossX()-21+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2+Math.round((1-R.boss.left/R.boss.hp)*6)+(moving ? Math.round(Math.sin(s*1.1)) : 0);   // it sinks behind the trees as it weakens
-    g.drawImage(boss.base,x,y); if(!moving || s%5.3>.16) g.drawImage(boss.glow,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(boss.pale,x,y); g.globalAlpha = 1; }
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0), x = bossX()-25+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2-MODELS[boss.model].lift+Math.round((1-R.boss.left/R.boss.hp)*6);   // it sinks behind the trees as it weakens
+    g.drawImage(F.base,x,y); g.drawImage(F.shine,x,y); if(!moving || s%5.3>.16) g.drawImage(F.eyes,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(F.pale,x,y); g.globalAlpha = 1; }
   }
   function aurora(s){
     const a = .12+.5*dark; for(const [y0,amp,sp,c1,c2] of [[9,5,.25,'#58f0a8','#3aa0d8'],[17,4,-.18,'#8a7cff','#d070e8']]) for(let x=0;x<W;x++){ const y = y0+amp*Math.sin(x*.045+s*sp)+2*Math.sin(x*.13-s*sp*1.7), k = .55+.45*Math.sin(x*.21+s*.6);
@@ -240,7 +241,7 @@ const Camp = (()=>{
     setTimeout(()=>{ const at = view==='today' && pointOf('boss'); if(!at) return; hitAt = performance.now(); hitLen = 520; const [c1,c2] = ALLY_SHOT[kind]; Fx.burst(at.x, at.y, [c1,c2], 12, 180); damage({ x:at.x-26, y:at.y+6 }, n, 'ally', c1); }, wait+fly); }
   function damage(at, n, cls, col){
     if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num '+cls; if(col) el.style.color = col; el.setAttribute('aria-hidden','true'); el.textContent = (cls==='crit' ? 'Critical! −' : '−')+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
-  function onBoss(e){ if(!boss || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-bossX())<=17 && y<56; }
+  function onBoss(e){ if(!boss || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-bossX())<=21 && y<56; }
   const eggX = () => Math.round(W*.27 + (W*.58 - W*.27)*.6);
   function onEgg(e){ if(R.egg.hatched || !e || !e.clientX) return false; const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H; return Math.abs(x-eggX())<=11 && y>56; }
   function onTent(e){ if(!e || !e.clientX) return false; const r = cv.getBoundingClientRect(); return (e.clientX-r.left)/r.width > .66; }

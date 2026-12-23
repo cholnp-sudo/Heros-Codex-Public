@@ -6,6 +6,7 @@ A future feature, not started. `PLAN.md` says what it is and what has to be sett
 - ★ marks the suggested pick if a game gets only one item.
 - **Level:** 1 is a strong month or so. 2 is a season of effort. 3 is once in a lifetime.
 - Feats only count real habits, and only use what the app already records. "In a row" allows shields and rest days. Nothing earned is ever taken away.
+- **How you get it:** a chest drops into the camp, you open it, and the item is kept with the date the feat was completed. Details are in `PLAN.md`.
 - Item descriptions avoid story spoilers. Keep it that way, above all for the newest games.
 
 ## Games
