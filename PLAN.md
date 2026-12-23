@@ -12,7 +12,7 @@ Look and layout, round one: richer campfire scene, camp dock, one-row skills, qu
 Owner's choices: every boss win leaves a relic, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style.
 
 ## Under way
-- **16-bit companions.** The first tier and the level 10 tier are done. 24 companions are left, all in the level 15 tier (`TIER_POOLS` in 18-companions.js): 12 giants and monsters (titan, colossus, elderdragon, hydra, cerberus, cyclops, yeti, sauropod, lochness, kaiju, oni, emperorslime), then 12 magic folk and spirits (vampire, wingedeye, djinn, mindflayer, mermaid, centaur, fairy, dwarf, gnome, leprechaun, baku, tengu). So far they move only at the camp, not on the companion screens. Check `git log` and the open branches for the latest batch.
+- **16-bit companions.** The first tier and the level 10 tier are done. So are the legendary beasts and the giants of the level 15 tier. 12 companions are left (`TIER_POOLS` in 18-companions.js), the magic folk and spirits (vampire, wingedeye, djinn, mindflayer, mermaid, centaur, fairy, dwarf, gnome, leprechaun, baku, tengu). So far they move only at the camp, not on the companion screens. Check `git log` and the open branches for the latest batch.
 
 ## Next (the owner picks; one feature at a time)
 1. **The trail.** Suggested, not approved yet. Each silver or gold week moves the camp one stop to a new view. Camp, level and companions are always kept. It replaces the older idea of big seasons every few months, which the owner found too slow.
