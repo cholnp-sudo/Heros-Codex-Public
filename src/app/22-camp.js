@@ -19,7 +19,7 @@ const TENT_HOURS = [24,36,48,72], SHINY_LUCK = [1,1.5,2,3], CAMP_TOTAL = CAMP.re
 function newCamp(){ const t = todayKey(), c = state.created || t; state.camp = { from: c >= addDays(t,-3) ? c : t, pile:0, hours:0, at:Date.now(), rate:0, got:0, built:[] }; }
 // A building's level on day k, so upgrades never change days that are already over.
 const campLv = (id, k) => (state.camp.built||[]).reduce((n,b)=>b.id===id && (!k || b.k<=k) ? Math.max(n,b.l) : n, 0);
-const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3); };
+const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3) + skyOn('tortoise',k); };
 const shieldEvery = k => RULES.shields.every - (campLv('forge',k)>=2);
 const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0);
 const embers = () => R.camp.earned + state.camp.got - emberSpent();

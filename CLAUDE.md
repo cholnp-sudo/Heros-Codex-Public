@@ -27,6 +27,9 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, trophies (scenes are drawn in 55, `THEMES`) |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty. Added up in `bossHits()` (25) |
 | 27-vow.js | The morning vow: `VOW` numbers, card, screen, wax seal |
+| 28-stars.js | Star map: `SKY` constellations and gifts. `skyOn(id, day)` says whether a gift counts that day. Stars come from gold days in `compute()` |
+| 29-road.js | The road back: welcome and three lanterns after days away |
+| 29-tales.js | Stories: `TALES` text, endings and keepsakes, `taleDays()` |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
 | 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, trophies, hero |
@@ -45,4 +48,4 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 - Clocks can jump: handle the phone's clock going backwards.
 
 ## Testing
-Start the `tests` server in `.claude/launch.json` and open `http://localhost:8123/tests/`. It takes about 10 seconds and prints one line, also in `window.result`. `?only=word` runs matching tests. To see that a new test catches a bug, build the old version elsewhere and pass `?app=../folder/`. `preview.html` shows the sample save. Boss tests depend on the weekday: set `at` before Monday to keep a boss's health fixed. Real iPhones, sound and offline use can't be tested here.
+Start the `tests` server in `.claude/launch.json` and open `http://localhost:8123/tests/`. It splits the tests over four frames, takes about 10 seconds and prints one line, also in `window.result`. `?only=word` runs matching tests. To see that a new test catches a bug, build the old version elsewhere and pass `?app=../folder/`. `preview.html` shows the sample save. Boss tests depend on the weekday: set `at` before Monday to keep a boss's health fixed. Real iPhones, sound and offline use can't be tested here.

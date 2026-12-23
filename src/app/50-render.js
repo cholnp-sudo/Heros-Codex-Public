@@ -5,7 +5,7 @@ const DESK_SIDE = {
   today:    el => el.matches('.banner, .hero, .notes'),
   skills:   (el, i, kids) => kids[1] && kids[1].matches('.detailhead') ? i <= 4 :   // one skill: header, stats and calendar beside the list
             el.matches('.hero, .aboxes') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.aboxes')),
-  trophies: el => el.matches('.medalcount, .frame.week') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.medalcount')),
+  trophies: el => el.matches('.medalcount, .frame.week, .skybanner') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.medalcount')),
   hero:     el => el.matches('.profile, .stats'),
 };
 function deskLayout(){

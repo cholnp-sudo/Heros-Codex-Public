@@ -33,7 +33,7 @@ const Camp = (()=>{
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), key = W + bossScene() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown()], key = W + bossScene() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
     theme = bossScene(); const TH = THEMES[theme]; season = TH && TH.season || seasonOf(now.getMonth());
     let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
     const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]); dark = A[5]+(B[5]-A[5])*t; const dim = c => c.map(v=>v*(1-dark*.62)), [top,bot,far,near] = [1,2,3,4].map(n=>{ const c = mix(A[n],B[n],t); return TH ? mix(c, dim([,TH.sky,TH.sky.map(v=>v*1.25),TH.far,TH.near][n]), n>2 ? .7 : TH.amt) : c; });
@@ -144,6 +144,11 @@ const Camp = (()=>{
     const s = t/1000, fx = Math.round(W*.58), fy = 78, flick = .9+Math.random()*.2, moving = !STILL.matches;
     g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
     const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p)); spot(x,y,'#fff',a); if(big && a>.6){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
+    // the constellation you are filling, above the hills at night
+    if(sa){ const S = R.sky, p = S.cur && S.cur.lit ? S.cur : [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur; if(p){
+      const full = p.lit===p.n, P = starPoints(p.id).map(([x,y])=>[Math.round(W*.33+x*.56), Math.round(y*.56)+13]);
+      for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
+      P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
     if(theme==='aurora') aurora(s); drawBoss(t, s, moving); g.drawImage(bg,0,0);
     // firelight on the ground
     const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow));

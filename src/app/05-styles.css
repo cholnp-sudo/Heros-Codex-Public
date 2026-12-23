@@ -129,9 +129,50 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .vow em svg{width:14px;height:14px}
 .vow.stamp>svg{animation:stamp .4s cubic-bezier(.3,1.5,.5,1)}
 @keyframes stamp{from{transform:scale(2.6) rotate(-18deg);opacity:0}}
+.skyart{position:relative;display:inline-grid;place-items:center;flex:none}
+.skyart>svg{grid-area:1/1;image-rendering:pixelated}
+.skyart>svg:first-child{opacity:.13;filter:grayscale(1) sepia(1) hue-rotate(185deg) saturate(3.2) brightness(.95)}
+.skyart.full>svg:first-child{opacity:.55}
+.skymap{position:relative;overflow:hidden;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px 6px 34px;border:1px solid var(--line-hi);background:radial-gradient(120% 40% at 70% 30%,rgba(110,90,200,.35),transparent),radial-gradient(100% 30% at 20% 75%,rgba(50,110,190,.3),transparent),linear-gradient(180deg,#0a0e22,#141a3c 60%,#1c1f44)}
+.skymap.solo{display:grid;grid-template-columns:1fr;place-items:center;padding:16px}
+.skymap .dust{position:absolute;inset:0;width:100%;height:100%}
+.skymap button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 8px;border:1px solid transparent;min-width:0;text-align:center}
+.skymap button:nth-of-type(even){transform:translateY(24px)}
+.skymap button.on{border-color:rgba(159,180,255,.45);background:rgba(120,150,255,.08)}
+.skymap button>span:not(.skyart){font-family:var(--display);font-size:15px;line-height:1.15;color:#dfe6ff}
+.skymap small{font-size:13px;color:#9fb0e0}
+.skyinfo{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line-hi);background:#151110;position:sticky;bottom:0;z-index:2}
+.skyinfo>b{font-family:var(--display);font-size:18px;color:var(--gold-hi)}
+.skyinfo p{margin:0;font-size:14px;line-height:1.4}
+.vow.skybanner{border:1px solid rgba(120,150,255,.4);background:linear-gradient(90deg,#141a3c,#0f1228)}
+.vow.tale{border-style:solid;border-color:rgba(232,220,196,.28);background:rgba(232,220,196,.05)}
+.vow.tale .bar{margin-top:4px}
+.vow.tale.ready{border-color:var(--gold);background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));animation:glowpulse 2.4s ease-in-out infinite}
+@keyframes glowpulse{50%{box-shadow:0 0 18px rgba(217,173,85,.4)}}
+.tag.taletag{color:#e8dcc4;border-color:rgba(232,220,196,.5)}
+.page{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px;color:#2b1d12;background:radial-gradient(120% 90% at 50% 40%,#f1e4c3,#d9c295);border:1px solid #6b4b26;box-shadow:inset 0 0 28px rgba(107,75,38,.45)}
+.page .plate{align-self:stretch;display:grid;place-items:center;height:150px;border:1px solid #6b4b26;background:radial-gradient(circle at 50% 60%,rgba(var(--tint),.55),rgba(var(--tint),.12) 60%),#241a24}
+.page .plabel{margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7a4a1e}
+.page h3{margin:0;font-family:var(--display);font-size:22px;line-height:1.15;color:#3a2412}
+.page p{margin:0;font-size:17px;line-height:1.5}
+.page .drop::first-letter{font-family:var(--display);font-size:46px;line-height:.85;float:left;padding:4px 7px 0 0;color:#8e2418}
+.ask{margin:0;text-align:center;font-family:var(--display);font-size:18px;color:var(--gold-hi)}
+.book{display:flex;align-items:center;gap:14px;padding:12px;text-align:left;border:1px solid rgba(var(--tint),.45);background:linear-gradient(90deg,rgba(var(--tint),.18),rgba(var(--tint),.03))}
+.book>svg{flex:none}
+.book .vm b{font-family:var(--display);font-size:18px}
+.roadcard{display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 14px;text-align:left;border:1px solid rgba(247,165,49,.45);background:linear-gradient(180deg,rgba(247,165,49,.12),rgba(247,165,49,.03))}
+.roadpath{position:relative;align-self:stretch;display:grid;grid-template-columns:1fr 1fr 1fr;height:78px;padding-left:44px}
+.roadpath::before{content:"";position:absolute;left:0;right:0;bottom:22px;height:4px;background:repeating-linear-gradient(90deg,#7c5230 0 8px,transparent 8px 13px)}
+.roadpath .stop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}
+.roadpath small{font-size:12px;line-height:14px;font-weight:700;color:var(--gold)}
+.roadpath .walker{position:absolute;bottom:20px;z-index:1;line-height:0}
+.lamp.on{filter:drop-shadow(0 0 7px rgba(247,165,49,.8))}
+.lamps{display:flex;align-items:flex-end;gap:16px}
+@media (prefers-reduced-motion:reduce){.vow.tale.ready{animation:none}}
 .vowlist{display:flex;flex-direction:column;gap:8px}
 .vowlist button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px 8px 8px;text-align:left;border:1px solid var(--line);background:var(--inset)}
-.vowlist .sigil{flex:none}
+.vowlist .sigil,.vowlist button>svg{flex:none}
+.vowlist button>svg:last-child{width:16px;height:16px;color:var(--muted)}
 .vowlist .on{border-color:var(--gold);background:rgba(217,173,85,.12)}
 .vowlist em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.vow.stamp>svg{animation:none}}

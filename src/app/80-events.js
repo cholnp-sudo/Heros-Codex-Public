@@ -21,6 +21,10 @@ document.addEventListener('click', e=>{
   else if(a==='camp') campSheet();
   else if(a==='boss') bossSheet();
   else if(a==='vow') vowSheet();
+  else if(a==='sky') skySheet();
+  else if(a==='road') roadSheet();
+  else if(a==='tale') taleSheet();
+  else if(a==='tale-read') readNext();
   else if(a==='trips') tripSheet();
   else if(a==='trip-back') welcomeTrip();
   else if(a==='build') buildCamp(id);
@@ -70,7 +74,7 @@ document.addEventListener('click', e=>{
 // Roll over to a new day if the app stays open past midnight. True when the day changed.
 function newDay(){
   if(R.today === todayKey()) return false;
-  const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); shieldNews(); if(!claimBoss()) bossNews(); return true;
+  const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss()) bossNews(); return true;
 }
 // Reload by itself at most once every 10 minutes for the same version, in case the site is still handing out the old page.
 function mayReload(v){
@@ -101,7 +105,7 @@ function startApp(){
     checkForUpdate(false); refreshFriends(false); pullThumbs(); schedulePublish(); });
   window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
   render();
-  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); shieldNews(); if(!claimBoss()) bossNews(); }
+  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); roadNews(); shieldNews(); skyNews(); if(!claimBoss()) bossNews(); }
   setTimeout(()=>{ schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
 if(openSave()) startApp(); else rescueScreen();

@@ -9,7 +9,7 @@ function mutate(fn, evt){
 // Ability shinies: 1 in 1,000 per quest for that ability, only once that level's normal companion is found.
 function rollRarePet(task){
   const daily = state.tasks.filter(t=>t.skill===task.skill && !noMedal(t) && !t.deleted && isActive(t, viewDate) && dueOn(t, viewDate)).length;
-  const id = `p_${task.skill}_rare`, luck = SHINY_LUCK[campLv('tower')];
+  const id = `p_${task.skill}_rare`, luck = SHINY_LUCK[campLv('tower')]*(skyOn('fox', R.today) ? 1.25 : 1);
   if(!state.pets[id] && Math.random() < luck*RULES.rarePetChance / Math.max(1, daily)) state.pets[id] = { date: viewDate };
   const ab = abilityOf(task.skill);
   for(const lv of [5,10,15]){ const base = `p_ab_${ab}_${lv}`, sh = base + '_shiny';
