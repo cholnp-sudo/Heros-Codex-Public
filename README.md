@@ -20,9 +20,9 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 
 - **Quests** come in four kinds: **daily** (count toward your day's medal), **weekly** (aim for a few times a week; XP only), **side quests** (one-time; XP only), and **bubble quests** that log an amount, like 15 / 30 / 50 pages.
 - **Exercise group:** quests marked "counts as exercise" share one slot toward the day's medal. Do one; extras still earn XP.
-- **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up.
+- **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up, up to 160 XP: a longer list never asks for more.
 - **XP is set for you.** The app works out what a quest is worth from its name, how long it takes and how often you do it. Pick Quick, Medium or Big if it guesses wrong. Days already played keep the XP they earned.
-- **The camp:** quests earn embers, about 60 to 100 for finishing them all. The fire makes more while you're away, faster with longer streaks. Tap it to gather them, then build up the fire pit, tent, garden, forge and watchtower. Missing a day never costs embers.
+- **The camp:** quests earn embers, about 90 to 150 for finishing them all. The fire makes more while you're away, faster when you did more of your quests that day or the day before. Tap it to gather them, then build up the fire pit, tent, garden, forge and watchtower. A companion at full loyalty can get shiny colors for 10,000 embers. Missing a day never costs embers.
 - **Expeditions:** medal days earn supplies (1, 2 or 3). Spend them to send a companion you aren't traveling with on a trip of 4 hours, 12 hours or 2 days. They bring back embers, now and then an egg to hatch, and decorations for the camp. There are 45, some tied to a place or a season, and six can stand in the camp at once.
 - **The egg:** every hero starts with an egg by the campfire. Five days with at least one finished quest hatch it. They don't have to be in a row.
 - **Campfire:** your companion rests by a fire on the Quests page. The fire grows with the day's medal progress, the sky follows the clock and the weather follows the season.
@@ -64,7 +64,7 @@ Choose a companion to travel with you from the Hero tab. It appears on your char
 
 ## The weekly boss
 
-A boss stands behind your camp, and you have seven days to beat it. Every XP you earn deals 1 damage, and weekly quests hit twice as hard. Its health comes from your own quests on the day it arrives. Beating it earns embers and, the first time, a camp scene or a portrait frame. If the seven days run out, it just leaves. Each win in a place makes its next boss a little tougher, and a loss makes the next ones a little easier. A new quest is all bonus for its first two weeks: it deals damage without adding health. Past about eight medium daily quests, more quests never add health either.
+A boss stands behind your camp, and you have seven days to beat it. Every XP you earn deals 1 damage, and weekly quests hit twice as hard. Its health comes from your own quests on the day it arrives. Beating it earns embers and, the first time, a camp scene or a portrait frame. If the seven days run out, it just leaves. Each win in a place makes its next boss a little tougher, and a loss makes the next ones a little easier. If you did much less than planned in your last fights, the next boss comes down to match. A new quest is all bonus for its first two weeks: it deals damage without adding health. Past about eight medium daily quests, more quests never add health either.
 
 **The hoard:** beat the boss early and a chest of embers stands open in the camp for the rest of the seven days. Every 10 damage adds 1 ember, up to what you had planned for the week. Resting is fine too.
 

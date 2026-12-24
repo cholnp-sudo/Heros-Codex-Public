@@ -6,6 +6,7 @@ const RULES = {
   streakLong:  {days: 7, bonus: 0.20},
   shields: {start: 1, max: 2, every: 5, guard: 7},   // begin with 1, hold up to 2, earn one per 5 medal days; used when a streak of 7+ days would break
   medals: {bronze: 0.50, silver: 0.75, gold: 0.90},
+  dayCap: 160,          // a day never asks for more XP than this, about eight medium quests, however long the list is
   rarePetChance: 1/1000  // per quest completed, for that skill's rare companion
 };
 const DEMO = !!window.XP_DEMO;

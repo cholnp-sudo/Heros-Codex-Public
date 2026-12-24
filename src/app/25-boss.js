@@ -3,9 +3,10 @@
 // In the save each fight stands in boss.weeks under its first day (older ones under their Monday), and runs to fightEnd().
 // Its health is settled when it arrives, from the quests you have then. If the seven days run out, it just leaves.
 // Health is a share of a normal week. Each win in a place makes that place's next boss a little tougher (tough, up to toughMax wins), and each loss eases every boss for good.
+// Someone who does much less than planned gets a boss to match (recentForm): ease of what the last fights show, but never under low of a normal week. It only ever makes a boss easier.
 // Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten boss never comes back. Its place rests for seven days from the win (rests), or for good once everyone there is beaten (cleared). A new quest adds nothing to health for its first weeks,
 // and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
-const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
+const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:RULES.dayCap, form:3, ease:.75, low:.2, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
 const streakEdge = n => n<BOSS.edgeFrom ? 0 : Math.min(BOSS.edgeMax, n*BOSS.edge);   // the extra damage of a quest on a streak of n days
 const winsAt = (id, before) => Object.keys(state.boss.weeks).filter(k=>state.boss.weeks[k].won && state.boss.weeks[k].place===id && (!before || k<before)).length, toughAt = (id, before) => 1+BOSS.tough*Math.min(BOSS.toughMax, winsAt(id, before));
 // place: where it lives (STOPS in 29-trail). weak and firm: the attribute that hits it harder and the one it resists, with soft and hard to say why (all 120 are in BOSSES.md). kind and gift: the trophy a first win gives. fam: the boss whose crafting material it leaves (the first six leave their own). excuse: what it stands for, on its poster (25-bounty.js).
@@ -215,6 +216,12 @@ function bossPlan(k, end){
     return Math.min(BOSS.dayCap*n, p + wk*BOSS.weekly/2*n/7); };
   return sum(bonusQuests(k)) || sum(new Set());
 }
+// How hard you really hit lately, as damage for seven days: the average of your last three fights in which you did something. Endless until there are two, so it can only make a boss easier.
+function recentForm(past, days){
+  const L = []; for(let i=past.length-1; i>=0 && L.length<BOSS.form; i--){ const k = past[i], w = state.boss.weeks[k], end = fightEnd(k), sum = bossHits(k, w, days).sum; let n = 0;
+    for(let d = w.at; d <= end; d = addDays(d,1)) if(days[d] && !(days[d].away && !days[d].xp)) n++;
+    if(sum > 0 && n) L.push(sum/n*7); }
+  return L.length>1 ? L.reduce((a,b)=>a+b,0)/L.length : Infinity; }
 // Embers in the hoard of a beaten boss: 1 for every 10 damage past its health, up to what you had planned. Bosses from before the hoard have no plan saved.
 const hoardMax = w => w && w.plan ? Math.max(0, Math.floor((w.plan-w.hp)/BOSS.hoard)) : 0;
 const hoardOf = (w, dmg) => Math.max(0, Math.min(hoardMax(w), Math.floor((dmg-w.hp)/BOSS.hoard)));
@@ -244,7 +251,7 @@ function bossState(days, today){
     // Health may still change on the day it arrives, while you are setting up quests. After that it is fixed.
     if(!w.hp || (plan && bossHits(wk, w, days).sum < w.hp)){
       const share = Math.max(BOSS.least, BOSS.share - BOSS.down*past.filter(k=>!beat(k)).length)*(w.place ? toughAt(w.place, wk) : 1);   // easier after one gets away, a little tougher for each win in this place
-      w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
+      w.hp = Math.max(BOSS.minHp, Math.round(Math.min(plan*share, Math.max(plan*BOSS.low, recentForm(past, days)*BOSS.ease))/5)*5); w.plan = Math.round(plan);
     }
   }
   const after = addDays(wk, 7+((w && w.wait)||0)), restNext = !!w && !!w.won && (roam || done) && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests

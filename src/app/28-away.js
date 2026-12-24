@@ -9,7 +9,8 @@ function cleanAway(A){ A.list = A.list.filter(x=>isObj(x) && realDay(x.from) && 
 const awayAt = k => state.away.list.find(x=>x.from<=k && (!x.to || k<=x.to)) || null, restDay = k => (state.conditions[k]||[]).includes(REST), awayOn = k => restDay(k) || !!awayAt(k);
 const quietDay = k => awayOn(k) && !didAny(k);   // away and nothing finished: a boss waits as well
 // What a run of days adds up to for its week. Each: earned, possible, and for a day away without a medal, asked (what was possible that day).
-function weekOf(L){
+function weekOf(L){ const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
+function addWeek(L){
   let e = 0, p = 0, all = 0, asked = 0, n = 0;
   for(const d of L){ all += d.earned; if(d.asked != null){ asked += d.asked; continue; } e += d.earned; p += d.possible; if(d.possible) n++; }
   return asked && n<AWAY.least ? { e:all, p:p+asked } : { e, p }; }

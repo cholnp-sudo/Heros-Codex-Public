@@ -48,7 +48,7 @@ function boardSheet(){
     ${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
     <div class="field book120">${lrow('Book of bosses', '', `${got} of ${BOSSES.length} beaten`)}${bookHTML(X)}</div>
-    ${how(c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at))}
+    ${how('A boss’s health fits the quests you have. If you did less in your last fights, it comes down to match.', c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at))}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
     root.querySelectorAll('[data-fight]').forEach(el=>el.onclick = ()=>chooseBoss(el.dataset.fight));

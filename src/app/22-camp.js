@@ -7,7 +7,7 @@ function newEgg(){
 // Shields work from the day they arrive; streaks lost before that stay lost.
 function newShields(){ state.shields = { from: todayKey(), seen: '' }; }
 /* ============ The camp: embers, the fire and what you build ============ */
-const EMBERS = { fullDay:100, dayCap:2.5, base:1, heat:4, heatDays:14 };   // every quest at its biggest earns 100 (about 60 at the smallest sizes); the fire makes 1 to 5 an hour depending on streaks
+const EMBERS = { fullDay:150, oldDay:100, dayCap:2.5, base:.5, heat:1.5 };   // every quest at its biggest earns 150 (about 90 at the smallest sizes; 100 before state.fair.from); the fire makes half an ember to 2 an hour, by how much of today or yesterday was done
 const CAMP = [
   { id:'fire',   name:'Fire pit',    icon:'flame',  cost:[60,200,500,1100,2200], eff:l=>`The fire makes ${50*l}% more embers.` },
   { id:'tent',   name:'Tent',        icon:'home',   cost:[100,350,900],          eff:l=>`The fire holds ${TENT_HOURS[l]} hours of embers while you’re away.${l>1?' Two companions can be out on trips.':''}` },
@@ -21,7 +21,7 @@ function newCamp(){ const t = todayKey(), c = state.created || t; state.camp = {
 const campLv = (id, k) => (state.camp.built||[]).reduce((n,b)=>b.id===id && (!k || b.k<=k) ? Math.max(n,b.l) : n, 0);
 const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3) + skyOn('tortoise',k); };
 const shieldEvery = k => RULES.shields.every - (campLv('forge',k)>=2);
-const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent();
+const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent() + shineSpent();
 const fireHours = () => TENT_HOURS[campLv('tent')] + 4*gearLv('yeti');   // how long the fire can burn before it waits for you
 const embers = () => R.camp.earned + state.camp.got - emberSpent();
 // The fire keeps the rate it had when you left. Time only counts up to what the camp can hold.

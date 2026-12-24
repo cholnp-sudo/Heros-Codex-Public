@@ -251,7 +251,7 @@ function starterPal(sprite){
     out[k] = [th + dh, Math.max(0, Math.min(100, s * ts / Math.max(1, as))), Math.max(6, Math.min(92, l + (tl - al)))]; }
   return out;
 }
-const petLook = def => ({ shiny: !!def.rare, aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0 });
+const petLook = def => ({ shiny: !!def.rare || shines(def.id), aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0 });
 function petArt(def, width, locked){ return sprSVG(def.sprite, { width, locked, ...petLook(def) }); }
 // Rest day is more than a label: streaks wait that day (28-away.js).
 const COND_PACK = 2, OLD_CONDITIONS = ['poisoned','exhausted','happy'], DEFAULT_CONDITIONS = () => [

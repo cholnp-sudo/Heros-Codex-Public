@@ -43,7 +43,7 @@ function demoState(){
   const s = defaultState(); const t = todayKey();
   s.profile.name = 'Sample Hero'; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
-  const days = 26; s.created = addDays(t, -days); s.profile.petSince = addDays(t,-12); s.travelLog = [{ pet:'p_cat', from:addDays(t,-12) }];
+  const days = 26; s.created = addDays(t, -days); s.profile.petSince = addDays(t,-12); s.travelLog = [{ pet:'p_cat', from:addDays(t,-22) }];
   for(let i=days; i>=1; i--){
     const k = addDays(t, -i), e = {}, dow = parseKey(k).getDay();
     if(dow===1 || dow===3 || dow===5) e.q_strength = 1; else if(rnd() < .6 || i<=4) e.q_cardio = 1;
@@ -57,6 +57,7 @@ function demoState(){
   s.log[addDays(t,-6)].s_museum = 1;
   s.log[t] = { q_create: 30 };
   s.egg = { sprite:'axolotl', from: addDays(t,-3) }; s.shields = { from: addDays(t,-8), seen: t };
+  s.fair = { from:s.created };
   s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:1020, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
   s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1), shellarch:addDays(t,-1), windmill:t }, away:{}, eggs:[], dry:{}, done:5 };
@@ -122,8 +123,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -135,6 +136,7 @@ function fillGaps(){
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
     if(key==='away') cleanAway(had);
+    if(key==='shine') cleanShine(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }

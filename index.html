@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Lwi0sw17lWWkLzihMOc/tLTUFpF8YHO/vDLA+393S14='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LUcmCBfEJ6DWyrdRUyXCADML1oMX+5YVDl8+nT7rXsk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1122,6 +1122,9 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .grip{flex:none;display:grid;place-items:center;width:52px;height:48px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grip i{width:18px;height:14px;background:repeating-linear-gradient(var(--gold) 0 2px,transparent 2px 6px)}
 .qgrid{width:100%;height:auto}.qgrid text{font:700 6px var(--body);fill:var(--muted)}
 .list>.qline{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 14px;text-align:left;border:0;border-top:1px solid var(--line);background:var(--panel);font-size:15px}.list>.qline:first-child{border-top:0}.qline .pxi{width:16px;height:16px;color:var(--muted);flex:none}.tskill .list>.qline{background:var(--inset)}
+/* Shiny colours for embers (22-shine.js), and the star on a shiny one found by luck */
+.shinebox{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);background:var(--panel)}.shinebox .cm{display:flex;flex-direction:column;gap:5px;min-width:0}.shinebox p{margin:0;font-size:14px;line-height:1.35;color:var(--muted)}.shinebox .btn{flex-direction:column;gap:3px;min-width:88px;padding:6px 12px}.shinebox small{display:flex;align-items:center;gap:7px;font-size:14px}.shinebox small .ember{width:8px;height:8px}.shinebox .btn:disabled{opacity:.55}.shinebox.dim>svg{opacity:.55}
+.pet{position:relative}.pet .luck{position:absolute;top:6px;right:6px;color:var(--gold-hi)}.pet .luck .pxi{width:16px;height:16px;display:block}
 </style>
 
 <div id="app"></div>
@@ -1139,11 +1142,12 @@ const RULES = {
   streakLong:  {days: 7, bonus: 0.20},
   shields: {start: 1, max: 2, every: 5, guard: 7},   // begin with 1, hold up to 2, earn one per 5 medal days; used when a streak of 7+ days would break
   medals: {bronze: 0.50, silver: 0.75, gold: 0.90},
+  dayCap: 160,          // a day never asks for more XP than this, about eight medium quests, however long the list is
   rarePetChance: 1/1000  // per quest completed, for that skill's rare companion
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-2232';
+const APP_VERSION = '2026.12.24-2255';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -2567,7 +2571,7 @@ function starterPal(sprite){
     out[k] = [th + dh, Math.max(0, Math.min(100, s * ts / Math.max(1, as))), Math.max(6, Math.min(92, l + (tl - al)))]; }
   return out;
 }
-const petLook = def => ({ shiny: !!def.rare, aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0 });
+const petLook = def => ({ shiny: !!def.rare || shines(def.id), aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0 });
 function petArt(def, width, locked){ return sprSVG(def.sprite, { width, locked, ...petLook(def) }); }
 // Rest day is more than a label: streaks wait that day (28-away.js).
 const COND_PACK = 2, OLD_CONDITIONS = ['poisoned','exhausted','happy'], DEFAULT_CONDITIONS = () => [
@@ -5618,7 +5622,7 @@ function newEgg(){
 // Shields work from the day they arrive; streaks lost before that stay lost.
 function newShields(){ state.shields = { from: todayKey(), seen: '' }; }
 /* ============ The camp: embers, the fire and what you build ============ */
-const EMBERS = { fullDay:100, dayCap:2.5, base:1, heat:4, heatDays:14 };   // every quest at its biggest earns 100 (about 60 at the smallest sizes); the fire makes 1 to 5 an hour depending on streaks
+const EMBERS = { fullDay:150, oldDay:100, dayCap:2.5, base:.5, heat:1.5 };   // every quest at its biggest earns 150 (about 90 at the smallest sizes; 100 before state.fair.from); the fire makes half an ember to 2 an hour, by how much of today or yesterday was done
 const CAMP = [
   { id:'fire',   name:'Fire pit',    icon:'flame',  cost:[60,200,500,1100,2200], eff:l=>`The fire makes ${50*l}% more embers.` },
   { id:'tent',   name:'Tent',        icon:'home',   cost:[100,350,900],          eff:l=>`The fire holds ${TENT_HOURS[l]} hours of embers while you’re away.${l>1?' Two companions can be out on trips.':''}` },
@@ -5632,7 +5636,7 @@ function newCamp(){ const t = todayKey(), c = state.created || t; state.camp = {
 const campLv = (id, k) => (state.camp.built||[]).reduce((n,b)=>b.id===id && (!k || b.k<=k) ? Math.max(n,b.l) : n, 0);
 const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3) + skyOn('tortoise',k); };
 const shieldEvery = k => RULES.shields.every - (campLv('forge',k)>=2);
-const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent();
+const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent() + shineSpent();
 const fireHours = () => TENT_HOURS[campLv('tent')] + 4*gearLv('yeti');   // how long the fire can burn before it waits for you
 const embers = () => R.camp.earned + state.camp.got - emberSpent();
 // The fire keeps the rate it had when you left. Time only counts up to what the camp can hold.
@@ -5655,6 +5659,34 @@ function eggPixels(warm, sprite){
   return px;
 }
 function eggArt(width, warm, sprite){ return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(eggPixels(warm, sprite))}</svg>`; }
+/* ============ Shiny colours for embers ============ */
+// Once a companion is as loyal as they get, embers buy it the look of a shiny one. It stays the same companion: its name, loyalty and boss skill don't change.
+// The shiny ones that turn up by luck are companions of their own (def.rare), and only they carry the star.
+const SHINE = { cost:10000 };
+function newShine(){ state.shine = { pets:{} }; }   // pets: id -> the day (k), what it cost (c), and off when it wears its own colours for now
+function cleanShine(s){ for(const id in s.pets){ const x = s.pets[id]; if(!isObj(x) || typeof x.k!=='string' || !(x.c>=0) || typeof x.c!=='number') delete s.pets[id]; } }
+const shineOf = id => ((state && state.shine || {}).pets || {})[id] || null, shines = id => { const x = shineOf(id); return !!x && !x.off; };
+const shineSpent = () => Object.values((state.shine||{}).pets||{}).reduce((a,x)=>a+x.c, 0);   // it stays spent when a skill and its companions are deleted
+const fullyLoyal = id => (R.loyalty[id]||0) >= LOYALTY[LOYALTY.length-1][0];
+const canShine = p => !!p && !p.rare && !!R.pets[p.id] && fullyLoyal(p.id) && !shineOf(p.id);
+const shineArt = (p, width) => sprSVG(p.sprite, { width, ...petLook(p), shiny:true });
+// On the companion's own page.
+function shineHTML(p){
+  if(p.rare) return ''; const x = shineOf(p.id); if(x) return switchRow('f-shine', !x.off, 'Shiny colors', `Since ${esc(niceDate(x.k))}`);
+  const loyal = fullyLoyal(p.id), rich = embers() >= SHINE.cost;
+  return `<div class="shinebox ${loyal?'':'dim'}">${shineArt(p, 72)}<div class="cm"><b>Shiny colors</b><p>${loyal ? 'New colors and a glow, for good.' : `For companions who are ${LOYALTY[LOYALTY.length-1][1].toLowerCase()}, the highest loyalty.`}</p>${loyal && !rich ? bar('sh-'+p.id, embers()/SHINE.cost*100, 'goldfill') : ''}</div><button type="button" class="btn ${loyal && rich ? 'gold' : ''}" id="f-makeshine" ${loyal && rich ? '' : 'disabled'} aria-label="Shiny colors for ${SHINE.cost} embers"><span>Buy</span><small><i class="ember"></i>${fmt(SHINE.cost)}</small></button></div>`; }
+function wireShine(root, p){
+  const b = root.querySelector('#f-makeshine'), s = root.querySelector('#f-shine');
+  if(b) b.onclick = ()=>{ if(!b.dataset.sure){ b.dataset.sure = 1; b.querySelector('span').textContent = 'Confirm'; return; } makeShiny(p.id); };   // it costs weeks of embers, so it asks once more
+  if(s) s.onchange = ()=>{ const x = shineOf(p.id); if(s.checked) delete x.off; else x.off = 1; save(); dataDirty = false; render(); petSheet(p.id); }; }
+function makeShiny(id){
+  const p = petDefs().find(x=>x.id===id); if(!canShine(p) || embers() < SHINE.cost) return; closeSheet();
+  mutate(()=>{ state.shine.pets[id] = { k:todayKey(), c:SHINE.cost }; });
+  showCelebration({ kind:'pet', kicker:'Something is shimmering', opened:'Shiny colors!', pet:p, what:petTitle(p) }); }
+// A line under the buildings of the camp, as soon as someone is loyal enough.
+function shineRow(){
+  const L = ownedPets().filter(canShine); if(!L.length) return ''; const p = L.find(q=>q.id===state.profile.pet) || L.sort((a,b)=>R.loyalty[b.id]-R.loyalty[a.id])[0];
+  return `<div class="camprow own"><div class="sigil">${svg('star')}</div><div class="cm"><b>Shiny colors</b><p>${esc(petNick(p) || p.name)} is as loyal as companions get${L.length>1 ? `, and ${many(L.length-1,'other')} too` : ''}.</p></div><button class="btn ${embers()>=SHINE.cost ? 'primary' : ''}" data-act="pet" data-id="${esc(p.id)}">View<small><i class="ember"></i>${fmt(SHINE.cost)}</small></button></div>`; }
 /* ============ More decorations: two from each place on the trail, three for each season, and six that move ============ */
 // Companions find them on any trip, next to the three that belong to it. place: only on trips sent while you camp there. season: only on trips sent in that season, every year. moves: how long one round of its movement takes, in ms.
 // at: where it likes to stand; when something is there already it takes the next free spot (decoSpots). tall: rather at the back. Drawn by its id in 55-items-places and 55-items-seasons.
@@ -5780,9 +5812,10 @@ function showTrip(){ const el = $('#triptag'); if(el) el.outerHTML = tripTagHTML
 // In the save each fight stands in boss.weeks under its first day (older ones under their Monday), and runs to fightEnd().
 // Its health is settled when it arrives, from the quests you have then. If the seven days run out, it just leaves.
 // Health is a share of a normal week. Each win in a place makes that place's next boss a little tougher (tough, up to toughMax wins), and each loss eases every boss for good.
+// Someone who does much less than planned gets a boss to match (recentForm): ease of what the last fights show, but never under low of a normal week. It only ever makes a boss easier.
 // Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten boss never comes back. Its place rests for seven days from the win (rests), or for good once everyone there is beaten (cleared). A new quest adds nothing to health for its first weeks,
 // and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
-const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
+const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:RULES.dayCap, form:3, ease:.75, low:.2, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
 const streakEdge = n => n<BOSS.edgeFrom ? 0 : Math.min(BOSS.edgeMax, n*BOSS.edge);   // the extra damage of a quest on a streak of n days
 const winsAt = (id, before) => Object.keys(state.boss.weeks).filter(k=>state.boss.weeks[k].won && state.boss.weeks[k].place===id && (!before || k<before)).length, toughAt = (id, before) => 1+BOSS.tough*Math.min(BOSS.toughMax, winsAt(id, before));
 // place: where it lives (STOPS in 29-trail). weak and firm: the attribute that hits it harder and the one it resists, with soft and hard to say why (all 120 are in BOSSES.md). kind and gift: the trophy a first win gives. fam: the boss whose crafting material it leaves (the first six leave their own). excuse: what it stands for, on its poster (25-bounty.js).
@@ -5992,6 +6025,12 @@ function bossPlan(k, end){
     return Math.min(BOSS.dayCap*n, p + wk*BOSS.weekly/2*n/7); };
   return sum(bonusQuests(k)) || sum(new Set());
 }
+// How hard you really hit lately, as damage for seven days: the average of your last three fights in which you did something. Endless until there are two, so it can only make a boss easier.
+function recentForm(past, days){
+  const L = []; for(let i=past.length-1; i>=0 && L.length<BOSS.form; i--){ const k = past[i], w = state.boss.weeks[k], end = fightEnd(k), sum = bossHits(k, w, days).sum; let n = 0;
+    for(let d = w.at; d <= end; d = addDays(d,1)) if(days[d] && !(days[d].away && !days[d].xp)) n++;
+    if(sum > 0 && n) L.push(sum/n*7); }
+  return L.length>1 ? L.reduce((a,b)=>a+b,0)/L.length : Infinity; }
 // Embers in the hoard of a beaten boss: 1 for every 10 damage past its health, up to what you had planned. Bosses from before the hoard have no plan saved.
 const hoardMax = w => w && w.plan ? Math.max(0, Math.floor((w.plan-w.hp)/BOSS.hoard)) : 0;
 const hoardOf = (w, dmg) => Math.max(0, Math.min(hoardMax(w), Math.floor((dmg-w.hp)/BOSS.hoard)));
@@ -6021,7 +6060,7 @@ function bossState(days, today){
     // Health may still change on the day it arrives, while you are setting up quests. After that it is fixed.
     if(!w.hp || (plan && bossHits(wk, w, days).sum < w.hp)){
       const share = Math.max(BOSS.least, BOSS.share - BOSS.down*past.filter(k=>!beat(k)).length)*(w.place ? toughAt(w.place, wk) : 1);   // easier after one gets away, a little tougher for each win in this place
-      w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
+      w.hp = Math.max(BOSS.minHp, Math.round(Math.min(plan*share, Math.max(plan*BOSS.low, recentForm(past, days)*BOSS.ease))/5)*5); w.plan = Math.round(plan);
     }
   }
   const after = addDays(wk, 7+((w && w.wait)||0)), restNext = !!w && !!w.won && (roam || done) && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
@@ -6120,7 +6159,7 @@ function boardSheet(){
     ${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
     <div class="field book120">${lrow('Book of bosses', '', `${got} of ${BOSSES.length} beaten`)}${bookHTML(X)}</div>
-    ${how(c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at))}
+    ${how('A boss’s health fits the quests you have. If you did less in your last fights, it comes down to match.', c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at))}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
     root.querySelectorAll('[data-fight]').forEach(el=>el.onclick = ()=>chooseBoss(el.dataset.fight));
@@ -6701,7 +6740,8 @@ function cleanAway(A){ A.list = A.list.filter(x=>isObj(x) && realDay(x.from) && 
 const awayAt = k => state.away.list.find(x=>x.from<=k && (!x.to || k<=x.to)) || null, restDay = k => (state.conditions[k]||[]).includes(REST), awayOn = k => restDay(k) || !!awayAt(k);
 const quietDay = k => awayOn(k) && !didAny(k);   // away and nothing finished: a boss waits as well
 // What a run of days adds up to for its week. Each: earned, possible, and for a day away without a medal, asked (what was possible that day).
-function weekOf(L){
+function weekOf(L){ const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
+function addWeek(L){
   let e = 0, p = 0, all = 0, asked = 0, n = 0;
   for(const d of L){ all += d.earned; if(d.asked != null){ asked += d.asked; continue; } e += d.earned; p += d.possible; if(d.possible) n++; }
   return asked && n<AWAY.least ? { e:all, p:p+asked } : { e, p }; }
@@ -6913,7 +6953,7 @@ function featDates(days, weeks, start, today, lv, sky){
   const kinds = Object.fromEntries(state.tasks.map(t=>[t.id, kindsOf(t)])), byKind = { craft:0, learn:0, kin:0, cook:0 }, count = {}, hot = {}, lost = {}, bond = {};
   for(let k = start; k <= today; k = addDays(k,1)){
     const d = days[k]; if(!d) continue; const did = Object.values(d.items).some(i=>i.val>0), waits = d.shielded || d.rest || k===today;
-    perfect = d.ratio>=1 ? perfect+1 : waits ? perfect : 0; if(perfect>=FEAT.perfect) give('roast', k);
+    perfect = d.full ? perfect+1 : waits ? perfect : 0; if(perfect>=FEAT.perfect) give('roast', k);
     run = did ? run+1 : waits ? run : 0; if(run>=FEAT.days) give('marshmallow', k);
     if(active>=FEAT.known && best>=RULES.minFullDay && d.xp>=best*FEAT.best) give('card', k); if(k!==today) best0 = best = Math.max(best, d.xp); else best = Math.max(best, d.xp);
     const next = did && active && gone>=FEAT.gone; if(did){ if(active && gone>=FEAT.away && !back) back = k; gone = 0; active++; first = first || k; } else if(d.possible>0 || d.away) gone++;
@@ -6926,7 +6966,7 @@ function featDates(days, weeks, start, today, lv, sky){
     if(vowKept(k, state.log[k]) && ++oaths>=FEAT.oaths) give('staff', k);
     if(d.medal==='gold' && ++golds>=FEAT.gold) give('armband', k); if(!'678'.includes(+k.slice(5,7))) summer = 0; else if(d.medal==='gold' && ++summer>=FEAT.summer) give('flamingo', k);
     // Coming back: a day with something due and nothing done, then what follows it. Two weeks away, then a run of days.
-    if(!did && !waits && d.possible>0 && active) after = 0; else if(d.ratio>=1){ if(after>=0 && ++after>=FEAT.after) give('giraffe', k); } else if(!waits) after = -1;
+    if(!did && !waits && d.possible>0 && active) after = 0; else if(d.full){ if(after>=0 && ++after>=FEAT.after) give('giraffe', k); } else if(!waits) after = -1;
     if(next){ home = true; homeRun = 0; } if(home){ homeRun = did ? homeRun+1 : waits ? homeRun : 0; if(homeRun>=FEAT.back) give('candle', k); }
     if(k.slice(5)==='01-01' && (did || k!==today)) newYears = did ? newYears+1 : 0; if(newYears>=FEAT.newYears) give('crown', k);
     if(d.ally && MEDAL_POINTS[d.medal] && k!==today){ bond[d.ally.id] = (bond[d.ally.id]||0)+MEDAL_POINTS[d.medal]; if(Object.values(bond).filter(n=>n>=LOYALTY[LOYALTY.length-1][0]).length>=FEAT.friends) give('duskhelm', k); }
@@ -7252,7 +7292,7 @@ const whenArrive = P => whenDay(arriveDay(P));
 // How far along the road the camp is, from 0 to 1, by the clock.
 const tripShare = P => { const end = parseKey(arriveDay(P)).getTime(), t0 = Math.min(+P.t||0, Date.now()); return Math.max(.08, Math.min(.92, (Date.now()-t0)/Math.max(1, end-t0))); };
 // This week so far, rated the way a week is.
-function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:dayPossible(k) } : { earned:0, possible:dayPossible(k) }); } const { e, p } = weekOf(L), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
+function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:askOf(k, dayPossible(k)) } : { earned:0, ...goalOf(k) }); } const { e, p } = weekOf(L), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
 
 // The fight that keeps you where you are.
 const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || state.trail.on>=X.wk); };
@@ -7346,7 +7386,7 @@ function demoState(){
   const s = defaultState(); const t = todayKey();
   s.profile.name = 'Sample Hero'; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
-  const days = 26; s.created = addDays(t, -days); s.profile.petSince = addDays(t,-12); s.travelLog = [{ pet:'p_cat', from:addDays(t,-12) }];
+  const days = 26; s.created = addDays(t, -days); s.profile.petSince = addDays(t,-12); s.travelLog = [{ pet:'p_cat', from:addDays(t,-22) }];
   for(let i=days; i>=1; i--){
     const k = addDays(t, -i), e = {}, dow = parseKey(k).getDay();
     if(dow===1 || dow===3 || dow===5) e.q_strength = 1; else if(rnd() < .6 || i<=4) e.q_cardio = 1;
@@ -7360,6 +7400,7 @@ function demoState(){
   s.log[addDays(t,-6)].s_museum = 1;
   s.log[t] = { q_create: 30 };
   s.egg = { sprite:'axolotl', from: addDays(t,-3) }; s.shields = { from: addDays(t,-8), seen: t };
+  s.fair = { from:s.created };
   s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:1020, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
   s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1), shellarch:addDays(t,-1), windmill:t }, away:{}, eggs:[], dry:{}, done:5 };
@@ -7425,8 +7466,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -7438,6 +7479,7 @@ function fillGaps(){
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
     if(key==='away') cleanAway(had);
+    if(key==='shine') cleanShine(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
@@ -7549,6 +7591,9 @@ function dayPossible(k, skip){
   for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t) || !dueOn(t,k) || skip && skip.has(t)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
   return p + Object.values(g).reduce((a,b)=>a+b,0);
 }
+// What a day asks for at most (RULES.dayCap), from the day this rule came. fair: that day, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
+function newFair(){ state.fair = { from:todayKey() }; }
+const askOf = (k, p) => k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}) }; };
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
 const skillById = id => state.skills.find(s=>s.id===id) || {id, name:'Unknown', icon:'star', titles:[]};
 
@@ -7635,7 +7680,7 @@ function achDefs(){
 
 function compute(){ CALC = { day:'', counted:null, xp:new Map(), was:new Map(), hits:new Map() }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway();
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(state.fair.from > today) state.fair.from = today;
   if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps();
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
   const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
@@ -7695,12 +7740,14 @@ function replay(){
       }
     }
     for(const g in gEarn) earned += Math.min(gEarn[g], gCap[g]||0);
+    const all = earned, plan = possible, full = plan>0 && all>=plan; possible = askOf(k, plan); earned = Math.min(all, possible);   // full: every daily quest done, also those past the limit
     if(state.petPets && state.petPets[k]){ xp += 1; c.total += 1; }   // daily pet: 1 XP to your character
     // Each day's XP becomes progress measured against that day's own quests, so earned levels never drop.
+    let fuel = 0;   // how much of a full day was done, 1 at most: what the fire burns on
     if(xp > 0){
       const grow = (x, side, pot) => (x-side)/pot + Math.min(side/pot, RULES.sideCapDays), abS = {};
-      const gain = grow(xp, Object.values(sideX).reduce((a,b)=>a+b,0), fullDay(k, ()=>true)); uChar += gain;
-      if(k >= state.camp.from) earnedE += Math.round(EMBERS.fullDay * Math.min(EMBERS.dayCap, gain) * (1+.1*campLv('garden',k)+(skyOn('elk',k) ? .1 : 0)));
+      const gain = grow(xp, Object.values(sideX).reduce((a,b)=>a+b,0), fullDay(k, ()=>true)); uChar += gain; fuel = Math.min(1, gain);
+      if(k >= state.camp.from) earnedE += Math.round((k >= state.fair.from ? EMBERS.fullDay : EMBERS.oldDay) * Math.min(EMBERS.dayCap, gain) * (1+.1*campLv('garden',k)+(skyOn('elk',k) ? .1 : 0)));
       const abX = {};
       for(const sid in dayX){ const lvBefore = levelFromDays(uSkill[sid]||0).level; uSkill[sid] = (uSkill[sid]||0) + grow(dayX[sid], sideX[sid]||0, fullDay(k, t=>t.skill===sid)); { const lv = levelFromDays(uSkill[sid]).level; if(lv > lvBefore) ups.push([sid, lv]); } const ab = abilityOf(sid); abX[ab] = (abX[ab]||0) + dayX[sid]; abS[ab] = (abS[ab]||0) + (sideX[sid]||0); }
       for(const ab in abX) uAb[ab] = (uAb[ab]||0) + grow(abX[ab], abS[ab]||0, fullDay(k, t=>abilityOf(t.skill)===ab));
@@ -7714,13 +7761,13 @@ function replay(){
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
     let ratio = possible ? earned/possible : 0; const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off}; if(off) days[k].away = true; if(idle) days[k].asked = asked;
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(plan>asked) days[k].raw = [all, plan]; if(off) days[k].away = true; if(idle) days[k].asked = asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
     if(medal && k >= state.trips.from) packs += MEDAL_POINTS[medal];
     if(medal==='gold'){ goldDays.push(k); const p = skyP.find(p=>p.b===goldDays.length+state.sky.extra); if(p) skyDone[p.id] = k; }
-    if(ratio>=1) c.perfect++;
+    if(days[k].full) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
     wkL.push(days[k]);
     if(weekday(k)===0){ const W = weekOf(wkL), wr = W.p ? W.e/W.p : 0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
@@ -7750,7 +7797,7 @@ function replay(){
     if(petDates[who]){ const as = id => ({ id, lv:loyaltyLevel(loyalty[id]||0) }); days[k].ally = as(who); days[k].pals = partyOn(k).filter(id=>id!==who && petDates[id]).map(as); }   // who fought beside you, as loyal as they were that morning
     const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
   const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
-  res.boss = bossState(days, today); { const F = featDates(days, weeks, start, today, Object.assign(featLv, { hero:uChar, skills:state.skills.map(s=>uSkill[s.id]||0), stars:res.sky.lit }), res.sky.n===SKY.length ? Object.values(skyDone).sort().pop().replace(SKY_OLD, today) : ''); res.feats = F.dates; res.far = F.far; res.backFrom = F.back; } res.camp = campState(days, cur, earnedE + res.boss.hoards, today);
+  res.boss = bossState(days, today); { const F = featDates(days, weeks, start, today, Object.assign(featLv, { hero:uChar, skills:state.skills.map(s=>uSkill[s.id]||0), stars:res.sky.lit }), res.sky.n===SKY.length ? Object.values(skyDone).sort().pop().replace(SKY_OLD, today) : ''); res.feats = F.dates; res.far = F.far; res.backFrom = F.back; } res.camp = campState(days, earnedE + res.boss.hoards, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
@@ -7763,11 +7810,10 @@ function replay(){
   return res;
 }
 
-// How hot the fire burns: the average streak of your daily quests, full at 14 days.
-function campState(days, cur, earned, today){
-  const slots = {}; for(const t of state.tasks) if(isActive(t,today) && !noMedal(t)){ const g = t.oneOf || t.id; slots[g] = Math.max(slots[g]||0, (cur[t.id]||0) * (t.days ? 7/t.days.length : 1)); }   // two full weeks is full heat, however many days a quest runs
-  const L = Object.values(slots), heat = L.length ? L.reduce((a,n)=>a+Math.min(1, n/EMBERS.heatDays),0)/L.length : 0;
+// How hot the fire burns: how much of a full day you did today or yesterday, whichever is more. Days off and days a shield covered are passed over.
+function campState(days, earned, today){
   const did = k => days[k] && (days[k].shielded || Object.values(days[k].items).some(i=>i.val>0)), last = ()=>{ let k = addDays(today,-1); while(days[k] && days[k].rest && !did(k)) k = addDays(k,-1); return k; }, lit = !!(did(today) || did(last()));
+  let y = addDays(today,-1); while(days[y] && !days[y].fuel && (days[y].rest || days[y].shielded)) y = addDays(y,-1); const heat = Math.max((days[today]||{}).fuel||0, (days[y]||{}).fuel||0);
   const c = state.camp; if(c.keep != null){ c.got += c.keep - (earned + c.got - emberSpent()); delete c.keep; }   // deleting a quest never takes embers away
   return { earned, heat, lit, rate: lit ? (EMBERS.base + EMBERS.heat*heat) * (1+.5*campLv('fire')) * (skyOn('cat',today) ? 1.1 : 1) * (1+.1*gearLv('dragon')) : 0 };
 }
@@ -7878,7 +7924,7 @@ function viewToday(){
   const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
   const m = RULES.medals;
   const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
-  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.ratio>=1 ? 'Flawless day' : 'Gold secured';
+  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.full ? 'Flawless day' : 'Gold secured';
   const all = state.tasks.filter(t=>isActive(t,k));
   const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(isWeekly);
   const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
@@ -8048,7 +8094,7 @@ const petDay = p => R.pets[p.id]||'', latest = (L, day, n) => L.map((x,i)=>[x,i]
 function petsHTML(){
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]), own = pets.filter(p=>R.pets[p.id]);   // ability shinies stay hidden until their normal form is found
   const card = p => { const got = !!R.pets[p.id];
-    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
+    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${got && p.rare ? `<i class="luck">${svg('star')}</i>` : ''}${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
   const group = (g, icon, name, four) => { const L = pets.filter(p=>(p.group==='egg' ? 'starter' : p.group)===g); return foldHTML('pets-'+g, icon, name, `${L.filter(p=>R.pets[p.id]).length} of ${L.length}`, ()=>`<div class="pets ${four?'pets4':''}">${L.map(card).join('')}</div>`); };
   return `<div class="rule">Companions · ${own.length}/${pets.length}</div>
   <div class="pets newest">${latest(own, petDay, 3).map(card).join('')}</div>
@@ -8198,7 +8244,7 @@ function viewTrophies(){
       <span class="label">${esc(MON[parseKey(calStart).getMonth()]+' '+parseKey(calStart).getDate())} \u2013 ${esc(MON[parseKey(addDays(calStart,34)).getMonth()]+' '+parseKey(addDays(calStart,34)).getDate())}</span>
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
-    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}</div>`;
+    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. A day never asks for more than ${RULES.dayCap} XP, however long your list is. Weeks are rated the same way, Monday to Sunday.`, 'A dashed gold ring means a shield protected your streaks.')}</div>`;
   return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
@@ -8389,7 +8435,7 @@ function recapOf(p){
     for(const id in d.items){ const it = d.items[id], t = task[id]; if(!(it.val>0) || !t) continue; n++; X.quests++;
       const s = skills[t.skill] = skills[t.skill] || { id:t.skill, xp:0, n:0 }, q = tasks[id] = tasks[id] || { t, n:0, xp:0, streak:0 }; s.xp += it.xp; s.n++; q.n++; q.xp += it.xp; q.streak = Math.max(q.streak, it.streak);
       const u = unitOf(t); if(u && it.qty) X.units[u] = (X.units[u]||0) + it.qty; }
-    X.xp += d.xp; X.to = d.lv; X.ups += d.ups.length; if(d.medal) X.medals[d.medal]++; if(d.ratio>=1) X.perfect++; if(vowKept(k, state.log[k])) X.oaths++;
+    X.xp += d.xp; X.to = d.lv; X.ups += d.ups.length; if(d.medal) X.medals[d.medal]++; if(d.full) X.perfect++; if(vowKept(k, state.log[k])) X.oaths++;
     if(n){ X.active++; run++; X.run = Math.max(X.run, run); if(!X.best || d.xp>X.best.xp) X.best = { k, xp:d.xp, n }; if(!X.busy || n>X.busy.n) X.busy = { k, n };
       const m = months[monthOf(k)] = months[monthOf(k)] || { p:monthOf(k), xp:0, n:0 }; m.xp += d.xp; m.n += n; const w = wd[parseKey(k).getDay()]; w[0] += d.xp; w[1]++; if(d.ally) allies[d.ally.id] = (allies[d.ally.id]||0)+1; }
     else if(!d.shielded && !d.rest && k!==R.today) run = 0; }   // shields and rest days make a run wait, as everywhere
@@ -10178,7 +10224,7 @@ const Camp = (()=>{
   // Working out a frame of movement takes a moment, so each picture makes at most one new one; until then the one before stays up. i: the frame it should be, m: who.
   let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };
   function loadPet(){
-    const def = currentCompanion(), key = def ? [def.id, def.sprite, state.profile.starterColor||'', Math.round(dark*20)].join('|') : '';
+    const def = currentCompanion(), key = def ? [def.id, def.sprite, state.profile.starterColor||'', shines(def.id), Math.round(dark*20)].join('|') : '';
     if(key===petKey) return; petKey = key; pet = null; if(!def) return;
     const look = petLook(def), F = modelPixels(def.sprite, look, 0); pet = { model:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look, glow: look.shiny ? F.glowCol : look.aura, maxY:F.maxY, ms:MODELS[def.sprite].ms, twinkle: look.shiny ? modelTwinkles(F) : [], frames:[] };
   }
@@ -10398,7 +10444,7 @@ const Arena = (()=>{
   const layer = (n, px, one) => pixelCanvas(px, n, 1, one);
   let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
   function loadTeam(){
-    team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||''); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
+    team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||'')+shines(def.id); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
   }
   function palFrame(p, i){ if(p.frames[i]) return p.frames[i]; const P = modelPixels(p.sprite, { ...p.look, n:PAL }, i); return p.frames[i] = { open:layer(PN, P.out.concat(P.open)), shut:layer(PN, P.out.concat(P.shut)) }; }
   // The boss is drawn at twice the size it has in the camp, with the same proportions: its eyes are placed by hand, so they are doubled too.
@@ -10656,7 +10702,7 @@ const Tent = (()=>{
     pedestal(b); const gx = W-Math.max(20,Math.round(W*.075)); put(b, ITEMS(forged().length ? gearStand() : { id:'hoard1' }), gx, FLOOR+30); spots.push({ id:'gear', x0:gx-14, y0:FLOOR+4, x1:gx+14, y1:FLOOR+34 }); table(b);
   }
   // The companion says hello when you come in, and moves in its own way now and then (56-living-pet.js).
-  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(!pal || pal.k!==k) pal = def ? Object.assign(livingPet(def), { k }) : { k }; }
+  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'')+shines(def.id) : ''; if(!pal || pal.k!==k) pal = def ? Object.assign(livingPet(def), { k }) : { k }; }
   const HELLO = 450, AGAIN = 16000; let hello = 0;
   const petAt = () => Math.max(20, Math.round(W*.13));
   function draw(t){
@@ -11669,7 +11715,7 @@ function daySheet(k){
   openSheet(`<div class="label" style="color:var(--gold)">${k===R.today ? 'Today' : 'Looking back'}</div><h2>${esc(niceDate(k))}</h2>
     <div class="stats">
       <div class="stat"><b class="num">${d.medal ? d.medal[0].toUpperCase()+d.medal.slice(1) : '\u2013'}</b><span>Day medal</span></div>
-      <div class="stat"><b class="num">${d.possible ? Math.round(d.ratio*100)+'%' : '\u2013'}</b><span>Of daily quests</span></div>
+      <div class="stat"><b class="num">${d.possible ? Math.round(d.ratio*100)+'%' : '\u2013'}</b><span>Of the day’s goal</span></div>
       <div class="stat"><b class="num">${fmt(d.xp)}</b><span>XP earned</span></div>
       <div class="stat"><b class="num">${done.length}</b><span>Quests done</span></div>
     </div>
@@ -11700,11 +11746,11 @@ function campSheet(go){
     <div data-half="build" class="subform"><div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
       return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
         <p>${b.eff(c ? l+1 : l)}</p>${c && !ok ? bar('cb-'+b.id, n/c*100, 'goldfill') : ''}</div>
-        ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}</div>
+        ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}${shineRow()}</div>
       <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built.`}</p>
       ${done ? `<details class="unfold"><summary><b>Active bonuses</b>${svg('right')}</summary><ul class="unfolded doesnow">${CAMP.filter(b=>campLv(b.id)).map(b=>`<li>${svg(b.icon)}<span>${b.eff(campLv(b.id))}</span></li>`).join('')}</ul></details>` : ''}</div>
     <div data-half="places">${placesHTML()}${tripsOpen() ? '' : '<p class="hint" style="margin:14px 0 0;text-align:center">Expeditions open when you have a second companion.</p>'}</div>
-    ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 60 to 100 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. Longer streaks burn hotter, and full heat takes two weeks without missing a daily quest.`)}
+    ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 90 to 150 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. The more of the day you do, the hotter it burns, today and tomorrow.`)}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); };
     const show = ()=>{ root.querySelectorAll('[data-camptab]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.camptab===campTab)); root.querySelectorAll('[data-half]').forEach(x=>x.hidden = x.dataset.half!==campTab); }; show();
     root.querySelectorAll('[data-camptab]').forEach(b=>b.onclick = ()=>{ campTab = b.dataset.camptab; show(); });
@@ -11764,10 +11810,10 @@ function balanceNews(){
 function petSheet(id){
   const p = petDefs().find(x=>x.id===id); if(!p) return;
   const got = R.pets[p.id], isComp = state.profile.pet===p.id;
-  openSheet(`<div class="label" style="color:var(--gold)">${got ? (p.rare?'Shiny companion':'Companion') : 'Not yet found'}</div><h2>${got ? esc(petTitle(p)) : '???'}</h2>
+  openSheet(`<div class="label" style="color:var(--gold)">${got ? (p.rare?'Shiny companion, found by luck':'Companion') : 'Not yet found'}</div><h2>${got ? esc(petTitle(p)) : '???'}</h2>
     ${got ? `<button type="button" class="petbig petpet ${p.form}" id="f-petpet" aria-label="${esc(petTitle(p))}" style="align-self:center">${petArt(p, 200)}</button>` : `<div class="petbig ${p.form}" style="align-self:center">${petArt(p, 200, true)}</div>`}
     ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
-    ${got ? loyaltyHTML(p) + allyHTML(p) : ''}
+    ${got ? loyaltyHTML(p) + allyHTML(p) + shineHTML(p) : ''}
     ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home from the Quests page.'}</p>` : ''}
     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches dots">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}" aria-label="${label}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span></button>`).join('')}</div></div>` : ''}
     ${got ? `<div class="field" id="f-namebox" hidden><label for="f-petname">Name your ${esc(p.name)}</label><input id="f-petname" maxlength="20" value="${esc(petNick(p))}" placeholder="e.g. Whiskers" autocomplete="off"></div>
@@ -11782,7 +11828,7 @@ function petSheet(id){
     if(nb) nb.onclick = ()=>{ if(box.hidden){ box.hidden = false; nb.textContent = 'Save name'; if(c) c.hidden = true; const u = root.querySelector('#f-unname'); if(u) u.hidden = false; inp.focus(); } else setName(inp.value); };
     if(inp) inp.onkeydown = e=>{ if(e.key==='Enter') setName(inp.value); };
     const un = root.querySelector('#f-unname'); if(un) un.onclick = ()=>setName('');
-    const pet = root.querySelector('#f-petpet');
+    wireShine(root, p); const pet = root.querySelector('#f-petpet');
     const live = pet && petPortrait(pet, p, !tripFor(p.id));
     if(pet) pet.onclick = e=>{ live.react();
       const b = document.createElement('span'); b.className = 'petbubble'; b.textContent = PET_SOUNDS[Math.floor(Math.random()*PET_SOUNDS.length)];
@@ -11950,7 +11996,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){

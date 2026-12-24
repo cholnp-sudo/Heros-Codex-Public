@@ -23,6 +23,14 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **Backup reminder**: two weeks after the start, then once a month. Settings names the last backup.
 - **107 more quest ideas** (233 in all), asked for by the owner, who approved the list.
 
+## Built after the audit of 2026-12-24 (not live until the owner says so)
+- **The hero's name** fits as soon as the app opens, and headings are no longer questions.
+- **A day never asks for more than 160 XP** (owner's choice, out of two ideas). Medals count from the day this came; days before it keep theirs. A perfect day is still every daily quest. A week counts the better way of the two.
+- **A boss to match.** After two fights with a hit in them, the next boss has 75% of what the last three showed, if that is less than the usual share. Never under 20% of a normal week, never more than before. In a pretend year someone who does a third wins about two fights in three, up from one in four.
+- **Embers.** Quests earn 150 for a full day (was 100). The fire makes 2 an hour at most before bonuses (was 5) and burns on what was done today or yesterday, not on streaks. For steady people, quests now bring in more than the fire.
+- **Shiny colors for embers** (owner's idea): 10,000, once a companion is bonded. It stays the same companion. Only the ones found by luck carry a star.
+- **Still to decide: weekly quests.** Tried in pretend years: 1 supply and 1 loyalty for each weekly quest finished, up to its goal and up to 3 a day with the medal, works best. See PROGRESSION.md.
+
 ## Live since December 2026
 - **The steady boss.** Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
 - **The six bosses in 16-bit**, moving in the camp and on the boss screen.

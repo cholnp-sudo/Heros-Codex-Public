@@ -93,7 +93,7 @@ const Tent = (()=>{
     pedestal(b); const gx = W-Math.max(20,Math.round(W*.075)); put(b, ITEMS(forged().length ? gearStand() : { id:'hoard1' }), gx, FLOOR+30); spots.push({ id:'gear', x0:gx-14, y0:FLOOR+4, x1:gx+14, y1:FLOOR+34 }); table(b);
   }
   // The companion says hello when you come in, and moves in its own way now and then (56-living-pet.js).
-  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(!pal || pal.k!==k) pal = def ? Object.assign(livingPet(def), { k }) : { k }; }
+  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'')+shines(def.id) : ''; if(!pal || pal.k!==k) pal = def ? Object.assign(livingPet(def), { k }) : { k }; }
   const HELLO = 450, AGAIN = 16000; let hello = 0;
   const petAt = () => Math.max(20, Math.round(W*.13));
   function draw(t){

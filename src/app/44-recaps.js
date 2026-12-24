@@ -19,7 +19,7 @@ function recapOf(p){
     for(const id in d.items){ const it = d.items[id], t = task[id]; if(!(it.val>0) || !t) continue; n++; X.quests++;
       const s = skills[t.skill] = skills[t.skill] || { id:t.skill, xp:0, n:0 }, q = tasks[id] = tasks[id] || { t, n:0, xp:0, streak:0 }; s.xp += it.xp; s.n++; q.n++; q.xp += it.xp; q.streak = Math.max(q.streak, it.streak);
       const u = unitOf(t); if(u && it.qty) X.units[u] = (X.units[u]||0) + it.qty; }
-    X.xp += d.xp; X.to = d.lv; X.ups += d.ups.length; if(d.medal) X.medals[d.medal]++; if(d.ratio>=1) X.perfect++; if(vowKept(k, state.log[k])) X.oaths++;
+    X.xp += d.xp; X.to = d.lv; X.ups += d.ups.length; if(d.medal) X.medals[d.medal]++; if(d.full) X.perfect++; if(vowKept(k, state.log[k])) X.oaths++;
     if(n){ X.active++; run++; X.run = Math.max(X.run, run); if(!X.best || d.xp>X.best.xp) X.best = { k, xp:d.xp, n }; if(!X.busy || n>X.busy.n) X.busy = { k, n };
       const m = months[monthOf(k)] = months[monthOf(k)] || { p:monthOf(k), xp:0, n:0 }; m.xp += d.xp; m.n += n; const w = wd[parseKey(k).getDay()]; w[0] += d.xp; w[1]++; if(d.ally) allies[d.ally.id] = (allies[d.ally.id]||0)+1; }
     else if(!d.shielded && !d.rest && k!==R.today) run = 0; }   // shields and rest days make a run wait, as everywhere
