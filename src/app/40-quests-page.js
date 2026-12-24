@@ -128,7 +128,7 @@ function viewToday(){
   <div class="qhead"><h2>Weekly quests</h2>${weekly.length ? `<span class="num">${weekly.filter(t=>weekCount(t.id)>=perWeek(t)).length} of ${weekly.length} done</span>` : ''}${plusHTML('weekly')}</div>
   ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
-  ${abGroups('side', sides, t=>questRow(t, k, d, {side:true}), k) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
+  ${sidesHTML(sides, k, d) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
   ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
     <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
 }
@@ -138,16 +138,12 @@ function weeklyHTML(list, count, k, d){
   return (open.length ? rows(open) : '') + (met.length ? `<details class="abgroup" data-g="weekly-met" ${openGroups.has('weekly-met')?'open':''}><summary><span class="abname">Done for ${weekStart(k)===weekStart(R.today) ? 'this' : 'that'} week</span><span class="abcount">${met.length} quest${met.length>1?'s':''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">You can still do one again for more XP.</p>${rows(met)}</details>` : ''); }
 // How often you did it this week: one small gem for each time you planned.
 const weekGems = (n, goal) => `<span class="wkgems ${n>=goal?'met':''}" role="img" aria-label="${n} of ${goal} this week">${Array.from({ length:goal }, (_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}${n>goal ? `<b class="num">+${n-goal}</b>` : ''}</span>`;
-// Collapsible groups by ability (side quests). Open groups stay open across re-renders.
-const openGroups = new Set();
-function abGroups(kind, list, row, k){
-  const e = state.log[k] || {};
-  return ABILITIES.map(([ab,name])=>{
-    const items = list.filter(t=>abilityOf(t.skill)===ab); if(!items.length) return '';
-    const done = items.filter(t=>e[t.id]).length, key = kind+'-'+ab;
-    return `<details class="abgroup" data-g="${key}" ${openGroups.has(key)?'open':''}><summary style="${abVar(ab)}"><span class="abbr">${ab}</span><span class="abname">${name}</span><span class="abcount">${items.length} quest${items.length>1?'s':''}${done?` \u00b7 <b>${done} done</b>`:''}</span>${svg('chevron','chev')}</summary><div class="quests">${items.map(row).join('')}</div></details>`;
-  }).join('');
-}
+const openGroups = new Set();   // folds that stay open when the page is drawn again
+// Side quests, ready to tick. With a long list only the newest show, and the rest wait in one group. A tick never moves a quest.
+const SIDE_SHOWN = 5;
+function sidesHTML(list, k, d){
+  const L = ABILITIES.flatMap(([ab])=>list.filter(t=>abilityOf(t.skill)===ab)), at = t => state.tasks.indexOf(t), newest = new Set(L.length<=SIDE_SHOWN+1 ? L : L.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||'') || at(b)-at(a)).slice(0,SIDE_SHOWN)), more = L.filter(t=>!newest.has(t)), done = more.filter(t=>(state.log[k]||{})[t.id]).length, rows = X => `<div class="quests">${X.map(t=>questRow(t, k, d, {side:true})).join('')}</div>`;
+  return (L.length ? rows(L.filter(t=>newest.has(t))) : '') + (more.length ? `<details class="abgroup" data-g="side-more" ${openGroups.has('side-more')?'open':''}><summary><span class="abname">More side quests</span><span class="abcount">${more.length} quests${done ? ` \u00b7 <b>${done} done</b>` : ''}</span>${svg('chevron','chev')}</summary>${rows(more)}</details>` : ''); }
 function questRow(t, k, d, opt){
   opt = opt || {};
   const it = d.items[t.id] || {val:0, xp:0, streak:0, mult:1};

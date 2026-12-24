@@ -59,7 +59,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 29-tales.js | "Build a habit in three weeks", in the tent: pick a quest, then the story that opens as you keep it. `TALES` text, endings and keepsakes, `taleDays()`. `state.tales.built`: the habits carried to the end |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
 | 35-engine.js | `compute()`: replays the log day by day into `R`. `CALC` remembers what was worked out during one run and is empty again after it: never keep anything there that outlives the run. Streaks, shields, levels, medals, achievements (`achDefs`) |
-| 40-quests-page.js, 42-other-pages.js | `viewToday` (`weeklyHTML()`: the weekly list), skills, the tent (`viewTrophies`, still `trophies` in the code), hero, settings |
+| 40-quests-page.js, 42-other-pages.js | `viewToday` (`weeklyHTML()`, `sidesHTML()`: the weekly and side lists), skills, the tent (`viewTrophies`, still `trophies` in the code), hero, settings |
 | 41-hero-card.js | The top of the Hero tab: `heroCardHTML()` (the place where the camp is, portrait, companion, title, gear, numbers) and `heroSheet()`, the pop-up behind Edit for name, portrait and title |
 | 41-page-folds.js | The folds on the Hero tab and in the tent: `foldHTML(id, icon, name, count, body)` fills a group only when it is opened, and `pageOpen` remembers which are open until the app closes. `petsHTML()`, `achsHTML()`: the newest three, the rest in groups |
 | 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins |
@@ -79,11 +79,12 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 58-hearth.js | `Hearth`: the campfire crackle and piano, made in code, one piece through every page. `MOODS` is how each place sounds, `moodNow()` picks one, `battle()` lays out the drums and low strings of a boss fight. `PARTS` and `SONG` are the piece, bar by bar, and its end leads into its beginning; `note()` works out one string, `hold()` the soft chord underneath, `phrase()` plays one bar and says when the next one comes. `sync()` starts or stops it. Switch: `state.settings.hearth`, and sound must be on |
 | 56-living-pet.js | `livingPet()`: a companion that breathes, reacts, sleeps and stretches on any canvas; used in the tent and, through `petPortrait()`, on its own page |
 | 57-tent.js | `Tent`: the picture inside the tent. `whatAt()` says what a tap hit |
+| 59-tent-news.js | What is new in the tent: `markTent()` puts a small sign (`markHTML()`) on each new thing or the fold it is in, `tentNewsHTML()` lists them, `showInTent()` goes there. A thing counts as seen once it was on the screen; `tentNew` keeps the signs until you leave. A new kind of thing needs its letter in `TENT_PARTS` |
 | 59-camp-places.js | `PLACES`: what each place in the camp opens. `campSigns()` says which have something waiting. The Decorate screen: decorations can't be tapped in the scene, and at most `MAX_DECO` stand there. `state.look` keeps what was already seen |
 | 56-arena.js | `Arena`: the battle on the Boss tab. `LAND` holds each boss's scenery, `step()` how each kind moves in, `effect()` what it throws |
 | 60-changes.js | `mutate()`, ticking quests |
 | 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it, folded by skill with one open at a time. Ask the owner before changing the list |
-| 61-sheets.js | Parts of every pop-up: `openSheet()` (adds the X), `how()` for the rules, `lrow()`, `switchRow()`, `oneOpen()` for folds, icon and ability pickers. Use these for new screens |
+| 61-sheets.js | Parts of every pop-up: `openSheet()` (adds the X; give a screen that draws itself again after a tap a name with `same`, so it changes in place), `how()` for the rules, `lrow()`, `switchRow()`, `oneOpen()` for folds, icon and ability pickers. Use these for new screens |
 | 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset |
 | 66-first-steps.js | The First steps card: `GUIDE`, worked out from the save. `state.guide.off`: the day it was done or hidden |
 | 67-welcome.js | The welcome: name, companion, first quests (`WELCOME_IDEAS`, all from `IDEAS`) |

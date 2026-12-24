@@ -107,12 +107,16 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **The Hero tab opens with your hero** instead of a form: the place where you camp, your portrait, your companion moving beside you, title, level, the six pieces of gear and three numbers. Name, portrait and title are behind an Edit button.
   - **The Skills tab is one list.** The headings for each ability are gone, each row says its ability in its colour, and tapping an ability lights up its skills. The hero's name and level are no longer repeated there.
 - **Weekly quests without the extra tap** (live since 2026-12-24; asked for by the owner). They stand in one list, ready to tick, instead of behind a group for each ability. Small gems show how often you did each one this week, gold when you reach your number. One that is done for the week folds away from the next day on, and can still be done again.
+- **Side quests without the extra tap** (live since 2026-12-24; asked for by the owner), in one list like the daily and weekly ones. With seven or more, the newest five show and the rest wait under "More side quests".
+- **What is new in the tent** (live since 2026-12-24; asked for by the owner, who couldn't tell what the sign over the tent meant). A small exclamation mark sits on each new thing: a trophy, companion, achievement, feat, recap, story chapter or the war table, or on the group it is folded in. "New in here" under the picture lists them, and a tap goes there. The sign over the tent in the camp stays until you have seen them all.
+- **A Decorate button in the tent** (live since 2026-12-24; owner's choice), in the same corner as in the camp. Tapping the shelves, plaques and pedestal no longer opens anything. Both Decorate screens change in place, without the flicker between taps.
+- **More than one path on the trail** (asked for by the owner, not built; three mock-ups shown, the owner chooses): 1. a web of roads, where a good week lets you pick which neighbouring place to find; 2. two great roads that fork at the Wildwood and meet at the Restless City; 3. the same order as now, with a short, rough way and a long, quiet way between places.
 
 ## Questions for the owner
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **Look and layout, round two, what is left.** Ideas from looking at every page: a shorter Boss tab (three pieces of text under the fight, and the boss trophies are shown there and in the tent), a shorter tent (about four screens in the sample), and side quests without the extra tap, like the weekly ones.
+1. **Look and layout, round two, what is left.** Ideas from looking at every page: a shorter Boss tab (three pieces of text under the fight, and the boss trophies are shown there and in the tent) and a shorter tent (about four screens in the sample).
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 
 ## Every now and then: optimization

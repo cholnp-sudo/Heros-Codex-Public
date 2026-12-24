@@ -39,12 +39,13 @@ function tidyCamp(keep){
   for(const x of on) if(n>0 && x.f.id!==keep){ x.away[x.f.id] = 1; n--; } storeQuietly(); }
 function putDecoration(id){
   const x = decoOwned().find(q=>q.f.id===id); if(!x) return; if(x.away[id]) delete x.away[id]; else x.away[id] = 1; tidyCamp(id);
-  const at = $('#sheet .sheet'), top = at ? at.scrollTop : 0; save(); dataDirty = false; render(); sfx('tap'); decorateSheet(); $('#sheet .sheet').scrollTop = top; const b = $(`#sheet [data-id=${id}]`); if(b) b.focus({ preventScroll:true }); }
+  save(); dataDirty = false; sfx('tap'); decorateSheet(); clearTimeout(decoTimer); decoTimer = setTimeout(render, 60);   // the pop-up answers first, then the page behind it
+  const b = $(`#sheet [data-id=${id}]`); if(b) b.focus({ preventScroll:true }); }
 // What is in the camp on top, and below it everything else in groups that fold open. decoOpen: which groups you left open.
-let decoOpen = null;
+let decoOpen = null, decoTimer = 0;
 function decorateSheet(){
   const own = new Set(decoOwned().map(x=>x.f.id)), out = decoShown().map(x=>x.f), tile = (f, from) => { if(!own.has(f.id)) return `<div><i>?</i><span>Not found</span><small>${from}</small></div>`;
-    const on = out.includes(f); return `<button type="button" class="got ${on?'on':''}" data-act="put" data-id="${f.id}" aria-pressed="${on}">${findArt(f, 44)}<span>${f.name}</span><small>${on ? 'In camp' : f.moves ? 'It moves' : 'In the tent'}</small></button>`; };
+    const on = out.includes(f); return `<button type="button" class="got ${on?'on':''}" data-act="put" data-id="${f.id}" aria-pressed="${on}">${thingPic(f.id, 44)}<span>${f.name}</span><small>${on ? 'In camp' : f.moves ? 'It moves' : 'In the tent'}</small></button>`; };
   const G = [['trips','Woods, ruins and peaks','paw','Each trip has three of its own.', FINDS.filter(f=>f.trip), f=>tripById(f.trip).name], ['places','Places on the trail','globe','Send a companion on any trip while you camp in a place. Each has two.', FINDS.filter(f=>f.place), f=>state.trail.found[f.place] ? stopById(f.place).name : 'Not on your map yet'],
     ['seasons','The four seasons','leaf','Any trip can find these, each in its own season. They come back every year.', FINDS.filter(f=>f.season), f=>SEASONS[f.season]], ['moves','Ones that move','star','Rare. Any trip can find one.', FINDS.filter(f=>f.moves), ()=>'Any trip'], ['tales','From stories','quests','Every story you finish leaves a keepsake.', KEEPS, f=>TALES.find(t=>t.ends.includes(f)).name]];
   if(!decoOpen){ const first = G.find(q=>q[4].some(f=>own.has(f.id) && !out.includes(f))); decoOpen = new Set(first ? [first[0]] : []); }
@@ -53,14 +54,12 @@ function decorateSheet(){
     ${out.length ? `<div class="finds">${out.map(f=>tile(f)).join('')}</div>` : ''}
     <p class="hint" style="margin:0">${own.size ? 'Tap one to set it out or put it away. When the camp is full, the oldest one goes back to the tent.' : 'Companions bring decorations home from their trips, and every story you finish leaves a keepsake.'}</p>
     ${G.map(([id,name,icon,how,L,from])=>{ const have = L.filter(f=>own.has(f.id)).length, rest = L.filter(f=>!out.includes(f)).sort((a,b)=>own.has(b.id)-own.has(a.id)); return `<details class="fold" data-fold="${id}" ${decoOpen.has(id)?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${have} of ${L.length}</span>${svg('right')}</summary><p class="hint">${how}</p>${rest.length ? `<div class="finds">${rest.map(f=>tile(f, from(f))).join('')}</div>` : '<p class="hint">All of them are in your camp.</p>'}</details>`; }).join('')}
-    <button class="btn block" id="f-cancel">Done</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-fold]').forEach(d=>d.ontoggle = ()=>d.open ? decoOpen.add(d.dataset.fold) : decoOpen.delete(d.dataset.fold)); Camp.photo(root.querySelector('#f-photo-camp')); });
+    <button class="btn block" id="f-cancel">Done</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-fold]').forEach(d=>d.ontoggle = ()=>d.open ? decoOpen.add(d.dataset.fold) : decoOpen.delete(d.dataset.fold)); Camp.photo(root.querySelector('#f-photo-camp')); }, { same:'decorate' });
 }
 
 /* ---- The tent: medals, trophies, companions and achievements. The page is viewTrophies() in 42, still called trophies in the code. ---- */
-let tentNew = [];
-function openTent(){ closeSheet(); tentNew = newInTent().map(x=>x[1]); seeTent(); storeQuietly(); view = 'trophies'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
-const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${taleReady() ? 'A new chapter is open' : newInTent().length ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
+function openTent(){ closeSheet(); tentNew = []; view = 'trophies'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
+const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${taleReady() ? 'A new chapter is open' : newInTent().length || recapNews() || trailNews() ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
 function tentTopHTML(){
-  const L = tentNew.slice(0,3).map(esc), more = tentNew.length-L.length;
   return `<button class="back" data-act="tab" data-id="today">${svg('left')}Back to camp</button>
-  <section class="frame gold tentbox"><div class="in"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div>${trailBarHTML()}${taleHTML()}<button class="vow trailbar" data-act="displays">${svg('trophy')}<span class="vm"><b>On display</b><small>Choose what hangs on the wall and stands on the shelves</small></span><em>Arrange${svg('right')}</em></button>${L.length ? `<p class="tentnews"><b>New:</b> ${L.join(', ')}${more>0 ? ` and ${more} more` : ''}</p>` : ''}</div></section>`; }
+  <section class="frame gold tentbox"><div class="in"><div class="tentview"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div><button class="decobtn" data-act="displays" aria-label="Decorate your tent"><span>${svg('brush')}</span></button></div>${tentNewsHTML()}${trailBarHTML()}${taleHTML()}</div></section>`; }

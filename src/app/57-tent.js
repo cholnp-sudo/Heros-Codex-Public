@@ -48,11 +48,10 @@ const Tent = (()=>{
       for(let j=0;j<10;j++){ box(b,x-2,y+j,2,1,U[4]); box(b,x,y+j,1,1,css(RED)); box(b,x+1,y+j,2,1,U[2]); } for(let j=-6;j<=6;j++) for(let k=-6;k<=6;k++){ const d = k*k+j*j; if(d<=40) box(b,x+k,y+15+j,1,1,d>30 ? INK : (Math.abs(k)+Math.abs(j)<3 ? M[5] : M[Math.max(0,Math.min(5,Math.floor(3.2-(k+j)*.26+(d>17?1:0))))])); } }); }
   // One thing in its place, standing on y. hang: centred on y instead.
   function show(b, slot, x, y, hang){ const t = shown[slot]; if(!t) return false; const s = thingSize(t.id); put(b, s.A, x-Math.round(s.w/2)-s.x0, hang ? y+Math.round(s.h/2)-s.y1 : y-s.y1); return true; }
-  const slotSpot = (id, x0, y0, x1, y1) => spots.push({ id:'slot:'+id, x0, y0, x1, y1 });
   function plaques(b){
     const T = ramp([112,70,44],.14), G = ramp(GOLD,.05), x0 = Math.round(W*.045)+13; [['wall1',x0],['wall2',x0+38]].forEach(([id,cx])=>{ const y0 = 84, h = 33, wide = j => j<4 ? 11+j*1.4 : j<20 ? 16 : 16-((j-20)/13)**1.7*13;
       for(let j=-1;j<=h;j++) for(let i=-18;i<=18;i++){ const w = wide(Math.max(0,Math.min(h-1,j))), d = w-Math.abs(i), rim = j<0||j>=h||d<0; if(d<-1 || (rim && d<-.9)) continue; box(b,cx+i,y0+j,1,1, rim ? INK : d<2||j<2||j>h-3 ? G[i<0||j<2?4:2] : tone(T, .62-(i+16)/32*.3+(rnd(i>>2,j)-.5)*.1-(d<3||j===2?.2:0), cx+i, y0+j)); }
-      box(b,cx,y0-4,1,3,INK); if(!show(b, id, cx, y0+15, true)){ box(b,cx-1,y0+13,3,3,G[2]); box(b,cx,y0+13,1,2,G[5]); } slotSpot(id, cx-18, y0-4, cx+18, y0+h+1); }); }
+      box(b,cx,y0-4,1,3,INK); if(!show(b, id, cx, y0+15, true)){ box(b,cx-1,y0+13,3,3,G[2]); box(b,cx,y0+13,1,2,G[5]); } }); }
   function books(b, from, to, y, n, seed){ for(let i=from,k=0;i<to-2 && k<n;k++){ const r = q => rnd(k*3+seed,q+seed), bw = 2+Math.floor(r(1)*3), h = 10+Math.floor(r(2)*7), T = ramp([[150,52,48],[62,84,140],[84,124,76],[186,142,68],[112,76,132],[60,110,116]][Math.floor(r(3)*6)],.12); if(i+bw>to) break; box(b,i,y-h-1,bw+1,h+1,INK); for(let j=0;j<h;j++) for(let u=0;u<bw;u++) box(b,i+u,y-h+j,1,1,T[j===0?5:u===0?4:u===bw-1?1:3]); if(bw>2){ box(b,i,y-h+3,bw,1,css(GOLD)); box(b,i,y-3,bw,1,css(GOLD)); } i += bw+1; } }
   function bookcase(b, l){
     const w = 66, x = W-Math.round(W*.03)-w, y0 = 58, rows = [83,106,FLOOR+1], D = ramp([62,36,34],.3), G = ramp(GOLD,.05);
@@ -60,11 +59,11 @@ const Tent = (()=>{
     timber(b,x,y0,3,FLOOR-y0+3); timber(b,x+w-3,y0,3,FLOOR-y0+3); timber(b,x-2,y0-4,w+4,4); box(b,x-2,y0-4,w+4,1,G[4]); timber(b,x-1,FLOOR+1,w+2,4);
     rows.forEach((y,k)=>{ const id = 'shelf'+(k+1), left = k!==1, sx = left ? x+4 : x+w-31, cw = 27, top = (k ? rows[k-1] : y0)+(k?3:0); Scenery.glow(b, sx+13, y-8, 15, [255,190,110], .34); if(k<2) timber(b,x+3,y,w-6,3);
       timber(b, left ? sx+cw : sx-2, top, 2, y-top); for(let i=0;i<cw;i++) if(i%2===0) box(b,sx+i,top,1,1,G[3]); if(!show(b, id, sx+13, y-1)){ box(b,sx+9,y-3,9,2,'#8c2c30'); box(b,sx+8,y-1,11,1,G[2]); }   // an empty cubby holds a little cushion
-      books(b, left ? sx+cw+3 : x+4, left ? x+w-4 : sx-3, y, 3+l*4, k*7+1); slotSpot(id, sx-1, top, sx+cw+1, y+1); }); chapter = taleReady() ? x+w/2 : 0; if(chapter) spots.push({ id:'tale', x0:x+w/2-9, y0:y0-20, x1:x+w/2+9, y1:y0-2 }); spots.push({ id:'shelf', x0:x-2, y0:y0-4, x1:x+w+2, y1:FLOOR+3 }); }
+      books(b, left ? sx+cw+3 : x+4, left ? x+w-4 : sx-3, y, 3+l*4, k*7+1); }); chapter = taleReady() ? x+w/2 : 0; if(chapter) spots.push({ id:'tale', x0:x-2, y0:y0-20, x1:x+w+2, y1:FLOOR+3 }); }   // the whole bookcase opens the chapter
   function pedestal(b){
     const cx = Math.round(W/2)+74, y = FLOOR+34, T = ramp([150,146,166],.14), V = ramp(RED,.08), G = ramp(GOLD,.05); box(b,cx-13,y,27,2,'rgba(10,4,12,.4)');
     for(let j=0;j<20;j++){ const w = j<4 ? 11 : j<6 ? 9 : j<16 ? 7 : j<18 ? 9 : 11; for(let i=-w-1;i<=w+1;i++) box(b,cx+i,y-20+j,1,1, Math.abs(i)>w ? INK : j<2 ? V[i<0?5:3] : j===2 ? G[i<0?5:3] : tone(T, .78-(i+w)/(2*w)*.5-(j===4||j===6||j===16?.2:0)+(w===7&&i%3===0?-.12:0), cx+i, y-20+j)); } box(b,cx-11,y-21,23,1,INK);
-    if(!show(b, 'stand', cx, y-20)){ box(b,cx-6,y-23,13,2,V[4]); box(b,cx-7,y-21,15,1,G[3]); } slotSpot('stand', cx-14, y-52, cx+14, y); }
+    if(!show(b, 'stand', cx, y-20)){ box(b,cx-6,y-23,13,2,V[4]); box(b,cx-7,y-21,15,1,G[3]); } }
   /* ---- The war table: thick oak, a map held down by a dagger, a compass and a candle, and a red flag where the camp is ---- */
   function table(b){
     const cx = tableAt(), y0 = TABLE, y1 = TABLE+24, half = y => 45+(y-y0)*.42, T = ramp([140,88,52],.1), G = ramp(GOLD,.05), PAPER = ramp([226,198,146],.02), SEA = ramp([112,150,160],.05);
@@ -110,7 +109,7 @@ const Tent = (()=>{
   }
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
-    if(chapter && inn(by('tale'),3)) return 'tale'; if(inn(by('table'),2)) return 'table'; if(pal && pal.draw && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
+    if(inn(by('table'),2)) return 'table'; if(chapter && inn(by('tale'),3)) return 'tale'; if(pal && pal.draw && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; return ['gear','door'].find(id=>inn(by(id),2)) || ''; }
   function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ on = false; return; } const fps = pal && pal.draw && pal.busy(t) ? 24 : FPS; if(t-last < 1000/fps-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, fps); }
   function start(){ if(!on && cv.isConnected && seen && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);   // it rests once you scroll past it
