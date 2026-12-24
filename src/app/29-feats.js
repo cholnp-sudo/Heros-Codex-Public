@@ -140,7 +140,7 @@ function dropChests(){ if(!falling || view!=='today') return; if(celebOpen){ aft
 const CHEST_W = 108, CHEST_H = 122;
 function openChest(){
   const f = chestsWaiting()[0]; if(!f || celebOpen) return; closeSheet(); celebOpen = true;
-  const el = document.createElement('div'); el.className = 'celebrate k-feat rar'+f.rank; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','A chest'); el.tabIndex = -1;
+  const el = document.createElement('div'); el.className = 'celebrate k-feat rar'+f.rank; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','A chest'); el.tabIndex = -1; holdPage(el);
   el.innerHTML = `<div class="flash"></div><div class="box"><div class="kicker">Feat of strength</div><div class="stage"><div class="rays"></div><canvas width="${CHEST_W}" height="${CHEST_H}" aria-hidden="true"></canvas></div>
     <div class="closed">Tap the chest</div><div class="tail"><div class="rarity">${RANKS[f.rank]}</div><div class="what">${esc(f.name)}</div><div class="featdid">${esc(f.feat)}</div><div class="featday">${esc(featDay(f.id))}</div><p class="petdesc">${esc(f.story)}</p><div class="newtitle"><span>New title<b>${esc(f.title)}</b></span><button type="button" class="btn">Wear it</button></div><div class="tap">Tap to continue</div></div></div>`;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), shut = picOf('feat-bigchest'), wide = picOf('feat-bigopen'), item = picOf('feat-'+f.id), cx = CHEST_W/2, base = CHEST_H-16, born = performance.now(), motes = Array.from({ length:16 }, (_,i)=>[(i*37%97)/97, (i*53%89)/89, 1+i%3]);

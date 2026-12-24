@@ -89,7 +89,7 @@ function showCelebration(o){ celebQueue.push(o); if(!celebOpen) nextCelebration(
 function nextCelebration(){
   const o = celebQueue.shift(); if(!o){ celebOpen = false; afterCeleb.splice(0).forEach((f,i)=>setTimeout(f, i*350)); return; } celebOpen = true;
   const el = document.createElement('div'), born = performance.now(), mid = ()=>{ const r = el.querySelector('.stage').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; };
-  el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1;
+  el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1; holdPage(el);
   const p = o.pet, titles = o.titles && o.titles.length ? `<div class="chip gold"><span class="dot"></span>New title: ${esc(o.titles.join(', '))}</div>` : '';
   el.innerHTML = `${p ? '<div class="flash"></div>' : ''}<div class="box"><div class="kicker">${esc(o.kicker)}</div>
     <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4, p.sprite) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
