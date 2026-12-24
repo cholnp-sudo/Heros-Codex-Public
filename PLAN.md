@@ -44,9 +44,13 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 
 ## Next (the owner picks; one feature at a time)
 1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
-2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
-3. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
-4. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
+2. **More decorations.** Asked for by the owner. There are 15 now: 9 from trips (3 for each of the three trips) and 6 keepsakes from stories.
+   - Ideas to choose from, not agreed yet: a set for each of the nine places on the trail, found by trips sent while you camp there; a few for each season; bigger or moving ones, such as a wind chime or a small pond.
+   - Six at a time stays (owner's choice), so the camp keeps its open ground. More to choose from, not more on screen.
+   - Keep the Curator achievement for anyone who has it: today it asks for every decoration there is, so adding one would take it away. Let it ask for the first nine.
+3. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+4. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
+5. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
