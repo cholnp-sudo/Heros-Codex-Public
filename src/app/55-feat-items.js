@@ -1,13 +1,15 @@
 /* ============ The items for feats of strength, and their chest, in 16-bit ============ */
 // FEAT_ART[id](S) paints one item with the tools of 55-buildings, standing on y 0. ITEMS({ id:'feat-'+id }) in 55-items asks for them. All our own designs: never copy a studio's art.
 // Sizes with their outline: up to 24x21 fits every place in the tent, up to 28x28 the walls and the pedestal, up to 32x40 only the pedestal (SLOTS in 57-displays).
-const FEAT_ART = (()=>{
+// The tools grid, ball and beam are shared with 55-feat-more, which holds the other 32.
+const FEAT_KIT = {}, FEAT_ART = (()=>{
   const { rnd } = BUILD, clamp = v => Math.max(0,Math.min(.99,v));
   const grid = (S, x, y, rows, ch) => rows.forEach((r,j)=>[...r].forEach((c,i)=>{ if(ch[c]) S.put(x+i, y+j, ch[c][0], ch[c][1], ch[c][2]); }));
   // A round thing lit from the top left. fn(nx, ny, t) may return [colour, tone] for a detail.
   const ball = (S, cx, cy, rx, ry, m, fn) => { for(let y=Math.ceil(cy-ry);y<=cy+ry;y++) for(let x=Math.ceil(cx-rx);x<=cx+rx;x++){ const nx = (x-cx)/rx, ny = (y-cy)/ry, d = nx*nx+ny*ny; if(d>1) continue; const t = clamp(.6-nx*.3-ny*.34-(d>.8?.1:0)), q = fn && fn(nx,ny,t,x,y); S.put(x,y,q ? q[0] : m, q ? clamp(q[1]) : t); } };
   // A long straight thing from a to b: w(v) is half its width, tone(v, side) its light, with side from -1 to 1 across it.
   const beam = (S, a, b, w, m, tone) => { const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx,dy), pad = 6; for(let y=Math.floor(Math.min(a[1],b[1]))-pad;y<=Math.max(a[1],b[1])+pad;y++) for(let x=Math.floor(Math.min(a[0],b[0]))-pad;x<=Math.max(a[0],b[0])+pad;x++){ const v = ((x-a[0])*dx+(y-a[1])*dy)/L/L, s = ((x-a[0])*dy-(y-a[1])*dx)/L; if(v<0||v>1) continue; const h = w(v); if(Math.abs(s)>h) continue; const q = tone(v, s/h, s); if(q==null) continue; Array.isArray(q) ? S.put(x,y,q[0],clamp(q[1]),q[2]) : S.put(x,y,m,clamp(q)); } };
+  Object.assign(FEAT_KIT, { rnd, clamp, grid, ball, beam });
 
   return {
     // A great roast on the bone, crisp all round, with three wisps of steam.

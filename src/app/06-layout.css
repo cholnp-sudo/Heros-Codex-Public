@@ -183,8 +183,14 @@ button.fighter:active{transform:translateY(2px)}
 .featdid{text-wrap:balance;color:var(--gold-hi);font-weight:700;font-size:16px}.featday{font-size:14px;color:var(--muted)}
 .haul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .haul>*{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border:1px solid var(--line);background:var(--inset);text-align:center;line-height:1.25;font-size:15px}
-.haul b{font-weight:700}.haul small{font-size:13px;color:var(--muted)}.haul>div b{color:var(--faint)}
-.haul .got{border-color:var(--gold);background:radial-gradient(circle at 50% 38%,rgba(217,173,85,.26),rgba(217,173,85,.04) 70%);cursor:pointer}.haul .got small{color:var(--gold)}.haul .got:active{transform:translateY(2px)}
+.haul b{font-weight:700}.haul small{font-size:13px;color:var(--muted)}
+/* The five kinds of feats, from uncommon to artifact. --rar is the colour of the name and the frame. */
+.rar1{--rar:#86d070;--rag:134,208,112}.rar2{--rar:#72b4ff;--rag:114,180,255}.rar3{--rar:#c794ff;--rag:199,148,255}.rar4{--rar:#ffb545;--rag:255,181,69}.rar5{--rar:#ff7a66;--rag:255,122,102}
+.rarity{color:var(--rar)}.k-feat .rarity{font-weight:700;font-size:16px}.k-feat .what{color:var(--rar)}
+.haul .got{border-color:var(--rar);background:radial-gradient(circle at 50% 38%,rgba(var(--rag),.24),rgba(var(--rag),.03) 70%);cursor:pointer}.haul .got b{color:var(--rar)}.haul .got:active{transform:translateY(2px)}
+.shades{display:grid;gap:10px;margin-top:12px}.shades p{margin:0;text-align:center}.shades h3{margin:4px 0 0;display:flex;justify-content:space-between;font-size:16px;color:var(--rar)}.shades h3 small{font-size:14px;font-weight:400;color:var(--muted)}
+.shades>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.shades button{position:relative;display:grid;place-items:center;padding:10px 0 13px;border:1px solid rgba(var(--rag),.34);background:var(--inset);cursor:pointer}.shades button:active{transform:translateY(2px)}
+.shades i{position:absolute;left:0;bottom:0;height:3px;width:var(--far);background:var(--rar)}.farbar .bar>*{background:var(--rar)}
 .vow.chestbar{border-color:#6f8ce0;background:linear-gradient(180deg,#232a5c,#171a3a)}.chestbar>svg{flex:none}
-.featbig{display:grid;place-items:center;padding:12px;border:1px solid rgba(217,173,85,.45);background:radial-gradient(circle at 50% 45%,rgba(217,173,85,.28),rgba(0,0,0,0) 66%),var(--inset)}
+.featbig{display:grid;place-items:center;padding:12px;border:1px solid var(--rar);background:radial-gradient(circle at 50% 45%,rgba(var(--rag),.26),rgba(0,0,0,0) 66%),var(--inset)}.featbig.shade{background:var(--inset)}
 @media (prefers-reduced-motion:reduce){.campcv.thump{animation:none}}
