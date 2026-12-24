@@ -99,5 +99,5 @@
 .sblock{display:grid;gap:6px;padding:12px 14px;background:var(--inset);border:1px solid var(--line);border-left:3px solid var(--gold);font-size:16px;overflow-wrap:anywhere;line-height:1.6}.svar{font-style:normal;padding:1px 7px;color:#9cc7ff;background:rgba(90,150,235,.18);overflow-wrap:normal;white-space:nowrap}
 .syncbox{display:grid;gap:12px;text-align:center;justify-items:center;padding:10px 0 4px}.syncbox h2,.syncbox p{margin:0}.syncbox p{color:var(--muted)}.syncbox>.btn,.syncbox>.btnrow,.syncbox>.field{width:100%}.syncbox .field{text-align:left}
 .syncart{color:var(--muted)}.syncart .pxi{width:64px;height:64px;display:block}.syncart.ok,.syncart.turn{color:var(--gold)}.syncart.turn{animation:spin 1.6s steps(8) infinite}.syncart.ok{animation:pop .3s ease-out}
-.syncsteps b{display:block;font-size:40px;line-height:1.1;color:var(--fg)}.syncsteps{color:var(--muted)}
+.syncsteps{display:grid;gap:4px;color:var(--muted)}.syncsteps b{display:block;font-size:40px;line-height:1.1;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.syncart{animation:none!important}}
