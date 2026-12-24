@@ -1,5 +1,5 @@
 /* ============ The trail: nine places, and the camp that moves between them ============ */
-// Each silver or gold week (Monday to Sunday, like the medals) finds the next place, the Monday after. A quieter week changes nothing. The camp only moves when you set out.
+// Each silver or gold week (Monday to Sunday, like the medals) finds the next place, the Monday after. A quieter week changes nothing. Beating every boss in a place finds the next one too, right away, so nobody runs out of bosses (freed). The camp only moves when you set out.
 // From the war table in the tent (59-war-table.js) you can set out for any place you have found: a day to the next one along, two days further than that. On the way the camp stands in the old pine valley ('road').
 // Every boss lives in one place (place in BOSSES), and the bounty board shows who lives where the camp stands. The places are painted in 54-trail-lands and 54-trail-lands2.
 // at: where the camp and the boss stand on the map, in its art pixels (MAPW by MAPH).
@@ -16,12 +16,12 @@ const STOPS = [
   { id:'city',  name:'The Restless City', at:[131,172],  say:'The clock is always right, the fair is always open, and nobody can remember sitting down.', live:'Masks, machines and tricksters' },
 ];
 const stopById = id => STOPS.find(p=>p.id===id);
-// from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week led to.
+// from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week led to. freed: which place each cleared one led to.
 // Bosses never leave their place. Once you arrive, or land your first hit, you stay until the boss is beaten or its seven days are over (held()). next: where you planned to go after that.
 // on: the day you last arrived. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
-function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, on:'', next:'', trip:{}, seen:'' }; }
+function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, freed:{}, on:'', next:'', trip:{}, seen:'' }; }
 function cleanTrail(T){
-  for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k];
+  for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k]; for(const k in T.freed) if(!stopById(k) || !stopById(T.freed[k])) delete T.freed[k];
   if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; if(T.next && (!T.found[T.next] || T.next===T.at)) T.next = ''; }
 const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), unfound = () => STOPS.find(p=>!state.trail.found[p.id]);   // unfound: the next place on the trail
 const inText = id => stopById(id).name.replace(/^The/,'the');   // for the middle of a sentence
@@ -57,10 +57,12 @@ function claimTrip(){
   mutate(()=>{ closeFight(); T.at = P.to; T.trip = {}; T.on = R.today; }); arrive([from, T.at], { kicker:'You have arrived' }); return true; }
 // Good weeks that have not led anywhere yet. Filling in a day later counts, and nothing is ever taken back.
 const goodWeeks = () => Object.keys(R.weeks).filter(k=>k<weekStart(R.today) && addDays(k,6)>=state.trail.from && ['silver','gold'].includes(R.weeks[k].medal) && !state.trail.went[k]).sort();
+// Places where everyone is beaten that have not led anywhere yet. One that was cleared before this rule came counts too.
+const freeing = () => R.boss.cleared.filter(id=>state.trail.found[id] && !state.trail.freed[id]);
 function claimTrail(){
-  if(claimTrip() || claimNext()) return true; const L = goodWeeks(), T = state.trail, news = []; if(!L.length || !unfound()) return false; const medal = R.weeks[L[L.length-1]].medal;
-  mutate(()=>{ for(const k of L){ const p = unfound(); if(!p) break; T.found[p.id] = R.today; T.went[k] = p.id; news.push(p.id); } T.seen = ''; });
-  arrive([news[news.length-1]], { kicker:`A ${medal} week`, news:true, far:true, passed:news.slice(0,-1) }); return true; }
+  if(claimTrip() || claimNext()) return true; const L = goodWeeks(), C = freeing(), T = state.trail, news = []; if(!(L.length || C.length) || !unfound()) return false; const last = C[C.length-1], kicker = last ? `${stopById(last).name} is at peace` : `A ${R.weeks[L[L.length-1]].medal} week`;
+  mutate(()=>{ for(const k of L){ const p = unfound(); if(!p) break; T.found[p.id] = R.today; T.went[k] = p.id; news.push(p.id); } for(const id of C){ const p = unfound(); if(!p) break; T.found[p.id] = R.today; T.freed[id] = p.id; news.push(p.id); } T.seen = ''; });
+  arrive([news[news.length-1]], { kicker, news:true, far:true, passed:news.slice(0,-1) }); return true; }
 
 /* ---- Which places have a boss ---- */
 // 'here': its boss is fighting you. 'won': you just beat it. 'done': everyone there is beaten. 'rest': beaten less than a week ago. 'awake': someone is waiting.
@@ -69,7 +71,7 @@ const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dea
 // Who you would meet in a place now, or '' while it rests. The same poster hangs on top when you get there.
 const bossIn = id => { const s = stopState(id); return s==='here' ? R.boss.def.id : s==='awake' ? boardFor(R.boss.dead ? addDays(R.today,1) : R.boss.wk, R.days, id).find(b=>!R.boss.def || R.boss.dead || b!==R.boss.def.id) || '' : ''; };
 // Everyone here is beaten: what now?
-const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = R.boss, id = state.trail.at; return `You have beaten all ${localsOf(id).length} bosses of ${inText(id)}. ${L.some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : L.length ? 'The other places you have found are resting.' : unfound() ? 'A silver or gold week finds the next place on the trail.' : 'Nobody is left to fight, anywhere. The whole trail is at peace.'}`; };
+const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = R.boss, id = state.trail.at; return `You have beaten all ${localsOf(id).length} bosses of ${inText(id)}. ${L.some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : L.length ? 'The other places you have found are resting.' : 'Nobody is left to fight, anywhere. The whole trail is at peace.'}`; };
 const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${cleared(P.to) ? 'Everyone there is beaten, so it is peaceful.' : X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : cleared(state.trail.at) && (X.quiet || X.dead) ? clearText() : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id] && !cleared(p.id)) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
 const trailNews = () => !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.

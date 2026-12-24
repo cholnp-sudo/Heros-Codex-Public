@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iM3DzyYNoKu4k4d1K0JcVYjpKB0oivw3ORfH0ejuvso=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zjmvDbv/o1eK4BRq5QnNOMgf/56834VEZarLGGo5Ap8=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1083,7 +1083,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0806';
+const APP_VERSION = '2026.12.24-1348';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6649,7 +6649,7 @@ const FEATS = [
   { id:'horns', rank:2, name:'The Horned Helm', feat:`Beat ${FEAT.peaks} bosses of the Thunder Peaks`, how:`Beat ${FEAT.peaks} bosses in the Thunder Peaks.`, story:'Iron, ram’s horn, and a dent from something very large. Up in the peaks, the storms now knock before they come in.' },
   { id:'duskhelm', rank:2, name:'The Helm of Dusk', feat:`${FEAT.friends} companions with the highest loyalty`, how:`Have ${FEAT.friends} companions at the highest loyalty. They grow loyal by traveling with you on medal days.`, story:'Cracked stone, older than the camp, with one bright eye. It only ever fits someone who is never alone.' },
   { id:'bread', rank:2, name:'The Battle Bread', feat:`${FEAT.cook} quests in the kitchen`, how:`Finish ${FEAT.cook} quests about cooking or meals.`, story:'Crisp, golden and alarmingly well balanced. In the right hands it is lunch.' },
-  { id:'key', rank:2, name:'The Key to Everywhere', feat:'Found all nine places on the trail', how:`Find all nine places on the trail. Every silver or gold week finds the next one.`, story:'Nobody has ever found the door it belongs to. After nine places, you begin to think it was never about the door.' },
+  { id:'key', rank:2, name:'The Key to Everywhere', feat:'Found all nine places on the trail', how:`Find all nine places on the trail. Every silver or gold week finds the next one, and so does beating every boss in a place.`, story:'Nobody has ever found the door it belongs to. After nine places, you begin to think it was never about the door.' },
   { id:'teacup', rank:2, name:'The Good Teacup', feat:`${FEAT.kin} quests for friends or family`, how:`Finish ${FEAT.kin} quests with friends or family, or any quest in your Connection skill.`, story:'It only comes out for company. Fifty times somebody sat down across from you, and the tea went cold because you were talking.' },
   { id:'prism', rank:2, name:'The Riddle Stone', feat:'Finished every story', how:`Finish every story, with either ending.`, story:'It has more sides than you can count, and it whispers when you aren’t listening. You carried it through every story before it let you in.' },
 
@@ -7000,7 +7000,7 @@ function readNext(){
   $('#sheet #f-cancel').onclick = ()=>{ closeSheet(); showCelebration({ kind:'gold', kicker:q ? 'Habit built' : 'The end', art:`<div class="keepart">${findArt(e,150)}</div>`, what:q ? esc(q.name) : T.name, more:[...(q ? [`${days} days, and all of ${T.name}`] : []), `+${TALE.ending} embers`, first ? `${e.name}: a keepsake for your camp` : 'You knew how this one ended', ...(first && !state.tales.done[T.ends.find(x=>x!==e).id] ? ['There is another ending to find.'] : [])] }); };
 }
 /* ============ The trail: nine places, and the camp that moves between them ============ */
-// Each silver or gold week (Monday to Sunday, like the medals) finds the next place, the Monday after. A quieter week changes nothing. The camp only moves when you set out.
+// Each silver or gold week (Monday to Sunday, like the medals) finds the next place, the Monday after. A quieter week changes nothing. Beating every boss in a place finds the next one too, right away, so nobody runs out of bosses (freed). The camp only moves when you set out.
 // From the war table in the tent (59-war-table.js) you can set out for any place you have found: a day to the next one along, two days further than that. On the way the camp stands in the old pine valley ('road').
 // Every boss lives in one place (place in BOSSES), and the bounty board shows who lives where the camp stands. The places are painted in 54-trail-lands and 54-trail-lands2.
 // at: where the camp and the boss stand on the map, in its art pixels (MAPW by MAPH).
@@ -7017,12 +7017,12 @@ const STOPS = [
   { id:'city',  name:'The Restless City', at:[131,172],  say:'The clock is always right, the fair is always open, and nobody can remember sitting down.', live:'Masks, machines and tricksters' },
 ];
 const stopById = id => STOPS.find(p=>p.id===id);
-// from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week led to.
+// from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week led to. freed: which place each cleared one led to.
 // Bosses never leave their place. Once you arrive, or land your first hit, you stay until the boss is beaten or its seven days are over (held()). next: where you planned to go after that.
 // on: the day you last arrived. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
-function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, on:'', next:'', trip:{}, seen:'' }; }
+function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, freed:{}, on:'', next:'', trip:{}, seen:'' }; }
 function cleanTrail(T){
-  for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k];
+  for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k]; for(const k in T.freed) if(!stopById(k) || !stopById(T.freed[k])) delete T.freed[k];
   if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; if(T.next && (!T.found[T.next] || T.next===T.at)) T.next = ''; }
 const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), unfound = () => STOPS.find(p=>!state.trail.found[p.id]);   // unfound: the next place on the trail
 const inText = id => stopById(id).name.replace(/^The/,'the');   // for the middle of a sentence
@@ -7058,10 +7058,12 @@ function claimTrip(){
   mutate(()=>{ closeFight(); T.at = P.to; T.trip = {}; T.on = R.today; }); arrive([from, T.at], { kicker:'You have arrived' }); return true; }
 // Good weeks that have not led anywhere yet. Filling in a day later counts, and nothing is ever taken back.
 const goodWeeks = () => Object.keys(R.weeks).filter(k=>k<weekStart(R.today) && addDays(k,6)>=state.trail.from && ['silver','gold'].includes(R.weeks[k].medal) && !state.trail.went[k]).sort();
+// Places where everyone is beaten that have not led anywhere yet. One that was cleared before this rule came counts too.
+const freeing = () => R.boss.cleared.filter(id=>state.trail.found[id] && !state.trail.freed[id]);
 function claimTrail(){
-  if(claimTrip() || claimNext()) return true; const L = goodWeeks(), T = state.trail, news = []; if(!L.length || !unfound()) return false; const medal = R.weeks[L[L.length-1]].medal;
-  mutate(()=>{ for(const k of L){ const p = unfound(); if(!p) break; T.found[p.id] = R.today; T.went[k] = p.id; news.push(p.id); } T.seen = ''; });
-  arrive([news[news.length-1]], { kicker:`A ${medal} week`, news:true, far:true, passed:news.slice(0,-1) }); return true; }
+  if(claimTrip() || claimNext()) return true; const L = goodWeeks(), C = freeing(), T = state.trail, news = []; if(!(L.length || C.length) || !unfound()) return false; const last = C[C.length-1], kicker = last ? `${stopById(last).name} is at peace` : `A ${R.weeks[L[L.length-1]].medal} week`;
+  mutate(()=>{ for(const k of L){ const p = unfound(); if(!p) break; T.found[p.id] = R.today; T.went[k] = p.id; news.push(p.id); } for(const id of C){ const p = unfound(); if(!p) break; T.found[p.id] = R.today; T.freed[id] = p.id; news.push(p.id); } T.seen = ''; });
+  arrive([news[news.length-1]], { kicker, news:true, far:true, passed:news.slice(0,-1) }); return true; }
 
 /* ---- Which places have a boss ---- */
 // 'here': its boss is fighting you. 'won': you just beat it. 'done': everyone there is beaten. 'rest': beaten less than a week ago. 'awake': someone is waiting.
@@ -7070,7 +7072,7 @@ const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dea
 // Who you would meet in a place now, or '' while it rests. The same poster hangs on top when you get there.
 const bossIn = id => { const s = stopState(id); return s==='here' ? R.boss.def.id : s==='awake' ? boardFor(R.boss.dead ? addDays(R.today,1) : R.boss.wk, R.days, id).find(b=>!R.boss.def || R.boss.dead || b!==R.boss.def.id) || '' : ''; };
 // Everyone here is beaten: what now?
-const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = R.boss, id = state.trail.at; return `You have beaten all ${localsOf(id).length} bosses of ${inText(id)}. ${L.some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : L.length ? 'The other places you have found are resting.' : unfound() ? 'A silver or gold week finds the next place on the trail.' : 'Nobody is left to fight, anywhere. The whole trail is at peace.'}`; };
+const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = R.boss, id = state.trail.at; return `You have beaten all ${localsOf(id).length} bosses of ${inText(id)}. ${L.some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : L.length ? 'The other places you have found are resting.' : 'Nobody is left to fight, anywhere. The whole trail is at peace.'}`; };
 const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${cleared(P.to) ? 'Everyone there is beaten, so it is peaceful.' : X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : cleared(state.trail.at) && (X.quiet || X.dead) ? clearText() : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id] && !cleared(p.id)) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
 const trailNews = () => !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.
@@ -10650,7 +10652,7 @@ function tapTent(e){
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
   if(!unfound()) return ''; const w = weekNow(), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
-  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: a new place joins your map on Monday' : 'A silver or gold week, Monday to Sunday, finds the next place'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
+  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: a new place joins your map on Monday' : 'A silver or gold week, Monday to Sunday, finds the next place. So does beating every boss in a place'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
 const goWhen = () => 'as soon as you win, or when the seven days are over';
 function stopInfoHTML(id){
   const T = state.trail, p = stopById(id), P = onRoad(), here = !P && T.at===id;
