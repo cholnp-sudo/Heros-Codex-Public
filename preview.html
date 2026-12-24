@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z90dKVht2kwEoBdxlfzkw32SEyz24FrZ8N+OaJIpLoQ=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w96AzUN1529yltrDJlHbfuWnzHyScieV1/FGcXJ6io8=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -162,14 +162,14 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .gearrow .need.met b{color:var(--gold)}
 .vow.tale.ready{background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));position:relative}
 /* The glow is painted once and only fades: a shadow that changes makes the phone paint the whole page again for every picture. */
-.vow.tale.ready::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:0 0 18px rgba(217,173,85,.4);opacity:0;will-change:opacity;animation:glowpulse 2.4s ease-in-out infinite}
+.vow.tale.ready::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:0 0 18px rgba(217,173,85,.4);opacity:0;will-change:opacity;animation:glowpulse 2.4s steps(4) infinite}
 .tsteps{display:flex;gap:3px;width:100%;margin-top:5px}
 .tsteps i{display:block;height:8px;background:rgba(0,0,0,.45);border:1px solid rgba(217,173,85,.4)}
 .tsteps b{display:block;height:100%;background:var(--gold)}
 .builtlist{display:flex;flex-direction:column}
 .builtlist>div{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 0;border-bottom:1px solid rgba(217,173,85,.18)}
 .builtlist>div>svg{flex:none}
-@keyframes glowpulse{50%{opacity:1}}
+@keyframes glowpulse{12.5%,87.5%{opacity:.13}25%,75%{opacity:.5}37.5%,62.5%{opacity:.87}50%{opacity:1}}   /* a soft swell in small steps: a smooth one keeps the whole phone at sixty pictures a second */
 .tag.taletag{color:#e8dcc4;border-color:rgba(232,220,196,.5)}
 .page{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px;color:#2b1d12;background:radial-gradient(120% 90% at 50% 40%,#f1e4c3,#d9c295);border:1px solid #6b4b26;box-shadow:inset 0 0 28px rgba(107,75,38,.45)}
 .page .plate{align-self:stretch;display:grid;place-items:center;height:150px;border:1px solid #6b4b26;background:radial-gradient(circle at 50% 60%,rgba(var(--tint),.55),rgba(var(--tint),.12) 60%),#241a24}
@@ -882,6 +882,7 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .tentbanner>svg{flex:none}
 /* The war table and its map */
 .tentbox #tentslot{cursor:pointer}.vow.trailbar{border-width:1px 0 0;border-style:solid;border-color:rgba(217,173,85,.3)}.vow.trailbar>.pxi{width:32px;height:32px;color:var(--gold)}
+.resting,.resting::after,body:has(.mapsheet) #app .mark,body:has(.mapsheet) #app .tale.ready::after{animation-play-state:paused!important}
 .sheet.mapsheet{padding-top:14px;gap:12px}
 .mapx{position:sticky;top:0;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:0 -4px -56px 0;border:1px solid var(--gold);background:rgba(18,13,11,.92);color:var(--gold-hi);font-size:26px;line-height:1}.rolling .mapx{opacity:0}
 .scroll{position:relative;width:100%;max-width:440px;margin:0 auto;flex:none}
@@ -1107,7 +1108,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1751';
+const APP_VERSION = '2026.12.24-1811';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6195,10 +6196,12 @@ const GEAR_ART = (()=>{
     stone:ramp('#1c1a24','#3c3a48','#646270','#928f98','#c4c0c0','#efe9e0'), hide:ramp('#1e0f0e','#48251a','#7c4629','#b0713f','#dba468','#f9dda4'), dark:ramp('#120b10','#26161c','#43262a','#6b4038','#9a6a50'), suede:ramp('#241614','#5a3c26','#94693e','#cb9c62','#f0d09a','#fff2d0'),
     vine:ramp('#0c1810','#1d3a1e','#3b6a2c','#6fa03e','#b4d668','#eefab0'), rose:ramp('#33060f','#7a0f20','#c01f30','#ee4c4a','#ff9a86','#ffe2d2'), moss:ramp('#10200f','#264a1c','#4c7c2a','#86b13e','#c8e070','#f6ffc0'),
     violet:ramp('#180a2c','#3a1a5e','#6a3298','#a45cd0','#dba0f4','#fbe8ff'), ruby:ramp('#2c0412','#780a26','#cc1c3a','#ff5a5c','#ffb8a4','#ffffff'), jade:ramp('#04241c','#07584a','#10a07c','#4ce8b0','#c0ffe0','#ffffff'), sapphire:ramp('#08103c','#143484','#2c74d6','#6cc0ff','#ccf0ff','#ffffff'), void:ramp('#040308','#0c0914','#181222','#2a2036') };
+  const INK = Object.fromEntries(Object.entries(M).map(([k,L])=>[k, L.map(css)]));   // the same tones, ready to paint with
   const METAL = { iron:1, gold:1.15, steel:1.1, adam:1.05, orich:1, mith:1.1, ruby:1.3, jade:1.3, sapphire:1.3, scale:.75, silk:.35, night:.2, hide:.3, suede:.12, dark:.2, stone:.12, fur:0, vine:.3, rose:.25, moss:.05, violet:.3, void:.1 };
   /* ---- Shapes ---- */
   let along = 0; const seg = (x,y,ax,ay,bx,by) => { const dx = bx-ax, dy = by-ay; let t = ((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1); t = t<0 ? 0 : t>1 ? 1 : t; along = t; const a = x-ax-dx*t, b = y-ay-dy*t; return a*a+b*b; };   // the distance squared, and how far along the line
-  const poly = P => (x,y) => { let d = 1e9, on = false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [ax,ay] = P[i], [bx,by] = P[j]; const q = seg(x,y,ax,ay,bx,by); if(q<d) d = q; if((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) on = !on; } d = sqrt(d); return on ? -d : d; };
+  const poly = P => { const n = P.length, X = Float64Array.from(P, p=>p[0]), Y = Float64Array.from(P, p=>p[1]), DX = X.map((x,i)=>X[i ? i-1 : n-1]-x), DY = Y.map((y,i)=>Y[i ? i-1 : n-1]-y), LEN = DX.map((x,i)=>x*x+DY[i]*DY[i]||1);   // each edge is measured once: this runs for every pixel of every part
+    return (x,y) => { let d = 1e9, on = false; for(let i=0;i<n;i++){ const ax = X[i], ay = Y[i], dx = DX[i], dy = DY[i]; let t = ((x-ax)*dx+(y-ay)*dy)/LEN[i]; t = t<0 ? 0 : t>1 ? 1 : t; const a = x-ax-dx*t, b = y-ay-dy*t, q = a*a+b*b; if(q<d) d = q; if((ay>y)!==(Y[i ? i-1 : n-1]>y) && x<dx*(y-ay)/dy+ax) on = !on; } d = sqrt(d); return on ? -d : d; }; };
   // A smooth line through points, closed or open.
   const curve = (P, open, n=6) => { const L = [], c = P.length, at = i => open ? P[max(0,min(c-1,i))] : P[(i+c)%c]; for(let i=0;i<(open?c-1:c);i++) for(let k=0;k<n;k++){ const t = k/n, [a,b,q,d] = [at(i-1),at(i),at(i+1),at(i+2)]; L.push([0,1].map(j=>.5*(2*b[j]+(q[j]-a[j])*t+(2*a[j]-5*b[j]+4*q[j]-d[j])*t*t+(3*b[j]-a[j]-3*q[j]+d[j])*t*t*t))); } if(open) L.push(P[c-1]); return L; };
   const blob = P => poly(curve(P)), oval = (cx,cy,rx,ry=rx) => (x,y) => { const k = hypot((x-cx)/rx,(y-cy)/ry); return (k-1)*min(rx,ry); };
@@ -6218,9 +6221,9 @@ const GEAR_ART = (()=>{
           const dx = (H[i+1]-H[i-1])/2, dy = (H[i+66]-H[i-66])/2, l = hypot(dx,dy,1), nx = -dx/l, ny = -dy/l, nz = 1/l, m = typeof mat==='function' ? mat(x+.5,y+.5,D[i]) : mat, k = METAL[m]*shine;
           const dif = nx*LX+ny*LY+nz*LZ, sp = max(0,(nx*LX+ny*LY+nz*(LZ+1))/1.766), back = max(0,nx*.55+ny*.75);
           let t = .46+(dif-LZ)*.62+tone+k*(sp**26*.5-.1*(dif<LZ-.25?1:0))+back**3*.2*k; if(tex) t += tex(x+.5,y+.5,D[i]);
-          own.push([y*N+x, css(M[m][max(0,min(9,floor(t*10)))])]); }
+          own.push([y*N+x, INK[m][max(0,min(9,floor(t*10)))]]); }
         const mine = new Set(own.map(o=>o[0])); if(line) for(const k of mine) for(const d of [1,-1,N,-N]) if(!mine.has(k+d) && g.has(k+d)) g.set(k+d, line===true ? LINE : line); for(const [k,c] of own) g.set(k,c); return S; },
-      put(x,y,m,t){ x = floor(x); y = floor(y); if(x>=0&&y>=0&&x<N&&y<N) g.set(y*N+x, m[0]==='#' ? m : css(M[m][max(0,min(9,floor(t*10)))])); },
+      put(x,y,m,t){ x = floor(x); y = floor(y); if(x>=0&&y>=0&&x<N&&y<N) g.set(y*N+x, m[0]==='#' ? m : INK[m][max(0,min(9,floor(t*10)))]); },
       // Something that gives light: pixels in colour c and a glow of reach r around them.
       glow(pts, c, r=4, k=.5, core){ const C = hex(c); for(const [x,y] of pts){ if(core!==null) S.put(x,y,core||c); lit.push([floor(x),floor(y),C,r,k]); } },
       spark(x,y,c='#ffffff',q=2){ S.put(x,y,'#ffffff'); for(let i=1;i<=q;i++) for(const [a,b] of [[i,0],[-i,0],[0,i],[0,-i]]) S.put(x+a,y+b,i===1&&q>1?'#ffffff':c); },
@@ -8222,9 +8225,9 @@ function monthSheet(p){
   sawRecap(p); }
 // The place you spent the month, at sunset, with the companion who was there most.
 function recapStrip(cv, X){
-  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, born = performance.now(); let last = 0;
+  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, born = performance.now();
   const draw = t => { const s = (t-born)/1000; g.drawImage(land,0,HI-126); WAR.tentAt(g, 74, HI-12, s); if(pet) WAR.walker(g, pet, 142, HI-9, s, false); };
-  const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
+  const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 const petOn = def => { const look = petLook(def); return { model:def.sprite, look, maxY:modelPixels(def.sprite, look, 0).maxY }; };
 
 /* ---- The year: full-screen pages. It starts at dawn in January on the first page, and is a December night by the last ---- */
@@ -8254,7 +8257,7 @@ function yearGrid(X){
 
 function yearShow(p){
   if(celebOpen || !yearReady(p)) return; const X = recapOf(p); if(!X.active) return; closeSheet(); sawRecap(p); celebOpen = true;   // other big moments wait until the book is closed
-  const pages = yearPages(X), el = document.createElement('div'), still = STILL.matches, Z = devicePixelRatio>1 ? Math.round(devicePixelRatio*8/3)/devicePixelRatio : 8/3, lands = {}; let at = -1, turned = 0, last = 0, W = 0, H = 0, bits = [];
+  const pages = yearPages(X), el = document.createElement('div'), still = STILL.matches, Z = devicePixelRatio>1 ? Math.round(devicePixelRatio*8/3)/devicePixelRatio : 8/3, lands = {}; let at = -1, turned = 0, W = 0, H = 0, bits = [];
   el.className = 'yearbook'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `Your ${p}`); el.tabIndex = -1;
   el.innerHTML = `<div class="ybin"><canvas aria-hidden="true"></canvas><div class="ybshade"></div><div class="ybbars" aria-hidden="true">${pages.map(()=>'<i></i>').join('')}</div><button class="ybx" data-go="close" aria-label="Close">\u00d7</button><div class="ybpage" aria-live="polite"></div><div class="ybnav"><button data-go="back" aria-label="Previous page">${svg('left')}</button><span class="num"></span><button data-go="next" aria-label="Next page">${svg('right')}</button></div></div>`;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), box = el.querySelector('.ybpage'), LAND = 132;
@@ -8263,7 +8266,7 @@ function yearShow(p){
     return lands[key] = c; };
   const size = () => { const r = el.querySelector('.ybin').getBoundingClientRect(); W = Math.max(60, Math.ceil(r.width/Z)); H = Math.max(LAND, Math.ceil(r.height/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; cv.style.height = H*Z+'px'; g.imageSmoothingEnabled = false; };
   const draw = t => { const q = pages[at], s = (t-turned)/1000; g.drawImage(land(at), 0, 0); drift(g, W, H, still ? 1.4 : s, q, bits); if(q.paint) q.paint(g, W, H-30, still ? 9 : s, q.cast||[]); };
-  const loop = t => { if(!el.isConnected) return; if(t-last>50){ last = t; draw(t); } requestAnimationFrame(loop); };
+  const loop = t => { if(!el.isConnected) return; draw(t); nextPicture(loop, 20); };
   const count = t => { for(const b of box.querySelectorAll('[data-n]')){ const n = +b.dataset.n, k = Math.min(1, (t-turned-250)/900), e = k<=0 ? 0 : 1-(1-k)**3; b.textContent = fmt(k>=1 ? n : n*e); } if(el.isConnected && t-turned<1250) requestAnimationFrame(count); };
   const go = i => { if(i<0 || i>=pages.length || i===at) return; const back = i<at, q = pages[i]; at = i; turned = performance.now(); bits = Array.from({ length:46 }, (_,j)=>[(j*37%101)/101, (j*61%97)/97, .5+(j*29%53)/53, j]);
     const long = q.word ? q.word.replace(/&[^;]+;/g,'x').length : 0; box.className = 'ybpage p-'+q.id+(back ? ' back' : ''); box.innerHTML = `<div class="ybkick">${q.kick}</div>${q.n!=null ? `<div class="ybbig num" data-n="${q.n}">${fmt(q.n)}</div>` : ''}${q.word ? `<div class="ybword ${long>22 ? 'small' : long>11 ? 'mid' : ''}">${q.word}</div>` : ''}${q.what ? `<div class="ybwhat">${q.what}</div>` : ''}${q.html||''}`; void box.offsetWidth; box.classList.add('in'); box.scrollTop = 0;
@@ -8624,6 +8627,9 @@ function cornersHTML(){
   const news = !!soc().unread, b = (id, icon, label, dot) => `<button class="corner" data-act="tab" data-id="${id}" aria-label="${view===id ? 'Back to quests' : label}" ${view===id ? 'aria-current="page"' : ''}>${svg(icon)}${dot ? '<i></i>' : ''}</button>`;
   return `<header class="corners">${b('friends','users', news ? 'Friends: new thumbs up' : 'Friends', news)}<span class="${view==='today'?'brand':''}">${PAGE_NAME[view]}</span>${b('settings','gear','Settings')}</header>`;
 }
+// Signs and glows that never stop rest while they are scrolled out of sight.
+const unseen = window.IntersectionObserver && new IntersectionObserver(L=>{ for(const x of L) x.target.classList.toggle('resting', !x.isIntersecting); }, { rootMargin:'60px' });
+function restSigns(){ if(!unseen) return; unseen.disconnect(); document.querySelectorAll('#app .mark, #app .tale.ready, #firepile').forEach(el=>unseen.observe(el)); }
 let lastPage = '';
 function render(){
   // Anything saved since the last draw (naming a companion, adding a friend...) can earn achievements too.
@@ -8646,7 +8652,7 @@ function render(){
       storeQuietly();
       const sv = $('#f-jsaved'); if(sv) sv.textContent = 'Saving\u2026'; clearTimeout(jtimer); jtimer = setTimeout(()=>{ const s2 = $('#f-jsaved'); if(s2) s2.textContent = 'Saved'; const pv = document.querySelector('#journal .jprev'); if(pv) pv.textContent = v.trim() ? v.replace(/\s+/g,' ').slice(0,60) + (v.length>60?'\u2026':'') : 'Add a note about the day'; }, 500); }); }
   document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
-  if(view==='hero') mountHeroPet();
+  if(view==='hero') mountHeroPet(); restSigns();
 }
 
 /* ============ Scenery: the land behind the camp ============ */
@@ -8744,6 +8750,8 @@ const Scenery = (()=>{
 
   /* ---- Moving ---- */
   let puffs = [], glowCv = null;
+  // Painting another place makes new hills and clouds. keep() holds on to the ones of the camp and gives back a function that brings them back.
+  const keep = () => { const l = line, p = puffs; line = l.slice(); return () => { line = l; puffs = p; }; };
   function makeClouds(top, bot, dark, low){
     const rnd = seeded('clouds'), body = mix(mix(bot,WHITE,.5*(1-dark)+.05),[255,170,150],low*.35), T = [mix(body,top,.62),mix(body,top,.4),mix(body,top,.18),body,mix(body,WHITE,.45*(1-dark)+.06),mix(body,WHITE,.8*(1-dark)+.12)].map(css);
     puffs = [0,1,2,3,4].map(i=>{ const w = 26+Math.floor(rnd()*26), h = 9+Math.floor(rnd()*4), c = document.createElement('canvas'), n = 4+Math.floor(w/9), D = []; c.width = w; c.height = h; const p = c.getContext('2d');
@@ -8770,7 +8778,7 @@ const Scenery = (()=>{
   function firelight(g, x, y, a){
     if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, glowing, firelight };
+  return { keep, mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, glowing, firelight };
 })();
 /* ============ The places on the trail, painted behind the camp ============ */
 // One entry per stop in STOPS (29-trail.js). The last four are in 54-trail-lands2. Scenes won from bosses are painted in 55-scene.
@@ -9904,8 +9912,8 @@ const Camp = (()=>{
   }
   // A picture of a place for the map and the journey, w art pixels wide. h: the hour it shows, or now. month: 0 to 11, or this one.
   function view(place, w, h, month){
-    const now = new Date(), was = [dark, season, H, HOR]; H = 132; HOR = 80; const c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
-    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; bgKey = ''; return c; }   // the camp paints itself again after this
+    const now = new Date(), was = [dark, season, H, HOR], back = Scenery.keep(); H = 132; HOR = 80; const c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
+    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; back(); return c; }
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
@@ -10726,7 +10734,7 @@ function markTent(){
   if(tentWatch) tentWatch.disconnect(); clearTimeout(tentTimer); const wait = new Map(), saw = ids => { let any = false; for(const id of ids) if(!state.look.seen[id]){ state.look.seen[id] = 1; any = true; } if(any) storeQuietly(); };
   const main = document.querySelector('main'), one = s => main.querySelector(s); if(trailNews()) put(one('[data-act=trail]')); if(taleReady()) put(one('[data-act=tale-read]')); if(recapNews()) put(one('.rcshelf .new')); if(chestsWaiting().length) put(one('.chestbar')); if(R.sky.lit>state.look.stars) put(one('.skybanner'));
   for(const [id] of tentNew){ const L = tentSpots(id); if(!L.length){ saw([id]); continue; } L.forEach(put); if(!state.look.seen[id]) wait.set(L[0], [...(wait.get(L[0])||[]), id]); }
-  if(!wait.size) return; if(!window.IntersectionObserver) return saw([...wait.values()].flat());
+  restSigns(); if(!wait.size) return; if(!window.IntersectionObserver) return saw([...wait.values()].flat());
   const now = new Set(); tentWatch = new IntersectionObserver(E=>{ for(const e of E) e.isIntersecting ? now.add(e.target) : now.delete(e.target); clearTimeout(tentTimer); if(now.size) tentTimer = setTimeout(()=>{ if(view==='trophies') saw([...now].flatMap(el=>wait.get(el)||[])); }, 500); }, { threshold:.6 }); for(const el of wait.keys()) tentWatch.observe(el); }
 // A tap in the list at the top: go to the thing, and open the group it is folded in.
 function showInTent(part){
@@ -10825,7 +10833,7 @@ function trailSheet(){
   const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = toChoose() ? '' : mapPick && stopById(mapPick) ? mapPick : onRoad() ? onRoad().to : T.at; if(onRoad() && !toChoose()) mapPick = onRoad().to;
   openSheet(`<button type="button" class="mapx" id="f-x" aria-label="Close the map">\u00d7</button><div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && onHorizon(p.id), x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f?'':'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : next ? `${p.name}, not found yet` : 'A place far away'}"><span>${f ? p.name.replace('The ','') : next ? toChoose() ? p.name.replace('The ','')+'?' : '?' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
     <div class="mapinfo" id="mapinfo"></div>${weekLineHTML()}<button class="btn block" id="f-cancel">Roll up the map</button>`, root=>{
-    root.classList.add('mapsheet'); root.setAttribute('aria-label','The war table'); const box = root.querySelector('#scroll'), roll = root.querySelector('.paper'), inner = root.querySelector('.paperin'), cv = root.querySelector('#trailmap'), info = root.querySelector('#mapinfo'), base = document.createElement('canvas'), g = cv.getContext('2d'), born = performance.now(); let gone = null, busy = false, last = 0;
+    root.classList.add('mapsheet'); root.setAttribute('aria-label','The war table'); const box = root.querySelector('#scroll'), roll = root.querySelector('.paper'), inner = root.querySelector('.paperin'), cv = root.querySelector('#trailmap'), info = root.querySelector('#mapinfo'), base = document.createElement('canvas'), g = cv.getContext('2d'), born = performance.now(); let gone = null, busy = false;
     cv.width = MAPW; cv.height = MAPH; WAR.paper(base);
     const open = on => { roll.style.height = on ? inner.offsetHeight+'px' : '0px'; box.classList.toggle('open', on); };
     const shut = then => { if(busy==='shut') return; busy = 'shut'; root.classList.add('rolling'); if(!still){ roll.style.height = roll.offsetHeight+'px'; void roll.offsetHeight; sfx('tap'); } open(false); setTimeout(()=>{ if(root.isConnected) closeSheet(); if(then) then(); }, still ? 0 : 760); };
@@ -10839,7 +10847,7 @@ function trailSheet(){
       const L = awake.map(([p,id])=>[p.at[1], ()=>WAR.bossOn(g, id, p.at[0]+12, p.at[1]+2, s+p.at[0]*.01)]);
       if(way && P){ const [x,y] = way[Math.floor((gone ? gone.q : tripShare(P))*(way.length-1))]; L.push([y+3, ()=>WAR.wagon(g, x, y+3, still ? 0 : s, !still)]); } else { const [x,y] = stopById(T.at).at; L.push([y+7, ()=>WAR.tentAt(g, x-22, y+7, still ? 0 : s)]); }
       L.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]()); };
-    const loop = t => { if(!root.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!still) requestAnimationFrame(loop);
+    const loop = t => { if(!root.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!still) requestAnimationFrame(loop);
     const pick = id => { if(busy) return; mapPick = id; root.querySelectorAll('[data-stop]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.stop===id)); info.innerHTML = stopInfoHTML(id)+(toChoose() && id && !onHorizon(id) ? '<button class="btn block" id="f-fork">Choose a new place to explore</button>' : ''); if(still) draw(performance.now());
       info.querySelectorAll('[data-way]').forEach(x=>x.onclick = ()=>{ sfx('tap'); pick(x.dataset.way); const b = info.querySelector(`[data-way=${x.dataset.way}]`); if(b) b.focus({ preventScroll:true }); }); const way = info.querySelector('#f-way'), fork = info.querySelector('#f-fork'); if(way){ way.onclick = ()=>{ if(!busy) shut(()=>explore(id)); }; way.scrollIntoView({ behavior:still ? 'auto' : 'smooth', block:'nearest' }); } if(fork) fork.onclick = ()=>{ sfx('tap'); pick(''); };
       const pic = info.querySelector('#stopview'), go = info.querySelector('#f-go'), back = info.querySelector('#f-back'); if(pic) stopScene(pic, id);
@@ -10853,10 +10861,10 @@ function trailSheet(){
 const SCENEH = 84;
 function sceneStrip(cv){ cv.width = MAPW; cv.height = SCENEH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return g; }
 const viewMemo = {}; function placeView(id){ const now = Math.floor(Date.now()/6e5), v = viewMemo[id]; return v && v.now===now ? v.cv : (viewMemo[id] = { now, cv:Camp.view(id, MAPW) }).cv; }   // kept for ten minutes, because the light changes with the hour
-function stopScene(cv, id){ const g = sceneStrip(cv), land = placeView(id), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; let last = 0; const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
+function stopScene(cv, id){ const g = sceneStrip(cv), land = placeView(id), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 // Breaking camp: the tent comes down, bundles hop into the wagon, and everybody walks off. each(seconds) runs along with it.
 function breakCamp(cv, from, each, done){
-  const g = sceneStrip(cv), land = Camp.view(from, MAPW), T = BUILD('tent', campLv('tent')), team = WAR.friends(), y0 = SCENEH-9, tx = 84, wx = 142, born = performance.now(), END = 5.2, ease = q => q<0 ? 0 : q>1 ? 1 : q*q*(3-2*q), BITS = ['#c8372a','#e8d09a','#8a5a34','#5a6ea8','#d9a550']; let last = 0, ended = false;
+  const g = sceneStrip(cv), land = Camp.view(from, MAPW), T = BUILD('tent', campLv('tent')), team = WAR.friends(), y0 = SCENEH-9, tx = 84, wx = 142, born = performance.now(), END = 5.2, ease = q => q<0 ? 0 : q>1 ? 1 : q*q*(3-2*q), BITS = ['#c8372a','#e8d09a','#8a5a34','#5a6ea8','#d9a550']; let ended = false;
   const px = T.px.map(([x,y,c])=>[x,y,`rgb(${c.map(Math.round).join()})`]);
   const draw = s => {
     g.globalAlpha = 1; g.drawImage(land,0,-22); const fold = ease((s-.5)/.8), roll = Math.max(0,s-3)**1.6*34, shake = s>.2 && s<.6 ? Math.round(Math.sin(s*60)) : 0;
@@ -10864,7 +10872,7 @@ function breakCamp(cv, from, each, done){
     team.forEach((p,i)=>WAR.walker(g, p, 40-i*24+ease((s-1.6)/1)*10+roll, y0+3+(i&1 ? 2 : 0), s, s>3)); const drop = s<.9 ? 0 : 1; if(s>.7){ const q = Math.min(1,(s-.7)/.35); WAR.wagon(g, wx+roll, y0+2-Math.round((1-q)*30)+(s>1.4 && s<2.9 && Math.sin((s-1.4)*12.5)>.75 ? 1 : 0), s, s>3); if(drop && s<1.6) WAR.puff(g, wx, y0+2, Math.min(1,(s-1.05)/.5), s>1.05 ? 10 : 0); }
     for(let i=0;i<5;i++){ const q = (s-1.35-i*.28)/.5; if(s>1.1 && q<0){ g.fillStyle = '#1a0d10'; g.fillRect(tx-13+i*6,y0-5,7,6); g.fillStyle = BITS[i]; g.fillRect(tx-12+i*6,y0-4,5,4); } else if(q>=0 && q<1){ const x = tx-13+i*6+(wx-6-tx+13-i*6)*q, y = y0-5-Math.sin(q*3.14)*30-q*8; g.fillStyle = '#1a0d10'; g.fillRect(Math.round(x),Math.round(y),7,6); g.fillStyle = BITS[i]; g.fillRect(Math.round(x)+1,Math.round(y)+1,5,4); } }
     if(s>3) for(let i=0;i<4;i++){ const q = (s*1.6+i/4)%1; g.globalAlpha = (1-q)*.6; g.fillStyle = '#e8dcc4'; g.fillRect(Math.round(wx+roll-14-q*16), Math.round(y0-q*6), 3, 3); } g.globalAlpha = 1; };
-  const loop = t => { const s = (t-born)/1000; if(!cv.isConnected) return; if(s>=END){ if(!ended){ ended = true; done(); } return; } if(t-last>45){ last = t; draw(s); each(s); } requestAnimationFrame(loop); }; draw(0); requestAnimationFrame(loop); }
+  const loop = t => { const s = (t-born)/1000; if(!cv.isConnected) return; if(s>=END){ if(!ended){ ended = true; done(); } return; } draw(s); each(s); nextPicture(loop, 20); }; draw(0); requestAnimationFrame(loop); }
 /* ---- Arriving: the road rolls by and the new place comes into view ---- */
 function arrive(way, o){
   const id = way[way.length-1], p = stopById(id), P = onRoad(), b = !o.far && R.boss.def && !R.boss.dead ? R.boss.def : null, from = o.far ? id : 'road';
@@ -10872,7 +10880,7 @@ function arrive(way, o){
     const cv = el.querySelector('.arrival'), g = cv.getContext('2d'), W = 236, H = 104, a = Camp.view(from, W), z = Camp.view(id, W), all = document.createElement('canvas'), q = all.getContext('2d'), team = WAR.friends(), born = performance.now(), D = o.far ? 0 : 3.4; cv.width = W; cv.height = H; all.width = W*2; all.height = H; q.drawImage(z,W,-14); q.drawImage(a,0,-14);
     const A = z.getContext('2d'); for(let y=0;y<H;y++) for(let x=0;x<56;x++) if((x/56)*16>[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(y&3)*4+(x&3)]+.5){ const d = A.getImageData(0,0,1,1); if(d) q.clearRect(W-56+x,y,1,1); } q.globalCompositeOperation = 'destination-over'; q.save(); q.translate(W,0); q.scale(-1,1); q.drawImage(z,0,-14); q.restore();   // the old view gives way to the new one, pixel by pixel
     const draw = s => { const k = D ? Math.min(1,s/D) : 1, e = k*k*(3-2*k); g.drawImage(all,-Math.round(W*e),0); if(o.far) return; const on = k<1; if(on || STILL.matches===false && s<D+.5) WAR.wagon(g, W*.62, H-9, s, on); else WAR.tentAt(g, Math.round(W*.64), H-10, s); if(s>D+.5 && s<D+1.1) WAR.puff(g, W*.64, H-10, (s-D-.5)/.6, 14); team.forEach((c,i)=>WAR.walker(g, c, W*.42-i*30, H-7+(i&1?2:0), s, on)); };
-    if(STILL.matches) return draw(99); let last = 0; const loop = t => { if(!cv.isConnected) return; if(t-last>45){ last = t; draw((t-born)/1000); } requestAnimationFrame(loop); }; draw(0); requestAnimationFrame(loop); } }); }
+    if(STILL.matches) return draw(99); const loop = t => { if(!cv.isConnected) return; draw((t-born)/1000); nextPicture(loop, 20); }; draw(0); requestAnimationFrame(loop); } }); }
 /* ============ Mutations ============ */
 function mutate(fn, evt){
   const before = snapshot(), xpBefore = R.char.total;
@@ -11441,12 +11449,12 @@ function welcomeSheet(){
 // The camp at sunset with its tent and the egg. who() says which companion stands there; enter() lets it walk in.
 function welcomeScene(cv, who){
   const W = 210, HI = 104, g = cv.getContext('2d'); cv.width = W; cv.height = HI; g.imageSmoothingEnabled = false;
-  const land = Camp.view('wood', W, 17.4, new Date().getMonth()), nest = ITEMS({ id:'nest' }).px, egg = eggPixels(0), born = performance.now(), walk = {}; let last = 0, from = -9;
+  const land = Camp.view('wood', W, 17.4, new Date().getMonth()), nest = ITEMS({ id:'nest' }).px, egg = eggPixels(0), born = performance.now(), walk = {}; let from = -9;
   const petFor = id => walk[id] = walk[id] || { model:id, look:petLook({ sprite:id, starter:true }), maxY:modelPixels(id, petLook({ sprite:id, starter:true }), 0).maxY };
   const draw = t => { const s = (t-born)/1000, id = who(); g.drawImage(land, 0, HI-124); WAR.tentAt(g, 160, HI-16, s);
     const wob = Math.sin(s*9)*(s%4<.5 ? 1 : 0); for(const [x,y,c] of nest){ g.fillStyle = `rgb(${c})`; g.fillRect(118+x, HI-7+y, 1, 1); } for(const [x,y,c] of egg){ g.fillStyle = c; g.fillRect(Math.round(111+x+wob*(17-y)/17), HI-24+y, 1, 1); }
     if(id){ const q = STILL.matches ? 1 : Math.min(1, (s-from)/1.3), x = -20+92*q; WAR.walker(g, petFor(id), x, HI-6, s, q<1); } };
-  const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop);
+  const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop);
   return { enter(){ from = (performance.now()-born)/1000; if(STILL.matches) draw(performance.now()); } };
 }
 function condSheet(id){

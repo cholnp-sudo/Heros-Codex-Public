@@ -31,11 +31,11 @@ function welcomeSheet(){
 // The camp at sunset with its tent and the egg. who() says which companion stands there; enter() lets it walk in.
 function welcomeScene(cv, who){
   const W = 210, HI = 104, g = cv.getContext('2d'); cv.width = W; cv.height = HI; g.imageSmoothingEnabled = false;
-  const land = Camp.view('wood', W, 17.4, new Date().getMonth()), nest = ITEMS({ id:'nest' }).px, egg = eggPixels(0), born = performance.now(), walk = {}; let last = 0, from = -9;
+  const land = Camp.view('wood', W, 17.4, new Date().getMonth()), nest = ITEMS({ id:'nest' }).px, egg = eggPixels(0), born = performance.now(), walk = {}; let from = -9;
   const petFor = id => walk[id] = walk[id] || { model:id, look:petLook({ sprite:id, starter:true }), maxY:modelPixels(id, petLook({ sprite:id, starter:true }), 0).maxY };
   const draw = t => { const s = (t-born)/1000, id = who(); g.drawImage(land, 0, HI-124); WAR.tentAt(g, 160, HI-16, s);
     const wob = Math.sin(s*9)*(s%4<.5 ? 1 : 0); for(const [x,y,c] of nest){ g.fillStyle = `rgb(${c})`; g.fillRect(118+x, HI-7+y, 1, 1); } for(const [x,y,c] of egg){ g.fillStyle = c; g.fillRect(Math.round(111+x+wob*(17-y)/17), HI-24+y, 1, 1); }
     if(id){ const q = STILL.matches ? 1 : Math.min(1, (s-from)/1.3), x = -20+92*q; WAR.walker(g, petFor(id), x, HI-6, s, q<1); } };
-  const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop);
+  const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop);
   return { enter(){ from = (performance.now()-born)/1000; if(STILL.matches) draw(performance.now()); } };
 }

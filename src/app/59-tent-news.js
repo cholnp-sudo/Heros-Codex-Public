@@ -22,7 +22,7 @@ function markTent(){
   if(tentWatch) tentWatch.disconnect(); clearTimeout(tentTimer); const wait = new Map(), saw = ids => { let any = false; for(const id of ids) if(!state.look.seen[id]){ state.look.seen[id] = 1; any = true; } if(any) storeQuietly(); };
   const main = document.querySelector('main'), one = s => main.querySelector(s); if(trailNews()) put(one('[data-act=trail]')); if(taleReady()) put(one('[data-act=tale-read]')); if(recapNews()) put(one('.rcshelf .new')); if(chestsWaiting().length) put(one('.chestbar')); if(R.sky.lit>state.look.stars) put(one('.skybanner'));
   for(const [id] of tentNew){ const L = tentSpots(id); if(!L.length){ saw([id]); continue; } L.forEach(put); if(!state.look.seen[id]) wait.set(L[0], [...(wait.get(L[0])||[]), id]); }
-  if(!wait.size) return; if(!window.IntersectionObserver) return saw([...wait.values()].flat());
+  restSigns(); if(!wait.size) return; if(!window.IntersectionObserver) return saw([...wait.values()].flat());
   const now = new Set(); tentWatch = new IntersectionObserver(E=>{ for(const e of E) e.isIntersecting ? now.add(e.target) : now.delete(e.target); clearTimeout(tentTimer); if(now.size) tentTimer = setTimeout(()=>{ if(view==='trophies') saw([...now].flatMap(el=>wait.get(el)||[])); }, 500); }, { threshold:.6 }); for(const el of wait.keys()) tentWatch.observe(el); }
 // A tap in the list at the top: go to the thing, and open the group it is folded in.
 function showInTent(part){

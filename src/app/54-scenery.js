@@ -93,6 +93,8 @@ const Scenery = (()=>{
 
   /* ---- Moving ---- */
   let puffs = [], glowCv = null;
+  // Painting another place makes new hills and clouds. keep() holds on to the ones of the camp and gives back a function that brings them back.
+  const keep = () => { const l = line, p = puffs; line = l.slice(); return () => { line = l; puffs = p; }; };
   function makeClouds(top, bot, dark, low){
     const rnd = seeded('clouds'), body = mix(mix(bot,WHITE,.5*(1-dark)+.05),[255,170,150],low*.35), T = [mix(body,top,.62),mix(body,top,.4),mix(body,top,.18),body,mix(body,WHITE,.45*(1-dark)+.06),mix(body,WHITE,.8*(1-dark)+.12)].map(css);
     puffs = [0,1,2,3,4].map(i=>{ const w = 26+Math.floor(rnd()*26), h = 9+Math.floor(rnd()*4), c = document.createElement('canvas'), n = 4+Math.floor(w/9), D = []; c.width = w; c.height = h; const p = c.getContext('2d');
@@ -119,5 +121,5 @@ const Scenery = (()=>{
   function firelight(g, x, y, a){
     if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, glowing, firelight };
+  return { keep, mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, glowing, firelight };
 })();

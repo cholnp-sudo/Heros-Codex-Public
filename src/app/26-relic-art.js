@@ -14,10 +14,12 @@ const GEAR_ART = (()=>{
     stone:ramp('#1c1a24','#3c3a48','#646270','#928f98','#c4c0c0','#efe9e0'), hide:ramp('#1e0f0e','#48251a','#7c4629','#b0713f','#dba468','#f9dda4'), dark:ramp('#120b10','#26161c','#43262a','#6b4038','#9a6a50'), suede:ramp('#241614','#5a3c26','#94693e','#cb9c62','#f0d09a','#fff2d0'),
     vine:ramp('#0c1810','#1d3a1e','#3b6a2c','#6fa03e','#b4d668','#eefab0'), rose:ramp('#33060f','#7a0f20','#c01f30','#ee4c4a','#ff9a86','#ffe2d2'), moss:ramp('#10200f','#264a1c','#4c7c2a','#86b13e','#c8e070','#f6ffc0'),
     violet:ramp('#180a2c','#3a1a5e','#6a3298','#a45cd0','#dba0f4','#fbe8ff'), ruby:ramp('#2c0412','#780a26','#cc1c3a','#ff5a5c','#ffb8a4','#ffffff'), jade:ramp('#04241c','#07584a','#10a07c','#4ce8b0','#c0ffe0','#ffffff'), sapphire:ramp('#08103c','#143484','#2c74d6','#6cc0ff','#ccf0ff','#ffffff'), void:ramp('#040308','#0c0914','#181222','#2a2036') };
+  const INK = Object.fromEntries(Object.entries(M).map(([k,L])=>[k, L.map(css)]));   // the same tones, ready to paint with
   const METAL = { iron:1, gold:1.15, steel:1.1, adam:1.05, orich:1, mith:1.1, ruby:1.3, jade:1.3, sapphire:1.3, scale:.75, silk:.35, night:.2, hide:.3, suede:.12, dark:.2, stone:.12, fur:0, vine:.3, rose:.25, moss:.05, violet:.3, void:.1 };
   /* ---- Shapes ---- */
   let along = 0; const seg = (x,y,ax,ay,bx,by) => { const dx = bx-ax, dy = by-ay; let t = ((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1); t = t<0 ? 0 : t>1 ? 1 : t; along = t; const a = x-ax-dx*t, b = y-ay-dy*t; return a*a+b*b; };   // the distance squared, and how far along the line
-  const poly = P => (x,y) => { let d = 1e9, on = false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [ax,ay] = P[i], [bx,by] = P[j]; const q = seg(x,y,ax,ay,bx,by); if(q<d) d = q; if((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) on = !on; } d = sqrt(d); return on ? -d : d; };
+  const poly = P => { const n = P.length, X = Float64Array.from(P, p=>p[0]), Y = Float64Array.from(P, p=>p[1]), DX = X.map((x,i)=>X[i ? i-1 : n-1]-x), DY = Y.map((y,i)=>Y[i ? i-1 : n-1]-y), LEN = DX.map((x,i)=>x*x+DY[i]*DY[i]||1);   // each edge is measured once: this runs for every pixel of every part
+    return (x,y) => { let d = 1e9, on = false; for(let i=0;i<n;i++){ const ax = X[i], ay = Y[i], dx = DX[i], dy = DY[i]; let t = ((x-ax)*dx+(y-ay)*dy)/LEN[i]; t = t<0 ? 0 : t>1 ? 1 : t; const a = x-ax-dx*t, b = y-ay-dy*t, q = a*a+b*b; if(q<d) d = q; if((ay>y)!==(Y[i ? i-1 : n-1]>y) && x<dx*(y-ay)/dy+ax) on = !on; } d = sqrt(d); return on ? -d : d; }; };
   // A smooth line through points, closed or open.
   const curve = (P, open, n=6) => { const L = [], c = P.length, at = i => open ? P[max(0,min(c-1,i))] : P[(i+c)%c]; for(let i=0;i<(open?c-1:c);i++) for(let k=0;k<n;k++){ const t = k/n, [a,b,q,d] = [at(i-1),at(i),at(i+1),at(i+2)]; L.push([0,1].map(j=>.5*(2*b[j]+(q[j]-a[j])*t+(2*a[j]-5*b[j]+4*q[j]-d[j])*t*t+(3*b[j]-a[j]-3*q[j]+d[j])*t*t*t))); } if(open) L.push(P[c-1]); return L; };
   const blob = P => poly(curve(P)), oval = (cx,cy,rx,ry=rx) => (x,y) => { const k = hypot((x-cx)/rx,(y-cy)/ry); return (k-1)*min(rx,ry); };
@@ -37,9 +39,9 @@ const GEAR_ART = (()=>{
           const dx = (H[i+1]-H[i-1])/2, dy = (H[i+66]-H[i-66])/2, l = hypot(dx,dy,1), nx = -dx/l, ny = -dy/l, nz = 1/l, m = typeof mat==='function' ? mat(x+.5,y+.5,D[i]) : mat, k = METAL[m]*shine;
           const dif = nx*LX+ny*LY+nz*LZ, sp = max(0,(nx*LX+ny*LY+nz*(LZ+1))/1.766), back = max(0,nx*.55+ny*.75);
           let t = .46+(dif-LZ)*.62+tone+k*(sp**26*.5-.1*(dif<LZ-.25?1:0))+back**3*.2*k; if(tex) t += tex(x+.5,y+.5,D[i]);
-          own.push([y*N+x, css(M[m][max(0,min(9,floor(t*10)))])]); }
+          own.push([y*N+x, INK[m][max(0,min(9,floor(t*10)))]]); }
         const mine = new Set(own.map(o=>o[0])); if(line) for(const k of mine) for(const d of [1,-1,N,-N]) if(!mine.has(k+d) && g.has(k+d)) g.set(k+d, line===true ? LINE : line); for(const [k,c] of own) g.set(k,c); return S; },
-      put(x,y,m,t){ x = floor(x); y = floor(y); if(x>=0&&y>=0&&x<N&&y<N) g.set(y*N+x, m[0]==='#' ? m : css(M[m][max(0,min(9,floor(t*10)))])); },
+      put(x,y,m,t){ x = floor(x); y = floor(y); if(x>=0&&y>=0&&x<N&&y<N) g.set(y*N+x, m[0]==='#' ? m : INK[m][max(0,min(9,floor(t*10)))]); },
       // Something that gives light: pixels in colour c and a glow of reach r around them.
       glow(pts, c, r=4, k=.5, core){ const C = hex(c); for(const [x,y] of pts){ if(core!==null) S.put(x,y,core||c); lit.push([floor(x),floor(y),C,r,k]); } },
       spark(x,y,c='#ffffff',q=2){ S.put(x,y,'#ffffff'); for(let i=1;i<=q;i++) for(const [a,b] of [[i,0],[-i,0],[0,i],[0,-i]]) S.put(x+a,y+b,i===1&&q>1?'#ffffff':c); },
