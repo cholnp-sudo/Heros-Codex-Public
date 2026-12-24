@@ -11,7 +11,17 @@ First-week egg, automatic XP, streak shields, growing camp, quests on chosen day
 
 Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then the level 10 tier in two batches, and the level 15 tier in three: beasts, giants, and magic folk with the lich. All 111 companions are redrawn. All 46 line icons redrawn as pixel icons.
 
-Owner's choices: every boss win leaves crafting material for the forge, first wins included. The quest ideas list (the longer one of 2026-12-24) is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
+Owner's choices: every boss win leaves crafting material for the forge, first wins included. The quest ideas list (233 ideas, 2026-12-24) is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
+
+## New on 2026-12-24 (live)
+- **Pop-ups hold the page behind them still** while you scroll (found by the owner on the companion screen).
+- **Planned time away**, with a reason if you like. No limit (owner's choice). Streaks and the boss wait, no shield is used, the camp sleeps, and a card on the Quests page ends it.
+- **Status and journal beside the name** (owner's choice), off the bottom of the Quests page. The journal is a book to leaf through, with "A year ago", also reached from the tent.
+- **Eleven more conditions.** Rest day makes streaks wait for that day; the others are notes.
+- **Your own order for daily quests**: morning, day, evening, with the current part on top. Without it the list stays sorted by ability.
+- **A page for each quest** with its year in squares.
+- **Backup reminder**: two weeks after the start, then once a month. Settings names the last backup.
+- **107 more quest ideas** (233 in all), asked for by the owner, who approved the list.
 
 ## Live since December 2026
 - **The steady boss.** Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
@@ -143,6 +153,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
    - **The description that worked for the owner** (see Steps from Apple Health, above), with a button to copy it, on phones that can build a Shortcut from one. Nobody else has tried it yet, so the four pages stay.
    - **A link to the finished Shortcut.** The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it.
    - **Without Paste:** a small online mailbox that the Shortcut writes to and the app reads (ntfy.sh can do this without an account). Then an automation on another app could keep the steps up to date with no taps at all. But the numbers leave the phone, so only if the owner wants it. Or a real iPhone app (99 dollars a year).
+3. **Boss rematches** (low priority, the owner doesn’t need them yet). Beaten bosses could be fought again for sport. Settle first how that fits with "each boss is beaten once".
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.

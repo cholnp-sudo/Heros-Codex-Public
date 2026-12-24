@@ -2,13 +2,23 @@
 // openSheet puts an X in the corner by itself, unless the screen brings its own (.mapx).
 // leave: what the X and a tap outside do instead of closing. stay: no X, and a tap outside does nothing (the welcome).
 // same: a name for a screen that draws itself again after a tap. It then changes in place: no fading in, and it stays where you had scrolled to.
+// Keeps the page behind a pop-up still: a finger or wheel only scrolls what is inside el, and never the camp behind it. The end of a scroller is handled in CSS (overscroll-behavior).
+function holdPage(el){
+  let from = null; const rolls = v => v==='auto' || v==='scroll';
+  const inside = (t, side) => { for(let x = t; x && x!==el.parentNode && x.nodeType===1; x = x.parentNode){ const o = getComputedStyle(x);
+    if(side ? rolls(o.overflowX) && x.scrollWidth>x.clientWidth+1 : rolls(o.overflowY) && x.scrollHeight>x.clientHeight+1) return true; } return false; };
+  const hold = (e, dx, dy) => { if(e.cancelable && !inside(e.target, Math.abs(dx)>Math.abs(dy))) e.preventDefault(); };
+  el.addEventListener('touchstart', e=>{ from = e.touches[0]; }, { passive:true });
+  el.addEventListener('touchmove', e=>{ const p = e.touches[0]; if(from && e.touches.length===1) hold(e, p.clientX-from.clientX, p.clientY-from.clientY); }, { passive:false });
+  el.addEventListener('wheel', e=>{ if(!e.ctrlKey) hold(e, e.deltaX, e.deltaY); }, { passive:false });
+}
 function openSheet(html, onMount, { leave, stay, same } = {}){
   const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; closeSheet();
   const bd = document.createElement('div'), out = leave || closeSheet; bd.className = 'backdrop'+(old ? ' over' : '')+(again ? ' again' : ''); bd.id='sheet'; bd.dataset.same = same||'';
   bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
   bd.addEventListener('click', e=>{ if(e.target===bd && !stay) out(); });
   const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
-  document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
+  holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
 }
 function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
 

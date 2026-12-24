@@ -120,7 +120,7 @@ function yearGrid(X){
 function yearShow(p){
   if(celebOpen || !yearReady(p)) return; const X = recapOf(p); if(!X.active) return; closeSheet(); sawRecap(p); celebOpen = true;   // other big moments wait until the book is closed
   const pages = yearPages(X), el = document.createElement('div'), still = STILL.matches, Z = devicePixelRatio>1 ? Math.round(devicePixelRatio*8/3)/devicePixelRatio : 8/3, lands = {}; let at = -1, turned = 0, W = 0, H = 0, bits = [];
-  el.className = 'yearbook'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `Your ${p}`); el.tabIndex = -1;
+  el.className = 'yearbook'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `Your ${p}`); el.tabIndex = -1; holdPage(el);
   el.innerHTML = `<div class="ybin"><canvas aria-hidden="true"></canvas><div class="ybshade"></div><div class="ybbars" aria-hidden="true">${pages.map(()=>'<i></i>').join('')}</div><button class="ybx" data-go="close" aria-label="Close">\u00d7</button><div class="ybpage" aria-live="polite"></div><div class="ybnav"><button data-go="back" aria-label="Previous page">${svg('left')}</button><span class="num"></span><button data-go="next" aria-label="Next page">${svg('right')}</button></div></div>`;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), box = el.querySelector('.ybpage'), LAND = 132;
   // The land at the bottom, and its sky carried on up to the top of the screen.

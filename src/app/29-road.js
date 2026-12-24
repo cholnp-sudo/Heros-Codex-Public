@@ -6,10 +6,10 @@ const didAny = k => Object.values(state.log[k]||{}).some(v=>v>0);
 const roadOn = () => !!state.road.at && state.road.paid < ROAD.pay.length;
 function roadSteps(){ let n = 0; for(let k = state.road.at; k <= R.today && n < ROAD.pay.length; k = addDays(k,1)) if(didAny(k)) n++; return n; }
 // Counts the days since the last finished quest that had something due. Zero when nothing was ever finished.
-function daysAway(){ let n = 0; for(let k = addDays(R.today,-1); k >= R.start; k = addDays(k,-1)){ if(didAny(k)) return { n, last:k }; if((R.days[k]||{}).possible > 0) n++; } return { n:0, last:'' }; }
+function daysAway(){ let n = 0; for(let k = addDays(R.today,-1); k >= R.start; k = addDays(k,-1)){ if(didAny(k)) return { n, last:k }; if((R.days[k]||{}).possible > 0 || (R.days[k]||{}).away) n++; } return { n:0, last:'' }; }
 function roadNews(){
   const W = state.road; if(W.at > R.today) W.at = R.today;
-  if(DEMO || $('#sheet') || celebOpen) return; const a = daysAway(); if(a.n < ROAD.gap || W.at > a.last) return;
+  if(DEMO || $('#sheet') || celebOpen || awayAt(R.today)) return; const a = daysAway(); if(a.n < ROAD.gap || W.at > a.last) return;
   W.at = R.today; W.paid = 0; const used = R.shield.used; if(used.length) state.shields.seen = used[used.length-1].k;   // old shield news would only confuse now
   save(); dataDirty = false; render(); if(!claimRoad()) roadSheet();
 }

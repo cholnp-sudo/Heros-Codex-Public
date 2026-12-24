@@ -253,8 +253,20 @@ function starterPal(sprite){
 }
 const petLook = def => ({ shiny: !!def.rare, aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0 });
 function petArt(def, width, locked){ return sprSVG(def.sprite, { width, locked, ...petLook(def) }); }
-const DEFAULT_CONDITIONS = () => [
-  { id:'poisoned',  name:'Poisoned',  desc:'Sick today',                icon:'drop', kind:'bad'  },
-  { id:'exhausted', name:'Exhausted', desc:'Didn’t sleep well',     icon:'moon', kind:'bad'  },
-  { id:'happy',     name:'Happy',     desc:'In good spirits',           icon:'sun',  kind:'good' },
+// Rest day is more than a label: streaks wait that day (28-away.js).
+const COND_PACK = 2, OLD_CONDITIONS = ['poisoned','exhausted','happy'], DEFAULT_CONDITIONS = () => [
+  { id:'rest',      name:'Rest day',  desc:'Streaks wait today',        icon:'leaf',   kind:'good' },
+  { id:'happy',     name:'Happy',     desc:'In good spirits',           icon:'sun',    kind:'good' },
+  { id:'energized', name:'Energized', desc:'Full of energy',            icon:'bolt',   kind:'good' },
+  { id:'focused',   name:'Focused',   desc:'A clear head',              icon:'star',   kind:'good' },
+  { id:'inspired',  name:'Inspired',  desc:'Full of ideas',             icon:'flame',  kind:'good' },
+  { id:'calm',      name:'Calm',      desc:'At peace',                  icon:'cloud',  kind:'good' },
+  { id:'proud',     name:'Proud',     desc:'Did something hard',        icon:'shield', kind:'good' },
+  { id:'exhausted', name:'Exhausted', desc:'Didn’t sleep well',         icon:'moon',   kind:'bad'  },
+  { id:'poisoned',  name:'Poisoned',  desc:'Sick today',                icon:'drop',   kind:'bad'  },
+  { id:'wounded',   name:'Wounded',   desc:'Hurt or in pain',           icon:'heart',  kind:'bad'  },
+  { id:'sore',      name:'Sore',      desc:'Muscles ache',              icon:'flame',  kind:'bad'  },
+  { id:'stressed',  name:'Stressed',  desc:'A lot going on',            icon:'bolt',   kind:'bad'  },
+  { id:'scattered', name:'Scattered', desc:'Hard to focus',             icon:'potion', kind:'bad'  },
+  { id:'gloomy',    name:'Gloomy',    desc:'Feeling low',               icon:'cloud',  kind:'bad'  },
 ];

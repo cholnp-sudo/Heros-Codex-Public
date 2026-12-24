@@ -1,0 +1,11 @@
+/* ============ The backup reminder ============ */
+// Everything lives on one phone, so once in a while a small card asks for a backup: two weeks after the first quest, then a month after the last backup or after you hid it.
+const BACKUP = { first:14, again:30 };
+function newBackup(){ state.backup = { at:'', off:'' }; }   // at: the day of the last backup. off: the day the card was hidden
+const daysSince = k => Math.max(0, Math.round((parseKey(R.today)-parseKey(k))/864e5));
+function backupDue(){ const B = state.backup, last = [B.at, B.off].filter(realDay).sort().pop(); if(last) return daysSince(last)>=BACKUP.again; const first = Object.keys(state.log).filter(realDay).sort()[0]; return !!first && daysSince(first)>=BACKUP.first; }
+const backupLine = () => { const k = state.backup.at; if(!realDay(k)) return 'No backup yet'; const n = daysSince(k); return `Last backup: ${n===0 ? 'today' : n===1 ? 'yesterday' : `${n} days ago`}`; };
+function backedUp(){ state.backup.at = todayKey(); storeQuietly(); const el = $('#backupline'); if(el) el.textContent = backupLine(); const c = $('.backupcard'); if(c) c.remove(); }
+const DISK_PX = ['oooooooooooo.','obbwwwwwwbbbo','obbwwwkkwbbbo','obbwwwkkwbbbo','obbwwwwwwbbbo','obbbbbbbbbbbo','obbbbbbbbbbbo','obppppppppppo'.slice(0,12)+'o','obpqqqqqqqpbo','obpppppppppbo','obpqqqqqqqpbo','obpppppppppbo','ooooooooooooo'];
+function chestIcon(width){ const C = { o:'#0c1230', b:'#4a68c8', w:'#d8e0f0', k:'#28345e', p:'#f2ead6', q:'#a89a78' }, px = []; DISK_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y,C[ch]]); })); return `<svg width="${width}" height="${width}" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`; }
+function backupNoteHTML(){ return !backupDue() || awayAt(R.today) ? '' : `<div class="awaycard backupcard">${chestIcon(36)}<span class="vm"><b>${realDay(state.backup.at) ? 'A month since your last backup' : 'Your first backup'}</b><small>All your progress is on this phone only.</small></span><button type="button" class="btn gold" data-act="export">Save</button><button type="button" class="notex" data-act="backup-off" aria-label="Hide for a month">\u00d7</button></div>`; }

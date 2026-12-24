@@ -51,6 +51,7 @@ function viewSkill(id){
   </div>
   <div class="rule">Last 4 weeks</div>
   <div style="display:flex;flex-direction:column;gap:6px"><div class="heatlabels">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="heat">${heat}</div></div>
+  ${skillQuestsHTML(tasks)}
   <div class="rule">Titles</div>
   <div class="titlechips">${titles.map(t=>`<span class="tchip ${t.ok?'got':''}">${esc(t.name)} <span class="muted" style="font-weight:400">· ${esc(t.how)}</span></span>`).join('')}</div>
   <div class="rule">Recent</div>
@@ -82,7 +83,7 @@ function viewTrophies(){
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
     ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}</div>`;
-  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}
+  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
   ${featsHTML()}
@@ -112,7 +113,7 @@ function tomeHTML(){
     const su = {}; for(const t of tasks){ const u = unitOf(t), q = qs[t.id]; if(u && q) su[u] = (su[u]||0) + q.amt; }
     const qrows = tasks.map(t=>{ const q = qs[t.id], u = unitOf(t);
       const detail = !q ? 'Not done yet' : `${q.n}×${u ? ' · '+qtyText(u, q.amt)+' total · best '+qtyText(u, q.top) : ''} · best streak ${R.best[t.id]||0} · last ${esc(shortDate(q.last))}`;
-      return `<div><span>${esc(t.name)}${t.retired?' <span class="muted">(retired)</span>':''}<br><span class="muted" style="font-size:13px">${detail}</span></span><b class="num" style="color:var(--gold)">${fmt(q?q.xp:0)} XP</b></div>`; }).join('');
+      return `<button type="button" class="qline" data-act="quest-page" data-id="${esc(t.id)}"><span>${esc(t.name)}${t.retired?' <span class="muted">(retired)</span>':''}<br><span class="muted" style="font-size:13px">${detail}</span></span><b class="num" style="color:var(--gold)">${fmt(q?q.xp:0)} XP</b></button>`; }).join('');
     const open = tomeSkills.has(s.id);
     return `<details class="tskill" data-sid="${esc(s.id)}" style="${abVar(s.ability)}" ${open?'open':''}><summary><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>Level ${L.level} · completed ${fmt(L.count)} time${L.count===1?'':'s'}</span></div>${svg('chevron','chev')}</summary>
       <div class="tbody"><div class="stats">${stat(fmt(L.total), 'Total XP')}${stat(fmt(L.count), 'Times completed')}${stat(fmt(days.size), 'Days trained')}${Object.keys(su).map(u=>stat(amtText(u, su[u]), esc(unitTitle(u)))).join('')}${stat(L.streak, 'Current streak')}${stat(L.best, 'Best streak')}${stat(esc(shortDate(first)), 'First logged')}${stat(esc(shortDate(last)), 'Last logged')}</div>
@@ -155,6 +156,7 @@ function viewSettings(){
     <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano that follow you around the app, with drums in a boss fight' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
+  <p id="backupline" style="margin:0;font-weight:700">${backupLine()}</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
   ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button><button class="linkbtn" data-act="drop-damaged" style="align-self:center">Delete the damaged save</button>` : ''}
   ${privacyHTML()}

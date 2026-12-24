@@ -6,7 +6,7 @@ function condSheet(id){
     <div class="field"><label for="f-cdesc">What it means</label><input id="f-cdesc" value="${esc(c.desc)}" placeholder="e.g. Full of ideas" autocomplete="off"></div>
     <div class="field"><label>Type</label><div class="seg"><button type="button" id="f-bad" aria-pressed="${kind==='bad'}">Negative</button><button type="button" id="f-good" aria-pressed="${kind==='good'}">Positive</button></div></div>
     <div class="field"><label>Icon</label><div class="icons six">${COND_ICONS.map(i=>`<button type="button" data-icon="${i}" aria-label="${i}" aria-pressed="${i===icon}">${svg(i)}</button>`).join('')}</div></div>
-    ${id ? `<button type="button" class="linkbtn dangerlink" id="f-del">Delete this condition</button>` : ''}
+    ${id && id!==REST ? `<button type="button" class="linkbtn dangerlink" id="f-del">Delete this condition</button>` : ''}
     <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p><button class="btn primary" id="f-save">${id?'Save condition':'Add condition'}</button></div>`, root=>{
     const q = x=>root.querySelector(x);
     const sync = ()=>{ q('#f-bad').setAttribute('aria-pressed', kind==='bad'); q('#f-good').setAttribute('aria-pressed', kind==='good'); };
@@ -36,13 +36,13 @@ function exportSheet(){
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelector('#f-copy').onclick = ()=>{
       const ta = root.querySelector('#f-data'); root.querySelector('details').open = !navigator.clipboard;
-      (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(()=>msg('Copied. Paste it somewhere safe, like a note.')).catch(()=>{ root.querySelector('details').open = true; ta.focus(); ta.select(); msg('Text selected. Use Copy from the menu.'); });
+      (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(()=>{ backedUp(); msg('Copied. Paste it somewhere safe, like a note.'); }).catch(()=>{ root.querySelector('details').open = true; ta.focus(); ta.select(); msg('Text selected. Use Copy from the menu.'); });
     };
     root.querySelector('#f-share').onclick = async ()=>{
       try{
         const file = new File([data], fname, {type:'application/json'});
-        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Hero’s Codex backup'}); msg('Backup shared.'); return; }
-        const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Hero’s Codex backup'}); backedUp(); msg('Backup saved.'); return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); backedUp();
         msg('If nothing downloaded, use Copy text instead.');
       }catch(e){ if(e && e.name==='AbortError') return; msg('This browser can’t save files here. Use Copy text instead.'); }
     };
@@ -96,7 +96,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){

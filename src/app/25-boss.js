@@ -131,7 +131,9 @@ const BOSSES = [
   { id:'hats', place:'city', weak:'CON', firm:'STR', soft:'One after another suits you fine.', hard:'There are six of them.', name:'The Six Straw Hats', fam:'king', kind:'mount', gift:'strawhat', prize:'Straw hat', excuse:'There’s always another one waiting.', say:'You beat the first one. Behind him was another one. He was not even surprised.' },
   { id:'sewer', place:'city', weak:'CHA', firm:'CON', soft:'Good friends know who you are.', hard:'Whatever you wear down grows back.', name:'The Thing in the Sewer', fam:'toad', kind:'mount', gift:'labsleeve', prize:'Torn sleeve', excuse:'I’m just not myself today.', say:'He had a name badge once. It is still pinned to the coat. The coat is not doing well.' },
 ];
-const fightEnd = k => state.boss.weeks[k].end || addDays(k,6);   // the last day of a fight. end: set when the camp reached another place before that
+const fightEnd = k => state.boss.weeks[k].end || addDays(k, 6+(state.boss.weeks[k].wait||0));   // the last day of a fight. end: set when the camp reached another place before that. wait: days away on which nothing was done, which don't count
+// The days the newest fight has waited so far. Fights before it keep the end they had, so two never overlap.
+function waitFight(k, today){ const w = state.boss.weeks[k]; if(!w || w.won || w.end) return; let n = 0, left = 7; for(let d = k; d <= today && left; d = addDays(d,1)) if(quietDay(d)) n++; else left--; if(n) w.wait = n; else delete w.wait; }
 const bossById = id => BOSSES.find(b=>b.id===id);
 // The two attributes that matter against a boss, as chips.
 const foeHTML = (b, X) => `<div class="foe"><span class="weak" style="${abVar(b.weak)}"><b>Weak to ${ABILITY_NAME[b.weak]}</b><small>+${Math.round(BOSS.weak*100)}% damage${X && X.weak ? `, ${fmt(X.weak)} extra so far` : ''}</small></span><span class="firm" style="${abVar(b.firm)}"><b>Resists ${ABILITY_NAME[b.firm]}</b><small>-${Math.round(BOSS.firm*100)}% damage${X && X.firm ? `, ${fmt(X.firm)} lost so far` : ''}</small></span></div>`;
@@ -175,17 +177,17 @@ function bossAlive(box, id, asleep){
 }
 function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', mount:'', next:{}, seen:'', ally: todayKey(), band: todayKey(), edge: todayKey(), want:[], party:[], saw:{} }; }   // next: next week's posters (25-bounty.js), and the one you chose (id)
    // ally: companions help from this day on, so older weeks keep their result. band: three of them do, with the balanced skills (26). edge: streaks add damage. saw: the damage you have watched on the Boss tab
-function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('end' in w && typeof w.end!=='string') delete w.end; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
+function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('end' in w && typeof w.end!=='string') delete w.end; if('wait' in w && !(Number.isInteger(w.wait) && w.wait>0 && w.wait<4000)) delete w.wait; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
   b.want = b.want.filter(x=>typeof x==='string'); b.party = b.party.filter(p=>isObj(p) && typeof p.from==='string' && Array.isArray(p.pets) && p.pets.every(x=>typeof x==='string'));
   if(!boardOk(b.next.board) || typeof b.next.wk!=='string') b.next = {}; else if(!bossById(b.next.id)) b.next.id = ''; }
 // Damage done to a week's boss, quest by quest, then what the companions (help, and each one in pals) and kept vows (crit) add to it.
 // During compute() the same fights are asked for many times, so each is added up once for the health it has at the time.
 function bossHits(k0, w, days){
   if(!CALC || w.keep != null) return addHits(k0, w, days);
-  const key = [k0, w.id, w.hp, w.at, w.end, w.place, w.extra].join('|'); let h = CALC.hits.get(key); if(!h) CALC.hits.set(key, h = addHits(k0, w, days)); return h; }
+  const key = [k0, w.id, w.hp, w.at, w.end, w.wait, w.place, w.extra].join('|'); let h = CALC.hits.get(key); if(!h) CALC.hits.set(key, h = addHits(k0, w, days)); return h; }
 function addHits(k0, w, days){
   const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, flow = 0, weak = 0, firm = 0, fought = 0; const foe = w.place ? bossById(w.id) : null;   // weeks from before the trail have no place, and keep their old damage
-  for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
+  for(let i=0, n=7+(w.wait||0);i<n;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
     const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();
     for(const t of state.tasks){ const it = d.items[t.id]; if(!it || !(it.val>0)) continue;
       const n = isWeekly(t) ? it.xp*BOSS.weekly : isSide(t) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n;
@@ -221,6 +223,7 @@ function bossState(days, today){
   const B = state.boss, T = state.trail; if(B.from > today) B.from = today; if(B.ally > today) B.ally = today; if(B.band > today) B.band = today; if(B.edge > today) B.edge = today; if(T.on > today) T.on = today; if(T.trip.to && T.trip.start > today) T.trip.start = today;
   const running = () => Object.keys(B.weeks).filter(k=>k<=today && !B.weeks[k].end && today<=fightEnd(k)).sort().pop(), ahead = Object.keys(B.weeks).filter(k=>k>today).sort()[0];
   if(ahead && !running() && !B.weeks[today]){ B.weeks[today] = { ...B.weeks[ahead], at:today }; delete B.weeks[ahead]; }   // the clock went back: the fight comes along
+  waitFight(Object.keys(B.weeks).filter(k=>k<=today).sort().pop(), today);
   const cur = running(), wk = cur || today, past = Object.keys(B.weeks).filter(k=>k<wk).sort(), beat = k => !!B.weeks[k].won || bossHits(k, B.weeks[k], days).sum >= B.weeks[k].hp;
   const wins = {}; let total = 0; for(const k in B.weeks) if(B.weeks[k].won){ wins[B.weeks[k].id] = (wins[B.weeks[k].id]||0)+1; total++; }
   // A place where you won rests until seven days after the win (rests: the day its next boss wakes), unless there is nowhere else to go.
@@ -244,12 +247,12 @@ function bossState(days, today){
       w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
     }
   }
-  const restNext = !!w && !!w.won && (roam || done) && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
-  else if(w && w.won && !T.trip.to && (B.next.wk !== addDays(wk,7) || !livesAt(B.next.board, T.at) || B.next.board.some(id=>gone.has(id)))) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: the next posters go up
+  const after = addDays(wk, 7+((w && w.wait)||0)), restNext = !!w && !!w.won && (roam || done) && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
+  else if(w && w.won && !T.trip.to && (B.next.wk !== after || !livesAt(B.next.board, T.at) || B.next.board.some(id=>gone.has(id)))) B.next = { wk: after, board: boardFor(after, days), id:'' };   // beaten early: the next posters go up
   const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK && fightEnd(lastK) >= addDays(wk,-7) ? Object.assign({ beat:beat(lastK), till:fightEnd(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
   const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
   // rests: when each beaten place wakes. cleared: the ones that never do. nextDay: when a boss comes to this place again. since: the first quiet day.
-  const nextDay = T.trip.to ? '' : restNext || quiet ? rests[T.at]||'' : w && w.won ? addDays(wk,7) : '', since = quiet && !T.trip.to ? [T.on||'', lastK ? addDays(fightEnd(lastK),1) : ''].sort().pop() : '';
+  const nextDay = T.trip.to ? '' : restNext || quiet ? rests[T.at]||'' : w && w.won ? after : '', since = quiet && !T.trip.to ? [T.on||'', lastK ? addDays(fightEnd(lastK),1) : ''].sort().pop() : '';
   if(!w) return { wk, quiet, rests, cleared, nextDay, since, end:'', restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
   return { wk, quiet, rests, cleared, nextDay, since, end: fightEnd(wk), restNext: w.won && (roam || done) && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(fightEnd(wk))-parseKey(today))/864e5)+1 };
