@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yfz1CpVHEO2vD8wFg/SW03dJVZ9kQAYkp1KMvAXl5Ok=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iM3DzyYNoKu4k4d1K0JcVYjpKB0oivw3ORfH0ejuvso=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -965,6 +965,11 @@ button.fighter:active{transform:translateY(2px)}
 .fold>summary b{flex:1}.fold>summary span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
 .fold>summary svg:last-child{color:var(--muted);transition:transform .15s}.fold[open]>summary svg:last-child{transform:rotate(90deg)}
 .fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
+/* Small text buttons look small but are easy to hit: the area around them counts too. */
+button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after,button.back:not(.triptag)::after{content:'';position:absolute;inset:-12px -10px}
+/* Long lists on the tent and Hero pages, folded into groups (41-page-folds). */
+.folds{display:flex;flex-direction:column;gap:8px}.pagefold{background:var(--panel)}.pagefold>summary b{font-weight:700}.pagefold>summary>svg:first-child{width:21.333px;height:21.333px;flex:none}.pagefold>summary .num{text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagefold>.foldin{padding:2px 8px 10px;display:flex;flex-direction:column;gap:10px}.pagefold .mlist{border:0}
 
 /* ---- Pop-ups: the parts they share (61-sheets.js) ---- */
 .sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,rgba(24,19,17,.94) 48%,rgba(24,19,17,0) 70%)}
@@ -1078,7 +1083,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0722';
+const APP_VERSION = '2026.12.24-0806';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -1090,9 +1095,12 @@ const SKILL_ICONS = ['guitar','bolt','mountain','book','sword','flame','heart','
 const pad = n => String(n).padStart(2,'0');
 const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
-const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
+// The next day, the weekday (0 is Sunday) and the Monday of a day never change, so each is worked out once: the engine asks for them thousands of times.
+const nextOf = new Map(), dayNo = new Map(), mondayOf = new Map(), once = (M, k, f) => { let v = M.get(k); if(v===undefined) M.set(k, v = f(k)); return v; };
+const shiftDay = (k, n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
+const addDays = (k, n) => n===1 ? once(nextOf, k, x=>shiftDay(x, 1)) : shiftDay(k, n), weekday = k => once(dayNo, k, x=>parseKey(x).getDay());
 const todayKey = () => keyOf(new Date());
-const weekStart = k => { const d = parseKey(k); const off = (d.getDay()+6)%7; d.setDate(d.getDate()-off); return keyOf(d); }; // Monday
+const weekStart = k => once(mondayOf, k, x=>shiftDay(x, -((weekday(x)+6)%7))); // Monday
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function niceDate(k){ const d=parseKey(k); return `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; }
 
@@ -5808,7 +5816,11 @@ function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(
   b.want = b.want.filter(x=>typeof x==='string'); b.party = b.party.filter(p=>isObj(p) && typeof p.from==='string' && Array.isArray(p.pets) && p.pets.every(x=>typeof x==='string'));
   if(!boardOk(b.next.board) || typeof b.next.wk!=='string') b.next = {}; else if(!bossById(b.next.id)) b.next.id = ''; }
 // Damage done to a week's boss, quest by quest, then what the companions (help, and each one in pals) and kept vows (crit) add to it.
+// During compute() the same fights are asked for many times, so each is added up once for the health it has at the time.
 function bossHits(k0, w, days){
+  if(!CALC || w.keep != null) return addHits(k0, w, days);
+  const key = [k0, w.id, w.hp, w.at, w.end, w.place, w.extra].join('|'); let h = CALC.hits.get(key); if(!h) CALC.hits.set(key, h = addHits(k0, w, days)); return h; }
+function addHits(k0, w, days){
   const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, flow = 0, weak = 0, firm = 0, fought = 0; const foe = w.place ? bossById(w.id) : null;   // weeks from before the trail have no place, and keep their old damage
   for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
     const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();
@@ -6360,6 +6372,134 @@ function relicSheet(){
     const s = root.querySelector('#f-stand'); if(s) s.onclick = ()=>{ const G = state.gear; G.away = !G.away; save(); dataDirty = false; render(); s.textContent = G.away ? 'Set the stand by the fire' : 'Put the stand away'; s.setAttribute('aria-pressed', !G.away); };
   });
 }
+/* ============ Movement: how companions react and attack, and how bosses move ============ */
+// The pictures stay as they are drawn (19-models-*). drawPose() bends one the way old consoles did: whole rows of pixels slide sideways or are doubled or dropped, never a blurred pixel.
+// A pose: x, y (y is up), lean (the head sideways, the feet stay), grow (taller or shorter, in the middle), wide, wave and phase (rows swinging), alpha. Everything in whole pixels.
+const drawPose = (g, img, x, y, foot, p) => {
+  const n = img.height, w = img.width, wide = Math.round(p.wide||0), grow = Math.round(p.grow||0), lean = p.lean||0, wave = p.wave||0, X = Math.round(x+(p.x||0)-wide/2), Y = Math.round(y-(p.y||0)), was = g.globalAlpha; if(p.alpha!=null) g.globalAlpha = was*p.alpha;
+  if(!grow && !wave && Math.abs(lean)<.5) g.drawImage(img, X, Y, w+wide, n);
+  else { const a = Math.round(foot*.3), b = Math.round(foot*.84), k = (b-a+grow)/(b-a), at = r => r<=a ? r-grow : r<b ? Math.round(a-grow+(r-a)*k) : r, off = r => { const h = Math.max(0, (foot-r)/foot); return Math.round(lean*h**1.3+wave*Math.min(1,h*3)*Math.sin(r*.16+(p.phase||0))); };
+    for(let r=0;r<n;){ const o = off(r); let e = r+1; while(e<n && off(e)===o && (e<=a)===(r<a) && (e>=b)===(r>=b)) e++; const y0 = at(r), h = at(e)-y0; if(h>0) g.drawImage(img, 0, r, w, e-r, X+o, Y+y0, w+wide, h); r = e; } }
+  g.globalAlpha = was; };
+
+/* ---- Companions: eight ways to move ---- */
+const MOVES = {
+  wing: 'parrot phoenix reddragon bee wyvern dragonfly pegasus thunderbird griffin elderdragon wingedeye bat butterfly fairy finch owl pelican tengu',
+  hop: 'mimic jackalope rubberduck rooster frog hare kangaroo penguin sheep mandrake hedgehog piggybank bookmouse chefrat gnome leprechaun platypus mole',
+  leap: 'cat dog hound fox panther lion tiger werewolf nightmare unicorn raccoon kitsune fenrir cerberus centaur qilin monkey mantis lizard elk',
+  heavy: 'rhino hippo elephant golem rockgolem minotaur hikerbear bulldog treant turtle tortoise armadillo sphinx titan colossus cyclops yeti sauropod kingape kaiju oni gargoyle dwarf giraffe sloth hermitcrab stagbeetle',
+  ghost: 'wisp phantom beholder vampire baku', spell: 'octowizard goblin lich djinn mindflayer', swim: 'koi pufferfish axolotl waterelemental leviathan mermaid lochness kraken croc', coil: 'slime kingslime emperorslime snail boa naga hydra chameleon spider' };
+const MOVE_OF = {}; for(const k in MOVES) for(const n of MOVES[k].split(' ')) MOVE_OF[n] = k;
+const moveOf = sprite => MOVE_OF[sprite] || 'hop', MOVE_MS = { wing:1300, hop:800, leap:850, heavy:1050, ghost:1400, spell:1300, swim:1200, coil:1000, stretch:2000 };
+const hump = q => q<=0 || q>=1 ? 0 : Math.sin(q*Math.PI), part = (q,a,b) => Math.max(0, Math.min(1, (q-a)/(b-a))), smooth = q => q*q*(3-2*q);
+// What it does when you finish a quest or tap it. q: how far along, k: how big (1, or more on a gold day). beat: extra turns of its own movement, so wings flap faster.
+function reactPose(kind, q, k){
+  if(q<0 || q>=1) return {};
+  if(kind==='wing') return { y:hump(q)**.7*15*k, x:Math.sin(q*6.283)*6*k, lean:Math.sin(q*6.283)*2, grow:q<.12 ? -3 : -3*hump(part(q,.88,1)), beat:2*smooth(q) };
+  if(kind==='hop'){ const v = q<.56 ? q/.56 : (q-.56)/.44, down = q>.96 ? .5 : Math.min(v, 1-v); return { y:hump(v)*(q<.56 ? 11 : 6)*k, grow:down<.12 ? -4 : down<.3 ? 2 : 0, wide:down<.12 ? 4 : 0 }; }
+  if(kind==='leap'){ if(q<.24) return { grow:-5*hump(q/.48), wide:3*hump(q/.48), lean:-3*q/.24, x:-3*q/.24 }; const v = part(q,.24,.72); return v<1 ? { y:hump(v)*13*k, x:-3+hump(v)*13*k, lean:3-6*v, grow:v<.4 ? 3 : 0 } : { x:-3*(1-part(q,.72,.9)), grow:-4*hump(part(q,.72,1)), wide:3*hump(part(q,.72,1)) }; }
+  if(kind==='heavy'){ if(q<.22) return { grow:-3*q/.22, wide:2*q/.22 }; const v = part(q,.22,.6), y = v<.6 ? smooth(v/.6) : 1-((v-.6)/.4)**2; return v<1 ? { y:y*9*k, grow:2 } : { grow:-6*(1-part(q,.6,1))*Math.cos(part(q,.6,1)*9), wide:4*(1-part(q,.6,.9)), shake:q<.78 ? 1 : 0 }; }
+  if(kind==='ghost'){ const v = q<.35 ? 1-q/.35 : q<.5 ? 0 : part(q,.5,.8); return { alpha:Math.round(v*5)/5, y:hump(q)*7*k, x:q<.42 ? -8*q : 11*k*(1-part(q,.8,1)), wave:2.4*(1-v), phase:q*26 }; }
+  if(kind==='spell') return { y:hump(q)**.6*9*k, grow:2*hump(q), lean:Math.sin(q*12.57)*1.5, beat:smooth(q) };
+  if(kind==='swim') return { y:Math.abs(Math.sin(q*6.283))*11*k, x:-Math.sin(q*6.283)*8*k, lean:Math.cos(q*6.283)*4*hump(q), wave:1.8*hump(q), phase:q*18, beat:smooth(q) };
+  if(kind==='coil'){ const v = Math.cos(q*15.7)*(1-q)*Math.min(1,q*6), up = q>.16 && q<.45 ? hump(part(q,.16,.45))*8*k : 0; return { grow:-8*v, wide:5*v, y:up, wave:1.6*hump(q), phase:q*20 }; }
+  // the first look of the morning: a long stretch with closed eyes, then a little shake
+  if(q<.4) return { grow:-6*hump(q/.8), wide:4*hump(q/.8), lean:-4*q/.4, shut:true }; if(q<.72) return { grow:6*hump(part(q,.4,.72)), lean:-4+5*part(q,.4,.72), shut:q<.6 }; return { x:Math.round(Math.sin(q*70)*1.6*(1-q)*3), y:hump(part(q,.72,1))*4 };
+}
+// What goes with it, on top: dust, drops, feathers, sparks. dot(x, y, colour, alpha, w, h) paints; x, y: the middle of its feet.
+function reactBits(dot, kind, q, k, x, y, cols){
+  const [c1,c2] = cols; if(q<=0 || q>=1) return;
+  if(k>1) for(let i=0;i<14;i++){ const a = i*.449+q*5, r = 14+q*24; dot(x+Math.cos(a)*r, y-20-Math.sin(a)*r*.8, i%3 ? '#f2cd78' : '#fff6c8', (1-q)*1.5, i%3 ? 1 : 2, i%3 ? 1 : 2); }
+  if(kind==='wing') for(let i=0;i<4;i++){ const v = (q*1.2-i*.12); if(v>0 && v<1) dot(x-14+i*9+Math.sin(v*7+i)*4, y-26*k+v*26*k, i%2 ? c1 : c2, 1-v, 2, 1); }
+  else if(kind==='hop' || kind==='leap'){ const at = kind==='hop' ? .56 : .72, v = (q-at)/.26; if(v>0 && v<1) for(let i=0;i<6;i++){ const s = i%2 ? 1 : -1; dot(x+s*(7+v*(5+i*2)), y-hump(v)*(2+i%3), '#d8c8a8', 1-v); } }
+  else if(kind==='heavy'){ const v = (q-.6)/.4; if(v>0) for(let i=0;i<14;i++){ const s = i%2 ? 1 : -1; dot(x+s*(9+v*(6+i*1.7)), y-hump(v)*(3+i%4*2), i%3 ? '#cbb893' : '#8f7d62', 1.2-v, i%3 ? 1 : 2, i%3 ? 1 : 2); } }
+  else if(kind==='ghost' || kind==='spell') for(let i=0;i<9;i++){ const a = i*.698+q*9, r = kind==='spell' ? 17 : 6+q*18; dot(x+Math.cos(a)*r, y-20+Math.sin(a)*r*(kind==='spell' ? .45 : .8), i%2 ? c1 : c2, hump(q)*1.3, i%3 ? 1 : 2, i%3 ? 1 : 2); }
+  else if(kind==='swim') for(let i=0;i<12;i++){ const v = (q*1.3-i%4*.12); if(v<=0 || v>=1) continue; const s = i%2 ? 1 : -1; dot(x+s*(4+v*(4+i*1.4)), y-hump(v)*(9+i%5*3), i%3 ? '#7cc4f0' : '#e6f8ff', 1.2-v, 1, i%3 ? 2 : 1); }
+  else if(kind==='coil') for(let i=0;i<6;i++){ const v = (q-.1)/.6; if(v>0 && v<1) dot(x+(i%2?1:-1)*(10+v*(3+i*2)), y-hump(v)*(4+i%3*3), i%2 ? c1 : c2, 1-v, 2, 1); } }
+// Night is from nine in the evening until six. It sleeps then, unless you just woke it.
+const BEDTIME = { from:21, to:6, awake:45000 }, nightNow = () => { const h = new Date().getHours(); return h>=BEDTIME.from || h<BEDTIME.to; };
+const sleepPose = s => ({ grow:-6+Math.round(Math.sin(s*1.3)*1.4), wide:3, shut:true });
+const drawZ = (dot, x, y, s) => { for(let j=0;j<2;j++){ const p = (s/3.4+j/2)%1, zx = x+p*9, zy = y-p*15, a = Math.min(1,p*5,(1-p)*3); for(const [i,k,w] of [[0,0,4],[2,1,1],[1,2,1],[0,3,4]]) dot(zx+i, zy+k, '#f2ead6', a, w, 1); } };
+
+/* ---- What companions throw ---- */
+// The picture (x and o are the two colours), how many, and how it flies: arc, line, fan (spread, then together), roll (along the ground) or swirl.
+const THROWS = {
+  feather:[['....xo','..xxo.','.xxo..','xxo...','x.....'],'#e8eef6','#9fb8d8',3,'fan'], flame:[],
+  pebble:[['.xxxx.','xooxxx','xoxxxx','xxxxxx','.xxxx.'],'#a8a29a','#dcd6cc',2,'arc'], rock:[['.xxx.','xooxx','xoxxx','xxxxx','.xxx.'],'#8a7a68','#c8b498',3,'roll'], claw:[],
+  wisp:[['..x..','.xox.','xooox','.xox.','..x..'],'#8f7cf0','#e8e0ff',4,'swirl'], star:[['..x..','..o..','xooox','..o..','..x..'],'#ffd76a','#fffbe0',4,'fan'],
+  water:[['..xx..','.xoxx.','xooxxx','xoxxxx','xxxxxx','.xxxx.'],'#4fa8e8','#dff4ff',5,'fan'], goo:[['..xxx..','.xooxx.','xxoxxxx','xxxxxxx','.xxxxx.','..x.x..'],'#7ccf4a','#d8ffb0',2,'arc'],
+  leaf:[['...xx','.xxox','xxoxx','xoxx.','x....'],'#5fae4a','#c0f088',5,'swirl'], coin:[['.xxx.','xoxxx','xoxox','xoxxx','.xxx.'],'#e0a83a','#fff2b0',4,'arc'],
+  page:[['xxxx','xoox','xxxx','xoox','xxxx'],'#f2e8d0','#9a8a70',3,'swirl'], note:[['..xo.','..x.x','..x..','xxx..','xxx..'],'#e676a6','#ffd6e8',3,'fan'],
+  needle:[['xxxxo'],'#e8d8b0','#ffffff',6,'line'], ink:[['..xxx.','.xoxxx','xxoxxx','xxxxxx','.xxxx.','x..x..'],'#4a3a78','#9a86d8',3,'arc'], web:[['x.x.x','.xox.','xooox','.xox.','x.x.x'],'#d8dce8','#ffffff',2,'line'],
+  bolt:[], arrow:[['x....o','xxxxxx','x....o'],'#c89058','#f0f4fa',2,'line'], bone:[['x...x','xxxxx','x...x'],'#f2ead6','#ffffff',2,'arc'],
+  carrot:[['....oo','..xxo.','.xxxx.','xxxx..','xx....'],'#f08a30','#7ccf4a',2,'arc'], snow:[['.xxxx.','xoooxx','xooxxx','xxxxxx','.xxxx.'],'#cfe6fa','#ffffff',3,'arc'], egg:[['.xx.','xoxx','xxxx','xxxx','.xx.'],'#f2e4cc','#ffffff',2,'arc'], heart:[['.x.x.','xoxxx','xxxxx','.xxx.','..x..'],'#f0708c','#ffd6e0',4,'fan'] };
+const THROW_BY = { wing:'feather', hop:'pebble', leap:'claw', heavy:'rock', ghost:'wisp', spell:'star', swim:'water', coil:'goo' };
+const THROW_OF = {}; for(const [k, L] of Object.entries({ flame:'phoenix reddragon wyvern elderdragon cerberus nightmare', leaf:'mandrake treant elk tortoise gnome monkey sauropod', coin:'piggybank leprechaun mimic raccoon', page:'bookmouse golem owl', note:'finch parrot',
+  needle:'hedgehog pufferfish bee mantis', ink:'kraken octowizard', web:'spider', bolt:'thunderbird qilin titan', arrow:'centaur', bone:'dog hound', carrot:'hare jackalope', snow:'yeti penguin', egg:'rooster chefrat', heart:'butterfly fairy sheep' })) for(const n of L.split(' ')) THROW_OF[n] = k;
+const throwOf = sprite => THROW_OF[sprite] || THROW_BY[moveOf(sprite)];
+// Draws a throw on its way, v from 0 to 1. The last of a handful lands at 1. ground: how low things roll.
+function drawThrow(dot, name, A, B, v, ground, few){
+  if(v<=0) return; const [rows,c1,c2,many,way] = THROWS[name]||[];
+  if(name==='flame'){ if(v>1.25) return; for(let i=0;i<(few?30:44);i++){ const p = ((i*.137+v*2.4)%1)*Math.min(1,v*1.7), a = v>1 ? 1-(v-1)*4 : 1, w = p*(few?6:11), x = A[0]+(B[0]-A[0])*p, y = A[1]+(B[1]-A[1])*p+Math.sin(i*2.4+v*20)*w; dot(x, y, p<.3 ? '#fff6c8' : p<.65 ? '#ffb23a' : i%2 ? '#f0602a' : '#b83a24', a*(1.1-p*.4), p<.3||few&&i%2 ? 2 : 3, p<.3||few&&i%2 ? 2 : 3); } return; }
+  if(name==='bolt'){ if(v<.55 || v>1.2) return; const top = [B[0]+8, few ? 0 : 4], n = 9, on = Math.floor(v*18)%2; let x0 = top[0], y0 = top[1]; for(let i=1;i<=n;i++){ const x = top[0]+(B[0]-top[0])*i/n+(i<n ? ((i*7+on*3)%5-2)*2.4 : 0), y = top[1]+(B[1]-top[1])*i/n, m = Math.ceil(Math.max(Math.abs(x-x0),Math.abs(y-y0))); for(let j=0;j<=m;j++){ dot(x0+(x-x0)*j/m-1, y0+(y-y0)*j/m, '#ffe066', 1, 3, 1); dot(x0+(x-x0)*j/m, y0+(y-y0)*j/m, '#ffffff', 1); } x0 = x; y0 = y; } return; }
+  if(name==='claw'){ const q = (v-.72)/.55; if(q<0 || q>1) return; const u = few ? .5 : 1; for(const o of [-7,0,7]) for(let i=0;i<=22*u;i++){ const p = i/(22*u); if(p>q*2.4 || p<q*2.4-1.5) continue; const w = Math.max(1, Math.round(Math.sin(p*Math.PI)*3*u)); dot(B[0]+(o+9-p*18)*u-1, B[1]+(-11+p*22)*u, '#5a1420', 1, w+2, 1); dot(B[0]+(o+9-p*18)*u, B[1]+(-11+p*22)*u, w>1 ? '#ffffff' : '#ffd0c0', 1, w, 1); } return; }
+  const n = few ? Math.min(2,many) : many, len = 1-.09*(n-1);
+  for(let i=0;i<n;i++){ const q = (v-i*.09)/len; if(q<=0 || q>=1) continue; const side = i%2 ? 1 : -1, x0 = A[0]+(B[0]-A[0])*q; let x = x0, y = A[1]+(B[1]-A[1])*q;
+    if(way==='arc') y -= hump(q)*((few ? 14 : 26)+i*5); if(way==='fan') y += hump(q)*side*(few ? 5 : 8+i*4); if(way==='line') y += (i-(n-1)/2)*(few ? 2 : 4); if(way==='swirl'){ y += Math.sin(q*11+i*1.7)*(few ? 4 : 10)*(1-q*.6); x += Math.cos(q*11+i*1.7)*(few ? 3 : 7)*(1-q); } if(way==='roll' && !few) y = ground-3-Math.abs(Math.sin(q*9+i))*7*(1-q*.4);
+    for(let j=1;j<4;j++) dot(x-(B[0]-A[0])*.03*j, y+(j%2), j%2 ? c1 : c2, .6-j*.14);
+    const flip = way==='line' ? 0 : Math.floor(q*8+i)%2, R = flip ? rows.map(r=>[...r].reverse().join('')) : rows, X = Math.round(x-R[0].length/2), Y = Math.round(y-R.length/2), each = f => R.forEach((r,b)=>[...r].forEach((ch,a)=>{ if(ch!=='.') f(X+a, Y+b, ch); }));
+    each((a,b)=>{ dot(a-1,b,'#100a08',1,3,1); dot(a,b-1,'#100a08',1,1,3); }); each((a,b,ch)=>dot(a,b,ch==='o' ? c2 : c1)); } }
+// How a companion attacks in its own way (Arena). The throw leaves around .18 and lands at .5. gap, up: how far away the boss is.
+function fightPose(kind, q, gap, up, close){
+  const back = part(q,.58,1), go = smooth(part(q,.06,.46))*(1-smooth(back));
+  if(kind==='wing') return { x:gap*.42*go, y:34*go+Math.sin(q*22)*2*go-up*.2*go, lean:q<.5 ? 3*go : -2*go, beat:2*smooth(q) };
+  if(kind==='hop'){ const v = q<.44 ? q/.22%1 : q>.6 ? part(q,.6,1)/.5%1 : 0, on = q<.44 || q>.6 && q<.97; return { x:gap*.34*(q<.44 ? q/.44 : q<.6 ? 1 : 1-part(q,.6,1)), y:on ? hump(v)*15 : 0, grow:on && Math.min(v,1-v)<.14 ? -4 : 0, wide:on && Math.min(v,1-v)<.14 ? 3 : 0, lean:q>.4 && q<.6 ? 4*hump(part(q,.4,.6)) : 0 }; }
+  if(kind==='leap'){ if(q<.16) return { grow:-5*q/.16, wide:3*q/.16, x:-6*q/.16, lean:-3*q/.16 }; const v = q<.46 ? smooth(part(q,.16,.46)) : 1-smooth(part(q,.6,1)), far = close ? 1 : .5; return { x:-6*(1-v)*(q<.5?1:0)+gap*far*v, y:hump(q<.46 ? part(q,.16,.46) : part(q,.6,1))*(q<.46 ? 30 : 14)-up*.4*v, lean:q<.46 ? 4 : -1, trail:close && q>.18 && q<.44 }; }
+  if(kind==='heavy'){ if(q<.1) return { grow:-5*q/.1, wide:3*q/.1 }; const v = part(q,.1,.3); return v<1 ? { y:hump(v**.8)*26, grow:3, x:4*v } : { x:4*(1-part(q,.6,1)), grow:-7*(1-part(q,.3,.6))*Math.cos(part(q,.3,.6)*8), wide:5*(1-part(q,.3,.5)), shake:q<.42 ? 2 : 0 }; }
+  if(kind==='ghost'){ const out = part(q,.04,.2), there = q>=.2 && q<.72, v = there ? Math.min(part(q,.2,.32), 1-part(q,.62,.72)) : q<.2 ? 1-out : part(q,.76,.92); return { alpha:Math.round(v*5)/5, x:there ? gap*.72 : 0, y:there ? 16-up*.3+Math.sin(q*20)*3 : 0, wave:2.6*(1-v)+.6, phase:q*30 }; }
+  if(kind==='spell') return { y:hump(part(q,0,.8))**.6*14, grow:q>.3 && q<.5 ? 3 : 0, lean:q<.36 ? -3*part(q,0,.36) : q<.52 ? 4 : 0, beat:smooth(q), rune:hump(part(q,.02,.66)) };
+  if(kind==='swim') return { x:gap*.5*go, y:12*go+Math.abs(Math.sin(q*12))*4*go, lean:4*go, wave:1.6*go, phase:q*24, beat:smooth(q), surf:go };
+  if(q<.26) return { grow:-10*smooth(q/.26), wide:7*smooth(q/.26), lean:-4*q/.26 }; if(q<.52) return { grow:9*hump(part(q,.26,.52)), lean:-4+14*hump(part(q,.26,.52)), wide:-2, x:6*hump(part(q,.26,.52)) }; const v = part(q,.52,1); return { grow:-6*Math.cos(v*11)*(1-v), wide:3*Math.cos(v*11)*(1-v) };   // coil: winds up and springs
+}
+
+/* ---- Bosses: six ways to move ---- */
+const BOSS_MOVES = {
+  slam: 'golem ape thunder wall coal bear yeti tower armor twice magma forge gate bridge colossus club shepherd champ burden bell crab claws crawl falls moldy snore cube twomind mansion knock swampy sulk maw bramble slime',
+  cast: 'king lich storms hours mask chess giggle schedule arms ringmaster sleeves hats mull lamps devil goat judge flames numb floor valor spears count twitch moths painter ladies granny thrones cane pair antler oldmask band once beam',
+  dive: 'dragon gale skies flash guest mist chains spark griffin wings rook faceless eater black',
+  lash: 'deep worm crowns snake hues gnaw trio ring thousand octo drinker hush cling gales unseen webs sewer',
+  charge: 'toad bones lion hound pale chain hunt midnight spikes tyrant mud hoarder', float: 'court gaze husk fickle veil lure' };
+const BOSS_MOVE_OF = {}; for(const k in BOSS_MOVES) for(const n of BOSS_MOVES[k].split(' ')) BOSS_MOVE_OF[n] = k;
+const bossMove = id => BOSS_MOVE_OF[id] || 'slam', BOSS_BLOW = 1500, BLOW_AT = .52;   // how long its attack takes, and when it lands
+// Standing still is never quite still: it breathes, sways or hovers, in twelve steps a second. tired: under a third of its health.
+function bossIdle(kind, s, tired, small){
+  const u = small ? .7 : 1, t = Math.floor(s*12)/12, b = Math.sin(t*(tired ? 3.4 : 1.9)), low = tired ? -3*u : 0;
+  if(kind==='slam') return { grow:low+b*2*u, lean:Math.sin(t*.8)*2*u }; if(kind==='charge') return { grow:low+Math.sin(t*2.6)*2*u, lean:Math.sin(t*1.3)*3*u, x:Math.sin(t*.65)*2*u };
+  if(kind==='cast') return { grow:low+b*1.4*u, lean:Math.sin(t*1.1)*3*u }; if(kind==='dive') return { grow:low+b*2.4*u, lean:Math.sin(t*1.2)*2*u };
+  if(kind==='lash') return { grow:low+b*1.6*u, lean:Math.sin(t*.9)*3*u, wave:1.5*u, phase:t*2.2 }; return { y:(tired ? 1 : 4)*u+Math.sin(t*1.6)*4*u, lean:Math.sin(t*.8)*2*u, wave:.9*u, phase:t*1.8 };
+}
+// Its attack, q of the way: it draws back first, so you see it coming. The party is on its left. Nobody is ever hurt: they jump clear or stand it out.
+function blowPose(kind, q){
+  const wind = smooth(part(q,0,.34)), hit = part(q,.38,BLOW_AT), rest = 1-smooth(part(q,.62,1));
+  if(kind==='slam') return q<.38 ? { grow:-9*wind, wide:6*wind } : q<BLOW_AT ? { y:hump(hit)*20, grow:4 } : { grow:-8*Math.cos(part(q,BLOW_AT,1)*10)*(1-part(q,BLOW_AT,1)), wide:6*(1-part(q,BLOW_AT,.8)), shake:q<.66 ? 2 : 0 };
+  if(kind==='charge') return q<.38 ? { x:9*wind, lean:7*wind, grow:-6*wind, wide:3*wind } : { x:9-(9+30*smooth(hit))*1+30*(1-rest), lean:q<BLOW_AT ? -8 : -8*rest+3*hump(part(q,.7,1)), grow:q<BLOW_AT ? 2 : -4*hump(part(q,BLOW_AT,.7)) };
+  if(kind==='dive') return q<.38 ? { y:18*wind, x:6*wind, grow:3*wind } : { x:6-30*(q<BLOW_AT ? smooth(hit) : rest)+(q<BLOW_AT ? 0 : -6*(1-rest)), y:q<BLOW_AT ? 18*(1-hit) : 6*hump(part(q,.6,1)), lean:q<BLOW_AT ? -7*hit : -7*rest };
+  if(kind==='lash') return q<.38 ? { lean:15*wind, grow:4*wind, wave:2, phase:q*30 } : { lean:q<BLOW_AT ? 15-37*smooth(hit) : -22*rest+4*hump(part(q,.75,1)), grow:q<BLOW_AT ? 0 : -3*rest, wave:2.5*rest, phase:q*30 };
+  if(kind==='cast') return { lean:q<.34 ? 5*wind : 5*rest-11*hump(part(q,.34,.62)), grow:q<.34 ? 5*wind : 5*rest-5*hump(part(q,.34,.6)) };
+  return { y:4+10*hump(part(q,0,.8)), wide:q<.36 ? -5*wind : 7*hump(part(q,.36,.7)), grow:q<.36 ? 4*wind : 0, wave:1.4, phase:q*24 };
+}
+// What it sends at the party. A: where it comes from, B: the party, ground: the floor.
+function blowBits(dot, kind, q, A, B, ground, cols){
+  const [c1,c2] = cols, v = part(q,.34,BLOW_AT+.04), late = (q-BLOW_AT)/.3;
+  if(kind==='slam' && late>0 && late<1) for(let i=0;i<26;i++){ const p = i/26, x = A[0]-20-(A[0]-B[0])*late*1.1*p-p*8, h = hump(Math.min(1,late*1.2))*(3+(i*7)%9)*(1-Math.abs(p-late)); dot(x, ground-Math.max(0,h), i%3 ? '#cbb893' : '#8f7d62', 1.3-late, 2, 2); dot(A[0]+14+p*18*late, ground-h*.6, '#cbb893', 1-late, 2, 1); }
+  if(kind==='charge' || kind==='dive'){ if(q>.38 && q<.6) for(let i=0;i<7;i++){ const x = A[0]+6+i*5-part(q,.38,.6)*22, y = A[1]-26+i*9; dot(x, y, '#ffffff', .75, 9-i%3*2, 1); } if(late>0 && late<.7) for(let i=0;i<8;i++){ const a = i*.785; dot(A[0]-52+Math.cos(a)*(4+late*18), A[1]+Math.sin(a)*(4+late*18), i%2 ? c1 : '#fff', 1-late*1.4, 2, 2); } }
+  if(kind==='lash' && q>.42 && q<.68) for(let i=0;i<22;i++){ const p = i/22, a = 2.2+p*1.9, r = 48, f = part(q,.42,.54); if(p>f || p<f-.7) continue; dot(A[0]+Math.cos(a)*r*1.1, A[1]+6-Math.sin(a+.6)*r*.55, p>f-.2 ? '#ffffff' : c1, .9, 3, 2); }
+  if(kind==='cast'){ if(q<.36) for(let i=0;i<10;i++){ const a = i*.628+q*14, r = 20*(1-q/.36)+3; dot(A[0]-24+Math.cos(a)*r, A[1]-6+Math.sin(a)*r, i%2 ? c1 : c2, 1, 2, 2); } else for(let i=0;i<3;i++){ const p = (q-.36-i*.05)/.17; if(p<0 || p>1.5) continue; const T = [B[0]+(i-1)*21, B[1]+(i%2 ? 6 : -4)]; if(p<1){ const x = A[0]-24+(T[0]-A[0]+24)*p, y = A[1]-6+(T[1]-A[1]+6)*p-hump(p)*(10+i*9); for(let j=1;j<5;j++) dot(x+j*4, y-j, j%2 ? c1 : c2, .8-j*.15, 2, 2); dot(x-3,y-2,'#100a08',1,7,5); dot(x-2,y-3,'#100a08',1,5,7); dot(x-2,y-2,c1,1,5,5); dot(x-1,y-1,c2,1,2,2); } else for(let j=0;j<8;j++) dot(T[0]+Math.cos(j*.785)*(3+(p-1)*22), T[1]+Math.sin(j*.785)*(3+(p-1)*22), j%2 ? c1 : c2, 1.5-p, 2, 2); } }
+  if(kind==='float' && q>.36 && q<.8) for(let r=0;r<3;r++){ const p = (q-.36-r*.06)/.28; if(p<=0 || p>=1) continue; for(let i=-9;i<=9;i++){ const a = 3.14+i*.075; dot(A[0]+Math.cos(a)*(14+p*(A[0]-B[0])), A[1]+4+Math.sin(a)*(14+p*(A[0]-B[0]))*.8, i%2 ? c1 : c2, 1.2-p, 2, 2); } }
+}
+// A hit rocks it: back, over and to rest again. d: ms since, hard: a critical one.
+const hurtPose = (d, hard) => { const k = Math.exp(-d/(hard ? 330 : 200))*(hard ? 1.7 : 1), w = Math.cos(d/75); return { x:5*k*Math.abs(w), lean:9*k*w, grow:-3*k*Math.max(0,w), wide:2*k*Math.max(0,w) }; };
+const addPose = (...P) => { const o = {}; for(const p of P) for(const k in p) o[k] = k==='alpha' || k==='phase' || k==='shut' ? p[k] : (o[k]||0)+p[k]; return o; };
 /* ============ The morning oath (called vow in the code): one quest you promise to finish today ============ */
 // Keeping it lands a critical hit on the boss (double damage, up to a share of its health) and earns a few embers. Missing it costs nothing.
 const VOW = { cap:.1, embers:10 };
@@ -6587,7 +6727,7 @@ function featDates(days, weeks, start, today, lv, sky){
     if(k.slice(5)==='01-01' && (did || k!==today)) newYears = did ? newYears+1 : 0; if(newYears>=FEAT.newYears) give('crown', k);
     if(d.ally && MEDAL_POINTS[d.medal] && k!==today){ bond[d.ally.id] = (bond[d.ally.id]||0)+MEDAL_POINTS[d.medal]; if(Object.values(bond).filter(n=>n>=LOYALTY[LOYALTY.length-1][0]).length>=FEAT.friends) give('duskhelm', k); }
     weekXP += d.xp;
-    if(parseKey(k).getDay()===0){ const ws = weekStart(k); if(back && ws>=weekStart(back) && (weeks[ws]||{}).medal==='gold') give('mask', k);
+    if(weekday(k)===0){ const ws = weekStart(k); if(back && ws>=weekStart(back) && (weeks[ws]||{}).medal==='gold') give('mask', k);
       const g = weekGoals(ws, days, today); stitches = g==='met' ? stitches+1 : g==='missed' ? 0 : stitches; if(stitches>=FEAT.weeks) give('needle', k);
       const m = (weeks[ws]||{}).medal; if(m==='gold'){ if(++goldWeeks>=FEAT.laurel) give('laurel', k); if(++goldRow>=FEAT.banners) give('banners', k); } else goldRow = 0; if(m==='gold' || m==='silver') goodWeeks++;
       if(usedWeeks>=FEAT.climbFrom && weekXP>topWeek){ if(++climb>=FEAT.climb) give('serpent', k); } else climb = 0; if(weekXP) usedWeeks++; topWeek = Math.max(topWeek, weekXP); weekXP = 0; }
@@ -7116,6 +7256,8 @@ function adoptOtherWindow(){
 let state = null, firstRun = false, opened = false;   // set by openSave() once everything below is loaded (80-events.js)
 
 /* ============ Engine ============ */
+// What compute() has worked out already while it goes through the days: a quest as it was at the time, its XP, and each fight. Nothing in the save changes these during one run. Empty in between.
+let CALC = null;
 // Levels are measured in "full days": a day where every daily quest for that skill, ability or
 // character is done (weekly quests count as often as you plan to do them each week). Days per level: 4, 6, 10, 13, 16, 19, 21, 23, ...
 function daysForLevel(L){ return L<=1 ? 4 : L===2 ? 6 : L<=6 ? 10 + 3*(L-3) : 21 + 2*(L-7); }
@@ -7125,11 +7267,12 @@ function levelView(units, pot, total){ const L = levelFromDays(units); return { 
 // XP in one full day for the quests matching pred, as they stood on day k. Exercise counts once.
 // Quests on chosen days count as an average over the week, so light days don't level you faster than busy ones.
 // A quest done on one of its off days counts in full that day (not when plain, which is for showing levels).
+const countsOn = (t, k) => isActive(t,k) && !isSide(t) && !(t.created && t.created >= k && k !== state.created && t.created !== '2000-01-01');   // new quests count from the next day
+function countedOn(k){ if(!CALC) return state.tasks.filter(t=>countsOn(t,k)); if(CALC.day!==k){ CALC.day = k; CALC.counted = state.tasks.filter(t=>countsOn(t,k)); } return CALC.counted; }
 function fullDay(k, pred, plain){
-  let p = 0; const g = {}, e = state.log[k] || {}, wd = parseKey(k).getDay();
-  for(const t of state.tasks){
-    if(!isActive(t,k) || isSide(t) || !pred(t)) continue;
-    if(t.created && t.created >= k && k !== state.created && t.created !== '2000-01-01') continue;   // new quests count from the next day
+  let p = 0; const g = {}, e = state.log[k] || {}, wd = weekday(k);
+  for(const t of countedOn(k)){
+    if(!pred(t)) continue;
     const tc = cfgAt(t,k), v = possibleXP(tc);
     if(isWeekly(t)){ p += v*perWeek(tc)/7; continue; }
     const D = daysAt(t,k), all = !D || (!plain && e[t.id]>0 && !D.includes(wd));
@@ -7143,7 +7286,8 @@ function levelInfo(xp){ return levelView(xp / RULES.minFullDay, RULES.minFullDay
 function multFor(streak){ if(streak>=RULES.streakLong.days) return 1+RULES.streakLong.bonus; if(streak>=RULES.streakShort.days) return 1+RULES.streakShort.bonus; return 1; }
 function tierFor(t, val){ let hit = null; for(const tr of t.tiers) if(val >= tr.amt && (!hit || tr.amt > hit.amt)) hit = tr; return hit; }
 function baseXP(t, val){ if(!val) return 0; if(t.type==='once') return t.xp; if(t.type==='tiers'){ const tr = tierFor(t,val); return tr ? tr.xp : 0; } return Math.floor(val/t.unit)*t.xp; }
-function possibleXP(t){ if(t.type==='once') return t.xp; if(t.type==='tiers') return Math.max(0, ...t.tiers.map(x=>x.xp)); return Math.floor((t.target||t.unit)/t.unit)*t.xp; }
+function possibleXP(t){ if(!CALC) return possibleOf(t); let v = CALC.xp.get(t); if(v===undefined) CALC.xp.set(t, v = possibleOf(t)); return v; }
+function possibleOf(t){ if(t.type==='once') return t.xp; if(t.type==='tiers') return Math.max(0, ...t.tiers.map(x=>x.xp)); return Math.floor((t.target||t.unit)/t.unit)*t.xp; }
 function unitOf(t){ return t.type==='timed' ? 'min' : t.type==='tiers' ? t.unit : t.log && t.logUnit ? t.logUnit : null; }
 const fmtQ = n => (Math.round(n*10)/10).toLocaleString('en-US');
 const loggedAmt = (k, id) => ((state.amounts||{})[k]||{})[id] || 0;   // extra amount logged on a checkbox quest, for the Tome only
@@ -7156,14 +7300,14 @@ function qtyText(u, n){ return u==='min' ? fmtMin(Math.round(n)) : `${fmtQ(n)} $
 const UNIT_PRESETS = [['min','Minutes'],['pages','Pages'],['reps','Reps'],['miles','Miles'],['km','Kilometers'],['sets','Sets']];
 const unitTitle = u => u==='min' ? 'Time trained' : (UNIT_PRESETS.find(x=>x[0]===u)||[])[1] || (u.charAt(0).toUpperCase()+u.slice(1));
 const abilityOf = sid => (state.skills.find(s=>s.id===sid)||{}).ability || (state.goneSkills||{})[sid] || 'WIS';
-function cfgAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until) return Object.assign({}, t, h); return t; }
+function cfgAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until){ if(!CALC) return Object.assign({}, t, h); let v = CALC.was.get(h); if(!v) CALC.was.set(h, v = Object.assign({}, t, h)); return v; } return t; }
 function isActive(t, k){ return (t.created||'0000') <= k && (!t.retired || k < t.retired); }
 // The weekdays a daily quest runs on (0 is Sunday), as they stood on day k. Nothing means every day.
 function daysAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until && h.days !== undefined) return h.days; return t.days; }
-const dueOn = (t, k) => { if(noMedal(t)) return true; const D = daysAt(t,k); return !D || D.includes(parseKey(k).getDay()); };
+const dueOn = (t, k) => { if(noMedal(t)) return true; const D = daysAt(t,k); return !D || D.includes(weekday(k)); };
 const WEEK = [1,2,3,4,5,6,0], DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const daysLabel = D => { const L = WEEK.filter(d=>D.includes(d)), j = L.join(''); return j==='12345' ? 'Weekdays' : j==='60' ? 'Weekends' : L.map(d=>L.length===1 ? DAY_NAMES[d]+'s' : DAY_NAMES[d].slice(0,3)).join(', '); };
-function nextDue(t, k){ for(let i=1;i<8;i++) if(dueOn(t, addDays(k,i))) return i===1 && k===R.today ? 'tomorrow' : DAY_NAMES[parseKey(addDays(k,i)).getDay()]; return ''; }
+function nextDue(t, k){ for(let i=1;i<8;i++) if(dueOn(t, addDays(k,i))) return i===1 && k===R.today ? 'tomorrow' : DAY_NAMES[weekday(addDays(k,i))]; return ''; }
 const isWeekly = t => t.cadence === 'weekly';
 const perWeek = t => Math.min(7, Math.max(1, Math.round(t.perWeek || 3)));   // how often you plan to do a weekly quest
 const isSide = t => t.cadence === 'side';
@@ -7259,7 +7403,8 @@ function achDefs(){
   return L;
 }
 
-function compute(){
+function compute(){ CALC = { day:'', counted:null, xp:new Map(), was:new Map(), hits:new Map() }; try{ return replay(); } finally{ CALC = null; } }
+function replay(){
   const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats();
   if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps();
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
@@ -7268,7 +7413,7 @@ function compute(){
   for(const k in state.log) if(k < start) start = k;
   for(const k in (state.journal||{})) if(k < start) start = k;      // days with a journal entry or conditions count as history too
   for(const k in (state.conditions||{})) if(k < start) start = k;
-  const tasks = state.tasks, defs = achDefs();
+  const tasks = state.tasks, defs = achDefs(); let open = defs.filter(d=>!d.meta);   // open: achievements still to earn
   const streak = {}, best = {}, prevStreak = {};
   tasks.forEach(t=>{ streak[t.id]=0; best[t.id]=0; });
   const skillXP = {}, skillQty = {}, skillCount = {}, skillBest = {}, skillStreak = {};
@@ -7281,7 +7426,7 @@ function compute(){
   let wkE=0, wkP=0; const weeks = {};
   const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
   for(let k = start; k <= today; k = addDays(k,1)){
-    if(parseKey(k).getDay()===1){ wkE=0; wkP=0; }
+    if(weekday(k)===1){ wkE=0; wkP=0; }
     if(k === today){
       // Progress earned before today never goes down, even if quests are edited later.
       const F = state.levelFloor || (state.levelFloor = { char:0, skills:{}, abilities:{} });
@@ -7348,13 +7493,13 @@ function compute(){
     if(ratio>=1) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
     wkE += earned; wkP += possible;
-    if(parseKey(k).getDay()===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
+    if(weekday(k)===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
     c.level = days[k].lv = levelFromDays(uChar).level; days[k].ups = ups; if(!featLv.char && c.level>=FEAT.level) featLv.char = k; if(!featLv.skill && state.skills.some(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.skill)) featLv.skill = k; if(!featLv.many && state.skills.filter(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.manyLv).length>=FEAT.many) featLv.many = k;
     c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
     c.maxLevelUps = Math.max(c.maxLevelUps, ups.length); c.maxWS = Math.max(c.maxWS, wsToday);
-    for(const d of defs) if(!d.meta && !ach[d.id] && d.test(c)) ach[d.id] = k;
+    let won = false; for(const d of open) if(!ach[d.id] && d.test(c)){ ach[d.id] = k; won = true; } if(won) open = open.filter(d=>!ach[d.id]);
   }
-  if(state.sky.keep != null){ state.sky.extra = state.sky.keep - goldDays.length; delete state.sky.keep; return compute(); }   // deleting a quest never puts out a star
+  if(state.sky.keep != null){ state.sky.extra = state.sky.keep - goldDays.length; delete state.sky.keep; return replay(); }   // deleting a quest never puts out a star
   // current streaks: alive if done today or yesterday
   const cur = {}, nextMult = {};
   const todayDone = id => (state.log[today]||{})[id] > 0;
@@ -7383,7 +7528,8 @@ function compute(){
   const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: FINDS.filter(f=>f.trip && state.trips.finds[f.id]).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, gear: gearCount(), masters: GEAR.filter(g=>gearLv(g.id)===3).length, vows, sky: res.sky.n, tales: Object.keys(state.tales.done).length, roads: state.road.n, places: Object.keys(state.trail.found).length };
   meta.titles = titleDefs(res).filter(t=>t.ok).length;
   state.achSeen = state.achSeen || {};
-  for(const d of defs) if(d.meta && !ach[d.id] && d.test(meta)){ ach[d.id] = state.achSeen[d.id] || today; state.achSeen[d.id] = ach[d.id]; }
+  // Once a day has passed it is yours for good, also when you travel with someone else or a friend leaves. On the day itself it goes again if you take back what earned it.
+  for(const d of defs) if(d.meta && !ach[d.id]){ const since = state.achSeen[d.id]; if(d.test(meta) || since < today) state.achSeen[d.id] = ach[d.id] = since || today; else if(since===today) delete state.achSeen[d.id]; }
   return res;
 }
 
@@ -7613,6 +7759,35 @@ function questRow(t, k, d, opt){
     ${ctrl}</div></article>`;
 }
 
+/* ============ Long lists on a page fold into groups ============ */
+// foldHTML(id, icon, name, count, body, open): one line that says how much is in a group, and opens it. body is a function, called once the group is open for the first time, so a page full of closed groups opens quickly.
+// pageOpen remembers which ones you opened or closed, until the app closes.
+const pageOpen = {}, foldBody = {};
+function foldHTML(id, icon, name, count, body, open=false){
+  const on = id in pageOpen ? pageOpen[id] : open; foldBody[id] = body;
+  return `<details class="fold pagefold" data-pagefold="${id}" ${on?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${count}</span>${svg('right')}</summary><div class="foldin">${on ? body() : ''}</div></details>`; }
+document.addEventListener('toggle', e=>{ const d = e.target, id = d.dataset && d.dataset.pagefold; if(!id) return; pageOpen[id] = d.open; const box = d.querySelector('.foldin'); if(d.open && !box.firstChild) box.innerHTML = foldBody[id](); }, true);
+
+/* ---- The tent: companions and achievements. What you got last stays in sight ---- */
+const petDay = p => R.pets[p.id]||'', latest = (L, day, n) => L.map((x,i)=>[x,i]).sort((a,b)=>day(b[0]).localeCompare(day(a[0])) || b[1]-a[1]).slice(0,n).map(x=>x[0]);
+function petsHTML(){
+  const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]), own = pets.filter(p=>R.pets[p.id]);   // ability shinies stay hidden until their normal form is found
+  const card = p => { const got = !!R.pets[p.id];
+    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
+  const group = (g, icon, name, four) => { const L = pets.filter(p=>(p.group==='egg' ? 'starter' : p.group)===g); return foldHTML('pets-'+g, icon, name, `${L.filter(p=>R.pets[p.id]).length} of ${L.length}`, ()=>`<div class="pets ${four?'pets4':''}">${L.map(card).join('')}</div>`); };
+  return `<div class="rule">Companions · ${own.length}/${pets.length}</div>
+  <div class="pets newest">${latest(own, petDay, 3).map(card).join('')}</div>
+  <div class="folds">${group('starter','paw','Starter and eggs')}${group('skill','skills','From your skills',1)}${group('ability','star','From your abilities')}</div>
+  ${how('Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests.', 'Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.')}`; }
+const ACH_GROUPS = [
+  ['days','flame','Streaks and days', d=>/^(streak|days)\d/.test(d.id)], ['skill','skills','Skills', d=>d.id.startsWith('q_')], ['side','quests','Weekly and side quests', d=>/^(side|ws)\d/.test(d.id)],
+  ['camp','home','Camp, bosses and companions', d=>d.meta], ['medal','shield','Medals and levels', ()=>true] ];   // the last one takes everything else
+const achGroup = d => ACH_GROUPS.find(g=>g[3](d))[0];
+function achsHTML(){
+  const defs = R.defs, got = defs.filter(d=>R.ach[d.id]), tile = d => { const inner = `<div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div><div class="ad">${esc(d.desc)}</div>`;
+    return R.ach[d.id] ? `<button type="button" class="ach t-${d.tier} got" data-act="ach-info" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: earned">${inner}</button>` : `<div class="ach t-${d.tier}">${inner}</div>`; };
+  return `<div class="rule">Achievements · ${got.length}/${defs.length}</div>${got.length ? `<div class="achs newest">${latest(got, d=>R.ach[d.id], 3).map(tile).join('')}</div>` : ''}
+  <div class="folds">${['days','medal','skill','side','camp'].map(id=>{ const [,icon,name] = ACH_GROUPS.find(g=>g[0]===id), L = defs.filter(d=>achGroup(d)===id); return foldHTML('ach-'+id, icon, name, `${L.filter(d=>R.ach[d.id]).length} of ${L.length}`, ()=>`<div class="achs">${L.map(tile).join('')}</div>`); }).join('')}</div>`; }
 function viewSkills(){
   if(skillView) return viewSkill(skillView);
   const card = s=>{
@@ -7693,16 +7868,6 @@ function viewTrophies(){
     const W = R.weeks[wk];
     cal += `<span class="w">${W && W.medal ? `<span class="coin ${W.medal}" title="${W.medal} week">W</span>` : `<span class="none" title="${W?'No medal':'In progress'}"></span>`}</span>`;
   }
-  const defs = R.defs;
-  const got = defs.filter(d=>R.ach[d.id]).length;
-  const achs = defs.map(d=>{
-    const k = R.ach[d.id];
-    const inner = `<div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div><div class="ad">${esc(d.desc)}</div>`;
-    return k ? `<button type="button" class="ach t-${d.tier} got" data-act="ach-info" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: earned">${inner}</button>` : `<div class="ach t-${d.tier}">${inner}</div>`;
-  }).join('');
-  const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]); const ownedN = pets.filter(p=>R.pets[p.id]).length;   // ability shinies stay hidden until their normal form is found
-  const petCardHTML = p=>{ const got = !!R.pets[p.id];
-    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
   return `${tentTopHTML()}${recapShelfHTML()}${featsHTML()}<div class="rule">Medals</div>
   <div class="medalcount">
     ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
@@ -7716,14 +7881,11 @@ function viewTrophies(){
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
     <p class="hint" style="margin:0;text-align:center">Tap a day to see how it went.</p>
-    <p class="hint" style="margin:0">Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday. A dashed gold ring means a shield protected your streaks.</p>
+    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}
   </div></section>
   ${prizesHTML()}
-  <div class="rule">Companions · ${ownedN}/${pets.length}</div>
-  <p class="hint" style="margin:-8px 0 0;text-align:center">Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests. Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.</p>
-  ${[['starter','Starter and egg'],['skill','Skill companions'],['ability','Ability companions']].map(([g,label])=>`<div class="label" style="text-align:center">${label}</div><div class="pets ${g==='skill'?'pets4':''}">${pets.map((p,i)=>[p,i]).filter(([p])=>(p.group==='egg' ? 'starter' : p.group)===g).map(([p])=>petCardHTML(p)).join('')}</div>`).join('')}
-  <div class="rule">Achievements · ${got}/${defs.length}</div>
-  <div class="achs">${achs}</div>`;
+  ${petsHTML()}
+  ${achsHTML()}`;
 }
 
 let tomeOpen = false; const tomeSkills = new Set();
@@ -7767,7 +7929,8 @@ function viewHero(){
   const p = state.profile, T = titleDefs(R), cur = currentTitle(R);
   const totalTime = Object.values(R.skills).reduce((a,s)=>a+s.minutes,0);
   const skillRows = state.skills.map(s=>`<div class="mrow" style="${abVar(s.ability)}"><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>${esc(ABILITY_NAME[s.ability]||'')} · ${state.tasks.filter(t=>t.skill===s.id && !t.retired).length} active quest(s)</span></div><button class="btn" data-act="edit-skill" data-id="${s.id}">Edit</button></div>`).join('');
-  const questRows = state.tasks.filter(t=>!t.deleted).map(t=>`<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${t.days && !noMedal(t)?' · '+daysLabel(t.days):''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`).join('');
+  const questRow = t => `<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${t.days && !noMedal(t)?' · '+daysLabel(t.days):''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`;
+  const questFold = (id, icon, name, L) => L.length ? foldHTML('q-'+id, icon, name, L.length, ()=>`<div class="mlist">${L.map(questRow).join('')}</div>`) : '', Q = state.tasks.filter(t=>!t.deleted), live = Q.filter(t=>!t.retired);
   return `<section class="frame gold profile"><div class="in">
     ${portraitHTML()}
     <label class="btn gold" for="f-photo">Change portrait</label>
@@ -7785,25 +7948,20 @@ function viewHero(){
   ${tentBannerHTML()}
   ${gearBannerHTML()}
   ${tomeHTML()}
-  <div class="rule">Quests</div>
-  <div class="mlist">${questRows}</div>
+  <div class="rule">Quests and skills</div>
+  <div class="folds">${questFold('daily','sun','Daily quests', live.filter(t=>!noMedal(t)))}${questFold('weekly','moon','Weekly quests', live.filter(isWeekly))}${questFold('side','quests','Side quests', live.filter(isSide))}${questFold('old','hourglass','Retired quests', Q.filter(t=>t.retired))}
+  ${foldHTML('skills','skills','Skills', state.skills.length, ()=>`<div class="mlist">${skillRows}</div><button class="btn block" data-act="new-skill">Add a skill</button>`)}</div>
   <button class="btn primary block" data-act="ideas">Add a quest</button>
-  <div class="rule">Skills</div>
-  <div class="mlist">${skillRows}</div>
-  <button class="btn block" data-act="new-skill">Add a skill</button>
-  <div class="rule">Companion</div>
-  ${(()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
+  <div class="rule">Companion, card and conditions</div>
+  <div class="folds">${foldHTML('companion','paw','Who travels with you', esc(currentCompanion() ? shortName(currentCompanion().id) : 'Nobody'), ()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
     if(!owned.length) return `<p class="hint" style="margin:0;text-align:center">No companions yet. Your next arrives when a skill or ability reaches level 5, or by a lucky shiny drop on any quest. Once you have one, choose it here to show it on your Quests page.</p>`;
-    return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })()}
-  <div class="rule">Friend card badges</div>
-  ${(()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
+    return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })}
+  ${foldHTML('badges','star','Friend card badges', `${(state.profile.showcase||[]).filter(id=>R.ach[id]).length} of 3`, ()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
     if(!earned.length) return `<p class="hint" style="margin:0;text-align:center">Earn achievements first (they’re in your tent at the camp), then choose up to 3 to show on your friend card.</p>`;
-    return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card. Friends see their names, so one about a skill also names the skill \u00b7 ${sel.length}/3 chosen</p>
-    <div class="achs">${earned.map(d=>{ const on = sel.includes(d.id); return `<button class="ach got t-${d.tier} pickbadge ${on?'sel':''}" data-act="badge" data-id="${d.id}" aria-pressed="${on}"><div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div>${on?`<div class="ad">Showing #${sel.indexOf(d.id)+1}</div>`:''}</button>`; }).join('')}</div>`; })()}
-  <div class="rule">Conditions</div>
-  <div class="mlist">${state.conditionDefs.map(c=>`<div class="mrow"><div class="sigil cond-${c.kind}">${svg(c.icon)}</div><div class="mm"><b>${esc(c.name)}</b><span>${c.kind==='good'?'Positive':'Negative'}${c.desc?' · '+esc(c.desc):''}</span></div><button class="btn" data-act="edit-cond" data-id="${c.id}">Edit</button></div>`).join('') || '<div class="mrow"><span class="muted">No conditions yet.</span></div>'}</div>
-  <button class="btn block" data-act="new-cond">Add a condition</button>
-  <p class="hint" style="text-align:center;margin:0">Leveling is measured in full days: a day where you complete every daily quest for that skill, ability or your character (weekly quests count as often as you plan to do them). Level 2 takes 4 full days, then 6, 10, 13, 16, 19, then 2 more days each level. Partial days, streak bonuses, weekly and side quests all count, and adding quests raises what future levels need without taking away levels you have earned.</p>`;
+    return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card. Friends see their names, so one about a skill also names the skill.</p>
+    <div class="achs">${earned.map(d=>{ const on = sel.includes(d.id); return `<button class="ach got t-${d.tier} pickbadge ${on?'sel':''}" data-act="badge" data-id="${d.id}" aria-pressed="${on}"><div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div>${on?`<div class="ad">Showing #${sel.indexOf(d.id)+1}</div>`:''}</button>`; }).join('')}</div>`; })}
+  ${foldHTML('conds','drop','Conditions', state.conditionDefs.length, ()=>`<div class="mlist">${state.conditionDefs.map(c=>`<div class="mrow"><div class="sigil cond-${c.kind}">${svg(c.icon)}</div><div class="mm"><b>${esc(c.name)}</b><span>${c.kind==='good'?'Positive':'Negative'}${c.desc?' · '+esc(c.desc):''}</span></div><button class="btn" data-act="edit-cond" data-id="${c.id}">Edit</button></div>`).join('') || '<div class="mrow"><span class="muted">No conditions yet.</span></div>'}</div><button class="btn block" data-act="new-cond">Add a condition</button>`)}</div>
+  ${how('Leveling is measured in full days: a day where you complete every daily quest for that skill, ability or your character (weekly quests count as often as you plan to do them).', 'Level 2 takes 4 full days, then 6, 10, 13, 16, 19, then 2 more days each level.', 'Partial days, streak bonuses, weekly and side quests all count, and adding quests raises what future levels need without taking away levels you have earned.')}`;
 }
 function viewSettings(){
   return `<div class="rule">Sound</div>
@@ -9614,7 +9772,7 @@ const Camp = (()=>{
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
   const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'), fireCv = document.createElement('canvas'), signC = pixelCanvas(SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x,y,SIGNC[ch]])).filter(p=>p[2]), 10); let theme = '', land = null, light = null, movers = [], boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
-  let W = 0, things = [], signs = [], poked = null, eggAt = -1e9, chestAt = -1e9, dropAt = -1e9, chestC = null, bossAt = -1e9, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
+  let dozing = false, petUp = 0, petOff = 0, hopKind = '', hopBig = 1, wokeAt = -1e9, W = 0, things = [], signs = [], poked = null, eggAt = -1e9, chestAt = -1e9, dropAt = -1e9, chestC = null, bossAt = -1e9, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = [], stack = null, pit = null, running = false, seen = true;
   const { mix, css } = Scenery;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
@@ -9685,7 +9843,7 @@ const Camp = (()=>{
   function loadPet(){
     const def = currentCompanion(), key = def ? [def.id, def.sprite, state.profile.starterColor||'', Math.round(dark*20)].join('|') : '';
     if(key===petKey) return; petKey = key; pet = null; if(!def) return;
-    const look = petLook(def), F = modelPixels(def.sprite, look, 0); pet = { model:def.sprite, look, glow: look.shiny ? F.glowCol : look.aura, maxY:F.maxY, ms:MODELS[def.sprite].ms, twinkle: look.shiny ? modelTwinkles(F) : [], frames:[] };
+    const look = petLook(def), F = modelPixels(def.sprite, look, 0); pet = { model:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look, glow: look.shiny ? F.glowCol : look.aura, maxY:F.maxY, ms:MODELS[def.sprite].ms, twinkle: look.shiny ? modelTwinkles(F) : [], frames:[] };
   }
 
   // It moves: each frame is made the first time it is needed, as the picture, its firelit edge, and its open and closed eyes.
@@ -9697,7 +9855,7 @@ const Camp = (()=>{
   // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
   function loadBoss(){
     const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
-    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, minY:Math.min(...modelPixels(model, { n:BN }, 0).out.map(p=>p[1])), frames:[] };
+    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, move:bossMove(X.def.id), minY:Math.min(...modelPixels(model, { n:BN }, 0).out.map(p=>p[1])), frames:[] };
   }
   function bossStep(i){
     if(boss.frames[i]) return boss.frames[i]; const P = modelPixels(boss.model, { n:BN }, i), N = BN+2, layer = (px, one) => pixelCanvas(px, N, 1, one); let pale = null;
@@ -9709,8 +9867,9 @@ const Camp = (()=>{
   // The health tag floats just over its head.
   function placeTag(){ const el = $('#bosstag'); if(el) el.style.top = (boss && el.dataset.over ? Math.max(8, Math.round(bossTop()*Z)-el.dataset.over) : 8)+'px'; }
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0)), x = bossX()-BN/2-1+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = bossY()-(moving && t-bossAt<420 ? Math.round(Math.sin((t-bossAt)/420*Math.PI)*4) : 0);
-    g.drawImage(F.base,x,y); g.drawImage(F.shine,x,y); if(!moving || s%5.3>.16) g.drawImage(F.eyes,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(F.pale,x,y); g.globalAlpha = 1; }
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, F = bossStep(ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0)), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
+    const o = moving ? addPose(bossIdle(boss.move, s, R.boss.left<R.boss.hp*.3, true), tap, hurt ? hurtPose(dt, hitLen>520) : {}) : {}, put = img => drawPose(g, img, x, y, boss.maxY+1, o);
+    put(F.base); put(F.shine); if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
   }
   // Decorations that move. Each step is painted the first time it is needed, and again when the light changes.
   function drawMovers(t, moving){
@@ -9759,20 +9918,19 @@ const Camp = (()=>{
     g.drawImage(pitCv,fx-24,fy-30); if(moving && R.camp.lit && pit.pot.px.length) Scenery.smoke(g, fx, fy-21, s+1, 4, 14, .3, dark); g.drawImage(potCv,fx-24,fy-30);
     // companion
     if(pet){
-      const half = 25, px0 = ax('pet')-half, ground = ay('pet'), dt = t-hopAt, hop = moving && dt<760 ? Math.round(Math.abs(Math.sin(dt/760*Math.PI*2))*9*(dt<380?1:.6)) : 0;
-      const y1 = ground-(pet.maxY+2)-hop;
-      oval(px0+half, ground, 16-hop*.5, 2.2, '#000', .32);
-      if(pet.glow) [18,13,8].forEach(r=>oval(px0+half, y1+half+1, r, r*.9, pet.glow, .1));
-      const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
-      const P = petFrame(ready(pet, moving ? Math.floor(t%pet.ms/pet.ms*MOD_FRAMES) : 0)); g.drawImage(P.base,px0,y1); g.globalAlpha = rimA; g.drawImage(P.rim,px0,y1); g.globalAlpha = 1; g.drawImage(blink?P.shut:P.open,px0,y1);
-      pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1,y1+y+1,'#fff6b0',a); });
+      // It moves in its own way when it is glad (27-movement), sleeps at night, and stretches when you first look in the morning.
+      const half = 25, px0 = ax('pet')-half, ground = ay('pet'), dt = t-hopAt, mood = hopKind || pet.move, q = moving ? dt/(MOVE_MS[mood]*(hopBig>1 ? 1.25 : 1)) : 2, asleep = q>=1 && nightNow() && t-wokeAt>BEDTIME.awake, o = q<1 ? reactPose(mood, q, hopBig) : asleep ? moving ? sleepPose(s) : { grow:-6, wide:3 } : {}, y1 = ground-(pet.maxY+2), up = o.y||0, mid = px0+half+(o.x||0); if(q>=1) hopKind = ''; dozing = asleep; petUp = up; petOff = o.x||0;
+      if(o.alpha!==0) oval(mid, ground, 16-Math.max(0,up)*.4, 2.2, '#000', .32);
+      if(pet.glow) [18,13,8].forEach(r=>oval(mid, y1-up+half+1, r, r*.9, pet.glow, .1*(o.alpha==null ? 1 : o.alpha)));
+      const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = asleep || o.shut || moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
+      const P = petFrame(ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0)), put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); put(P.base); put(P.rim, rimA); put(blink?P.shut:P.open);
+      const dab = (x,y,c,a=1,w=1,h=1) => { if(a<=0) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),w,h); g.globalAlpha = 1; }; if(q<1) reactBits(dab, mood, q, hopBig, px0+half, ground, ALLY_SHOT[allyKind(state.profile.pet||'')]); else if(asleep) drawZ(dab, px0+half+9, y1+8, moving ? s : 1);
+      pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1+(o.x||0),y1+y+1-up,'#fff6b0',a); });
     }
     // the companion's attack, on its way to the boss
     shots = shots.filter(o=>t < o.at+SHOT);
-    for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const [c1,c2,rows] = ALLY_SHOT[o.kind], x0 = ax('pet')+8, y0 = ay('pet')-26, at = v => [x0+(bossX()-x0)*v, y0+(HOR-32-y0)*v-Math.sin(v*Math.PI)*16], [x,y] = at(q);
-      for(let i=1;i<5;i++){ const [a,b] = at(Math.max(0,q-i*.05)); spot(a,b,i%2?c1:c2,.8-i*.16); }
-      const px = Math.round(x), py = Math.round(y), each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(px+i-2, py+j-2, ch); }));
-      g.fillStyle = '#100a08'; each((a,b)=>{ g.fillRect(a-1,b,3,1); g.fillRect(a,b-1,1,3); }); each((a,b,ch)=>spot(a, b, ch==='o'?c2:c1)); }
+    for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const x0 = ax('pet')+10+petOff, y0 = ay('pet')-26-petUp, at = v => [x0+(bossX()-x0)*v, y0+(HOR-32-y0)*v];
+      drawThrow((x,y,c,a=1,w=1,h=1)=>{ if(a<=0) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),w,h); g.globalAlpha = 1; }, pet ? pet.throws : 'pebble', at(0), at(1), q, ay('pet'), true); }
     if(!shC){ shC = document.createElement('canvas'); shC.width = 11; shC.height = 12; const c = shC.getContext('2d'); for(const [x,y,col] of shieldPixels()){ c.fillStyle = col; c.fillRect(x,y,1,1); } }
     for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = ay('tent')-1; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
@@ -9832,11 +9990,11 @@ const Camp = (()=>{
     const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
     const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
     paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
-    seen = true; draw(performance.now()); start();
+    seen = true; draw(performance.now()); morning(); start();
   }
   // A still of the camp for the Decorate screen.
   function photo(c){ if(!W) return; bgKey = ''; draw(performance.now()); c.width = W; c.height = H; c.getContext('2d').drawImage(cv,0,0); }
-  function cheer(){ if(STILL.matches || !W) return; hopAt = performance.now(); parts = parts.filter(p=>!p.heart); if(pet) for(let i=0;i<3;i++) parts.push({ heart:true, x:ax('pet')-4+(i-1)*11, y:ay('pet')-42+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
+  function cheer(big){ if(STILL.matches || !W) return; hopAt = wokeAt = performance.now(); hopKind = ''; hopBig = big ? 1.6 : 1; parts = parts.filter(p=>!p.heart); const many = big ? 7 : 3; if(pet) for(let i=0;i<many;i++) parts.push({ heart:true, x:ax('pet')-4+(i-(many-1)/2)*(big ? 7 : 11), y:ay('pet')-42+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
   // Your quest lands: the boss flashes and shakes, and the damage floats up. A kept vow makes it a critical hit.
   function hit(n, crit){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); hitLen = crit ? 900 : 520; Fx.burst(at.x, at.y, crit ? ['#fff6b0','#f2cd78','#ff7a5c'] : ['#ff7a5c','#ffe9a0','#e5452e'], crit ? 40 : 14, crit ? 340 : 200); damage(at, n, crit ? 'crit' : ''); }
   const SHOT = 560;
@@ -9846,6 +10004,8 @@ const Camp = (()=>{
     setTimeout(()=>{ const at = view==='today' && pointOf('boss'); if(!at) return; hitAt = performance.now(); hitLen = 520; const [c1,c2] = ALLY_SHOT[kind]; Fx.burst(at.x, at.y, [c1,c2], 12, 180); damage({ x:at.x-26, y:at.y+6 }, n, 'ally', c1); }, wait+fly); }
   function damage(at, n, cls, col){
     if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num '+cls; if(col) el.style.color = col; el.setAttribute('aria-hidden','true'); el.textContent = (cls==='crit' ? 'Critical! −' : '−')+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
+  // The first look of the day, until noon: it stretches.
+  function morning(){ const h = new Date().getHours(); if(STILL.matches || !pet || h<BEDTIME.to || h>=12 || state.look.woke===R.today) return; state.look.woke = R.today; storeQuietly(); hopKind = 'stretch'; hopBig = 1; hopAt = performance.now()+900; }
   const eggX = () => ax('egg');
   // What a tap landed on: the nearest thing you can use, within a finger's width. Decorations never count, so they can't get in the way.
   function whatAt(e){
@@ -9856,12 +10016,12 @@ const Camp = (()=>{
     const best = L.reduce((a,b)=>b[1]<a[1] ? b : a, ['',99]); return best[1]<=9 ? best[0] : y<HOR-26 ? 'sky' : ''; }
   // It answers: buildings stretch and shine, the boss and your companion hop, the egg rocks.
   function poke(id){
-    const now = performance.now(), q = things.find(x=>x.id===id); if(id==='pet') hopAt = now; if(id==='egg') eggAt = now; if(id==='chest') chestAt = now; if(id==='boss') bossAt = now; if(!q) return;
+    const now = performance.now(), q = things.find(x=>x.id===id); if(id==='pet'){ hopAt = wokeAt = now; hopKind = ''; hopBig = 1; } if(id==='egg') eggAt = now; if(id==='chest') chestAt = now; if(id==='boss') bossAt = now; if(!q) return;
     const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = W; c.height = H; if(id==='tent' && q.B.flag){ k.fillStyle = css(shade([88,56,34])); k.fillRect(q.x+q.B.flag[0], q.y+q.B.flag[1], 1, 7); } stamp(q.B, q.x, q.y, k, undefined, .28); poked = { id, c, at:now, top:Math.max(4, q.top-8), foot:q.y+1 }; }
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
-  return { SIGN, SIGNC, mount, view, cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop };
+  return { SIGN, SIGNC, resting:()=>dozing, mount, view, cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop };
 })();
 
 /* ============ The arena: the battle on the Boss tab ============ */
@@ -9869,7 +10029,7 @@ const Camp = (()=>{
 // and the health bar drops with each. Between hits the party keeps sparring, without numbers. A beaten boss sleeps.
 // Companions are drawn at three quarters of their camp size here (PAL), so the boss towers over them.
 const Arena = (()=>{
-  const H = 132, HOR = 74, FPS = 24, LEN = 1050, HIT = .5, PAL = 36, PN = PAL+2, { mix, css } = Scenery, WHITE = [240,244,250];
+  const H = 132, HOR = 74, FPS = 24, LEN = 1050, OWN = 1350, HIT = .5, PAL = 36, PN = PAL+2, { mix, css } = Scenery, WHITE = [240,244,250];
   // sky top, sky bottom, far hills, trees, ground, what the ground looks like, what grows there
   // Bosses who came with the trail fight in front of their own place instead (54-trail-lands).
   const LAND = {
@@ -9879,7 +10039,7 @@ const Arena = (()=>{
     tower:[[26,14,24],[186,78,44],[66,38,44],[30,20,26],[82,62,60],'cinder','burnt'], lich:[[28,16,52],[136,78,156],[70,48,104],[38,28,62],[84,72,104],'plain','pine'],
     storms:[[22,30,54],[116,136,166],[66,80,108],[36,46,66],[84,98,92],'plain','pine'], deep:[[8,32,48],[64,142,144],[34,84,98],[18,50,62],[72,104,98],'plain',''] };
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas'); cv.className = 'arenacv'; cv.setAttribute('aria-hidden','true');
-  let W = 0, bgKey = '', team = [], boss = null, bossKey = '', queue = [], act = null, shown = null, idleAt = 0, turn = 0, hurtAt = -1e9, hurtLen = 500, lungeAt = -1e9, bits = [], running = false, seen = true, last = 0; const pals = {};
+  let tries = {}, W = 0, bgKey = '', team = [], boss = null, bossKey = '', queue = [], act = null, shown = null, idleAt = 0, turn = 0, hurtAt = -1e9, hurtLen = 500, lungeAt = -1e9, bits = [], running = false, seen = true, last = 0; const pals = {};
 
   function paint(){
     const id = R.boss.def.id, key = W+id; if(key===bgKey) return; bgKey = key; if(!LAND[id]){ bg.width = W; bg.height = H; return void bg.getContext('2d').drawImage(Camp.view(R.boss.def.place, W, 17.5), 0, 0); } const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
@@ -9897,12 +10057,12 @@ const Arena = (()=>{
   const layer = (n, px, one) => pixelCanvas(px, n, 1, one);
   let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
   function loadTeam(){
-    team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||''); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
+    team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||''); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
   }
   function palFrame(p, i){ if(p.frames[i]) return p.frames[i]; const P = modelPixels(p.sprite, { ...p.look, n:PAL }, i); return p.frames[i] = { open:layer(PN, P.out.concat(P.open)), shut:layer(PN, P.out.concat(P.shut)) }; }
   // The boss is drawn at twice the size it has in the camp, with the same proportions: its eyes are placed by hand, so they are doubled too.
   function loadBoss(){
-    const X = R.boss, N = W<165 ? 80 : 96, key = [X.def.id, N, X.dead].join('|'); if(key===bossKey) return; bossKey = key; const model = 'boss_'+X.def.id; boss = { model, N, ms:MODELS[model].ms, dead:X.dead, maxY:modelFrame(model, 0, N).maxY, frames:[] };
+    const X = R.boss, N = W<165 ? 80 : 96, key = [X.def.id, N, X.dead].join('|'); if(key===bossKey) return; bossKey = key; const model = 'boss_'+X.def.id; boss = { model, N, ms:MODELS[model].ms, dead:X.dead, move:bossMove(X.def.id), maxY:modelFrame(model, 0, N).maxY, minY:modelFrame(model, 0, N).out.reduce((m,p)=>Math.min(m,p[1]), N), frames:[] };
   }
   function bossFrame(i){
     if(boss.frames[i]) return boss.frames[i]; const { model, N } = boss, P = modelPixels(model, { n:N }, i), n = N+2, fit = MODELS[model].fit||1, u = 100*fit/N, eyes = { px:[], lid:[] }; let pale = null;
@@ -9955,18 +10115,29 @@ const Arena = (()=>{
   function draw(t){
     if(!W || !R.boss.def || !boss) return; made = false; const s = t/1000, moving = !STILL.matches, P = spots(), to = bossAt(), dead = boss.dead;
     if(moving && !dead){
-      if(act && t-act.at >= LEN){ act = null; idleAt = t+(queue.length ? 60 : 1500+Math.random()*1200); if(!queue.length && shown!=null){ shown = null; showLeft(); } }
-      if(!act && t>=idleAt && t-lungeAt>900){ const h = queue.shift(); if(h) act = { ...h, at:t }; else if(turn%4===3){ lungeAt = t; turn++; idleAt = t+2200; } else if(team.length){ act = { who:turn%team.length, n:0, at:t }; turn++; } if(act){ act.kind = act.who<0 ? '' : (team[act.who]||{}).kind; if(act.kind===undefined) act.kind = ''; } }
-      if(act && !act.hit && t-act.at >= LEN*HIT){ act.hit = true; land(act, t); } }
-    g.globalAlpha = 1; g.drawImage(bg,0,0);
-    const lq = (t-lungeAt)/900, lunge = moving && lq<1, brace = lunge && lq>.35 && lq<.75 ? Math.sin((lq-.35)/.4*Math.PI)*7 : 0;
-    const fighter = i => { const p = team[i]; if(!p) return; const mine = moving && act && act.who===i, q = mine ? (t-act.at)/LEN : 0, [dx,dy] = mine ? step(p.kind, q, P[i], to) : [-brace*.6, -brace], cheer = moving && dead ? -Math.abs(Math.sin(s*3.2+i*1.1))*4 : 0, F = palFrame(p, ready(p, moving ? Math.floor((t+i*400)/p.ms*MOD_FRAMES)%MOD_FRAMES : 0)), shut = moving && (s+i*1.7)%4.1<.14;
-      oval(P[i][0]+dx, P[i][1]+(mine?dy*.2:0), 11); g.drawImage(shut?F.shut:F.open, Math.round(P[i][0]-PN/2+dx), Math.round(P[i][1]-p.maxY-2+dy+cheer)); };
-    const drawBoss = () => { const d = t-hurtAt, hurt = moving && d<hurtLen, F = bossFrame(ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0)), x = Math.round(to[0]-boss.N/2-1+(hurt ? Math.sin(d/28)*3*(1-d/hurtLen)+(1-d/hurtLen)*3 : 0)-(lunge ? Math.sin(lq*Math.PI)*12 : 0)), y = Math.round(to[1]-boss.maxY-2-(lunge ? Math.sin(Math.min(1,lq*1.4)*Math.PI)*5 : 0));
-      oval(to[0], to[1], boss.N*.36); g.drawImage(dead || hurt && d<240 || moving && s%5.3<.16 ? F.shut : F.open, x, y); if(hurt && d<110 && hurtLen>300){ g.globalAlpha = .7; g.drawImage(F.pale, x, y); g.globalAlpha = 1; }
-      if(dead) for(let j=0;j<2;j++){ const p = moving ? (s/3.2+j/2)%1 : .3+j*.3, zx = Math.round(to[0]+10+p*12), zy = Math.round(to[1]-boss.N*.8-p*18), a = Math.min(1,p*5,(1-p)*3); dot(zx,zy,'#f2ead6',a,5); dot(zx+3,zy+1,'#f2ead6',a); dot(zx+2,zy+2,'#f2ead6',a); dot(zx+1,zy+3,'#f2ead6',a); dot(zx,zy+4,'#f2ead6',a,5); } };
+      if(act && t-act.at >= act.len){ act = null; idleAt = t+(queue.length ? 60 : 1500+Math.random()*1200); if(!queue.length && shown!=null){ shown = null; showLeft(); } }
+      if(!act && t>=idleAt && t-lungeAt>BOSS_BLOW){ const h = queue.shift(); if(h) act = { ...h, at:t }; else if(turn%4===3){ lungeAt = t; turn++; idleAt = t+BOSS_BLOW+900; } else if(team.length){ act = { who:turn%team.length, n:0, at:t }; turn++; } if(act){ act.kind = act.who<0 ? '' : (team[act.who]||{}).kind; if(act.kind===undefined) act.kind = '';   // a companion takes turns: its own way of attacking, then the one that belongs to its ability
+        act.own = !!act.kind && (tries[act.who] = (tries[act.who]||0)+1)%2===1; act.len = act.own ? OWN : LEN; } }
+      if(act && !act.hit && t-act.at >= act.len*HIT){ act.hit = true; land(act, t); } }
+    g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(bg,0,0);
+    const lq = (t-lungeAt)/BOSS_BLOW, lunge = moving && !dead && lq<1, brace = lunge ? hump(part(lq, BLOW_AT-.1, BLOW_AT+.22)) : 0, shots = [], blow = lunge ? blowPose(boss.move, lq) : {}, d = t-hurtAt, hurt = moving && !dead && d<hurtLen+300; let shake = blow.shake||0; if(hurt && hurtLen>700 && d<260) shake = 2;
+    const fighter = i => { const p = team[i]; if(!p) return; const mine = moving && act && act.who===i, q = mine ? (t-act.at)/act.len : 0, own = mine && act.own, gap = to[0]-32-P[i][0], up = to[1]-P[i][1]; let o = {};
+      if(own){ o = fightPose(p.move, q, gap, up, p.throws==='claw'); if(o.shake) shake = o.shake; } else if(mine){ const [dx,dy] = step(p.kind, q, P[i], to); o = { x:dx, y:-dy }; } else if(brace) o = p.move==='heavy' || p.move==='coil' ? { grow:-7*brace, wide:4*brace } : p.move==='ghost' ? { alpha:1-Math.round(brace*3)/5, wave:2*brace, phase:lq*30 } : { x:-7*brace, y:13*brace, lean:-3*brace };
+      else if(moving && dead) o = reactPose(p.move, (s*1000+i*900)%2700/MOVE_MS[p.move], .6);
+      const F = palFrame(p, ready(p, moving ? Math.floor(((t+i*400)/p.ms+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0)), shut = moving && (s+i*1.7)%4.1<.14, img = shut?F.shut:F.open, x = P[i][0]-PN/2, y = P[i][1]-p.maxY-2, mid = P[i][0]+(o.x||0);
+      const wave = () => { for(let k=-20;k<=20;k++){ const h = Math.round((o.y+9)*Math.max(0,1-(k/20.5)**2)**.8+Math.sin(k*.55-s*13)*1.7), X = mid+k-2, Y = P[i][1]+2; if(h<1) continue; dot(X, Y-h, '#2f78c0', 1, 1, h); dot(X, Y-h, '#ffffff', 1, 1, k%4 ? 1 : 2); dot(X, Y-h+2, '#8fd0f6', 1, 1, Math.min(2,h)); if((k+Math.floor(s*16))%6===0) dot(X, Y-h*.55, '#5cb0ea', 1, 3, 1); if((k+Math.floor(s*11))%9===0) dot(X, Y-h*.25, '#1f5a9c', 1, 4, 1); } };
+      if(o.rune>.1) for(let k=0;k<26;k++){ const a = k*.2417+s*3; dot(P[i][0]+Math.cos(a)*18*o.rune, P[i][1]+Math.sin(a)*5*o.rune, k%2 ? ALLY_SHOT[p.kind][0] : ALLY_SHOT[p.kind][1], 1, k%4 ? 1 : 2, 1); }
+      if(o.alpha!==0) oval(mid, P[i][1], Math.max(5, 11-Math.max(0,o.y||0)*.12)); if(o.trail) for(const k of [2,1]) drawPose(g, img, x, y, p.maxY+1, { ...o, x:o.x-k*8, y:o.y-k*2, alpha:.36-k*.1 }); if(o.surf>.05) wave(); drawPose(g, img, x, y, p.maxY+1, o);
+      if(own && q>=.18) shots.push(()=>drawThrow(dot, p.throws, [mid+10, P[i][1]-18-(o.y||0)], [to[0]-6, to[1]-44], (q-.18)/(HIT-.18), to[1])); };
+    const drawBoss = () => { const F = bossFrame(ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0)), x = to[0]-boss.N/2-1, y = to[1]-boss.maxY-2, tired = R.boss.left<R.boss.hp*.3, o = !moving ? {} : dead ? { grow:-3+Math.round(Math.sin(s*1.2)*2) } : addPose(lunge ? blow : bossIdle(boss.move, s, tired), hurt ? hurtPose(d, hurtLen>700) : {});
+      if(o.y>0) o.y = Math.min(o.y, Math.max(3, y+boss.minY-(o.grow||0)));   // its head stays in the picture
+      oval(to[0]+(o.x||0), to[1], Math.max(12, boss.N*.36-Math.max(0,o.y||0)*.5)); drawPose(g, dead || hurt && d<240 || moving && s%5.3<.16 ? F.shut : F.open, x, y, boss.maxY+1, o); if(hurt && d<110 && hurtLen>300) drawPose(g, F.pale, x, y, boss.maxY+1, { ...o, alpha:.7 });
+      if(moving && tired && !dead) for(let j=0;j<2;j++){ const p = (s*.9+j*.5)%1; dot(to[0]-16+j*34+p*(j?6:-6), to[1]-boss.N*.72+p*p*16, '#bfe6ff', 1-p, 1, 2); }   // drops of sweat: nearly there
+      if(dead) drawZ(dot, to[0]+10, to[1]-boss.N*.8, moving ? s : 1); };
     fighter(1); fighter(2); drawBoss(); if(act && act.who>0) fighter(act.who); fighter(0);
-    if(moving && act) effect(act.kind, (t-act.at)/LEN, P[Math.max(0,act.who)], to, act.crit);
+    if(lunge) blowBits(dot, boss.move, lq, [to[0]-4+(blow.x||0), to[1]-42], [P[0][0], P[0][1]-14], to[1]+2, MOTES[R.boss.def.id].slice(1)); shots.forEach(f=>f());
+    if(moving && act && !act.own) effect(act.kind, (t-act.at)/act.len, P[Math.max(0,act.who)], to, act.crit);
+    if(shake && moving){ const dx = Math.round(Math.sin(t/17)*shake), dy = Math.round(Math.cos(t/23)*shake*.6); g.drawImage(cv, dx, dy); }
     if(!moving) return; const [way,c1,c2] = MOTES[R.boss.def.id]; for(let j=0;j<14;j++){ const p = (s/(4+j%3)+j*.37)%1; dot(((j*31+7)%100)/100*W+Math.sin(s*1.3+j*2)*3, (way>0 ? p : 1-p)*H, j%2?c1:c2, Math.min(1,p*6,(1-p)*4)*.7); }
     bits = bits.filter(b=>(b.life -= 1/FPS)>0); for(const b of bits){ b.vy += 130/FPS; b.x += b.vx/FPS; b.y += b.vy/FPS; dot(b.x,b.y,b.c,b.life*3,b.life>.35?2:1,b.life>.35?2:1); }
   }
@@ -9981,9 +10152,11 @@ const Arena = (()=>{
     paint(); loadBoss(); loadTeam(); seen = true; draw(performance.now()); start();
   }
   // Hits wait in line. Without movement they simply count at once.
-  function play(hits){ if(!hits.length || STILL.matches) return; if(shown==null) shown = R.boss.left; else shown = Math.max(shown, R.boss.left); shown = Math.min(R.boss.hp, shown+hits.reduce((a,h)=>a+h.n,0)); queue.push(...hits); if(act && !act.n) act = null; idleAt = performance.now()+700; }
-  function rest(){ queue = []; act = null; shown = null; bits = []; idleAt = 0; }
-  return { mount, play, left, rest };
+  function play(hits){ if(!hits.length || STILL.matches) return; if(shown==null) shown = R.boss.left; else shown = Math.max(shown, R.boss.left); shown = Math.min(R.boss.hp, shown+hits.reduce((a,h)=>a+h.n,0)); queue.push(...hits); if(act && !act.n){ if(act.kind) tries[act.who]--; act = null; } idleAt = performance.now()+700; }
+  function rest(){ tries = {}; queue = []; act = null; shown = null; bits = []; idleAt = 0; }
+  // For the tests and the moving pictures: the boss attacks now.
+  function strikeNow(){ lungeAt = performance.now(); act = null; idleAt = lungeAt+BOSS_BLOW+900; }
+  return { mount, play, left, rest, strikeNow };
 })();
 /* ============ What you put on show in the tent ============ */
 // Six places: two plaques on the wall, three cubbies in the bookcase and a pedestal. You choose what goes where, and anything can go in any place it fits.
@@ -10104,15 +10277,18 @@ const Tent = (()=>{
     for(let j=0;j<8;j++) box(b,cx+37,y0-6+j,3,1,j===0?'#fff6d8':j>5?G[3]:'#e8dcc0'); box(b,cx+39,y0-5,1,6,'#b8a884'); box(b,cx+35,y0+2,7,1,G[4]); box(b,cx+35,y0+3,7,1,G[1]);
     for(let i=0;i<9;i++){ box(b,cx-41+i,y0+1,1,3,PAPER[i%8?4:2]); } box(b,cx-38,y0+1,2,3,'#a8322a');   // a rolled letter with a ribbon
     spots.push({ id:'table', x0:cx-e-2, y0:y0-16, x1:cx+e+2, y1:y1+24 }); }
+  // The picture is kept, and painted again only when something in it has changed. The view through the door follows the hour, every ten minutes.
+  let kept = '';
   function paint(){
-    bg.width = W; bg.height = H; spots = []; lights = []; shown = onDisplay(); const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
+    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
+    bg.width = W; bg.height = H; spots = []; lights = []; shown = now; const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
     roofAndWalls(b,l); door(b,l); spots.push({ id:'door', x0:cx-34, y0:56, x1:cx+34, y1:FLOOR }); rug(b,l); medals(b); plaques(b); bookcase(b,l);
     // a string of little lights, once the tent has grown
     if(l>1) for(const [x0,x1] of [[4,cx-42],[cx+42,W-4]]) for(let x=x0;x<=x1;x++){ const y = EAVE+10+Math.round(Math.sin((x-x0)/(x1-x0)*3.14)*5); box(b,x,y,1,1,INK); if((x-x0)%9===4) lights.push([x,y+1]); }
     pedestal(b); const gx = W-Math.max(20,Math.round(W*.075)); put(b, ITEMS(forged().length ? gearStand() : { id:'hoard1' }), gx, FLOOR+30); spots.push({ id:'gear', x0:gx-14, y0:FLOOR+4, x1:gx+14, y1:FLOOR+34 }); table(b);
   }
   function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(pal && pal.k===k) return; pal = { k }; if(def) Object.assign(pal, { sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelPixels(def.sprite, petLook(def), 0).maxY }); }
-  function frame(i){ if(pal.frames[i]) return pal.frames[i]; const P = modelPixels(pal.sprite, pal.look, i); return pal.frames[i] = pixelCanvas(P.out.concat(P.open), MOD_N); }
+  function frame(i, shut){ const k = i+(shut ? 'z' : ''); if(pal.frames[k]) return pal.frames[k]; const P = modelPixels(pal.sprite, pal.look, i); return pal.frames[k] = pixelCanvas(P.out.concat(shut ? P.shut : P.open), MOD_N); }
   const petAt = () => Math.max(20, Math.round(W*.13));
   function draw(t){
     const s = STILL.matches ? 0 : t/1000, cx = tableAt(); g.imageSmoothingEnabled = false; g.drawImage(bg,0,0);
@@ -10122,7 +10298,7 @@ const Tent = (()=>{
     const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glowing(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
     if(flag){ const [x,y] = flag, w = Math.sin(s*3)>0; box(g,x,y-11,1,11,INK); box(g,x+1,y-11,7,5,INK); box(g,x+1,y-10,6,1,'#f0604a'); box(g,x+1,y-9+(w?0:1),6,2,'#d2452f'); box(g,x+1,y-9+(w?1:0),2,1,'#f0604a'); box(g,x-1,y,3,1,'rgba(60,20,20,.5)'); }
     const sign = (x, y0) => { const y = y0+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,x-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }; if(trailNews()) sign(cx, TABLE-20); if(chapter) sign(chapter, 41);   // a chapter waits on the bookcase
-    if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
+    if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; if(nightNow()){ drawPose(g, frame(0, true), x, y, pal.maxY, STILL.matches ? { grow:-6, wide:3 } : sleepPose(s)); drawZ((a,b,c,o=1,w=1,h=1)=>{ g.globalAlpha = Math.max(0,o); box(g,a,b,w,h,c); g.globalAlpha = 1; }, x+33, y+8, STILL.matches ? 1 : s); } else g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
     if(!STILL.matches) for(let i=0;i<9;i++){ const x = (rnd(i,1)*W+s*(1.5+rnd(i,2)*2))%W, y = 50+(rnd(i,4)*80+Math.sin(s*.4+i)*7); g.globalAlpha = .25+.2*Math.sin(s*.9+i*2); box(g,x,y,1,1,'#ffe9b8'); } g.globalAlpha = 1;   // dust in the lamplight
   }
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
@@ -10202,6 +10378,7 @@ function celebrate(before){
   for(const p of newPets) showCelebration({ kind:'pet', kicker:p.group==='egg' ? 'The egg is hatching' : p.rare ? 'Something is shimmering' : 'Someone is at the edge of camp', opened:p.rare ? 'A shiny companion!' : p.form==='legend' ? 'A legendary companion!' : 'New companion', pet:p, what:p.name });
   const order = {'':0,bronze:1,silver:2,gold:3};
   if(order[after.medal] > order[before.medal]){
+    if(after.medal==='gold') afterCeleb.push(()=>{ if(view==='today') Camp.cheer(true); });   // seen once the pop-up is closed
     if(after.medal==='gold') showCelebration({ kind:'gold', kicker:'Gold day', art:`<div class="coin gold xl">${svg('crown')}</div>`, what:'A day worthy of legend', more:['The campfire is roaring.'] });
     else medalDrop(after.medal);
   }
@@ -10433,7 +10610,11 @@ const WAR = (()=>{
   const road = ids => ids.slice(1).flatMap((id,i)=>leg(ids[i], id));
   const TREE = { wood:(P)=>{ P.ball(0,-4,2,[84,134,68]); P.put(0,-1,'#6a4630'); P.put(0,0,'#6a4630'); }, shore:P=>{ P.put(0,0,'#8a6a40'); P.put(0,-1,'#8a6a40'); P.put(0,-2,'#8a6a40'); for(const [x,y] of [[-2,-3],[-1,-4],[0,-4],[1,-4],[2,-3]]) P.put(x,y,'#5f9a5a'); }, dunes:P=>{ for(let i=-4;i<5;i++) P.put(i,-Math.round(Math.cos(i/3)*2),'#e8bc7a'); }, ember:P=>P.peak(0,0,4,6,[104,72,78],[236,110,50]), peaks:P=>P.peak(0,0,5,9,[126,132,158],[232,238,248]), frost:P=>{ for(let j=0;j<7;j++) P.box(-Math.floor(j/2),-7+j,Math.floor(j/2)*2+1,1,j%3 ? [92,132,132] : [240,246,252],4); }, deep:P=>{ for(const [x,h] of [[-2,4],[0,7],[2,5]]) for(let j=0;j<h;j++) P.put(x,-j,j>h-3 ? '#d8c8ff' : '#8f7ae0'); }, keep:P=>{ P.box(-2,-5,4,6,[150,154,166]); P.put(0,-3,'#5a5e74'); }, city:P=>{ P.box(-3,-4,6,5,[196,160,144]); for(let j=0;j<3;j++) P.box(-j-1,-7+j,j*2+2,1,[170,76,72],4); P.put(-1,-2,'#ffe08a'); } };
 
+  // The finished map is kept until you find another place.
+  let sheet = null, sheetOf = '';
   function paper(cv){
+    const key = Object.keys(state.trail.found).sort().join(); if(key!==sheetOf){ sheet = document.createElement('canvas'); drawPaper(sheet); sheetOf = key; } cv.width = MAPW; cv.height = MAPH; cv.getContext('2d').drawImage(sheet,0,0); }
+  function drawPaper(cv){
     const T = state.trail, W = MAPW, H = MAPH, b = cv.getContext('2d'); cv.width = W; cv.height = H; const next = STOPS.find(p=>!T.found[p.id]), Pr = ramp(PAPER,0), Sea = ramp([126,168,174],0), blot = Object.fromEntries(STOPS.map(p=>[p.id, ramp(T.found[p.id] ? HUE[p.id] : mix(PAPER,[190,156,108],.35),0)]));
     const land = (x,y) => { const u = (x-W/2)/(W/2), v = (y-H/2-4)/(H/2); return 1-Math.abs(u)**3.4-Math.abs(v)**4.4+Math.sin(x*.09+y*.03)*.07+Math.sin(y*.11-x*.05)*.07+Math.sin(x*.31+y*.23)*.035+(rnd(x>>1,y>>1)-.5)*.02; };
     const own = (x,y) => { let m = null, d0 = 1e9; for(const p of STOPS){ const d = Math.hypot(x-p.at[0],(y-p.at[1]+16)*1.12)+Math.sin(x*.21+p.at[1])*4+Math.sin(y*.19+p.at[0])*4+DITH[(y&3)*4+(x&3)]*5; if(d<d0){ d0 = d; m = p.id; } } return m; };
@@ -10507,7 +10688,8 @@ function trailSheet(){
 // The picture of the chosen place, with whoever is awake there.
 const SCENEH = 84;
 function sceneStrip(cv){ cv.width = MAPW; cv.height = SCENEH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return g; }
-function stopScene(cv, id){ const g = sceneStrip(cv), land = Camp.view(id, MAPW), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; let last = 0; const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
+const viewMemo = {}; function placeView(id){ const now = Math.floor(Date.now()/6e5), v = viewMemo[id]; return v && v.now===now ? v.cv : (viewMemo[id] = { now, cv:Camp.view(id, MAPW) }).cv; }   // kept for ten minutes, because the light changes with the hour
+function stopScene(cv, id){ const g = sceneStrip(cv), land = placeView(id), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; let last = 0; const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 // Breaking camp: the tent comes down, bundles hop into the wagon, and everybody walks off. each(seconds) runs along with it.
 function breakCamp(cv, from, each, done){
   const g = sceneStrip(cv), land = Camp.view(from, MAPW), T = BUILD('tent', campLv('tent')), team = WAR.friends(), y0 = SCENEH-9, tx = 84, wx = 142, born = performance.now(), END = 5.2, ease = q => q<0 ? 0 : q>1 ? 1 : q*q*(3-2*q), BITS = ['#c8372a','#e8d09a','#8a5a34','#5a6ea8','#d9a550']; let last = 0, ended = false;
@@ -10742,7 +10924,7 @@ function taskSheet(id, preset){
     root.querySelectorAll('[data-wd]').forEach(b=>b.onclick = ()=>{ const d = +b.dataset.wd; on.has(d) ? on.delete(d) : on.add(d); sync(); });
     const del = q('#f-del');
     if(del) del.onclick = ()=>{ const xp = questXP(id);
-      confirmDelete(`Delete \u201c${t.name}\u201d?`, `This permanently deletes the quest and <b>all ${fmt(xp)} XP</b> it has earned. Your skill, ability and character levels may go down.${isSide(t) ? '' : ' To hide it but keep its XP, retire it instead.'}`, ()=>purgeQuest(id)); };
+      confirmDelete(`Delete \u201c${t.name}\u201d?`, `This permanently deletes the quest and <b>all ${fmt(xp)} XP</b> it has earned. Your levels may go down, and companions and achievements it helped you earn can go too.${isSide(t) ? '' : ' To hide it but keep its XP, retire it instead.'}`, ()=>purgeQuest(id)); };
     q('#f-daily').onclick = ()=>{ cadence='daily'; sync(); };
     q('#f-weekly').onclick = ()=>{ cadence='weekly'; sync(); };
     q('#f-once').onclick = ()=>{ type='once'; sync(); };
@@ -11344,6 +11526,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, buildCard, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, buildCard, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>

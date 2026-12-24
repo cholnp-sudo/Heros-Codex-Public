@@ -65,6 +65,7 @@ function celebrate(before){
   for(const p of newPets) showCelebration({ kind:'pet', kicker:p.group==='egg' ? 'The egg is hatching' : p.rare ? 'Something is shimmering' : 'Someone is at the edge of camp', opened:p.rare ? 'A shiny companion!' : p.form==='legend' ? 'A legendary companion!' : 'New companion', pet:p, what:p.name });
   const order = {'':0,bronze:1,silver:2,gold:3};
   if(order[after.medal] > order[before.medal]){
+    if(after.medal==='gold') afterCeleb.push(()=>{ if(view==='today') Camp.cheer(true); });   // seen once the pop-up is closed
     if(after.medal==='gold') showCelebration({ kind:'gold', kicker:'Gold day', art:`<div class="coin gold xl">${svg('crown')}</div>`, what:'A day worthy of legend', more:['The campfire is roaring.'] });
     else medalDrop(after.medal);
   }

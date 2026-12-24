@@ -179,7 +179,11 @@ function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(
   b.want = b.want.filter(x=>typeof x==='string'); b.party = b.party.filter(p=>isObj(p) && typeof p.from==='string' && Array.isArray(p.pets) && p.pets.every(x=>typeof x==='string'));
   if(!boardOk(b.next.board) || typeof b.next.wk!=='string') b.next = {}; else if(!bossById(b.next.id)) b.next.id = ''; }
 // Damage done to a week's boss, quest by quest, then what the companions (help, and each one in pals) and kept vows (crit) add to it.
+// During compute() the same fights are asked for many times, so each is added up once for the health it has at the time.
 function bossHits(k0, w, days){
+  if(!CALC || w.keep != null) return addHits(k0, w, days);
+  const key = [k0, w.id, w.hp, w.at, w.end, w.place, w.extra].join('|'); let h = CALC.hits.get(key); if(!h) CALC.hits.set(key, h = addHits(k0, w, days)); return h; }
+function addHits(k0, w, days){
   const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, flow = 0, weak = 0, firm = 0, fought = 0; const foe = w.place ? bossById(w.id) : null;   // weeks from before the trail have no place, and keep their old damage
   for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
     const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();

@@ -30,7 +30,11 @@ const WAR = (()=>{
   const road = ids => ids.slice(1).flatMap((id,i)=>leg(ids[i], id));
   const TREE = { wood:(P)=>{ P.ball(0,-4,2,[84,134,68]); P.put(0,-1,'#6a4630'); P.put(0,0,'#6a4630'); }, shore:P=>{ P.put(0,0,'#8a6a40'); P.put(0,-1,'#8a6a40'); P.put(0,-2,'#8a6a40'); for(const [x,y] of [[-2,-3],[-1,-4],[0,-4],[1,-4],[2,-3]]) P.put(x,y,'#5f9a5a'); }, dunes:P=>{ for(let i=-4;i<5;i++) P.put(i,-Math.round(Math.cos(i/3)*2),'#e8bc7a'); }, ember:P=>P.peak(0,0,4,6,[104,72,78],[236,110,50]), peaks:P=>P.peak(0,0,5,9,[126,132,158],[232,238,248]), frost:P=>{ for(let j=0;j<7;j++) P.box(-Math.floor(j/2),-7+j,Math.floor(j/2)*2+1,1,j%3 ? [92,132,132] : [240,246,252],4); }, deep:P=>{ for(const [x,h] of [[-2,4],[0,7],[2,5]]) for(let j=0;j<h;j++) P.put(x,-j,j>h-3 ? '#d8c8ff' : '#8f7ae0'); }, keep:P=>{ P.box(-2,-5,4,6,[150,154,166]); P.put(0,-3,'#5a5e74'); }, city:P=>{ P.box(-3,-4,6,5,[196,160,144]); for(let j=0;j<3;j++) P.box(-j-1,-7+j,j*2+2,1,[170,76,72],4); P.put(-1,-2,'#ffe08a'); } };
 
+  // The finished map is kept until you find another place.
+  let sheet = null, sheetOf = '';
   function paper(cv){
+    const key = Object.keys(state.trail.found).sort().join(); if(key!==sheetOf){ sheet = document.createElement('canvas'); drawPaper(sheet); sheetOf = key; } cv.width = MAPW; cv.height = MAPH; cv.getContext('2d').drawImage(sheet,0,0); }
+  function drawPaper(cv){
     const T = state.trail, W = MAPW, H = MAPH, b = cv.getContext('2d'); cv.width = W; cv.height = H; const next = STOPS.find(p=>!T.found[p.id]), Pr = ramp(PAPER,0), Sea = ramp([126,168,174],0), blot = Object.fromEntries(STOPS.map(p=>[p.id, ramp(T.found[p.id] ? HUE[p.id] : mix(PAPER,[190,156,108],.35),0)]));
     const land = (x,y) => { const u = (x-W/2)/(W/2), v = (y-H/2-4)/(H/2); return 1-Math.abs(u)**3.4-Math.abs(v)**4.4+Math.sin(x*.09+y*.03)*.07+Math.sin(y*.11-x*.05)*.07+Math.sin(x*.31+y*.23)*.035+(rnd(x>>1,y>>1)-.5)*.02; };
     const own = (x,y) => { let m = null, d0 = 1e9; for(const p of STOPS){ const d = Math.hypot(x-p.at[0],(y-p.at[1]+16)*1.12)+Math.sin(x*.21+p.at[1])*4+Math.sin(y*.19+p.at[0])*4+DITH[(y&3)*4+(x&3)]*5; if(d<d0){ d0 = d; m = p.id; } } return m; };
@@ -104,7 +108,8 @@ function trailSheet(){
 // The picture of the chosen place, with whoever is awake there.
 const SCENEH = 84;
 function sceneStrip(cv){ cv.width = MAPW; cv.height = SCENEH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return g; }
-function stopScene(cv, id){ const g = sceneStrip(cv), land = Camp.view(id, MAPW), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; let last = 0; const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
+const viewMemo = {}; function placeView(id){ const now = Math.floor(Date.now()/6e5), v = viewMemo[id]; return v && v.now===now ? v.cv : (viewMemo[id] = { now, cv:Camp.view(id, MAPW) }).cv; }   // kept for ten minutes, because the light changes with the hour
+function stopScene(cv, id){ const g = sceneStrip(cv), land = placeView(id), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; let last = 0; const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 // Breaking camp: the tent comes down, bundles hop into the wagon, and everybody walks off. each(seconds) runs along with it.
 function breakCamp(cv, from, each, done){
   const g = sceneStrip(cv), land = Camp.view(from, MAPW), T = BUILD('tent', campLv('tent')), team = WAR.friends(), y0 = SCENEH-9, tx = 84, wx = 142, born = performance.now(), END = 5.2, ease = q => q<0 ? 0 : q>1 ? 1 : q*q*(3-2*q), BITS = ['#c8372a','#e8d09a','#8a5a34','#5a6ea8','#d9a550']; let last = 0, ended = false;

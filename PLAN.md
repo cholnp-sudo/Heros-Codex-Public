@@ -74,19 +74,35 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **The music follows you** (asked for by the owner): one piece through every page. The fire is muffled and the piano nearer in the tent, drums and low strings join in a boss fight until it is won, and it is softer on the other pages.
   - A plus opens Quest ideas on the right list, and "Write my own" is called "Custom Quest" (owner's choice).
   - Take medication is a Health idea again (owner's choice). Quests people already have stay in their skill.
+- **Safer friend cards and saves** (the security review, live since 2026-12-24). Still to try on a real iPhone: that the app opens with its new page policy.
+  - **Friend cards say less.** A companion or title named after a skill you made yourself goes on the card without that name. "Show all" leaves out quests about health. The Friends page says everything a card shows.
+  - **Taking a card down works.** "Stop sharing" keeps trying until the server has it. "Get a new code" shuts out everyone who has the old one.
+  - **Saves.** Backups leave out friends’ cards, and restoring one asks before it shares a card. What you delete leaves the safety copy as well. A huge friend card can’t stop your progress from saving.
+  - **The page** runs only its own script and brings its own lettering, so opening it asks no other site for anything. A short Privacy note is in Settings.
+  - **Condition of the owner:** friends on older versions lose nothing. Checked with the last version by the original author and the one before the first merge: their saves, backups and installed apps move over with everything, and cards work in both directions.
+  - **Can’t be fixed from here:** the friends database belongs to the original author, who can read the cards. Whether it limits the size of cards or guessing codes isn’t known.
+- **The check before New Year** (live since 2026-12-24).
+  - **Quicker after years of use.** Ticking a quest takes about a third less work, with one year of history and with five. Checked with 171 made-up histories, old and new next to each other: every level, streak and medal is the same. Going further would mean storing earlier results, which was judged too risky.
+  - **Shorter tent and Hero tab.** The tent went from about 14 phone screens to 5, the Hero tab from 5 to 2. The newest three companions and achievements stay in view, the rest folds into groups that say how many you have. The tent and the map keep their finished picture, so opening them again is nearly instant.
+  - **Achievements about a bond or a name stay yours** when you travel with another companion. Before, they could go again the next day.
+  - **Small text buttons** ("Undo", "All skills") are easier to hit, and the warning before deleting a quest says that levels, companions and achievements can go down with it.
+  - **How it was checked:** four pretend players over 13 months (time zones, summer time, New Year, a clock that jumps back), the saves of all 65 published versions, and every page and pop-up at 375, 390 and 440 wide with very long names.
+- **Movement, first version** (live since 2026-12-24). Asked for by the owner, who looked at the moving pictures and is happy with it.
+  - **Companions react in their own way** when you finish a quest or tap them. Eight ways: winged ones flutter up, small ones bounce twice, hunters leap, heavy ones land with a thump, ghosts fade and come back, casters float in a ring of sparks, sea creatures ride a wave, slimes and snakes squash and stretch. Bigger on a gold day, once the pop-up is closed.
+  - **They follow the day.** Asleep from nine in the evening until six, awake for a while when you tap one or finish a quest, and a stretch the first time you look in the morning.
+  - **Attacks by group.** On the Boss tab a companion takes turns: its own way of attacking first, then the one that belongs to its ability. 23 things to throw, from feathers and coins to fire and lightning. The same ones fly in the camp.
+  - **Livelier bosses.** They breathe, sway or hover, rock back when hit, and look tired under a third of their health. Six kinds of attack, each with a moment of drawing back first. The party jumps clear. Nobody gets hurt, and nothing about damage has changed.
+  - **Still retro:** the drawings are the same. Movement slides, doubles or drops whole rows of pixels.
 
-## Waiting for the owner: safer cards and saves (December 2026, on a branch)
-The security review and its fixes. Not live until the owner says so. Try it on a real phone first.
-- **Friend cards say less.** A companion or title named after a skill you made yourself goes on the card without that name. "Show all" leaves out quests about health. The Friends page says everything a card shows.
-- **Taking a card down works.** "Stop sharing" keeps trying until the server has it. "Get a new code" shuts out everyone who has the old one.
-- **Saves.** Backups leave out friends’ cards, and restoring one asks before it shares a card. What you delete leaves the safety copy as well. A huge friend card can’t stop your progress from saving.
-- **The page** runs only its own script and brings its own lettering, so opening it asks no other site for anything. A short Privacy note is in Settings.
-- **Condition of the owner:** friends on older versions lose nothing. Checked with the last version by the original author and the one before the first merge: their saves, backups and installed apps move over with everything, and cards work in both directions.
-- **Can’t be fixed from here:** the friends database belongs to the original author, who can read the cards. Whether it limits the size of cards or guessing codes isn’t known.
+## Questions for the owner
+1. Someone with decent weeks that never reach silver doesn't find a second place, and runs out of bosses after about four months. Should clearing a place also reveal the next one? (Suggested: yes.)
+2. The feats still to earn take about two screens in the tent. Fold those too?
+3. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
+4. Should the companion also move like this in the tent and on its own page?
 
 ## Next (the owner picks; one feature at a time)
-- **The rest of the tune-up**, proposed to the owner: keep finished pictures of the tent and the map (each opening paints them again), fold companions and achievements in the tent (about 15 phone screens long) and badges and quests on the Hero tab, make `compute()` lighter for years of quests (ten times slower with two years than with 27 days), and open from the saved copy instead of downloading the app each time. The last two need extra care.
-1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far). Pixel icons and the pop-up screens are done.
+- **The rest of the tune-up**: open from the saved copy instead of downloading the app each time. Needs extra care. The other parts are live.
+1. **Look and layout, round two.** The first version of companion movement is live. Pixel icons and the pop-up screens are done.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 3. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
 

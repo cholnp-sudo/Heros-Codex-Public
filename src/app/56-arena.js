@@ -3,7 +3,7 @@
 // and the health bar drops with each. Between hits the party keeps sparring, without numbers. A beaten boss sleeps.
 // Companions are drawn at three quarters of their camp size here (PAL), so the boss towers over them.
 const Arena = (()=>{
-  const H = 132, HOR = 74, FPS = 24, LEN = 1050, HIT = .5, PAL = 36, PN = PAL+2, { mix, css } = Scenery, WHITE = [240,244,250];
+  const H = 132, HOR = 74, FPS = 24, LEN = 1050, OWN = 1350, HIT = .5, PAL = 36, PN = PAL+2, { mix, css } = Scenery, WHITE = [240,244,250];
   // sky top, sky bottom, far hills, trees, ground, what the ground looks like, what grows there
   // Bosses who came with the trail fight in front of their own place instead (54-trail-lands).
   const LAND = {
@@ -13,7 +13,7 @@ const Arena = (()=>{
     tower:[[26,14,24],[186,78,44],[66,38,44],[30,20,26],[82,62,60],'cinder','burnt'], lich:[[28,16,52],[136,78,156],[70,48,104],[38,28,62],[84,72,104],'plain','pine'],
     storms:[[22,30,54],[116,136,166],[66,80,108],[36,46,66],[84,98,92],'plain','pine'], deep:[[8,32,48],[64,142,144],[34,84,98],[18,50,62],[72,104,98],'plain',''] };
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas'); cv.className = 'arenacv'; cv.setAttribute('aria-hidden','true');
-  let W = 0, bgKey = '', team = [], boss = null, bossKey = '', queue = [], act = null, shown = null, idleAt = 0, turn = 0, hurtAt = -1e9, hurtLen = 500, lungeAt = -1e9, bits = [], running = false, seen = true, last = 0; const pals = {};
+  let tries = {}, W = 0, bgKey = '', team = [], boss = null, bossKey = '', queue = [], act = null, shown = null, idleAt = 0, turn = 0, hurtAt = -1e9, hurtLen = 500, lungeAt = -1e9, bits = [], running = false, seen = true, last = 0; const pals = {};
 
   function paint(){
     const id = R.boss.def.id, key = W+id; if(key===bgKey) return; bgKey = key; if(!LAND[id]){ bg.width = W; bg.height = H; return void bg.getContext('2d').drawImage(Camp.view(R.boss.def.place, W, 17.5), 0, 0); } const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
@@ -31,12 +31,12 @@ const Arena = (()=>{
   const layer = (n, px, one) => pixelCanvas(px, n, 1, one);
   let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
   function loadTeam(){
-    team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||''); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
+    team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||''); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
   }
   function palFrame(p, i){ if(p.frames[i]) return p.frames[i]; const P = modelPixels(p.sprite, { ...p.look, n:PAL }, i); return p.frames[i] = { open:layer(PN, P.out.concat(P.open)), shut:layer(PN, P.out.concat(P.shut)) }; }
   // The boss is drawn at twice the size it has in the camp, with the same proportions: its eyes are placed by hand, so they are doubled too.
   function loadBoss(){
-    const X = R.boss, N = W<165 ? 80 : 96, key = [X.def.id, N, X.dead].join('|'); if(key===bossKey) return; bossKey = key; const model = 'boss_'+X.def.id; boss = { model, N, ms:MODELS[model].ms, dead:X.dead, maxY:modelFrame(model, 0, N).maxY, frames:[] };
+    const X = R.boss, N = W<165 ? 80 : 96, key = [X.def.id, N, X.dead].join('|'); if(key===bossKey) return; bossKey = key; const model = 'boss_'+X.def.id; boss = { model, N, ms:MODELS[model].ms, dead:X.dead, move:bossMove(X.def.id), maxY:modelFrame(model, 0, N).maxY, minY:modelFrame(model, 0, N).out.reduce((m,p)=>Math.min(m,p[1]), N), frames:[] };
   }
   function bossFrame(i){
     if(boss.frames[i]) return boss.frames[i]; const { model, N } = boss, P = modelPixels(model, { n:N }, i), n = N+2, fit = MODELS[model].fit||1, u = 100*fit/N, eyes = { px:[], lid:[] }; let pale = null;
@@ -89,18 +89,29 @@ const Arena = (()=>{
   function draw(t){
     if(!W || !R.boss.def || !boss) return; made = false; const s = t/1000, moving = !STILL.matches, P = spots(), to = bossAt(), dead = boss.dead;
     if(moving && !dead){
-      if(act && t-act.at >= LEN){ act = null; idleAt = t+(queue.length ? 60 : 1500+Math.random()*1200); if(!queue.length && shown!=null){ shown = null; showLeft(); } }
-      if(!act && t>=idleAt && t-lungeAt>900){ const h = queue.shift(); if(h) act = { ...h, at:t }; else if(turn%4===3){ lungeAt = t; turn++; idleAt = t+2200; } else if(team.length){ act = { who:turn%team.length, n:0, at:t }; turn++; } if(act){ act.kind = act.who<0 ? '' : (team[act.who]||{}).kind; if(act.kind===undefined) act.kind = ''; } }
-      if(act && !act.hit && t-act.at >= LEN*HIT){ act.hit = true; land(act, t); } }
-    g.globalAlpha = 1; g.drawImage(bg,0,0);
-    const lq = (t-lungeAt)/900, lunge = moving && lq<1, brace = lunge && lq>.35 && lq<.75 ? Math.sin((lq-.35)/.4*Math.PI)*7 : 0;
-    const fighter = i => { const p = team[i]; if(!p) return; const mine = moving && act && act.who===i, q = mine ? (t-act.at)/LEN : 0, [dx,dy] = mine ? step(p.kind, q, P[i], to) : [-brace*.6, -brace], cheer = moving && dead ? -Math.abs(Math.sin(s*3.2+i*1.1))*4 : 0, F = palFrame(p, ready(p, moving ? Math.floor((t+i*400)/p.ms*MOD_FRAMES)%MOD_FRAMES : 0)), shut = moving && (s+i*1.7)%4.1<.14;
-      oval(P[i][0]+dx, P[i][1]+(mine?dy*.2:0), 11); g.drawImage(shut?F.shut:F.open, Math.round(P[i][0]-PN/2+dx), Math.round(P[i][1]-p.maxY-2+dy+cheer)); };
-    const drawBoss = () => { const d = t-hurtAt, hurt = moving && d<hurtLen, F = bossFrame(ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0)), x = Math.round(to[0]-boss.N/2-1+(hurt ? Math.sin(d/28)*3*(1-d/hurtLen)+(1-d/hurtLen)*3 : 0)-(lunge ? Math.sin(lq*Math.PI)*12 : 0)), y = Math.round(to[1]-boss.maxY-2-(lunge ? Math.sin(Math.min(1,lq*1.4)*Math.PI)*5 : 0));
-      oval(to[0], to[1], boss.N*.36); g.drawImage(dead || hurt && d<240 || moving && s%5.3<.16 ? F.shut : F.open, x, y); if(hurt && d<110 && hurtLen>300){ g.globalAlpha = .7; g.drawImage(F.pale, x, y); g.globalAlpha = 1; }
-      if(dead) for(let j=0;j<2;j++){ const p = moving ? (s/3.2+j/2)%1 : .3+j*.3, zx = Math.round(to[0]+10+p*12), zy = Math.round(to[1]-boss.N*.8-p*18), a = Math.min(1,p*5,(1-p)*3); dot(zx,zy,'#f2ead6',a,5); dot(zx+3,zy+1,'#f2ead6',a); dot(zx+2,zy+2,'#f2ead6',a); dot(zx+1,zy+3,'#f2ead6',a); dot(zx,zy+4,'#f2ead6',a,5); } };
+      if(act && t-act.at >= act.len){ act = null; idleAt = t+(queue.length ? 60 : 1500+Math.random()*1200); if(!queue.length && shown!=null){ shown = null; showLeft(); } }
+      if(!act && t>=idleAt && t-lungeAt>BOSS_BLOW){ const h = queue.shift(); if(h) act = { ...h, at:t }; else if(turn%4===3){ lungeAt = t; turn++; idleAt = t+BOSS_BLOW+900; } else if(team.length){ act = { who:turn%team.length, n:0, at:t }; turn++; } if(act){ act.kind = act.who<0 ? '' : (team[act.who]||{}).kind; if(act.kind===undefined) act.kind = '';   // a companion takes turns: its own way of attacking, then the one that belongs to its ability
+        act.own = !!act.kind && (tries[act.who] = (tries[act.who]||0)+1)%2===1; act.len = act.own ? OWN : LEN; } }
+      if(act && !act.hit && t-act.at >= act.len*HIT){ act.hit = true; land(act, t); } }
+    g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(bg,0,0);
+    const lq = (t-lungeAt)/BOSS_BLOW, lunge = moving && !dead && lq<1, brace = lunge ? hump(part(lq, BLOW_AT-.1, BLOW_AT+.22)) : 0, shots = [], blow = lunge ? blowPose(boss.move, lq) : {}, d = t-hurtAt, hurt = moving && !dead && d<hurtLen+300; let shake = blow.shake||0; if(hurt && hurtLen>700 && d<260) shake = 2;
+    const fighter = i => { const p = team[i]; if(!p) return; const mine = moving && act && act.who===i, q = mine ? (t-act.at)/act.len : 0, own = mine && act.own, gap = to[0]-32-P[i][0], up = to[1]-P[i][1]; let o = {};
+      if(own){ o = fightPose(p.move, q, gap, up, p.throws==='claw'); if(o.shake) shake = o.shake; } else if(mine){ const [dx,dy] = step(p.kind, q, P[i], to); o = { x:dx, y:-dy }; } else if(brace) o = p.move==='heavy' || p.move==='coil' ? { grow:-7*brace, wide:4*brace } : p.move==='ghost' ? { alpha:1-Math.round(brace*3)/5, wave:2*brace, phase:lq*30 } : { x:-7*brace, y:13*brace, lean:-3*brace };
+      else if(moving && dead) o = reactPose(p.move, (s*1000+i*900)%2700/MOVE_MS[p.move], .6);
+      const F = palFrame(p, ready(p, moving ? Math.floor(((t+i*400)/p.ms+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0)), shut = moving && (s+i*1.7)%4.1<.14, img = shut?F.shut:F.open, x = P[i][0]-PN/2, y = P[i][1]-p.maxY-2, mid = P[i][0]+(o.x||0);
+      const wave = () => { for(let k=-20;k<=20;k++){ const h = Math.round((o.y+9)*Math.max(0,1-(k/20.5)**2)**.8+Math.sin(k*.55-s*13)*1.7), X = mid+k-2, Y = P[i][1]+2; if(h<1) continue; dot(X, Y-h, '#2f78c0', 1, 1, h); dot(X, Y-h, '#ffffff', 1, 1, k%4 ? 1 : 2); dot(X, Y-h+2, '#8fd0f6', 1, 1, Math.min(2,h)); if((k+Math.floor(s*16))%6===0) dot(X, Y-h*.55, '#5cb0ea', 1, 3, 1); if((k+Math.floor(s*11))%9===0) dot(X, Y-h*.25, '#1f5a9c', 1, 4, 1); } };
+      if(o.rune>.1) for(let k=0;k<26;k++){ const a = k*.2417+s*3; dot(P[i][0]+Math.cos(a)*18*o.rune, P[i][1]+Math.sin(a)*5*o.rune, k%2 ? ALLY_SHOT[p.kind][0] : ALLY_SHOT[p.kind][1], 1, k%4 ? 1 : 2, 1); }
+      if(o.alpha!==0) oval(mid, P[i][1], Math.max(5, 11-Math.max(0,o.y||0)*.12)); if(o.trail) for(const k of [2,1]) drawPose(g, img, x, y, p.maxY+1, { ...o, x:o.x-k*8, y:o.y-k*2, alpha:.36-k*.1 }); if(o.surf>.05) wave(); drawPose(g, img, x, y, p.maxY+1, o);
+      if(own && q>=.18) shots.push(()=>drawThrow(dot, p.throws, [mid+10, P[i][1]-18-(o.y||0)], [to[0]-6, to[1]-44], (q-.18)/(HIT-.18), to[1])); };
+    const drawBoss = () => { const F = bossFrame(ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0)), x = to[0]-boss.N/2-1, y = to[1]-boss.maxY-2, tired = R.boss.left<R.boss.hp*.3, o = !moving ? {} : dead ? { grow:-3+Math.round(Math.sin(s*1.2)*2) } : addPose(lunge ? blow : bossIdle(boss.move, s, tired), hurt ? hurtPose(d, hurtLen>700) : {});
+      if(o.y>0) o.y = Math.min(o.y, Math.max(3, y+boss.minY-(o.grow||0)));   // its head stays in the picture
+      oval(to[0]+(o.x||0), to[1], Math.max(12, boss.N*.36-Math.max(0,o.y||0)*.5)); drawPose(g, dead || hurt && d<240 || moving && s%5.3<.16 ? F.shut : F.open, x, y, boss.maxY+1, o); if(hurt && d<110 && hurtLen>300) drawPose(g, F.pale, x, y, boss.maxY+1, { ...o, alpha:.7 });
+      if(moving && tired && !dead) for(let j=0;j<2;j++){ const p = (s*.9+j*.5)%1; dot(to[0]-16+j*34+p*(j?6:-6), to[1]-boss.N*.72+p*p*16, '#bfe6ff', 1-p, 1, 2); }   // drops of sweat: nearly there
+      if(dead) drawZ(dot, to[0]+10, to[1]-boss.N*.8, moving ? s : 1); };
     fighter(1); fighter(2); drawBoss(); if(act && act.who>0) fighter(act.who); fighter(0);
-    if(moving && act) effect(act.kind, (t-act.at)/LEN, P[Math.max(0,act.who)], to, act.crit);
+    if(lunge) blowBits(dot, boss.move, lq, [to[0]-4+(blow.x||0), to[1]-42], [P[0][0], P[0][1]-14], to[1]+2, MOTES[R.boss.def.id].slice(1)); shots.forEach(f=>f());
+    if(moving && act && !act.own) effect(act.kind, (t-act.at)/act.len, P[Math.max(0,act.who)], to, act.crit);
+    if(shake && moving){ const dx = Math.round(Math.sin(t/17)*shake), dy = Math.round(Math.cos(t/23)*shake*.6); g.drawImage(cv, dx, dy); }
     if(!moving) return; const [way,c1,c2] = MOTES[R.boss.def.id]; for(let j=0;j<14;j++){ const p = (s/(4+j%3)+j*.37)%1; dot(((j*31+7)%100)/100*W+Math.sin(s*1.3+j*2)*3, (way>0 ? p : 1-p)*H, j%2?c1:c2, Math.min(1,p*6,(1-p)*4)*.7); }
     bits = bits.filter(b=>(b.life -= 1/FPS)>0); for(const b of bits){ b.vy += 130/FPS; b.x += b.vx/FPS; b.y += b.vy/FPS; dot(b.x,b.y,b.c,b.life*3,b.life>.35?2:1,b.life>.35?2:1); }
   }
@@ -115,7 +126,9 @@ const Arena = (()=>{
     paint(); loadBoss(); loadTeam(); seen = true; draw(performance.now()); start();
   }
   // Hits wait in line. Without movement they simply count at once.
-  function play(hits){ if(!hits.length || STILL.matches) return; if(shown==null) shown = R.boss.left; else shown = Math.max(shown, R.boss.left); shown = Math.min(R.boss.hp, shown+hits.reduce((a,h)=>a+h.n,0)); queue.push(...hits); if(act && !act.n) act = null; idleAt = performance.now()+700; }
-  function rest(){ queue = []; act = null; shown = null; bits = []; idleAt = 0; }
-  return { mount, play, left, rest };
+  function play(hits){ if(!hits.length || STILL.matches) return; if(shown==null) shown = R.boss.left; else shown = Math.max(shown, R.boss.left); shown = Math.min(R.boss.hp, shown+hits.reduce((a,h)=>a+h.n,0)); queue.push(...hits); if(act && !act.n){ if(act.kind) tries[act.who]--; act = null; } idleAt = performance.now()+700; }
+  function rest(){ tries = {}; queue = []; act = null; shown = null; bits = []; idleAt = 0; }
+  // For the tests and the moving pictures: the boss attacks now.
+  function strikeNow(){ lungeAt = performance.now(); act = null; idleAt = lungeAt+BOSS_BLOW+900; }
+  return { mount, play, left, rest, strikeNow };
 })();
