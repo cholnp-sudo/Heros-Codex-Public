@@ -11,9 +11,9 @@ First-week egg, automatic XP, streak shields, growing camp, quests on chosen day
 
 Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then the level 10 tier in two batches, and the level 15 tier in three: beasts, giants, and magic folk with the lich. All 111 companions are redrawn. All 46 line icons redrawn as pixel icons.
 
-Owner's choices: every boss win leaves crafting material for the forge, first wins included. The quest ideas list (the longer one of 2026-12-24) is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
+Owner's choices: every boss win leaves crafting material for the forge, first wins included. The quest ideas list (233 ideas, 2026-12-24) is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
 
-## Waiting for the owner (on a branch, not live)
+## New on 2026-12-24 (live)
 - **Pop-ups hold the page behind them still** while you scroll (found by the owner on the companion screen).
 - **Planned time away**, with a reason if you like. No limit (owner's choice). Streaks and the boss wait, no shield is used, the camp sleeps, and a card on the Quests page ends it.
 - **Status and journal beside the name** (owner's choice), off the bottom of the Quests page. The journal is a book to leaf through, with "A year ago", also reached from the tent.
@@ -21,7 +21,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **Your own order for daily quests**: morning, day, evening, with the current part on top. Without it the list stays sorted by ability.
 - **A page for each quest** with its year in squares.
 - **Backup reminder**: two weeks after the start, then once a month. Settings names the last backup.
-- **107 more quest ideas** (233 in all), asked for by the owner. They haven't seen the list yet.
+- **107 more quest ideas** (233 in all), asked for by the owner, who approved the list.
 
 ## Live since December 2026
 - **The steady boss.** Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
