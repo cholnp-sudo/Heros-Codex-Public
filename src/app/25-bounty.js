@@ -32,13 +32,20 @@ function posterHTML(id, c){
   return `<div class="poster ${on?'on':''}"><div class="posterart" data-alive="${id}">${bossArt(id, 96)}</div><div class="cm"><small class="ptag">${n ? `Beaten ${n===1 ? 'once' : n+' times'}` : was ? 'It got away' : 'New'} · ${from}</small><b>${b.name}</b><p>“${b.excuse}”</p>${foeHTML(b)}
     <p class="ploot">${relicArt(famOf(b), 24)}<span>${gearById(famOf(b)).relic}${n ? '' : `<br>${KIND[b.kind]}: ${b.prize}`}</span></p></div><button class="btn block ${on?'gold':'primary'}" data-fight="${id}" ${on?'disabled':''} aria-label="${on ? `${b.name} is chosen` : `Fight ${b.name}`}">${on ? 'Chosen' : 'Fight this one'}</button></div>`;
 }
+// The book of bosses, place by place: the ones you beat, then the shapes of those still waiting. Places you have not found keep their secrets.
+function bookHTML(X, c){
+  const at = state.trail.at, known = STOPS.filter(p=>state.trail.found[p.id]).sort((a,b)=>(b.id===at)-(a.id===at)), far = BOSSES.filter(b=>!state.trail.found[b.place]);
+  const tile = b => `<button type="button" class="got ${c && c.id===b.id?'on':''}" data-page="${b.id}">${bossArt(b.id, 48)}<span>${b.name}</span><small>Beaten ${X.wins[b.id]===1 ? 'once' : X.wins[b.id]+' times'}</small></button>`;
+  const group = (name, L, shapes) => { const won = L.filter(b=>X.wins[b.id]), rest = L.filter(b=>!X.wins[b.id]); return `<div class="bookplace"><small class="ptag">${name} · ${won.length} of ${L.length} beaten</small>${won.length ? `<div class="finds">${won.map(tile).join('')}</div>` : ''}${shapes && rest.length ? `<div class="shapes" role="img" aria-label="${rest.length} not beaten yet">${rest.map(b=>bossArt(b.id, 48, true)).join('')}</div>` : ''}</div>`; };
+  return known.map(p=>group(p.name, BOSSES.filter(b=>b.place===p.id), true)).join('') + (far.length ? group('Further along the trail', far) : '');
+}
 function boardSheet(){
   const X = R.boss, c = bountyNow(), got = BOSSES.filter(b=>X.wins[b.id]).length;
   openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? 'Who comes on Monday?' : 'Who will you fight this week?' : onRoad() ? 'Nobody out here' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
     <p class="hint" style="margin:0">${c ? `Every boss here would have the same health, so pick one whose weakness suits your quests. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : restHint() || 'They go up as soon as this week’s boss is beaten, or on Monday.'}</p>
     <p class="hint" style="margin:0">${onRoad() ? '' : toughText(state.trail.at)}</p>${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
-    <div class="field"><label>Book of bosses · ${got} of ${BOSSES.length}</label><div class="finds">${BOSSES.map(b=>X.wins[b.id] ? `<button type="button" class="got ${c && c.id===b.id?'on':''}" data-page="${b.id}">${bossArt(b.id, 48)}<span>${b.name}</span><small>Beaten ${X.wins[b.id]===1 ? 'once' : X.wins[b.id]+' times'}</small></button>` : `<div>${bossArt(b.id, 48, true)}<span>Not beaten</span></div>`).join('')}</div>
+    <div class="field"><label>Book of bosses · ${got} of ${BOSSES.length}</label>${bookHTML(X, c)}
       <span class="hint">${got ? `Tap a boss to visit it${c ? ', or to call it back for another fight' : ''}.` : 'Every boss you beat gets a page here.'}</span></div>
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
