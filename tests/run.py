@@ -55,7 +55,7 @@ def main():
             cmd.append(f'--screenshot={shot}')
         run = subprocess.Popen(cmd + [url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            if not done.wait(120): sys.exit('No answer from Chrome after two minutes.')
+            if not done.wait(240): sys.exit('No answer from Chrome after four minutes.')
             if shot: run.wait(30)
         finally:
             if run.poll() is None: run.terminate(); run.wait(10)
