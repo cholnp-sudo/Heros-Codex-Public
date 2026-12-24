@@ -86,13 +86,15 @@ Decided with the owner: Boss takes the place of Trophies, the bar on Quests open
 
 Three companions at full strength would beat most bosses before Thursday is over, which is why the helpers hit at a third.
 
-## Weekly quests, tried out (December 2026, not built)
+## Weekly quests, tried out (December 2026)
 
-Pretend years with only weekly quests (six of them, 25 times a week), and with other lists. Today such a year brings no supplies, loyalty or stars.
+Pretend years with only weekly quests (six of them, 25 times a week), and with other lists. Before the rule such a year brought no supplies, loyalty or stars.
+
+The last rule in the table was built, in `29-weekly.js`.
 
 | Rule | Keeps the plan: trips, loyalty | 12 tiny weekly quests: loyalty | Verdict |
 |---|---|---|---|
-| Today | 0, 0 | 0 | |
+| Before | 0, 0 | 0 | |
 | 3 points for every goal met | 240, 831 | 1,749 | Many tiny quests pay far more than perfect daily ones (about 1,050) |
 | 3 points when all goals are met | 51, 78 | 72 | Hardly anything |
 | 1 point each time, up to the goal, 3 a day at most with the medal | 345, 999 | 534 | Like a gold day at most, so nobody gains by splitting quests |

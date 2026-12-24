@@ -23,7 +23,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up, up to 160 XP: a longer list never asks for more.
 - **XP is set for you.** The app works out what a quest is worth from its name, how long it takes and how often you do it. Pick Quick, Medium or Big if it guesses wrong. Days already played keep the XP they earned.
 - **The camp:** quests earn embers, about 90 to 150 for finishing them all. The fire makes more while you're away, faster when you did more of your quests that day or the day before. Tap it to gather them, then build up the fire pit, tent, garden, forge and watchtower. A companion at full loyalty can get shiny colors for 10,000 embers. Missing a day never costs embers.
-- **Expeditions:** medal days earn supplies (1, 2 or 3). Spend them to send a companion you aren't traveling with on a trip of 4 hours, 12 hours or 2 days. They bring back embers, now and then an egg to hatch, and decorations for the camp. There are 45, some tied to a place or a season, and six can stand in the camp at once.
+- **Expeditions:** medal days earn supplies (1, 2 or 3), and so does each weekly quest you do, up to its goal and up to 3 a day in all. Spend them to send a companion you aren't traveling with on a trip of 4 hours, 12 hours or 2 days. They bring back embers, now and then an egg to hatch, and decorations for the camp. There are 45, some tied to a place or a season, and six can stand in the camp at once.
 - **The egg:** every hero starts with an egg by the campfire. Five days with at least one finished quest hatch it. They don't have to be in a row.
 - **Campfire:** your companion rests by a fire on the Quests page. The fire grows with the day's medal progress, the sky follows the clock and the weather follows the season.
 - **Streaks:** +10% XP from day 2 of a streak, +20% from day 7.
@@ -80,7 +80,7 @@ Your camp stands in one of nine places, each with its own land and bosses. A sil
 
 ## The star map, stories and the road back
 
-**The star map:** every gold day lights a star, including gold days from before the map was added. There are eight constellations with 57 stars. A finished one gives your camp a small gift for good, starting the next day: more embers from the fire or from quests, faster expeditions, double embers for kept oaths, better shiny odds, one more streak shield, bigger boss rewards or more boss damage. You can choose which one to fill next. At night the one you're filling shines above your camp.
+**The star map:** every gold day lights a star, and reaching 90% of your weekly goals lights one a week, including gold days from before the map was added. There are eight constellations with 57 stars. A finished one gives your camp a small gift for good, starting the next day: more embers from the fire or from quests, faster expeditions, double embers for kept oaths, better shiny odds, one more streak shield, bigger boss rewards or more boss damage. You can choose which one to fill next. At night the one you're filling shines above your camp.
 
 **Stories:** tie one of three tales to a daily or weekly quest. Every few days you finish it, a chapter opens and earns embers. Days don't have to be in a row. After chapter three you decide how it ends, and each of the six endings leaves a keepsake at your camp. A tale takes about three weeks.
 

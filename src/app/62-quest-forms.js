@@ -145,7 +145,7 @@ function taskSheet(id, preset){
       root.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.pw===times)); q('#f-pw-note').textContent = 'Roughly how often';
       if(cadence==='side' && type!=='once'){ type='once'; return sync(); }
       q('#f-type-wrap').hidden = cadence==='side';
-      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. It earns XP, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. Each time earns a supply and loyalty, up to your goal, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
       q('#f-more-note').textContent = [type==='tiers' && 'Bubbles', cadence==='daily' && q('#f-ex').checked && 'Exercise', q('#f-log').checked && 'Logs'].filter(Boolean).join(' · ');
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };

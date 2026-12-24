@@ -21,7 +21,7 @@ function skyState(gold){
   const lit = Math.max(0, gold.length + state.sky.extra), plan = skyPlan().map(p=>Object.assign(p, { lit: Math.max(0, Math.min(p.n, lit-p.a)) })), cur = plan.find(p=>p.lit<p.n) || null;
   return { lit, gold, plan, cur, done: Object.assign({}, skyDone), n: Object.keys(skyDone).length };
 }
-const starDay = i => R.sky.gold[i - state.sky.extra] || '';   // the gold day behind a star
+const starDay = i => R.sky.gold[i - state.sky.extra] || '';   // the day behind a star
 
 // The animals are the 16-bit companions, painted in night blue: every tone of the drawing becomes a tone of the sky.
 const skyFrame = id => modelFrame(skyById(id).sprite||id, 0), NIGHT = ['#141c48','#1f2b66','#33448c','#5068b4','#7f98dc','#b4c6f6','#e2eaff'];
@@ -52,10 +52,10 @@ function skySheet(pick){
   const info = id => { const p = S.plan.find(x=>x.id===id), c = skyById(id), full = p.lit===p.n, canNext = !p.lit && S.plan.find(x=>!x.lit).id!==id, last = p.lit ? starDay(p.a+p.lit-1) : '';
     return `<b>${c.name}</b><span class="hint num">${full ? 'Complete' : `${p.lit} of ${p.n} stars`}${last ? ` · ${full?'finished':'last lit'} ${esc(niceDate(last))}` : ''}</span><p>${c.say}</p><p><b style="color:var(--gold)">${full?'Gift':'Gift when finished'}:</b> ${c.gift}${full && !skyOn(id, R.today) ? ' It begins tomorrow.' : ''}</p>${canNext ? `<button class="btn gold" data-next="${id}">Fill this one next</button>` : ''}`; };
   openSheet(`<div class="label" style="color:var(--gold)">Above the campfire</div><h2>The star map</h2>
-    <p class="hint" style="margin:0">Every gold day lights a star. ${S.lit ? `You have lit <b class="num" style="color:var(--gold)">${fmt(S.lit)}</b> so far.` : 'Your first one lights the first star.'}</p>
+    <p class="hint" style="margin:0">Every gold day lights a star, and so do your weekly goals, once a week. ${S.lit ? `You have lit <b class="num" style="color:var(--gold)">${fmt(S.lit)}</b> so far.` : 'Your first one lights the first star.'}</p>
     <div class="skymap"><svg class="dust" viewBox="0 0 170 330" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">${dust}</svg>${S.plan.map(p=>`<button type="button" class="${p.id===first?'on':''}" data-star="${p.id}" aria-pressed="${p.id===first}" aria-label="${skyById(p.id).name}: ${p.lit} of ${p.n} stars">${skyArt(p.id, p.lit, 116)}<span>${skyById(p.id).name}</span><small class="num">${p.lit===p.n ? 'Complete' : `${p.lit}/${p.n}`}</small></button>`).join('')}</div>
     <div class="skyinfo" aria-live="polite">${info(first)}</div>
-    ${how('A finished constellation gives your camp a gift for good. You can choose which unfinished one fills next.')}
+    ${how(`Weekly goals light theirs when you reach ${Math.round(RULES.medals.gold*100)}% of them all, Monday to Sunday.`, 'A finished constellation gives your camp a gift for good. You can choose which unfinished one fills next.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; const box = root.querySelector('.skyinfo');
     const wire = ()=>{ const b = box.querySelector('[data-next]'); if(b) b.onclick = ()=>{ const id = b.dataset.next, was = $('#sheet .sheet').scrollTop; mutate(()=>{ state.sky.order = [...S.plan.filter(p=>p.lit).map(p=>p.id), id]; }); skySheet(id); $('#sheet .sheet').scrollTop = was; }; }; wire();

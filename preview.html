@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LUcmCBfEJ6DWyrdRUyXCADML1oMX+5YVDl8+nT7rXsk=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gr2sHG/TbarO05Qk5OrQmR4ip5mJ1nuXlSn1tVIvfPc=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1135,7 +1135,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-2255';
+const APP_VERSION = '2026.12.24-2317';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -5779,7 +5779,7 @@ function tripSheet(){
       <span class="hint" id="f-bond"></span></div>
     <div class="field"><label>Destination</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
       return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
-    ${how('Bronze, silver and gold days earn 1, 2 and 3 supplies. A trip costs some, and brings back embers and now and then a decoration.', `Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}`)}
+    ${how(`Bronze, silver and gold days earn 1, 2 and 3 supplies. A weekly quest earns 1 each time, up to its goal, with ${WEEKLY.most} a day at most in all. A trip costs some, and brings back embers and now and then a decoration.`, `Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}`)}
     ${found ? `<button class="btn gold block" data-act="decorate">Decorate your camp · ${found} of ${FINDS.length} found</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
@@ -6796,7 +6796,7 @@ function skyState(gold){
   const lit = Math.max(0, gold.length + state.sky.extra), plan = skyPlan().map(p=>Object.assign(p, { lit: Math.max(0, Math.min(p.n, lit-p.a)) })), cur = plan.find(p=>p.lit<p.n) || null;
   return { lit, gold, plan, cur, done: Object.assign({}, skyDone), n: Object.keys(skyDone).length };
 }
-const starDay = i => R.sky.gold[i - state.sky.extra] || '';   // the gold day behind a star
+const starDay = i => R.sky.gold[i - state.sky.extra] || '';   // the day behind a star
 
 // The animals are the 16-bit companions, painted in night blue: every tone of the drawing becomes a tone of the sky.
 const skyFrame = id => modelFrame(skyById(id).sprite||id, 0), NIGHT = ['#141c48','#1f2b66','#33448c','#5068b4','#7f98dc','#b4c6f6','#e2eaff'];
@@ -6827,10 +6827,10 @@ function skySheet(pick){
   const info = id => { const p = S.plan.find(x=>x.id===id), c = skyById(id), full = p.lit===p.n, canNext = !p.lit && S.plan.find(x=>!x.lit).id!==id, last = p.lit ? starDay(p.a+p.lit-1) : '';
     return `<b>${c.name}</b><span class="hint num">${full ? 'Complete' : `${p.lit} of ${p.n} stars`}${last ? ` · ${full?'finished':'last lit'} ${esc(niceDate(last))}` : ''}</span><p>${c.say}</p><p><b style="color:var(--gold)">${full?'Gift':'Gift when finished'}:</b> ${c.gift}${full && !skyOn(id, R.today) ? ' It begins tomorrow.' : ''}</p>${canNext ? `<button class="btn gold" data-next="${id}">Fill this one next</button>` : ''}`; };
   openSheet(`<div class="label" style="color:var(--gold)">Above the campfire</div><h2>The star map</h2>
-    <p class="hint" style="margin:0">Every gold day lights a star. ${S.lit ? `You have lit <b class="num" style="color:var(--gold)">${fmt(S.lit)}</b> so far.` : 'Your first one lights the first star.'}</p>
+    <p class="hint" style="margin:0">Every gold day lights a star, and so do your weekly goals, once a week. ${S.lit ? `You have lit <b class="num" style="color:var(--gold)">${fmt(S.lit)}</b> so far.` : 'Your first one lights the first star.'}</p>
     <div class="skymap"><svg class="dust" viewBox="0 0 170 330" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">${dust}</svg>${S.plan.map(p=>`<button type="button" class="${p.id===first?'on':''}" data-star="${p.id}" aria-pressed="${p.id===first}" aria-label="${skyById(p.id).name}: ${p.lit} of ${p.n} stars">${skyArt(p.id, p.lit, 116)}<span>${skyById(p.id).name}</span><small class="num">${p.lit===p.n ? 'Complete' : `${p.lit}/${p.n}`}</small></button>`).join('')}</div>
     <div class="skyinfo" aria-live="polite">${info(first)}</div>
-    ${how('A finished constellation gives your camp a gift for good. You can choose which unfinished one fills next.')}
+    ${how(`Weekly goals light theirs when you reach ${Math.round(RULES.medals.gold*100)}% of them all, Monday to Sunday.`, 'A finished constellation gives your camp a gift for good. You can choose which unfinished one fills next.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; const box = root.querySelector('.skyinfo');
     const wire = ()=>{ const b = box.querySelector('[data-next]'); if(b) b.onclick = ()=>{ const id = b.dataset.next, was = $('#sheet .sheet').scrollTop; mutate(()=>{ state.sky.order = [...S.plan.filter(p=>p.lit).map(p=>p.id), id]; }); skySheet(id); $('#sheet .sheet').scrollTop = was; }; }; wire();
@@ -6957,7 +6957,7 @@ function featDates(days, weeks, start, today, lv, sky){
     if(!did && !waits && d.possible>0 && active) after = 0; else if(d.full){ if(after>=0 && ++after>=FEAT.after) give('giraffe', k); } else if(!waits) after = -1;
     if(next){ home = true; homeRun = 0; } if(home){ homeRun = did ? homeRun+1 : waits ? homeRun : 0; if(homeRun>=FEAT.back) give('candle', k); }
     if(k.slice(5)==='01-01' && (did || k!==today)) newYears = did ? newYears+1 : 0; if(newYears>=FEAT.newYears) give('crown', k);
-    if(d.ally && MEDAL_POINTS[d.medal] && k!==today){ bond[d.ally.id] = (bond[d.ally.id]||0)+MEDAL_POINTS[d.medal]; if(Object.values(bond).filter(n=>n>=LOYALTY[LOYALTY.length-1][0]).length>=FEAT.friends) give('duskhelm', k); }
+    if(d.ally && d.pts && k!==today){ bond[d.ally.id] = (bond[d.ally.id]||0)+d.pts; if(Object.values(bond).filter(n=>n>=LOYALTY[LOYALTY.length-1][0]).length>=FEAT.friends) give('duskhelm', k); }
     weekXP += d.xp;
     if(weekday(k)===0){ const ws = weekStart(k); if(back && ws>=weekStart(back) && (weeks[ws]||{}).medal==='gold') give('mask', k);
       const g = weekGoals(ws, days, today); stitches = g==='met' ? stitches+1 : g==='missed' ? 0 : stitches; if(stitches>=FEAT.weeks) give('needle', k);
@@ -7280,7 +7280,7 @@ const whenArrive = P => whenDay(arriveDay(P));
 // How far along the road the camp is, from 0 to 1, by the clock.
 const tripShare = P => { const end = parseKey(arriveDay(P)).getTime(), t0 = Math.min(+P.t||0, Date.now()); return Math.max(.08, Math.min(.92, (Date.now()-t0)/Math.max(1, end-t0))); };
 // This week so far, rated the way a week is.
-function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:askOf(k, dayPossible(k)) } : { earned:0, ...goalOf(k) }); } const { e, p } = weekOf(L), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
+function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:askOf(k, dayPossible(k)) } : { earned:0, ...goalOf(k) }); } const { e, p } = weekBest(weekOf(L), R.today), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
 
 // The fight that keeps you where you are.
 const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || state.trail.on>=X.wk); };
@@ -7329,6 +7329,41 @@ const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return
 const trailNews = () => toChoose()>0 || !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.
 const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6e5); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
+/* ============ What weekly quests bring ============ */
+// Each time you do a weekly quest, up to its goal for the week, brings one supply and one point of loyalty. With the day's medal that makes WEEKLY.most a day at most, as much as a gold day, so splitting one habit into many quests gains nothing.
+// The goals of a week count toward its medal when that helps (weekBest), and reaching gold on them alone lights one star a week. Streaks run in weeks: a goal met adds one, a week at least half done waits. All of it from state.fair.from on; only the count of weeks looks further back.
+const WEEKLY = { most:3, half:.5 };
+// The goal of a quest in the week of day k, as far as it could be done: no more than the days left after days away and days before the quest was made, when at least AWAY.least are left.
+function weekGoal(t, k){
+  const ws = weekStart(k), want = perWeek(cfgAt(t,k)); let left = 0;
+  for(let i=0;i<7;i++){ const d = addDays(ws,i); if(isActive(t,d) && !quietDay(d)) left++; }
+  return left >= AWAY.least ? Math.min(want, left) : want; }
+const weekTimes = (t, k) => { const ws = weekStart(k); let n = 0; for(let d = ws; d <= k; d = addDays(d,1)) if(((state.log[d]||{})[t.id]||0) > 0) n++; return n; };   // from Monday up to and with day k
+// How much of the week's goals is done by day k, in XP. Times past a goal add nothing.
+function weekShare(k){
+  let e = 0, p = 0; for(const t of state.tasks) if(isWeekly(t) && isActive(t,k)){ const g = weekGoal(t,k), xp = possibleXP(cfgAt(t,k)); e += Math.min(g, weekTimes(t,k))*xp; p += g*xp; }
+  return { e, p }; }
+// A week by its daily quests, or with the weekly goals added, whichever is better.
+function weekBest(W, k){ const S = weekShare(k); return S.p && k >= state.fair.from && (S.e+W.e)/(S.p+W.p) > (W.p ? W.e/W.p : 0) ? { e:W.e+S.e, p:W.p+S.p } : W; }
+// Worked out day by day inside compute(). run: weeks in a row before this one, n: times this week.
+function weekBook(){
+  const B = {}; let lit = false;
+  const of = t => B[t.id] = B[t.id] || { n:0, run:0, best:0 }, met = (t, k, n) => n >= weekGoal(t,k), now = (t, k) => { const b = of(t); return b.run + (met(t,k,b.n) ? 1 : 0); };
+  return {
+    // The week before is over: what it did to each run.
+    monday(k){ lit = false; const y = addDays(k,-1); for(const t of state.tasks) if(isWeekly(t)){ const b = of(t); if(isActive(t,y)){ const g = weekGoal(t,y), ws = weekStart(y);
+        if(b.n >= g) b.run++; else if(b.n < g*WEEKLY.half && isActive(t,ws) && !Array.from({ length:7 }, (_,i)=>addDays(ws,i)).some(quietDay)) b.run = 0; } b.n = 0; } },
+    // A weekly quest was done: what its streak of weeks adds, and whether it still counted toward the goal.
+    done(t, k){ const b = of(t); b.n++; const r = now(t,k); b.best = Math.max(b.best, r); return { mult: k >= state.fair.from ? multFor(r) : 1, counts: b.n <= perWeek(cfgAt(t,k)) }; },
+    // The first day the week's goals reach gold.
+    star(k){ if(lit || k < state.fair.from) return false; const S = weekShare(k); return lit = S.p > 0 && medalFor(S.e/S.p)==='gold'; },
+    result(k){ const out = {}; for(const t of state.tasks) if(isWeekly(t)){ const b = of(t), goal = perWeek(cfgAt(t,k)); out[t.id] = { n:b.n, goal, run:now(t,k), best:b.best, next:multFor(b.run + (b.n+1 >= weekGoal(t,k) ? 1 : 0)) }; } return out; } }; }
+// After a tick: the goal of the week, or the supply it brought.
+function weeklyCheer(before){
+  for(const t of state.tasks){ const w = R.weekly[t.id], b = before.weekly[t.id]; if(!w || !b || w.n <= b.n || w.n > w.goal) continue;
+    if(w.n===w.goal) toast('Weekly goal met', w.run>1 ? `${t.name}, ${w.run} weeks in a row.` : `${t.name}, ${w.n===1 ? 'once' : w.n+' times'} this week.`, 'moon');
+    else if(R.supplies > before.supplies) toast('+1 supply', `${t.name}, ${w.n} of ${w.goal} this week.`, 'briefcase'); } }
+const weeklyHow = () => `Each time earns 1 supply and 1 loyalty point, up to your goal for the week. Medals and weekly quests together bring ${WEEKLY.most} a day at most.`;
 function defaultState(){
   const t = todayKey();
   return {
@@ -7686,10 +7721,10 @@ function replay(){
   const days = {}, ach = {}, petDates = {}, sideDone = {};
   let uChar = 0; const uSkill = {}, uAb = {}, featLv = {};   // progress in full days, earned day by day
   const c = { quests:0, bestStreak:0, medals:{bronze:0,silver:0,gold:0}, weekMedals:{bronze:0,silver:0,gold:0}, perfect:0, sideDone:0, dayRun:0, bestDayRun:0, maxLevelUps:0, maxWS:0, allSkillsDay:false, level:1, total:0, skillQty, skillCount };
-  let wkL = []; const weeks = {};
+  let wkL = []; const weeks = {}, WB = weekBook(), light = k => { goldDays.push(k); const p = skyP.find(p=>p.b===goldDays.length+state.sky.extra); if(p) skyDone[p.id] = k; };
   const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
   for(let k = start; k <= today; k = addDays(k,1)){
-    if(weekday(k)===1) wkL = [];
+    if(weekday(k)===1){ wkL = []; WB.monday(k); }
     if(k === today){
       // Progress earned before today never goes down, even if quests are edited later.
       const F = state.levelFloor || (state.levelFloor = { char:0, skills:{}, abilities:{} });
@@ -7707,14 +7742,15 @@ function replay(){
     }
     if(vowKept(k, e)){ vows++; if(k >= state.camp.from) earnedE += vowPay(k); }
     const daily = sched ? tasks.filter(t=>!noMedal(t) && isActive(t,k)) : [], rest = daily.length > 0 && !daily.some(t=>dueOn(t,k));   // nothing due all day
-    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0; const ups = [];
+    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0, wkPts = 0; const ups = [];
     for(const t of tasks){
       const val = e[t.id] || 0, active = isActive(t,k), due = dueOn(t,k), counts = active && due && !noMedal(t), tc = cfgAt(t,k);
       if(counts && t.oneOf) gCap[t.oneOf] = Math.max(gCap[t.oneOf]||0, possibleXP(tc));
       prevStreak[t.id] = streak[t.id];
       streak[t.id] = val>0 ? streak[t.id]+1 : shielded || off || (active && !due) ? streak[t.id] : 0;   // a rest day neither grows nor breaks a streak
       best[t.id] = Math.max(best[t.id], streak[t.id]);
-      const b = baseXP(tc,val), m = val>0 ? multFor(streak[t.id]) : 1, x = Math.round(b*m);
+      const W = val>0 && isWeekly(t) ? WB.done(t,k) : null; if(W && W.counts) wkPts++;
+      const b = baseXP(tc,val), m = val>0 ? Math.max(multFor(streak[t.id]), W ? W.mult : 1) : 1, x = Math.round(b*m);
       items[t.id] = {val, base:b, xp:x, streak:streak[t.id], mult:m, qty: t.type==='once' ? loggedAmt(k, t.id) : val};
       if(val>0){
         if(counts){ const got = Math.min(b, possibleXP(tc)); if(t.oneOf) gEarn[t.oneOf] = Math.max(gEarn[t.oneOf]||0, got); else earned += got; }
@@ -7753,12 +7789,13 @@ function replay(){
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
-    if(medal && k >= state.trips.from) packs += MEDAL_POINTS[medal];
-    if(medal==='gold'){ goldDays.push(k); const p = skyP.find(p=>p.b===goldDays.length+state.sky.extra); if(p) skyDone[p.id] = k; }
+    const pts = days[k].pts = k >= state.fair.from ? Math.min(WEEKLY.most, (MEDAL_POINTS[medal]||0) + wkPts) : MEDAL_POINTS[medal]||0;   // supplies and loyalty of the day
+    if(k >= state.trips.from) packs += pts;
+    if(medal==='gold') light(k); if(wsToday && WB.star(k)) light(k);
     if(days[k].full) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
     wkL.push(days[k]);
-    if(weekday(k)===0){ const W = weekOf(wkL), wr = W.p ? W.e/W.p : 0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
+    if(weekday(k)===0){ const W = weekBest(weekOf(wkL), k), wr = W.p ? W.e/W.p : 0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
     c.level = days[k].lv = levelFromDays(uChar).level; days[k].ups = ups; if(!featLv.char && c.level>=FEAT.level) featLv.char = k; if(!featLv.skill && state.skills.some(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.skill)) featLv.skill = k; if(!featLv.many && state.skills.filter(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.manyLv).length>=FEAT.many) featLv.many = k;
     c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest || off ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
     c.maxLevelUps = Math.max(c.maxLevelUps, ups.length); c.maxWS = Math.max(c.maxWS, wsToday);
@@ -7766,12 +7803,12 @@ function replay(){
   }
   if(state.sky.keep != null){ state.sky.extra = state.sky.keep - goldDays.length; delete state.sky.keep; return replay(); }   // deleting a quest never puts out a star
   // current streaks: alive if done today or yesterday
-  const cur = {}, nextMult = {};
+  const cur = {}, nextMult = {}, weekly = WB.result(today);
   const todayDone = id => (state.log[today]||{})[id] > 0;
   for(const t of tasks){
-    const s = todayDone(t.id) ? streak[t.id] : prevStreak[t.id] || 0;
+    const wk = weekly[t.id], s = todayDone(t.id) ? streak[t.id] : prevStreak[t.id] || 0;
     cur[t.id] = s;
-    nextMult[t.id] = todayDone(t.id) ? days[today].items[t.id].mult : multFor((prevStreak[t.id]||0)+1);
+    nextMult[t.id] = todayDone(t.id) ? days[today].items[t.id].mult : Math.max(multFor((prevStreak[t.id]||0)+1), wk ? wk.next : 1);
   }
   const skills = {};
   for(const s of state.skills) skills[s.id] = Object.assign(levelView(uSkill[s.id]||0, fullDay(today, t=>t.skill===s.id, true), skillXP[s.id]||0), {qty:skillQty[s.id]||{}, minutes:(skillQty[s.id]||{}).min||0, count:skillCount[s.id]||0, best:skillBest[s.id]||0, streak:skillStreak[s.id]||0});
@@ -7783,8 +7820,8 @@ function replay(){
   const loyalty = {}, TL = state.travelLog;
   for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(k===today) setParty(petDates[who] ? who : '', petDates, loyalty, today); if(!who) continue;
     if(petDates[who]){ const as = id => ({ id, lv:loyaltyLevel(loyalty[id]||0) }); days[k].ally = as(who); days[k].pals = partyOn(k).filter(id=>id!==who && petDates[id]).map(as); }   // who fought beside you, as loyal as they were that morning
-    const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+    const pts = days[k].pts; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
+  const res = { loyalty, weekly, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
   res.boss = bossState(days, today); { const F = featDates(days, weeks, start, today, Object.assign(featLv, { hero:uChar, skills:state.skills.map(s=>uSkill[s.id]||0), stars:res.sky.lit }), res.sky.n===SKY.length ? Object.values(skyDone).sort().pop().replace(SKY_OLD, today) : ''); res.feats = F.dates; res.far = F.far; res.backFrom = F.back; } res.camp = campState(days, earnedE + res.boss.hoards, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
@@ -7944,7 +7981,7 @@ function viewToday(){
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <div class="qhead"><h2>Weekly quests</h2>${weekly.length ? `<span class="num">${weekly.filter(t=>weekCount(t.id)>=perWeek(t)).length} of ${weekly.length} done</span>` : ''}${plusHTML('weekly')}</div>
-  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
+  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, supplies and loyalty, but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${sidesHTML(sides, k, d) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
   ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
@@ -7970,7 +8007,8 @@ function questRow(t, k, d, opt){
   const streakN = isToday ? R.cur[t.id] : it.streak;
   const mult = isToday ? (done ? it.mult : R.nextMult[t.id]) : it.mult;
   const bonusPct = Math.round((mult-1)*100);
-  const streakHTML = streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
+  const run = isWeekly(t) ? (weekStart(k)===weekStart(R.today) ? (R.weekly[t.id]||{}).run||0 : 0) : -1;   // weekly quests count in weeks
+  const streakHTML = run>=0 ? (run ? `<span class="streak ${run>=7?'hot':''}">${svg('flame')}<span class="num">${run}-week</span></span>` : '') : streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
   const bonusHTML = bonusPct && (done || isToday) ? `<span class="bonus">+${bonusPct}%</span>` : '';
   const shownXP = done ? it.xp : Math.round((t.type==='once'?t.xp:t.xp)*mult);
   let ctrl;
@@ -8232,7 +8270,7 @@ function viewTrophies(){
       <span class="label">${esc(MON[parseKey(calStart).getMonth()]+' '+parseKey(calStart).getDate())} \u2013 ${esc(MON[parseKey(addDays(calStart,34)).getMonth()]+' '+parseKey(addDays(calStart,34)).getDate())}</span>
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
-    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. A day never asks for more than ${RULES.dayCap} XP, however long your list is. Weeks are rated the same way, Monday to Sunday.`, 'A dashed gold ring means a shield protected your streaks.')}</div>`;
+    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. A day never asks for more than ${RULES.dayCap} XP, however long your list is. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.')}</div>`;
   return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
@@ -8262,7 +8300,7 @@ function tomeHTML(){
     for(const k in R.days) if(tasks.some(t=>(R.days[k].items[t.id]||{}).val > 0)) days.add(k);
     const su = {}; for(const t of tasks){ const u = unitOf(t), q = qs[t.id]; if(u && q) su[u] = (su[u]||0) + q.amt; }
     const qrows = tasks.map(t=>{ const q = qs[t.id], u = unitOf(t);
-      const detail = !q ? 'Not done yet' : `${q.n}×${u ? ' · '+qtyText(u, q.amt)+' total · best '+qtyText(u, q.top) : ''} · best streak ${R.best[t.id]||0} · last ${esc(shortDate(q.last))}`;
+      const detail = !q ? 'Not done yet' : `${q.n}×${u ? ' · '+qtyText(u, q.amt)+' total · best '+qtyText(u, q.top) : ''} · best streak ${isWeekly(t) ? many((R.weekly[t.id]||{}).best||0, 'week') : R.best[t.id]||0} · last ${esc(shortDate(q.last))}`;
       return `<button type="button" class="qline" data-act="quest-page" data-id="${esc(t.id)}"><span>${esc(t.name)}${t.retired?' <span class="muted">(retired)</span>':''}<br><span class="muted" style="font-size:13px">${detail}</span></span><b class="num" style="color:var(--gold)">${fmt(q?q.xp:0)} XP</b></button>`; }).join('');
     const open = tomeSkills.has(s.id);
     return `<details class="tskill" data-sid="${esc(s.id)}" style="${abVar(s.ability)}" ${open?'open':''}><summary><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>Level ${L.level} · completed ${fmt(L.count)} time${L.count===1?'':'s'}</span></div>${svg('chevron','chev')}</summary>
@@ -8391,11 +8429,12 @@ function questGrid(t, y){
 function questSheet(id, year){
   const t = state.tasks.find(x=>x.id===id && !x.deleted); if(!t) return; const L = Object.keys(R.days).filter(k=>((R.days[k].items[id]||{}).val||0)>0).sort(), now = R.today.slice(0,4), first = (L[0]||R.today).slice(0,4), y = year || now, s = skillById(t.skill), u = unitOf(t);
   const sum = L.reduce((a,k)=>a+(R.days[k].items[id].qty||0),0), xp = L.reduce((a,k)=>a+R.days[k].items[id].xp,0), stat = (v, l) => `<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`, day = k => `${MON[k.slice(5,7)-1]} ${+k.slice(8)}, ${k.slice(0,4)}`, inYear = L.filter(k=>k.startsWith(y)).length, cur = R.cur[id]||0;
-  const facts = [stat(fmt(L.length), L.length===1 ? 'Time done' : 'Times done'), stat(fmt(xp), 'XP earned'), ...(noMedal(t) || !cur ? [] : [stat(fmt(cur), 'Current streak')]), ...(noMedal(t) || !L.length ? [] : [stat(fmt(R.best[id]||0), 'Best streak')]), ...(u && sum ? [stat(u==='min' ? fmtMin(Math.round(sum)) : fmtQ(sum), esc(unitTitle(u)))] : []), ...(L.length ? [stat(esc(day(L[0])), 'First time'), stat(esc(day(L[L.length-1])), 'Last time')] : [])];
+  const facts = [stat(fmt(L.length), L.length===1 ? 'Time done' : 'Times done'), stat(fmt(xp), 'XP earned'), ...(noMedal(t) || !cur ? [] : [stat(fmt(cur), 'Current streak')]), ...(noMedal(t) || !L.length ? [] : [stat(fmt(R.best[id]||0), 'Best streak')]), ...(isWeekly(t) && L.length ? [stat(fmt((R.weekly[id]||{}).run||0), 'Weeks in a row'), stat(fmt((R.weekly[id]||{}).best||0), 'Best run of weeks')] : []), ...(u && sum ? [stat(u==='min' ? fmtMin(Math.round(sum)) : fmtQ(sum), esc(unitTitle(u)))] : []), ...(L.length ? [stat(esc(day(L[0])), 'First time'), stat(esc(day(L[L.length-1])), 'Last time')] : [])];
   openSheet(`<div class="label" style="${abVar(s.ability)};color:rgb(var(--abr))">${esc(s.name)}</div><h2>${esc(t.name)}</h2>
     <div class="pageturn"><button type="button" class="iconbtn" id="f-prev" aria-label="The year before" ${y>first?'':'disabled'}>${svg('left')}</button><span class="qyear"><b>${y}</b><span class="num">${inYear} day${inYear===1?'':'s'}</span></span><button type="button" class="iconbtn" id="f-next" aria-label="The year after" ${y<now?'':'disabled'}>${svg('right')}</button></div>
     ${questGrid(t, y)}
     <div class="stats">${facts.slice(0, facts.length-facts.length%2).join('')}</div>
+    ${isWeekly(t) ? how(weeklyHow(), 'A good week of weekly goals opens a new place on the map and lights a star.', 'A week that is at least half done keeps the streak waiting.') : ''}
     <div class="btnrow"><button class="btn gold" data-act="edit-task" data-id="${esc(id)}">Edit quest</button><button class="btn" id="f-cancel">Close</button></div>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-prev').onclick = ()=>questSheet(id, String(y-1)); root.querySelector('#f-next').onclick = ()=>questSheet(id, String(+y+1));
   }, { same:'quest|'+id });
@@ -10766,7 +10805,7 @@ function winPoint(b, e){ const r = b.getBoundingClientRect(); return e && e.clie
 function questWin(pt, id){ const t = state.tasks.find(x=>x.id===id), c = `rgb(${AB_RGB[abilityOf(t && t.skill)]})`; Fx.burst(pt.x, pt.y, [c,c,'#ffe9a0'], 16); Fx.flyTo(pt.x, pt.y, Camp.firePoint(), ['#f7a531','#ffe9a0'], 6); Camp.cheer(); sfx('check'); }
 
 /* ============ Celebrations ============ */
-function snapshot(){ return { lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, vows:R.vows, sky:{ lit:R.sky.lit, done:R.sky.done }, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead, help:R.boss.help, crit:R.boss.crit }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
+function snapshot(){ return { weekly:R.weekly, supplies:R.supplies, lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, vows:R.vows, sky:{ lit:R.sky.lit, done:R.sky.done }, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead, help:R.boss.help, crit:R.boss.crit }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
 function celebrate(before){
   const after = snapshot(), T = titleDefs(R);
   if(!before.boss.dead && after.boss.k===before.boss.k && after.boss.dmg>before.boss.dmg && view==='today'){   // your hit first, then the companion's
@@ -10787,7 +10826,7 @@ function celebrate(before){
   }
   if(after.shields > before.shields) toast('Streak shield earned', `You now have ${after.shields}. It guards your streaks by itself.`, 'shield');
   for(const d of R.defs) if(R.ach[d.id] && !before.ach.has(d.id)) toast('Achievement', d.name, d.icon);
-  skyCheer(before.sky);
+  weeklyCheer(before); skyCheer(before.sky);
   if(!claimRoad() && !claimBoss() && !claimTrail()){ bossNews(); claimFeats(); }
 }
 const shieldArt = n => `<div class="lvl-shield xl"><span class="n num">${n}</span></div>`;
@@ -11371,7 +11410,7 @@ function taskSheet(id, preset){
       root.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.pw===times)); q('#f-pw-note').textContent = 'Roughly how often';
       if(cadence==='side' && type!=='once'){ type='once'; return sync(); }
       q('#f-type-wrap').hidden = cadence==='side';
-      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. It earns XP, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. Each time earns a supply and loyalty, up to your goal, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
       q('#f-more-note').textContent = [type==='tiers' && 'Bubbles', cadence==='daily' && q('#f-ex').checked && 'Exercise', q('#f-log').checked && 'Logs'].filter(Boolean).join(' · ');
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };
@@ -11806,7 +11845,7 @@ function petSheet(id){
     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches dots">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}" aria-label="${label}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span></button>`).join('')}</div></div>` : ''}
     ${got ? `<div class="field" id="f-namebox" hidden><label for="f-petname">Name your ${esc(p.name)}</label><input id="f-petname" maxlength="20" value="${esc(petNick(p))}" placeholder="e.g. Whiskers" autocomplete="off"></div>
       <div class="btnrow tight"><button class="btn gold" id="f-name">${petNick(p) ? 'Rename' : 'Name'}</button>${petNick(p) ? `<button class="btn" id="f-unname" hidden>Remove name</button>` : ''}${!tripFor(p.id) ? `<button class="btn ${isComp?'':'primary'}" id="f-comp">${isComp ? 'Stop traveling' : 'Travel together'}</button>` : ''}</div>` : ''}
-    ${got ? how('Your traveling companion rests by the campfire on your Quests page and leads your party against the boss.', 'It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together. More loyalty makes its boss skill stronger.') : ''}
+    ${got ? how('Your traveling companion rests by the campfire on your Quests page and leads your party against the boss.', `It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together, and 1 each time you do a weekly quest, up to its goal and up to ${WEEKLY.most} a day in all. More loyalty makes its boss skill stronger.`) : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelectorAll('[data-color]').forEach(btn=>btn.onclick = ()=>{ const v = btn.dataset.color; if(v) state.profile.starterColor = v; else delete state.profile.starterColor; save(); R = compute(); render(); petSheet(p.id); });
