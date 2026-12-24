@@ -7,6 +7,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 ## Rules
 - Edit only `src/`. `index.html`, `preview.html`, `sw.js` and `version.json` are built: run `./build.sh` (Git Bash).
 - Every push to `main` goes live within minutes. Commit and push only when the owner says to put that version online.
+- Design for iPhones of the last three to four years (375 to 440 points wide). Older and narrower phones should still work, but don't shape the design around them (owner's choice).
 - No em dashes in app text. Keep the pixel-art style and the spirit of the original.
 - The Friends tab writes to a database run by the original author. Never press "Create my friend card" in a test. Keep the friend card format (`v:1`) and the levelling curve as they are, so cards still compare.
 - Progress already earned never goes down because of an update.
