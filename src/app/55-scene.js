@@ -2,7 +2,10 @@
 // A small pixel-art canvas. One art pixel is Z screen pixels, a whole number of dots on the phone's screen. The fire grows with the
 // day's medal progress, the sky follows the clock, and the weather follows the season.
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
-const covered = () => !!document.querySelector('.yearbook');   // the book of the year fills the whole screen, so nothing behind it needs to move
+// A picture rests only when nothing of it can be seen: behind the book of the year, or a pop-up that hides all of it. What still shows beside a pop-up keeps moving (owner's choice).
+const covered = cv => { if(document.querySelector('.yearbook')) return true; const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
+// The next picture of a moving scene. Waiting with a timer lets the phone rest in between, instead of asking at every refresh of the screen.
+const nextPicture = (loop, fps) => setTimeout(()=>requestAnimationFrame(loop), 1000/fps-4);
 const Camp = (()=>{
   const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
   // hour, sky top, sky bottom, far hills, trees, darkness 0-1
@@ -240,7 +243,7 @@ const Camp = (()=>{
       if(newest && after>0 && after<420) for(let j=0;j<10;j++){ const k = after/420, side = j%2?1:-1; spot(x+side*(9+k*(6+j*1.6)), y-1-Math.sin(k*3.14)*(j%5), '#d8c8a8', 1-k); } } }
   function drop(){ if(STILL.matches || !W || !chestN()) return draw(performance.now()); dropAt = performance.now()+120; sfxLater('thump', FALL+120); start(); setTimeout(()=>{ const at = view==='today' && pointOf('chest'); if(!at) return; cv.classList.remove('thump'); void cv.offsetWidth; cv.classList.add('thump'); Fx.burst(at.x, at.y+6, ['#ffe9a0','#9fe0ff','#d8c8a8'], 26, 260); }, FALL+120); }
   const sfxLater = (name, ms) => setTimeout(()=>{ if(view==='today') sfx(name); }, ms);
-  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
+  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last < 1000/FPS-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, FPS); }
   function start(){ if(!running && cv.isConnected && seen){ if(STILL.matches) return draw(performance.now()); running = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);
   window.addEventListener('resize', ()=>mount());

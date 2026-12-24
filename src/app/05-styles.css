@@ -88,7 +88,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .loot b{font-size:20px}
 .loot span{color:var(--muted)}
 .firebtn{position:absolute;left:50.5%;bottom:0;width:56px;height:84px;margin-left:-28px;display:flex;justify-content:center;align-items:flex-start}
-.firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite}
+.firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite;animation-timing-function:steps(3,jump-none)}   /* small steps, so the phone does not work out sixty positions a second */
 @keyframes hover{50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.firebtn span,.embertag b.bump{animation:none}}
 .emberhead{display:flex;align-items:center;gap:10px;min-height:48px}
@@ -146,14 +146,16 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .gearrow .need .num{display:block}
 .gearrow .need.met span{color:var(--fg)}
 .gearrow .need.met b{color:var(--gold)}
-.vow.tale.ready{background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));animation:glowpulse 2.4s ease-in-out infinite}
+.vow.tale.ready{background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));position:relative}
+/* The glow is painted once and only fades: a shadow that changes makes the phone paint the whole page again for every picture. */
+.vow.tale.ready::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:0 0 18px rgba(217,173,85,.4);opacity:0;will-change:opacity;animation:glowpulse 2.4s ease-in-out infinite}
 .tsteps{display:flex;gap:3px;width:100%;margin-top:5px}
 .tsteps i{display:block;height:8px;background:rgba(0,0,0,.45);border:1px solid rgba(217,173,85,.4)}
 .tsteps b{display:block;height:100%;background:var(--gold)}
 .builtlist{display:flex;flex-direction:column}
 .builtlist>div{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 0;border-bottom:1px solid rgba(217,173,85,.18)}
 .builtlist>div>svg{flex:none}
-@keyframes glowpulse{50%{box-shadow:0 0 18px rgba(217,173,85,.4)}}
+@keyframes glowpulse{50%{opacity:1}}
 .tag.taletag{color:#e8dcc4;border-color:rgba(232,220,196,.5)}
 .page{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px;color:#2b1d12;background:radial-gradient(120% 90% at 50% 40%,#f1e4c3,#d9c295);border:1px solid #6b4b26;box-shadow:inset 0 0 28px rgba(107,75,38,.45)}
 .page .plate{align-self:stretch;display:grid;place-items:center;height:150px;border:1px solid #6b4b26;background:radial-gradient(circle at 50% 60%,rgba(var(--tint),.55),rgba(var(--tint),.12) 60%),#241a24}
@@ -173,7 +175,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .roadpath .walker{position:absolute;bottom:20px;z-index:1;line-height:0}
 .lamp.on{filter:drop-shadow(0 0 7px rgba(247,165,49,.8))}
 .lamps{display:flex;align-items:flex-end;gap:16px}
-@media (prefers-reduced-motion:reduce){.vow.tale.ready{animation:none}}
+@media (prefers-reduced-motion:reduce){.vow.tale.ready::after{animation:none}}
 .vowlist{display:flex;flex-direction:column;gap:8px}
 .vowlist button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px 8px 8px;text-align:left;border:1px solid var(--line);background:var(--inset)}
 .vowlist .sigil,.vowlist button>svg{flex:none}

@@ -98,7 +98,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .loot b{font-size:20px}
 .loot span{color:var(--muted)}
 .firebtn{position:absolute;left:50.5%;bottom:0;width:56px;height:84px;margin-left:-28px;display:flex;justify-content:center;align-items:flex-start}
-.firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite}
+.firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite;animation-timing-function:steps(3,jump-none)}   /* small steps, so the phone does not work out sixty positions a second */
 @keyframes hover{50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.firebtn span,.embertag b.bump{animation:none}}
 .emberhead{display:flex;align-items:center;gap:10px;min-height:48px}
@@ -156,14 +156,16 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .gearrow .need .num{display:block}
 .gearrow .need.met span{color:var(--fg)}
 .gearrow .need.met b{color:var(--gold)}
-.vow.tale.ready{background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));animation:glowpulse 2.4s ease-in-out infinite}
+.vow.tale.ready{background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));position:relative}
+/* The glow is painted once and only fades: a shadow that changes makes the phone paint the whole page again for every picture. */
+.vow.tale.ready::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:0 0 18px rgba(217,173,85,.4);opacity:0;will-change:opacity;animation:glowpulse 2.4s ease-in-out infinite}
 .tsteps{display:flex;gap:3px;width:100%;margin-top:5px}
 .tsteps i{display:block;height:8px;background:rgba(0,0,0,.45);border:1px solid rgba(217,173,85,.4)}
 .tsteps b{display:block;height:100%;background:var(--gold)}
 .builtlist{display:flex;flex-direction:column}
 .builtlist>div{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 0;border-bottom:1px solid rgba(217,173,85,.18)}
 .builtlist>div>svg{flex:none}
-@keyframes glowpulse{50%{box-shadow:0 0 18px rgba(217,173,85,.4)}}
+@keyframes glowpulse{50%{opacity:1}}
 .tag.taletag{color:#e8dcc4;border-color:rgba(232,220,196,.5)}
 .page{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px;color:#2b1d12;background:radial-gradient(120% 90% at 50% 40%,#f1e4c3,#d9c295);border:1px solid #6b4b26;box-shadow:inset 0 0 28px rgba(107,75,38,.45)}
 .page .plate{align-self:stretch;display:grid;place-items:center;height:150px;border:1px solid #6b4b26;background:radial-gradient(circle at 50% 60%,rgba(var(--tint),.55),rgba(var(--tint),.12) 60%),#241a24}
@@ -183,7 +185,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .roadpath .walker{position:absolute;bottom:20px;z-index:1;line-height:0}
 .lamp.on{filter:drop-shadow(0 0 7px rgba(247,165,49,.8))}
 .lamps{display:flex;align-items:flex-end;gap:16px}
-@media (prefers-reduced-motion:reduce){.vow.tale.ready{animation:none}}
+@media (prefers-reduced-motion:reduce){.vow.tale.ready::after{animation:none}}
 .vowlist{display:flex;flex-direction:column;gap:8px}
 .vowlist button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px 8px 8px;text-align:left;border:1px solid var(--line);background:var(--inset)}
 .vowlist .sigil,.vowlist button>svg{flex:none}
@@ -1072,7 +1074,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0614';
+const APP_VERSION = '2026.12.24-0652';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6802,7 +6804,7 @@ function taleSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Build a habit in three weeks</h2>
     <p style="margin:0">Pick the one habit you most want to become second nature. A story opens as you keep it, and at the end you get a keepsake for your camp.</p>
     ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t set you back. The story waits for you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
-    ${L ? `<div class="field"><span class="label">Which habit?</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="new-daily">Add a daily quest</button>'}
+    ${L ? `<div class="field"><span class="label">Which habit?</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
     ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>pickTale(b.dataset.tq)); });
 }
@@ -7502,7 +7504,7 @@ function sceneHTML(){
 // A small medal on a ribbon, for the bar of the day.
 const MEDAL_PX = ['.rrr...rrr.','.rRr...rRr.','..rRr.rRr..','...rRrRr...','...ooooo...','..olllmmo..','.ollmmmmdo.','.olmmwmmdo.','.olmwwwmdo.','.ommmwmmdo.','.ommmmmddo.','..omddddo..','...ooooo...'], MEDAL_TONES = { bronze:['#ffd0a6','#c47b45','#8a4f28','#ffe9d2','#3a1d0e'], silver:['#ffffff','#b9c1c9','#7c868f','#ffffff','#262c33'], gold:['#fff0b8','#f0c24c','#ad7d18','#fffbe6','#45300a'] };
 const medalMemo = {}, medalArt = m => medalMemo[m] = medalMemo[m] || (()=>{ const [l,mid,d,w,o] = MEDAL_TONES[m], C = { r:'#8e2417', R:'#e5452e', l, m:mid, d, w, o }; return `<svg viewBox="0 0 11 13" width="24" height="28" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(MEDAL_PX.flatMap((r,y)=>[...r].flatMap((c,x)=>c==='.' ? [] : [[x,y,C[c]]])))}</svg>`; })();
-const plusHTML = kind => `<button type="button" class="plusbtn" data-act="new-${kind}" aria-label="Add a ${kind} quest"><i></i></button>`;
+const plusHTML = kind => `<button type="button" class="plusbtn" data-act="ideas" data-id="${kind}" aria-label="Add a ${kind} quest"><i></i></button>`;
 function viewToday(){
   const k = viewDate, d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
   const isToday = k === R.today;
@@ -7543,8 +7545,7 @@ function viewToday(){
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span>${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
-  ${rows||resting.length ? '' : '<button class="btn primary block" data-act="new-daily">Add a daily quest</button>'}
-  ${rows||resting.length || (isToday && guideStep()) ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
+  ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
   <div class="qhead"><h2>Weekly quests</h2>${plusHTML('weekly')}</div>
   ${abGroups('weekly', weekly, t=>questRow(t, k, d, {week:weekCount(t.id)}), k) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
@@ -7781,7 +7782,7 @@ function viewHero(){
   ${tomeHTML()}
   <div class="rule">Quests</div>
   <div class="mlist">${questRows}</div>
-  <button class="btn primary block" data-act="new-task">Add a quest</button>
+  <button class="btn primary block" data-act="ideas">Add a quest</button>
   <div class="rule">Skills</div>
   <div class="mlist">${skillRows}</div>
   <button class="btn block" data-act="new-skill">Add a skill</button>
@@ -7802,7 +7803,7 @@ function viewHero(){
 function viewSettings(){
   return `<div class="rule">Sound</div>
   <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div><button class="btn ${soundOn()?'gold':''}" data-act="sound" aria-pressed="${soundOn()}">${soundOn()?'On':'Off'}</button></div>
-    <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano on the Quests page' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
+    <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano that follow you around the app, with drums in a boss fight' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
@@ -7835,7 +7836,7 @@ function fightRows(){
 function viewBoss(){
   const X = R.boss, b = X.def;
   if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${boardBannerHTML()}${prizesHTML()}${gearBannerHTML()}`;
-  if(!b){ const L = lurking(); return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${placeName()}</span><h2>No boss yet</h2></div>${stopPic(campAt())}</div></section><div class="bosswords">${L ? `<p><b>${L.name}</b> is waiting nearby.</p>` : ''}<p>${lurkText}</p></div><button class="btn primary block" data-act="ideas">Pick a quest</button><button class="btn block" data-act="new-daily">Write your own</button>${prizesHTML()}${gearBannerHTML()}`; }
+  if(!b){ const L = lurking(); return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${placeName()}</span><h2>No boss yet</h2></div>${stopPic(campAt())}</div></section><div class="bosswords">${L ? `<p><b>${L.name}</b> is waiting nearby.</p>` : ''}<p>${lurkText}</p></div><button class="btn primary block" data-act="ideas">Pick a quest</button><button class="btn block" data-act="new-daily">Custom Quest</button>${prizesHTML()}${gearBannerHTML()}`; }
   Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
   return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
@@ -9490,7 +9491,10 @@ draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i),
 // A small pixel-art canvas. One art pixel is Z screen pixels, a whole number of dots on the phone's screen. The fire grows with the
 // day's medal progress, the sky follows the clock, and the weather follows the season.
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
-const covered = () => !!document.querySelector('.yearbook');   // the book of the year fills the whole screen, so nothing behind it needs to move
+// A picture rests only when nothing of it can be seen: behind the book of the year, or a pop-up that hides all of it. What still shows beside a pop-up keeps moving (owner's choice).
+const covered = cv => { if(document.querySelector('.yearbook')) return true; const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
+// The next picture of a moving scene. Waiting with a timer lets the phone rest in between, instead of asking at every refresh of the screen.
+const nextPicture = (loop, fps) => setTimeout(()=>requestAnimationFrame(loop), 1000/fps-4);
 const Camp = (()=>{
   const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
   // hour, sky top, sky bottom, far hills, trees, darkness 0-1
@@ -9728,7 +9732,7 @@ const Camp = (()=>{
       if(newest && after>0 && after<420) for(let j=0;j<10;j++){ const k = after/420, side = j%2?1:-1; spot(x+side*(9+k*(6+j*1.6)), y-1-Math.sin(k*3.14)*(j%5), '#d8c8a8', 1-k); } } }
   function drop(){ if(STILL.matches || !W || !chestN()) return draw(performance.now()); dropAt = performance.now()+120; sfxLater('thump', FALL+120); start(); setTimeout(()=>{ const at = view==='today' && pointOf('chest'); if(!at) return; cv.classList.remove('thump'); void cv.offsetWidth; cv.classList.add('thump'); Fx.burst(at.x, at.y+6, ['#ffe9a0','#9fe0ff','#d8c8a8'], 26, 260); }, FALL+120); }
   const sfxLater = (name, ms) => setTimeout(()=>{ if(view==='today') sfx(name); }, ms);
-  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
+  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last < 1000/FPS-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, FPS); }
   function start(){ if(!running && cv.isConnected && seen){ if(STILL.matches) return draw(performance.now()); running = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);
   window.addEventListener('resize', ()=>mount());
@@ -9875,7 +9879,7 @@ const Arena = (()=>{
     if(!moving) return; const [way,c1,c2] = MOTES[R.boss.def.id]; for(let j=0;j<14;j++){ const p = (s/(4+j%3)+j*.37)%1; dot(((j*31+7)%100)/100*W+Math.sin(s*1.3+j*2)*3, (way>0 ? p : 1-p)*H, j%2?c1:c2, Math.min(1,p*6,(1-p)*4)*.7); }
     bits = bits.filter(b=>(b.life -= 1/FPS)>0); for(const b of bits){ b.vy += 130/FPS; b.x += b.vx/FPS; b.y += b.vy/FPS; dot(b.x,b.y,b.c,b.life*3,b.life>.35?2:1,b.life>.35?2:1); }
   }
-  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last >= 1000/FPS-4){ last = t; draw(t); } requestAnimationFrame(loop); }
+  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last < 1000/FPS-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, FPS); }
   function start(){ if(!running && cv.isConnected && seen){ if(STILL.matches) return draw(performance.now()); running = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);
   window.addEventListener('resize', ()=>{ if(cv.isConnected) mount(); });
@@ -9931,7 +9935,7 @@ function displaySheet(slot){
 const Tent = (()=>{
   const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, H = 194, EAVE = 44, FLOOR = 128, TABLE = 138, FPS = 12, { mix, css, ramp } = Scenery;
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas'); cv.className = 'campcv tentcv'; cv.style.height = H*Z+'px'; cv.setAttribute('aria-hidden','true');
-  let W = 0, last = 0, on = false, pal = null, spots = [], chapter = 0, flag = null, lights = [], shown = {};
+  let W = 0, last = 0, on = false, seen = true, pal = null, spots = [], chapter = 0, flag = null, lights = [], shown = {};
   const RED = [158,48,42], CREAM = [214,184,136], WOOD = [128,82,50], GOLD = [214,160,72], BLUE = [58,72,132], INK = '#1a0d10', DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16-.5);
   const tone = (T, v, x, y) => T[Math.max(0,Math.min(5,Math.floor(v*6+DITH[(y&3)*4+(x&3)]*.9)))], rnd = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
   const box = (b,x,y,w,h,c) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
@@ -10033,8 +10037,10 @@ const Tent = (()=>{
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
     if(chapter && inn(by('tale'),3)) return 'tale'; if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
-  function loop(t){ if(!cv.isConnected || STILL.matches){ on = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
-  function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); draw(performance.now()); if(!on && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
+  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ on = false; return; } if(t-last < 1000/FPS-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, FPS); }
+  function start(){ if(!on && cv.isConnected && seen && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
+  if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);   // it rests once you scroll past it
+  function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); seen = true; draw(performance.now()); start(); }
   window.addEventListener('resize', ()=>{ if(cv.isConnected) mount(); });
   return { mount, whatAt };
 })();
@@ -10071,12 +10077,16 @@ let audio = null;
 function soundRoom(){
   if(!audio){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return null; if(navigator.audioSession) navigator.audioSession.type = 'ambient'; audio = new A(); }   // ambient: respects the silent switch and leaves music playing
   if(audio.state!=='running') audio.resume(); return audio; }
+// The phone keeps its sound system awake for as long as we do, even in silence. So it goes to sleep a while after the last sound, and wakes with the next.
+let sleepTimer = 0;
+function quietSoon(ms = 20000){ clearTimeout(sleepTimer); sleepTimer = setTimeout(()=>{ if(audio && audio.state==='running' && !Hearth.playing()) audio.suspend().catch(()=>{}); }, ms); }
 function sfx(name){
   if(!soundOn()) return;
   try{
     if(!soundRoom()) return;
     const TUNES = { tap:[[587,0,.05],[784,.04,.07]], check:[[660,0,.09],[990,.07,.14]], undo:[[330,0,.1]], medal:[[523,0,.12],[659,.1,.12],[784,.2,.12],[1047,.3,.35]], level:[[392,0,.14],[523,.12,.14],[659,.24,.14],[784,.36,.14],[1047,.48,.5],[784,.48,.5]], wait:[[196,0,.25],[208,.3,.25],[220,.6,.25],[233,.9,.25]], thump:[[98,0,.1],[58,.03,.22]], rattle:[0,.16,.32,.48,.62,.74,.86,.96,1.06,1.14,1.22].map((t,i)=>[150+i*22,t,.03]), treasure:[[523,0,.1],[659,.07,.1],[784,.14,.1],[1047,.21,.6],[1319,.33,.6],[1568,.45,.8],[784,.21,.7]], reveal:[[784,0,.1],[988,.08,.1],[1175,.16,.1],[1568,.24,.5],[1175,.24,.5]] };
     for(const [f,at,len] of TUNES[name]||[]){ const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime+at+.01; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(.16,t+.012); v.gain.exponentialRampToValueAtTime(.001,t+len+.12); o.connect(v).connect(audio.destination); o.start(t); o.stop(t+len+.15); }
+    quietSoon();
   }catch(e){}
 }
 const GOLD_SPARKS = ['#f2cd78','#ffe9a0','#d9ad55'];
@@ -10154,9 +10164,9 @@ function floatXP(x, y, n){
   document.body.appendChild(el); setTimeout(()=>el.remove(), 1200);
 }
 
-/* ============ The hearth: a crackling fire and a quiet piano on the Quests page ============ */
+/* ============ The hearth: a crackling fire and a quiet piano that follow you around the app ============ */
 // Everything is made in code, like the other sounds: no recordings, so nothing to license or download, and it works offline.
-// It plays only while the Quests page is on screen, and only with sound on in Settings (it has a switch of its own there). A phone allows sound after the first tap, so it starts then.
+// It plays while the app is on screen, and only with sound on in Settings (it has a switch of its own there). One piece goes on through every page; only the room around it changes: see MOODS. A phone allows sound after the first tap, so it starts then.
 // The fire is worked out once as FIRE_S seconds that loop without a seam. The piano is our own piece: 32 bars, about three minutes, written so that the last bar leads into the first. It goes round without an end, a little different each time. After dark it plays slower and lower.
 const FIRE_S = 14, HEARTH_VOL = .8;
 const hearthOn = () => soundOn() && state.settings.hearth !== false;
@@ -10189,6 +10199,19 @@ const Hearth = (()=>{
     let knock = 0; for(let i=0;i<sr*.05;i++){ knock += ((Math.random()*2-1)-knock)*.07; d[i] += knock*.16*Math.exp(-i/(sr*.011)); }
     for(let i=0;i<120;i++) d[i] *= i/120; for(let i=0;i<sr;i++) d[n-1-i] *= i/sr; return strings[m] = b; }
   function play(ctx, out, t, m, loud){ const s = ctx.createBufferSource(), v = ctx.createGain(), soft = ctx.createBiquadFilter(); s.buffer = note(ctx, m); soft.type = 'lowpass'; soft.frequency.value = 900+loud*9000; v.gain.value = loud; let to = v; if(ctx.createStereoPanner){ to = ctx.createStereoPanner(); to.pan.value = Math.max(-.45, Math.min(.45, (m-62)/50)); v.connect(to); } s.connect(soft).connect(v); to.connect(out); s.start(t); }
+  // How each place sounds. veil: how much of the fire's brightness gets through. tune, fire, all: how loud. war: the drums of a boss fight.
+  const MOODS = { camp:{ all:1, tune:1.9, fire:.55, veil:20000, war:0 }, tent:{ all:1, tune:2.15, fire:.75, veil:480, war:0 }, fight:{ all:1, tune:1.7, fire:.2, veil:3000, war:1 }, away:{ all:.5, tune:1.9, fire:.25, veil:2500, war:0 } };
+  const moodNow = () => view==='trophies' ? 'tent' : view==='boss' ? (R.boss.def && !R.boss.dead ? 'fight' : 'camp') : view==='today' ? 'camp' : 'away';
+  function moodTo(L, name, s = 1.6){ if(L.mood===name) return; L.mood = name; const M = MOODS[name], t = L.main.context.currentTime, go = (p, v) => { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t+s); }; go(L.main.gain, L.vol*M.all); go(L.tune.gain, M.tune); go(L.fire.gain, M.fire); go(L.war.gain, M.war); go(L.veil.frequency, M.veil); }
+  // The fight: a deep drum, and low strings that press on under the same tune. [eighth, loudness] in each bar. Both are worked out once and kept.
+  const DRUMS = [[0,1],[1.5,.4],[2,.55],[4,.85],[5.5,.4],[6,.6],[7,.35]], PRESS = [0,1,2,3,4,5,6,7], kept = {};
+  function made(ctx, id, len, f){ if(kept[id]) return kept[id]; const sr = 24000, n = Math.round(sr*len), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0); f(d, sr, n); for(let i=0;i<400;i++) d[n-1-i] *= i/400; return kept[id] = b; }
+  const drum = ctx => made(ctx, 'drum', 1.3, (d, sr) => { let p = 0, k = 0; for(let i=0;i<d.length;i++){ const t = i/sr; p += 2*Math.PI*(58+75*Math.exp(-t*28))/sr; k += ((Math.random()*2-1)-k)*.12; d[i] = Math.min(1,i/40)*(Math.sin(p)*Math.exp(-t*4.2)*.75+Math.sin(p*2.02)*Math.exp(-t*9)*.3+k*1.3*Math.exp(-t*26)); } });
+  const press = (ctx, m) => made(ctx, 'low'+m, .6, (d, sr) => { const f = hz(m); for(let k=1;k<=9;k++) for(let i=0;i<d.length;i++) d[i] += Math.sin(2*Math.PI*f*k*i/sr+k)*.32/k*Math.exp(-(k-1)*.16); for(let i=0;i<d.length;i++) d[i] *= Math.min(1,i/500)*Math.exp(-i/sr*7.5); });
+  const strike = (ctx, out, b, t, loud) => { const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = b; v.gain.value = loud; s.connect(v).connect(out); s.start(t); };
+  // Every hit that falls between two moments, on the beat of the bars the piano is playing. bars: the last few that were laid out.
+  let bars = [];
+  function battle(ctx, out, from, to){ for(const { t, len, low } of bars){ const at = e => t+e*len/8, due = e => at(e)>=from && at(e)<to; for(const [e, loud] of DRUMS) if(due(e)) strike(ctx, out, drum(ctx), at(e), loud*.5); for(const e of PRESS) if(due(e)) strike(ctx, out, press(ctx, low[0]+(e%4===3 ? 19 : 12)), at(e), e%2 ? .13 : .2); } }
   let bed = null, live = null, timer = 0, touched = false, bar = 0, hall = null;
   // A held chord under the piano, like strings far away. It swells slowly and is still fading when the next one is already there, so the music never falls silent.
   function hold(ctx, out, t, notes, len){
@@ -10196,7 +10219,7 @@ const Hearth = (()=>{
     notes.forEach((m,i)=>{ for(const off of [-1.6,1.6]){ const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m+(m<45 ? 12 : 0)); o.detune.value = off*(2+i); o.connect(soft); o.start(t); o.stop(t+len*1.5+.05); } }); }
   // One bar, and how many seconds until the next.
   function phrase(ctx, out, t, hour = new Date().getHours(), live){   // live: the notes are worked out one at a time, so the screen never stutters
-    let asked = 0; const night = hour<7 || hour>=20, len = BAR_S*(night ? 1.25 : 1), n = bar%SONG.length, [low, tune] = SONG[n], again = bar>=SONG.length || n>=16; bar++;
+    let asked = 0; const night = hour<7 || hour>=20, len = BAR_S*(night ? 1.25 : 1), n = bar%SONG.length, [low, tune] = SONG[n], again = bar>=SONG.length || n>=16; bar++; bars = [...bars.slice(-2), { t, len, low }];
     const hit = (eighth, m, loud) => { const when = Math.max(0, eighth*len/8+between(-.03,.03)), go = ()=>play(ctx, out, t+when, m, loud*between(.86,1.1)); live ? setTimeout(go, 60*asked++) : go(); };
     hold(ctx, out, t, low, len);
     // left hand: up through the chord and back, so something is always moving
@@ -10208,16 +10231,18 @@ const Hearth = (()=>{
   function valley(ctx){ if(hall) return hall; const sr = ctx.sampleRate, n = Math.floor(sr*3.2), b = ctx.createBuffer(2, n, sr); for(let c=0;c<2;c++){ const d = b.getChannelData(c); let f = 0; for(let i=0;i<n;i++){ const q = i/n; f += ((Math.random()*2-1)-f)*(.5-.42*q); d[i] = f*Math.exp(-q*5.2)*Math.min(1,i/(sr*.03)); } } return hall = b; }
   // Fire and piano meet here. The piano also goes out into the valley and comes back softly.
   function room(ctx, vol){
-    const main = ctx.createGain(), tune = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(), fire = ctx.createGain(), src = ctx.createBufferSource(); main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
-    tune.gain.value = 1.9; fire.gain.value = .55; far.buffer = valley(ctx); back.gain.value = .55; tune.connect(main); tune.connect(far); far.connect(back); back.connect(main); bed = bed || fireBuffer(ctx); src.buffer = bed; src.loop = true; src.connect(fire); fire.connect(main); src.start(ctx.currentTime, Math.random()*FIRE_S); main.connect(ctx.destination); return { main, tune, src, fire }; }
+    const main = ctx.createGain(), tune = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(), fire = ctx.createGain(), src = ctx.createBufferSource(), veil = ctx.createBiquadFilter(), war = ctx.createGain(); main.gain.value = 0; main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
+    tune.gain.value = MOODS.camp.tune; fire.gain.value = MOODS.camp.fire; veil.type = 'lowpass'; veil.Q.value = -3; veil.frequency.value = MOODS.camp.veil; war.gain.value = 0; war.connect(main); far.buffer = valley(ctx); back.gain.value = .55; tune.connect(main); tune.connect(far); far.connect(back); back.connect(main); bed = bed || fireBuffer(ctx); src.buffer = bed; src.loop = true; src.connect(veil); veil.connect(fire); fire.connect(main); src.start(ctx.currentTime, Math.random()*FIRE_S); main.connect(ctx.destination); return { main, tune, src, fire, veil, war, vol, mood:'camp' }; }
+  // While a fight is on, the hits of the next moment are laid out, each once.
+  let drummed = 0; function drums(){ if(!live || live.mood!=='fight') return; const ctx = live.main.context, from = Math.max(drummed, ctx.currentTime+.06), to = ctx.currentTime+1.6; if(to>from){ battle(ctx, live.war, from, to); drummed = to; } }
   function start(){
-    const ctx = soundRoom(); if(!ctx) return; live = room(ctx, HEARTH_VOL); bar = [0,8,24][Math.floor(Math.random()*3)]; const mine = live; let next = ctx.currentTime+2.5;
-    const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1.8){ next = Math.max(next, ctx.currentTime+.8); next += phrase(ctx, mine.tune, next, undefined, true); } timer = setTimeout(ahead, 700); }; ahead(); }
-  function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : 2.4; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); }
+    const ctx = soundRoom(); if(!ctx) return; live = room(ctx, HEARTH_VOL); moodTo(live, moodNow(), 2); bars = []; drummed = 0; bar = [0,8,24][Math.floor(Math.random()*3)]; const mine = live; let next = ctx.currentTime+2.5;
+    const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1.8){ next = Math.max(next, ctx.currentTime+.8); next += phrase(ctx, mine.tune, next, undefined, true); } drums(); timer = setTimeout(ahead, 700); }; ahead(); }
+  function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : 2.4; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); quietSoon(fast ? 400 : undefined); }
   // Called on every redraw and tap: starts or stops when that is what should happen, and otherwise does nothing.
-  function sync(){ const want = touched && view==='today' && document.visibilityState==='visible' && hearthOn(); try{ if(want && !live) start(); else if(!want && live) stop(document.visibilityState!=='visible'); else if(live && audio.state!=='running') audio.resume(); }catch(e){} }
-  document.addEventListener('click', ()=>{ touched = true; setTimeout(sync, 0); }); document.addEventListener('visibilitychange', sync);
-  return { sync, playing:()=>!!live, room, phrase, bars:SONG.length, seek:n=>{ bar = n; } };
+  function sync(){ const want = touched && document.visibilityState==='visible' && hearthOn(); try{ if(want && !live) start(); else if(!want && live) stop(document.visibilityState!=='visible'); else if(live){ if(audio.state!=='running') audio.resume(); moodTo(live, moodNow()); drums(); } }catch(e){} }
+  document.addEventListener('click', ()=>{ touched = true; setTimeout(sync, 0); }); document.addEventListener('visibilitychange', ()=>{ sync(); if(audio && document.visibilityState!=='visible') quietSoon(400); });
+  return { sync, playing:()=>!!live, mood:()=>live ? live.mood : '', awake:()=>!!audio && audio.state==='running', room, phrase, battle, moodTo, bars:SONG.length, seek:n=>{ bar = n; } };
 })();
 /* ============ Places in the camp: what a tap opens, the signs, decorating, and the way into the tent ============ */
 // Only places that do something can be tapped. Decorations are scenery: they are arranged on their own screen. Drawing and hit testing are in 55-scene (whatAt, poke).
@@ -10727,11 +10752,11 @@ const IDEAS = (()=>{
       weekly:[['Share something you made','quick'],['Follow a tutorial','medium'],['Work on a long project','big']],
       side:[['Finish a creative project','big'],['Make a gift by hand','medium'],['Learn a whole song','big'],['Fill a sketchbook or notebook','big']] },
     hygiene: {
-      daily:[['Brush and floss','quick'],['Take medication','quick'],['Shower','quick'],['Skincare','quick'],['Put on sunscreen','quick'],['Make the bed','quick'],['Wash the dishes','quick'],['Tidy up for 10 minutes','quick']],
+      daily:[['Brush and floss','quick'],['Shower','quick'],['Skincare','quick'],['Put on sunscreen','quick'],['Make the bed','quick'],['Wash the dishes','quick'],['Tidy up for 10 minutes','quick']],
       weekly:[['Deep clean your space','big'],['Do the laundry','medium'],['Clean the bathroom','medium'],['Change the sheets','quick'],['Clear out the fridge','quick'],['Water the plants','quick']],
       side:[['Book a dentist visit','quick'],['Swap your toothbrush','quick',again],['Clear out one messy drawer','quick',again],['Sort out your wardrobe','medium']] },
     health: {
-      daily:[['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Eat beans or whole grains','quick'],['No caffeine after lunch','quick'],['Get outside for 15 minutes','medium'],['Wind down for 30 minutes before bed','medium'],['Go to bed on time','quick'],['Get up at your usual time','quick']],
+      daily:[['Take medication','quick'],['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Eat beans or whole grains','quick'],['No caffeine after lunch','quick'],['Get outside for 15 minutes','medium'],['Wind down for 30 minutes before bed','medium'],['Go to bed on time','quick'],['Get up at your usual time','quick']],
       weekly:[['Cook a healthy meal','big'],['Prepare meals for the week','big'],['Spend two hours in nature','big']],
       side:[['Book a check-up','quick'],['Book an eye test','quick'],['Get your vaccines up to date','quick'],['Learn three healthy recipes','big']] },
     intellect: {
@@ -10769,7 +10794,7 @@ function ideasSheet(kind){
   openSheet(`<h2>Quest ideas</h2><p class="hint" style="margin:0">Tap a skill to see its ideas and tick the ones you like. Three or four is plenty to begin with, and you can add more any day.</p>
     <div class="seg seg3">${IDEA_KINDS.map(([k,l])=>`<button type="button" data-kind="${k}">${l}</button>`).join('')}</div>
     <div class="ideas" id="f-ideas"></div>
-    <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Write my own</button></div>`, root=>{
+    <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Custom Quest</button></div>`, root=>{
     const q = x=>root.querySelector(x), key = t => kind+'|'+t.name;
     const count = ()=>{ const n = picked.size; q('#f-addideas').disabled = !n; q('#f-addideas').textContent = n ? `Add ${n} quest${n===1?'':'s'}` : 'Pick a quest'; };
     const draw = ()=>{
@@ -11172,9 +11197,6 @@ document.addEventListener('click', e=>{
   else if(a==='skills-back'){ skillView = null; render(); }
   else if(a==='title'){ state.profile.title = id; save(); render(); }
   else if(a==='edit-task') taskSheet(id);
-  else if(a==='new-task') taskSheet(null);
-  else if(a==='new-side') taskSheet(null, 'side');
-  else if(a==='new-weekly') taskSheet(null, 'weekly');
   else if(a==='new-daily') taskSheet(null, 'daily');
   else if(a==='ideas') ideasSheet(id);
   else if(a==='side-undo'){ const k = R.sideDone[id]; if(k) mutate(()=>{ const e = state.log[k]; if(e){ delete e[id]; if(!Object.keys(e).length) delete state.log[k]; } }); }
@@ -11228,6 +11250,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>

@@ -82,7 +82,7 @@ function sceneHTML(){
 // A small medal on a ribbon, for the bar of the day.
 const MEDAL_PX = ['.rrr...rrr.','.rRr...rRr.','..rRr.rRr..','...rRrRr...','...ooooo...','..olllmmo..','.ollmmmmdo.','.olmmwmmdo.','.olmwwwmdo.','.ommmwmmdo.','.ommmmmddo.','..omddddo..','...ooooo...'], MEDAL_TONES = { bronze:['#ffd0a6','#c47b45','#8a4f28','#ffe9d2','#3a1d0e'], silver:['#ffffff','#b9c1c9','#7c868f','#ffffff','#262c33'], gold:['#fff0b8','#f0c24c','#ad7d18','#fffbe6','#45300a'] };
 const medalMemo = {}, medalArt = m => medalMemo[m] = medalMemo[m] || (()=>{ const [l,mid,d,w,o] = MEDAL_TONES[m], C = { r:'#8e2417', R:'#e5452e', l, m:mid, d, w, o }; return `<svg viewBox="0 0 11 13" width="24" height="28" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(MEDAL_PX.flatMap((r,y)=>[...r].flatMap((c,x)=>c==='.' ? [] : [[x,y,C[c]]])))}</svg>`; })();
-const plusHTML = kind => `<button type="button" class="plusbtn" data-act="new-${kind}" aria-label="Add a ${kind} quest"><i></i></button>`;
+const plusHTML = kind => `<button type="button" class="plusbtn" data-act="ideas" data-id="${kind}" aria-label="Add a ${kind} quest"><i></i></button>`;
 function viewToday(){
   const k = viewDate, d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
   const isToday = k === R.today;
@@ -123,8 +123,7 @@ function viewToday(){
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span>${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
-  ${rows||resting.length ? '' : '<button class="btn primary block" data-act="new-daily">Add a daily quest</button>'}
-  ${rows||resting.length || (isToday && guideStep()) ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
+  ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
   <div class="qhead"><h2>Weekly quests</h2>${plusHTML('weekly')}</div>
   ${abGroups('weekly', weekly, t=>questRow(t, k, d, {week:weekCount(t.id)}), k) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}

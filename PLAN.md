@@ -69,7 +69,15 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - A small plus next to the titles of daily, weekly and side quests instead of three wide buttons.
 - **Relic gear redrawn** in 64x64 with worked-out light, a look for each of the three levels, and a big picture on the forge screen (same branch).
 
+- **Tune-up, round three** (December 2026, on a branch until the owner puts it online):
+  - The camp moves exactly as before and needs less. The label over the fire bobs in three small steps. The glow of an open chapter is painted once and fades. The tent rests once you scroll past it, and any scene rests behind a pop-up that hides all of it. The sound system sleeps 20 seconds after the last sound.
+  - **The music follows you** (asked for by the owner): one piece through every page. The fire is muffled and the piano nearer in the tent, drums and low strings join in a boss fight until it is won, and it is softer on the other pages.
+  - A plus opens Quest ideas on the right list, and "Write my own" is called "Custom Quest" (owner's choice).
+  - Take medication is a Health idea again (owner's choice). Quests people already have stay in their skill.
+
 ## Next (the owner picks; one feature at a time)
+- **Security review** (asked for by the owner, December 2026), because quests, notes and conditions can hold health details, such as medication. Do this before inviting people and before Apple Health. To look at: what a friend card sends to the original author's database and who can read it; whether health quests can be kept off a card; the save and the backup file, which are plain text; text from friends and from backups shown on a page; what other sites the page may load from or talk to; a short, plain note in Settings about what stays on the phone. Use a higher effort level for it.
+- **The rest of the tune-up**, proposed to the owner: keep finished pictures of the tent and the map (each opening paints them again), fold companions and achievements in the tent (about 15 phone screens long) and badges and quests on the Hero tab, make `compute()` lighter for years of quests (ten times slower with two years than with 27 days), and open from the saved copy instead of downloading the app each time. The last two need extra care.
 1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far). Pixel icons and the pop-up screens are done.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 3. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
@@ -83,6 +91,8 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - **First round done** with the new bosses: working out one frame costs about a third less, and all pictures are exactly the same as before.
 - **Second round done** (December 2026), after the recaps. Lamps, flames and the sign over a place are painted once and stamped, instead of dot by dot for every picture. The camp, arena and tent make at most one new frame of movement per picture. The camp stops moving behind the book of the year. The tent used about 35% of a slowed-down test computer and now about 6%, the map 56% and now 23%, and opening the app takes about an eighth less. Every picture people see is the same as before (compared one by one).
 - With it, the old 40-pixel companion drawings went. Friend cards show the 16-bit companions now, in the same card format, so friends on another version see them too.
+- **Third round done** (December 2026). On a slowed-down test computer the tent went from about 70% busy to 6%, the camp from 21% to 13%, the camp behind a tall pop-up from 22% to 4%. Most of it was one shadow that changed all the time (`glowpulse`): animate only `opacity` and `transform`.
+- **Not to be done again** (owner's choice): a shorter echo for the piano, a scene that stops while part of it still shows beside a pop-up, a camp that moves in fewer steps when nobody touches it.
 
 ## Recaps in detail
 - **Where:** a shelf in the tent called The chronicle, one tile for each month and year, with every day as a small square. A finished month calls you on the Quests page for two weeks (after five days or more with a quest done). The month that is still going can be opened too.
