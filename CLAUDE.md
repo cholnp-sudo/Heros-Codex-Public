@@ -12,7 +12,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 - Progress already earned never goes down because of an update.
 
 ## Working cheaply
-- Search first, then read only the part you need. Don't read `15-sprite-art.js` (20k tokens of pixels) or all of `05-styles.css` (17k).
+- Search first, then read only the part you need. Don't read all of `05-styles.css` (17k).
 - One feature per chat. Put a new feature in its own file, as `src/app/25-boss.js` does.
 - Add tests to `tests/tests.js` instead of writing one-off scripts. Take one or two screenshots for looks only.
 
@@ -23,9 +23,9 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 06-layout.css | Camp dock, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
 | 10-basics.js | `RULES`, dates, `esc`, `fmt` |
 | 11-icons.js | `ICONS`: every icon as a 16x16 grid with light and dark tones; `svg(name)` draws one in the text colour around it. Sizes are in 06, in steps of 5.333px |
-| 15-sprite-art.js, 16-boss-art.js | Pixel art as text grids (`SPR`); boss colours and portrait frames |
-| 18-companions.js | Drawing sprites, `petDefs()`, names, tiers |
-| 19-companion-models.js | `MODELS`: companions redrawn in 16-bit from lit shapes, 48x48, with 12 frames of movement. `MODKIT` holds the drawing tools. Redraw more by adding a function in a `19-models-*.js` file. Friend cards keep the old grid (`flat:true`) |
+| 15-companion-colours.js, 16-boss-art.js | `SPR`: the colours of every companion and boss, and how a shiny one changes; portrait frames |
+| 18-companions.js | `petDefs()`, names, tiers, shared drawing helpers |
+| 19-companion-models.js | `MODELS`: companions redrawn in 16-bit from lit shapes, 48x48, with 12 frames of movement. `MODKIT` holds the drawing tools. Redraw more by adding a function in a `19-models-*.js` file. `sprSVG()` draws one on a screen, `pixelCanvas()` puts pixels on a canvas |
 | 19-models-level5.js | The 13 other companions found at level 5, drawn the same way |
 | 19-models-eggs.js | The 20 others in the first tier: egg companions, wisp and jackalope |
 | 19-models-level10a.js | Half of the level 10 tier: the 12 tied to skills and abilities, gargoyle, wyvern, werewolf, naga, phantom |
@@ -42,9 +42,10 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
-| 25-bounty.js | The bounty board, and `bookHTML()`, the book of bosses by place: `makeBoard()` picks three posters a week from the bosses who live where the camp is (saved with the fight, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` (with its `place`, `weak` and `firm`) and `MOTES` (25), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose relic it leaves. It fights in front of its own place unless it has scenery in `LAND` (56) |
+| 25-bounty.js | The bounty board, and `bookHTML()`, the book of bosses by place: `makeBoard()` picks up to three posters a week from the bosses who live where the camp is and are not beaten yet (each is beaten once; `R.boss.cleared` lists the places where all are) (saved with the fight, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` (with its `place`, `weak` and `firm`) and `MOTES` (25), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose material it leaves. It fights in front of its own place unless it has scenery in `LAND` (56) |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty, kept between the limits in `ALLY_FAIR`. Added up in `bossHits()` (25). `setParty()` works out inside `compute()` which two join the leader; `state.boss.party` keeps it by day |
-| 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
+| 26-relics.js | Relic gear: `GEAR` pieces and the material (`ore`) each needs, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; material is counted from boss wins (`relics()`) |
+| 26-materials.js | `matArt(id, width, off)`: the six crafting materials in 16-bit, 32x32, made of lit faces and lumps. Widths of 34, 51 or 68 keep the pixels sharp; `off` fades one you don't have |
 | 27-vow.js | The morning oath, still called vow in the code and the save: `VOW` numbers, card, screen, wax seal |
 | 28-stars.js | Star map: `SKY` constellations and gifts, drawn from the 16-bit companions in night blue (`skyPaths()`). `skyOn(id, day)` says whether a gift counts that day. Stars come from gold days in `compute()` |
 | 29-feats.js | Feats of strength: `FEAT` numbers, `FEATS` names, what to do and stories, `RANKS` (uncommon to artifact), `featDates()` works out the day each was done and how far along the others are, `farOf()` puts that into words, `claimFeats()` keeps it and drops a chest, `openChest()` is the opening, `featsHTML()` the haul in the tent. `state.feats`: `won` (the day) and `open` (chests opened) |
@@ -55,8 +56,8 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, the tent (`viewTrophies`, still `trophies` in the code), hero, settings |
 | 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins |
 | 44-recaps.js | Recaps, in the tent as "The chronicle": `recapOf('2027-03')` or `recapOf('2027')` works one out, `monthSheet()` is the month on one page, `yearPages()` the year's pages (add one with `add(id, {...})`), `yearShow()` turns them, `recapNews()` says which one asks to be read. Only good news, never what was missed. `state.recaps.seen`: the ones opened |
-| 45-friends.js | Friend cards |
-| 54-scenery.js | `Scenery`: sky, sun, moon, mountains, trees (`pine`, `leafy`, `shroom`, `burnt`), volcano, ground, clouds, birds, smoke, firelight. `ramp()` gives six tones of a colour, `step()` picks one with light dithering. Called from 55, where `THEMES` holds each boss scene's colours |
+| 45-friends.js | Friend cards. `spriteData()` puts the 16-bit companion on a card as 40x40 pixels and at most 70 colours, which older versions can read too: keep it so |
+| 54-scenery.js | `Scenery`: sky, sun, moon, mountains, trees (`pine`, `leafy`, `shroom`, `burnt`), volcano, ground, clouds, birds, smoke, firelight. `ramp()` gives six tones of a colour, `step()` picks one with light dithering. `glow()` is for still backgrounds, `glowing()` for lights drawn every frame. Called from 55, where `THEMES` holds each boss scene's colours |
 | 29-trail.js | The trail: `STOPS` (nine places), `campAt()` ('road' while travelling), `setOut()`, `claimTrail()`, `stopState()` and `bossIn()` say who is where. A beaten place rests for seven days. `whenDay()`, `untilDay()` and `byDay()` put a day into words |
 | 54-trail-lands.js, 54-trail-lands2.js | `LANDS`: the nine places painted behind the camp. `paintLand()` in 55 picks one, and `Camp.view(place, width, hour, month)` gives a picture of it |
 | 59-war-table.js | `WAR` draws the map, wagon and small tent. `trailSheet()` is the map screen, `breakCamp()` setting out, `arrive()` arriving |

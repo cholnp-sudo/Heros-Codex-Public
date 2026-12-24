@@ -86,6 +86,6 @@ This is a single web page with no server and no accounts.
 - `./build.sh` joins the parts and builds `index.html`, `preview.html` (with sample data), `sw.js` and `version.json`, stamping a new version number each time.
 - Rules such as streak bonuses, medal thresholds and shiny odds are in `RULES` in `src/app/10-basics.js`.
 - `tests/` checks the built app: serve the folder on your own computer and open `/tests/`.
-- Companion sprites are text grids in `SPR` in `src/app/15-sprite-art.js`.
+- Companions and bosses are drawn by the functions in the `src/app/19-*.js` files, with their colours in `SPR` (`15-companion-colours.js`, `16-boss-art.js`).
 
 To host your own copy: fork this repository, run `./build.sh`, commit, then turn on **Settings → Pages → Deploy from a branch → main / root**.

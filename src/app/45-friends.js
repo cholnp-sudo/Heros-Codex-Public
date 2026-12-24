@@ -13,13 +13,18 @@ async function rpc(fn, body){
   if(!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
-// Companion as compact pixel data (40x40 grid + colour list) so any version of the app can draw it.
+// Companion as compact pixel data (40x40 grid + colour list) so any version of the app can draw it. Older versions only take 40x40, and at most 70 colours:
+// the 70 used most stay, and the rare ones become the nearest of those.
+const CARD_N = 40, CARD_COLORS = 70;
 function spriteData(def){
-  sprSVG(def.sprite, { width:32, flat:true, ...petLook(def) });   // cards keep the old 40-pixel picture so every version of the app can show them
-  const {out, glow} = sprSVG.last, colors = [], idx = {}, p = Array(SPR_N*SPR_N).fill('.');
-  for(const [x,y,c] of out){ if(x<0||x>=SPR_N||y<0||y>=SPR_N) continue; if(idx[c]==null){ if(colors.length>=70) continue; idx[c]=colors.length; colors.push(c); } p[y*SPR_N+x] = String.fromCharCode(48+idx[c]); }
-  return { p: p.join(''), c: colors, g: glow || '', s: SPR_N };
+  const look = petLook(def), P = modelPixels(def.sprite, { ...look, n:CARD_N }, 0), at = {}, n = {}, inside = v => v>=0 && v<CARD_N, rgb = c => [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), hexOf = {};
+  for(const [x,y,c] of [...P.out, ...P.open, ...(look.shiny ? modelTwinkles(P) : [])]) if(inside(x) && inside(y)) at[y*CARD_N+x] = hexOf[c] = hexOf[c] || hex(c);
+  for(const k in at) n[at[k]] = (n[at[k]]||0)+1; const all = Object.keys(n).sort((a,b)=>n[b]-n[a]), colors = all.slice(0, CARD_COLORS), idx = {}; colors.forEach((c,i)=>idx[c] = i);
+  for(const c of all.slice(CARD_COLORS)){ const a = rgb(c), far = q => rgb(q).reduce((s,v,i)=>s+(v-a[i])**2, 0); idx[c] = idx[colors.reduce((p,q)=>far(q)<far(p) ? q : p)]; }
+  return { p: Array.from({length:CARD_N*CARD_N}, (_,i)=>at[i] ? String.fromCharCode(48+idx[at[i]]) : '.').join(''), c: colors, g: look.shiny ? P.glowCol : look.aura, s: CARD_N };
 }
+// 'hsl(h s% l%)' or '#rrggbb' as '#rrggbb'.
+function hex(c){ if(c[0]==='#') return c.length===4 ? '#'+[...c.slice(1)].map(v=>v+v).join('') : c; const [h,s,l] = c.match(/[\d.]+/g).map(Number), a = s*Math.min(l,100-l)/1e4; return '#'+[0,8,4].map(n=>{ const k = (n+h/30)%12; return Math.round(255*(l/100-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0'); }).join(''); }
 function spriteFromData(d, width){
   const n = d && d.s===40 ? 40 : 32;
   if(!d || typeof d.p!=='string' || d.p.length!==n*n || !Array.isArray(d.c) || d.c.length>70 || !d.c.every(c=>typeof c==='string' && COLOR_RE.test(c))) return '';

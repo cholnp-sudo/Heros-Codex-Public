@@ -144,11 +144,11 @@ function openChest(){
   const put = (p, x, y, z=1) => g.drawImage(p.c, 0, 0, p.w, p.h, Math.round(x-p.w*z/2), Math.round(y-p.h*z), Math.round(p.w*z), Math.round(p.h*z));
   const draw = t => { const q = (t-at)/1000, still = STILL.matches; g.imageSmoothingEnabled = false; g.clearRect(0,0,CHEST_W,CHEST_H);
     if(step<2){ const k = step ? Math.min(1,q/SHAKE) : 0, fall = still ? 1 : Math.min(1,(t-born)/300), hop = step ? -Math.abs(Math.sin(q*(14+k*16)))*k*4 : 0, dx = step ? Math.round(Math.sin(q*(40+k*30))*(1+k*2.4)) : 0;
-      Scenery.glow(g, cx, base-20, 31+k*5+(still?0:Math.sin(t/400)*2), [120,190,255], .2+k*.35); g.globalAlpha = .45; g.fillStyle = '#000'; g.beginPath(); g.ellipse(cx, base, 26, 4, 0, 0, 6.3); g.fill(); g.globalAlpha = 1;
+      Scenery.glowing(g, cx, base-20, 31+k*5+(still?0:Math.sin(t/400)*2), [120,190,255], .2+k*.35); g.globalAlpha = .45; g.fillStyle = '#000'; g.beginPath(); g.ellipse(cx, base, 26, 4, 0, 0, 6.3); g.fill(); g.globalAlpha = 1;
       put(shut, cx+dx, base-(1-fall*fall)*70+hop); if(k>.25){ g.globalAlpha = k; g.fillStyle = '#fff6c8'; g.fillRect(cx-21+dx, base-21+hop, 42, 1+Math.round(k*2)); g.globalAlpha = 1; } }
     else { const up = still ? 1 : 1-(1-Math.min(1,q/.95))**3, sink = still ? 1 : Math.max(0,Math.min(1,(q-.75)/.6)), z = item.h*2>70 ? 1.75 : 2, bob = still ? 0 : Math.round(Math.sin(t/620)*1.5);
       const beam = (1-sink*.55)*(still ? 1 : Math.min(1,q*5)); g.globalAlpha = .2*beam; for(let y=0;y<base-22;y++){ const v = y/(base-22), a = Math.sin(Math.min(1,v*1.7)*1.57)*(1-sink*v); for(let i=0;i<4;i++){ const w = (20-i*4)+(1-v)*(30-i*5); g.fillStyle = `rgba(255,228,140,${(a*.7).toFixed(2)})`; g.fillRect(Math.round(cx-w), y, Math.round(w*2), 1); } } g.globalAlpha = 1;   // light that fades towards the top
-      if(sink<1){ g.globalAlpha = 1-sink; put(wide, cx, base+sink*26); g.globalAlpha = 1; } Scenery.glow(g, cx, 52, 48, [255,214,130], .4*up);
+      if(sink<1){ g.globalAlpha = 1-sink; put(wide, cx, base+sink*26); g.globalAlpha = 1; } Scenery.glowing(g, cx, 52, 48, [255,214,130], .4*up);
       put(item, cx, (base-24)+(56+item.h*z/2-(base-24))*up+(up===1?bob:0), .4+(z-.4)*up);
       if(!still) for(const [a,b,v] of motes){ const y = (1-((t/1000*v*.09+b)%1))*CHEST_H; g.globalAlpha = .75*Math.sin(y/CHEST_H*3.14); g.fillStyle = v>2 ? '#fff6d0' : '#ffd76a'; g.fillRect(Math.round(8+a*(CHEST_W-16)+Math.sin(t/700+b*9)*3), Math.round(y), 1, 1); } g.globalAlpha = 1; } };
   const loop = t => { if(!el.isConnected) return; draw(t); if(!STILL.matches) requestAnimationFrame(loop); };

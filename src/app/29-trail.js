@@ -63,11 +63,14 @@ function claimTrail(){
   arrive([news[news.length-1]], { kicker:`A ${medal} week`, news:true, far:true, passed:news.slice(0,-1) }); return true; }
 
 /* ---- Which places have a boss ---- */
-// 'here': its boss is fighting you. 'won': you just beat it. 'rest': beaten less than a week ago. 'awake': someone is waiting.
-const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dead ? 'won' : 'here' : X.rests[id] ? 'rest' : 'awake'; };
+// 'here': its boss is fighting you. 'won': you just beat it. 'done': everyone there is beaten. 'rest': beaten less than a week ago. 'awake': someone is waiting.
+const cleared = id => R.boss.cleared.includes(id);
+const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dead ? 'won' : 'here' : cleared(id) ? 'done' : X.rests[id] ? 'rest' : 'awake'; };
 // Who you would meet in a place now, or '' while it rests. The same poster hangs on top when you get there.
 const bossIn = id => { const s = stopState(id); return s==='here' ? R.boss.def.id : s==='awake' ? boardFor(R.boss.dead ? addDays(R.today,1) : R.boss.wk, R.days, id).find(b=>!R.boss.def || R.boss.dead || b!==R.boss.def.id) || '' : ''; };
-const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
+// Everyone here is beaten: what now?
+const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = R.boss, id = state.trail.at; return `You have beaten all ${localsOf(id).length} bosses of ${inText(id)}. ${L.some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : L.length ? 'The other places you have found are resting.' : unfound() ? 'A silver or gold week finds the next place on the trail.' : 'Nobody is left to fight, anywhere. The whole trail is at peace.'}`; };
+const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${cleared(P.to) ? 'Everyone there is beaten, so it is peaceful.' : X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : cleared(state.trail.at) && (X.quiet || X.dead) ? clearText() : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id] && !cleared(p.id)) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
 const trailNews = () => !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.
 const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6e5); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };

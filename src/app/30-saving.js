@@ -132,7 +132,8 @@ function fillGaps(){
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
     if(key==='camp') had.built = had.built.filter(isObj);
-    if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && SPR[e.sprite]); }
+    if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
+    if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
   }
   return changed;
 }

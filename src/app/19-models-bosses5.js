@@ -3,7 +3,6 @@
 Object.assign(MODELS, (()=>{
   const { TAU, sin, cos, rad, lerp, E, T, F } = MODKIT, abs = Math.abs, hyp = Math.hypot, max = Math.max;
   const both = fn => [-1,1].flatMap(s=>fn(s, v=>50+s*v));
-  const tuft = (x,y,dx,dy,r,m,z,o) => T([[x,y],[x+dx*.35,y+dy*.55],[x+dx,y+dy]],r,.4,m,{ z, ...o });
   function wall(f){
     // It takes one step whenever you look away. The date is written on it somewhere.
     const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = abs(w)*-1.6, H = (x,y)=>[x+w*.8,y+b], jaw = max(0,v(1))*3.4;
@@ -25,7 +24,7 @@ Object.assign(MODELS, (()=>{
   }
   function court(f){
     // Nine eyes, nine opinions, one gavel. The session has never been closed.
-    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = w*2, H = (x,y)=>[x,y+b], blinkAll = 0;
+    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = w*2, H = (x,y)=>[x,y+b];
     // the witnesses, on their stalks: every one looks somewhere else
     [[[34,44],[17,42],[11,27],5.6,150,0],[[37,36],[26,24],[27,11],5.2,30,1.3],[[63,36],[74,24],[73,11],5.2,196,2.6],[[66,44],[83,42],[89,27],5.6,350,3.9],[[33,56],[15,60],[9,51],4.8,268,5],[[67,56],[85,60],[91,51],4.8,60,.6]].forEach(([a,c,h,r,hue,k],i)=>{ const x = h[0]+v(k)*2.2, y = h[1]+v(k+1.3)*1.8+b*.5, q = v(k*2+.4), shut = v(k*3+1)>.95, g = [1.9,-1.4,.6,-2,1.2,-.4][i];
       P.push(T([[a[0],a[1]+b],[c[0]+v(k)*1.2,c[1]+b*.8],[x,y+r*.6]],3.9,2.5,'a',{z:-4+i%2*3,tag:'skin'}), E(x,y,2,r*1.3,r*1.24,r,'a',{tag:'skin'}), E(x,y+.4,5.4,r,r*(shut?.18:.94),r,shut?'k':'w')); if(!shut) P.push(E(x+g+q*.9,y+.6,10.4,r*.52,r*.56,1.2,'i'+i), E(x+g+q*.9,y+.6,11.6,r*.27,r*.36,.8,'k')); });

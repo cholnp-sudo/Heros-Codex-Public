@@ -11,13 +11,15 @@ First-week egg, automatic XP, streak shields, growing camp, quests on chosen day
 
 Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then the level 10 tier in two batches, and the level 15 tier in three: beasts, giants, and magic folk with the lich. All 111 companions are redrawn. All 46 line icons redrawn as pixel icons.
 
-Owner's choices: every boss win leaves a relic, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
+Owner's choices: every boss win leaves crafting material for the forge, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
 
 ## Live since December 2026
 - **The steady boss.** Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
 - **The six bosses in 16-bit**, moving in the camp and on the boss screen.
-- **The bounty board.** Three posters a week, all with the same health. You can swap until your first hit, and the top poster comes by itself if you don't choose. Next week's posters go up as soon as this week's boss is beaten. The one that got away comes back on a poster, and beaten bosses can be called back from the book of bosses. A boss already here stays.
-- **Four new bosses** with it: the Lord of the Lidless Tower, the Whispering Lich, the Queen of Five Storms and the Old King of the Deep. Each leaves a relic of one of the first six, and a trophy that stands on a pole beside the tent.
+- **The bounty board.** Three posters a week, all with the same health. You can swap until your first hit, and the top poster comes by itself if you don't choose. Next week's posters go up as soon as this week's boss is beaten. The one that got away comes back on a poster, and beaten bosses stay in the book of bosses. A boss already here stays.
+- **Each boss is beaten once** (owner's choice). A beaten one never comes back on a poster and can't be called back from the book. One that got away does return. With 13 or 14 bosses in each place there are 120 fights. Once everyone in a place is beaten it stays peaceful, and the map and Boss tab say where to go. Rematches may come later, as a feature of their own.
+- **Generic crafting materials** (owner's choice) in place of thorns, scales and the like: Adamantite ore, Gold ore, Mithril ore, Orichalcum ore, Moonsilk and Thick hide. What was collected before carries over. The forge says which places to look in for the next one.
+- **Four new bosses** with it: the Lord of the Lidless Tower, the Whispering Lich, the Queen of Five Storms and the Old King of the Deep. Each leaves the material of one of the first six, and a trophy that stands on a pole beside the tent.
 - **Livelier bosses:** on the boss screen they blink, flinch when tapped and have something drifting around them. Beaten ones sleep.
 - The Trophy Hall achievement now asks for six different bosses, so nobody loses it as more are added.
 - **The camp makeover, in 16-bit.** Buildings at every level, with flags and lamp light. The decorations, keepsakes, gear stand, boss trophies, hoard chest, bounty board, egg in a nest and streak shields, in the camp and on their screens. And the land: sky with a real sunset, sun and moon, snowy mountains, trees and ground that change with the season, clouds, and the three boss scenes.
@@ -37,16 +39,20 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
   - **Tougher and stronger**: each win in a place makes its next boss 5% tougher, up to 30%. From three days on, a streak adds 1.5% damage a day, up to 30%.
   - **Weak to and resists**: 20% more and 10% less damage, by attribute. All 120 bosses have theirs in `BOSSES.md`.
   - **On display**: two plaques, three cubbies in the bookcase and a pedestal. You choose from boss trophies, tomes and decorations. Artifacts will join them.
-- **All 120 bosses.** Every boss of `BOSSES.md` is drawn, 13 or 14 in each place, always our own version with its own name and look. Each has a trophy, a relic and its own weakness, and the posters only show who lives there. The book of bosses goes place by place, yours first; places not found yet keep theirs secret. The owner found some of them a little rough: twelve were redrawn bigger and clearer (one big shape, a big face, few thin pieces). More on request.
+- **All 120 bosses.** Every boss of `BOSSES.md` is drawn, 13 or 14 in each place, always our own version with its own name and look. Each has a trophy, a crafting material and its own weakness, and the posters only show who lives there. The book of bosses goes place by place, yours first; places not found yet keep theirs secret. The owner found some of them a little rough: twelve were redrawn bigger and clearer (one big shape, a big face, few thin pieces). More on request.
 - **Feats of strength, all 40.** Done. A chest falls into the camp when you do something truly impressive, and the item inside joins the trophy haul in the tent. An item for every game and film on the owner's list, in five rarities, each with its goal and progress. Details further down.
-- **Recaps, monthly and yearly** (built December 24, 2026; live once merged). Details further down.
+- **Recaps, monthly and yearly**. Details further down.
 - **Smaller things with it:** Friends or Settings tapped again leads back to the quests; the map has an X at the top as well as the button below; the constellations use the 16-bit animals; the bar of the day shows little medals instead of B, S and G; campfire music on the Quests page (fire and tune made in code, so nothing to license), with its own switch in Settings.
 
 ## Next (the owner picks; one feature at a time)
 1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
-2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
-3. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
-4. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
+2. **More decorations.** Asked for by the owner. There are 15 now: 9 from trips (3 for each of the three trips) and 6 keepsakes from stories.
+   - Ideas to choose from, not agreed yet: a set for each of the nine places on the trail, found by trips sent while you camp there; a few for each season; bigger or moving ones, such as a wind chime or a small pond.
+   - Six at a time stays (owner's choice), so the camp keeps its open ground. More to choose from, not more on screen.
+   - Keep the Curator achievement for anyone who has it: today it asks for every decoration there is, so adding one would take it away. Let it ask for the first nine.
+3. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+4. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
+5. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
@@ -55,6 +61,8 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - Ideas: keep finished frames between screens (the camp, tent, map and arena each make their own), work frames out in quiet moments, stop every animation that is out of sight, drop pictures nobody has looked at for a while. The map already makes only one new frame at a time.
 - The tests take about 90 seconds, mostly for the same reason, so they gain too.
 - **First round done** with the new bosses: working out one frame costs about a third less, and all pictures are exactly the same as before.
+- **Second round done** (December 2026), after the recaps. Lamps, flames and the sign over a place are painted once and stamped, instead of dot by dot for every picture. The camp, arena and tent make at most one new frame of movement per picture. The camp stops moving behind the book of the year. The tent used about 35% of a slowed-down test computer and now about 6%, the map 56% and now 23%, and opening the app takes about an eighth less. Every picture people see is the same as before (compared one by one).
+- With it, the old 40-pixel companion drawings went. Friend cards show the 16-bit companions now, in the same card format, so friends on another version see them too.
 
 ## Recaps in detail
 - **Where:** a shelf in the tent called The chronicle, one tile for each month and year, with every day as a small square. A finished month calls you on the Quests page for two weeks (after five days or more with a quest done). The month that is still going can be opened too.
@@ -64,7 +72,7 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - The sample app (`preview.html`) opens its year on any day, to try it out.
 
 ## Feats of strength in detail (all 40 live)
-One-of-a-kind items for doing something truly impressive, once. They sit above achievements (many, some easy) and boss relics (earned again and again).
+One-of-a-kind items for doing something truly impressive, once. They sit above achievements (many, some easy) and relic gear (made from what bosses leave).
 
 - **The first eight** (owner's choice): the roast (7 perfect days in a row), the card (double your best day), the mask (a week away, then a gold week), the first blade (a skill from level 1 to 12), the marshmallow (a quest 100 days in a row), the medallion (25 bosses), the needle (every goal met for 10 weeks straight), the sword (level 30).
 - **The moment** (asked for by the owner): a chest falls into the camp, lands with a thump and glows until you tap it. It shakes, bursts open in light, and the item rises out with its name, the feat, its date and its story. Several chests wait in a pile and open one by one. The chest is night blue with a star, so it can't be mistaken for the boss hoard. With movement turned off on the phone, it opens without the shaking.

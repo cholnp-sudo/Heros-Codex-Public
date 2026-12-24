@@ -1,8 +1,8 @@
 /* ============ Companions in 16-bit ============ */
-// Redrawn companions are small models made of lit shapes, drawn as 48x48 pixels with six tones per colour. A sprite listed in MODELS uses its model
-// everywhere (air: it hovers, so its shadow stays on the ground); the rest keep their pixel grid from 15. To redraw one, add a function here that takes f (0 to 1, a point in its movement) and returns its shapes.
+// Companions are small models made of lit shapes, drawn as 48x48 pixels with six tones per colour (air: it hovers, so its shadow stays on the ground).
+// To add one, write a function that takes f (0 to 1, a point in its movement) and returns its shapes, and give it colours in 15.
 // Space is 100x100 with the ground near 95. Colour letters are the ones in SPR, so shiny and custom colours carry over. mats() adds colours made from those.
-// Friend cards still use the old grid: sprSVG(name, { flat:true }).
+// Friend cards hold the same models at 40x40 (45-friends).
 const MOD_N = 48, MOD_TONES = 6;
 const MODKIT = (()=>{
   const TAU = Math.PI*2, sin = Math.sin, cos = Math.cos, rad = d => d*Math.PI/180, lerp = (a,b,t)=>a+(b-a)*t;
@@ -90,34 +90,43 @@ const MODELS = (()=>{
   }
   return { cat:{ f:cat, ms:2600 }, dog:{ f:dog, ms:1500 }, parrot:{ f:parrot, ms:2400 }, phoenix:{ f:phoenix, ms:1500 }, reddragon:{ f:dragon, ms:2600 } };
 })();
-const MOD_FRAMES = 12, modFrameMemo = {}, MOD_LIGHT = [-.5,-.66,.56], MOD_DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>((v+.5)/16-.5)*.14);
+const MOD_FRAMES = 12, AO_X = [-1,0,-1,1,0], AO_Y = [0,-1,-1,0,1], AO_W = [.5,1,.7,.35,.2], modFrameMemo = {}, MOD_KEEP = 240, MOD_LIGHT = [-.5,-.66,.56], MOD_DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>((v+.5)/16-.5)*.14);
 // Work out one frame: which colour letter and tone (0 to 5, or -1 for the outline) every pixel gets. Colours come later, so every version of a companion shares this.
 function modelFrame(name, i, n){   // n: pixels across, for the bosses, which are drawn in two sizes
   const N = n||MODELS[name].n||MOD_N, memoKey = name+'|'+N+'|'+i; if(modFrameMemo[memoKey]) return modFrameMemo[memoKey];
-  const M = MODELS[name].f(i/MOD_FRAMES), fit = MODELS[name].fit||1, ox = 50-50*fit, oy = 96-96*fit, u = 100*fit/N, SS = 3, parts = M.parts.slice().sort((a,b)=>b.top-a.top), decals = M.decals||[], glow = M.glow||{}, buf = Array(N*N).fill(null);
+  const M = MODELS[name].f(i/MOD_FRAMES), fit = MODELS[name].fit||1, ox = 50-50*fit, oy = 96-96*fit, u = 100*fit/N, SS = 3, parts = M.parts.slice().sort((a,b)=>b.top-a.top), decals = M.decals||[], glow = M.glow||{};
   const h = { z:0, x:0, y:0, w:0, t:0 };   // the last thing hit(): height, the way it faces, and how far along a tube
   function hit(p, x, y, segs){
     if(p.k===0){ const B = p.box; if(x<B[0] || x>B[2] || y<B[1] || y>B[3]) return false; const dx = x-p.x, dy = y-p.y, a = (dx*p.c+dy*p.s)/p.rx, b = (-dx*p.s+dy*p.c)/p.ry, q = 1-a*a-b*b; if(q<=0) return false; const w = Math.sqrt(q), nx = a/p.rx, ny = b/p.ry, nz = w/p.rz, L = Math.sqrt(nx*nx+ny*ny+nz*nz); h.z = p.z+p.rz*w; h.x = (nx*p.c-ny*p.s)/L; h.y = (nx*p.s+ny*p.c)/L; h.w = nz/L; h.t = 0; return true; }
     if(p.k===1){ let bd = 1, br = 0; const n = p.P.length-1; for(const i of segs){ const A = p.P[i], B = p.P[i+1], vx = B[0]-A[0], vy = B[1]-A[1], k = ((x-A[0])*vx+(y-A[1])*vy)/(vx*vx+vy*vy||1), q = k<0 ? 0 : k>1 ? 1 : k, dx = x-A[0]-vx*q, dy = y-A[1]-vy*q, dd = dx*dx+dy*dy; if(dd>p.R2) continue; const t = (i+q)/n, r = p.rr(t), d = Math.sqrt(dd)/r; if(d<bd){ bd = d; br = r; h.x = dx/r; h.y = dy/r; h.t = t; } } if(!br) return false; h.w = Math.sqrt(1-bd*bd); h.z = p.z+br*h.w; return true; }
     let inside = false, dm = 1e18, ex = 0, ey = 0; const Q = p.pts, n = Q.length; for(let i=0,j=n-1;i<n;j=i++){ const ay = Q[j][1], by = Q[i][1]; if((ay>y)!==(by>y) && x<(Q[i][0]-Q[j][0])*(y-ay)/(by-ay)+Q[j][0]) inside = !inside; } if(!inside) return false;
     for(let i=0,j=n-1;i<n;j=i++){ const ax = Q[j][0], ay = Q[j][1], vx = Q[i][0]-ax, vy = Q[i][1]-ay; let q = ((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1); q = q<0 ? 0 : q>1 ? 1 : q; const dx = ax+vx*q-x, dy = ay+vy*q-y, d = dx*dx+dy*dy; if(d<dm){ dm = d; ex = dx; ey = dy; } } dm = Math.sqrt(dm); ex /= dm||1; ey /= dm||1; const b = Math.max(0,1-dm/p.bev)*.75; h.x = ex*b+p.tilt[0]; h.y = ey*b+p.tilt[1]; h.w = Math.sqrt(Math.max(.05,1-h.x*h.x-h.y*h.y)); h.z = p.z+(1-b)*2; h.t = 0; return true; }
+  // Every pixel is looked at in nine spots. The colour most of them show wins, and their light is averaged. bufM is '' where there is nothing.
+  const bufM = Array(N*N).fill(''), bufL = new Float64Array(N*N), bufZ = new Float64Array(N*N), near = [], nearSegs = [], ms = [], count = [], light = [];
+  for(const p of parts) p.marks = p.tag ? decals.filter(d=>d.on===p.tag) : [];
   for(let j=0;j<N;j++){ const y0 = j*u+oy, row = parts.filter(p=>p.box[1]<=y0+u && p.box[3]>=y0); if(!row.length) continue; for(let i=0;i<N;i++){
-    const x0 = i*u+ox, near = []; for(const p of row){ const B = p.box; if(B[0]>x0+u || B[2]<x0) continue;
-      let segs = null; if(p.k===1){ segs = []; const cx = x0+u/2, cy = y0+u/2, R = p.R+u*.75; for(let s=0;s<p.P.length-1;s++){ const A = p.P[s], C = p.P[s+1]; if(Math.min(A[0],C[0])-R<cx && Math.max(A[0],C[0])+R>cx && Math.min(A[1],C[1])-R<cy && Math.max(A[1],C[1])+R>cy) segs.push(s); } if(!segs.length) continue; } near.push([p,segs]); }
-    if(!near.length) continue; const sum = {}; let n = 0, zs = 0;
+    const x0 = i*u+ox; near.length = nearSegs.length = 0; for(let r=0;r<row.length;r++){ const p = row[r], B = p.box; if(B[0]>x0+u || B[2]<x0) continue;
+      let segs = null; if(p.k===1){ segs = []; const cx = x0+u/2, cy = y0+u/2, R = p.R+u*.75, Q = p.P; for(let s=0;s<Q.length-1;s++){ const A = Q[s], C = Q[s+1], ax = A[0], ay = A[1], bx = C[0], by = C[1]; if((ax<bx?ax:bx)-R<cx && (ax>bx?ax:bx)+R>cx && (ay<by?ay:by)-R<cy && (ay>by?ay:by)+R>cy) segs.push(s); } if(!segs.length) continue; } near.push(p); nearSegs.push(segs); }
+    if(!near.length) continue; ms.length = 0; let n = 0, zs = 0;
     for(let b=0;b<SS;b++) for(let a=0;a<SS;a++){ const x = (i+(a+.5)/SS)*u+ox, y = (j+(b+.5)/SS)*u+oy; let z = -1e9, hx = 0, hy = 0, hw = 0, ht = 0, tp = null;
-      for(const [p,segs] of near){ if(p.top<=z) break; if(hit(p,x,y,segs) && h.z>z){ z = h.z; hx = h.x; hy = h.y; hw = h.w; ht = h.t; tp = p; } } if(!tp) continue;
-      let m = typeof tp.m==='function' ? tp.m(ht) : tp.m; if(tp.tag) for(const d of decals) if(d.on===tp.tag && d.test(x,y)) m = d.m;
-      let l = .2+.72*Math.max(0,hx*MOD_LIGHT[0]+hy*MOD_LIGHT[1]+hw*MOD_LIGHT[2])-.07*hy; if(glow[m]) l = Math.max(l,glow[m]); const S = sum[m] = sum[m] || [0,0]; S[0]++; S[1] += l; n++; zs += z; }
-    if(n<5) continue; let m = ''; for(const k in sum) if(!m || sum[k][0]>sum[m][0]) m = k; buf[j*N+i] = { m, l:sum[m][1]/sum[m][0], z:zs/n }; } }
-  const at = (x,y) => x<0||y<0||x>=N||y>=N ? null : buf[y*N+x], out = []; let minX = N, maxX = 0, maxY = 0;
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const b = at(x,y);
-    if(!b){ const o = at(x+1,y)||at(x-1,y)||at(x,y+1)||at(x,y-1); if(o) out.push([x,y,o.m,-1]); continue; }
-    minX = Math.min(minX,x); maxX = Math.max(maxX,x); maxY = Math.max(maxY,y); let ao = 0; for(const [a,c,w] of [[-1,0,.5],[0,-1,1],[-1,-1,.7],[1,0,.35],[0,1,.2]]){ const o = at(x+a,y+c); if(o && o.z-b.z>4) ao = Math.max(ao,w); }   // shade where one part sits in front of another
-    out.push([x,y,b.m, Math.max(0,Math.min(MOD_TONES-1,Math.floor((b.l-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)])))]); }
+      for(let r=0;r<near.length;r++){ const p = near[r]; if(p.top<=z) break; if(hit(p,x,y,nearSegs[r]) && h.z>z){ z = h.z; hx = h.x; hy = h.y; hw = h.w; ht = h.t; tp = p; } } if(!tp) continue;
+      let m = typeof tp.m==='function' ? tp.m(ht) : tp.m; for(const d of tp.marks) if(d.test(x,y)) m = d.m;
+      let l = .2+.72*Math.max(0,hx*MOD_LIGHT[0]+hy*MOD_LIGHT[1]+hw*MOD_LIGHT[2])-.07*hy; if(glow[m]) l = Math.max(l,glow[m]); let q = ms.indexOf(m); if(q<0){ q = ms.push(m)-1; count[q] = light[q] = 0; } count[q]++; light[q] += l; n++; zs += z; }
+    if(n<5) continue; let q = 0; for(let k=1;k<ms.length;k++) if(count[k]>count[q]) q = k; const at = j*N+i; bufM[at] = ms[q]; bufL[at] = light[q]/count[q]; bufZ[at] = zs/n; } }
+  const at = (x,y) => x<0||y<0||x>=N||y>=N ? '' : bufM[y*N+x], out = []; let minX = N, maxX = 0, maxY = 0;
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const m = bufM[y*N+x];
+    if(!m){ const o = at(x+1,y)||at(x-1,y)||at(x,y+1)||at(x,y-1); if(o) out.push([x,y,o,-1]); continue; }
+    if(x<minX) minX = x; if(x>maxX) maxX = x; maxY = y; const z = bufZ[y*N+x]; let ao = 0; for(let k=0;k<5;k++){ const X = x+AO_X[k], Y = y+AO_Y[k]; if(ao<AO_W[k] && at(X,Y) && bufZ[Y*N+X]-z>4) ao = AO_W[k]; }   // shade where one part sits in front of another
+    out.push([x,y,m, Math.max(0,Math.min(MOD_TONES-1,Math.floor((bufL[y*N+x]-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)])))]); }
   const open = [], shut = []; for(const e of M.eyes||[]) for(const [G,L] of [[e.px,open],[e.lid,shut]]){ const X = Math.round((e.x-ox)/u-G[0].length/2), Y = Math.round((e.y-oy)/u-e.px.length/2); G.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') L.push([X+i,Y+j,'#'+e.col[ch].map(v=>v.toString(16).padStart(2,'0')).join('')]); })); }
+  const kept = Object.keys(modFrameMemo); if(kept.length>=MOD_KEEP) delete modFrameMemo[kept[0]];   // the oldest one makes room
   return modFrameMemo[memoKey] = { out, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats, N, glow };
 }
+// Pixels ([x, y, colour], row by row) painted on a canvas n wide, off from its edge, or all in one colour. Neighbours of the same colour go down in one stroke.
+function pixelCanvas(px, n, off=0, one){
+  const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = n;
+  for(let i=0;i<px.length;){ const x = px[i][0], y = px[i][1], col = px[i][2]; let j = i+1; while(j<px.length && px[j][1]===y && px[j][0]===x+j-i && (one || px[j][2]===col)) j++; q.fillStyle = one||col; q.fillRect(x+off, y+off, j-i, 1); i = j; }
+  return c; }
 // Shadows lean to violet and highlights to yellow, the way 16-bit games picked their colours.
 function modelTone([h,s,l], v){ const d = v-.55, to = (b,t) => h+(((b-h+540)%360+360)%360-180)*t; return hslc(d<0 ? to(285,Math.min(.34,-d*.55)) : to(52,Math.min(.4,d*.6)), s*(d<0?1-d*.1:1-d*.25), l+d*(d<0?l*1.15:(100-l)*.95)); }
 // One frame in its final colours: { out, open, shut } as [x, y, colour].
@@ -127,11 +136,12 @@ function modelPixels(name, opts, i){
   const col = (m,t) => memo[m+t] = memo[m+t] || (opts.locked ? (t<0?'#000':'#2c2522') : t<0 ? modelTone([all[m][0],all[m][1],all[m][2]*.55],0) : modelTone(all[m],t/(MOD_TONES-1)));
   return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t),m,t]), glowCol: modelTone(pal.a||pal.y,.85) };
 }
-function modelSVG(name, opts){
-  const N = opts.n||MODELS[name].n||MOD_N, width = opts.width||96, key = ['m',name,N,!!opts.shiny,!!opts.locked,opts.hue||0,JSON.stringify(opts.pal||'')].join('|'), P = sprSVG.memo[key] = sprSVG.memo[key] || (()=>{ const p = modelPixels(name,opts,0), eyes = {}; if(!opts.locked) p.open.forEach(e=>eyes[e[0]+','+e[1]] = e[2]); const out = p.out.map(([x,y,c])=>[x,y,eyes[x+','+y]||c]); return { ...p, out, paths:pixelPaths(out) }; })();
-  let extra = '', glow = ''; const halo = c => { const id = 'mg'+(++sprSVG.n); glow = c; extra += `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${N/2}" cy="${N*.53}" rx="${N/2}" ry="${N*.47}" fill="url(#${id})"/>`; };
+// A companion or boss as a picture. locked: only its shape, in the dark.
+function sprSVG(name, opts){
+  if(!MODELS[name]) name = 'slime'; const N = opts.n||MODELS[name].n||MOD_N, width = opts.width||96, key = [name,N,!!opts.shiny,!!opts.locked,opts.hue||0,JSON.stringify(opts.pal||'')].join('|'), P = sprSVG.memo[key] = sprSVG.memo[key] || (()=>{ const p = modelPixels(name,opts,0), eyes = {}; if(!opts.locked) p.open.forEach(e=>eyes[e[0]+','+e[1]] = e[2]); const out = p.out.map(([x,y,c])=>[x,y,eyes[x+','+y]||c]); return { ...p, out, paths:pixelPaths(out) }; })();
+  let extra = ''; const halo = c => { const id = 'mg'+(++sprSVG.n); extra += `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${N/2}" cy="${N*.53}" rx="${N/2}" ry="${N*.47}" fill="url(#${id})"/>`; };
   if(!opts.locked && opts.aura) halo(opts.aura); const tw = opts.shiny && !opts.locked ? modelTwinkles(P) : []; if(opts.shiny && !opts.locked) halo(P.glowCol);
-  sprSVG.last = { out:P.out.concat(tw), glow };
   return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${extra}<ellipse cx="${(P.minX+P.maxX+1)/2}" cy="${Math.min(N-1.6,P.maxY+1.6)}" rx="${Math.max(6,(P.maxX-P.minX+1)*.38)}" ry="1.6" fill="#000" opacity=".38"/>${P.paths}${pixelPaths(tw)}</svg>`;
 }
-const modelTwinkles = P => { const has = new Set(P.out.map(p=>p[0]+','+p[1])); return [[2,6],[43,10],[5,31],[44,32],[36,1]].filter(([x,y])=>!has.has(x+','+y)).map(([x,y])=>[x,y,'#fff6b0']); };
+sprSVG.n = 0; sprSVG.memo = {};
+const modelTwinkles = P => { const has = new Set(P.out.map(p=>p[0]+','+p[1])); return [[2,6],[43,10],[5,31],[44,32],[36,1]].map(p=>p.map(v=>Math.round(v*P.N/MOD_N))).filter(([x,y])=>!has.has(x+','+y)).map(([x,y])=>[x,y,'#fff6b0']); };

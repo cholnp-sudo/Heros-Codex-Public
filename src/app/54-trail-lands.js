@@ -4,7 +4,7 @@
 // kind(season): what the ground looks like. drift: what floats by: [colour, colour, 'up' or 'wind'], 'snow', or nothing for the season's own.
 // E holds the light of now: W, H, HOR (where the ground starts), dark, season, sunX, up (is the sun out), top, bot, far, near, and shade() for things lit by the sky.
 const LANDKIT = (()=>{   // brushes shared by all the places
-  const { mix, css, ramp, step, rnd2, mark, flat } = Scenery, dot = (b,x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
+  const { css, ramp, step, rnd2, mark } = Scenery, dot = (b,x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
   // Fills everything under a ridge line, tone by tone.
   const mass = (b, E, T, x0, x1, top, y1, tone, quiet) => { for(let x=Math.max(0,Math.round(x0));x<Math.min(E.W,x1);x++){ const y0 = Math.round(top(x)); for(let y=y0;y<y1;y++) dot(b,x,y,T[step(tone(x,y,y-y0),6,x,y,.45)]); if(!quiet && y0<y1) mark(x, y0-(E.HOR-60)); } };
   // A round clump of leaves, lit like a ball.
@@ -63,7 +63,7 @@ const LANDS = (()=>{
 
   const dunes = { look:{ sky:[244,170,96], far:[178,104,78], near:[176,112,70], ground:[224,168,96], amt:.62 }, kind:()=>'dune', ground:{ winter:[214,184,146], spring:[226,176,104], autumn:[212,142,82] }, drift:['#f6d79a','#e8b676','wind'],
     far(b, E){
-      const { W, HOR } = E, R1 = seeded('mesa'), side = x => E.sunX<x ? -1 : 1; flat();
+      const { W, HOR } = E, side = x => E.sunX<x ? -1 : 1; flat();
       for(const [k,L] of [[0,[[.34,.05,22],[.6,.09,17],[.8,.035,25]]],[1,[[.13,.115,35],[.455,.035,30],[.93,.1,39]]]]) for(const [q,w,h] of L){
         const T = ramp(mix(E.far,E.bot,.46-k*.34),E.dark), cx = W*q, r = W*w, top = x => { const u = Math.abs(x-cx)/r; return u>1.5 ? 999 : HOR-14-h+(u>.86 ? (u-.86)*h*1.5 : 0)+Math.floor(rnd2(Math.floor(x/4),h)*2.4); };
         mass(b,E,T,cx-r*1.5,cx+r*1.5,top,HOR+3,(x,y,d)=>{ const u = (x-cx)/r, band = Math.floor(y/3+Math.sin(x*.07)*.8); return .5+u*side(cx)*.2+(band%4===0?-.17:band%4===2?.13:0)+(Math.sin(x*.9+Math.sin(y*.2))>.7?-.13:0)+(d<2?.3:0); }); }
@@ -92,7 +92,7 @@ const LANDS = (()=>{
 
   const deep = { look:{ sky:[20,26,50], far:[52,52,92], near:[40,40,74], ground:[72,70,104], amt:.9 }, kind:()=>'cave', dark:.76, inside:true, drift:['#9ff6e4','#c8b4ff','up'],
     far(b, E){
-      const { W, HOR } = E, T = ramp([64,60,104],.6), D = ramp([42,40,78],.6), G = GEM[E.season], R1 = seeded('deep'); flat();
+      const { W, HOR } = E, T = ramp([64,60,104],.6), D = ramp([42,40,78],.6), G = GEM[E.season]; flat();
       for(let y=0;y<HOR+5;y++) for(let x=0;x<W;x++){ const u = Math.abs(x/W*2-1.1), v = .16+u*.24+Math.sin(x*.11+Math.sin(y*.09)*2)*.09+Math.sin(y*.21+Math.sin(x*.05)*3)*.1+(y<10?.1:0); dot(b,x,y,D[step(v,6,x,y,.6)]); }
       // a still lake at the back, holding the light
       for(let y=HOR-15;y<HOR+5;y++) for(let x=Math.round(W*.22);x<W;x++){ if(y<HOR-13+Math.sin(x*.08)*2) continue; const k = Math.sin(x*.3+y*1.9)>.55; dot(b,x,y,css(mix([20,34,70],G,(k?.4:.13)+(rnd2(x,y)<.05?.3:0)))); }

@@ -39,7 +39,7 @@ const BUILD = (()=>{
     if(l) S.part(()=>{ for(let x=Math.ceil(A[0]);x<=B[0];x+=1) if((x&3)===0) S.put(x, A[1]+(x-A[0])*3/(B[0]-A[0])+1,'gold',.8); }, true);
     S.lamps.push([-6,-5,13]);
     if(l>1) for(const [i,side] of [[.22,0],[.46,0],[.7,0],[.22,1],[.46,1],[.7,1]]){ const y = Math.round(-h*(1-i)), x = Math.round(side ? right(y)+1 : left(y)-1); S.part(()=>{ S.put(x,y,'sun',.9,2); S.put(x,y+1,'sun',.6,2); }); S.lamps.push([x,y,6]); }   // little lamps down both edges
-    return S.done({ flag: l ? [-6,-h-9] : null, mast:9 }); }
+    return S.done({ flag: l ? [-6,-h-9] : null }); }
 
   /* ---- Watchtower: legs that lean in, a cabin with a railing, a shingled roof ---- */
   function tower(l){

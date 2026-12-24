@@ -4,9 +4,9 @@
 const Scenery = (()=>{
   const mix = (a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), css = c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
   const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16), dith = (x,y)=>BAYER[(y&3)*4+(x&3)];
-  const WHITE = [255,255,255], BLACK = [0,0,0];
+  const WHITE = [255,255,255];
 
-  const rnd2 = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); }, clamp = v => Math.max(0,Math.min(1,v));
+  const rnd2 = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
   // Six tones of a colour, from cool shadow to warm light. Night takes the warmth out of the light.
   const ramp = (c, dark) => [[[16,14,46],.5],[[16,14,46],.28],[[20,18,50],.12],[c,0],[mix([255,240,186],[150,170,230],dark),.17-dark*.05],[mix([255,246,206],[170,190,240],dark),.36-dark*.14]].map(([m,t])=>css(mix(c,m,t)));
   const step = (v, n, x, y, soft=.5) => Math.max(0,Math.min(n-1,Math.floor(v*n+(dith(x&3,y&3)-.5)*soft)));   // a tone from 0 to n-1, dithered only where two meet
@@ -110,9 +110,14 @@ const Scenery = (()=>{
     for(let i=0;i<w;i++) for(let j=0;j<4;j++) if(i<long(j)){ const fold = Math.sin(s*4-i*.9)*.16; g.fillStyle = css(mix(col, j<1 || fold>.08 ? [255,244,206] : [50,20,56], j<1 ? .4 : Math.abs(fold)+(j>2?.16:0))); g.fillRect(x+i,at(i)+j,1,1); } }
   // A soft light around a lamp, dithered so it stays made of pixels.
   function glow(b, x, y, r, col, a){ for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i,j)/r)*4+dith(x+i&3,y+j&3)-.1); if(n>0){ b.fillStyle = `rgba(${col.join()},${n*a*.3})`; b.fillRect(x+i,y+j,1,1); } } }
+  // The same light for things that move: painted once for each size, then stamped. x and y are whole pixels.
+  const lights = {};
+  function glowing(g, x, y, r, col, a){
+    r = Math.round(r*4)/4; const key = col+'|'+r+'|'+(x&3)+(y&3), C = Math.ceil(r/4)*4+4; let c = lights[key]; if(!c){ c = lights[key] = document.createElement('canvas'); c.width = c.height = C*2+4; glow(c.getContext('2d'), C+(x&3), C+(y&3), r, col, 1/1.2); }
+    g.globalAlpha = Math.min(1, a*1.2); g.drawImage(c, x-(x&3)-C, y-(y&3)-C); g.globalAlpha = 1; }
   // Warm light from the fire that falls on everything near it.
   function firelight(g, x, y, a){
     if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, firelight };
+  return { mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, glowing, firelight };
 })();
