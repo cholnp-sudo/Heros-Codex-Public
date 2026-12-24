@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vX8+55YQOZclYatfeNQcFQYhvNnx0qYznNZwf/qChiA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+6KweKgrtiM/SDWz0pPfsw3HDsJZgQcMeCefJ0ycF8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1000,6 +1000,8 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 /* One list of skills: the colour and the small word say which ability each belongs to. */
 .skillcard .xp-row i{font-style:normal;color:rgb(var(--abr))}@media (max-width:360px){.skillcard .xp-row i{display:none}}
 .skillcard{transition:opacity .2s}.skillcard.dim{opacity:.35}
+/* Weekly quests: a small gem for each time you planned to do it this week */
+.wkgems{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 2px}.wkgems i{width:8px;height:8px;transform:rotate(45deg);border:1px solid rgba(var(--abr),.7);background:var(--inset)}.wkgems i.on{background:rgb(var(--abr))}.wkgems.met i{background:var(--gold);border-color:var(--gold-hi)}.wkgems b{margin-left:2px;font-size:12px;color:var(--gold)}
 
 /* ---- Pop-ups: the parts they share (61-sheets.js) ---- */
 .sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,rgba(24,19,17,.94) 48%,rgba(24,19,17,0) 70%)}
@@ -1113,7 +1115,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1646';
+const APP_VERSION = '2026.12.24-1656';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7738,14 +7740,20 @@ function viewToday(){
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
-  <div class="qhead"><h2>Weekly quests</h2>${plusHTML('weekly')}</div>
-  ${abGroups('weekly', weekly, t=>questRow(t, k, d, {week:weekCount(t.id)}), k) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
+  <div class="qhead"><h2>Weekly quests</h2>${weekly.length ? `<span class="num">${weekly.filter(t=>weekCount(t.id)>=perWeek(t)).length} of ${weekly.length} done</span>` : ''}${plusHTML('weekly')}</div>
+  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${abGroups('side', sides, t=>questRow(t, k, d, {side:true}), k) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
   ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
     <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
 }
-// Collapsible groups by ability (weekly and side quests). Open groups stay open across re-renders.
+// Weekly quests, ready to tick. One that has reached its number for the week folds away, but never on the day you tick it.
+function weeklyHTML(list, count, k, d){
+  const e = state.log[k] || {}, L = ABILITIES.flatMap(([ab])=>list.filter(t=>abilityOf(t.skill)===ab)), rested = t => !e[t.id] && count(t.id)>=perWeek(t), met = L.filter(rested), open = L.filter(t=>!rested(t)), rows = X => `<div class="quests">${X.map(t=>questRow(t, k, d, {week:count(t.id)})).join('')}</div>`;
+  return (open.length ? rows(open) : '') + (met.length ? `<details class="abgroup" data-g="weekly-met" ${openGroups.has('weekly-met')?'open':''}><summary><span class="abname">Done for ${weekStart(k)===weekStart(R.today) ? 'this' : 'that'} week</span><span class="abcount">${met.length} quest${met.length>1?'s':''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">You can still do one again for more XP.</p>${rows(met)}</details>` : ''); }
+// How often you did it this week: one small gem for each time you planned.
+const weekGems = (n, goal) => `<span class="wkgems ${n>=goal?'met':''}" role="img" aria-label="${n} of ${goal} this week">${Array.from({ length:goal }, (_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}${n>goal ? `<b class="num">+${n-goal}</b>` : ''}</span>`;
+// Collapsible groups by ability (side quests). Open groups stay open across re-renders.
 const openGroups = new Set();
 function abGroups(kind, list, row, k){
   const e = state.log[k] || {};
@@ -7795,7 +7803,7 @@ function questRow(t, k, d, opt){
   return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
     <div class="sigil">${svg(s.icon)}</div>
     <div class="qmain"><div class="qname">${esc(t.name)}</div>
-      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? `<span class="tag ${(opt.week||0)>=perWeek(t)?'met':''}">${opt.week||0}/${perWeek(t)} this week</span>` : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
+      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
     ${ctrl}</div></article>`;
 }
 
@@ -8224,7 +8232,7 @@ function yearShow(p){
     el.querySelectorAll('.ybbars i').forEach((b,j)=>b.classList.toggle('on', j<=i)); el.querySelector('.ybnav span').textContent = `${i+1} / ${pages.length}`; el.querySelector('[data-go=back]').disabled = !i; el.querySelector('.ybnav [data-go=next]').disabled = i===pages.length-1;
     draw(turned); if(!still) requestAnimationFrame(count); sfx(q.id==='end' ? 'treasure' : q.id==='medals' || q.id==='level' ? 'medal' : 'tap'); if(i+1<pages.length) setTimeout(()=>{ if(el.isConnected && at===i) land(i+1); }, 500); };   // the next page is painted ahead, so turning is quick
   const close = () => { window.removeEventListener('resize', fit); el.remove(); nextCelebration(); }, fit = () => { size(); draw(performance.now()); };
-  let from = null, swiped = 0;
+  let from = null, swiped = -1e9;
   el.addEventListener('pointerdown', e=>{ from = { x:e.clientX, y:e.clientY }; }); el.addEventListener('pointercancel', ()=>{ from = null; });
   el.addEventListener('pointerup', e=>{ if(!from) return; const dx = e.clientX-from.x, dy = e.clientY-from.y; from = null; if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3){ swiped = performance.now(); go(at+(dx<0 ? 1 : -1)); } });
   el.addEventListener('click', e=>{ if(performance.now()-swiped<350) return; const b = e.target.closest('button'), r = cv.getBoundingClientRect(); if(b){ const w = b.dataset.go; if(w==='close') close(); else if(w==='again') go(0); else go(at+(w==='back' ? -1 : 1)); return; } go(at+(e.clientX && e.clientX<r.left+r.width*.3 ? -1 : 1)); });
