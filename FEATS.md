@@ -289,7 +289,52 @@ Only games the owner has really played go on this list. To ask about:
 - **Nintendo:** Ocarina of Time, Majora's Mask, Wind Waker, Super Mario Odyssey, Metroid, Pokémon, Animal Crossing, Luigi's Mansion.
 
 ## Titles
-Earned with an item and worn under the hero's name. Drafts: Tarnished, Dragonborn, One-Armed Wolf, Nightfarer, Hunter of the Fifth Fleet, Ring-bearer, Hero of the Wild, Knight of Hallownest, Hearthian, The Professor, Protector of Pharloom, Princess of the Underworld or Prince of it, Ghost of Sparta, Outlaw, White Wolf, Expeditioner, High Roller, Hero of Kvatch, Vault Hunter, Champion of Cyrodiil, The Ghost, Friendly Neighbor.
+**Waiting for the owner's yes.** One title for each of the 40 feats, in our own words instead of names from the games. None is used elsewhere in the app, and the longest is 22 characters.
+
+| Item | Kind | Title |
+|---|---|---|
+| The Laughing Card | Uncommon | Wild Card |
+| The Homemade Mask | Uncommon | Local Hero |
+| The Quiet Giraffe | Uncommon | the Undaunted |
+| The Grappling Hook | Uncommon | First Over the Wall |
+| The Perfect Roast | Uncommon | Roast Master |
+| The Stormwalker’s Mask | Uncommon | Stormwalker |
+| The Three Banners | Uncommon | Head of All Houses |
+| The Pink Flamingo | Uncommon | Sunchaser |
+| The Painter’s Armband | Rare | First on the Road |
+| The Patient Blade | Rare | the Patient |
+| The Stubborn Flame | Rare | the Rekindled |
+| The Coiled Ring | Rare | Ever Upward |
+| The Horned Helm | Rare | Voice of the Peaks |
+| The Helm of Dusk | Rare | Leader of the Pack |
+| The Battle Bread | Rare | Breadwinner |
+| The Key to Everywhere | Rare | Walker of Nine Lands |
+| The Good Teacup | Rare | Keeper of the Kettle |
+| The Riddle Stone | Rare | Teller of Tales |
+| The Last Marshmallow | Exquisite | Last by the Fire |
+| The Broken Halo | Exquisite | Feller of Giants |
+| The Moonlit Staff | Exquisite | Moonsworn |
+| The Victor’s Laurel | Exquisite | the Laureled |
+| The Star in the Cage | Exquisite | Lighter of Stars |
+| The Old Guitar | Exquisite | Maker by Heart |
+| The Unreadable Scroll | Exquisite | the Well-Read |
+| The Jar of Glowflies | Exquisite | Expedition Captain |
+| The Axe That Comes Back | Exquisite | the Comeback |
+| The Sunken Hourglass | Exquisite | Timekeeper |
+| The Traveler’s Journal | Legendary | Old Hand |
+| The Thousandth Seed | Legendary | Finder of Small Things |
+| The Old Slate | Legendary | Raiser of Roofs |
+| The First Blade | Legendary | the Self-Made |
+| The Blade of Many Blades | Legendary | Blade of All Trades |
+| The Humming Medallion | Legendary | What Monsters Fear |
+| Needle and Silver Thread | Legendary | Weaver of Weeks |
+| The Sword That Waited | Artifact | the Long-Awaited |
+| The Paper Crown | Artifact | Monarch of January |
+| The Spear of Many Rings | Artifact | True to One Thing |
+| The Long Road Ring | Artifact | Bearer of Four Seasons |
+| The Amulet of the First Day | Artifact | Here Since Day One |
+
+Suggested: a title rises out of the chest with its item and joins the titles you can already pick on the Hero tab. Nothing is put on by itself. Chests opened before give their title too. The three achievements for earning 5, 10 and 15 titles keep counting only the titles they count now, so they stay as hard as they are.
 
 ## Things to know before building
 - **Written for six bosses:** some drafts still are. There are 120 now, so they need new numbers.
