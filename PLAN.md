@@ -49,7 +49,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **Smaller things with it:** Friends or Settings tapped again leads back to the quests; the map has an X at the top as well as the button below; the constellations use the 16-bit animals; the bar of the day shows little medals instead of B, S and G; campfire music on the Quests page (fire and tune made in code, so nothing to license), with its own switch in Settings.
 
 - **68 more quest ideas** (126 in all), after an audit and some research. The Quest ideas screen folds by skill: you open one at a time, and each row says how many ideas it has or how many you picked.
-  - 10,000 steps has three bubbles (5,000, 7,000 and 10,000) because most of the benefit comes by 7,000. It counts as exercise. You tap it yourself: the app can't read the phone's step count.
+  - 10,000 steps has three bubbles (5,000, 7,000 and 10,000) because most of the benefit comes by 7,000. It counts as exercise. You tap it yourself, or a sync with Apple Health fills it in.
   - Money sits under Self-Concept (owner's choice), since there is no money skill.
   - Left out on purpose: weighing yourself, counting calories and no-spend days. They easily turn into guilt.
 
@@ -114,25 +114,35 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **A shorter Boss tab** (live since 2026-12-24). About a third shorter: the reward is one row of pictures, the party three tiles with what each did, all numbers wait under "Damage in this fight", and the explanations under "How it works". The boss trophies are only in the tent now, one tap away.
 - **A shorter tent** (live since 2026-12-24). About two and a half screens instead of four, and it stays that long however much you collect. Feats, boss trophies, companions and achievements each show the newest three, with everything else in one fold. The chronicle holds the recaps, the medals, the star map and the calendar, which is a fold of its own. That was the last step of look and layout, round two.
 - **Plainer wording** (live since 2026-12-24). 48 lines that explained too much, reassured too often or ended on a moral are shorter or gone. The rules for new text are in CLAUDE.md. The boss one-liners stay as they are.
+- **Steps from Apple Health** (live since 2026-12-24; asked for by the owner). **Generally resolved** (owner's word). Quests that count steps fill themselves in, for today and yesterday. There is a Sync button next to Settings on the Quests page, a pop-up that says when the sync is complete, and a banner in Settings with the setup step by step. A web app can't read Health, so an iPhone Shortcut of three actions copies the steps, and the app takes them over with one tap on Paste. The owner tried it on an iPhone and it works.
+  - **What you enter by hand always wins** (owner's rule). Health only fills in quests you haven't touched that day. It never lowers or removes anything, what you untick stays unticked, and a missing number means "not known", never zero. The log holds one value per quest and day, so the save also keeps a small note of what was entered by hand.
+  - **A sync never costs a long streak.** Without this rule, steps filled in for the exercise of the day kept a shield from guarding a Cardio streak, today and in hindsight. Steps ticked by hand still count as that day's exercise. When yesterday is filled in and its shield comes back, streaks under a week that it held as well end, as they would have that evening. If a longer streak, a level, an achievement or a companion hangs on it, yesterday stays as it was and the pop-up says so.
+  - **Why Paste.** A Shortcut can open the installed app with a `webapp://` address (tried on a phone), but others found that an iPhone drops everything behind that address. Starting a Shortcut from an installed web app and pasting what it copied was seen working on a real iPhone (December 2026). An iPhone never lets a page read the clipboard without a tap.
+  - **Why only the watch is read.** Shortcuts adds up what the phone and the watch counted, also when grouped by day. Two projects measured it: 4,056 steps against 2,619 in the Health app, and 10,369 against 6,275. So the Shortcut reads one device, and steps the phone counts while the watch is off are missing. Handing over every record with its device came to 1,888 against 1,885, but an iPhone refuses more than about a hundred records at once unless a setting is changed (Allow Sharing Large Amounts of Data). In between: a second part for the phone, where the larger number of the day counts. The app reads that already.
+  - **The owner's Shortcut was built from a description.** In the Shortcuts app of iOS 27, on an iPhone 15 Pro or newer with Apple Intelligence on, you start a new Shortcut and paste this. Check afterwards that Source is there, or steps count twice.
+    ```text
+    Create a shortcut named Codex Sync with exactly three actions.
+    1. Find Health Samples where Type is Steps, Start Date is in the last 2 days and Source is my Apple Watch, grouped by Day.
+    2. A Text with three lines: the word steps, then the Start Date of the Health Samples, then the Value of the Health Samples.
+    3. Copy that Text to the clipboard.
+    Do not show a result or a notification.
+    ```
+  - **Not heard yet:** whether the iPhone comes back to the app by itself, and how close the number is to the Health app.
+  - The app isn't in the list of apps that can start an automation (tried). Shortcuts can't read Health while the phone is locked, and one can stop when a kind of data is empty.
 
 ## Questions for the owner
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **Apple Health.** Steps are live since 2026-12-24, for the owner to try on an iPhone: quests that count steps, today and yesterday, with a Sync button next to Settings on the Quests page, a pop-up that says when the sync is complete, and a banner in Settings with the setup step by step (all three asked for by the owner). A web app can't read Health, so an iPhone Shortcut of three actions copies the steps, and the app takes them over with one tap on Paste.
-   - **What you enter by hand always wins** (owner's rule). Health only fills in quests you haven't touched that day. It never lowers or removes anything, what you untick stays unticked, and a missing number means "not known", never zero. The log holds one value per quest and day, so it needs a small note of what was entered by hand.
-   - **A sync never costs a long streak.** Without this rule, steps filled in for the exercise of the day kept a shield from guarding a Cardio streak, today and in hindsight. Steps ticked by hand still count as that day's exercise. When yesterday is filled in and its shield comes back, streaks under a week that it held as well end, as they would have that evening. If a longer streak, a level, an achievement or a companion hangs on it, yesterday stays as it was and the pop-up says so.
-   - **Why Paste.** A Shortcut can open the installed app with a `webapp://` address (tried on a phone), but others found that an iPhone drops everything behind that address. Starting a Shortcut from an installed web app and pasting what it copied was seen working on a real iPhone (December 2026). An iPhone never lets a page read the clipboard without a tap.
-   - **Why only the watch is read.** Shortcuts adds up what the phone and the watch counted, also when grouped by day. Two projects measured it: 4,056 steps against 2,619 in the Health app, and 10,369 against 6,275. So the Shortcut reads one device, and steps the phone counts while the watch is off are missing. Handing over every record with its device came to 1,888 against 1,885, but an iPhone refuses more than about a hundred records at once unless a setting is changed (Allow Sharing Large Amounts of Data). In between: a second part for the phone, where the larger number of the day counts. The app reads that already.
-   - **Still to try on a phone:** whether the Shortcut comes back to the app by itself, whether Paste works there, and whether the numbers match the Health app.
-   - **More than steps** (asked for by the owner, once the steps work). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
-     - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
-     - Workouts: others disagree on whether Shortcuts can list them, so try it on the phone. If not, exercise minutes by day, which the watch notes, or the free Actions app (Find Workout).
-     - Walk 100,000 steps: the last 14 days instead of 2, and a total over two weeks.
-     - Everything else among the quest ideas is quicker to tick.
-   - **Easier to set up:** a link to the finished Shortcut. The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it. On an iPhone 15 Pro or newer with iOS 27, the Shortcuts app also builds a Shortcut from a description: if the owner finds it does so reliably, the setup can offer that text to copy.
+1. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
+   - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
+   - Workouts: others disagree on whether Shortcuts can list them, so try it on the phone. If not, exercise minutes by day, which the watch notes, or the free Actions app (Find Workout).
+   - Walk 100,000 steps: the last 14 days instead of 2, and a total over two weeks.
+   - Everything else among the quest ideas is quicker to tick.
+2. **An easier setup for Apple Health** (nothing is started).
+   - **The description that worked for the owner** (see Steps from Apple Health, above), with a button to copy it, on phones that can build a Shortcut from one. Nobody else has tried it yet, so the four pages stay.
+   - **A link to the finished Shortcut.** The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it.
    - **Without Paste:** a small online mailbox that the Shortcut writes to and the app reads (ntfy.sh can do this without an account). Then an automation on another app could keep the steps up to date with no taps at all. But the numbers leave the phone, so only if the owner wants it. Or a real iPhone app (99 dollars a year).
-   - The app isn't in the list of apps that can start an automation (tried). Shortcuts can't read Health while the phone is locked, and one can stop when a kind of data is empty.
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
