@@ -179,6 +179,6 @@ draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i),
 
   const memo = {};
   return ({ id }) => { if(memo[id]) return memo[id]; const S = sheet();
-    if(draw[id]) draw[id](S); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else if(id.startsWith('head-')){ const M = HEADS[id.slice(5)]; S.part(()=>grid(S,-6,-M.rows.length,M.rows,M.ch)); } else if(id.startsWith('tome-')) tome(S, id.slice(5)); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
+    if(draw[id]) draw[id](S); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else if(id.startsWith('head-')){ const M = HEADS[id.slice(5)]; S.part(()=>grid(S,-6,-M.rows.length,M.rows,M.ch)); } else if(id.startsWith('tome-')) tome(S, id.slice(5)); else if(id.startsWith('feat-')) FEAT_ART[id.slice(5)](S); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
     return memo[id] = S.done(); };
 })();
