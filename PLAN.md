@@ -103,12 +103,15 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - Tried: 16 ways it can go wrong (`tests/updates.py`), moving from the version before, and going back to it. The owner tried it on an iPhone and it works.
   - Left out: making the code smaller (saves about 12%), keeping the drawings in files of their own (they could go missing offline), and going back to an older version after a crash (it could drop things a newer one had added).
 - **Titles that come with a feat** (live since 2026-12-24). Each of the 40 feats gives a title of its own, approved by the owner; the list is in `FEATS.md`. It shows when the chest opens, with a button to wear it. Later it can be picked on the Hero tab or from the item in the tent. A feat you haven't done yet says which title it brings. They work for chests opened before, and don't count for the achievements for 5, 10 and 15 titles.
+- **Look and layout, round two, first step** (built, not online yet; the owner has yet to look at it).
+  - **The Hero tab opens with your hero** instead of a form: the place where you camp, your portrait, your companion moving beside you, title, level, the six pieces of gear and three numbers. Name, portrait and title are behind an Edit button.
+  - **The Skills tab is one list.** The headings for each ability are gone, each row says its ability in its colour, and tapping an ability lights up its skills. The hero's name and level are no longer repeated there.
 
 ## Questions for the owner
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **Look and layout, round two.** The first version of companion movement is live. Pixel icons and the pop-up screens are done.
+1. **Look and layout, round two, what is left.** Ideas from looking at every page: a shorter Boss tab (three pieces of text under the fight, and the boss trophies are shown there and in the tent), a shorter tent (about four screens in the sample), and weekly quests you can tick without opening a group first.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 
 ## Every now and then: optimization

@@ -28,7 +28,7 @@ function setPortrait(file){
     const S = 320, cv = document.createElement('canvas'); cv.width = cv.height = S;
     const ctx = cv.getContext('2d'), m = Math.min(img.width, img.height);
     ctx.drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, S, S);
-    state.profile.portrait = cv.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); save(); render();
+    state.profile.portrait = cv.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); save(); render(); freshHeroSheet();
   };
   img.onerror = ()=>toast('Portrait','That image could not be read. Try a JPG or PNG.','hero');
   img.src = url;

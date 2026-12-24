@@ -246,3 +246,19 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 /* Long lists on the tent and Hero pages, folded into groups (41-page-folds). */
 .folds{display:flex;flex-direction:column;gap:8px}.pagefold{background:var(--panel)}.pagefold>summary b{font-weight:700}.pagefold>summary>svg:first-child{width:21.333px;height:21.333px;flex:none}.pagefold>summary .num{text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pagefold>.foldin{padding:2px 8px 10px;display:flex;flex-direction:column;gap:10px}.pagefold .mlist{border:0}
+/* The top of the Hero tab (41-hero-card). The picture is 268 wide and fills the card, and the companion stands on its ground. */
+.herocard .in{padding:0;gap:0;align-items:stretch;text-align:left}
+.herohall{position:relative;border-bottom:1px solid var(--line-hi)}
+.heropet{position:absolute;right:22px;bottom:-2px;width:130px;height:150px}.heropet .petcv{bottom:0}
+.heroface{position:absolute;left:18px;bottom:-26px;border-radius:50%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}.herocard .heroface .portrait{width:112px;height:112px}
+.heroedit{position:absolute;left:0;top:0;padding:10px;z-index:1}.heroedit span{display:flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border:1px solid var(--line-hi);background:rgba(12,8,14,.82);color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.heroedit .pxi{width:16px;height:16px}
+.herotext{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:36px 16px 10px}.herotext h1{font-size:26px;line-height:1.15;overflow-wrap:anywhere}.herotext h1.long{font-size:20px}
+.herotitle{display:block;margin-top:4px;color:var(--rar,var(--gold));font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.heroxp{display:grid;gap:6px;padding:0 16px 14px}.heroxp .xp-row{font-size:13px}
+.gearstrip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 16px 12px;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(236,106,34,.13),rgba(236,106,34,.03));text-align:left}.gearstrip em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.gearstrip em .pxi{width:16px;height:16px}
+.gearrow6{grid-column:1/-1;display:flex;justify-content:space-between}.gearrow6 .none{filter:brightness(1.7)}.gearstrip:active{transform:translateY(2px)}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr));border-width:1px 0 0}.stats.three .stat{padding:10px 6px 12px;align-items:center;text-align:center}.stats.three .stat span{letter-spacing:.1em}
+.herochange{display:flex;align-items:center;gap:20px;padding:10px 10px 6px}.herochange .portrait{width:84px;height:84px}
+/* One list of skills: the colour and the small word say which ability each belongs to. */
+.skillcard .xp-row i{font-style:normal;color:rgb(var(--abr))}@media (max-width:360px){.skillcard .xp-row i{display:none}}
+.skillcard{transition:opacity .2s}.skillcard.dim{opacity:.35}

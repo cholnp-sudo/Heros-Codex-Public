@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oxmq7SnM9ALQRwmu0bjUH1si8ceEYJ4/myYM3BcCgpA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vX8+55YQOZclYatfeNQcFQYhvNnx0qYznNZwf/qChiA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -984,6 +984,22 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 /* Long lists on the tent and Hero pages, folded into groups (41-page-folds). */
 .folds{display:flex;flex-direction:column;gap:8px}.pagefold{background:var(--panel)}.pagefold>summary b{font-weight:700}.pagefold>summary>svg:first-child{width:21.333px;height:21.333px;flex:none}.pagefold>summary .num{text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pagefold>.foldin{padding:2px 8px 10px;display:flex;flex-direction:column;gap:10px}.pagefold .mlist{border:0}
+/* The top of the Hero tab (41-hero-card). The picture is 268 wide and fills the card, and the companion stands on its ground. */
+.herocard .in{padding:0;gap:0;align-items:stretch;text-align:left}
+.herohall{position:relative;border-bottom:1px solid var(--line-hi)}
+.heropet{position:absolute;right:22px;bottom:-2px;width:130px;height:150px}.heropet .petcv{bottom:0}
+.heroface{position:absolute;left:18px;bottom:-26px;border-radius:50%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}.herocard .heroface .portrait{width:112px;height:112px}
+.heroedit{position:absolute;left:0;top:0;padding:10px;z-index:1}.heroedit span{display:flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border:1px solid var(--line-hi);background:rgba(12,8,14,.82);color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.heroedit .pxi{width:16px;height:16px}
+.herotext{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:36px 16px 10px}.herotext h1{font-size:26px;line-height:1.15;overflow-wrap:anywhere}.herotext h1.long{font-size:20px}
+.herotitle{display:block;margin-top:4px;color:var(--rar,var(--gold));font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.heroxp{display:grid;gap:6px;padding:0 16px 14px}.heroxp .xp-row{font-size:13px}
+.gearstrip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 16px 12px;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(236,106,34,.13),rgba(236,106,34,.03));text-align:left}.gearstrip em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.gearstrip em .pxi{width:16px;height:16px}
+.gearrow6{grid-column:1/-1;display:flex;justify-content:space-between}.gearrow6 .none{filter:brightness(1.7)}.gearstrip:active{transform:translateY(2px)}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr));border-width:1px 0 0}.stats.three .stat{padding:10px 6px 12px;align-items:center;text-align:center}.stats.three .stat span{letter-spacing:.1em}
+.herochange{display:flex;align-items:center;gap:20px;padding:10px 10px 6px}.herochange .portrait{width:84px;height:84px}
+/* One list of skills: the colour and the small word say which ability each belongs to. */
+.skillcard .xp-row i{font-style:normal;color:rgb(var(--abr))}@media (max-width:360px){.skillcard .xp-row i{display:none}}
+.skillcard{transition:opacity .2s}.skillcard.dim{opacity:.35}
 
 /* ---- Pop-ups: the parts they share (61-sheets.js) ---- */
 .sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,rgba(24,19,17,.94) 48%,rgba(24,19,17,0) 70%)}
@@ -1097,7 +1113,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1636';
+const APP_VERSION = '2026.12.24-1646';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7783,6 +7799,36 @@ function questRow(t, k, d, opt){
     ${ctrl}</div></article>`;
 }
 
+/* ============ The top of the Hero tab: your hero in front of the place where the camp is, and the pop-up to change name, portrait and title ============ */
+// What you wear, piece by piece. A dark shape is a piece you don't have yet.
+function gearStripHTML(){
+  const g = readyToForge();
+  return `<button class="gearstrip" data-act="relics" aria-label="Relic gear: ${gearCount()} of ${GEAR.length} pieces${g ? '. Something can be forged' : ''}"><span class="label">Relic gear</span><em>${g ? 'Forge' : `${gearCount()} of ${GEAR.length}`}${svg('right')}</em><span class="gearrow6">${GEAR.map(x=>`<span class="${gearLv(x.id) ? '' : 'none'}">${gearArt(x.id, 42.667, gearLv(x.id))}</span>`).join('')}</span></button>`; }
+function heroCardHTML(){
+  const p = state.profile, ch = R.char, T = titleDefs(R).find(t=>t.ok && t.id===p.title), pet = currentCompanion(), time = Object.values(R.skills).reduce((a,s)=>a+s.minutes,0);
+  return `<section class="frame gold profile herocard"><div class="in">
+    <div class="herohall">${stopPic(campAt())}${pet ? `<button type="button" class="heropet" id="f-heropet" aria-label="${esc(petTitle(pet))}"></button>` : ''}<button type="button" class="heroedit" data-act="edit-hero"><span>${svg('quill')}Edit</span></button><button type="button" class="heroface" data-act="edit-hero" aria-label="Change your portrait">${portraitHTML()}</button></div>
+    <div class="herotext"><div><h1 class="${(p.name||'').length>18 ? 'long' : ''}">${esc(p.name || 'Unnamed Hero')}</h1><b class="herotitle ${T && T.feat ? 'rar'+T.feat.rank : ''}">${esc(currentTitle(R))}</b></div><div class="lvl-shield" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>
+    <div class="heroxp">${bar('char', ch.into/ch.need*100)}<div class="xp-row num"><span>${fmt(ch.into)} / ${fmt(ch.need)}</span><span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span></div></div>
+    ${gearStripHTML()}
+    <div class="stats three"><div class="stat"><b class="num">${fmt(ch.total)}</b><span>Total XP</span></div><div class="stat"><b class="num">${fmtMin(time)}</b><span>Trained</span></div><div class="stat"><b class="num">${R.c.bestStreak}</b><span>Best streak</span></div></div>
+  </div></section>`; }
+// The companion beside you moves, like in the tent. A tap makes it answer.
+function mountHeroPet(){ const box = $('#f-heropet'), pet = currentCompanion(); if(!box || !pet) return; const live = petPortrait(box, pet, true, 2.6667); box.onclick = ()=>live.react(); }
+
+function titleChipsHTML(){
+  const T = titleDefs(R), cur = currentTitle(R), chip = t => `<button type="button" class="tchip got ${t.feat ? 'rar'+t.feat.rank : ''} ${t.name===cur?'sel':''}" aria-pressed="${t.name===cur}" data-act="title" data-id="${t.id}">${esc(t.name)}</button>`, own = T.filter(t=>t.ok && !t.feat), won = T.filter(t=>t.ok && t.feat);
+  return `<div class="titlechips">${own.map(chip).join('')}</div>${won.length ? `<label>From feats of strength</label><div class="titlechips">${won.map(chip).join('')}</div>` : ''}<span class="hint">${T.filter(t=>!t.ok).length} more titles to unlock through levels, skills, achievements and feats of strength.</span>`; }
+function heroSheet(){
+  const keep = root => { const v = root.querySelector('#f-heroname').value.trim().slice(0,40); if(v===state.profile.name) return; state.profile.name = v; save(); render(); };
+  openSheet(`<h2>Your hero</h2><div class="herochange"><span id="f-face">${portraitHTML()}</span><label class="btn gold" for="f-photo">Change portrait</label><input type="file" id="f-photo" accept="image/*" hidden></div>
+    <div class="field"><label for="f-heroname">Name</label><input id="f-heroname" value="${esc(state.profile.name)}" maxlength="40" placeholder="Your hero’s name" autocomplete="off"></div>
+    <div class="field" id="f-titles"><label>Title</label>${titleChipsHTML()}</div><button class="btn primary block" id="f-cancel">Done</button>`, root=>{
+    root.querySelector('#f-heroname').addEventListener('change', ()=>keep(root)); root.querySelector('#f-cancel').onclick = ()=>{ keep(root); closeSheet(); };
+    const photo = root.querySelector('#f-photo'); photo.addEventListener('change', ()=>{ if(photo.files[0]) setPortrait(photo.files[0]); });
+  }); }
+// After a new title or portrait, with the pop-up still open.
+function freshHeroSheet(){ const T = $('#sheet #f-titles'), F = $('#sheet #f-face'); if(T) T.innerHTML = '<label>Title</label>'+titleChipsHTML(); if(F) F.innerHTML = portraitHTML(); }
 /* ============ Long lists on a page fold into groups ============ */
 // foldHTML(id, icon, name, count, body, open): one line that says how much is in a group, and opens it. body is a function, called once the group is open for the first time, so a page full of closed groups opens quickly.
 // pageOpen remembers which ones you opened or closed, until the app closes.
@@ -7816,20 +7862,16 @@ function viewSkills(){
   if(skillView) return viewSkill(skillView);
   const card = s=>{
     const L = R.skills[s.id];
-    return `<button class="frame skillcard" style="${abVar(s.ability)}" data-act="skill" data-id="${s.id}"><div class="in">
+    return `<button class="frame skillcard" style="${abVar(s.ability)}" data-act="skill" data-id="${s.id}" data-ab="${s.ability}"><div class="in">
       <div class="sigil">${svg(s.icon)}</div>
       <div class="skillmid"><div class="skillname">${esc(s.name)}</div>${bar('sk-'+s.id, L.into/L.need*100, 'thin abfill')}
-        <div class="xp-row num" style="font-size:12px"><span>${fmt(L.into)} / ${fmt(L.need)}</span><span>${fmt(L.total)} total</span></div></div>
+        <div class="xp-row num" style="font-size:12px"><span>${fmt(L.into)} / ${fmt(L.need)}</span><i>${esc(ABILITY_NAME[s.ability]||'')}</i><span>${fmt(L.total)} total</span></div></div>
       <div class="skilllvl"><span class="label">Level</span><b class="num">${L.level}</b></div>
     </div></button>`;
   };
-  const boxes = ABILITIES.map(([ab,name])=>{ const A = R.abilities[ab]; return `<a class="abox" style="${abVar(ab)}" href="#ab-${ab}" data-act="ability" data-id="${ab}"><span class="an">${name}</span><b class="num">${A.level}</b><span class="ax num">${fmt(A.total)} XP</span>${bar('ab-'+ab, A.into/A.need*100, 'thin abfill')}</a>`; }).join('');
-  const groups = ABILITIES.map(([ab,name])=>{
-    const list = state.skills.filter(s=>s.ability===ab);
-    if(!list.length) return '';
-    return `<div class="rule" id="ab-${ab}">${name}</div><div class="grid2">${list.map(card).join('')}</div>`;
-  }).join('');
-  return `<section class="frame gold hero"><div class="in">${topbarHTML()}</div></section><div class="rule">Abilities</div><div class="aboxes">${boxes}</div>${groups}
+  const boxes = ABILITIES.map(([ab,name])=>{ const A = R.abilities[ab]; return `<a class="abox" style="${abVar(ab)}" href="#" data-act="ability" data-id="${ab}"><span class="an">${name}</span><b class="num">${A.level}</b><span class="ax num">${fmt(A.total)} XP</span>${bar('ab-'+ab, A.into/A.need*100, 'thin abfill')}</a>`; }).join('');
+  const list = ABILITIES.flatMap(([ab])=>state.skills.filter(s=>s.ability===ab));   // the colours show which ability each belongs to
+  return `<div class="aboxes">${boxes}</div><div class="rule">Skills</div><div class="grid2">${list.map(card).join('')}</div>
   <p class="hint" style="text-align:center">Skill XP counts toward its ability and your character level.</p>`;
 }
 function viewSkill(id){
@@ -7950,28 +7992,11 @@ function tomeHTML(){
   </div></details>`;
 }
 function viewHero(){
-  const p = state.profile, T = titleDefs(R), cur = currentTitle(R);
-  const chip = t => `<button class="tchip got ${t.feat ? 'rar'+t.feat.rank : ''} ${t.name===cur?'sel':''}" data-act="title" data-id="${t.id}">${esc(t.name)}</button>`;
-  const totalTime = Object.values(R.skills).reduce((a,s)=>a+s.minutes,0);
   const skillRows = state.skills.map(s=>`<div class="mrow" style="${abVar(s.ability)}"><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>${esc(ABILITY_NAME[s.ability]||'')} · ${state.tasks.filter(t=>t.skill===s.id && !t.retired).length} active quest(s)</span></div><button class="btn" data-act="edit-skill" data-id="${s.id}">Edit</button></div>`).join('');
   const questRow = t => `<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${t.days && !noMedal(t)?' · '+daysLabel(t.days):''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`;
   const questFold = (id, icon, name, L) => L.length ? foldHTML('q-'+id, icon, name, L.length, ()=>`<div class="mlist">${L.map(questRow).join('')}</div>`) : '', Q = state.tasks.filter(t=>!t.deleted), live = Q.filter(t=>!t.retired);
-  return `<section class="frame gold profile"><div class="in">
-    ${portraitHTML()}
-    <label class="btn gold" for="f-photo">Change portrait</label>
-    <input type="file" id="f-photo" accept="image/*" hidden>
-    <div class="field"><label for="f-heroname">Name</label><input id="f-heroname" value="${esc(p.name)}" placeholder="Your hero’s name" autocomplete="off"></div>
-    <div class="field"><label>Title</label><div class="titlechips">${T.filter(t=>t.ok && !t.feat).map(chip).join('')}</div>${T.some(t=>t.ok && t.feat) ? `<label>From feats of strength</label><div class="titlechips">${T.filter(t=>t.ok && t.feat).map(chip).join('')}</div>` : ''}
-      <span class="hint">${T.filter(t=>!t.ok).length} more titles to unlock through levels, skills, achievements and feats of strength.</span></div>
-  </div></section>
-  <div class="stats">
-    <div class="stat"><b class="num">${R.char.level}</b><span>Level</span></div>
-    <div class="stat"><b class="num">${fmt(R.char.total)}</b><span>Total XP</span></div>
-    <div class="stat"><b class="num">${fmtMin(totalTime)}</b><span>Time trained</span></div>
-    <div class="stat"><b class="num">${R.c.bestStreak}</b><span>Longest streak</span></div>
-  </div>
+  return `${heroCardHTML()}
   ${tentBannerHTML()}
-  ${gearBannerHTML()}
   ${tomeHTML()}
   <div class="rule">Quests and skills</div>
   <div class="folds">${questFold('daily','sun','Daily quests', live.filter(t=>!noMedal(t)))}${questFold('weekly','moon','Weekly quests', live.filter(isWeekly))}${questFold('side','quests','Side quests', live.filter(isSide))}${questFold('old','hourglass','Retired quests', Q.filter(t=>t.retired))}
@@ -8528,10 +8553,10 @@ const DESK = window.matchMedia('(min-width:1024px)');
 const DESK_SIDE = {
   today:    el => el.matches('.banner, .hero, .notes'),
   skills:   (el, i, kids) => kids[1] && kids[1].matches('.detailhead') ? i <= 4 :   // one skill: header, stats and calendar beside the list
-            el.matches('.hero, .aboxes') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.aboxes')),
+            el.matches('.aboxes'),
   boss:     el => el.matches('.arenabox, .hoard, .bosswords'),
   trophies: el => el.matches('.back, .tentbox, .medalcount, .frame.week, .skybanner') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.medalcount')),
-  hero:     el => el.matches('.profile, .stats'),
+  hero:     el => el.matches('.profile, .tentbanner'),
 };
 function deskLayout(){
   const main = $('#app main'), test = DESK_SIDE[view];
@@ -8575,10 +8600,7 @@ function render(){
       storeQuietly();
       const sv = $('#f-jsaved'); if(sv) sv.textContent = 'Saving\u2026'; clearTimeout(jtimer); jtimer = setTimeout(()=>{ const s2 = $('#f-jsaved'); if(s2) s2.textContent = 'Saved'; const pv = document.querySelector('#journal .jprev'); if(pv) pv.textContent = v.trim() ? v.replace(/\s+/g,' ').slice(0,60) + (v.length>60?'\u2026':'') : 'Add a note about the day'; }, 500); }); }
   document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
-  const nameInput = $('#f-heroname');
-  if(nameInput) nameInput.addEventListener('change', ()=>{ state.profile.name = nameInput.value.trim().slice(0,40); save(); R = compute(); });
-  const photo = $('#f-photo');
-  if(photo) photo.addEventListener('change', ()=>{ if(photo.files[0]) setPortrait(photo.files[0]); });
+  if(view==='hero') mountHeroPet();
 }
 
 /* ============ Scenery: the land behind the camp ============ */
@@ -10207,8 +10229,8 @@ function livingPet(def, up){
 
 // Its own page: it greets you when the page opens, and answers every tap. Four screen pixels for each of its own. The canvas is bigger than the button, so there is room to jump.
 const PAGE_PET = { w:72, h:68, z:4 };
-function petPortrait(box, def, up){
-  const { w, h, z } = PAGE_PET, cv = document.createElement('canvas'), g = cv.getContext('2d'), P = livingPet(def, up), y = h-P.maxY-6; let last = 0, seen = true, on = false; cv.className = 'petcv'; cv.width = w; cv.height = h; cv.style.width = w*z+'px'; cv.style.height = h*z+'px'; cv.setAttribute('aria-hidden','true');
+function petPortrait(box, def, up, z=PAGE_PET.z){
+  const { w, h } = PAGE_PET, cv = document.createElement('canvas'), g = cv.getContext('2d'), P = livingPet(def, up), y = h-P.maxY-6; let last = 0, seen = true, on = false; cv.className = 'petcv'; cv.width = w; cv.height = h; cv.style.width = w*z+'px'; cv.style.height = h*z+'px'; cv.setAttribute('aria-hidden','true');
   const paint = t => { g.clearRect(0,0,w,h); P.draw(g, t, (w-MOD_N)/2, y); }, loop = t => { if(!cv.isConnected || !seen || STILL.matches){ on = false; return; } const fps = P.busy(t) ? 24 : 12; if(t-last >= 1000/fps-4){ last = t; paint(t); } nextPicture(loop, fps); }, start = () => { if(!on && seen && !STILL.matches){ on = true; requestAnimationFrame(loop); } };
   box.innerHTML = ''; box.appendChild(cv); paint(performance.now()); start(); if(window.IntersectionObserver) new IntersectionObserver(L=>{ seen = L[L.length-1].isIntersecting; if(cv.isConnected) start(); }).observe(cv);
   if(!P.asleep(performance.now())) setTimeout(()=>P.react(performance.now()), 260);
@@ -10795,7 +10817,7 @@ function setPortrait(file){
     const S = 320, cv = document.createElement('canvas'); cv.width = cv.height = S;
     const ctx = cv.getContext('2d'), m = Math.min(img.width, img.height);
     ctx.drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, S, S);
-    state.profile.portrait = cv.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); save(); render();
+    state.profile.portrait = cv.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); save(); render(); freshHeroSheet();
   };
   img.onerror = ()=>toast('Portrait','That image could not be read. Try a JPG or PNG.','hero');
   img.src = url;
@@ -11492,6 +11514,7 @@ function cameBack(){
   if(!ready || !idle() || !mayReload(ready)) return false; location.reload(); return true;
 }
 /* ============ Events ============ */
+let dimTimer = 0;   // Skills tab: a tapped ability lights up its own skills for a moment
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.matches('.corner') && b.dataset.id===view ? 'today' : b.dataset.id;   // Friends or Settings, tapped again: back to the Quests page
@@ -11558,7 +11581,7 @@ document.addEventListener('click', e=>{
   else if(a==='pick-pet'){ if(state.profile.pet !== id) setCompanion(id); save(); render(); }
   else if(a==='edit-cond') condSheet(id);
   else if(a==='new-cond') condSheet(null);
-  else if(a==='ability'){ e.preventDefault(); const el = document.getElementById('ab-'+id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
+  else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
   else if(a==='step'){ const t = state.tasks.find(x=>x.id===id); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
   else if(a==='day'){ const n = addDays(viewDate, +b.dataset.n); if(n<=R.today){ viewDate = n; render(); } }
   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
@@ -11567,7 +11590,8 @@ document.addEventListener('click', e=>{
   else if(a==='goday'){ closeSheet(); viewDate = id; view = 'today'; skillView = null; render(); window.scrollTo(0,0); }
   else if(a==='skill'){ skillView = id; render(); window.scrollTo(0,0); }
   else if(a==='skills-back'){ skillView = null; render(); }
-  else if(a==='title'){ state.profile.title = id; save(); render(); }
+  else if(a==='title'){ state.profile.title = id; save(); render(); freshHeroSheet(); }
+  else if(a==='edit-hero') heroSheet();
   else if(a==='edit-task') taskSheet(id);
   else if(a==='new-daily') taskSheet(null, 'daily');
   else if(a==='ideas') ideasSheet(id);

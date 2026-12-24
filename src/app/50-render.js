@@ -4,10 +4,10 @@ const DESK = window.matchMedia('(min-width:1024px)');
 const DESK_SIDE = {
   today:    el => el.matches('.banner, .hero, .notes'),
   skills:   (el, i, kids) => kids[1] && kids[1].matches('.detailhead') ? i <= 4 :   // one skill: header, stats and calendar beside the list
-            el.matches('.hero, .aboxes') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.aboxes')),
+            el.matches('.aboxes'),
   boss:     el => el.matches('.arenabox, .hoard, .bosswords'),
   trophies: el => el.matches('.back, .tentbox, .medalcount, .frame.week, .skybanner') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.medalcount')),
-  hero:     el => el.matches('.profile, .stats'),
+  hero:     el => el.matches('.profile, .tentbanner'),
 };
 function deskLayout(){
   const main = $('#app main'), test = DESK_SIDE[view];
@@ -51,9 +51,6 @@ function render(){
       storeQuietly();
       const sv = $('#f-jsaved'); if(sv) sv.textContent = 'Saving\u2026'; clearTimeout(jtimer); jtimer = setTimeout(()=>{ const s2 = $('#f-jsaved'); if(s2) s2.textContent = 'Saved'; const pv = document.querySelector('#journal .jprev'); if(pv) pv.textContent = v.trim() ? v.replace(/\s+/g,' ').slice(0,60) + (v.length>60?'\u2026':'') : 'Add a note about the day'; }, 500); }); }
   document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
-  const nameInput = $('#f-heroname');
-  if(nameInput) nameInput.addEventListener('change', ()=>{ state.profile.name = nameInput.value.trim().slice(0,40); save(); R = compute(); });
-  const photo = $('#f-photo');
-  if(photo) photo.addEventListener('change', ()=>{ if(photo.files[0]) setPortrait(photo.files[0]); });
+  if(view==='hero') mountHeroPet();
 }
 

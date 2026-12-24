@@ -1,4 +1,5 @@
 /* ============ Events ============ */
+let dimTimer = 0;   // Skills tab: a tapped ability lights up its own skills for a moment
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.matches('.corner') && b.dataset.id===view ? 'today' : b.dataset.id;   // Friends or Settings, tapped again: back to the Quests page
@@ -65,7 +66,7 @@ document.addEventListener('click', e=>{
   else if(a==='pick-pet'){ if(state.profile.pet !== id) setCompanion(id); save(); render(); }
   else if(a==='edit-cond') condSheet(id);
   else if(a==='new-cond') condSheet(null);
-  else if(a==='ability'){ e.preventDefault(); const el = document.getElementById('ab-'+id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
+  else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
   else if(a==='step'){ const t = state.tasks.find(x=>x.id===id); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
   else if(a==='day'){ const n = addDays(viewDate, +b.dataset.n); if(n<=R.today){ viewDate = n; render(); } }
   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
@@ -74,7 +75,8 @@ document.addEventListener('click', e=>{
   else if(a==='goday'){ closeSheet(); viewDate = id; view = 'today'; skillView = null; render(); window.scrollTo(0,0); }
   else if(a==='skill'){ skillView = id; render(); window.scrollTo(0,0); }
   else if(a==='skills-back'){ skillView = null; render(); }
-  else if(a==='title'){ state.profile.title = id; save(); render(); }
+  else if(a==='title'){ state.profile.title = id; save(); render(); freshHeroSheet(); }
+  else if(a==='edit-hero') heroSheet();
   else if(a==='edit-task') taskSheet(id);
   else if(a==='new-daily') taskSheet(null, 'daily');
   else if(a==='ideas') ideasSheet(id);
