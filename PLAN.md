@@ -39,7 +39,7 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
   - **On display**: two plaques, three cubbies in the bookcase and a pedestal. You choose from boss trophies, tomes and decorations. Artifacts will join them.
 - **All 120 bosses.** Every boss of `BOSSES.md` is drawn, 13 or 14 in each place, always our own version with its own name and look. Each has a trophy, a relic and its own weakness, and the posters only show who lives there. The book of bosses goes place by place, yours first; places not found yet keep theirs secret. The owner found some of them a little rough: twelve were redrawn bigger and clearer (one big shape, a big face, few thin pieces). More on request.
 - **Feats of strength, all 40.** Done. A chest falls into the camp when you do something truly impressive, and the item inside joins the trophy haul in the tent. An item for every game and film on the owner's list, in five rarities, each with its goal and progress. Details further down.
-- **Recaps, monthly and yearly** (built December 24, 2026; live once merged). Details further down.
+- **Recaps, monthly and yearly**. Details further down.
 - **Smaller things with it:** Friends or Settings tapped again leads back to the quests; the map has an X at the top as well as the button below; the constellations use the 16-bit animals; the bar of the day shows little medals instead of B, S and G; campfire music on the Quests page (fire and tune made in code, so nothing to license), with its own switch in Settings.
 
 ## Next (the owner picks; one feature at a time)
