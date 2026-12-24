@@ -5,7 +5,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 `PLAN.md` says what is live, what is next and what was decided. Read it before suggesting or starting a feature.
 
 ## Rules
-- Edit only `src/`. `index.html`, `preview.html`, `sw.js` and `version.json` are built: run `./build.sh` (Git Bash).
+- Edit only `src/`. `index.html`, `preview.html`, `sw.js` and `version.json` are built: run `./build.sh` (Git Bash). It also writes the fingerprint of the script into the page: change a built file by hand and the app won't open.
 - Every push to `main` goes live within minutes. Commit and push only when the owner says to put that version online.
 - Design for iPhones of the last three to four years (375 to 440 points wide). Older and narrower phones should still work, but don't shape the design around them (owner's choice).
 - No em dashes in app text. Keep the pixel-art style and the spirit of the original.
@@ -20,6 +20,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 ## Map: `src/app/`, joined in name order into one script
 | File | What's in it |
 |---|---|
+| 04-fonts.css | The lettering, from `fonts/`. Never load anything from another site: the page policy in `build.sh` blocks it |
 | 05-styles.css, 09-page.html | Styles and the empty page |
 | 06-layout.css | Tags in the camp, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
 | 07-sheets.css | Styles for the pop-ups: X, save bar, folds, switches, welcome, First steps |
@@ -61,6 +62,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins |
 | 44-recaps.js | Recaps, in the tent as "The chronicle": `recapOf('2027-03')` or `recapOf('2027')` works one out, `monthSheet()` is the month on one page, `yearPages()` the year's pages (add one with `add(id, {...})`), `yearShow()` turns them, `recapNews()` says which one asks to be read. Only good news, never what was missed. `state.recaps.seen`: the ones opened |
 | 45-friends.js | Friend cards. `spriteData()` puts the 16-bit companion on a card as 40x40 pixels and at most 70 colours, which older versions can read too: keep it so |
+| 46-card-safety.js | What a card gives away: `cardPetName()` and `cardTitle()` leave out the names of skills people made, `aboutHealth()` keeps quests out of "Show all". `hideCards()` takes cards down and keeps trying (`state.social.gone`), `fitCard()` limits a friend’s card, `backupText()` and `cardFromBackup()` handle cards in backups, `renewCopy()` cleans the safety copy after deleting. The Privacy note |
 | 54-scenery.js | `Scenery`: sky, sun, moon, mountains, trees (`pine`, `leafy`, `shroom`, `burnt`), volcano, ground, clouds, birds, smoke, firelight. `ramp()` gives six tones of a colour, `step()` picks one with light dithering. `glow()` is for still backgrounds, `glowing()` for lights drawn every frame. Called from 55, where `THEMES` holds each boss scene's colours |
 | 29-trail.js | The trail: `STOPS` (nine places), `campAt()` ('road' while travelling), `setOut()`, `claimTrail()`, `stopState()` and `bossIn()` say who is where. A beaten place rests for seven days. `whenDay()`, `untilDay()` and `byDay()` put a day into words |
 | 54-trail-lands.js, 54-trail-lands2.js | `LANDS`: the nine places painted behind the camp. `paintLand()` in 55 picks one, and `Camp.view(place, width, hour, month)` gives a picture of it |

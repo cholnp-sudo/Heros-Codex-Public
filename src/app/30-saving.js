@@ -102,7 +102,7 @@ const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
 function readSave(raw, fromBackup){
   let s = JSON.parse(raw);
   if(!isObj(s) || (s.tasks && !Array.isArray(s.tasks)) || (s.skills && !Array.isArray(s.skills)) || (s.log && !isObj(s.log))) throw new Error('not a save');
-  if(fromBackup) s = cleanBackup(s);
+  if(fromBackup){ s = cleanBackup(s); if(isObj(s.profile) && s.profile.portrait && !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.profile.portrait)) s.profile.portrait = ''; }   // a portrait is a picture in the save, never an address
   for(const k of ['tasks','skills','conditionDefs']) if(s[k]) s[k] = Array.isArray(s[k]) ? s[k].filter(x=>isObj(x) && x.id) : undefined;
   if(s.tasks) s.tasks = s.tasks.filter(t=>t.type!=='tiers' || (Array.isArray(t.tiers) && t.tiers.length));
   for(const k of ['log','journal','conditions','amounts','pets','petNames','petPets']){ if(s[k] && !isObj(s[k])) delete s[k]; for(const d in s[k]||{}) if(s[k][d] == null) delete s[k][d]; }
@@ -164,8 +164,9 @@ let saveWarned = false;
 var dataDirty = false;
 let lastRaw = '';   // the save as this window last wrote or read it
 function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
-const storeQuietly = () => { try{ store(); }catch(e){} };
-function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ store(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
+const storeOrMakeRoom = () => { try{ store(); }catch(e){ if(!makeRoom()) throw e; store(); } };   // friends' cards never stand in the way of progress
+const storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
+function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ storeOrMakeRoom(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
 // The app is open in another window too: take over what was saved there instead of overwriting it.
 function adoptOtherWindow(){
   let raw = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
