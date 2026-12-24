@@ -5,6 +5,7 @@
 const Arena = (()=>{
   const H = 132, HOR = 74, FPS = 24, LEN = 1050, HIT = .5, PAL = 36, PN = PAL+2, { mix, css } = Scenery, WHITE = [240,244,250];
   // sky top, sky bottom, far hills, trees, ground, what the ground looks like, what grows there
+  // Bosses who came with the trail fight in front of their own place instead (54-trail-lands).
   const LAND = {
     toad:[[40,34,84],[126,134,160],[72,66,122],[48,44,84],[64,92,84],'caps','shroom'], bramble:[[62,34,60],[214,122,92],[104,66,86],[52,50,48],[104,92,52],'autumn','leafy'],
     yeti:[[28,62,110],[156,196,214],[96,130,160],[40,66,92],[204,214,228],'aurora','pine'], golem:[[52,84,116],[196,190,162],[118,122,120],[56,76,62],[108,116,72],'plain','pine'],
@@ -15,7 +16,7 @@ const Arena = (()=>{
   let W = 0, bgKey = '', team = [], boss = null, bossKey = '', queue = [], act = null, shown = null, idleAt = 0, turn = 0, hurtAt = -1e9, hurtLen = 500, lungeAt = -1e9, bits = [], running = false, seen = true, last = 0; const pals = {};
 
   function paint(){
-    const id = R.boss.def.id, key = W+id; if(key===bgKey) return; bgKey = key; const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
+    const id = R.boss.def.id, key = W+id; if(key===bgKey) return; bgKey = key; if(!LAND[id]){ bg.width = W; bg.height = H; return void bg.getContext('2d').drawImage(Camp.view(R.boss.def.place, W, 17.5), 0, 0); } const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
     bg.width = W; bg.height = H; Scenery.sky(b, W, HOR+4, top, bot, 0); b.save(); b.translate(0, D);
     Scenery.mountains(b, W, 66, far, bot, kind==='aurora' ? mix(far,WHITE,.6) : null, W, dark); if(kind==='cinder') Scenery.volcano(b, Math.round(W*.3), 19, 66, mix(far,[20,12,16],.35), dark);
     Scenery.mist(b, W, 45, 62, mix(bot,WHITE,.1), .34); const snow = kind==='aurora' && mix(near,[220,228,240],.5); if(grow==='pine' || grow==='leafy') Scenery.backwoods(b, W, 62, mix(near,far,.5), snow, dark);

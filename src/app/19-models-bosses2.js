@@ -42,24 +42,6 @@ Object.assign(MODELS, (()=>{
     return { parts:P, glow:{ g:.7+.12*w }, decals:[ { on:'robe', m:'d', test:(x,y)=>abs(((x-50)*(1-(y-60)*.005)+60)%9-4.5)<.7&&y>56 }, { on:'sash', m:'y', test:(x,y)=>hyp((x-50),((y+90)%9)-4.5)<1.7 }, { on:'page', m:'n', test:(x,y)=>(y%3.2)<.9&&(x%9)>1.4 }, { on:'jaw', m:'n', test:(x,y)=>y-b>42&&y-b<46&&((x+1)%3.4)<1.1 } ],
       eyes:[{ x:43.6, y:31.6+b, col:{ c:[196,92,255], l:[250,226,255] }, px:['.cc.','cllc','cllc','.cc.'], lid:['....','....','cccc','....'] }], mats:P=>({ g:[280,88,68], n:[P.e[0]-6,20,30], p:[44,44,84], d:[P.a[0]+6,P.a[1],P.a[2]*.62], r:[344,46,36] }) };
   }
-  function storms(f){
-    // One cloud, five heads, five kinds of weather, no agreement.
-    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), flash = max(0,sin(f*TAU*2+1));
-    const heads = [ ['s',[33,70],[16,66],[11,46],0,1], ['i',[40,64],[30,46],[29,25],1.3,1.05], ['z',[50,62],[50,42],[50,15],2.6,1.24], ['r',[60,64],[70,46],[71,25],3.9,1.05], ['v',[67,70],[84,66],[89,46],5.2,1] ], eyes = [];
-    heads.forEach(([m,a,c,h,k,z0],i)=>{
-      const x = h[0]+v(k)*2, y = h[1]+v(k+1.4)*1.5, s = z0, Z = i===2?10:i%2?4:16, q = (dx,dy)=>[x+dx*s,y+dy*s], open = max(0,v(k*1.7))*2.4;
-      P.push(T([a,[(a[0]+c[0])/2,(a[1]+c[1])/2],c,[x,y+3]],0,0,m,{z:Z,r:t=>8.4-t*3.2,tag:'neck'+i}), ...[.3,.5,.7,.88].map(t=>{ const X = lerp(lerp(a[0],c[0],t),lerp(c[0],x,t),t), Y = lerp(lerp(a[1],c[1],t),lerp(c[1],y,t),t); return E(X,Y,Z+5,3.4,1.9,4,'b'); }));
-      P.push(E(x,y,Z+8,8.6*s,7.2*s,8,m), E(x,y+5*s,Z+12,6*s,4.4*s,8,m), E(x,y+(9+open*.5)*s,Z+9,4.8*s,(2.4+open*.5)*s,6,'k'), T([q(-4.4,9.6+open),q(0,11+open),q(4.4,9.6+open)],1.7*s,1.7*s,m,{z:Z+12}), ...[-3,3].map(d=>F([q(d-1.2,7.6),q(d+1.2,7.6),q(d,11)],Z+24,'w',{bev:.8})), ...[-2,2].map(d=>E(x+d*s,y+3.6*s,Z+20,.9,.8,1,'k')));
-      for(const d of [-1,1]) P.push(...[ i===0 ? T([q(d*6,-3),q(d*11,-3),q(d*14,-7)],3*s,.6,'y',{z:Z+6}) : i===1 ? F([q(d*3,-5),q(d*7,-3.4),q(d*8,-13)],Z+6,'i',{bev:1.4}) : i===2 ? F([q(d*3,-5),q(d*7,-4),q(d*9.6,-8),q(d*8,-8.4),q(d*11,-14),q(d*5.6,-8.6),q(d*7,-8.4)],Z+6,'y',{bev:1}) : i===3 ? T([q(d*5,-4),q(d*8.4,-8),q(d*5.6,-12)],2.6*s,.7,'b',{z:Z+6}) : T([q(d*5,-4),q(d*10,-5),q(d*10,-10),q(d*6.4,-9.6)],2.2*s,.7,'b',{z:Z+6}) ]);
-      if(i===1) P.push(F([q(-2,-5),q(2,-5),q(0,-14)],Z+7,'i',{bev:1.2}));
-      const C = [[255,214,120],[150,240,255],[255,250,150],[120,190,255],[226,170,255]][i]; for(const d of [-1,1]) eyes.push({ x:x+d*3.7*s, y:y-.6*s, col:{ c:C, l:[255,255,255] }, px: d<0 ? ['c..','cl.','.cc'] : ['..c','.lc','cc.'], lid:['...','...','ccc'] });
-    });
-    // the thundercloud they all grow from
-    for(const [x,y,rx,ry,z] of [[50,80,32,13,14],[22,82,17,12,12],[78,82,17,12,12],[35,74,14,10,16],[65,74,14,10,16],[50,72,14,9,20],[10,87,10,7.6,10],[90,87,10,7.6,10],[36,86,14,9,20],[64,86,14,9,20]]) P.push(E(x+v(x)*.8,y+v(x+y)*.5,z,rx,ry,12,'a',{tag:'cloud'}));
-    for(const [x,y,s] of [[40,79,1],[62,80,-1]]) P.push(F([[x,y-6],[x+5*s,y-6],[x+2*s,y+1],[x+6*s,y+1],[x-3*s,y+14],[x,y+4],[x-3.6*s,y+4]],34,flash>.4?'z':'n',{bev:.8}));
-    for(let i=0;i<8;i++){ const q = (f*2+i*.29)%1, x = 12+i*11; P.push(T([[x,89+q*5],[x-1,92+q*5]],.9,.6,i%3?'r':'i',{z:30})); }
-    return { parts:P, glow:{ z:.58+.2*flash, i:.56, l:.9 }, decals:[ { on:'cloud', m:'c', test:(x,y)=>y>85+sin(x*.3)*2 } ], eyes, mats:P=>({ s:[36,46,54], i:[196,60,78], z:[48,92,58], r:[218,56,50], v:[276,26,50], b:[P.a[0],20,80], n:[P.a[0],22,28], y:[40,70,70] }) };
-  }
   function deep(f){
     // He wears the reef for a crown. The coral on his back lights up, spine by spine, before he takes a step.
     const w = sin(f*TAU), b = w*.8, P = [], H = (x,y)=>[x,y+b], v = k => sin(f*TAU+k), wave = i => .5+.5*sin(f*TAU-i*.8);
@@ -81,5 +63,5 @@ Object.assign(MODELS, (()=>{
       eyes:[-1,1].map(s=>({ x:50+s*9.6, y:32.8+b, col:{ c:[255,176,70], l:[255,244,190], k:[24,16,14] }, px: s<0 ? ['cc...','cclcc','.clcc'] : ['...cc','cclcc','cclc.'], lid:['.....','.....','ccccc'] })), mats:P=>({ d:[P.a[0]+10,P.a[1],P.a[2]*.64], o:[P.c[0]+6,P.c[1],P.c[2]*.78], e:[36,34,82], g:[20,98,72], m:[118,42,30], q:[96,46,38], s:[196,50,62], t:[188,56,80] }) };
   }
   const of = (f,ms,lift,fit) => ({ f, ms, lift, fit, n:64 });
-  return { boss_tower:of(tower,4400,2,1.05), boss_lich:of(lich,3800,3,1.06), boss_storms:of(storms,3200,6,1.16), boss_deep:of(deep,3600,4,1.12) };
+  return { boss_tower:of(tower,4400,2,1.05), boss_lich:of(lich,3800,3,1.06), boss_deep:of(deep,3600,4,1.12) };
 })());

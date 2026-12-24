@@ -2,6 +2,7 @@
 
   python3 tests/run.py                      all tests: prints one line, plus one for each failure
   python3 tests/run.py boss                 only tests with "boss" in the name
+  python3 tests/run.py --part 1/3           a third of the tests: start 1/3, 2/3 and 3/3 at the same time to finish sooner
   python3 tests/run.py --shot out.png       the sample app's Quests tab
   python3 tests/run.py --shot out.png "[data-act=boss]" "#sheet [data-act=relics]"     after tapping these, in order
 """
@@ -34,14 +35,18 @@ def chrome():
     return next((n for n in names if n and os.path.isfile(n)), None) or sys.exit('Chrome was not found. Set CHROME_PATH to it.')
 
 def main():
-    args, shot = sys.argv[1:], ''
+    args, shot, part = sys.argv[1:], '', {}
+    if args[:1] == ['--slow']: part, args = {'slow': 1}, args[1:]   # also name the slowest tests
+    if args[:1] == ['--part']:
+        if len(args) < 2: sys.exit(__doc__)
+        i, n = args[1].split('/'); part, args = {**part, 'part': int(i), 'parts': int(n)}, args[2:]
     if args[:1] == ['--shot']:
         if len(args) < 2: sys.exit(__doc__)
         shot = os.path.abspath(args[1]); taps.extend(args[2:])
     exe, server = chrome(), http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=ROOT)); server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f'http://localhost:{server.server_address[1]}'
-    url = base + ('/__shot' if shot else '/tests/?' + urllib.parse.urlencode({'report': 1, **({'only': ' '.join(args)} if args else {})}))
+    url = base + ('/__shot' if shot else '/tests/?' + urllib.parse.urlencode({'report': 1, **part, **({'only': ' '.join(args)} if args else {})}))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
         cmd = [exe, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--hide-scrollbars', f'--user-data-dir={profile}', f'--window-size={"500,844" if shot else "1280,1000"}']
         if hasattr(os, 'geteuid') and os.geteuid() == 0: cmd.append('--no-sandbox')   # Chrome refuses to start as root without it, as in a cloud session
@@ -50,7 +55,7 @@ def main():
             cmd.append(f'--screenshot={shot}')
         run = subprocess.Popen(cmd + [url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            if not done.wait(120): sys.exit('No answer from Chrome after two minutes.')
+            if not done.wait(240): sys.exit('No answer from Chrome after four minutes.')
             if shot: run.wait(30)
         finally:
             if run.poll() is None: run.terminate(); run.wait(10)

@@ -14,8 +14,8 @@ function tapCamp(e){
 }
 // The same places as large buttons on the Camp screen, for anyone who would rather not tap small things.
 function placesHTML(){
-  const wait = campSigns(), L = [['tent','tent'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def));
-  return `<div class="label">Places</div><div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || { name:'Decorate', icon:'brush' }; return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
+  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
+  return `<div class="label">Places</div><div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
 
 /* ---- What you have not looked at yet ---- */
 function newLook(){ state.look = { day:'', seen:{}, stars:-1, tapped:false }; }
@@ -27,7 +27,7 @@ function newInTent(){
   return tentThings().filter(([id])=>!state.look.seen[id]); }
 function sawStars(){ if(state.look.stars===R.sky.lit) return; state.look.stars = R.sky.lit; storeQuietly(); if(view==='today') Camp.mount(); }
 function campSigns(){
-  const news = newInTent(), b = bountyNow(), S = []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); return S; }
+  const news = newInTent(), b = bountyNow(), S = []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || trailNews()) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); return S; }
 
 /* ---- Decorations: a few at a time, so the camp stays easy to read ---- */
 const MAX_DECO = 6;
@@ -58,4 +58,4 @@ const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${a
 function tentTopHTML(){
   const L = tentNew.slice(0,3).map(esc), more = tentNew.length-L.length;
   return `<button class="back" data-act="tab" data-id="today">${svg('left')}Back to camp</button>
-  <section class="frame gold tentbox"><div class="in"><div id="tentslot" role="img" aria-label="Inside your tent, lit by a lantern"></div>${L.length ? `<p class="tentnews"><b>New:</b> ${L.join(', ')}${more>0 ? ` and ${more} more` : ''}</p>` : ''}</div></section>`; }
+  <section class="frame gold tentbox"><div class="in"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div>${trailBarHTML()}<button class="vow trailbar" data-act="displays">${svg('trophy')}<span class="vm"><b>On display</b><small>Choose what hangs on the wall and stands on the shelves</small></span><em>Arrange${svg('right')}</em></button>${L.length ? `<p class="tentnews"><b>New:</b> ${L.join(', ')}${more>0 ? ` and ${more} more` : ''}</p>` : ''}</div></section>`; }

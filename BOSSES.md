@@ -3,7 +3,7 @@
 This file is the running list of weekly bosses inspired by the games, books and films the owner loves: **add one here whenever the owner names it.** No personal details: this file is public.
 
 - **114 bosses from 35 worlds.** All drafts: the owner picks. The owner named Sauron, Vecna, Tiamat, King Ghidorah, Godzilla and Radon; the rest are suggestions.
-- ★ marks the 31 suggested first, most of all for how well they would look as pixel art and how different they are from each other.
+- ★ marks the 31 that were suggested first (all are drawn by now), most of all for how well they would look as pixel art and how different they are from each other.
 - **Always our own version** in the app: our name, our shape and our colours. Never copy game art, logos, music or quotes. The original's name stays in this file and never appears in the app. Even a new name isn't enough if the drawing is a copy, so change the look too.
 - Every boss stands for an excuse, like the six the app has now. That is what makes them ours.
 - No late story twists in this list. Keep it that way, above all for the newest games.
@@ -12,7 +12,191 @@ This file is the running list of weekly bosses inspired by the games, books and 
 ## Choosing your boss
 Built: the bounty board (`src/app/25-bounty.js`). How it works is in `PLAN.md`.
 
-**Drawn so far:** Sauron, Vecna, Tiamat and Godzilla, as our own versions. More come in batches, as with the companions. The app's first six stay.
+**Drawn:** all 120, the ones below plus the app's first six, 13 or 14 for every place. New ideas can still be added.
+
+## Where each boss lives
+Approved by the owner, for the trail (see `PLAN.md`). The owner asked for this order: group every boss by how it will look, then pick the places that fit, 5 to 9 of them, with about the same number of bosses in each and no game keeping to itself.
+
+All 114 bosses below plus the app's first six make 120, in nine places of 13 or 14. **Bold** is already in the app. When a boss is added to this file, give it a place here too.
+
+**The Wildwood** (14), old forest and mire: beasts, roots, mushrooms and mud: **Bramblehide**, **Bogbelly**, **The Ape That Got Up Again**, **The Deer Skull in the Woods**, **The Three Ladies of the Bog**, **The Sweet Old Hag**, **The Merry Mudknight**, **The Boss of the Swamp**, **The Serpent of Changing Colours**, **The Flower with a Temper**, **The Overgrown One**, **The Root Biter**, **The Three on Their Thrones**, **The Sleeping Giant**.
+
+**The Long Shore** (13), beach, cliffs and open sea: crabs, sea monsters and wrecks: **The Old King of the Deep**, **The Crab Under the Pier**, **The Light in the Fog**, **The Loudest Band Below**, **The Emperor of Claws**, **The Drifting Deep**, **The Tyrant of the Sea**, **The Drinker of Hours**, **The Hermit Crab You Can't See**, **The Shepherd with One Eye**, **The Boiling Falls**, **The Crawling Mountain**, **The Bird That Blots Out the Sun**.
+
+**The Amber Dunes** (13), desert and dry plains: bones, ruins, arenas and running sand: **The Bottomless Worm**, **The Spinning Skeleton**, **The Thief of Time**, **The Lion of the High Plain**, **The Runaway Bell**, **The Storm on the Plains**, **The General on the Small Horse**, **The Champion of the Arena**, **The Judge at the Gate**, **The Floating Mask**, **The Goat with the Scales**, **The Endless Appetite**, **The Old Machine**.
+
+**The Cinderlands** (13), volcanoes, forges and lava: fire and smoke: **Cinderjaw**, **The Lord of the Lidless Tower**, **The King of the Skies**, **The Ember Colossus**, **The Lord Beyond the Gate**, **The Shadow Under the Bridge**, **The Devil with a Contract**, **The Forge That Woke Up**, **The Uninvited Guest**, **The Burning Octopus**, **The Dragon on the Gold**, **The Wind over the Volcano**, **The Mask of Flames**.
+
+**The Frostgate** (13), snow, ice and long nights: white beasts and northern riders: **Rimehowl**, **The Old Bear of the North**, **The Frozen Colossus**, **The Last Giant of the Snow**, **The Fog on the Ice**, **The Worm in the Blizzard**, **The Lady in the Cold Mansion**, **The Pale Wolf**, **The Winter Rider**, **The Man Who Feels Nothing**, **The Wolf Who Broke the World**, **The Giant Who Hits You into the Sky**, **The Queen of the Winged Guard**.
+
+**The Thunder Peaks** (13), bare crags, high bridges and lightning: most of the dragons: **The Queen of Five Storms**, **The Three-Crowned Storm**, **The Lightning on the Mountain**, **The Tired Thunderer**, **The World-Eater's Shadow**, **The Crossroads Griffin**, **The Chained Wing**, **The Gatekeeper with the Golden Cane**, **The Mountain of Storms**, **The Bridge Dragon**, **The Beast That Grows Back**, **The Black Dragon with Three Heads**, **The White Snake of the Valley**.
+
+**The Glowing Deep** (13), caverns with crystals and glowworms: eyes, tentacles, webs and jelly: **Gravelgut**, **The Wall That Walks**, **The Mother of Webs**, **The Hollow World**, **The Court of Eyes**, **The Thinker with Tentacles**, **The Tidy Cube**, **The Thousand Cuts**, **The Keeper of Lamps**, **The One That Listens**, **The Watching Eye**, **The Prince of Two Minds**, **The Crowned Slime**.
+
+**The Hollow Keep** (14), a ruined castle under a pale moon: the dead, knights and cursed royals: **The Hollow King**, **The Whispering Lich**, **The Borrowed Armor**, **The Hound of Three Minds**, **The One Who Paints the Numbers**, **The Skull at the Door**, **The Queen of the Last Floor**, **The Undefeated Swordswoman**, **The Rider at Midnight**, **The Lord of the Long Spear**, **The Count in the Fog**, **The King in the Tall Helmet**, **The Crown with No Face**, **The Lady of Paper Moths**.
+
+**The Restless City** (14), rooftops, lanterns, gears and a midnight fair: masks, machines, duellists and tricksters: **The Man in the Mask**, **The Polite Conqueror**, **The Clinging Shadow**, **The Clockwork Pair**, **The Laughing Needle**, **The Keeper of the Schedule**, **The Professor with Too Many Arms**, **The Twice-Tall Wall**, **The One-Chance Needle**, **The Fickle Heart**, **The Midnight Ringmaster**, **The Duellist in the Robe**, **The Six Straw Hats**, **The Thing in the Sewer**.
+
+**Every place has all its bosses.** More can be added to any place.
+
+## Weak to and resists
+The owner's idea. Every boss is weak to one attribute and resists another. Quests of a skill with the first attribute do 20% more damage to it, quests with the second 10% less. Spread evenly: each attribute is a weakness of 19 to 22 bosses and a resistance of 17 to 23, and in every place each one turns up at least once, so there is always somewhere your habits shine. A new boss needs a line here.
+
+### The Wildwood
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| Bogbelly | **Strength** | A body on the move never waits for tomorrow | Charisma | His promises are smoother than yours |
+| Bramblehide | **Intelligence** | Think an excuse through and it falls apart | Dexterity | Thorns catch quick fingers |
+| The Deer Skull in the Woods | **Wisdom** | A calm mind finds the path | Strength | Roots don't mind how hard you pull |
+| The Three Ladies of the Bog | **Charisma** | Good company drowns out three sour voices | Wisdom | They were cunning before you were born |
+| The Sweet Old Hag | **Constitution** | A well-fed body can say no thank you | Charisma | Nobody is sweeter than she is |
+| The Merry Mudknight | **Dexterity** | Tidy hands clear a mess bit by bit | Constitution | Mud is his idea of a bath |
+| The Boss of the Swamp | **Strength** | Swim, and the current stops deciding | Wisdom | You can't out-relax him |
+| The Serpent of Changing Colours | **Wisdom** | A settled mind ignores the colours | Dexterity | It moves first |
+| The Flower with a Temper | **Charisma** | A kind word is all the spring it needs | Intelligence | It does not listen to reason |
+| The Overgrown One | **Constitution** | Clean living leaves mushrooms nowhere to grow | Strength | All that fungus is a cushion |
+| The Ape That Got Up Again | **Constitution** | Get up one more time than he does | Strength | He has been knocked down by better |
+| The Root Biter | **Intelligence** | Do the sums on one small bad habit | Constitution | It can stomach anything |
+| The Three on Their Thrones | **Dexterity** | They bow to practice | Intelligence | They have seen every plan |
+| The Sleeping Giant | **Strength** | One good heave and he is up | Wisdom | Deep thoughts put him back to sleep |
+
+### The Long Shore
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| The Old King of the Deep | **Constitution** | Small steady waves wear down any mountain | Strength | He is the size of an island |
+| The Loudest Band Below | **Intelligence** | A focused mind can't hear them | Charisma | They own the stage |
+| The Emperor of Claws | **Dexterity** | Step around him while the claws argue | Strength | Two claws, both stronger than yours |
+| The Drifting Deep | **Strength** | Stand up and the dream is over | Constitution | Nobody rests better than it does |
+| The Tyrant of the Sea | **Constitution** | Keep swimming and the harbour gets closer | Intelligence | It is bigger than any plan |
+| The Drinker of Hours | **Intelligence** | A plan pours the hours back | Dexterity | All those eyes follow quick hands |
+| The Hermit Crab You Can't See | **Charisma** | It only takes one friend who notices | Dexterity | Hard to catch what you can't see |
+| The Crab Under the Pier | **Dexterity** | Slip in between two tides | Constitution | It has all the time in the world |
+| The Light in the Fog | **Wisdom** | Notice the hook and the light is just a light | Charisma | It looks so friendly |
+| The Shepherd with One Eye | **Dexterity** | Hide under a sheep, as others have | Strength | He rolls boulders for fun |
+| The Boiling Falls | **Charisma** | Talk about it and the steam goes out | Wisdom | Too loud to hear anything calm |
+| The Crawling Mountain | **Intelligence** | Its weak spots glow, if you look | Constitution | It outlasts most visitors |
+| The Bird That Blots Out the Sun | **Wisdom** | Keep your feet on the ground | Dexterity | Nothing is quicker in the air |
+
+### The Amber Dunes
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| The Bottomless Worm | **Strength** | Climb: the sand only slides so fast | Intelligence | The longer you think, the deeper you sink |
+| The Spinning Skeleton | **Constitution** | Outlast the spin | Dexterity | It turns faster than you do |
+| The Storm on the Plains | **Dexterity** | Working hands draw the lightning | Intelligence | It is always waiting for a better idea |
+| The Thief of Time | **Intelligence** | He can't steal an hour that has a plan | Constitution | He can wait forever |
+| The General on the Small Horse | **Charisma** | Ask for help and the load is shared | Strength | He carries more than anyone |
+| The Lion of the High Plain | **Strength** | Meet it head on | Dexterity | It sees everyone who sneaks |
+| The Champion of the Arena | **Wisdom** | The best ones are still learning | Strength | He won his belt this way |
+| The Judge at the Gate | **Wisdom** | Be fair to yourself and the gate opens | Charisma | It has heard every plea |
+| The Floating Mask | **Intelligence** | One new idea cracks the old metal | Wisdom | It has the older sayings |
+| The Goat with the Scales | **Constitution** | Steady days need no balancing | Intelligence | It always wins on the numbers |
+| The Runaway Bell | **Dexterity** | Quick hands catch it before it rings | Charisma | You can't talk over a bell |
+| The Endless Appetite | **Constitution** | A proper meal beats one more snack | Wisdom | You can't reason with a stomach |
+| The Old Machine | **Charisma** | It has no answer to real company | Dexterity | Its beam follows anything quick |
+
+### The Cinderlands
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| Cinderjaw | **Dexterity** | Hands that finish things empty its hoard | Strength | Its scales have seen hammers before |
+| The Lord of the Lidless Tower | **Strength** | He has no defence against somebody who sets off | Intelligence | He has watched every plan being made |
+| The Devil with a Contract | **Intelligence** | Read the small print | Charisma | He invented charm |
+| The Forge That Woke Up | **Wisdom** | Calm works without a deadline | Strength | It was made by hammering |
+| The King of the Skies | **Strength** | You were strong enough without the gear | Dexterity | Good luck catching it |
+| The Uninvited Guest | **Charisma** | A friendly no, and it flies on | Constitution | It never tires of dropping in |
+| The Burning Octopus | **Dexterity** | Free one arm at a time | Constitution | It has been on fire for years |
+| The Ember Colossus | **Constitution** | A bit each day, and it goes out | Intelligence | It looks bigger the longer you study it |
+| The Lord Beyond the Gate | **Wisdom** | A calm head sees which fire is real | Charisma | He does not do deals |
+| The Shadow Under the Bridge | **Constitution** | One more step, and then one more | Dexterity | The whip is faster |
+| The Dragon on the Gold | **Charisma** | He loves to be talked to | Wisdom | He has more patience than a mountain |
+| The Wind over the Volcano | **Constitution** | A steady pace beats a rush at the end | Dexterity | It lives in a hurry |
+| The Mask of Flames | **Charisma** | Tell one person and the mask cracks | Wisdom | It hides its thoughts well |
+
+### The Frostgate
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| Rimehowl | **Constitution** | A good night's sleep is stronger than any howl | Strength | Fur as thick as a wall |
+| The Frozen Colossus | **Strength** | Moving is what warms you up | Constitution | It can stay cold longer than you can |
+| The Last Giant of the Snow | **Charisma** | He only ever needed company | Constitution | He has kept going for an age |
+| The Fog on the Ice | **Intelligence** | Draw a map and the fog matters less | Dexterity | You can't be quick on ice |
+| The Worm in the Blizzard | **Wisdom** | Notice the circle and you can leave it | Intelligence | Round and round go the thoughts |
+| The Lady in the Cold Mansion | **Wisdom** | A kind no is still kind | Charisma | She is a perfect host |
+| The Old Bear of the North | **Strength** | Throw off the blankets | Constitution | He sleeps all winter |
+| The Pale Wolf | **Charisma** | Even wolves have packs | Wisdom | He has thought about it, alone, for years |
+| The Winter Rider | **Intelligence** | Write the hundred things down and they stop chasing | Dexterity | You can't outrun a ghost horse |
+| The Man Who Feels Nothing | **Dexterity** | One small thing, placed just right | Strength | He does not even blink |
+| The Wolf Who Broke the World | **Constitution** | Small bites, every day | Charisma | He does not come when called |
+| The Giant Who Hits You into the Sky | **Dexterity** | The second time, you know when to duck | Strength | Do not try to out-hit him |
+| The Queen of the Winged Guard | **Dexterity** | Practice makes mistakes smaller | Intelligence | She knows what you will do next |
+
+### The Thunder Peaks
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| The Queen of Five Storms | **Wisdom** | One thing at a time, and she has four heads too many | Charisma | Five heads, all talking over you |
+| The Three-Crowned Storm | **Constitution** | Rest answers all three heads | Intelligence | Each head has an argument ready |
+| The Mountain of Storms | **Intelligence** | Sort the storm into a list | Strength | It has more arms than you |
+| The Lightning on the Mountain | **Strength** | Mountains are climbed with legs | Dexterity | You can't dodge lightning |
+| The Tired Thunderer | **Charisma** | He would rather be heard than hit | Strength | That hammer is not for show |
+| The World-Eater's Shadow | **Wisdom** | Know why you do it and it has nothing to say | Intelligence | It wins every debate about the point of things |
+| The Bridge Dragon | **Constitution** | Steady habits don't run hot and cold | Wisdom | It changes its mind before you settle yours |
+| The Crossroads Griffin | **Dexterity** | A quick hand finds the gap in its temper | Charisma | It is not in the mood |
+| The Chained Wing | **Strength** | Chains break when you pull | Dexterity | The chains are quicker than you |
+| The Beast That Grows Back | **Intelligence** | Find out why it comes back | Constitution | It heals faster than you do |
+| The Black Dragon with Three Heads | **Dexterity** | One job, done carefully | Constitution | Three heads take turns getting tired |
+| The Gatekeeper with the Golden Cane | **Charisma** | A friend's cheer is louder than his sneer | Wisdom | He sounds so very sensible |
+| The White Snake of the Valley | **Strength** | Move first | Wisdom | It is the master of sitting still |
+
+### The Glowing Deep
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| Gravelgut | **Strength** | Stand up, that is all it takes | Constitution | It can sit for an age |
+| The Mother of Webs | **Dexterity** | Undo one thread, then the next | Strength | Pull, and you stick faster |
+| The Hollow World | **Wisdom** | Notice the hour and it stops falling in | Intelligence | It swallows plans whole |
+| The Wall That Walks | **Intelligence** | Count back from the deadline | Strength | It is a wall |
+| The Court of Eyes | **Charisma** | Ask them nicely to take a vote | Intelligence | It has seen every side already |
+| The Thinker with Tentacles | **Strength** | Get out of your head and into your legs | Intelligence | It eats thoughts |
+| The Tidy Cube | **Dexterity** | Tidy one corner and call it done | Constitution | It digests anything |
+| The Thousand Cuts | **Constitution** | Tough skin shrugs off little things | Dexterity | There is always another tentacle |
+| The Keeper of Lamps | **Wisdom** | You can begin in the dark | Dexterity | It has more hands than you |
+| The One That Listens | **Charisma** | Speak up | Wisdom | It is better at silence than you |
+| The Watching Eye | **Wisdom** | It matters less what they think | Charisma | It lives on opinions |
+| The Prince of Two Minds | **Intelligence** | Settle the argument on paper | Charisma | Charm one head and the other sulks |
+| The Crowned Slime | **Constitution** | Healthy habits are hard to sink into | Strength | Punching jelly only makes it wobble |
+
+### The Hollow Keep
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| The Hollow King | **Dexterity** | Make one thing, however small | Intelligence | He has better plans than you |
+| The Whispering Lich | **Charisma** | A shared secret loses its power | Intelligence | He has read everything |
+| The Borrowed Armor | **Wisdom** | Know your worth and the suit falls open | Strength | It is a very thick suit |
+| The Skull at the Door | **Constitution** | Be asleep before it knocks | Dexterity | Those two loose hands are quick |
+| The Queen of the Last Floor | **Strength** | One more flight of stairs | Charisma | She has never smiled at anyone |
+| The Undefeated Swordswoman | **Wisdom** | Losing is how you learn | Dexterity | Nobody is better with a blade |
+| The Hound of Three Minds | **Intelligence** | A list tells all three heads where to go | Constitution | One head always stays awake |
+| The Rider at Midnight | **Constitution** | Go to bed, he hates that | Wisdom | He knows it is late, and does not care |
+| The Lord of the Long Spear | **Charisma** | One honest talk gets past the spears | Strength | You can't push through a wall of points |
+| The Count in the Fog | **Constitution** | Early nights and garlic | Charisma | Seven hundred years of good manners |
+| The King in the Tall Helmet | **Intelligence** | He can't copy an idea of your own | Dexterity | He copies every move |
+| The Crown with No Face | **Strength** | No one could, so be the one who does | Constitution | There is nobody in there to wear out |
+| The One Who Paints the Numbers | **Dexterity** | Pick up a brush yourself | Wisdom | She has counted more years than you |
+| The Lady of Paper Moths | **Dexterity** | Practice keeps the hands young | Intelligence | You can't tell which moth is real |
+
+### The Restless City
+| Boss | Weak to (+20%) | | Resists (-10%) | |
+|---|---|---|---|---|
+| The Clockwork Pair | **Charisma** | Ask somebody to dance | Dexterity | They never miss a step |
+| The Laughing Needle | **Wisdom** | Mean what you say and she stops laughing | Charisma | She has a joke for everything |
+| The Keeper of the Schedule | **Intelligence** | Find the ten free minutes | Constitution | Clocks don't get tired |
+| The Man in the Mask | **Wisdom** | One honest look in the mirror | Charisma | He could sell you your own shoes |
+| The Professor with Too Many Arms | **Charisma** | Let somebody help | Intelligence | He has a degree in this |
+| The Twice-Tall Wall | **Strength** | Walls are for climbing | Wisdom | You can't wait for a wall to leave |
+| The One-Chance Needle | **Dexterity** | Practice gives you a hundred chances | Strength | Too thin to hit |
+| The Fickle Heart | **Constitution** | A habit does not need to feel like it | Wisdom | It has never thought anything through |
+| The Midnight Ringmaster | **Intelligence** | Decide what good enough looks like | Dexterity | He juggles fire |
+| The Duellist in the Robe | **Wisdom** | The only one to beat is yesterday's you | Dexterity | Four arms, four swords |
+| The Polite Conqueror | **Strength** | Stand your ground | Intelligence | He is six moves ahead |
+| The Six Straw Hats | **Constitution** | One after another suits you fine | Strength | There are six of them |
+| The Thing in the Sewer | **Charisma** | Good friends know who you are | Constitution | Whatever you wear down grows back |
+| The Clinging Shadow | **Intelligence** | Learn what wakes it and it loses its grip | Strength | Pulling makes it cling |
 
 ## Hollow Knight
 | Boss | Our version | How it looks | The excuse it stands for | Trophy |
