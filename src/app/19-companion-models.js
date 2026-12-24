@@ -2,7 +2,7 @@
 // Redrawn companions are small models made of lit shapes, drawn as 48x48 pixels with six tones per colour. A sprite listed in MODELS uses its model
 // everywhere (air: it hovers, so its shadow stays on the ground); the rest keep their pixel grid from 15. To redraw one, add a function here that takes f (0 to 1, a point in its movement) and returns its shapes.
 // Space is 100x100 with the ground near 95. Colour letters are the ones in SPR, so shiny and custom colours carry over. mats() adds colours made from those.
-// Friend cards and the star map still use the old grid: sprSVG(name, { flat:true }).
+// Friend cards still use the old grid: sprSVG(name, { flat:true }).
 const MOD_N = 48, MOD_TONES = 6;
 const MODKIT = (()=>{
   const TAU = Math.PI*2, sin = Math.sin, cos = Math.cos, rad = d => d*Math.PI/180, lerp = (a,b,t)=>a+(b-a)*t;

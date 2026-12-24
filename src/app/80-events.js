@@ -1,7 +1,7 @@
 /* ============ Events ============ */
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
-  const a = b.dataset.act, id = b.dataset.id;
+  const a = b.dataset.act, id = b.matches('.corner') && b.dataset.id===view ? 'today' : b.dataset.id;   // Friends or Settings, tapped again: back to the Quests page
   if(opened && !$('#sheet') && (adoptOtherWindow() || newDay())) return toast('Page refreshed', 'Tap again to continue.', 'sun');   // the page was out of date, so this tap could have gone to the wrong day
   if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
   else if(a==='toggle'){ const t = state.tasks.find(x=>x.id===id), cur = ((state.log[viewDate]||{})[id])||0, k = viewDate, pt = winPoint(b, e);
@@ -15,6 +15,7 @@ document.addEventListener('click', e=>{
     if(off) sfx('undo'); else if(amt > cur) questWin(pt, id);
     if(!off && t.log && amt===topTier(t)) logSheet(id, viewDate); }
   else if(a==='sound'){ state.settings = Object.assign({}, state.settings, { sound: !soundOn() }); save(); render(); sfx('medal'); }
+  else if(a==='hearth'){ state.settings = Object.assign({}, state.settings, { hearth: !hearthOn() }); save(); render(); sfx('tap'); }
   else if(a==='log-amt'){ logSheet(id, viewDate); }
   else if(a==='cond'){ const on = state.conditions[viewDate] || []; const i = on.indexOf(id); if(i>=0) on.splice(i,1); else on.push(id); if(on.length) state.conditions[viewDate] = on; else delete state.conditions[viewDate]; condOpen = true; save(); render(); }
   else if(a==='gather') gather();
@@ -40,6 +41,7 @@ document.addEventListener('click', e=>{
   else if(a==='tentscene') tapTent(e);
   else if(a==='trail') trailSheet();
   else if(a==='displays') displaySheet();
+  else if(a==='recap') openRecap(id);
   else if(a==='feat') featSheet(id);
   else if(a==='feat-open') openChest();
   else if(a==='decorate') decorateSheet();
@@ -102,7 +104,7 @@ function checkForUpdate(manual){
   if(DEMO || location.protocol!=='https:'){ if(manual) toast('Updates','Updates only apply to the installed app.','shield'); return; }
   fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r=>r.json()).then(v=>{
     if(v && v.version && v.version !== APP_VERSION){
-      if(manual || (!document.getElementById('sheet') && mayReload(v.version))){
+      if(manual || (!document.getElementById('sheet') && !$('.yearbook') && mayReload(v.version))){
         toast('Updating','Loading the newest version\u2026','star');
         const go = ()=>setTimeout(()=>location.reload(), 600);
         if(navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r ? r.update().then(go, go) : go(), go); else go();

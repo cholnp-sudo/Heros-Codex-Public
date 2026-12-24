@@ -131,8 +131,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 @keyframes stamp{from{transform:scale(2.6) rotate(-18deg);opacity:0}}
 .skyart{position:relative;display:inline-grid;place-items:center;flex:none}
 .skyart>svg{grid-area:1/1;image-rendering:pixelated}
-.skyart>svg:first-child{opacity:.13;filter:grayscale(1) sepia(1) hue-rotate(185deg) saturate(3.2) brightness(.95)}
-.skyart.full>svg:first-child{opacity:.55}
+.skyart>svg:first-child{opacity:.3}
+.skyart.full>svg:first-child{opacity:.8}
 .skymap{position:relative;overflow:hidden;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px 6px 34px;border:1px solid var(--line-hi);background:radial-gradient(120% 40% at 70% 30%,rgba(110,90,200,.35),transparent),radial-gradient(100% 30% at 20% 75%,rgba(50,110,190,.3),transparent),linear-gradient(180deg,#0a0e22,#141a3c 60%,#1c1f44)}
 .skymap.solo{display:grid;grid-template-columns:1fr;place-items:center;padding:16px}
 .skymap .dust{position:absolute;inset:0;width:100%;height:100%}
@@ -224,8 +224,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .daybar .dnext b{color:var(--fg)}
 .track{grid-column:1/-1;position:relative;margin:4px 4px 0;height:26px;display:grid;align-items:center}
 .track .bar{height:12px}
-.track .coin{position:absolute;top:0;width:26px;height:26px;margin-left:-13px;font-size:11px;transition:filter .3s;box-shadow:0 0 0 2px var(--panel),inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35)}
-.track .coin:not(.hit){background:#2b2320;color:var(--muted);box-shadow:0 0 0 2px var(--panel),inset 0 0 0 1px var(--line-hi)}
+.track .pin{position:absolute;top:-2px;width:24px;height:28px;margin-left:-12px}.track .pin svg{display:block;filter:brightness(.7) saturate(.85);transition:filter .3s}
+.track .pin.hit svg{filter:drop-shadow(0 0 5px rgba(255,214,120,.75))}
 .qhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:-8px}
 .qhead h2{font-size:18px}
 .qhead span{font-size:14px;color:var(--muted)}

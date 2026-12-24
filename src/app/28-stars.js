@@ -23,11 +23,14 @@ function skyState(gold){
 }
 const starDay = i => R.sky.gold[i - state.sky.extra] || '';   // the gold day behind a star
 
+// The animals are the 16-bit companions, painted in night blue: every tone of the drawing becomes a tone of the sky.
+const skyFrame = id => modelFrame(skyById(id).sprite||id, 0), NIGHT = ['#141c48','#1f2b66','#33448c','#5068b4','#7f98dc','#b4c6f6','#e2eaff'];
+const skyBody = {}, skyPaths = id => { if(skyBody[id]) return skyBody[id]; const F = skyFrame(id), eyes = new Map(F.open.map(([x,y,c])=>[x+','+y, parseInt(c.slice(3,5),16)>120 ? NIGHT[6] : NIGHT[0]])); return skyBody[id] = pixelPaths(F.out.map(([x,y,,t])=>[x, y, eyes.get(x+','+y) || NIGHT[t+1]])); };
 // The stars sit on the tips of the creature's outline, found by always taking the point furthest from the ones already chosen.
 const starMemo = {};
 function starPoints(id){
-  if(starMemo[id]) return starMemo[id]; const c = skyById(id), g = hdGrid(c.sprite||id), solid = (x,y)=>(g[y]||[])[x] && g[y][x]!=='.', edge = [];
-  for(let y=0;y<SPR_N;y++) for(let x=0;x<SPR_N;x++) if(solid(x,y) && !(solid(x-1,y)&&solid(x+1,y)&&solid(x,y-1)&&solid(x,y+1))) edge.push([x,y]);
+  if(starMemo[id]) return starMemo[id]; const c = skyById(id), F = skyFrame(id), body = new Set(F.out.map(p=>p[0]+','+p[1])), solid = (x,y)=>body.has(x+','+y), edge = [];
+  for(const [x,y] of F.out) if(!(solid(x-1,y)&&solid(x+1,y)&&solid(x,y-1)&&solid(x,y+1))) edge.push([x,y]);
   const cx = edge.reduce((a,p)=>a+p[0],0)/edge.length, cy = edge.reduce((a,p)=>a+p[1],0)/edge.length, far = (p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
   const pick = [edge.reduce((a,p)=>far(p,[cx,cy])>far(a,[cx,cy])?p:a)];
   while(pick.length < c.n) pick.push(edge.reduce((a,p)=>{ const d = Math.min(...pick.map(q=>far(p,q))); return d>a[1] ? [p,d] : a; }, [edge[0],-1])[0]);
@@ -39,7 +42,7 @@ function skyArt(id, lit, width){
   const c = skyById(id), P = starPoints(id), full = lit>=c.n, px = [], L = full ? '#8fb0ff' : '#5b76c0';
   for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<lit)) starLine(P[i],P[j]).forEach(([x,y])=>px.push([x,y,L])); }
   P.forEach(([x,y],i)=>{ if(i<lit){ for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) px.push([x+a,y+b,full?'#ffe9a0':'#d9ad55']); px.push([x,y,'#ffffff']); } else for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) px.push([x+a,y+b,'#8296d8']); });
-  return `<span class="skyart ${full?'full':''}" style="width:${width}px;height:${width}px">${sprSVG(c.sprite||id, { width, flat:true })}<svg viewBox="-1 -1 ${SPR_N+2} ${SPR_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg></span>`;
+  return `<span class="skyart ${full?'full':''}" style="width:${width}px;height:${width}px"><svg viewBox="-1 -1 ${MOD_N+2} ${MOD_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${skyPaths(id)}</svg><svg viewBox="-1 -1 ${MOD_N+2} ${MOD_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg></span>`;
 }
 function skyChipHTML(){ const p = R.sky.cur; return `<button class="eggchip ${R.sky.lit?'warm':''}" data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}"><span>${svg('star')}<b class="num">${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></span></button>`; }
 function skyBannerHTML(){ const p = R.sky.cur || R.sky.plan[R.sky.plan.length-1]; return `<button class="vow skybanner" data-act="sky">${skyArt(p.id, p.lit, 52)}<span class="vm"><b>The star map</b><small>${R.sky.cur ? `${skyById(p.id).name}: ${p.lit} of ${p.n} stars` : 'Every constellation is finished'} · ${R.sky.n} of ${SKY.length} complete</small></span><em>Open${svg('right')}</em></button>`; }

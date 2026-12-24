@@ -26,7 +26,7 @@ function renderTabs(){
 // Friends and Settings live in the top corners, on every page.
 const PAGE_NAME = { today:'Hero’s Codex', skills:'Skills', boss:'Boss', trophies:'Your tent', friends:'Friends', hero:'Hero', settings:'Settings' };
 function cornersHTML(){
-  const news = !!soc().unread, b = (id, icon, label, dot) => `<button class="corner" data-act="tab" data-id="${id}" aria-label="${label}" ${view===id ? 'aria-current="page"' : ''}>${svg(icon)}${dot ? '<i></i>' : ''}</button>`;
+  const news = !!soc().unread, b = (id, icon, label, dot) => `<button class="corner" data-act="tab" data-id="${id}" aria-label="${view===id ? 'Back to quests' : label}" ${view===id ? 'aria-current="page"' : ''}>${svg(icon)}${dot ? '<i></i>' : ''}</button>`;
   return `<header class="corners">${b('friends','users', news ? 'Friends: new thumbs up' : 'Friends', news)}<span class="${view==='today'?'brand':''}">${PAGE_NAME[view]}</span>${b('settings','gear','Settings')}</header>`;
 }
 let lastPage = '';
@@ -37,7 +37,7 @@ function render(){
   const html = view==='today' ? viewToday() : view==='skills' ? viewSkills() : view==='boss' ? viewBoss() : view==='trophies' ? viewTrophies() : view==='friends' ? viewFriends() : view==='settings' ? viewSettings() : viewHero();
   const page = view+'|'+(skillView||''), fresh = lastPage && page!==lastPage; lastPage = page;
   $('#app').innerHTML = `${cornersHTML()}<main class="wrap ${fresh?'enter':''}">${html}</main>`;
-  deskLayout();
+  Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
   campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); } if(view==='trophies') Tent.mount(); if(view==='boss') Arena.mount(); else Arena.rest();
   const cd = $('#conds'); if(cd) cd.addEventListener('toggle', ()=>{ condOpen = cd.open; });
