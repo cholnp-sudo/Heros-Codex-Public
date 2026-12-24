@@ -102,7 +102,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **The quests show first**, and the camp is drawn a moment later in its own space.
   - Tried: 16 ways it can go wrong (`tests/updates.py`), moving from the version before, and going back to it. The owner tried it on an iPhone and it works.
   - Left out: making the code smaller (saves about 12%), keeping the drawings in files of their own (they could go missing offline), and going back to an older version after a crash (it could drop things a newer one had added).
-- **Titles that come with a feat** (built, not online yet). Each of the 40 feats gives a title of its own, approved by the owner; the list is in `FEATS.md`. It shows when the chest opens, with a button to wear it. Later it can be picked on the Hero tab or from the item in the tent. A feat you haven't done yet says which title it brings. They work for chests opened before, and don't count for the achievements for 5, 10 and 15 titles.
+- **Titles that come with a feat** (live since 2026-12-24). Each of the 40 feats gives a title of its own, approved by the owner; the list is in `FEATS.md`. It shows when the chest opens, with a button to wear it. Later it can be picked on the Hero tab or from the item in the tent. A feat you haven't done yet says which title it brings. They work for chests opened before, and don't count for the achievements for 5, 10 and 15 titles.
 
 ## Questions for the owner
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
