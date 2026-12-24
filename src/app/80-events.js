@@ -108,8 +108,8 @@ function startApp(){
     checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
   window.addEventListener('online', ()=>hideCards());
   window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
-  render(); const synced = loadIssue || firstRun ? null : healthFromAddress();   // told after the news, so nothing covers it
-  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); if(synced) tellSync(synced); else backFromSync(); }
+  render();
+  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }   // a sync that waits for you comes before the news, which wait for the next opening
   setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
 if(openSave()){ startApp(); note('opened'); } else rescueScreen();
