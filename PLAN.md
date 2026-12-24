@@ -59,6 +59,8 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - Ideas: keep finished frames between screens (the camp, tent, map and arena each make their own), work frames out in quiet moments, stop every animation that is out of sight, drop pictures nobody has looked at for a while. The map already makes only one new frame at a time.
 - The tests take about 90 seconds, mostly for the same reason, so they gain too.
 - **First round done** with the new bosses: working out one frame costs about a third less, and all pictures are exactly the same as before.
+- **Second round done** (December 2026), after the recaps. Lamps, flames and the sign over a place are painted once and stamped, instead of dot by dot for every picture. The camp, arena and tent make at most one new frame of movement per picture. The camp stops moving behind the book of the year. The tent used about 35% of a slowed-down test computer and now about 6%, the map 56% and now 23%, and opening the app takes about an eighth less. Every picture people see is the same as before (compared one by one).
+- With it, the old 40-pixel companion drawings went. Friend cards show the 16-bit companions now, in the same card format, so friends on another version see them too.
 
 ## Recaps in detail
 - **Where:** a shelf in the tent called The chronicle, one tile for each month and year, with every day as a small square. A finished month calls you on the Quests page for two weeks (after five days or more with a quest done). The month that is still going can be opened too.

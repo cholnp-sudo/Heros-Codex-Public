@@ -1,6 +1,5 @@
 /* ============ Rules (tweak here) ============ */
 const RULES = {
-  weeklyPerWeek: 3,     // weekly quests count toward a 'full day' as if done 3 times a week
   sideCapDays: 2,       // side quests can move a skill, ability or character at most 2 full days in one day
   minFullDay: 30,       // a skill with no daily or weekly quests still needs this much XP for a full day
   streakShort: {days: 2, bonus: 0.10},

@@ -87,7 +87,7 @@ function monthSheet(p){
   sawRecap(p); }
 // The place you spent the month, at sunset, with the companion who was there most.
 function recapStrip(cv, X){
-  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet && MODELS[X.pet.def.sprite] ? petOn(X.pet.def) : null, born = performance.now(); let last = 0;
+  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, born = performance.now(); let last = 0;
   const draw = t => { const s = (t-born)/1000; g.drawImage(land,0,HI-126); WAR.tentAt(g, 74, HI-12, s); if(pet) WAR.walker(g, pet, 142, HI-9, s, false); };
   const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 const petOn = def => { const look = petLook(def); return { model:def.sprite, look, maxY:modelPixels(def.sprite, look, 0).maxY }; };

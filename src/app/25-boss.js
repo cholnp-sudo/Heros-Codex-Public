@@ -163,7 +163,7 @@ function bossAlive(box, id, asleep){
   const name = 'boss_'+id, still = box && box.querySelector('svg'); if(!still || STILL.matches) return;
   const width = +still.getAttribute('width'), N = width<100 ? 48 : 64, k = N/64, M = MODELS[name], cv = document.createElement('canvas'), g = cv.getContext('2d'), frames = {}, from = performance.now(), [way,c1,c2] = MOTES[id];
   let tapAt = -9e9, was = ''; cv.width = cv.height = N; cv.style.cssText = `width:${width}px;height:${width}px`; cv.setAttribute('aria-hidden','true');
-  const paint = (i, shut) => { const c = document.createElement('canvas'), q = c.getContext('2d'), P = modelPixels(name, { n:N }, i); c.width = c.height = N; for(const [x,y,col] of P.out.concat(shut ? P.shut : P.open)){ q.fillStyle = col; q.fillRect(x,y,1,1); } return c; };
+  const paint = (i, shut) => { const P = modelPixels(name, { n:N }, i); return pixelCanvas(P.out.concat(shut ? P.shut : P.open), N); };
   const draw = t => {
     const s = Math.max(0, t-from)/1000, d = t-tapAt, hurt = d<700, i = Math.floor(s*1000/M.ms*(asleep ? .5 : 1)*MOD_FRAMES)%MOD_FRAMES, shut = asleep || hurt && d<260 || (s+id.length*.7)%4.6 < .16, dx = hurt ? Math.round(Math.sin(d/30)*3*k*(1-d/700)) : 0, dy = hurt ? -Math.round(Math.sin(Math.min(1,d/420)*Math.PI)*4*k) : 0, tick = Math.floor(s*12), key = [i,shut,dx,dy,tick].join(); if(key===was) return; was = key;
     const F = frames[i+'|'+shut] = frames[i+'|'+shut] || paint(i, shut); g.clearRect(0,0,N,N); g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(N/2, N-1.8, 24*k, 1.6, 0, 0, 6.3); g.fill(); g.drawImage(F, dx, dy);

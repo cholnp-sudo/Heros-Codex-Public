@@ -28,7 +28,7 @@
   --red:#c9301c; --red-hi:#e5452e; --red-deep:#6e1a10;
   --gold:#d9ad55; --gold-hi:#f2cd78;
   --bronze:#c47b45; --silver:#c6ccd2; --goldm:#f0c24c;
-  --ok:#6fae6a; --err:#ff8d7b;
+  --err:#ff8d7b;
   --display:"Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
   --body:"Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --tab-h:64px;
@@ -93,10 +93,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 @keyframes bump{40%{transform:scale(1.3);color:#ffe9a0}}
 .campbar span{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .campbar em{margin-left:auto;display:flex;align-items:center;gap:4px;font-style:normal;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:none}
-.campbar em svg{width:14px;height:14px}
 .campbar.can em{color:var(--gold)}
-.tripbar>svg{width:18px;height:18px;color:var(--gold);flex:none}
-.tripbar b:empty{display:none}
 .emberhead .pack{width:28px;height:28px;color:var(--gold)}
 .camprow .btn small svg{width:14px;height:14px}
 .triprow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-hi);background:var(--inset)}
@@ -126,11 +123,9 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .emberhead b{font-size:32px;line-height:1}
 .emberhead span{color:var(--muted)}
 .emberhead .btn{margin-left:auto}
-.bossbar>svg{width:18px;height:18px;color:var(--red-hi);flex:none}
 .bar.hpfill>i{background:linear-gradient(180deg,#ff7a5c,var(--red-hi) 55%,var(--red-deep))}
 .bossbig{align-self:center;display:grid;place-items:center;width:220px;height:196px;background:radial-gradient(circle,rgba(229,69,46,.24),rgba(0,0,0,0) 68%)}
 .bossbig svg,.bossbig canvas,.bosswon svg{image-rendering:pixelated}
-.bossbig.dead{filter:grayscale(.85) brightness(.7)}
 .finds .on{border-color:var(--gold);background:rgba(217,173,85,.14)}
 .finds .on small{color:var(--gold)}
 .portrait.framed{position:relative;background:none}
@@ -165,7 +160,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .skyinfo p{margin:0;font-size:14px;line-height:1.4}
 .vow.skybanner{border:1px solid rgba(120,150,255,.4);background:linear-gradient(90deg,#141a3c,#0f1228)}
 .vow.gearbanner{border:1px solid rgba(217,130,70,.45);background:linear-gradient(90deg,rgba(236,106,34,.16),rgba(236,106,34,.03))}
-.relicbar>svg{flex:none}
 .gearstand{align-self:center;display:grid;place-items:center;width:210px;height:180px;background:radial-gradient(circle,rgba(236,106,34,.26),rgba(0,0,0,0) 68%)}
 .camprow.gearrow{grid-template-columns:56px minmax(0,1fr) auto}
 .gearrow .need{display:flex;align-items:center;gap:8px}
@@ -972,7 +966,6 @@ button.fighter:active{transform:translateY(2px)}
 'use strict';
 /* ============ Rules (tweak here) ============ */
 const RULES = {
-  weeklyPerWeek: 3,     // weekly quests count toward a 'full day' as if done 3 times a week
   sideCapDays: 2,       // side quests can move a skill, ability or character at most 2 full days in one day
   minFullDay: 30,       // a skill with no daily or weekly quests still needs this much XP for a full day
   streakShort: {days: 2, bonus: 0.10},
@@ -983,7 +976,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0404';
+const APP_VERSION = '2026.12.24-0417';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -1832,2339 +1825,122 @@ function iconPaths(name){
   return `<path fill="currentColor" d="${d.m+d.l+d.d+d.k}"/><path fill="#fff" fill-opacity=".42" d="${d.l}"/><path fill="#000" fill-opacity=".34" d="${d.d}"/><path fill="#000" fill-opacity=".72" d="${d.k}"/>`;
 }
 function svg(name, cls){ const k = Object.prototype.hasOwnProperty.call(ICONS, name) ? name : 'star'; return `<svg class="pxi${cls ? ' '+cls : ''}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${ICON_MEMO[k] = ICON_MEMO[k] || iconPaths(k)}</svg>`; }
-/* ============ Companions (pixel pets) ============ */
-// Sprites: 32x32 canvas. Rows of 16 chars are mirrored; rows of 32 are used as-is.
-// Region letters (auto-shaded): a c d x y z.  Flat: e eye, w white, n dark/mouth.
+/* ============ Companion colours ============ */
+// Only their colours: the companions themselves are models in the 19 files. Hue, saturation and lightness for each colour letter.
+// shinyPal: hand-picked colours for the shiny one. shinyShift: how far around the colour wheel a shiny goes, when it isn't 150.
 const SPR = {
-bookmouse: { pal:{a:[25, 10, 62], c:[350, 45, 78], x:[355, 60, 42], y:[45, 85, 55]}, e:'#120c0a', rows:[
-"..aaaa..........",
-".acccca.........",
-".acccca.........",
-".acccca...aaaaaa",
-"..aaaa..aaaaaaaa",
-"..aaaa..aaaaaaaa",
-".......aaaaaaaaa",
-"......aayyyyyaaa",
-"......aayyyyyaaa",
-"......ayweeyyyyy",
-"......aayyyyyaaa",
-"......aayyyyyaaa",
-".......aaaaaaacn",
-"........aaaaaaaa",
-"........aaaaaaaa",
-".........xxxxxxx",
-".......aaxwwwwww",
-".......aaxwwwwww",
-".......aaxwwwwww",
-".........xxxxxxx",
-".........xxxxxxx",
-"..........aaaaaa",
-"..........aa....",
-"..........aa...."]},
-chefrat: { pal:{a:[25, 8, 55], c:[350, 40, 75], d:[0, 0, 30]}, e:'#120c0a', rows:[
-".......wwwwwwwww",
-".....wwwwwwwwwww",
-".....wwwwwwwwwww",
-".....wwwwwwwwwww",
-"......wwwwwwwwww",
-"......wwwwwwwwww",
-"......dddddddddd",
-".aa...aaaaaaaaaa",
-".aa...aaaaaaaaaa",
-"acca..aaaaaaaaaa",
-"acca.aaaeaaaaaaa",
-"acca.aaaeaaaaaaa",
-".aa..aaaaaaaaaaa",
-".....aaaaaaacccc",
-".....aaaaaaacccc",
-"......aaaaaaacnn",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-"......wwwwwwwwww",
-".....awwwwwwwwww",
-".....awwwwwwwwww",
-".....awwwwwwwwww",
-"......wwwwwwwwww",
-"......wwwwwwwwww",
-".......aa......."]},
-armadillo: { pal:{a:[30, 25, 48], c:[30, 25, 64], d:[30, 25, 30], x:[350, 30, 60]}, e:'#120c0a', rows:[
-".........ddddddd",
-".......ddaaaaaaa",
-".......ddaaaaaaa",
-"......daaaaaaaaa",
-".....dacacacacac",
-".....dacacacacac",
-".....daaaaaaaaaa",
-"....dacacacacaca",
-"....dacacacacaca",
-"....daaaaaaaaaaa",
-"....dacacacacaca",
-"....dacacacacaca",
-".....daaaaaaaaaa",
-"......xx.ccccccc",
-"......xx.ccccccc",
-"......x.cccceccc",
-"........cccccccc",
-"........cccccccc",
-".......dd.....dd"]},
-mole: { pal:{a:[20, 20, 30], c:[350, 50, 70], y:[48, 95, 55], x:[55, 100, 80]}, e:'#120c0a', rows:[
-"..........yyyyyy",
-"........yyyyyyyy",
-"........yyyyyyyy",
-".......yyyyyyxxx",
-".......yyyyyyxxx",
-".......yyyyyyxxx",
-"......yyyyyyyyyy",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-"......aaaaaaaaaa",
-"......aaaeaaaaaa",
-"......aaaeaaaaaa",
-"......aaaaaaaccc",
-".......aaaaaacnn",
-".......aaaaaacnn",
-".....wwaaaaaaaaa",
-"....wwwaaaaaaaaa",
-"....wwwaaaaaaaaa",
-"....ww.aaaaaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"........aa......"]},
-platypus: { pal:{a:[25, 45, 38], x:[25, 40, 25], z:[195, 80, 50], c:[30, 40, 55]}, e:'#120c0a', rows:[
-"..........aaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-".......aaaaaaaaa",
-".......zzzzzzzzz",
-".......zzzzzzzzz",
-"......zzwezzzzzz",
-".......zzzzzzzzz",
-".......zzzzzzzzz",
-"........aaaaaaaa",
-".........xxxxxxx",
-".........xxxxxxx",
-".......xxxxxxxxx",
-"........xxxxxxxx",
-"........xxxxxxxx",
-".......aaaaaaaaa",
-"......aaaaaacccc",
-"......aaaaaacccc",
-"......aaaaaacccc",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-"........xx....xx"]},
-raccoon: { pal:{a:[220, 8, 50], c:[220, 8, 82], d:[220, 15, 18], y:[48, 95, 55]}, e:'#120c0a', rows:[
-"...a............",
-"...aa......aaaaa",
-"...aa......aaaaa",
-"...aaa..aaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"...ddddddddddccc",
-"...ddddddddddccc",
-"...ddwedddddcccc",
-"....ddddddddcccc",
-"....ddddddddcccc",
-".....cccccccccnn",
-"......cccccccccc",
-"......cccccccccc",
-"......aaaaaaaaaa",
-".....aaaaayyyyyy",
-".....aaaaayyyyyy",
-".....aaaaayynyyy",
-"......aaaaaayyyy",
-"......aaaaaayyyy",
-".......aa......."]},
-hedgehog: { pal:{a:[30, 35, 60], c:[30, 40, 78], d:[25, 30, 30], x:[280, 40, 55]}, e:'#120c0a', rows:[
-"......d...d...d.",
-"....d.dddddddddd",
-"....d.dddddddddd",
-"...dddddddddcccc",
-"..ddddddddcccccc",
-"..ddddddddcccccc",
-"..ddddddccnncccc",
-"..ddddddcccccccn",
-"..ddddddcccccccn",
-"...dddddcccccccc",
-"....ddddcccccccc",
-"....ddddcccccccc",
-".....aaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-"..xxxxxxxxxxxxxx",
-"..xxxxxxxxxxxxxx"]},
-sheep: { pal:{a:[40, 15, 88], d:[25, 15, 25], x:[355, 65, 48], y:[45, 85, 60]}, e:'#120c0a', rows:[
-".......aaaaaaaaa",
-".....aaaaaaaaaaa",
-".....aaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"..dd.aaaaddddddd",
-"..dd.aaaaddddddd",
-".ddd.aaadddddddd",
-"......aaddeddddd",
-"......aaddeddddd",
-".......adddddddd",
-"........ddddddnn",
-"........ddddddnn",
-".......xxxxxxxxx",
-"......xxyxxyxxyx",
-"......xxyxxyxxyx",
-".....xx.aaaaaaaa",
-".....xx.aaaaaaaa",
-".....xx.aaaaaaaa",
-"......aaaaaaaaaa",
-".......dd.......",
-".......dd......."]},
-piggybank: { pal:{a:[345, 55, 75], c:[345, 50, 62], d:[345, 40, 35]}, e:'#120c0a', rows:[
-"......a.........",
-"......aa.....nnn",
-"......aa.....nnn",
-"......aaaaaaaaaa",
-".....aaaaaaaaaaa",
-".....aaaaaaaaaaa",
-"....aaaaaeaaaaaa",
-"....aaaaaaaaaccc",
-"....aaaaaaaaaccc",
-"....aaaaaaaacncn",
-"....aaaaaaaacccc",
-"....aaaaaaaacccc",
-"....aaaaaaaaaaaa",
-".....aaaaaaaaaaa",
-".....aaaaaaaaaaa",
-"......aa....aa.."]},
-rubberduck: { pal:{a:[50, 95, 58], x:[25, 95, 55], c:[200, 75, 62]}, e:'#120c0a', rows:[
-".........aaaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"........aaaeaaaa",
-"........aaaaaaxx",
-"........aaaaaaxx",
-".........aaaaxxx",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"w.w.cccccccccccc",
-"cccccccccccccccc",
-"cccccccccccccccc"]},
-rooster: { pal:{a:[30, 30, 85], c:[40, 35, 92], x:[0, 80, 48], y:[45, 90, 55], z:[150, 50, 35]}, e:'#120c0a', rows:[
-"............xxx.",
-"...........xxxxx",
-"...........xxxxx",
-".........aaaaaaa",
-"........aaaeaaaa",
-"........aaaeaaaa",
-"........aaaaaayy",
-".........aaaaaax",
-".........aaaaaax",
-"zz......aaaaaaaa",
-"zzz...aaaaaaaaaa",
-"zzz...aaaaaaaaaa",
-".zzzaaaaaaaaaaaa",
-"..zaaaaaaacccccc",
-"..zaaaaaaacccccc",
-"....aaaaaacccccc",
-".....aaaaaaaaaaa",
-".....aaaaaaaaaaa",
-".........y......"]},
-axolotl: { pal:{a:[340, 70, 78], c:[340, 60, 88], x:[345, 70, 60]}, e:'#120c0a', rows:[
-"x.x.............",
-".xx.x....aaaaaaa",
-".xx.x....aaaaaaa",
-"xxxx...aaaaaaaaa",
-".xxxx.aaaaaaaaaa",
-".xxxx.aaaaaaaaaa",
-"xxx..aaaweaaaaaa",
-".xxx.aaaaaaaaaaa",
-".xxx.aaaaaaaaaaa",
-"..x..aaaaaaannnn",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-".......aaaaaaaaa",
-"......aaaaaaaccc",
-"......aaaaaaaccc",
-".....aa.aaaacccc",
-"....aa..aaaaaaaa",
-"....aa..aaaaaaaa",
-"........aa...aaa"]},
-chameleon: { pal:{a:[130, 50, 45], c:[130, 40, 70], x:[350, 70, 45], y:[45, 95, 58], z:[210, 70, 55]}, e:'#120c0a', rows:[
-"..........xxxxxx",
-"........xxxxxxxx",
-"........xxxxxxxx",
-"........xxxxxxxx",
-".........aaaaaaa",
-".........aaaaaaa",
-"....ccc.aaaaaaaa",
-"...cceccaaaaaaaa",
-"...cceccaaaaaaaa",
-"....ccc.aaaaaaaa",
-"........aaaaannn",
-"........aaaaannn",
-".......aaaaaaaaa",
-"......ayazayazay",
-"......ayazayazay",
-"......azayazayaz",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-"......aa........"]},
-snail: { pal:{a:[95, 25, 62], y:[35, 60, 62], x:[25, 55, 40]}, e:'#120c0a', rows:[
-"................................",
-"........yyyyyy..................",
-"........yyyyyy..................",
-"......yyxxxxxyy.................",
-".....yxxyyyyxxy.................",
-".....yxxyyyyxxy.................",
-"....yxyyxxxyyxy.....e.e.........",
-"....yxyxyyyxyxy.....a.a.........",
-"....yxyxyyyxyxy.....a.a.........",
-"....yxyxxyyxyxy.....a.a.........",
-"....yxyyyyxxyxy....aaaaa........",
-"....yxyyyyxxyxy....aaaaa........",
-".....yxxxxxyyxy...aaaaaaa.......",
-"......yyyyyyyy...aaaaaaa........",
-"......yyyyyyyy...aaaaaaa........",
-"...aaaaaaaaaaaaaaaaaaaa.........",
-"..aaaaaaaaaaaaaaaaaaaa..........",
-"..aaaaaaaaaaaaaaaaaaaa.........."]},
-bee: { pal:{d:[30, 30, 15], y:[48, 95, 55], c:[200, 40, 90]}, e:'#ffffff', rows:[
-"...........d....",
-"............d...",
-"............d...",
-".cc.......dddddd",
-"cccccc...ddddddd",
-"cccccc...ddddddd",
-"ccccccc.dddeeddd",
-".cccccc.dddddddd",
-".cccccc.dddddddd",
-"..cccc..yyyyyyyy",
-"........dddddddd",
-"........dddddddd",
-".......yyyyyyyyy",
-".......ddddddddd",
-".......ddddddddd",
-"........yyyyyyyy",
-".........ddddddd",
-".........ddddddd",
-"...............d"]},
-koi: { pal:{a:[18, 90, 55], x:[25, 80, 75]}, e:'#120c0a', rows:[
-"................................",
-"......xx........................",
-"......xx........................",
-".....xxxx.......................",
-"..xx.xaaxx....aaaaaaa...........",
-"..xx.xaaxx....aaaaaaa...........",
-".xxaaxaaaaaaaaawwwwaaaa.........",
-"xxaaaaaawwwwaaaaawwaaaeaa.......",
-"xxaaaaaawwwwaaaaawwaaaeaa.......",
-".xxaaaaaaawwwwwaaaaaaaaaan......",
-"..xx.aaaaaaaaaaaaaawwwaaa.......",
-"..xx.aaaaaaaaaaaaaawwwaaa.......",
-".....xaaxx....aaaaaaaa..........",
-"......xx........................",
-"......xx........................"]},
-pufferfish: { pal:{a:[48, 80, 62], c:[45, 40, 88], d:[30, 50, 30]}, e:'#120c0a', rows:[
-".........d.....d",
-"......d.aaaaaaaa",
-"......d.aaaaaaaa",
-"......aaaaaaaaaa",
-"..d.aaaaaaaaaaaa",
-"..d.aaaaaaaaaaaa",
-"....aaaaweaaaaaa",
-".d.aaaaaeeaaaaaa",
-".d.aaaaaeeaaaaaa",
-"...aaaaaaaaaaann",
-".d.aaaaaaaaaaaaa",
-".d.aaaaaaaaaaaaa",
-"...acccccccccccc",
-"..d.accccccccccc",
-"..d.accccccccccc",
-"....aacccccccccc",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-"........d.....d."]},
-hikerbear: { pal:{a:[25, 40, 35], c:[30, 35, 58], x:[200, 50, 40], d:[25, 30, 18]}, e:'#120c0a', rows:[
-"..aca...........",
-"..aaa...aaaaaaaa",
-"..aaa...aaaaaaaa",
-"......aaaaaaaaaa",
-".....aaaaaaaaaaa",
-".....aaaaaaaaaaa",
-"....aaaaeaaaaaaa",
-"....aaaaaaaacccc",
-"....aaaaaaaacccc",
-".....aaaaaaacccn",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-"...aaaaxaaaaaaaa",
-"..aaaaaxaaaacccc",
-"..aaaaaxaaaacccc",
-".aaa.aaxaaaacccc",
-".aaa.aaxaaaacccc",
-".aaa.aaxaaaacccc",
-".ccc.aaaaaaaaaaa",
-"......aaaa......",
-"......aaaa......",
-"......dddd......"]},
-rhino: { pal:{a:[210, 8, 52], c:[40, 20, 82], d:[210, 10, 30]}, e:'#120c0a', rows:[
-"...............c",
-"..............cc",
-"..............cc",
-"...a.........ccc",
-"...aa...aaaaaccc",
-"...aa...aaaaaccc",
-"...aaaaaaaaaaacc",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaeaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-".....aaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-".aaa.aaaaaaaaaaa",
-".aaa.aaaaaaaaaaa",
-".aaa......aaaa..",
-".ddd......dddd..",
-".ddd......dddd.."]},
-hippo: { pal:{a:[280, 15, 58], c:[340, 35, 75], y:[195, 80, 55]}, e:'#120c0a', rows:[
-"........yyyyyyyy",
-"......yyyyyyyyyy",
-"......yyyyyyyyyy",
-"....aa.yyyyyyyyy",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaeaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"..aaaaaaaccccccc",
-"..aaaaaaaccccccc",
-"..aaaaaaacnccccc",
-"..aaaaaaaccccccw",
-"..aaaaaaaccccccw",
-"...aaaaaaccccccc",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-"..aaaa.....aaaa."]},
-kangaroo: { pal:{a:[25, 45, 55], c:[35, 40, 78], x:[0, 75, 48]}, e:'#120c0a', rows:[
-"......a.........",
-"......aa........",
-"......aa........",
-"......aaa.......",
-".......aa.aaaaaa",
-".......aa.aaaaaa",
-"........aaaaaaaa",
-"........aaeaaaaa",
-"........aaeaaaaa",
-"........aaaaaccc",
-".........aaaacnn",
-".........aaaacnn",
-"..........aaaaaa",
-".....xxx.aaaaaaa",
-".....xxx.aaaaaaa",
-"....xxxxaaaacccc",
-"....xxxxaaaacccc",
-"....xxxxaaaacccc",
-".....xx.aaaacccc",
-"........aaaaaaaa",
-"........aaaaaaaa",
-".......aaa......",
-".....aaaaa......",
-".....aaaaa......"]},
-bulldog: { pal:{a:[30, 30, 62], c:[30, 25, 85], x:[0, 75, 48], y:[45, 85, 55]}, e:'#120c0a', rows:[
-"..aa............",
-"..aaa...aaaaaaaa",
-"..aaa...aaaaaaaa",
-"...aaaaaaaaaaaaa",
-"....xxxxxxxxxxxx",
-"....xxxxxxxxxxxx",
-"....aaaaaaaaaaaa",
-"....aaaeaaaaaaaa",
-"....aaaeaaaaaaaa",
-"...aaaaaaaaacccc",
-"...aaaaaaacccnnn",
-"...aaaaaaacccnnn",
-"...aaaaaacccwccc",
-"....aaaaaaaccccc",
-"....aaaaaaaccccc",
-"...yyyyyyyyyyyyy",
-"..aaaaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-".aaaaaaaaaaacccc",
-".aaa.aaaaaaacccc",
-".aaa.aaaaaaacccc",
-".....aaa....aaaa"]},
-elephant: { pal:{a:[210, 10, 62], c:[350, 30, 78], d:[230, 30, 20], y:[45, 90, 55]}, e:'#120c0a', rows:[
-"....dddddddddddd",
-"..........dddddd",
-"..........dddddd",
-"..y.......aaaaaa",
-"..yaaa..aaaaaaaa",
-"..yaaa..aaaaaaaa",
-".acccca.aaaaaaaa",
-".accccaaaeaaaaaa",
-".accccaaaeaaaaaa",
-".acccca.aaaaaaaa",
-".acccca..aaaaaaa",
-".acccca..aaaaaaa",
-"..aaaa....aaaaaa",
-"..............aa",
-"..............aa",
-".....aaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaa.....aaaa",
-"....aaa.....aaaa",
-"....ccc.....cccc"]},
-giraffe: { pal:{a:[42, 75, 60], x:[25, 55, 35], d:[25, 40, 25], c:[40, 40, 80]}, e:'#120c0a', rows:[
-"..........d.....",
-"..........dd....",
-"..........dd....",
-"......aa..aaaaaa",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-".........aaeaaaa",
-".........aaaaaaa",
-".........aaaaaaa",
-"..........aaaccc",
-"...........aaaaa",
-"...........aaaaa",
-"............axaa",
-"............aaax",
-"............aaax",
-"............axaa",
-"............aaax",
-"............aaax",
-"..........aaaaaa",
-"........aaxaaaxa",
-"........aaxaaaxa",
-"........axaaaxaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"........aa....aa",
-"........aa....aa",
-"........aa....aa",
-"........dd....dd"]},
-tiger: { pal:{a:[28, 90, 55], d:[20, 30, 15], c:[40, 30, 92], x:[0, 75, 48]}, e:'#120c0a', rows:[
-"...aa...........",
-"...aca...aaaaaaa",
-"...aca...aaaaaaa",
-"...aaaaaaaaaaaaa",
-"....xxxxxxxxxxxx",
-"....xxxxxxxxxxxx",
-"..xx.adaaaadaaaa",
-"..x..aaaweaaaaaa",
-"..x..aaaweaaaaaa",
-".....adaaaaaaccc",
-"......aaaaaaccnn",
-"......aaaaaaccnn",
-".......aaaaaaaaa",
-".....wwwwwwwwwww",
-".....wwwwwwwwwww",
-"....wwwwwwwwwwww",
-"...aawwwwwwwwwww",
-"...aawwwwwwwwwww",
-"....wwwddddddddd",
-"....wwwwww..wwww",
-"....wwwwww..wwww",
-"....aaaa....aaa."]},
-sloth: { pal:{a:[30, 25, 50], c:[35, 30, 75], z:[230, 55, 45], d:[30, 30, 25]}, e:'#120c0a', rows:[
-"..w.............",
-"..zz............",
-"..zz............",
-"...zzzz....zzzzz",
-"....zzzzzzzzzzzz",
-"....zzzzzzzzzzzz",
-"......zzzzzzzzzz",
-"......wwwwwwwwww",
-"......wwwwwwwwww",
-"......aaaaaaaaaa",
-".....aaccccccccc",
-".....aaccccccccc",
-".....acnnncccccc",
-".....aaccccccccn",
-".....aaccccccccn",
-"......aaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"..aaa.aaaaaaaaaa",
-"..aaa.aaaaaaaaaa",
-"..www.aaaaaaaaaa",
-"......aaa...aaaa",
-"......aaa...aaaa"]},
-monkey: { pal:{a:[25, 45, 35], c:[30, 40, 72], x:[0, 75, 50], y:[200, 70, 55]}, e:'#120c0a', rows:[
-".......x....y...",
-"................",
-"................",
-"..........aaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-".ccc..aaaccccccc",
-"..cc.aaacccecccc",
-"..cc.aaacccecccc",
-".....aaacccccccc",
-"......aacccccnnn",
-"......aacccccnnn",
-".......aaaaaaaaa",
-"..aa...aaaaaaaaa",
-"..aa...aaaaaaaaa",
-"...aaaaaaaaacccc",
-"......aaaaaacccc",
-"......aaaaaacccc",
-"......aaaaaaaaaa",
-"......aaa....aaa",
-"......aaa....aaa",
-".....aaa........"]},
-pelican: { pal:{a:[40, 15, 88], y:[38, 90, 58], x:[25, 50, 40], d:[220, 15, 40]}, e:'#120c0a', rows:[
-"..........aaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"........aaaeaaaa",
-"........aaaaayyy",
-"........aaaaayyy",
-".........aaayyyy",
-"..........ayyyyy",
-"..........ayyyyy",
-"...........yyyyy",
-"..........axyyyy",
-"..........axyyyy",
-".....aaaaaaaxaaa",
-"...aaaaaaaaaaxaa",
-"...aaaaaaaaaaxaa",
-"..aaaaaaaaaaaaxa",
-"..aawwwwaaaaaaaa",
-"..aawwwwaaaaaaaa",
-"..aawnwwaaaaaaaa",
-"..aawwwwaaaaaaaa",
-"..aawwwwaaaaaaaa",
-".....aaaaaaaaaaa",
-"........yy...yy.",
-"........yy...yy."]},
-croc: { pal:{a:[110, 40, 35], c:[60, 40, 70], d:[110, 40, 22], x:[200, 70, 55]}, e:'#ffd23a', rows:[
-"...........................xxxw.",
-"...................aaeaa..xx....",
-"................aaaaaaaaaaaaaaaa",
-"...aaa.......aaaaaaawwwwwwwwwwa.",
-"..adadaaaaaaaaaaaaaaaaaaaaaaaaaa",
-".adadadaaaaaaaaaaaaaaaaaaaa.....",
-"aa....aaaaccccccccccaaaa........",
-"a......aaa.aa....aa.aa..........",
-".......aa..aa....aa..aa........."]},
-mantis: { pal:{a:[100, 55, 45], c:[90, 45, 62]}, e:'#ffe14a', rows:[
-".........d......",
-"..........d.....",
-"..........d.....",
-"........aaaaaaaa",
-".......eeaaaaaaa",
-".......eeaaaaaaa",
-"........aaaaaaaa",
-"..........aaaaaa",
-"..........aaaaaa",
-"...........aaaan",
-"..aa.........aaa",
-"..aa.........aaa",
-".a..a.......aaaa",
-".a...a.....aaaaa",
-".a...a.....aaaaa",
-"..a...aaaaaaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-".........ccccccc",
-".........ccccccc",
-".........ccccccc",
-"..........cccccc",
-"........a...a...",
-"........a...a...",
-".......a.....a.."]},
-spider: { pal:{a:[270, 30, 30], x:[0, 75, 50], z:[0, 0, 85]}, e:'#ff5a3a', rows:[
-"z......z......z.",
-".z.....z.....z..",
-".z.....z.....z..",
-"..zzzzzzzzzzzz..",
-"...z...z...z....",
-"...z...z...z....",
-"a...z..z..z.....",
-".a...aaaaaaaaaaa",
-".a...aaaaaaaaaaa",
-"..a.a.aaaeaaaaaa",
-"...a.aaaaaaaaaaa",
-"...a.aaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-".a..aaaaaaxaaaxa",
-".a..aaaaaaxaaaxa",
-"a..a.aaaaaaaxaaa",
-"..a...aaaaaaaaaa",
-"..a...aaaaaaaaaa",
-".a.....aaaaaaaaa"]},
-dragonfly: { pal:{a:[195, 80, 45], c:[190, 60, 85], x:[150, 80, 50]}, e:'#120c0a', rows:[
-"........cccccc...cccccc.........",
-".......cccccccc.cccccccc........",
-"........ccccccc.ccccccc..aaaa...",
-"aaaaaaaaaaaaaaaaaaaaaaaaaaeaa...",
-".........................aaaa...",
-"......cccccccc..cccccccc........",
-".......cccccc....cccccc........."]},
-stagbeetle: { pal:{y:[25, 40, 40], a:[25, 30, 25], d:[260, 30, 18], c:[200, 50, 55]}, e:'#ff3a2a', rows:[
-".....y..........",
-"....yy..........",
-"....yy..........",
-"....y.y.........",
-".....y.y........",
-".....y.y........",
-"......yy.aaaaaaa",
-".......yaaaaaaaa",
-".......yaaaaaaaa",
-"........aeaaaaaa",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-".....ddddddddddd",
-"...a.dddcccddddd",
-"...a.dddcccddddd",
-"..a.ddddddddddcd",
-"...dddddddddddcd",
-"...dddddddddddcd",
-"...dddddddddddcd",
-"...ddddddddddddd",
-"...ddddddddddddd",
-"..a.ddddddddddd.",
-".a...dddddddd...",
-".a...dddddddd..."]},
-penguin: { pal:{a:[220, 25, 20], y:[38, 95, 55], x:[0, 75, 48]}, e:'#ffffff', rows:[
-"..........aaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-".......aaaaaaaaa",
-"........aaeaaaaa",
-"........aaeaaaaa",
-".......aaaaaaayy",
-".......aaaaaaaay",
-".......aaaaaaaay",
-"......aaawwwwwww",
-"......aawwwwwxxy",
-"......aawwwwwxxy",
-"....aaawwwwwwwww",
-"...aa.awwwwwwwww",
-"...aa.awwwwwwwww",
-"..aa..awwwwwwwww",
-"......aawwwwwwww",
-"......aawwwwwwww",
-".......aawwwwwww",
-"........yyy.....",
-"........yyy....."]},
-mermaid: { pal:{a:[175, 60, 45], x:[355, 65, 48], c:[25, 45, 78], y:[300, 50, 62]}, e:'#120c0a', rows:[
-"..........xxxxxx",
-"........xxxxxxxx",
-"........xxxxxxxx",
-".......xxxcccccc",
-"......xxcccceccc",
-"......xxcccceccc",
-"......xxcccccccc",
-"......xx.ccccccc",
-"......xx.ccccccc",
-".....xx...cccccc",
-".....xx.yyyyyyyy",
-".....xx.yyyyyyyy",
-"......cc.yyyyyyy",
-"......cc.ccccccc",
-"......cc.ccccccc",
-".......c.aaaaaaa",
-"..........aaaaaa",
-"..........aaaaaa",
-"...........aaaaa",
-"............aaaa",
-"............aaaa",
-"..........aaaa..",
-".........aaa....",
-".........aaa...."]},
-centaur: { pal:{a:[28, 45, 40], x:[30, 50, 25], c:[30, 40, 72], y:[140, 40, 35], d:[30, 40, 22]}, e:'#120c0a', rows:[
-"...................xxx..........",
-"..................xcccc.........",
-"..................xccec.........",
-"...................ccc..........",
-"..................yyyyy....d....",
-".................yyyyyyc..d.....",
-".................yyyyy.ccccd....",
-".................yyyyy....d.....",
-"......aaaaaaaaaaayyyy.....d.....",
-"....aaaaaaaaaaaaaaaaa...........",
-"...aaaaaaaaaaaaaaaaaa...........",
-"..xaaaaaaaaaaaaaaaaa............",
-".xx.aaaaaaaaaaaaaaa.............",
-"xx...aaa..aa.....aa.aa..........",
-".....aa...aa.....aa..aa.........",
-".....dd...dd.....dd..dd........."]},
-hydra: { pal:{a:[160, 45, 35], c:[60, 45, 65], d:[160, 40, 20]}, e:'#ffd23a', rows:[
-"..aaa.......aaaa",
-".aaeaa.....aaaea",
-".aaeaa.....aaaea",
-".aaaaa.....aaaaa",
-"..aaan......aaan",
-"..aaan......aaan",
-"...aaaa.....aaaa",
-"....aaaa....aaaa",
-"....aaaa....aaaa",
-".....aaaa...aaaa",
-"......aaaaa.aaaa",
-"......aaaaa.aaaa",
-".......aaaaaaaaa",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-".....aaaaacccccc",
-"....aaaaaacccccc",
-"....aaaaaacccccc",
-"....aaaaaacccccc",
-"...aaaa..aaaaaaa",
-"...aaaa..aaaaaaa",
-"...www...www...."]},
-cerberus: { pal:{a:[0, 10, 22], c:[0, 10, 40], y:[0, 70, 45]}, e:'#ff3a2a', rows:[
-".a..a......a....",
-".aaaa......aa...",
-".aaaa......aa...",
-".aaaa.....aaaaaa",
-".aeaa.....aaaeaa",
-".aeaa.....aaaeaa",
-".aaacc....aaaacc",
-"..aaaa.....aaacn",
-"..aaaa.....aaacn",
-"...yyyy.....yyyy",
-"....aaaa..aaaaaa",
-"....aaaa..aaaaaa",
-".....aaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"...aaa.aaaaaaaaa",
-"...aaa.aaaaaaaaa",
-"...aaa......aaa.",
-"...www......www.",
-"...www......www."]},
-cyclops: { pal:{a:[30, 40, 55], x:[25, 45, 30], y:[30, 40, 40], d:[210, 10, 35]}, e:'#120c0a', rows:[
-"..........aaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-".......aaaaaaaaa",
-".......aaaawwwww",
-".......aaaawwwww",
-".......aaaawwwee",
-".......aaaawwwww",
-".......aaaawwwww",
-"........aaaaaaaa",
-"........aaannnnn",
-"........aaannnnn",
-"...dd...aaaaaaaa",
-"..dddd.aaaaaaaaa",
-"..dddd.aaaaaaaaa",
-"...yaaaaxxxxxxxx",
-"...y..aaxxxxxxxx",
-"...y..aaxxxxxxxx",
-"...y..aaxxxxxxxx",
-"......aaxxxxxxxx",
-"......aaxxxxxxxx",
-".......aaaa..aaa",
-".......dddd..ddd",
-".......dddd..ddd"]},
-fairy: { pal:{c:[25, 45, 80], y:[48, 90, 62], z:[130, 45, 45], x:[330, 70, 65], a:[190, 60, 85]}, e:'#120c0a', rows:[
-"................",
-"a..........yyyyy",
-"a..........yyyyy",
-"aa........yyyyyy",
-"aaa......yyccccc",
-"aaa......yyccccc",
-"aaaa.....yccccec",
-".aaaa.....cccccc",
-".aaaa.....cccccc",
-"..aaaa.....ccccn",
-"...aaaa....zzzzz",
-"...aaaa....zzzzz",
-"..aaaa....czzzzz",
-".aaaa....c.zzzzz",
-".aaaa....c.zzzzz",
-"aaa.....x..zzzzz",
-"aa.....xxx.zzzzz",
-"aa.....xxx.zzzzz",
-"a.......x..zzzzz",
-"............c...",
-"............c...",
-"............c..."]},
-dwarf: { pal:{d:[210, 10, 40], c:[25, 40, 75], x:[20, 75, 45], a:[220, 35, 35], y:[40, 60, 40]}, e:'#120c0a', rows:[
-"..........dddddd",
-"........dddddddd",
-"........dddddddd",
-".......ddddddddd",
-".......ccccccccc",
-".......ccccccccc",
-".......ccceccccc",
-".......ccccccccc",
-".......ccccccccc",
-"......xxxxxxxxxx",
-".....xxxxxxxxxxx",
-".....xxxxxxxxxxx",
-"....aaxxxxxxxxxx",
-"...aaaaxxxxxxxxx",
-"...aaaaxxxxxxxxx",
-"...aa.aaxxxxxxxx",
-"...cc.aayyyyyyyy",
-"...cc.aayyyyyyyy",
-"......aaaaaaaaaa",
-"......aaaa...aaa",
-"......aaaa...aaa",
-"......dddd...ddd"]},
-gnome: { pal:{x:[0, 75, 48], c:[25, 45, 78], a:[220, 50, 40], d:[25, 30, 25]}, e:'#120c0a', rows:[
-"...............x",
-"..............xx",
-"..............xx",
-".............xxx",
-"............xxxx",
-"............xxxx",
-"...........xxxxx",
-"..........xxxxxx",
-"..........xxxxxx",
-".........xxxxxxx",
-"........xxxxxxxx",
-"........xxxxxxxx",
-"........cccccccc",
-"........cccecccc",
-"........cccecccc",
-"........cccccccc",
-".......wwwwwwwww",
-".......wwwwwwwww",
-"......wwwwwwwwww",
-".....awwwwwwwwww",
-".....awwwwwwwwww",
-".....aawwwwwwwww",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-".......dd......."]},
-leprechaun: { pal:{a:[140, 55, 32], d:[0, 0, 12], y:[48, 95, 55], c:[25, 45, 78], x:[18, 75, 45]}, e:'#120c0a', rows:[
-"........aaaaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"........ddddddyy",
-"........ddddddyy",
-"......aaaaaaaaaa",
-"........cccccccc",
-"........cccccccc",
-"........cccecccc",
-"........cccccccc",
-"........cccccccc",
-".......xxxxxxxxx",
-"......xxxxxxxxxx",
-"......xxxxxxxxxx",
-".....aaxxxxxxxxx",
-"....aaaaxxxxxxxx",
-"....aaaaxxxxxxxx",
-"....yy.aaaaaaaaa",
-"...yyyy.aayyaaaa",
-"...yyyy.aayyaaaa",
-".......aaaa..aaa",
-".......dddd..ddd",
-".......dddd..ddd"]},
-yeti: { pal:{a:[210, 20, 90], c:[205, 60, 62], d:[210, 20, 60]}, e:'#120c0a', rows:[
-"..........aaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-".......aaaaaaaaa",
-".......aaacccccc",
-".......aaacccccc",
-"......aaaccecccc",
-"......aaaccccccc",
-"......aaaccccccc",
-"......aaaacccnnn",
-"....aaaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-".aaa.aaaaaaaaaaa",
-".ccc.aaaaaaaaaaa",
-".ccc.aaaaaaaaaaa",
-".....aaaaa..aaaa",
-".....aaaaa..aaaa",
-".....aaaaa..aaaa",
-".....cccc...cccc"]},
-baku: { pal:{a:[250, 20, 35], c:[250, 20, 82], y:[50, 95, 65], d:[250, 25, 20]}, e:'#120c0a', rows:[
-"..y.............",
-".yyy......aaaaaa",
-".yyy......aaaaaa",
-"..y.....aaaaaaaa",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-".......aaannaaaa",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-"........aaaaaaaa",
-"..........aaaaaa",
-"..........aaaaaa",
-"............aaaa",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-".....acccccccccc",
-"....aacccccccccc",
-"....aacccccccccc",
-"....aaaaaaaaaaaa",
-"....aaa......aaa",
-"....aaa......aaa",
-"....ddd......ddd"]},
-tengu: { pal:{x:[0, 70, 45], d:[0, 0, 15], a:[40, 20, 90], y:[45, 90, 55]}, e:'#120c0a', rows:[
-"...........ddddd",
-"d.........xxxxxx",
-"d.........xxxxxx",
-"dd.......xxxxxxx",
-"ddd......xxexxxx",
-"ddd......xxexxxx",
-"dddd.....xxxxxxx",
-"ddddd.....xxxxxx",
-"ddddd.....xxxxxx",
-"dddddd.....xxxxx",
-"ddddddd....aaaaa",
-"ddddddd....aaaaa",
-"dddddd...aaaaaaa",
-"ddddd...aaaaaaaa",
-"ddddd...aaaaaaaa",
-"dddd...aaaayaaaa",
-"ddd....aaaaaaaaa",
-"ddd....aaaaaaaaa",
-"dd.....aaaaaaaaa",
-"........aa...aaa",
-"........aa...aaa",
-"........dd......"]},
-sauropod: { pal:{a:[120, 30, 45], c:[100, 35, 62], d:[120, 30, 25]}, e:'#120c0a', rows:[
-"........................aaa.....",
-".......................aaeaa....",
-"........................aaaaa...",
-".......................aaaa.....",
-"......................aaaa......",
-".....................aaaa.......",
-"....................aaaa........",
-".........aaaaaaaaaaaaa..........",
-"......aaaaaaaaaaaaaaaa..........",
-"....aaaaaacccccccaaaaaa.........",
-"..aaaaaaaaaaaaaaaaaaaaa.........",
-"aaa...aaaaaaaaaaaaaaaa..........",
-"a......aaa..aaa..aaa.aaa........",
-".......aaa..aaa..aaa.aaa........",
-".......ddd..ddd..ddd.ddd........"]},
-lochness: { pal:{a:[150, 35, 38], c:[70, 35, 68], x:[150, 30, 25]}, e:'#ffe14a', rows:[
-"....aaaaaa......................",
-"...aaaaeaaa.....................",
-"...aaaaaaaa.....................",
-"...nnnnnaaa.....................",
-"....aaaaaa......................",
-"......aaaa......................",
-"......aaaaa.....................",
-".......aaaaa....................",
-".......aaaaaa...................",
-"........aaaaaa..................",
-"........aaaaaaa.................",
-".........aaaaaaa.aaaaxaa........",
-"..........aaaaaaaxaaaaaaxaa.....",
-"...........aaaaaaaaxaaxaaaaaa...",
-"............aaaaaaaaaaaaaaaaaa..",
-"............aaaaaaaaaaaaaaaaaaa.",
-".............aaaaaaaaaaaaaaaaaaa",
-".............aaaaaaaaaaaaaaaaaaa",
-"..............aaaaccccccaaa.....",
-"............aaaaaaccccccaaaaa...",
-"..........aaaaaaaa......aaaaaaa.",
-"........aaaaaaaaa........aaaaaaa",
-".......aaaaaaaaa..........aaaaaa",
-"........aaaaaaa.............aaa."]},
-kaiju: { pal:{a:[150, 35, 35], c:[90, 35, 60], d:[200, 70, 55]}, e:'#ffd23a', rows:[
-"..........aaaaaa",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"....d..aaaaaaaaa",
-"...dd..aaeaaaaaa",
-"...dd..aaeaaaaaa",
-"..ddd..aaaaaaaaa",
-"..dd...aaaawnwnw",
-"..dd...aaaawnwnw",
-"..d....aaaannnnn",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-"......aaaaaccccc",
-"...aaaaaaaaccccc",
-"...aaaaaaaaccccc",
-"...a..aaaaaccccc",
-"......aaaaaccccc",
-"......aaaaaccccc",
-".....aaaaaaaaaaa",
-"....aaaa.....aaa",
-"....aaaa.....aaa",
-"....aaaa........",
-"...wwww.........",
-"...wwww........."]},
-oni: { pal:{a:[0, 65, 45], y:[45, 30, 82], z:[48, 90, 55], d:[25, 30, 22]}, e:'#ffe14a', rows:[
-".........y......",
-"........yy.aaaaa",
-"........yy.aaaaa",
-"........aaaaaaaa",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-".......aaaeaaaaa",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-".......aaaaawnnn",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"....aaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-".aaa.aaaaaaaaaaa",
-".aaa.zzzzzzzzzzz",
-".aaa.zzzzzzzzzzz",
-".dd..zdzzdzzdzzd",
-".dd...aaaa..aaaa",
-".dd...aaaa..aaaa",
-".dd...aaaa..aaaa",
-"......dddd..dddd",
-"......dddd..dddd"]},
-kraken: { pal:{a:[350,55,40], c:[205,70,52]}, e:'#ffe14a', rows:[
-"..............aaaa..............",
-"............aaaaaaaa............",
-"..........aaaaaaaaaaaa..........",
-".........aaaaaaaaaaaaaa.........",
-".........aaaccaaaaccaaa.........",
-".........aaacaaaaaacaaa.........",
-"........aaaaaaaaaaaaaaaa........",
-".........aaaeeaaaaeeaaa.........",
-".........aaaaaaaaaaaaaa.........",
-".........aaaaaaaaaaaaaa.........",
-"..........aaaaaaaaaaaa..........",
-".........aa.aaaaaaaaa.aa........",
-".......aaa.aa.aa.aa.aa.aaa......",
-"aa...aaa..aa..aa..aa.aa..aaa...a",
-".aaaaa...aa..aa...aa..aa...aaaaa",
-"..aa.....aa..aa...aa..aa.....aa.",
-"....aa..aa...aa...aa...aa..aa...",
-".....aaaa...aaaa.aaa....aaaa....",
-"......aa....aaa...aaa....aa.....",
-"ccccccccccccaacccccaaccccccccccc",
-"cwccccwccccwccccwccccwccccwccccw",
-"cccccccccccccccccccccccccccccccc"]},
-kingape: { pal:{a:[20,15,24], c:[25,15,46], y:[45,90,55], x:[350,80,50]}, e:'#ffcf3a', rows:[
-".........y..y..y",
-".........yyyyyyy",
-".........yyyxyyy",
-"........aaaaaaaa",
-".......aaaaaaaaa",
-".......acccccccc",
-".......acccecccc",
-".......acccccccc",
-"........acccnnnn",
-"...aaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-"aaaaaaaaaaaccccc",
-"aaaa.aaaaaaccccc",
-"aaa..aaaaaaccccc",
-"aaa..aaaaaaaaaaa",
-"aaa...aaaaaaaaaa",
-"ccc....aaaaaaaaa",
-"........aaaa....",
-".......ccccc...."]},
-hermitcrab: { pal:{a:[10,75,50], c:[8,70,40], z:[35,40,72], x:[5,55,38], y:[48,95,65], d:[25,45,28]}, e:'#120c0a', rows:[
-"..........xx....................",
-".........xxxx...................",
-"........xxxxxx..................",
-".......xxxxxxxx.................",
-"......xxxxxxxxxx................",
-".....xxxxxxxxxxxx...............",
-"......zzzzzzzzzz................",
-"......zyyzzzzyyz....e.e.........",
-"......zyyzzzzyyz....a.a.........",
-"......zzzzzddzzz....a.a.........",
-"......zzzzzddzzz...aaaaa..cc....",
-"......zzzzzddzzzaaaaaaaa.cccc...",
-"....aaaaaaaaaaaaaaaaaaaaacccc...",
-"...aaaaaaaaaaaaaaaaaaaa..cc.....",
-"....a.a.a.a.a.a.a.a.............",
-"...a.a.a.a.a.a.a.a.............."]},
-sphinx: { pal:{a:[38,55,55], c:[40,40,75], y:[45,85,55], z:[220,65,40], x:[350,75,50], d:[30,15,35]}, e:'#3ad6ff', rows:[
-"..........yyyyyy",
-"........yzyzyzyz",
-".......yzyzyyyyy",
-"......yzyzaaaaaa",
-"......yzyaaaaaaa",
-"......yzyaaaweaa",
-"......yzyaaaaaaa",
-"......yzyaaaaaaa",
-"......yzyyaaannn",
-".....yzyzyyyyyyy",
-".....yyyyyccxccc",
-"....aaaaaaccxccc",
-"...aaaaaaacccccc",
-"..aaaaaaaacccccc",
-".aaaaaaaaaaccccc",
-".aaaaaaaaaaaaaaa",
-".aaaaa....cccccc",
-"dddddddddddddddd"]},
-fenrir: { pal:{a:[215,15,40], c:[210,15,70], d:[215,20,20], y:[45,80,55]}, e:'#5ff3ff', rows:[
-"....d...........",
-"....dd..........",
-"....dad.........",
-"....daad...aaaaa",
-".....aaaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"...aaaaaeeaaaaaa",
-"...aaaaaaaaacccc",
-"..aaaaaaaaacccnn",
-"..aaaaaaaaaacccc",
-".aaaaaaaaaanwnwn",
-".aaaaaaaaaaannnn",
-"aaaaaaaaaaaaaaaa",
-"aaaaaaaaaaaacccc",
-"aaaa.aaaaaaacccc",
-"aaa..aaaaaaacccc",
-"aa...aaaaaaaaccc",
-".....yyyaaaaaaaa",
-"......aaa...aaa.",
-"......aaa...aaa.",
-".....wwww..wwww."]},
-djinn: { pal:{a:[210,60,52], y:[45,90,55], x:[350,80,50], z:[280,50,40], c:[200,40,75], d:[215,40,25]}, e:'#ffffff', rows:[
-"..........yyyyyy",
-".........yyyyyyx",
-"........yyyyyyyy",
-"........yaaaaaaa",
-".........aaaaeaa",
-".........aaaaaaa",
-"..........aaaaaa",
-"..........aaaadd",
-".....aaaaaaaaaaa",
-"...aaaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-"..aay.aaaaaaaaaa",
-"..aay..aaaaaaaaa",
-"..aa...zzzzzzzzz",
-"..aa....cccccccc",
-".........ccccccc",
-"..........cccccc",
-"...........ccccc",
-"............cccc",
-".............ccc"]},
-titan: { pal:{a:[25,50,48], y:[45,85,55], c:[30,10,85], x:[355,70,45], z:[210,40,35]}, e:'#9ff0ff', rows:[
-"...............x",
-"..............xx",
-"...........yyyyy",
-"..........yyyyyy",
-"..........yaaaaa",
-"..........aaaeaa",
-"..........aaaaaa",
-"..........cccccc",
-"...........ccccc",
-"....aaaaaaaacccc",
-"..aaaaaaaaaaaaaa",
-".ayyyaaaaaaaaaaa",
-".aaa.aaaaaaaaaaa",
-".aaa..aaaaaaaaaa",
-".aaa..zzzzzzzzzz",
-".aaa..zzzzzzzzzz",
-"......zzzzzzzzzz",
-".......aaaa.....",
-".......aaaa.....",
-"......yyyyy....."]},
-mindflayer: { pal:{a:[300,30,62], x:[265,45,28], y:[45,85,55], d:[265,40,15]}, e:'#ffffff', rows:[
-"..........aaaaaa",
-"........aaaaaaaa",
-".......aaaaaaaaa",
-".......aaaaaaaaa",
-"........aaaaeeaa",
-"........aaaaaaaa",
-".........aa.a.aa",
-".........a..a.a.",
-"........aa.a..a.",
-"....xxxxxxa.a.a.",
-"...xxxxxxxxxxxxx",
-"..xxxxxxxxxxyxxx",
-"..xxxxxxxxxxyxxx",
-".xxxxxxxxxxxyxxx",
-".xaaxxxxxxxxyxxx",
-".xaxxxxxxxxxyxxx",
-".xxxxxxxxxxxyxxx",
-"xxxxxxxxxxxxyxxx",
-"dddddddddddddddd"]},
-colossus: { pal:{a:[210,15,48], d:[210,20,28], x:[25,95,52], y:[48,100,70]}, e:'#7ff3ff', rows:[
-"..........dddddd",
-".........ddaaaaa",
-".........daaaaaa",
-".........daaaeee",
-".........daaaaaa",
-"..dddddd.ddddddd",
-".ddaaaaddaaaaaaa",
-".daaaaaadaaaaaaa",
-".daaaaaadaaaxxxx",
-".daaaaaadaaaxxyy",
-".daaaaaadaaaxxxx",
-".daaaaaadaaaaaaa",
-".ddaaaad.daaaaaa",
-".daaaaad.ddddddd",
-".dddddd..daaaaa.",
-".........daaaa..",
-".........daaaa..",
-"........ddddddd."]},
-elderdragon: { pal:{a:[150,45,30], d:[140,40,20], y:[45,65,60], x:[30,70,60]}, e:'#ffd23a', rows:[
-"..........x.....",
-"d.........xx....",
-"dd.........xaaaa",
-"dad.......aaaaaa",
-"daad.....aaaaeaa",
-"daaad....aaaaaaa",
-"daaaad....aaayyy",
-"daaaaad...aannyy",
-"daaaaaad..aaaaaa",
-"d.d.d.dadaaaaaaa",
-".......aaaaayyyy",
-"......aaaaayyyyy",
-".....aaaaaayyyyy",
-"....aaaaaaayyyyy",
-"....aaa.aaayyyyy",
-"...www..aaaayyyy",
-"........aaaaaaaa",
-".......aaaa..aaa",
-"......aaaa...aa.",
-".....wwww....ww."]},
-rockgolem: { pal:{a:[30,10,48], c:[30,10,66], d:[30,10,30], x:[110,40,40]}, e:'#ffb03a', rows:[
-"..........xxxxxx",
-"........aaaaaaaa",
-".......aaacaaaaa",
-"......aaaccaaaaa",
-"......aaaaaaeaaa",
-"......aaaaaaaaaa",
-"...aa.aaadaaaaaa",
-"..aaa.aaaaaaadaa",
-"..aaa.aaaaaaaaaa",
-"..aa..aaadaaaaaa",
-"......aaaaaaaaaa",
-".......aaaaaaaaa",
-"........aaa.....",
-".......aaaa....."]},
-reddragon: { pal:{a:[2,70,42], d:[355,60,26], y:[40,80,60], x:[40,30,82]}, shinyPal:{a:[44,90,50], d:[38,75,32], y:[50,95,74], x:[40,30,88]}, e:'#ffd23a', rows:[
-"..........x.....",
-"d.........xx....",
-"dd.........xaaaa",
-"dad.......aaaaaa",
-"daad.....aaaaeaa",
-"daaad....aaaaaaa",
-"daaaad....aaayyy",
-"daaaaad...aannyy",
-"daaaaaad..aaaaaa",
-"d.d.d.dadaaaaaaa",
-".......aaaaayyyy",
-"......aaaaayyyyy",
-".....aaaaaayyyyy",
-"....aaaaaaayyyyy",
-"....aaa.aaayyyyy",
-"...www..aaaayyyy",
-"........aaaaaaaa",
-".......aaaa..aaa",
-"......aaaa...aa.",
-".....wwww....ww."]},
-panther: { pal:{a:[270,20,20], c:[270,25,36]}, shinyPal:{a:[0,72,40], c:[0,60,55]}, e:'#ffe14a', rows:[
-"......................a..a......",
-".....................aaaaaa.....",
-"....................aaaaeaaa....",
-"a...................aaaaaaaaccn.",
-"aa.................aaaaaaaaww...",
-".aa....aaaaaaaaaaaaaaaaaa.......",
-"..aaaaaaaaaaaaaaaaaaaaaa........",
-"...aaaaaaaaaaaaaaaaaaaa.........",
-"....aaaaaaaaaaaaaaaaaa..........",
-"....aaa.aaa.....aaa.aaa.........",
-"...aaa...aa.....aa...aaa........",
-"..aaa....aa.....aa....aaa.......",
-".www.....ww.....ww.....www......"]},
-tortoise: { pal:{a:[95,25,40], c:[30,35,38], z:[35,40,55], x:[110,55,40], y:[330,70,72], d:[25,40,25]}, e:'#120c0a', rows:[
-"........xxxxxxxxxx..............",
-"......xxxxyxxxxxxxxx............",
-"....xxxxxxxxxxxxyxxxxx..........",
-"...xxxyxxxxxxxxxxxxxxxx.........",
-"...xxxxxxxxxxxyxxxxxxxx.........",
-"...xxxxxyxxxxxxxxxxyxxx.........",
-"....xxxxxxxxxxxxxxxxxx..........",
-"......xxxxxxxxxxxxxx............",
-".............dd.................",
-"............ddd.................",
-"............ddd.................",
-"..........ccccdcccc.............",
-"........ccczcccczcccc...........",
-".......cczzzcccczzzccc......aaa.",
-"......ccczcccczccczcccc....aaaea",
-".....cccccccccccccccccc...aaaaaa",
-".....zzzzzzzzzzzzzzzzzzaaaaaann.",
-"......aaaa.........aaaaaaa......",
-"......aaaa..........aaaa........",
-".....aaaaa..........aaaaa......."]},
-octowizard: { pal:{a:[330,55,58], c:[220,70,45], y:[48,95,62]}, e:'#120c0a', rows:[
-"...............c",
-"..............cc",
-".............ccc",
-"............ccyc",
-"...........ccccc",
-"..........cccycc",
-"........cccccccc",
-"..........aaaaaa",
-".........aaaaaaa",
-"........aaaweaaa",
-"........aaaeeaaa",
-"........aaaaaaaa",
-".........aaaaaaa",
-"........aa.aa.aa",
-".......aa..aa.aa",
-"......aa..aa..aa",
-".....aa...aa...a",
-".....a.....aa...",
-"......a......a.."]},
-wingedeye: { pal:{a:[270,40,35], x:[140,70,45], z:[45,60,80]}, e:'#120c0a', rows:[
-"zz..............",
-"zzz.............",
-"zzzz......aaaaaa",
-".zzzz...aaaaaaaa",
-".zzzzz.aawwwwwww",
-"..zzzzzaawwwwwww",
-"..zzzzzawwwxxxxx",
-"...zzzzawwxxxxee",
-"....zzzawwxxxxee",
-"....zzzawwwxxxxx",
-".....zzaawwwwwww",
-"......zaaawwwwww",
-"........aaaaaaaa",
-"..........aaaaaa"]},
-wisp: { pal:{a:[275,70,60], c:[290,80,82], y:[55,100,75]}, e:'#2a0b4a', rows:[
-"...y...........c",
-"..yyy.........cc",
-"...y.........ccc",
-"...........ccaaa",
-"..........ccaaaa",
-".........ccaaaaa",
-"........ccaaaaaa",
-"...y....caaaaaaa",
-"..yyy..caaaweaaa",
-"...y...caaaeeaaa",
-".......caaaaaaaa",
-".......ccaaaaaaa",
-"........ccaaaaaa",
-".........cccaaaa",
-"...........ccccc",
-"....y...........",
-"...yyy..........",
-"....y..........."]},
-qilin: { pal:{a:[150,45,42], x:[40,95,58], y:[55,100,68], z:[45,90,60]}, e:'#ffe14a', rows:[
-"......................xx.....z..",
-".....................xyx.x..z...",
-"....................xyyxxyxz....",
-"...................xyyxaaaz.....",
-"..................xyyxaaaaaa....",
-"..................xyxaaaeaaaa...",
-".................xyxaaaaaaaaaa..",
-".................xyaaaa...aaaan.",
-".................xaaaa.....aaa..",
-"................aaaaa...........",
-"....xx.......aaaaaaa............",
-"...xyyx..aaaaaaaaaaa............",
-"..xyyxaaaaaaaaaaaaaa............",
-".xyyx.aaaaaaaaaaaaaa............",
-".xyx..aaaaaaaaaaaaaa............",
-"xyx...aaaaaaaaaaaaa.............",
-"xx.....aaa.aa...aa.aa...........",
-".......aa..aa...aa..aa..........",
-"......aa...aa...aa...aa.........",
-"......aa...aa...aa...aa.........",
-".....xx...xx....xx...xx.........",
-".....yx...yx....yx...yx........."]},
-butterfly: { pal:{a:[200,80,50], c:[190,85,72], x:[45,95,60], d:[270,25,20]}, e:'#120c0a', rows:[
-"...........d....",
-"..aaaa......d...",
-".aacccaa.....d..",
-"aacxxccaa.....d.",
-"acxxxccaaa....dd",
-"acxxccaaaaa...dd",
-"accccaaaaaaa..dd",
-".acaaaaaaaaaaadd",
-"..aaaaaaaaaaaadd",
-"...aaccaaaaaa.dd",
-"...acxxcaaaa..dd",
-"...acxxcaaa...dd",
-"....accaa.....dd",
-".....aa.......d."]},
-griffin: { pal:{a:[40,20,90], c:[25,55,42], x:[40,70,55], y:[45,90,55], d:[30,40,25]}, e:'#120c0a', rows:[
-".................cc.............",
-"................cccc.....aaa....",
-"...............ccccc....aaaaa...",
-"..............cccccc...aaaeaayy.",
-".............ccccccc...aaaaaayy.",
-"............cccccccc..aaaaaa.y..",
-"...........ccccccccc.aaaaa......",
-"..........ccccccccc.xxxaa.......",
-"...........xxxxxxxxxxxxx........",
-"..xx.....xxxxxxxxxxxxxx.........",
-".x......xxxxxxxxxxxxxxx.........",
-".x......xxxxxxxxxxxxxx..........",
-"..x.....xxx.xx....xx.xx.........",
-"........xx...x....x...yy........",
-".......xx...xx...x.....y........",
-"......dd...dd....yy............."]},
-pegasus: { pal:{a:[210,20,92], c:[200,65,72], z:[205,45,84]}, e:'#2a6cff', rows:[
-"......................cc........",
-"....zzz..............ccc.c......",
-"....wwwww...........ccccccc.....",
-".....zzzzzz........ccccaaac.....",
-"......wwwwwww.....ccccaaaaaa....",
-".......zzzzzzzz...cccaaaeaaaa...",
-"........wwwwwwww.cccaaaaaaaaaa..",
-".........zzzzzzzzccaaaa...aaaan.",
-"..........wwwwwwwcaaaa.....aaa..",
-"...........zzzzzaaaaa...........",
-"....cc.......aaaaaaa............",
-"...cccc..aaaaaaaaaaa............",
-"..ccccaaaaaaaaaaaaaa............",
-".cccc.aaaaaaaaaaaaaa............",
-".ccc..aaaaaaaaaaaaaa............",
-"ccc...aaaaaaaaaaaaa.............",
-"cc.....aaa.aa...aa.aa...........",
-".......aa..aa...aa..aa..........",
-"......aa...aa...aa...aa.........",
-"......aa...aa...aa...aa.........",
-".....cc...cc....cc...cc.........",
-".....cc...cc....cc...cc........."]},
-thunderbird: { pal:{a:[225,55,35], c:[200,60,70], y:[50,100,60]}, e:'#ffe14a', rows:[
-"...............y",
-"..............yy",
-".............aaa",
-"............aaaa",
-"aa..........aaea",
-"aaa.........aaac",
-"aaaa.......aaaac",
-"caaaa.....aaaaaa",
-"ccaaaa...aaaaccc",
-".ccaaaa.aaaacccc",
-"..ccaaaaaaaccccc",
-"...ccaaaaaaccccc",
-"....ccaaaaaacccc",
-".....ccaaaaacccc",
-"......c.aaaaaccc",
-"........aaaaaacc",
-".........aaaaaaa",
-".........yaa.aaa",
-"........yy...aa.",
-".......y........"]},
-leviathan: { pal:{a:[175, 55, 35], c:[60, 45, 70], x:[200, 75, 55]}, e:'#ffe14a', rows:[
-"...................x............",
-"....................x...........",
-"..................x..xxx........",
-"..............x...x...xaaaaa....",
-"...........x....aaaaaaaaaaeaaaa.",
-"...........xaaaaaaaaaaaaaaaaaaa.",
-".......xx.aaaaaaaaaaaaaaaaaaaa..",
-"........aaaaaaaaaaaaaaaanwnwnwn.",
-".......aaaaaaaaaaaaaaaacccccccc.",
-"......aaaaaaaaccccccccccccccc...",
-".....aaaaaaaccccccccccccc.......",
-".....aaaaaacccc.................",
-"....aaaaacccc...................",
-"..xxaaaaacc.....................",
-"....aaaaacc.....................",
-".....aaaaccccccccc..............",
-".....aaaaaaccccccccccc..........",
-".....xaaaaaaaaaaaacccccc........",
-"....x..aaaaaaaaaaaaaaacccc......",
-"........aaaaaaaaaaaaaaaaccc.....",
-"........x.aaaaaaaaaaaaaaacc.....",
-".......x.........aaaaaaaaacc....",
-".....................aaaaacc....",
-"...x...................aaacc....",
-"....x.................aaaacc....",
-"....xx..aa..........aaaaaacc....",
-"......xaaaaaaaaaaaaaaaaaccc.....",
-"....xx..aaaaaaaaaaaaaacccc......",
-"....x......aaacccccccccc........",
-"...x............ccccc..........."]},
-elk: { pal:{a:[28,40,34], c:[35,30,62], y:[35,25,72], x:[110,50,40], d:[25,30,18]}, e:'#7dff6a', rows:[
-"..................y.y.yy.y......",
-"..................yyyyyyyy.y....",
-"...................yyxyyyyyy....",
-"....................yyx.yyy.....",
-"......................yy........",
-"......................aaa.......",
-"...........xxx.......aaaaa......",
-".........xxaaaxx....aaeaaaa.....",
-"......xxxaaaaaaaaaaaaaaaaaaan...",
-".....xaaaaaaaaaaaaaaaaaaaaa.....",
-"....aaaaaaaaaaaaaaaaaacccc......",
-"....aaaaaaaaaaaaaaaaaaccc.......",
-"....aaaaaaaaaaaaaaaaaaa.........",
-".....aaaaaaaaaaaaaaaaa..........",
-".....aaa..aa.......aa.aa........",
-".....aa...aa.......aa..aa.......",
-".....aa...aa.......aa..aa.......",
-".....aa...aa.......aa..aa.......",
-".....dd...dd.......dd..dd......."]},
-kitsune: { pal:{a:[45,40,88], c:[195,80,82], d:[30,40,40], x:[195,90,62]}, e:'#3ad6ff', rows:[
-".....xx...............d...d.....",
-".....xaa..xx.........dad.dad....",
-"......aa..xa........daaaaaad....",
-".xx....aa.aa........aaaaaaaa....",
-".xaa...aa.aa..xx...aaaaaeaaacc..",
-"...aa...aa.aa.xa...aaaaaaaccccn.",
-"....aa..aa.aa.aa....aaacccccc...",
-".....aa..aaaaaa....xxaaaccw.....",
-"......aaaaaaaaa...aaxxaccc......",
-"........aaaaaaa..aaaaacccc......",
-".........aaaaaa.aaaaaacccc......",
-"..........aaaa.aaaaaaacccc......",
-"..aa.......aaaaaaaaaaccc........",
-".acca.......aaaaaaaaacccc.......",
-".acaa.......aaaaaaaaccccc.......",
-"..acaa.....aaaaaaaa.aa.cc.......",
-"...acaaaaaaaaaaaaaa..aa.cc......",
-"....ccaaaaaaaaaaaad..dd.dd......"]},
-vampire: { pal:{a:[220,15,85], d:[260,25,16], x:[355,75,40], y:[45,85,55], c:[0,0,92]}, e:'#ff2a2a', rows:[
-"........dddddddd",
-".......ddddddddd",
-".......ddaaaaadd",
-"....xx.ddaaaaaaa",
-"...xxx..aaaaeaaa",
-"..xxxx..aaaaaaaa",
-"..xxxx...aaannwn",
-"..xxxd....aaaaaa",
-"..xxdddd..dddddd",
-".xxddddddddccccc",
-".xxdddddddcccccy",
-".xxddddddddccccc",
-"xxxdddddddddcccc",
-"xxxddddddddddddd",
-"xxdddddddddddddd",
-"xddddddddddddddd",
-"dddddddddddddddd",
-"..dddddd....dd.."]},
-emperorslime: { pal:{a:[215,70,52], c:[200,75,76], y:[45,90,55], x:[350,80,50], d:[215,55,28]}, e:'#120c0a', rows:[
-"..........y..y.y",
-"..........yyyyyy",
-"..........yyyyxy",
-".........aaaaaaa",
-"........aacaaaaa",
-"........acaaweaa",
-"........aaaaeeaa",
-"........aaaaaann",
-".........aaaaaaa",
-"......aaaaaaaaaa",
-".....aaaaaaaaaaa",
-"....aa.aaaaaaaaa",
-"....aa.aaaaaaaaa",
-"...aaa.aaaaaaaaa",
-"...aa..aaaaaaaaa",
-".......aaaaaaaaa",
-"........aaaa....",
-"........aaaa....",
-".......ddddd...."]},
-parrot: { pal:{a:[2,80,50], x:[48,95,58], z:[215,80,50], c:[40,30,88], d:[28,40,30]}, e:'#120c0a', rows:[
-"....................aaaa........",
-"...................aaaaaa.......",
-"..................aacccea.......",
-"..................aacccaacc.....",
-"..................aaaaaaaccc....",
-"..................aaaaaa.cnc....",
-".................aaaaaa..nn.....",
-"................aaaaaaa.........",
-"...............aaxxxaaa.........",
-"..............aaxxxxaaa.........",
-".............azzxxxaaaa.........",
-"............azzzzxaaaa..........",
-"...........azzzzzzaaa...........",
-"..........azzzzzzaaa............",
-".........azzzzzzaaa.............",
-"........aazzzzzaaa..............",
-".......aaz..dd.dd...............",
-"......aazddddddddddddd..........",
-".....aazz.......................",
-"....aazz........................"]},
-dog: { pal:{a:[30,50,58], d:[25,45,30], c:[35,30,90], x:[355,70,48], y:[48,90,60]}, e:'#120c0a', rows:[
-".........aaaaaaa",
-"......ddaaaaaaaa",
-".....dddaaaaaaaa",
-".....dddaaweaaaa",
-".....dddaaeeaaaa",
-".....dddaaaaaccc",
-"......ddaaaacccn",
-".......daaaacccc",
-"........aaaaaaaa",
-"........xxxxxxxx",
-".......aaaaaaacy",
-"......aaaaaacccc",
-"......aaaaaacccc",
-"......aaaaaacccc",
-".....aaaaaaacccc",
-".....aaaaacc.ccc"]},
-lion: { pal:{a:[40,70,55], x:[20,65,35], c:[42,50,80]}, e:'#120c0a', rows:[
-"........xxxxxxxx",
-"......xxxxxxxxxx",
-".....xxxxxxxxxxx",
-"....xxxxaaaaaaaa",
-"....xxxaaaaaaaaa",
-"...xxxaaaaweaaaa",
-"...xxxaaaaeeaaaa",
-"...xxxaaaaaaaccc",
-"...xxxxaaaaacccn",
-"....xxxaaaaacccc",
-"....xxxxxaaaaaaa",
-".....xxxxxxaaaaa",
-"......xxxxaaaccc",
-".......aaaaaaccc",
-"......aaaaaaaccc",
-"......aaaaaaaccc",
-".....aaaaaaaaacc",
-".....aaa.aaaaaaa",
-".....ccc...cccc."]},
-jackalope: { pal:{a:[30,30,55], c:[35,25,86], d:[25,25,30], x:[350,60,75], y:[35,25,80]}, e:'#120c0a', rows:[
-"....................y.y..y.y....",
-".....................yy..yy.....",
-"......................y..y......",
-"...................aa..aa.......",
-"..................adaa.aadd.....",
-"...................adaaaada.....",
-".....................aaaaaaa....",
-"...................aaaaaeaacc...",
-"..................aaaaaaaacccn..",
-".................aaaaaaaacccc...",
-"..cc...........aaaaaaaaxxxcw....",
-".cccaaaaaaaaaaaaaaaaaaaacc......",
-"..ccaaaaaaaaaaaaaaaaaaaacc......",
-"....aaaaacccccccccaaaaaccdd.....",
-"...aaaaa..cccccc......aaaaadd...",
-"..aaaa....................aaadd.",
-".ddd............................"]},
-frog: { pal:{a:[150,55,42], c:[55,60,78], x:[150,55,30]}, e:'#120c0a', rows:[
-"................",
-"..w.............",
-".w.w............",
-"..w......aaa....",
-"........awwaa...",
-"........aweaa...",
-".......aaaaaaaaa",
-"......aaaaaaaaaa",
-"......aaaaaaaaaa",
-"......aannnnnnnn",
-"......aaaaaaaaaa",
-".....aaaaacccccc",
-"....aaaaaccccccc",
-"...aaaaaaccccccc",
-"...aaa.aaccccccc",
-"..aaaa.aaacccccc",
-".aaaaa..aaaaaaaa",
-".aaaa....aaaaaa.",
-"aaaaaa..aaaa...."]},
-waterelemental: { pal:{a:[205,75,50], c:[190,85,80]}, e:'#0b1d4a', rows:[
-"...........aa...",
-"..........aaaa..",
-".........aacaaaa",
-"........aacaaaaa",
-"........acaaaaaa",
-"........aweeaaaa",
-"........aeeeaaaa",
-".........aaaaaaa",
-"..aa......aaaaaa",
-".aaca...aaaccaaa",
-".acaaaaaaacaaaaa",
-"..aaaaaaaaacaaaa",
-"......aaaacaaaaa",
-".......aaaaaacaa",
-".......aaaaacaaa",
-"........aaacaaaa",
-".........aaaaaaa",
-"........ccaaaacc",
-"......ccaaccccaa",
-"....ccaaaaccaaaa",
-"...cccccccccccc."]},
-unicorn: { pal:{a:[40,25,90], x:[330,70,74], y:[270,60,76], z:[45,90,60]}, e:'#5b3a8a', rows:[
-"......................xx.....z..",
-".....................xyx.x..z...",
-"....................xyyxxyxz....",
-"...................xyyxaaaz.....",
-"..................xyyxaaaaaa....",
-"..................xyxaaaeaaaa...",
-".................xyxaaaaaaaaaa..",
-".................xyaaaa...aaaan.",
-".................xaaaa.....aaa..",
-"................aaaaa...........",
-"....xx.......aaaaaaa............",
-"...xyyx..aaaaaaaaaaa............",
-"..xyyxaaaaaaaaaaaaaa............",
-".xyyx.aaaaaaaaaaaaaa............",
-".xyx..aaaaaaaaaaaaaa............",
-"xyx...aaaaaaaaaaaaa.............",
-"xx.....aaa.aa...aa.aa...........",
-".......aa..aa...aa..aa..........",
-"......aa...aa...aa...aa.........",
-"......aa...aa...aa...aa.........",
-".....xx...xx....xx...xx.........",
-".....yx...yx....yx...yx........."]},
-minotaur: { pal:{a:[22,45,32], c:[28,40,50], y:[40,30,82], x:[45,90,58], z:[0,55,32], d:[20,30,15]}, e:'#ff3a2a', rows:[
-"..y.............",
-"..yy............",
-"...yyy...aaaaaaa",
-"....yyyaaaaaaaaa",
-"......aaaaeaaaaa",
-"......aaaaaaaaaa",
-".......aaaaacccc",
-".......aaaaccncc",
-"........aaaccccx",
-"....aaaaaaaaaaaa",
-"..aaaaaaaacccccc",
-".aaaaaaaaacccccc",
-".aaa.aaaaacccccc",
-".aaa.aaaaaaccccc",
-".aaa..aaaaaaaaaa",
-".aaa..zzzzzzzzzz",
-"......zzzzzzzzzz",
-".......aaaa.....",
-".......aaaa.....",
-"......aaaaa.....",
-"......ddddd....."]},
-lich: { pal:{a:[275,45,38], d:[275,45,20], y:[45,85,55], x:[160,80,50]}, e:'#7dff6a', rows:[
-"...........y...y",
-"........y..yy.yy",
-"........yyyyyyyy",
-".......ddwwwwwww",
-"......ddwwwwwwww",
-"......ddwnenwwww",
-"......ddwwwwwwww",
-"......dddwwwwnww",
-".......ddwnwnwnw",
-"......ddddwwwwww",
-".....ddaaaaaaaaa",
-"....ddaaaaaxaaaa",
-"...ddaaaaaaxaaaa",
-"..ddaaaaaaaxaaaa",
-"..dwwaaaaaaxaaaa",
-"..dwaaaaaaaxaaaa",
-"...daaaaaaaxaaaa",
-"...daaaaaaaxaaaa",
-"..ddaaaaaaaxaaaa",
-".ddaaaaaaaaxaaaa",
-"dddddddddddddddd"]},
-werewolf: { pal:{a:[30,12,38], c:[35,15,62], d:[30,12,22], y:[90,25,32]}, e:'#ff4a2a', rows:[
-"................",
-".......d........",
-".......dd.......",
-".......dad..aaaa",
-"........aaaaaaaa",
-".......aaaaaaaaa",
-".......aaeeaaaaa",
-".......aaaaaaccc",
-"........aaaaccnn",
-"........aawwcccc",
-"....aaaaaaaacccc",
-"..aaaaaaaacccccc",
-".aaaaaaaaacccccc",
-".aaa.aaaaaaccccc",
-".aaa..aaaaaaccca",
-".aaa..aaaaaaaaaa",
-".aaa...yyyyyyyyy",
-".www...yyyyyyyyy",
-".w.w...yyyyyyyyy",
-"........yyyy....",
-"........aaaa....",
-"........aaaa....",
-".......aaaaa....",
-"......wwwww....."]},
-naga: { pal:{a:[150,55,36], c:[52,80,58], y:[55,60,72], x:[350,80,55]}, e:'#ffd23a', rows:[
-"............aaaa",
-"...........aaaaa",
-"...........aaeaa",
-"......aa...aaaaa",
-".....aaca..aaaax",
-"....aacca...aaax",
-"....acccaa..aaaa",
-"....aacccaaaaaaa",
-"....aaccaaaayyyy",
-".....aacaaaayyyy",
-"......aaaaaayyyy",
-"........aaaayyyy",
-"..........aayyyy",
-"..........ayyyyy",
-".........aayyyyy",
-".......aaaayyyyy",
-".....aaaaaaaaaaa",
-"....aaccaaaaccaa",
-"...aaaaaaaaaaaaa",
-"...aacaaaaaacaaa",
-"....aaaaaaaaaaaa"]},
-goblin: { pal:{a:[95,45,42], c:[220,70,45], y:[48,95,62], x:[265,40,35], d:[25,25,20]}, e:'#ff3a2a', rows:[
-"...............c",
-"..............cc",
-".............ccc",
-"............cccc",
-"...........ccycc",
-"..........cccccc",
-".........cccyccc",
-"......cccccccccc",
-"........aaaaaaaa",
-"........aaaaaaaa",
-"....aa..aaeeaaaa",
-".....aaaaaaaaaaa",
-"........aaaawnnn",
-"........aaaaaaaa",
-".......xxxxxxxxx",
-"......xxxxxxyxxx",
-".....axxxxxxxxxx",
-".....axxxxxxyxxx",
-"......xxxxxxxxxx",
-"......xxxxxxxxxx",
-".......dddd....."]},
-phantom: { pal:{a:[200,25,82], c:[0,0,90], d:[260,25,18], x:[355,70,40]}, e:'#9ff0ff', rows:[
-"........dddddddd",
-"........dddddddd",
-"........dddddddd",
-"........xxxxxxxx",
-"......dddddddddd",
-".........wwwwwww",
-"........wwwwwwww",
-"........wweewwww",
-"........wwwwwwww",
-".........wwwwwww",
-"..........wwwwww",
-"......ddddcccccc",
-".....dxxxdcccccc",
-"....dxxxxdcccxcc",
-"...dxxxxxdcccccc",
-"..dxxxxxxdcccccc",
-"..dxxxxxxdcccccc",
-".dxxxxxxxddddddd",
-".dxxxxxx.aaaaaaa",
-"ddxxxxx...aaaaaa",
-"dddd.......aaaa.",
-".............aa."]},
-nightmare: { pal:{a:[265,18,20], x:[16,95,52], y:[46,100,62]}, e:'#ff5a1f', rows:[
-"......................xx........",
-".....................xyx.x......",
-"....................xyyxxyx.....",
-"...................xyyxaaax.....",
-"..................xyyxaaaaaa....",
-"..................xyxaaaeaaaa...",
-".................xyxaaaaaaaaaa..",
-".................xyaaaa...aaaan.",
-".................xaaaa.....aaa..",
-"................aaaaa...........",
-"....xx.......aaaaaaa............",
-"...xyyx..aaaaaaaaaaa............",
-"..xyyxaaaaaaaaaaaaaa............",
-".xyyx.aaaaaaaaaaaaaa............",
-".xyx..aaaaaaaaaaaaaa............",
-"xyx...aaaaaaaaaaaaa.............",
-"xx.....aaa.aa...aa.aa...........",
-".......aa..aa...aa..aa..........",
-"......aa...aa...aa...aa.........",
-"......aa...aa...aa...aa.........",
-".....xx...xx....xx...xx.........",
-".....yx...yx....yx...yx........."]},
-cat: { pal:{a:[24,85,55], c:[35,40,88], d:[18,75,36], x:[350,60,72]}, e:'#7bd35a', rows:[
-"........a..............a........",
-"........aa............aa........",
-"........axa..........axa........",
-"........axaaaaaaaaaaaaxa........",
-"........aaaaadaddadaaaaa........",
-".......aaaaaaaaaaaaaaaaaa.......",
-".......aaweaaaaaaaaaaewaa.......",
-".......aaeeaaaaaaaaaaeeaa.......",
-".......aaaaaaccccccaaaaaa.......",
-"........aaaaccxxxxccaaaa........",
-".........aaaaccccccaaaa.........",
-"..........aaaaaaaaaaaa..........",
-"...aa...aadaaccccccaadaa........",
-"..aad..aadaaaccccccaaadaa.......",
-"..ad...adaaaaccccccaaaada.......",
-".aa...aadaaaaccccccaaaadaa......",
-".ad...aaaaaaaccccccaaaaaaa......",
-".aa...adaaaaaccccccaaaaada......",
-"..aaa.aaaaaccc.cc.cccaaaaa......"]},
-turtle: { pal:{a:[105,40,48], c:[60,45,70], d:[28,45,30], y:[22,85,52], z:[0,0,85], x:[355,70,45]}, e:'#120c0a', rows:[
-"..........aaaaaa",
-".........aaaaaaa",
-"........aaaaaaaa",
-"........xxxxxxxx",
-"........aaweaaaa",
-"........aaeeaaaa",
-"........aaaaaaaa",
-".........aaannnn",
-"....ddddddaaaaaa",
-"...dccdcddyyyyyy",
-"...dcdddcayyyyyy",
-"...ddcdda.yyyyzy",
-"...dcddd..yyyzyy",
-"...ddcdda.yyzyyy",
-"...dcddd..yzyyyy",
-"....dddd.yyyyyyy",
-".........yyyyyyy",
-"........yyyyyyyy",
-"..........aaa...",
-".........aaaa..."]},
-boa: { pal:{a:[110,55,40], c:[70,55,70], d:[120,50,22], x:[355,75,50]}, e:'#ffd23a', rows:[
-".......................aaaaa....",
-"......................aaaaaaa...",
-"......................aeaaaaaa..",
-".......................aaaaaanxx",
-".......................aaaaaa...",
-"......................aaaaa.....",
-".....................aaaaa......",
-"....................aaaaa.......",
-"..........aaaaaaaaaaaaaaa.......",
-"........aaadaaadaaadaaaaa.......",
-".......aacccccccccccccccaa......",
-"........aaaaaaaaaaaaaaaaa.......",
-"......aaadaaadaaadaaadaaaaa.....",
-".....aacccccccccccccccccccaa....",
-"......aaaaaaaaaaaaaaaaaaaaa.....",
-"....aaadaaadaaadaaadaaadaaaaa...",
-"...aacccccccccccccccccccccccaa..",
-"....aaaaaaaaaaaaaaaaaaaaaaaaa..."]},
-kingslime: { pal:{a:[215,70,52], c:[200,75,75], d:[220,55,28], y:[45,90,55], z:[355,80,50], x:[150,70,45]}, e:'#120c0a', rows:[
-".......y...y...y",
-".......yy..yy.yy",
-".......yyyyyyyyy",
-".......yyzyyyxyy",
-".......yyyyyyyyy",
-"......aaaaaaaaaa",
-"....aaaaaaaaaaaa",
-"...aacccaaaaaaaa",
-"..aacccaaaaaaaaa",
-"..acccaaaaaaaaaa",
-".aaccaaaaawwaaaa",
-".aacaaaaaaweaaaa",
-".aaaaaaaaaweaaaa",
-"aaaaaaaaaaaaaaaa",
-"aaaaaaaaaaaannnn",
-"aaaaaaaaaaaaaaaa",
-"aaaaaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-"..dddddddddddddd"]},
-owl: { pal:{a:[28,40,42], c:[38,45,80], d:[25,40,26], x:[35,85,55], y:[45,80,58], z:[355,55,38]}, e:'#120c0a', rows:[
-"................",
-".....d..........",
-".....dd.........",
-".....dadaaaaaaaa",
-"......aaaaaaaaaa",
-".....aaaaaaaaaaa",
-"....aaaayyyyaaaa",
-"....aaayccccyaaa",
-"....aayccecccyyy",
-"....aaycceeccyaa",
-"....aaayccccyaaa",
-"....aaaayyyyaaax",
-"...aaaaaaaaaaaax",
-"...aaaaaaaaaaaaa",
-"...ddaaacccccccc",
-"...dddaaccdcccdc",
-"...dddaacccccccc",
-"...dddaaccdcccdc",
-"....ddaacccccccc",
-"....ddaaaccccccc",
-".....daaaaaccccc",
-"......aaaaaaaaaa",
-".......xx..xx...",
-"...zzzzzzzzzzzzz",
-"...zwwwwwwwwwwww",
-"...zzzzzzzzzzzzz"]},
-golem: { pal:{a:[25,45,40], c:[210,45,45], d:[30,20,30], x:[140,35,38], y:[355,50,42], z:[45,55,48]}, e:'#7ff3ff', rows:[
-"........zzzzzzzz",
-"........zwwwwwww",
-"........zwwwwwww",
-"........zwweewww",
-"........zwwwwwww",
-"........zwwwnnnn",
-"........zzzzzzzz",
-"...xxxx..yyyyyyy",
-"..xxwwxx.ywwwwww",
-"..xxxxxx.yyyyyyy",
-"..xxwwxxaaaaaaaa",
-"...xxxx.awwwwwww",
-"...cccc.aaaaaaaa",
-"...cwwc.zzzzzzzz",
-"...cccc.zwwwwwww",
-"..ddddd.zzzzzzzz",
-"..ddddd.yyyyyyyy",
-"........ywwwwwww",
-"........yyyyyyyy",
-".......aaaaa....",
-".......awwwa....",
-".......aaaaa....",
-".......xxxxx....",
-".......xwwwx....",
-"......dddddd...."]},
-hound: { pal:{a:[28,62,50], c:[38,60,82], d:[20,40,26], x:[4,65,42]}, e:'#120c0a', rows:[
-"......................d.d.......",
-".....................dadd.......",
-"....................daaad.......",
-"..aa...............aaaaaaa......",
-".acaa.............aaaaaaaaa.....",
-".acaa............aaaaaaeaaa.....",
-"..acaa...........aaaaaaaaacccn..",
-"...acaa.........aaaaaaaccccccc..",
-"....acaaaaaaaaaaaaaaaaaacccnnn..",
-".....aaaaaaaaaaaaaaaaxxacccw....",
-".....aaaaaaaaaaaaaaaaxxccc......",
-"......aaaaaaaaaaaaaaaaacc.......",
-"......aaacccccccccaaaaacc.......",
-".......aaccccccccaaaaaac........",
-".......aaa......aaa.aaa.........",
-"......aaa........aa..aa.........",
-".....aaa.........aa...aa........",
-"....aaa..........aa....aa.......",
-"...ddd...........dd.....dd......"]},
-lizard: { pal:{a:[150,32,42], c:[60,45,70], d:[150,35,24], x:[22,90,58]}, e:'#120c0a', rows:[
-".......d.d.d.d........aaaaa.....",
-"......dadadadad......aaaaaeaa...",
-"..d..aaaaaaaaaaaa...aaaaaaaaaxx.",
-".dad.aaaaaaaaaaaaaaaaaaaaccccccw",
-".aaaaaaaaaaaaaaaaaaaaaaacccnnnn.",
-"aa..aaaaaaaaaaaaaaaaaaacccc.....",
-"a...aaaccccccccccaaaaacc........",
-"aa...accccccccccaaaaacc.........",
-".aa...aaa...aaaa..aaa...........",
-"..aa.aaa.....aa....aa...........",
-"...aaaa......aa.....aa..........",
-"............dd......dd.........."]},
-wyvern: { pal:{a:[4,70,44], c:[20,60,52], d:[2,55,28], y:[38,80,60], x:[45,30,82]}, e:'#ffd23a', rows:[
-"..............dd................",
-".............dddd...............",
-"............ddcddd..............",
-"...........ddccccdd.............",
-"..........ddccccccdd.......xx...",
-".........ddccccccccdd.....xaax..",
-"........ddcccccccccdd....aaaaa..",
-".......ddddddddddddd....aaaeaaa.",
-"..............aaa......aaaaaaaan",
-".............aaaaa...aaaaaaawwn.",
-"...........aaaaaaaa.aaaaaaa.....",
-"..a.......aaaaaaaaaaaaaayy......",
-".aaa.....aaaaaaaaaaaaayyy.......",
-"aa.aa...aaaayyyyyyyaaayy........",
-"a...aaaaaaayyyyyyyyyaaa.........",
-"......aaaaayyyyyyyyaaa..........",
-".......aaaa.yyyyyy.aaa..........",
-"........aa....aa...aa...........",
-".......aaa....aaa..aaa..........",
-".......www....www..www.........."]},
-finch: { pal:{a:[44,85,55], c:[48,70,84], d:[30,55,28], x:[6,75,52], y:[30,45,35]}, e:'#120c0a', rows:[
-"..............xx.x..............",
-"...............xxx..............",
-"................aaa.............",
-"..............aaaaaa............",
-".............aaaaeaa............",
-".............aaaaaaann..........",
-"............aaaaaccann..........",
-"...........aaaacccc.............",
-"..........aaddaaccc.............",
-".........aaddddaccc.............",
-"...xxaaaaaddddacccc.............",
-".xxxaaaaaaaaacccc...............",
-"xxxaaa..aaaaaccc................",
-"xx.......d...d..................",
-".......yyyyyyyyyyyyy............"]},
-phoenix: { pal:{a:[10,85,50], c:[42,95,58], x:[28,95,55], y:[45,90,55]}, e:'#120c0a', rows:[
-"...............x",
-"..............xx",
-"..x..........xax",
-".xx.........aaaa",
-"xxa........aaaaa",
-"xaa.......aaaaea",
-"aaaa......aaaaay",
-"aaaaa......aaaay",
-".aaaaa....aaaaaa",
-"..aacaaa.aaacccc",
-"...acccaaaaccccc",
-"....acccaaaccccc",
-".....xccaaaccccc",
-"......xxaaaccccc",
-".........aaccccc",
-"..........aacccc",
-"..........xaaaaa",
-".........xxx.xxx",
-"........xxx...xx",
-".........x.....x"]},
-fox: { pal:{a:[18,78,52], c:[30,40,88], d:[15,50,22], x:[330,60,70]}, e:'#120c0a', rows:[
-"......................d...d.....",
-".....................dad.dad....",
-"....................daaaaaad....",
-"....................aaaaaaaa....",
-"...................aaaaaeaaacc..",
-"...................aaaaaaaccccn.",
-"....................aaacccccc...",
-"...................xxaaaccw.....",
-"..................aaxxaccc......",
-".................aaaaacccc......",
-"................aaaaaacccc......",
-"...............aaaaaaacccc......",
-"..aa..........aaaaaaaccc........",
-".acca........aaaaaaaacccc.......",
-".acaa.......aaaaaaaaccccc.......",
-"..acaa.....aaaaaaaa.aa.cc.......",
-"...acaaaaaaaaaaaaaa..aa.cc......",
-"....ccaaaaaaaaaaaad..dd.dd......"]},
-hare: { pal:{a:[32,25,58], c:[35,25,86], d:[25,25,30], x:[350,60,75]}, e:'#120c0a', rows:[
-"...................aa..aa.......",
-"..................adaa.aadd.....",
-"...................adaaaada.....",
-".....................aaaaaaa....",
-"...................aaaaaeaacc...",
-"..................aaaaaaaacccn..",
-".................aaaaaaaacccc...",
-"..cc...........aaaaaaaaxxxcw....",
-".cccaaaaaaaaaaaaaaaaaaaacc......",
-"..ccaaaaaaaaaaaaaaaaaaaacc......",
-"....aaaaacccccccccaaaaaccdd.....",
-"...aaaaa..cccccc......aaaaadd...",
-"..aaaa....................aaadd.",
-".ddd............................"]},
-slime: { pal:{a:[100,60,42], c:[95,65,68], d:[100,50,24]}, e:'#120c0a', rows:[
-"................",
-"................",
-"...........aaaaa",
-".........aaaaaaa",
-"........aacccaaa",
-".......aacccaaaa",
-"......aaccaaaaaa",
-"......aacaaaaaaa",
-".....aaaaaaaaaaa",
-".....aaaaawwaaaa",
-"....aaaaaaweaaaa",
-"....aaaaaaweaaaa",
-"...aaaaaaaaaaaaa",
-"...aaaaaaaaannnn",
-"..aaaaaaaaaaaaaa",
-"..aaaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-".aaaaaaaaaaaaaaa",
-"..dddddddddddddd"]},
-beholder: { pal:{a:[280,40,40], c:[285,40,62], d:[280,35,26], x:[0,75,48]}, e:'#120c0a', rows:[
-"..w.............",
-"..d......w......",
-"...d.....d....w.",
-"...d.....d....d.",
-"....d...aaaaaaaa",
-"....daaaaaaaaaaa",
-".....aaaaaaaaaaa",
-"....aaaaaawwwwww",
-"...aaaaaawwwwwww",
-"...aaaaawwwxxxxx",
-"...aaaaawwwxxxee",
-"...aaaaawwwxxxee",
-"...aaaaawwwxxxxx",
-"...aaaaaawwwwwww",
-"....aaaaaawwwwww",
-"....aaaaaaaaaaaa",
-"....aannnnnnnnnn",
-"....aanwnwnwnwnw",
-".....aannnnnnnnn",
-"......aaaaaaaaaa",
-"........aaaaaaaa"]},
-bat: { pal:{a:[270,25,38], c:[270,20,62], d:[275,30,24]}, e:'#ffd23a', shinyShift:90, rows:[
-".............a....a.............",
-".............aa..aa.............",
-"..............aaaa..............",
-"d.......dd...aaaaaa...dd.......d",
-"dd....ddddd..aeaaea..ddddd....dd",
-"dddddddddddd.aaaaaa.dddddddddddd",
-"ddddddddddddaanwwnaaddddddddddd.",
-".dddddddddddaaccccaadddddddddd..",
-"..ddddd.ddddaaccccaaddd.ddddd...",
-"...dd....dd..aaaaaa..dd....dd...",
-".............dd..dd............."]},
-mandrake: { pal:{a:[34,40,56], c:[34,40,72], d:[30,40,28], x:[110,55,40]}, e:'#120c0a', rows:[
-"......xx.........xx.............",
-".....xxxx..xxx..xxxx............",
-"......xxxx.xxx.xxxx.............",
-"........xxxxxxxxx...............",
-"..........xaaax.................",
-".........aaaaaaa................",
-"........aaaaeaaea...............",
-".......aaaaaaaaaaa..............",
-".......aaaaannaaaa..............",
-"......aaaaaaaaaaaaa.............",
-".....a.aaaaaaaaaaa.a............",
-"....a..aaaaaaaaaaa..a...........",
-"........aaaaaaaaaa..............",
-".........aa....aa...............",
-"........aa......aa..............",
-".......dd........dd............."]},
-treant: { pal:{a:[28,40,32], x:[110,50,36], y:[95,55,50], d:[25,40,20]}, e:'#ffe14a', rows:[
-".........xxxxxxx",
-"......xxxxxxxxxx",
-"....xxxxyxxxxxxx",
-"...xxxyyxxxxyxxx",
-"..xxxxxxxxxxxxxx",
-"..xxyxxxxxyxxxxx",
-"...xxxxxxxxxxxxx",
-"....xxxxaaaaaaaa",
-".......aaaaaaaaa",
-".......aaaaaeeaa",
-".......aadaaaaaa",
-".......aaaannnnn",
-".......aadaaaaaa",
-"...a...aaaaadaaa",
-"....aa.aadaaaaaa",
-".....aaaaaaaaaaa",
-"......aaadaaaaaa",
-".......aaaaaadaa",
-".......aadaaaaaa",
-"......aaaa..aaaa",
-".....aa.aa..aa.a",
-"....aa...a..a..."]},
-mimic: { pal:{a:[28,50,38], c:[30,45,52], d:[0,0,8], x:[45,80,58], z:[300,45,50]}, e:'#ffd23a', rows:[
-".....aaaaaaaaaaaaaaaaaaaaa......",
-"....aaxaaaaaaaaaaaaaaaaaxaa.....",
-"....acccccccccccccccccccccca....",
-"....aaaaaaaaaaaaxxaaaaaaaaa.....",
-"....wdwdwdwdwdwdwdwdwdwdwdw.....",
-"....nnnnnnennnnnnnnnnnennnn.....",
-"....nnnnnzzzzzzzzznnnnnnnnn.....",
-"....wdwdwdwdwdwdzzzzwdwdwdw.....",
-"....aaaaaaaaaaaaazzzaaaaaa......",
-"....acccccccccccccczzcccca......",
-"....aaxaaaaaaaaaaaaaaaaaxa......",
-"....aaaaaaaaaaaaaaaaaaaaaa......",
-"....aaaaaaaaaaaaaaaaaaaaaa......",
-"......aa....aa....aa....aa......",
-".....dd....dd....dd....dd......."]},
-gargoyle: { pal:{a:[210,12,46], c:[210,10,62], d:[215,15,28], y:[40,25,75]}, e:'#ff3a2a', rows:[
-"................",
-"..d.......y.....",
-"..dd......yy....",
-"..dad......yaaaa",
-".daad.....aaaaaa",
-".daaad...aaaaaaa",
-".daaaaad.aaaeeaa",
-"daaaaaad.aaaaaaa",
-"daaaaaaad.aaannn",
-"daaaaaaada.aaaaa",
-"dadadadad.aaaaaa",
-"d.d.d.d.aaaaaccc",
-"........aaaacccc",
-".......aaa.acccc",
-".......aaa.acccc",
-".......www.aaaaa",
-"........aaaaaaaa",
-".......aaaaa.aaa",
-"......aaaaa..aaa",
-".....wwww.....ww",
-"....dddddddddddd",
-"....cccccccccccc",
-"....dddddddddddd"]},
+bookmouse: { pal:{a:[25, 10, 62], c:[350, 45, 78], x:[355, 60, 42], y:[45, 85, 55]} },
+chefrat: { pal:{a:[25, 8, 55], c:[350, 40, 75], d:[0, 0, 30]} },
+armadillo: { pal:{a:[30, 25, 48], c:[30, 25, 64], d:[30, 25, 30], x:[350, 30, 60]} },
+mole: { pal:{a:[20, 20, 30], c:[350, 50, 70], y:[48, 95, 55], x:[55, 100, 80]} },
+platypus: { pal:{a:[25, 45, 38], x:[25, 40, 25], z:[195, 80, 50], c:[30, 40, 55]} },
+raccoon: { pal:{a:[220, 8, 50], c:[220, 8, 82], d:[220, 15, 18], y:[48, 95, 55]} },
+hedgehog: { pal:{a:[30, 35, 60], c:[30, 40, 78], d:[25, 30, 30], x:[280, 40, 55]} },
+sheep: { pal:{a:[40, 15, 88], d:[25, 15, 25], x:[355, 65, 48], y:[45, 85, 60]} },
+piggybank: { pal:{a:[345, 55, 75], c:[345, 50, 62], d:[345, 40, 35]} },
+rubberduck: { pal:{a:[50, 95, 58], x:[25, 95, 55], c:[200, 75, 62]} },
+rooster: { pal:{a:[30, 30, 85], c:[40, 35, 92], x:[0, 80, 48], y:[45, 90, 55], z:[150, 50, 35]} },
+axolotl: { pal:{a:[340, 70, 78], c:[340, 60, 88], x:[345, 70, 60]} },
+chameleon: { pal:{a:[130, 50, 45], c:[130, 40, 70], x:[350, 70, 45], y:[45, 95, 58], z:[210, 70, 55]} },
+snail: { pal:{a:[95, 25, 62], y:[35, 60, 62], x:[25, 55, 40]} },
+bee: { pal:{d:[30, 30, 15], y:[48, 95, 55], c:[200, 40, 90]} },
+koi: { pal:{a:[18, 90, 55], x:[25, 80, 75]} },
+pufferfish: { pal:{a:[48, 80, 62], c:[45, 40, 88], d:[30, 50, 30]} },
+hikerbear: { pal:{a:[25, 40, 35], c:[30, 35, 58], x:[200, 50, 40], d:[25, 30, 18]} },
+rhino: { pal:{a:[210, 8, 52], c:[40, 20, 82], d:[210, 10, 30]} },
+hippo: { pal:{a:[280, 15, 58], c:[340, 35, 75], y:[195, 80, 55]} },
+kangaroo: { pal:{a:[25, 45, 55], c:[35, 40, 78], x:[0, 75, 48]} },
+bulldog: { pal:{a:[30, 30, 62], c:[30, 25, 85], x:[0, 75, 48], y:[45, 85, 55]} },
+elephant: { pal:{a:[210, 10, 62], c:[350, 30, 78], d:[230, 30, 20], y:[45, 90, 55]} },
+giraffe: { pal:{a:[42, 75, 60], x:[25, 55, 35], d:[25, 40, 25], c:[40, 40, 80]} },
+tiger: { pal:{a:[28, 90, 55], d:[20, 30, 15], c:[40, 30, 92], x:[0, 75, 48]} },
+sloth: { pal:{a:[30, 25, 50], c:[35, 30, 75], z:[230, 55, 45], d:[30, 30, 25]} },
+monkey: { pal:{a:[25, 45, 35], c:[30, 40, 72], x:[0, 75, 50], y:[200, 70, 55]} },
+pelican: { pal:{a:[40, 15, 88], y:[38, 90, 58], x:[25, 50, 40], d:[220, 15, 40]} },
+croc: { pal:{a:[110, 40, 35], c:[60, 40, 70], d:[110, 40, 22], x:[200, 70, 55]} },
+mantis: { pal:{a:[100, 55, 45], c:[90, 45, 62]} },
+spider: { pal:{a:[270, 30, 30], x:[0, 75, 50], z:[0, 0, 85]} },
+dragonfly: { pal:{a:[195, 80, 45], c:[190, 60, 85], x:[150, 80, 50]} },
+stagbeetle: { pal:{y:[25, 40, 40], a:[25, 30, 25], d:[260, 30, 18], c:[200, 50, 55]} },
+penguin: { pal:{a:[220, 25, 20], y:[38, 95, 55], x:[0, 75, 48]} },
+mermaid: { pal:{a:[175, 60, 45], x:[355, 65, 48], c:[25, 45, 78], y:[300, 50, 62]} },
+centaur: { pal:{a:[28, 45, 40], x:[30, 50, 25], c:[30, 40, 72], y:[140, 40, 35], d:[30, 40, 22]} },
+hydra: { pal:{a:[160, 45, 35], c:[60, 45, 65], d:[160, 40, 20]} },
+cerberus: { pal:{a:[0, 10, 22], c:[0, 10, 40], y:[0, 70, 45]} },
+cyclops: { pal:{a:[30, 40, 55], x:[25, 45, 30], y:[30, 40, 40], d:[210, 10, 35]} },
+fairy: { pal:{c:[25, 45, 80], y:[48, 90, 62], z:[130, 45, 45], x:[330, 70, 65], a:[190, 60, 85]} },
+dwarf: { pal:{d:[210, 10, 40], c:[25, 40, 75], x:[20, 75, 45], a:[220, 35, 35], y:[40, 60, 40]} },
+gnome: { pal:{x:[0, 75, 48], c:[25, 45, 78], a:[220, 50, 40], d:[25, 30, 25]} },
+leprechaun: { pal:{a:[140, 55, 32], d:[0, 0, 12], y:[48, 95, 55], c:[25, 45, 78], x:[18, 75, 45]} },
+yeti: { pal:{a:[210, 20, 90], c:[205, 60, 62], d:[210, 20, 60]} },
+baku: { pal:{a:[250, 20, 35], c:[250, 20, 82], y:[50, 95, 65], d:[250, 25, 20]} },
+tengu: { pal:{x:[0, 70, 45], d:[0, 0, 15], a:[40, 20, 90], y:[45, 90, 55]} },
+sauropod: { pal:{a:[120, 30, 45], c:[100, 35, 62], d:[120, 30, 25]} },
+lochness: { pal:{a:[150, 35, 38], c:[70, 35, 68], x:[150, 30, 25]} },
+kaiju: { pal:{a:[150, 35, 35], c:[90, 35, 60], d:[200, 70, 55]} },
+oni: { pal:{a:[0, 65, 45], y:[45, 30, 82], z:[48, 90, 55], d:[25, 30, 22]} },
+kraken: { pal:{a:[350,55,40], c:[205,70,52]} },
+kingape: { pal:{a:[20,15,24], c:[25,15,46], y:[45,90,55], x:[350,80,50]} },
+hermitcrab: { pal:{a:[10,75,50], c:[8,70,40], z:[35,40,72], x:[5,55,38], y:[48,95,65], d:[25,45,28]} },
+sphinx: { pal:{a:[38,55,55], c:[40,40,75], y:[45,85,55], z:[220,65,40], x:[350,75,50], d:[30,15,35]} },
+fenrir: { pal:{a:[215,15,40], c:[210,15,70], d:[215,20,20], y:[45,80,55]} },
+djinn: { pal:{a:[210,60,52], y:[45,90,55], x:[350,80,50], z:[280,50,40], c:[200,40,75], d:[215,40,25]} },
+titan: { pal:{a:[25,50,48], y:[45,85,55], c:[30,10,85], x:[355,70,45], z:[210,40,35]} },
+mindflayer: { pal:{a:[300,30,62], x:[265,45,28], y:[45,85,55], d:[265,40,15]} },
+colossus: { pal:{a:[210,15,48], d:[210,20,28], x:[25,95,52], y:[48,100,70]} },
+elderdragon: { pal:{a:[150,45,30], d:[140,40,20], y:[45,65,60], x:[30,70,60]} },
+rockgolem: { pal:{a:[30,10,48], c:[30,10,66], d:[30,10,30], x:[110,40,40]} },
+reddragon: { pal:{a:[2,70,42], d:[355,60,26], y:[40,80,60], x:[40,30,82]}, shinyPal:{a:[44,90,50], d:[38,75,32], y:[50,95,74], x:[40,30,88]} },
+panther: { pal:{a:[270,20,20], c:[270,25,36]}, shinyPal:{a:[0,72,40], c:[0,60,55]} },
+tortoise: { pal:{a:[95,25,40], c:[30,35,38], z:[35,40,55], x:[110,55,40], y:[330,70,72], d:[25,40,25]} },
+octowizard: { pal:{a:[330,55,58], c:[220,70,45], y:[48,95,62]} },
+wingedeye: { pal:{a:[270,40,35], x:[140,70,45], z:[45,60,80]} },
+wisp: { pal:{a:[275,70,60], c:[290,80,82], y:[55,100,75]} },
+qilin: { pal:{a:[150,45,42], x:[40,95,58], y:[55,100,68], z:[45,90,60]} },
+butterfly: { pal:{a:[200,80,50], c:[190,85,72], x:[45,95,60], d:[270,25,20]} },
+griffin: { pal:{a:[40,20,90], c:[25,55,42], x:[40,70,55], y:[45,90,55], d:[30,40,25]} },
+pegasus: { pal:{a:[210,20,92], c:[200,65,72], z:[205,45,84]} },
+thunderbird: { pal:{a:[225,55,35], c:[200,60,70], y:[50,100,60]} },
+leviathan: { pal:{a:[175, 55, 35], c:[60, 45, 70], x:[200, 75, 55]} },
+elk: { pal:{a:[28,40,34], c:[35,30,62], y:[35,25,72], x:[110,50,40], d:[25,30,18]} },
+kitsune: { pal:{a:[45,40,88], c:[195,80,82], d:[30,40,40], x:[195,90,62]} },
+vampire: { pal:{a:[220,15,85], d:[260,25,16], x:[355,75,40], y:[45,85,55], c:[0,0,92]} },
+emperorslime: { pal:{a:[215,70,52], c:[200,75,76], y:[45,90,55], x:[350,80,50], d:[215,55,28]} },
+parrot: { pal:{a:[2,80,50], x:[48,95,58], z:[215,80,50], c:[40,30,88], d:[28,40,30]} },
+dog: { pal:{a:[30,50,58], d:[25,45,30], c:[35,30,90], x:[355,70,48], y:[48,90,60]} },
+lion: { pal:{a:[40,70,55], x:[20,65,35], c:[42,50,80]} },
+jackalope: { pal:{a:[30,30,55], c:[35,25,86], d:[25,25,30], x:[350,60,75], y:[35,25,80]} },
+frog: { pal:{a:[150,55,42], c:[55,60,78], x:[150,55,30]} },
+waterelemental: { pal:{a:[205,75,50], c:[190,85,80]} },
+unicorn: { pal:{a:[40,25,90], x:[330,70,74], y:[270,60,76], z:[45,90,60]} },
+minotaur: { pal:{a:[22,45,32], c:[28,40,50], y:[40,30,82], x:[45,90,58], z:[0,55,32], d:[20,30,15]} },
+lich: { pal:{a:[275,45,38], d:[275,45,20], y:[45,85,55], x:[160,80,50]} },
+werewolf: { pal:{a:[30,12,38], c:[35,15,62], d:[30,12,22], y:[90,25,32]} },
+naga: { pal:{a:[150,55,36], c:[52,80,58], y:[55,60,72], x:[350,80,55]} },
+goblin: { pal:{a:[95,45,42], c:[220,70,45], y:[48,95,62], x:[265,40,35], d:[25,25,20]} },
+phantom: { pal:{a:[200,25,82], c:[0,0,90], d:[260,25,18], x:[355,70,40]} },
+nightmare: { pal:{a:[265,18,20], x:[16,95,52], y:[46,100,62]} },
+cat: { pal:{a:[24,85,55], c:[35,40,88], d:[18,75,36], x:[350,60,72]} },
+turtle: { pal:{a:[105,40,48], c:[60,45,70], d:[28,45,30], y:[22,85,52], z:[0,0,85], x:[355,70,45]} },
+boa: { pal:{a:[110,55,40], c:[70,55,70], d:[120,50,22], x:[355,75,50]} },
+kingslime: { pal:{a:[215,70,52], c:[200,75,75], d:[220,55,28], y:[45,90,55], z:[355,80,50], x:[150,70,45]} },
+owl: { pal:{a:[28,40,42], c:[38,45,80], d:[25,40,26], x:[35,85,55], y:[45,80,58], z:[355,55,38]} },
+golem: { pal:{a:[25,45,40], c:[210,45,45], d:[30,20,30], x:[140,35,38], y:[355,50,42], z:[45,55,48]} },
+hound: { pal:{a:[28,62,50], c:[38,60,82], d:[20,40,26], x:[4,65,42]} },
+lizard: { pal:{a:[150,32,42], c:[60,45,70], d:[150,35,24], x:[22,90,58]} },
+wyvern: { pal:{a:[4,70,44], c:[20,60,52], d:[2,55,28], y:[38,80,60], x:[45,30,82]} },
+finch: { pal:{a:[44,85,55], c:[48,70,84], d:[30,55,28], x:[6,75,52], y:[30,45,35]} },
+phoenix: { pal:{a:[10,85,50], c:[42,95,58], x:[28,95,55], y:[45,90,55]} },
+fox: { pal:{a:[18,78,52], c:[30,40,88], d:[15,50,22], x:[330,60,70]} },
+hare: { pal:{a:[32,25,58], c:[35,25,86], d:[25,25,30], x:[350,60,75]} },
+slime: { pal:{a:[100,60,42], c:[95,65,68], d:[100,50,24]} },
+beholder: { pal:{a:[280,40,40], c:[285,40,62], d:[280,35,26], x:[0,75,48]} },
+bat: { pal:{a:[270,25,38], c:[270,20,62], d:[275,30,24]}, shinyShift:90 },
+mandrake: { pal:{a:[34,40,56], c:[34,40,72], d:[30,40,28], x:[110,55,40]} },
+treant: { pal:{a:[28,40,32], x:[110,50,36], y:[95,55,50], d:[25,40,20]} },
+mimic: { pal:{a:[28,50,38], c:[30,45,52], d:[0,0,8], x:[45,80,58], z:[300,45,50]} },
+gargoyle: { pal:{a:[210,12,46], c:[210,10,62], d:[215,15,28], y:[40,25,75]} },
 };
-
 /* ============ Weekly boss art ============ */
 // Only their colours: the bosses themselves are models in the 19-models-bosses files.
 Object.assign(SPR, {
@@ -4301,44 +2077,6 @@ function ringArt(id){
   return `<svg class="ring" viewBox="0 0 36 36" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(Object.entries(px).map(([k,c])=>[...k.split(',').map(Number), c]))}</svg>`;
 }
 function hslc(h,s,l){ return `hsl(${Math.round(((h%360)+360)%360)} ${Math.round(Math.max(0,Math.min(100,s)))}% ${Math.round(Math.max(0,Math.min(100,l)))}%)`; }
-function sprGrid(name){
-  const sp = SPR[name] || SPR.slime, N = 32, g = Array.from({length:N}, ()=>Array(N).fill('.'));
-  const rows = sp.rows.map(r => r.length===16 ? r + [...r].reverse().join('') : r);
-  let minX = N, maxX = -1;
-  rows.forEach(r=>[...r].forEach((ch,x)=>{ if(ch!=='.'){ minX=Math.min(minX,x); maxX=Math.max(maxX,x); } }));
-  const dx = Math.round((N - 1 - maxX - minX)/2), top = N - 2 - rows.length;
-  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{ const X=x+dx, Y=y+top; if(ch!=='.' && X>=0 && X<N && Y>=0) g[Y][X]=ch; }));
-  return g;
-}
-// Companions are drawn at 40x40: the 32x32 art is smoothed (Scale3x) and folded to 40x40, then lit from the upper left.
-const SPR_N = 40, hdCache = {};
-function hdGrid(name){
-  if(hdCache[name]) return hdCache[name];
-  const g = sprGrid(name), N = 32, M = 96, T = SPR_N, at = (x,y) => (x<0||y<0||x>=N||y>=N) ? '.' : g[y][x];
-  const big = Array.from({length:M}, ()=>Array(M).fill('.'));
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
-    const A=at(x-1,y-1),B=at(x,y-1),C=at(x+1,y-1),D=at(x-1,y),E=at(x,y),F=at(x+1,y),G=at(x-1,y+1),H=at(x,y+1),I=at(x+1,y+1), o=[E,E,E,E,E,E,E,E,E];
-    if(B!==H && D!==F){
-      o[0]= D===B?D:E; o[1]=(D===B&&E!==C)||(B===F&&E!==A)?B:E; o[2]= B===F?F:E;
-      o[3]=(D===B&&E!==G)||(D===H&&E!==A)?D:E; o[5]=(B===F&&E!==I)||(H===F&&E!==C)?F:E;
-      o[6]= D===H?D:E; o[7]=(D===H&&E!==I)||(H===F&&E!==G)?H:E; o[8]= H===F?F:E;
-    }
-    for(let i=0;i<9;i++) big[y*3+(i/3|0)][x*3+i%3] = o[i];
-  }
-  const st = M / T, out = Array.from({length:T}, ()=>Array(T).fill('.'));
-  for(let y=0;y<T;y++) for(let x=0;x<T;x++){
-    const c = {}; let n = 0;
-    for(let j=0;j<3;j++) for(let i=0;i<3;i++){ const ch = big[Math.min(M-1,Math.floor((y+(j+.5)/3)*st))][Math.min(M-1,Math.floor((x+(i+.5)/3)*st))]; c[ch]=(c[ch]||0)+1; n++; }
-    const solid = Object.entries(c).filter(([k])=>k!=='.').sort((a,b)=>b[1]-a[1]);
-    out[y][x] = solid.length && n-(c['.']||0) >= 4 ? solid[0][0] : '.';
-    if(out[y][x]!=='.'){ if(c.e>=2) out[y][x]='e'; else if((c.n||0)>=3) out[y][x]='n'; else if((c.w||0)>=3) out[y][x]='w'; }
-  }
-  // keep left/right symmetric creatures symmetric after the uneven rescale
-  let mn=N, mx=-1; for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(g[y][x]!=='.'){ mn=Math.min(mn,x); mx=Math.max(mx,x); }
-  const cs = mn+mx; let sym = mx>=0; for(let y=0;y<N&&sym;y++) for(let x=mn;x<=mx;x++) if(g[y][x]!==g[y][cs-x]){ sym=false; break; }
-  if(sym){ const c2 = Math.round((cs+2)*T/N-1); for(let y=0;y<T;y++) for(let x=0;2*x<c2;x++) if(c2-x<T) out[y][c2-x] = out[y][x]; }
-  return hdCache[name] = out;
-}
 // Pixels to SVG: neighbouring pixels of a colour become one run, and each colour is a single path.
 function pixelPaths(px){
   const rows = {}, d = {};
@@ -4347,58 +2085,6 @@ function pixelPaths(px){
     for(let a=0; a<xs.length; ){ let b = a; while(b+1<xs.length && xs[b+1]<=xs[b]+1) b++; d[c] = (d[c]||'') + `M${xs[a]} ${y}h${xs[b]-xs[a]+1.02}v1.02H${xs[a]}z`; a = b+1; } }
   return Object.entries(d).map(([c,p])=>`<path fill="${c}" d="${p}"/>`).join('');
 }
-function sprSVG(name, opts){
-  opts = opts || {}; if(MODELS[name] && !opts.flat) return modelSVG(name, opts);   // redrawn in 16-bit: see 19-companion-models.js
-  const width = opts.width || 96, locked = !!opts.locked, shiny = !!opts.shiny, N = SPR_N, k5 = N/32;
-  const sp = SPR[name] || SPR.slime, g = hdGrid(SPR[name] ? name : 'slime');
-  const handPicked = shiny && sp.shinyPal;   // some creatures have hand-picked shiny colours
-  const shift = (shiny && !handPicked ? (sp.shinyShift != null ? sp.shinyShift : 150) : 0) + (opts.hue || 0);
-  const pal = Object.assign({}, handPicked ? sp.shinyPal : sp.pal, opts.pal || {});
-  const tone = (ch, k) => { const [h,s,l] = pal[ch]; return hslc(h + shift - k*7, s + (shiny?10:0) + (k<0 ? -k*4 : k*3), l + (shiny?4:0) - k*10); };
-  const flat = { e: shiny ? '#ffffff' : (sp.e || '#120c0a'), w:'#f3eee4', n:'#1a1110' };
-  const solid = (x,y) => y>=0 && y<N && x>=0 && x<N && g[y][x] !== '.';
-  const key = [name, shiny, locked, shift, JSON.stringify(opts.pal||'')].join('|'), memo = sprSVG.memo[key];
-  const out = memo ? memo.out.slice() : []; let minX = memo ? memo.minX : N, maxX = memo ? memo.maxX : 0, maxY = memo ? memo.maxY : 0;
-  if(!memo) for(let y=0;y<N;y++) for(let x=0;x<N;x++){
-    const ch = g[y][x];
-    if(ch==='.'){ if(solid(x-1,y)||solid(x+1,y)||solid(x,y-1)||solid(x,y+1)) out.push([x,y, locked?'#000':'#100a08']); continue; }
-    minX=Math.min(minX,x); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y);
-    let col;
-    if(locked) col = '#2c2522';
-    else if(pal[ch]){
-      let nx=0, ny=0, edge=9;   // which way this pixel faces, from the empty space around it
-      for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ if(!dx&&!dy) continue; const d=Math.hypot(dx,dy); if(d>4.2 || solid(x+dx,y+dy)) continue; nx+=dx/d; ny+=dy/d; edge=Math.min(edge,d); }
-      const nl = Math.hypot(nx,ny) || 1; let v = (nx*-0.55 + ny*-0.83)/nl * Math.min(1, nl/2.5);
-      if(edge>=4) v += 0.12;
-      if(edge<=1.01 && v>0.25) v += 0.5;
-      const below = solid(x,y+1) ? g[y+1][x] : '.', right = solid(x+1,y) ? g[y][x+1] : '.';
-      if((below!=='.' && below!==ch && pal[below]) || (right!=='.' && right!==ch && pal[right])) v -= 0.6;   // line where two parts meet
-      if(!solid(x,y+1)) v -= 0.35;
-      let k = Math.max(-1, Math.min(1, Math.round(-v*1.6))); if(edge<=1.01 && v>0.6) k = -2;
-      col = tone(ch, k);
-    } else {
-      col = flat[ch] || (pal.a ? tone('a',0) : '#888');
-      if(ch==='e' && !shiny && !(solid(x-1,y-1) && g[y-1][x-1]==='e') && g[y][x+1]==='e' && g[y+1] && g[y+1][x]==='e') col = '#ffffff';   // glint
-    }
-    out.push([x,y,col]);
-  }
-  if(!memo) sprSVG.memo[key] = { out: out.slice(), minX, maxX, maxY };
-  let extra = '', glowCol = '';
-  const halo = gid => `<ellipse cx="${16*k5}" cy="${17*k5}" rx="${16*k5}" ry="${15*k5}" fill="url(#${gid})"/>`;
-  if(opts.aura && !locked){ glowCol = opts.aura; const gid = 'la' + (++sprSVG.n); extra = `<defs><radialGradient id="${gid}"><stop offset="0" stop-color="${opts.aura}" stop-opacity=".42"/><stop offset="1" stop-color="${opts.aura}" stop-opacity="0"/></radialGradient></defs>${halo(gid)}`; }
-  if(shiny && !locked){
-    const gid = 'sg' + (++sprSVG.n), gc = pal.a ? tone('a',-1) : '#fff'; glowCol = gc;
-    extra = `<defs><radialGradient id="${gid}"><stop offset="0" stop-color="${gc}" stop-opacity=".5"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></radialGradient></defs>${halo(gid)}`;
-    for(const [x,y] of [[2,5],[35,9],[5,25],[36,27],[30,1]]) if(!solid(x,y)) out.push([x,y,'#fff6b0']);
-  }
-  const cx = (minX+maxX+1)/2, rw = Math.max(5,(maxX-minX+1)*0.4);
-  const shadow = `<ellipse cx="${cx}" cy="${maxY+1.8}" rx="${rw}" ry="1.5" fill="#000" opacity=".38"/>`;
-  sprSVG.last = { out, glow: glowCol };
-  return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${extra}${shadow}${pixelPaths(out)}</svg>`;
-}
-sprSVG.n = 0; sprSVG.memo = {};
-
-
 
 // Companions: each skill has a level 5 pet, a different level 10 pet, and a shiny level 5 (1 in 1,000 per quest).
 // Each ability has its own level 5 and level 10 pets. Everyone starts with Cat.
@@ -4651,10 +2337,10 @@ const DEFAULT_CONDITIONS = () => [
   { id:'happy',     name:'Happy',     desc:'In good spirits',           icon:'sun',  kind:'good' },
 ];
 /* ============ Companions in 16-bit ============ */
-// Redrawn companions are small models made of lit shapes, drawn as 48x48 pixels with six tones per colour. A sprite listed in MODELS uses its model
-// everywhere (air: it hovers, so its shadow stays on the ground); the rest keep their pixel grid from 15. To redraw one, add a function here that takes f (0 to 1, a point in its movement) and returns its shapes.
+// Companions are small models made of lit shapes, drawn as 48x48 pixels with six tones per colour (air: it hovers, so its shadow stays on the ground).
+// To add one, write a function that takes f (0 to 1, a point in its movement) and returns its shapes, and give it colours in 15.
 // Space is 100x100 with the ground near 95. Colour letters are the ones in SPR, so shiny and custom colours carry over. mats() adds colours made from those.
-// Friend cards still use the old grid: sprSVG(name, { flat:true }).
+// Friend cards hold the same models at 40x40 (45-friends).
 const MOD_N = 48, MOD_TONES = 6;
 const MODKIT = (()=>{
   const TAU = Math.PI*2, sin = Math.sin, cos = Math.cos, rad = d => d*Math.PI/180, lerp = (a,b,t)=>a+(b-a)*t;
@@ -4742,34 +2428,43 @@ const MODELS = (()=>{
   }
   return { cat:{ f:cat, ms:2600 }, dog:{ f:dog, ms:1500 }, parrot:{ f:parrot, ms:2400 }, phoenix:{ f:phoenix, ms:1500 }, reddragon:{ f:dragon, ms:2600 } };
 })();
-const MOD_FRAMES = 12, modFrameMemo = {}, MOD_LIGHT = [-.5,-.66,.56], MOD_DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>((v+.5)/16-.5)*.14);
+const MOD_FRAMES = 12, AO_X = [-1,0,-1,1,0], AO_Y = [0,-1,-1,0,1], AO_W = [.5,1,.7,.35,.2], modFrameMemo = {}, MOD_KEEP = 240, MOD_LIGHT = [-.5,-.66,.56], MOD_DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>((v+.5)/16-.5)*.14);
 // Work out one frame: which colour letter and tone (0 to 5, or -1 for the outline) every pixel gets. Colours come later, so every version of a companion shares this.
 function modelFrame(name, i, n){   // n: pixels across, for the bosses, which are drawn in two sizes
   const N = n||MODELS[name].n||MOD_N, memoKey = name+'|'+N+'|'+i; if(modFrameMemo[memoKey]) return modFrameMemo[memoKey];
-  const M = MODELS[name].f(i/MOD_FRAMES), fit = MODELS[name].fit||1, ox = 50-50*fit, oy = 96-96*fit, u = 100*fit/N, SS = 3, parts = M.parts.slice().sort((a,b)=>b.top-a.top), decals = M.decals||[], glow = M.glow||{}, buf = Array(N*N).fill(null);
+  const M = MODELS[name].f(i/MOD_FRAMES), fit = MODELS[name].fit||1, ox = 50-50*fit, oy = 96-96*fit, u = 100*fit/N, SS = 3, parts = M.parts.slice().sort((a,b)=>b.top-a.top), decals = M.decals||[], glow = M.glow||{};
   const h = { z:0, x:0, y:0, w:0, t:0 };   // the last thing hit(): height, the way it faces, and how far along a tube
   function hit(p, x, y, segs){
     if(p.k===0){ const B = p.box; if(x<B[0] || x>B[2] || y<B[1] || y>B[3]) return false; const dx = x-p.x, dy = y-p.y, a = (dx*p.c+dy*p.s)/p.rx, b = (-dx*p.s+dy*p.c)/p.ry, q = 1-a*a-b*b; if(q<=0) return false; const w = Math.sqrt(q), nx = a/p.rx, ny = b/p.ry, nz = w/p.rz, L = Math.sqrt(nx*nx+ny*ny+nz*nz); h.z = p.z+p.rz*w; h.x = (nx*p.c-ny*p.s)/L; h.y = (nx*p.s+ny*p.c)/L; h.w = nz/L; h.t = 0; return true; }
     if(p.k===1){ let bd = 1, br = 0; const n = p.P.length-1; for(const i of segs){ const A = p.P[i], B = p.P[i+1], vx = B[0]-A[0], vy = B[1]-A[1], k = ((x-A[0])*vx+(y-A[1])*vy)/(vx*vx+vy*vy||1), q = k<0 ? 0 : k>1 ? 1 : k, dx = x-A[0]-vx*q, dy = y-A[1]-vy*q, dd = dx*dx+dy*dy; if(dd>p.R2) continue; const t = (i+q)/n, r = p.rr(t), d = Math.sqrt(dd)/r; if(d<bd){ bd = d; br = r; h.x = dx/r; h.y = dy/r; h.t = t; } } if(!br) return false; h.w = Math.sqrt(1-bd*bd); h.z = p.z+br*h.w; return true; }
     let inside = false, dm = 1e18, ex = 0, ey = 0; const Q = p.pts, n = Q.length; for(let i=0,j=n-1;i<n;j=i++){ const ay = Q[j][1], by = Q[i][1]; if((ay>y)!==(by>y) && x<(Q[i][0]-Q[j][0])*(y-ay)/(by-ay)+Q[j][0]) inside = !inside; } if(!inside) return false;
     for(let i=0,j=n-1;i<n;j=i++){ const ax = Q[j][0], ay = Q[j][1], vx = Q[i][0]-ax, vy = Q[i][1]-ay; let q = ((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1); q = q<0 ? 0 : q>1 ? 1 : q; const dx = ax+vx*q-x, dy = ay+vy*q-y, d = dx*dx+dy*dy; if(d<dm){ dm = d; ex = dx; ey = dy; } } dm = Math.sqrt(dm); ex /= dm||1; ey /= dm||1; const b = Math.max(0,1-dm/p.bev)*.75; h.x = ex*b+p.tilt[0]; h.y = ey*b+p.tilt[1]; h.w = Math.sqrt(Math.max(.05,1-h.x*h.x-h.y*h.y)); h.z = p.z+(1-b)*2; h.t = 0; return true; }
+  // Every pixel is looked at in nine spots. The colour most of them show wins, and their light is averaged. bufM is '' where there is nothing.
+  const bufM = Array(N*N).fill(''), bufL = new Float64Array(N*N), bufZ = new Float64Array(N*N), near = [], nearSegs = [], ms = [], count = [], light = [];
+  for(const p of parts) p.marks = p.tag ? decals.filter(d=>d.on===p.tag) : [];
   for(let j=0;j<N;j++){ const y0 = j*u+oy, row = parts.filter(p=>p.box[1]<=y0+u && p.box[3]>=y0); if(!row.length) continue; for(let i=0;i<N;i++){
-    const x0 = i*u+ox, near = []; for(const p of row){ const B = p.box; if(B[0]>x0+u || B[2]<x0) continue;
-      let segs = null; if(p.k===1){ segs = []; const cx = x0+u/2, cy = y0+u/2, R = p.R+u*.75; for(let s=0;s<p.P.length-1;s++){ const A = p.P[s], C = p.P[s+1]; if(Math.min(A[0],C[0])-R<cx && Math.max(A[0],C[0])+R>cx && Math.min(A[1],C[1])-R<cy && Math.max(A[1],C[1])+R>cy) segs.push(s); } if(!segs.length) continue; } near.push([p,segs]); }
-    if(!near.length) continue; const sum = {}; let n = 0, zs = 0;
+    const x0 = i*u+ox; near.length = nearSegs.length = 0; for(let r=0;r<row.length;r++){ const p = row[r], B = p.box; if(B[0]>x0+u || B[2]<x0) continue;
+      let segs = null; if(p.k===1){ segs = []; const cx = x0+u/2, cy = y0+u/2, R = p.R+u*.75, Q = p.P; for(let s=0;s<Q.length-1;s++){ const A = Q[s], C = Q[s+1], ax = A[0], ay = A[1], bx = C[0], by = C[1]; if((ax<bx?ax:bx)-R<cx && (ax>bx?ax:bx)+R>cx && (ay<by?ay:by)-R<cy && (ay>by?ay:by)+R>cy) segs.push(s); } if(!segs.length) continue; } near.push(p); nearSegs.push(segs); }
+    if(!near.length) continue; ms.length = 0; let n = 0, zs = 0;
     for(let b=0;b<SS;b++) for(let a=0;a<SS;a++){ const x = (i+(a+.5)/SS)*u+ox, y = (j+(b+.5)/SS)*u+oy; let z = -1e9, hx = 0, hy = 0, hw = 0, ht = 0, tp = null;
-      for(const [p,segs] of near){ if(p.top<=z) break; if(hit(p,x,y,segs) && h.z>z){ z = h.z; hx = h.x; hy = h.y; hw = h.w; ht = h.t; tp = p; } } if(!tp) continue;
-      let m = typeof tp.m==='function' ? tp.m(ht) : tp.m; if(tp.tag) for(const d of decals) if(d.on===tp.tag && d.test(x,y)) m = d.m;
-      let l = .2+.72*Math.max(0,hx*MOD_LIGHT[0]+hy*MOD_LIGHT[1]+hw*MOD_LIGHT[2])-.07*hy; if(glow[m]) l = Math.max(l,glow[m]); const S = sum[m] = sum[m] || [0,0]; S[0]++; S[1] += l; n++; zs += z; }
-    if(n<5) continue; let m = ''; for(const k in sum) if(!m || sum[k][0]>sum[m][0]) m = k; buf[j*N+i] = { m, l:sum[m][1]/sum[m][0], z:zs/n }; } }
-  const at = (x,y) => x<0||y<0||x>=N||y>=N ? null : buf[y*N+x], out = []; let minX = N, maxX = 0, maxY = 0;
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const b = at(x,y);
-    if(!b){ const o = at(x+1,y)||at(x-1,y)||at(x,y+1)||at(x,y-1); if(o) out.push([x,y,o.m,-1]); continue; }
-    minX = Math.min(minX,x); maxX = Math.max(maxX,x); maxY = Math.max(maxY,y); let ao = 0; for(const [a,c,w] of [[-1,0,.5],[0,-1,1],[-1,-1,.7],[1,0,.35],[0,1,.2]]){ const o = at(x+a,y+c); if(o && o.z-b.z>4) ao = Math.max(ao,w); }   // shade where one part sits in front of another
-    out.push([x,y,b.m, Math.max(0,Math.min(MOD_TONES-1,Math.floor((b.l-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)])))]); }
+      for(let r=0;r<near.length;r++){ const p = near[r]; if(p.top<=z) break; if(hit(p,x,y,nearSegs[r]) && h.z>z){ z = h.z; hx = h.x; hy = h.y; hw = h.w; ht = h.t; tp = p; } } if(!tp) continue;
+      let m = typeof tp.m==='function' ? tp.m(ht) : tp.m; for(const d of tp.marks) if(d.test(x,y)) m = d.m;
+      let l = .2+.72*Math.max(0,hx*MOD_LIGHT[0]+hy*MOD_LIGHT[1]+hw*MOD_LIGHT[2])-.07*hy; if(glow[m]) l = Math.max(l,glow[m]); let q = ms.indexOf(m); if(q<0){ q = ms.push(m)-1; count[q] = light[q] = 0; } count[q]++; light[q] += l; n++; zs += z; }
+    if(n<5) continue; let q = 0; for(let k=1;k<ms.length;k++) if(count[k]>count[q]) q = k; const at = j*N+i; bufM[at] = ms[q]; bufL[at] = light[q]/count[q]; bufZ[at] = zs/n; } }
+  const at = (x,y) => x<0||y<0||x>=N||y>=N ? '' : bufM[y*N+x], out = []; let minX = N, maxX = 0, maxY = 0;
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const m = bufM[y*N+x];
+    if(!m){ const o = at(x+1,y)||at(x-1,y)||at(x,y+1)||at(x,y-1); if(o) out.push([x,y,o,-1]); continue; }
+    if(x<minX) minX = x; if(x>maxX) maxX = x; maxY = y; const z = bufZ[y*N+x]; let ao = 0; for(let k=0;k<5;k++){ const X = x+AO_X[k], Y = y+AO_Y[k]; if(ao<AO_W[k] && at(X,Y) && bufZ[Y*N+X]-z>4) ao = AO_W[k]; }   // shade where one part sits in front of another
+    out.push([x,y,m, Math.max(0,Math.min(MOD_TONES-1,Math.floor((bufL[y*N+x]-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)])))]); }
   const open = [], shut = []; for(const e of M.eyes||[]) for(const [G,L] of [[e.px,open],[e.lid,shut]]){ const X = Math.round((e.x-ox)/u-G[0].length/2), Y = Math.round((e.y-oy)/u-e.px.length/2); G.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') L.push([X+i,Y+j,'#'+e.col[ch].map(v=>v.toString(16).padStart(2,'0')).join('')]); })); }
+  const kept = Object.keys(modFrameMemo); if(kept.length>=MOD_KEEP) delete modFrameMemo[kept[0]];   // the oldest one makes room
   return modFrameMemo[memoKey] = { out, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats, N, glow };
 }
+// Pixels ([x, y, colour], row by row) painted on a canvas n wide, off from its edge, or all in one colour. Neighbours of the same colour go down in one stroke.
+function pixelCanvas(px, n, off=0, one){
+  const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = n;
+  for(let i=0;i<px.length;){ const x = px[i][0], y = px[i][1], col = px[i][2]; let j = i+1; while(j<px.length && px[j][1]===y && px[j][0]===x+j-i && (one || px[j][2]===col)) j++; q.fillStyle = one||col; q.fillRect(x+off, y+off, j-i, 1); i = j; }
+  return c; }
 // Shadows lean to violet and highlights to yellow, the way 16-bit games picked their colours.
 function modelTone([h,s,l], v){ const d = v-.55, to = (b,t) => h+(((b-h+540)%360+360)%360-180)*t; return hslc(d<0 ? to(285,Math.min(.34,-d*.55)) : to(52,Math.min(.4,d*.6)), s*(d<0?1-d*.1:1-d*.25), l+d*(d<0?l*1.15:(100-l)*.95)); }
 // One frame in its final colours: { out, open, shut } as [x, y, colour].
@@ -4779,14 +2474,15 @@ function modelPixels(name, opts, i){
   const col = (m,t) => memo[m+t] = memo[m+t] || (opts.locked ? (t<0?'#000':'#2c2522') : t<0 ? modelTone([all[m][0],all[m][1],all[m][2]*.55],0) : modelTone(all[m],t/(MOD_TONES-1)));
   return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t),m,t]), glowCol: modelTone(pal.a||pal.y,.85) };
 }
-function modelSVG(name, opts){
-  const N = opts.n||MODELS[name].n||MOD_N, width = opts.width||96, key = ['m',name,N,!!opts.shiny,!!opts.locked,opts.hue||0,JSON.stringify(opts.pal||'')].join('|'), P = sprSVG.memo[key] = sprSVG.memo[key] || (()=>{ const p = modelPixels(name,opts,0), eyes = {}; if(!opts.locked) p.open.forEach(e=>eyes[e[0]+','+e[1]] = e[2]); const out = p.out.map(([x,y,c])=>[x,y,eyes[x+','+y]||c]); return { ...p, out, paths:pixelPaths(out) }; })();
-  let extra = '', glow = ''; const halo = c => { const id = 'mg'+(++sprSVG.n); glow = c; extra += `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${N/2}" cy="${N*.53}" rx="${N/2}" ry="${N*.47}" fill="url(#${id})"/>`; };
+// A companion or boss as a picture. locked: only its shape, in the dark.
+function sprSVG(name, opts){
+  if(!MODELS[name]) name = 'slime'; const N = opts.n||MODELS[name].n||MOD_N, width = opts.width||96, key = [name,N,!!opts.shiny,!!opts.locked,opts.hue||0,JSON.stringify(opts.pal||'')].join('|'), P = sprSVG.memo[key] = sprSVG.memo[key] || (()=>{ const p = modelPixels(name,opts,0), eyes = {}; if(!opts.locked) p.open.forEach(e=>eyes[e[0]+','+e[1]] = e[2]); const out = p.out.map(([x,y,c])=>[x,y,eyes[x+','+y]||c]); return { ...p, out, paths:pixelPaths(out) }; })();
+  let extra = ''; const halo = c => { const id = 'mg'+(++sprSVG.n); extra += `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${N/2}" cy="${N*.53}" rx="${N/2}" ry="${N*.47}" fill="url(#${id})"/>`; };
   if(!opts.locked && opts.aura) halo(opts.aura); const tw = opts.shiny && !opts.locked ? modelTwinkles(P) : []; if(opts.shiny && !opts.locked) halo(P.glowCol);
-  sprSVG.last = { out:P.out.concat(tw), glow };
   return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${extra}<ellipse cx="${(P.minX+P.maxX+1)/2}" cy="${Math.min(N-1.6,P.maxY+1.6)}" rx="${Math.max(6,(P.maxX-P.minX+1)*.38)}" ry="1.6" fill="#000" opacity=".38"/>${P.paths}${pixelPaths(tw)}</svg>`;
 }
-const modelTwinkles = P => { const has = new Set(P.out.map(p=>p[0]+','+p[1])); return [[2,6],[43,10],[5,31],[44,32],[36,1]].filter(([x,y])=>!has.has(x+','+y)).map(([x,y])=>[x,y,'#fff6b0']); };
+sprSVG.n = 0; sprSVG.memo = {};
+const modelTwinkles = P => { const has = new Set(P.out.map(p=>p[0]+','+p[1])); return [[2,6],[43,10],[5,31],[44,32],[36,1]].map(p=>p.map(v=>Math.round(v*P.N/MOD_N))).filter(([x,y])=>!has.has(x+','+y)).map(([x,y])=>[x,y,'#fff6b0']); };
 /* ============ Building blocks for the 16-bit bosses ============ */
 // The bosses in the 19-models-boss-*.js files are put together from these parts: heads, wings, claws, flames, blades and patterns. Every boss still gets its own shape.
 // A boss is a function that draws by calling E, T, F and the parts below; it returns { glow, mats } if it needs them. bossModel() turns it into a model.
@@ -4931,7 +2627,7 @@ Object.assign(MODELS, (()=>{
   }
   function twice(){
     // However tall you were expecting it to be: twice that. It thinks this is very funny.
-    ground('x',6,94,95); const s = 1; F([[16,95],[18,12],[82,12],[84,95]],0,'a',{bev:5,tag:'brick'}); for(let i=0;i<5;i++) F([[17+i*14.4,13],[17+i*14.4,2],[27+i*14.4,2],[27+i*14.4,13]],0,'a',{bev:3,tag:'brick'}); T([[15,14],[50,15],[85,14]],2.4,2.4,'c',{z:8}); mirror(()=>{ F([[6,96],[8,74],[14,68],[20,74],[22,96]],6,'a',{bev:3,tag:'brick'}); F([[10,72],[14,60],[18,72]],8,'x',{bev:1.6}); });
+    ground('x',6,94,95); F([[16,95],[18,12],[82,12],[84,95]],0,'a',{bev:5,tag:'brick'}); for(let i=0;i<5;i++) F([[17+i*14.4,13],[17+i*14.4,2],[27+i*14.4,2],[27+i*14.4,13]],0,'a',{bev:3,tag:'brick'}); T([[15,14],[50,15],[85,14]],2.4,2.4,'c',{z:8}); mirror(()=>{ F([[6,96],[8,74],[14,68],[20,74],[22,96]],6,'a',{bev:3,tag:'brick'}); F([[10,72],[14,60],[18,72]],8,'x',{bev:1.6}); });
     bob(v()*.8,()=>{ mirror(()=>{ F([[27,30],[36,26],[45,32],[44,43],[35,46],[27,41]],9,'k',{bev:1}); E(36+v(1)*2.4,37,12,6,6.4,2.4,'y'); E(36.6+v(1)*3,37.6,14.6,2.4,3.4,1,'k'); E(34.6+v(1)*3,35.4,15.6,1,1,.5,'w'); F([[24,28],[34,22],[47,30],[46,34],[34,28],[26,33]],16,'x',{bev:2.4}); }); const o = up(2)*3; F([[24,54],[36,59],[50,61],[64,59],[76,54],[74,70+o],[62,79+o],[50,82+o],[38,79+o],[26,70+o]],10,'k',{bev:1.4}); for(let i=0;i<8;i++){ const x = 25.4+i*6.4, q = 1-((i-3.5)/4)**2; F([[x,55+q*5],[x+5.4,55+q*5+(i<4?1:-1)*.6],[x+5,62+q*5],[x+.4,62+q*5]],15,'e',{bev:1.2}); if(i>0&&i<7) F([[x+.4,72+q*5.4+o],[x+5,72+q*5.4+o],[x+5,79+q*4+o-(q<.5?3:0)],[x+.4,79+q*4+o-(q<.5?3:0)]],15,'e',{bev:1.2}); } E(50,72+o,13,10,4,2,'t'); mirror(()=>T([[24,54],[20,50],[21,46]],1.6,1,'q',{z:14})); });
     // a flag right at the top, and a ladder that isn't long enough
     T([[78,4],[78,-7]],.9,.9,'n',{z:4}); F([[78,-8],[91,-4.6+v(1)],[78,-1]],5,'r',{bev:1}); for(const x of [7,14]) T([[x+4,96],[x+7,56]],1,1,'n',{z:28}); for(let i=0;i<6;i++) T([[11+i*.5,92-i*6],[18+i*.5,92-i*6]],.9,.9,'n',{z:29}); for(const [x,y,L] of [[20,14,14],[70,15,20],[77,15,10]]) for(let i=0;i<4;i++) E(x+sin(i*1.4)*2,y+i*L/4,16,2.8-i*.4,2.4,1.6,'m');
@@ -4969,7 +2665,7 @@ Object.assign(MODELS, (()=>{
   }
   function sleeves(){
     // It would be very happy to lose, one day, to somebody worthy. It has not looked very hard.
-    ground('x2',12,88,95); mirror(()=>{ T([[45,68],[42,80],[42,92]],3.4,2.6,'x',{z:0,tag:'plate'}); F([[36,82],[46,82],[46,95],[34,95]],6,'a',{bev:2.4,tag:'gold'}); }); const w = [[-150,24,42,0],[-30,24,42,1.4],[165,18,60,2.8],[15,18,60,4.2]];
+    ground('x2',12,88,95); mirror(()=>{ T([[45,68],[42,80],[42,92]],3.4,2.6,'x',{z:0,tag:'plate'}); F([[36,82],[46,82],[46,95],[34,95]],6,'a',{bev:2.4,tag:'gold'}); });
     bob(v()*.7,()=>{ F([[38,38],[62,38],[60,54],[66,72],[74,90+v(1)],[60,86],[50,92],[40,86],[26,90-v(1)],[34,72],[40,54]],4,'a',{bev:5,tag:'robe'}); F([[44,38],[56,38],[54,56],[58,86],[42,86],[46,56]],11,'x',{bev:2,tag:'plate'}); T([[38,56],[50,60],[62,56]],2.4,2.4,'y',{z:16}); T([[50,60],[48,70+v(2)],[51,80+v(2)*2]],1.9,1.4,'y',{z:17});
       for(const s of [-1,1]) for(let j=0;j<2;j++){ const k = j*2.8+(s>0?1.4:0), X = 50+s*(j?36:33), Y = (j?62:26)+v(k)*3; T([[50+s*11,42+j*7],[50+s*(j?24:23),(j?62:44)],[X,Y]],3,2.2,'x',{z:j?16:-4,tag:'plate'}); F([[50+s*20,(j?53:42)],[X-s*1,Y-3],[X+s*2,Y+4],[50+s*(j?33:36),(j?80:54)+v(k)*2],[50+s*24,(j?74:56)+v(k)*2]],j?13:-8,'a',{bev:2.6,tag:'robe'}); hand(X,Y,2.8,'x',j?22:2,j?90:-90); const a = [[-112,-68],[158,22]][j][s>0?1:0]; at(X,Y,1,()=>sword(0,0,a+v(k)*5,j?17:23,j?24:4,{ w:1.7, m:'s', curve:s*(j?-2:3), guard:'y', grip:5 })); }
       mirror(()=>{ for(let i=0;i<3;i++) E(38-i*3,39+i*3,14-i,6,2.8,5,'x',{tag:'plate'}); }); at(50,24,1.24,()=>{ E(0,0,10,9.4,10.4,8,'x'); F([[-7.4,-6],[0,-8],[7.4,-6],[7,3],[3,10],[-3,10],[-7,3]],18,'a',{bev:2.6,tag:'gold'}); for(const s of [-1,1]){ F([[s*6.4,-3],[s*1.4,-.6],[s*2.4,1.4],[s*6,0]],24,'k',{bev:.6}); E(s*4,-.8,25.2,1.2,.8,.7,'g'); T([[s*2,4.4],[s*4.4,7]],.7,.5,'y',{z:24}); } F([[-3,5],[3,5],[2,8],[-2,8]],24,'k',{bev:.5}); for(const x of [-1.6,0,1.6]) F([[x-.6,5],[x+.6,5],[x,7]],25.4,'e',{bev:.3}); T([[0,-9],[0,-14]],2.6,2,'k3',{z:14}); E(0,-16,14,4,3.4,3.4,'k3'); T([[-3,-11.6],[3,-11.6]],1.1,1.1,'y',{z:18}); for(const s of [-1,1]) T([[s*7,-7],[s*12,-13],[s*10,-20]],1.7,.5,'a',{z:14}); }); });
@@ -5364,7 +3060,6 @@ Object.assign(MODELS, (()=>{
       at(50,18,1.32,()=>{ skull({ m:'e', z:26, open:1.6+up()*1, eye:COLD, kind:'glow' }); F([[-11,0],[-11,-8],[-5,-12],[5,-12],[11,-8],[11,0],[7,-5],[0,-6.4],[-7,-5]],35,'a',{bev:3}); for(let i=0;i<5;i++) spike(-8+i*4,-10-(2-abs(i-2))*.8,-122+i*16,[8,9,12,9,8][i],2,'c',32); E(0,-8.6,40,1.8,2,1.2,'y'); }); });
     rising(7,(i,q)=>E((100-q*110+i*23)%100,8+i*12,42,2.2,1,1,'w')); plates('mail','h',7); fur('coat','d',6); folds('cloth','j',8); return { glow:{ y:.86 }, mats:()=>({ a:[222,22,26], h:[218,20,40], d:[226,24,16], x:[222,34,30], j:[226,36,18], c:[206,24,70], c2:[204,34,82], y2:[196,60,60], n3:[34,16,52] }) };
   }
-  const mirror2 = (x,y,fn) => { at(x,y,1,fn); at(x,y,1,fn,{ flip:true }); };
   function numb(){
     // Hm? Oh. Was that you, hitting him? He hadn't noticed. He shrugs.
     ground('w',10,90,95); const s = up(1)*3; mirror(()=>{ F([[38,64],[50,64],[50,80],[47,92],[36,92],[36,78]],4,'c',{bev:4,tag:'fur'}); E(40,93,10,7,3,6,'n'); F([[35,82],[48,82],[47,88],[36,88]],14,'n2',{bev:1.6,tag:'wrap'}); });
@@ -5558,7 +3253,6 @@ Object.assign(MODELS, (()=>{
     bob(v(.5)*1.2,()=>at(50,34,1.72,()=>{ mirror0(()=>{ F([[-9,-4],[-13.4,-18],[-3,-9]],18,'a',{bev:2.6}); F([[-8.4,-6],[-11.4,-14],[-5,-9]],22,'x',{bev:1.4}); for(const [x,y,a,L] of [[-9,0,170,8],[-9,4,152,9],[-7,8,130,9]]) spike(x,y,a,L,3,'c',14,'down'); }); E(0,0,20,11.4,10.4,10,'c',{tag:'down'}); E(0,-5,24,9,5,7,'a',{tag:'fur'}); mirror0(()=>{ E(-5.4,-.2,31,3,2.6,1.4,'g'); E(-4.8,0,33,1.3,1.7,.8,'k'); F([[-11.6,-6],[-1.4,-1.6],[-1.8,.6],[-11,-2.4]],34,'x',{bev:1.4}); }); const o = up(1)*1.6; F([[-5,.8],[0,-1],[5,.8],[4.8,5],[2.2,8.4],[0,13],[-2.2,8.4],[-4.8,5]],33,'y',{bev:3.2}); F([[-3.8,7],[3.8,7],[2,10.4+o],[-2,10.4+o]],28,'r',{bev:1}); mirror0(()=>E(-2,3,39,.8,1,.5,'k')); }));
     fur('fur','d',5); paint('down','q',(x,y)=>((x+floor((y+200)/5)*2.6+200)%5.2)<1.1&&(y+200)%5<2.4); paint('leg','f',(x,y)=>(y+200)%4<.9); return { mats:()=>({ a:[32,54,46], d:[30,52,32], c:[38,38,80], q:[34,36,62], x:[20,46,30] }) };
   }
-  const floorish = (y,s) => Math.floor((y+100)/s)%2;
   function chains(){
     // The chains fell open years ago. It still walks in the same small circle.
     ground('i',20,80,95);
@@ -6289,7 +3983,6 @@ Object.assign(MODELS, (()=>{
 Object.assign(MODELS, (()=>{
   const { TAU, sin, cos, rad, lerp, E, T, F } = MODKIT, abs = Math.abs, hyp = Math.hypot, max = Math.max;
   const both = fn => [-1,1].flatMap(s=>fn(s, v=>50+s*v));
-  const tuft = (x,y,dx,dy,r,m,z,o) => T([[x,y],[x+dx*.35,y+dy*.55],[x+dx,y+dy]],r,.4,m,{ z, ...o });
   function wall(f){
     // It takes one step whenever you look away. The date is written on it somewhere.
     const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = abs(w)*-1.6, H = (x,y)=>[x+w*.8,y+b], jaw = max(0,v(1))*3.4;
@@ -6311,7 +4004,7 @@ Object.assign(MODELS, (()=>{
   }
   function court(f){
     // Nine eyes, nine opinions, one gavel. The session has never been closed.
-    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = w*2, H = (x,y)=>[x,y+b], blinkAll = 0;
+    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = w*2, H = (x,y)=>[x,y+b];
     // the witnesses, on their stalks: every one looks somewhere else
     [[[34,44],[17,42],[11,27],5.6,150,0],[[37,36],[26,24],[27,11],5.2,30,1.3],[[63,36],[74,24],[73,11],5.2,196,2.6],[[66,44],[83,42],[89,27],5.6,350,3.9],[[33,56],[15,60],[9,51],4.8,268,5],[[67,56],[85,60],[91,51],4.8,60,.6]].forEach(([a,c,h,r,hue,k],i)=>{ const x = h[0]+v(k)*2.2, y = h[1]+v(k+1.3)*1.8+b*.5, q = v(k*2+.4), shut = v(k*3+1)>.95, g = [1.9,-1.4,.6,-2,1.2,-.4][i];
       P.push(T([[a[0],a[1]+b],[c[0]+v(k)*1.2,c[1]+b*.8],[x,y+r*.6]],3.9,2.5,'a',{z:-4+i%2*3,tag:'skin'}), E(x,y,2,r*1.3,r*1.24,r,'a',{tag:'skin'}), E(x,y+.4,5.4,r,r*(shut?.18:.94),r,shut?'k':'w')); if(!shut) P.push(E(x+g+q*.9,y+.6,10.4,r*.52,r*.56,1.2,'i'+i), E(x+g+q*.9,y+.6,11.6,r*.27,r*.36,.8,'k')); });
@@ -7669,7 +5362,7 @@ function rebalance(s){
 /* ============ The campfire egg ============ */
 const EGG_DAYS = 5;
 function newEgg(){
-  const today = todayKey(), used = usedSprites(), pool = TIER_POOLS[0].filter(x=>SPR[x] && !used.has(x)), from = pool.length ? pool : TIER_POOLS[0];
+  const today = todayKey(), used = usedSprites(), pool = TIER_POOLS[0].filter(x=>!used.has(x)), from = pool.length ? pool : TIER_POOLS[0];
   state.egg = { sprite: from[Math.floor(Math.random()*from.length)], from: (state.created||today) >= addDays(today,-3) ? (state.created||today) : today };   // someone who just started gets credit for their first days
 }
 // Shields work from the day they arrive; streaks lost before that stay lost.
@@ -7759,7 +5452,7 @@ function welcomeTrip(){
   const T = state.trips, o = T.out.find(t=>!tripLeft(t)); if(!o) return tripSheet();
   const t = tripById(o.trip), f = FINDS.find(x=>x.id===o.find && !T.finds[x.id]), egg = o.egg && T.eggs.length<MAX_TRAIL_EGGS, name = shortName(o.pet), def = petDefs().find(x=>x.id===o.pet); closeSheet();
   mutate(()=>{ T.out.splice(T.out.indexOf(o),1); T.done++; state.camp.got += o.e; if(f) T.finds[f.id] = todayKey();
-    if(egg){ const used = usedSprites(), pool = TIER_POOLS[0].filter(x=>SPR[x] && !used.has(x)), from = pool.length ? pool : TIER_POOLS[0]; T.eggs.push({ sprite: from[Math.floor(Math.random()*from.length)], from: todayKey() }); } });
+    if(egg){ const used = usedSprites(), pool = TIER_POOLS[0].filter(x=>!used.has(x)), from = pool.length ? pool : TIER_POOLS[0]; T.eggs.push({ sprite: from[Math.floor(Math.random()*from.length)], from: todayKey() }); } });
   openSheet(`<div class="label" style="color:var(--gold)">Back from the ${t.name}</div><h2>${esc(name)} is home</h2>
     ${def ? `<div class="petbig ${def.form}" style="align-self:center">${petArt(def, 160)}</div>` : ''}
     <div class="loot"><div><i class="ember"></i><b class="num">+${fmt(o.e)}</b><span>embers</span></div>${f ? `<div class="big">${findArt(f, 56)}<b>${f.name}</b><span>A new decoration for your camp</span></div>` : ''}${egg ? `<div class="big">${eggArt(44, 0)}<b>A strange egg</b><span>It’s by your fire. Keep it warm.</span></div>` : ''}</div>
@@ -7958,7 +5651,7 @@ function bossAlive(box, id, asleep){
   const name = 'boss_'+id, still = box && box.querySelector('svg'); if(!still || STILL.matches) return;
   const width = +still.getAttribute('width'), N = width<100 ? 48 : 64, k = N/64, M = MODELS[name], cv = document.createElement('canvas'), g = cv.getContext('2d'), frames = {}, from = performance.now(), [way,c1,c2] = MOTES[id];
   let tapAt = -9e9, was = ''; cv.width = cv.height = N; cv.style.cssText = `width:${width}px;height:${width}px`; cv.setAttribute('aria-hidden','true');
-  const paint = (i, shut) => { const c = document.createElement('canvas'), q = c.getContext('2d'), P = modelPixels(name, { n:N }, i); c.width = c.height = N; for(const [x,y,col] of P.out.concat(shut ? P.shut : P.open)){ q.fillStyle = col; q.fillRect(x,y,1,1); } return c; };
+  const paint = (i, shut) => { const P = modelPixels(name, { n:N }, i); return pixelCanvas(P.out.concat(shut ? P.shut : P.open), N); };
   const draw = t => {
     const s = Math.max(0, t-from)/1000, d = t-tapAt, hurt = d<700, i = Math.floor(s*1000/M.ms*(asleep ? .5 : 1)*MOD_FRAMES)%MOD_FRAMES, shut = asleep || hurt && d<260 || (s+id.length*.7)%4.6 < .16, dx = hurt ? Math.round(Math.sin(d/30)*3*k*(1-d/700)) : 0, dy = hurt ? -Math.round(Math.sin(Math.min(1,d/420)*Math.PI)*4*k) : 0, tick = Math.floor(s*12), key = [i,shut,dx,dy,tick].join(); if(key===was) return; was = key;
     const F = frames[i+'|'+shut] = frames[i+'|'+shut] || paint(i, shut); g.clearRect(0,0,N,N); g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(N/2, N-1.8, 24*k, 1.6, 0, 0, 6.3); g.fill(); g.drawImage(F, dx, dy);
@@ -8224,23 +5917,83 @@ function forgeGear(id){
 }
 
 /* ---- Pictures ---- */
-// Same format as SPR in 15-sprite-art.js: the left half of each row, mirrored. y is the metal trim, which changes with every level.
-Object.assign(SPR, {
-gear_toad: { pal:{a:[96,34,32], d:[88,30,44], x:[104,40,20], y:[30,30,42]}, rows:[
+// Text grids: the left half of each row, mirrored, with a letter for each colour (e is the colour of what glows). y is the metal trim, which changes with every level.
+const GEAR_PX = {
+toad: { pal:{a:[96,34,32], d:[88,30,44], x:[104,40,20], y:[30,30,42]}, rows:[
 "....yyyyyyyy....","....dddddddd....","....dddddddd....","....aaaaaaaa....","....aaaaaaaa....","....axxaaaaa....","....axxaaaaa....","....aaaaaaaa....","....yyyyyyyy....","....aaaaaaaa....","....aaaaaxxa....","...aaaaaaxxa....","..aaaaaaaaaa....",".aaaaaaaaaaa....",".aadddaaaaaa....",".adddddaaaaa....",".yyyyyyyyyyy....",".nnnnnnnnnnn...."]},
-gear_bramble: { pal:{a:[140,14,74], c:[150,16,54], t:[128,36,34], x:[24,40,24], y:[30,30,42], r:[348,70,52]}, rows:[
+bramble: { pal:{a:[140,14,74], c:[150,16,54], t:[128,36,34], x:[24,40,24], y:[30,30,42], r:[348,70,52]}, rows:[
 "...............a","..............aa","..............aa",".............aac",".............aac",".............aac","...........t.aac","...........ttaac","............taac",".............aac",".............aac",".............aac","..........t..aac","..........tttaac","............taac",".............aac",".............aac",".............aac",".......yy....aac",".......yyyyyyyyy","........yyyyyyrr","..........yyyyrr","..............xx","..............xx","..............xx","..............xx","..............xx",".............yyy",".............yrr","..............yy"]},
-gear_yeti: { pal:{a:[212,38,40], c:[204,36,84], d:[218,42,24], x:[212,38,31], y:[30,30,42]}, rows:[
+yeti: { pal:{a:[212,38,40], c:[204,36,84], d:[218,42,24], x:[212,38,31], y:[30,30,42]}, rows:[
 "..........cccccc","........cccccccc","......cccccccccc",".....ccccccccccc",".....cccccccccyy","....ccccccccccyy","....accccccccccc","....aaaccccccddd","...aaaaaaacccddd","...aaaaaaaaaaddd","...aaaaaaaaaaddd","...aaaxaaaaaaddd","...aaaxaaaaaaddd","..aaaaxaaaxaaddd","..aaaaxaaaxaaddd","..aaaaxaaaxaaddd","..aaaxxaaaxaaddd","..aaaxaaaaxaaddd",".aaaaxaaaaxaaddd",".aaaaxaaaaxaaddd",".aaaaxaaaaxaaddd",".yyyyyyyyyyyyddd",".ccccccccccccddd",".cccccccccccc.dd","..cc.ccc.cccc..."]},
-gear_dragon: { pal:{a:[6,62,42], c:[16,72,54], x:[2,58,26], y:[30,30,42]}, rows:[
+dragon: { pal:{a:[6,62,42], c:[16,72,54], x:[2,58,26], y:[30,30,42]}, rows:[
 "...aa..aa.......","...aaa.aaa.aa...","...aaa.aaa.aaa..","...aaaxaaaxaaa..","...aaaxaaaxaaa..","...aaaxaaaxaaa..",".aaaaaaaaaaaaa..",".aaaaaaaaaaaaa..",".aaaaccaaaccaa..",".aaaaaaaaaaaaa..","..aaccaaaccaa...","...aaaaaaaaaa...","...yyyyyyyyyy...","...yyyyyyyyyy...","...aaccaaccaa...","...aaaaaaaaaa...","..aaccaaccaaaa..","..aaaaaaaaaaaa..","..accaaccaacca..","..aaaaaaaaaaaa..","..yyyyyyyyyyyy.."]},
-gear_golem: { pal:{a:[36,8,50], x:[30,10,30], y:[30,30,42]}, e:'#5ff5e0', rows:[
+golem: { pal:{a:[36,8,50], x:[30,10,30], y:[30,30,42]}, e:'#5ff5e0', rows:[
 "...........yyyyy","........yyyyyyyy","......yyyyaaaaaa",".....yyyaaaaaaaa","....yyyaaaaaaaaa","....yyaaaaaaaaee","...yyaaaaxaaaaee","...yyaaaaxaaeeaa","...yyaaaaxaaeeaa","...yyaaaaxaaaaee","...yyaaaaxaaaaee","...yyaaaaxaaeeaa","...yyaaaaxaaeeaa","...yyaaaaxaaaaee","...yyaaaaaxaaaee","....yyaaaaxaaaaa","....yyaaaaaxaaaa",".....yyaaaaxaaaa",".....yyyaaaaaaaa","......yyyaaaaaaa","........yyyaaaaa","..........yyyaaa","............yyyy","..............yy"]},
-gear_king: { pal:{a:[270,24,44], d:[270,26,28], x:[350,74,46], y:[30,30,42]}, rows:[
+king: { pal:{a:[270,24,44], d:[270,26,28], x:[350,74,46], y:[30,30,42]}, rows:[
 "...............y",".......y......yy",".......y...y..yy",".......yy.yyy.yy",".......yyyyyyyyy",".......yxxyyyyxx",".......yyyyyyyyy",".......aaaaaaaaa","......aaaaaaaaaa","......aaaaaaaaaa","......aaaaaaaayy","......aaaaaaaayy","......addddddayy","......adnnnnnnyy","......adnnnnnnyy","......adddddddyy","......aaaaaaaayy","......aaadadaayy","......aaadadaayy","......aaadadaayy",".......aadadaayy",".......yaaaaaayy",".......yyyaaaayy",".........yyyyyyy"]},
-});
+};
 const TRIM = [null, [30,30,42], [42,72,56], [46,92,66]];   // dull bronze, gold, bright gold
-const gearArt = (id, width, l) => sprSVG('gear_'+id, l ? { width, pal:{ y:TRIM[l] }, aura: l>2 ? '#f2cd78' : '' } : { width, locked:true });
+const gearArt = (id, width, l) => gearSVG(id, l ? { width, pal:{ y:TRIM[l] }, aura: l>2 ? '#f2cd78' : '' } : { width, locked:true });
+// The 32x32 grid is smoothed (Scale3x) and folded to 40x40, then lit from the upper left.
+const GRID_N = 40, gridCache = {};
+function gearGrid(id){
+  if(gridCache[id]) return gridCache[id];
+  const N = 32, M = 96, T = GRID_N, rows = GEAR_PX[id].rows.map(r => r + [...r].reverse().join('')), top = N - 2 - rows.length, g = Array.from({length:N}, (_,y)=>[...(rows[y-top] || '.'.repeat(N))]);
+  const at = (x,y) => (x<0||y<0||x>=N||y>=N) ? '.' : g[y][x];
+  const big = Array.from({length:M}, ()=>Array(M).fill('.'));
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const A=at(x-1,y-1),B=at(x,y-1),C=at(x+1,y-1),D=at(x-1,y),E=at(x,y),F=at(x+1,y),G=at(x-1,y+1),H=at(x,y+1),I=at(x+1,y+1), o=[E,E,E,E,E,E,E,E,E];
+    if(B!==H && D!==F){
+      o[0]= D===B?D:E; o[1]=(D===B&&E!==C)||(B===F&&E!==A)?B:E; o[2]= B===F?F:E;
+      o[3]=(D===B&&E!==G)||(D===H&&E!==A)?D:E; o[5]=(B===F&&E!==I)||(H===F&&E!==C)?F:E;
+      o[6]= D===H?D:E; o[7]=(D===H&&E!==I)||(H===F&&E!==G)?H:E; o[8]= H===F?F:E;
+    }
+    for(let i=0;i<9;i++) big[y*3+(i/3|0)][x*3+i%3] = o[i];
+  }
+  const st = M / T, out = Array.from({length:T}, ()=>Array(T).fill('.'));
+  for(let y=0;y<T;y++) for(let x=0;x<T;x++){
+    const c = {}; let n = 0;
+    for(let j=0;j<3;j++) for(let i=0;i<3;i++){ const ch = big[Math.min(M-1,Math.floor((y+(j+.5)/3)*st))][Math.min(M-1,Math.floor((x+(i+.5)/3)*st))]; c[ch]=(c[ch]||0)+1; n++; }
+    const solid = Object.entries(c).filter(([k])=>k!=='.').sort((a,b)=>b[1]-a[1]);
+    out[y][x] = solid.length && n-(c['.']||0) >= 4 ? solid[0][0] : '.';
+    if(out[y][x]!=='.'){ if(c.e>=2) out[y][x]='e'; else if((c.n||0)>=3) out[y][x]='n'; else if((c.w||0)>=3) out[y][x]='w'; }
+  }
+  // keep left/right symmetric creatures symmetric after the uneven rescale
+  let mn=N, mx=-1; for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(g[y][x]!=='.'){ mn=Math.min(mn,x); mx=Math.max(mx,x); }
+  const cs = mn+mx; let sym = mx>=0; for(let y=0;y<N&&sym;y++) for(let x=mn;x<=mx;x++) if(g[y][x]!==g[y][cs-x]){ sym=false; break; }
+  if(sym){ const c2 = Math.round((cs+2)*T/N-1); for(let y=0;y<T;y++) for(let x=0;2*x<c2;x++) if(c2-x<T) out[y][c2-x] = out[y][x]; }
+  return gridCache[id] = out;
+}
+function gearSVG(id, { width, locked, pal:trim, aura }){
+  const N = GRID_N, k5 = N/32, sp = GEAR_PX[id], g = gearGrid(id), pal = { ...sp.pal, ...trim }, flat = { e:sp.e || '#120c0a', n:'#1a1110' };
+  const tone = (ch, k) => { const [h,s,l] = pal[ch]; return hslc(h - k*7, s + (k<0 ? -k*4 : k*3), l - k*10); }, solid = (x,y) => y>=0 && y<N && x>=0 && x<N && g[y][x] !== '.';
+  const out = []; let minX = N, maxX = 0, maxY = 0;
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const ch = g[y][x];
+    if(ch==='.'){ if(solid(x-1,y)||solid(x+1,y)||solid(x,y-1)||solid(x,y+1)) out.push([x,y, locked?'#000':'#100a08']); continue; }
+    minX=Math.min(minX,x); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y);
+    let col;
+    if(locked) col = '#2c2522';
+    else if(pal[ch]){
+      let nx=0, ny=0, edge=9;   // which way this pixel faces, from the empty space around it
+      for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ if(!dx&&!dy) continue; const d=Math.hypot(dx,dy); if(d>4.2 || solid(x+dx,y+dy)) continue; nx+=dx/d; ny+=dy/d; edge=Math.min(edge,d); }
+      const nl = Math.hypot(nx,ny) || 1; let v = (nx*-0.55 + ny*-0.83)/nl * Math.min(1, nl/2.5);
+      if(edge>=4) v += 0.12;
+      if(edge<=1.01 && v>0.25) v += 0.5;
+      const below = solid(x,y+1) ? g[y+1][x] : '.', right = solid(x+1,y) ? g[y][x+1] : '.';
+      if((below!=='.' && below!==ch && pal[below]) || (right!=='.' && right!==ch && pal[right])) v -= 0.6;   // line where two parts meet
+      if(!solid(x,y+1)) v -= 0.35;
+      let k = Math.max(-1, Math.min(1, Math.round(-v*1.6))); if(edge<=1.01 && v>0.6) k = -2;
+      col = tone(ch, k);
+    } else {
+      col = flat[ch];
+      if(ch==='e' && !(solid(x-1,y-1) && g[y-1][x-1]==='e') && g[y][x+1]==='e' && g[y+1] && g[y+1][x]==='e') col = '#ffffff';   // glint
+    }
+    out.push([x,y,col]);
+  }
+  const halo = aura ? 'la'+(++sprSVG.n) : '', glow = aura ? `<defs><radialGradient id="${halo}"><stop offset="0" stop-color="${aura}" stop-opacity=".42"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${16*k5}" cy="${17*k5}" rx="${16*k5}" ry="${15*k5}" fill="url(#${halo})"/>` : '';
+  return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${glow}<ellipse cx="${(minX+maxX+1)/2}" cy="${maxY+1.8}" rx="${Math.max(5,(maxX-minX+1)*0.4)}" ry="1.5" fill="#000" opacity=".38"/>${pixelPaths(out)}</svg>`;
+}
 // Relics: h is lit, g the middle tone, d the shadow, e glows.
 const RELIC_PX = {
   toad:   [['#a3b86a','#71884a','#465a2c','#2e3d1e'], ['hh...hg...gg','hhhhhgggggg.','.hggggggggg.','.hgeggggdgg.','..ggggggddg.','..hggdgggg..','.hggddggdgg.','.hgggggggdg.','hgggggegggdd','hgd.gggd.ddd']],
@@ -8554,11 +6307,11 @@ function openChest(){
   const put = (p, x, y, z=1) => g.drawImage(p.c, 0, 0, p.w, p.h, Math.round(x-p.w*z/2), Math.round(y-p.h*z), Math.round(p.w*z), Math.round(p.h*z));
   const draw = t => { const q = (t-at)/1000, still = STILL.matches; g.imageSmoothingEnabled = false; g.clearRect(0,0,CHEST_W,CHEST_H);
     if(step<2){ const k = step ? Math.min(1,q/SHAKE) : 0, fall = still ? 1 : Math.min(1,(t-born)/300), hop = step ? -Math.abs(Math.sin(q*(14+k*16)))*k*4 : 0, dx = step ? Math.round(Math.sin(q*(40+k*30))*(1+k*2.4)) : 0;
-      Scenery.glow(g, cx, base-20, 31+k*5+(still?0:Math.sin(t/400)*2), [120,190,255], .2+k*.35); g.globalAlpha = .45; g.fillStyle = '#000'; g.beginPath(); g.ellipse(cx, base, 26, 4, 0, 0, 6.3); g.fill(); g.globalAlpha = 1;
+      Scenery.glowing(g, cx, base-20, 31+k*5+(still?0:Math.sin(t/400)*2), [120,190,255], .2+k*.35); g.globalAlpha = .45; g.fillStyle = '#000'; g.beginPath(); g.ellipse(cx, base, 26, 4, 0, 0, 6.3); g.fill(); g.globalAlpha = 1;
       put(shut, cx+dx, base-(1-fall*fall)*70+hop); if(k>.25){ g.globalAlpha = k; g.fillStyle = '#fff6c8'; g.fillRect(cx-21+dx, base-21+hop, 42, 1+Math.round(k*2)); g.globalAlpha = 1; } }
     else { const up = still ? 1 : 1-(1-Math.min(1,q/.95))**3, sink = still ? 1 : Math.max(0,Math.min(1,(q-.75)/.6)), z = item.h*2>70 ? 1.75 : 2, bob = still ? 0 : Math.round(Math.sin(t/620)*1.5);
       const beam = (1-sink*.55)*(still ? 1 : Math.min(1,q*5)); g.globalAlpha = .2*beam; for(let y=0;y<base-22;y++){ const v = y/(base-22), a = Math.sin(Math.min(1,v*1.7)*1.57)*(1-sink*v); for(let i=0;i<4;i++){ const w = (20-i*4)+(1-v)*(30-i*5); g.fillStyle = `rgba(255,228,140,${(a*.7).toFixed(2)})`; g.fillRect(Math.round(cx-w), y, Math.round(w*2), 1); } } g.globalAlpha = 1;   // light that fades towards the top
-      if(sink<1){ g.globalAlpha = 1-sink; put(wide, cx, base+sink*26); g.globalAlpha = 1; } Scenery.glow(g, cx, 52, 48, [255,214,130], .4*up);
+      if(sink<1){ g.globalAlpha = 1-sink; put(wide, cx, base+sink*26); g.globalAlpha = 1; } Scenery.glowing(g, cx, 52, 48, [255,214,130], .4*up);
       put(item, cx, (base-24)+(56+item.h*z/2-(base-24))*up+(up===1?bob:0), .4+(z-.4)*up);
       if(!still) for(const [a,b,v] of motes){ const y = (1-((t/1000*v*.09+b)%1))*CHEST_H; g.globalAlpha = .75*Math.sin(y/CHEST_H*3.14); g.fillStyle = v>2 ? '#fff6d0' : '#ffd76a'; g.fillRect(Math.round(8+a*(CHEST_W-16)+Math.sin(t/700+b*9)*3), Math.round(y), 1, 1); } g.globalAlpha = 1; } };
   const loop = t => { if(!el.isConnected) return; draw(t); if(!STILL.matches) requestAnimationFrame(loop); };
@@ -8976,7 +6729,8 @@ function fillGaps(){
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
     if(key==='camp') had.built = had.built.filter(isObj);
-    if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && SPR[e.sprite]); }
+    if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
+    if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
   }
   return changed;
 }
@@ -9236,7 +6990,7 @@ function compute(){
       for(const ab in abX) uAb[ab] = (uAb[ab]||0) + grow(abX[ab], abS[ab]||0, fullDay(k, t=>abilityOf(t.skill)===ab));
     }
     { const abHit = new Set([...hit].map(abilityOf));
-      for(const ab of abHit){ const xp = state.skills.filter(x=>x.ability===ab).reduce((a,x)=>a+(skillXP[x.id]||0),0), lv = levelFromDays(uAb[ab]||0).level;
+      for(const ab of abHit){ const lv = levelFromDays(uAb[ab]||0).level;
         for(const L of [5,10,15]) if(lv>=L && !petDates[`p_ab_${ab}_${L}`]) petDates[`p_ab_${ab}_${L}`] = k; } }
     for(const sid of hit){ const lv = levelFromDays(uSkill[sid]||0).level; if(lv>=5 && !petDates[`p_${sid}_5`]) petDates[`p_${sid}_5`] = k; if(lv>=10 && !petDates[`p_${sid}_10`]) petDates[`p_${sid}_10`] = k; if(lv>=15 && !petDates[`p_${sid}_15`]) petDates[`p_${sid}_15`] = k; }
     if(hit.size) for(const g of eggs) if(k >= g.from && ++g.warm === EGG_DAYS) petDates[g.id] = k;   // a day with any finished quest keeps the egg warm
@@ -9418,12 +7172,8 @@ function viewToday(){
   const isToday = k === R.today;
   const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
   const m = RULES.medals;
-  let next = '';
-  if(!d.possible) next = '';
-  else if(d.ratio < m.bronze) next = `${fmt(Math.ceil(m.bronze*d.possible - d.earned))} to Bronze`;
-  else if(d.ratio < m.silver) next = `${fmt(Math.ceil(m.silver*d.possible - d.earned))} to Silver`;
-  else if(d.ratio < m.gold)   next = `${fmt(Math.ceil(m.gold*d.possible - d.earned))} to Gold`;
-  else next = d.ratio>=1 ? 'Flawless day' : 'Gold secured';
+  const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
+  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.ratio>=1 ? 'Flawless day' : 'Gold secured';
   const all = state.tasks.filter(t=>isActive(t,k));
   const tasks = all.filter(t=>!noMedal(t) && dueOn(t,k)), resting = all.filter(t=>!dueOn(t,k)), weekly = all.filter(isWeekly);
   const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
@@ -9877,7 +7627,7 @@ function monthSheet(p){
   sawRecap(p); }
 // The place you spent the month, at sunset, with the companion who was there most.
 function recapStrip(cv, X){
-  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet && MODELS[X.pet.def.sprite] ? petOn(X.pet.def) : null, born = performance.now(); let last = 0;
+  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, born = performance.now(); let last = 0;
   const draw = t => { const s = (t-born)/1000; g.drawImage(land,0,HI-126); WAR.tentAt(g, 74, HI-12, s); if(pet) WAR.walker(g, pet, 142, HI-9, s, false); };
   const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 const petOn = def => { const look = petLook(def); return { model:def.sprite, look, maxY:modelPixels(def.sprite, look, 0).maxY }; };
@@ -9958,13 +7708,18 @@ async function rpc(fn, body){
   if(!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
-// Companion as compact pixel data (40x40 grid + colour list) so any version of the app can draw it.
+// Companion as compact pixel data (40x40 grid + colour list) so any version of the app can draw it. Older versions only take 40x40, and at most 70 colours:
+// the 70 used most stay, and the rare ones become the nearest of those.
+const CARD_N = 40, CARD_COLORS = 70;
 function spriteData(def){
-  sprSVG(def.sprite, { width:32, flat:true, ...petLook(def) });   // cards keep the old 40-pixel picture so every version of the app can show them
-  const {out, glow} = sprSVG.last, colors = [], idx = {}, p = Array(SPR_N*SPR_N).fill('.');
-  for(const [x,y,c] of out){ if(x<0||x>=SPR_N||y<0||y>=SPR_N) continue; if(idx[c]==null){ if(colors.length>=70) continue; idx[c]=colors.length; colors.push(c); } p[y*SPR_N+x] = String.fromCharCode(48+idx[c]); }
-  return { p: p.join(''), c: colors, g: glow || '', s: SPR_N };
+  const look = petLook(def), P = modelPixels(def.sprite, { ...look, n:CARD_N }, 0), at = {}, n = {}, inside = v => v>=0 && v<CARD_N, rgb = c => [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), hexOf = {};
+  for(const [x,y,c] of [...P.out, ...P.open, ...(look.shiny ? modelTwinkles(P) : [])]) if(inside(x) && inside(y)) at[y*CARD_N+x] = hexOf[c] = hexOf[c] || hex(c);
+  for(const k in at) n[at[k]] = (n[at[k]]||0)+1; const all = Object.keys(n).sort((a,b)=>n[b]-n[a]), colors = all.slice(0, CARD_COLORS), idx = {}; colors.forEach((c,i)=>idx[c] = i);
+  for(const c of all.slice(CARD_COLORS)){ const a = rgb(c), far = q => rgb(q).reduce((s,v,i)=>s+(v-a[i])**2, 0); idx[c] = idx[colors.reduce((p,q)=>far(q)<far(p) ? q : p)]; }
+  return { p: Array.from({length:CARD_N*CARD_N}, (_,i)=>at[i] ? String.fromCharCode(48+idx[at[i]]) : '.').join(''), c: colors, g: look.shiny ? P.glowCol : look.aura, s: CARD_N };
 }
+// 'hsl(h s% l%)' or '#rrggbb' as '#rrggbb'.
+function hex(c){ if(c[0]==='#') return c.length===4 ? '#'+[...c.slice(1)].map(v=>v+v).join('') : c; const [h,s,l] = c.match(/[\d.]+/g).map(Number), a = s*Math.min(l,100-l)/1e4; return '#'+[0,8,4].map(n=>{ const k = (n+h/30)%12; return Math.round(255*(l/100-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0'); }).join(''); }
 function spriteFromData(d, width){
   const n = d && d.s===40 ? 40 : 32;
   if(!d || typeof d.p!=='string' || d.p.length!==n*n || !Array.isArray(d.c) || d.c.length>70 || !d.c.every(c=>typeof c==='string' && COLOR_RE.test(c))) return '';
@@ -10223,9 +7978,9 @@ function render(){
 const Scenery = (()=>{
   const mix = (a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), css = c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
   const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16), dith = (x,y)=>BAYER[(y&3)*4+(x&3)];
-  const WHITE = [255,255,255], BLACK = [0,0,0];
+  const WHITE = [255,255,255];
 
-  const rnd2 = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); }, clamp = v => Math.max(0,Math.min(1,v));
+  const rnd2 = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
   // Six tones of a colour, from cool shadow to warm light. Night takes the warmth out of the light.
   const ramp = (c, dark) => [[[16,14,46],.5],[[16,14,46],.28],[[20,18,50],.12],[c,0],[mix([255,240,186],[150,170,230],dark),.17-dark*.05],[mix([255,246,206],[170,190,240],dark),.36-dark*.14]].map(([m,t])=>css(mix(c,m,t)));
   const step = (v, n, x, y, soft=.5) => Math.max(0,Math.min(n-1,Math.floor(v*n+(dith(x&3,y&3)-.5)*soft)));   // a tone from 0 to n-1, dithered only where two meet
@@ -10329,11 +8084,16 @@ const Scenery = (()=>{
     for(let i=0;i<w;i++) for(let j=0;j<4;j++) if(i<long(j)){ const fold = Math.sin(s*4-i*.9)*.16; g.fillStyle = css(mix(col, j<1 || fold>.08 ? [255,244,206] : [50,20,56], j<1 ? .4 : Math.abs(fold)+(j>2?.16:0))); g.fillRect(x+i,at(i)+j,1,1); } }
   // A soft light around a lamp, dithered so it stays made of pixels.
   function glow(b, x, y, r, col, a){ for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i,j)/r)*4+dith(x+i&3,y+j&3)-.1); if(n>0){ b.fillStyle = `rgba(${col.join()},${n*a*.3})`; b.fillRect(x+i,y+j,1,1); } } }
+  // The same light for things that move: painted once for each size, then stamped. x and y are whole pixels.
+  const lights = {};
+  function glowing(g, x, y, r, col, a){
+    r = Math.round(r*4)/4; const key = col+'|'+r+'|'+(x&3)+(y&3), C = Math.ceil(r/4)*4+4; let c = lights[key]; if(!c){ c = lights[key] = document.createElement('canvas'); c.width = c.height = C*2+4; glow(c.getContext('2d'), C+(x&3), C+(y&3), r, col, 1/1.2); }
+    g.globalAlpha = Math.min(1, a*1.2); g.drawImage(c, x-(x&3)-C, y-(y&3)-C); g.globalAlpha = 1; }
   // Warm light from the fire that falls on everything near it.
   function firelight(g, x, y, a){
     if(a<=.01) return; if(!glowCv){ glowCv = document.createElement('canvas'); glowCv.width = 121; glowCv.height = 81; const c = glowCv.getContext('2d'); for(let j=0;j<81;j++) for(let i=0;i<121;i++){ const v = 1-Math.hypot((i-60)/60,(j-50)/(j<50?50:30)), n = Math.floor(v*5+dith(i,j)-.2); if(n>0){ c.fillStyle = `rgba(255,136,44,${n*.13})`; c.fillRect(i,j,1,1); } } }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1,a); g.drawImage(glowCv, x-60, y-50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, firelight };
+  return { mix, css, ramp, step, rnd2, flat, mark, range, sky, sun, moon, skyline, mountains, volcano, mist, pine, leafy, shroom, burnt, backwoods, ground, shadow, makeClouds, clouds, birds, fallingStar, smoke, flag, glow, glowing, firelight };
 })();
 /* ============ The places on the trail, painted behind the camp ============ */
 // One entry per stop in STOPS (29-trail.js). The last four are in 54-trail-lands2. Scenes won from bosses are painted in 55-scene.
@@ -10341,7 +8101,7 @@ const Scenery = (()=>{
 // kind(season): what the ground looks like. drift: what floats by: [colour, colour, 'up' or 'wind'], 'snow', or nothing for the season's own.
 // E holds the light of now: W, H, HOR (where the ground starts), dark, season, sunX, up (is the sun out), top, bot, far, near, and shade() for things lit by the sky.
 const LANDKIT = (()=>{   // brushes shared by all the places
-  const { mix, css, ramp, step, rnd2, mark, flat } = Scenery, dot = (b,x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
+  const { css, ramp, step, rnd2, mark } = Scenery, dot = (b,x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
   // Fills everything under a ridge line, tone by tone.
   const mass = (b, E, T, x0, x1, top, y1, tone, quiet) => { for(let x=Math.max(0,Math.round(x0));x<Math.min(E.W,x1);x++){ const y0 = Math.round(top(x)); for(let y=y0;y<y1;y++) dot(b,x,y,T[step(tone(x,y,y-y0),6,x,y,.45)]); if(!quiet && y0<y1) mark(x, y0-(E.HOR-60)); } };
   // A round clump of leaves, lit like a ball.
@@ -10400,7 +8160,7 @@ const LANDS = (()=>{
 
   const dunes = { look:{ sky:[244,170,96], far:[178,104,78], near:[176,112,70], ground:[224,168,96], amt:.62 }, kind:()=>'dune', ground:{ winter:[214,184,146], spring:[226,176,104], autumn:[212,142,82] }, drift:['#f6d79a','#e8b676','wind'],
     far(b, E){
-      const { W, HOR } = E, R1 = seeded('mesa'), side = x => E.sunX<x ? -1 : 1; flat();
+      const { W, HOR } = E, side = x => E.sunX<x ? -1 : 1; flat();
       for(const [k,L] of [[0,[[.34,.05,22],[.6,.09,17],[.8,.035,25]]],[1,[[.13,.115,35],[.455,.035,30],[.93,.1,39]]]]) for(const [q,w,h] of L){
         const T = ramp(mix(E.far,E.bot,.46-k*.34),E.dark), cx = W*q, r = W*w, top = x => { const u = Math.abs(x-cx)/r; return u>1.5 ? 999 : HOR-14-h+(u>.86 ? (u-.86)*h*1.5 : 0)+Math.floor(rnd2(Math.floor(x/4),h)*2.4); };
         mass(b,E,T,cx-r*1.5,cx+r*1.5,top,HOR+3,(x,y,d)=>{ const u = (x-cx)/r, band = Math.floor(y/3+Math.sin(x*.07)*.8); return .5+u*side(cx)*.2+(band%4===0?-.17:band%4===2?.13:0)+(Math.sin(x*.9+Math.sin(y*.2))>.7?-.13:0)+(d<2?.3:0); }); }
@@ -10429,7 +8189,7 @@ const LANDS = (()=>{
 
   const deep = { look:{ sky:[20,26,50], far:[52,52,92], near:[40,40,74], ground:[72,70,104], amt:.9 }, kind:()=>'cave', dark:.76, inside:true, drift:['#9ff6e4','#c8b4ff','up'],
     far(b, E){
-      const { W, HOR } = E, T = ramp([64,60,104],.6), D = ramp([42,40,78],.6), G = GEM[E.season], R1 = seeded('deep'); flat();
+      const { W, HOR } = E, T = ramp([64,60,104],.6), D = ramp([42,40,78],.6), G = GEM[E.season]; flat();
       for(let y=0;y<HOR+5;y++) for(let x=0;x<W;x++){ const u = Math.abs(x/W*2-1.1), v = .16+u*.24+Math.sin(x*.11+Math.sin(y*.09)*2)*.09+Math.sin(y*.21+Math.sin(x*.05)*3)*.1+(y<10?.1:0); dot(b,x,y,D[step(v,6,x,y,.6)]); }
       // a still lake at the back, holding the light
       for(let y=HOR-15;y<HOR+5;y++) for(let x=Math.round(W*.22);x<W;x++){ if(y<HOR-13+Math.sin(x*.08)*2) continue; const k = Math.sin(x*.3+y*1.9)>.55; dot(b,x,y,css(mix([20,34,70],G,(k?.4:.13)+(rnd2(x,y)<.05?.3:0)))); }
@@ -10562,7 +8322,7 @@ const BUILD = (()=>{
     if(l) S.part(()=>{ for(let x=Math.ceil(A[0]);x<=B[0];x+=1) if((x&3)===0) S.put(x, A[1]+(x-A[0])*3/(B[0]-A[0])+1,'gold',.8); }, true);
     S.lamps.push([-6,-5,13]);
     if(l>1) for(const [i,side] of [[.22,0],[.46,0],[.7,0],[.22,1],[.46,1],[.7,1]]){ const y = Math.round(-h*(1-i)), x = Math.round(side ? right(y)+1 : left(y)-1); S.part(()=>{ S.put(x,y,'sun',.9,2); S.put(x,y+1,'sun',.6,2); }); S.lamps.push([x,y,6]); }   // little lamps down both edges
-    return S.done({ flag: l ? [-6,-h-9] : null, mast:9 }); }
+    return S.done({ flag: l ? [-6,-h-9] : null }); }
 
   /* ---- Watchtower: legs that lean in, a cabin with a railing, a shingled roof ---- */
   function tower(l){
@@ -10829,7 +8589,7 @@ Object.assign(FEAT_ART, (()=>{
       S.part(()=>{ for(let y=-15;y<-4;y++) S.put(-6,y,'white',y<-9?.95:.6); S.put(-5,-15,'white',.8); }, true); S.part(()=>S.box(-6,-20,13,2,'gold',(u,v)=>.86-u*.4-v*.2)); S.part(()=>S.box(-5,-24,11,4,'wood',(u,v,i,j)=>.8-u*.3-v*.2-(rnd(i,j)>.76?.24:0))); },
     // More sides than you can count, and light where they meet.
     prism(S){
-      const V = [[0,-27],[8,-20],[9,-9],[0,-1],[-9,-9],[-8,-20]], C = [[-3,-18],[5,-15],[-1,-8]], F = [[0,5,0],[0,1,3],[1,2,4],[2,3,5],[3,4,6],[4,5,7]];
+      const V = [[0,-27],[8,-20],[9,-9],[0,-1],[-9,-9],[-8,-20]], C = [[-3,-18],[5,-15],[-1,-8]];
       const T = [[V[0],V[5],C[0],.9],[V[0],V[1],C[0],.66],[V[1],C[0],C[1],.56],[V[1],V[2],C[1],.4],[V[2],C[1],C[2],.3],[V[2],V[3],C[2],.16],[V[3],V[4],C[2],.36],[V[4],C[0],C[2],.6],[V[4],V[5],C[0],.76],[C[0],C[1],C[2],.82]];
       const side = (p,a,b) => (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
       S.part(()=>{ for(let y=-27;y<=-1;y++) for(let x=-9;x<=9;x++) for(const [i,[a,b,c,t]] of T.entries()){ const p = [x,y], q = [side(p,a,b),side(p,b,c),side(p,c,a)]; if(q.every(v=>v>=-.01) || q.every(v=>v<=.01)){ S.put(x,y,i===9 ? 'pink' : 'violet',t+.04); break; } } });
@@ -11101,6 +8861,7 @@ draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i),
 // A small pixel-art canvas. One art pixel is Z screen pixels, a whole number of dots on the phone's screen. The fire grows with the
 // day's medal progress, the sky follows the clock, and the weather follows the season.
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
+const covered = () => !!document.querySelector('.yearbook');   // the book of the year fills the whole screen, so nothing behind it needs to move
 const Camp = (()=>{
   const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, H = 132, HOR = 80, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
   // hour, sky top, sky bottom, far hills, trees, darkness 0-1
@@ -11126,7 +8887,7 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'); let theme = '', land = null, light = null, boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
+  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'), fireCv = document.createElement('canvas'), signC = pixelCanvas(SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x,y,SIGNC[ch]])).filter(p=>p[2]), 10); let theme = '', land = null, light = null, boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, things = [], signs = [], poked = null, eggAt = -1e9, chestAt = -1e9, dropAt = -1e9, chestC = null, bossAt = -1e9, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = [], stack = null, pit = null, running = false, seen = true;
   const { mix, css } = Scenery;
@@ -11193,27 +8954,17 @@ const Camp = (()=>{
     stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*54), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
   }
 
-  // The companion, split into the picture itself, its firelit edge and its closed eyes.
+  // Working out a frame of movement takes a moment, so each picture makes at most one new one; until then the one before stays up. i: the frame it should be, m: who.
+  let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };
   function loadPet(){
     const def = currentCompanion(), key = def ? [def.id, def.sprite, state.profile.starterColor||'', Math.round(dark*20)].join('|') : '';
     if(key===petKey) return; petKey = key; pet = null; if(!def) return;
-    if(MODELS[def.sprite]){ petArt(def, 48); const look = petLook(def), F = modelPixels(def.sprite, look, 0), glow = sprSVG.last.glow; pet = { model:def.sprite, look, glow, maxY:F.maxY, ms:MODELS[def.sprite].ms, twinkle: look.shiny ? modelTwinkles(F) : [], frames:[] }; return; }
-    petArt(def, 40); const L = sprSVG.last, twinkle = L.out.filter(p=>p[2]==='#fff6b0'), px = L.out.filter(p=>p[2]!=='#fff6b0');
-    const layer = ()=>{ const c = document.createElement('canvas'); c.width = c.height = 42; return c; }, has = new Set(px.map(p=>p[0]+','+p[1]));
-    const base = layer(), rim = layer(), lids = layer(), b = base.getContext('2d'), r = rim.getContext('2d'), l = lids.getContext('2d');
-    let minY = 99, maxY = 0; const at = {};
-    for(const [x,y,c] of px){ b.fillStyle = c; b.fillRect(x+1,y+1,1,1); at[x+','+y] = c; minY = Math.min(minY,y); maxY = Math.max(maxY,y); }
-    b.globalCompositeOperation = 'source-atop'; b.fillStyle = `rgba(16,18,52,${dark*.34})`; b.fillRect(0,0,42,42);
-    r.fillStyle = '#ffb45c'; for(const [x,y,c] of px) if(c!=='#100a08' && at[(x+1)+','+y]==='#100a08' && !has.has((x+2)+','+y)) r.fillRect(x+1,y+1,1,1);
-    const eyes = hdGrid(SPR[def.sprite] ? def.sprite : 'slime');
-    for(let y=0;y<SPR_N;y++) for(let x=0;x<SPR_N;x++) if(eyes[y][x]==='e'){   // lids take the colour of the fur just above the eye
-      let yy = y; while(yy>0 && eyes[yy][x]==='e') yy--; const c = at[x+','+yy]; if(c && eyes[yy][x]!=='.'){ l.fillStyle = c; l.fillRect(x+1,y+1,1,1); } }
-    pet = { base, rim, lids, twinkle, glow: L.glow, minY, maxY, split: Math.round(minY+(maxY-minY)*.58) };
+    const look = petLook(def), F = modelPixels(def.sprite, look, 0); pet = { model:def.sprite, look, glow: look.shiny ? F.glowCol : look.aura, maxY:F.maxY, ms:MODELS[def.sprite].ms, twinkle: look.shiny ? modelTwinkles(F) : [], frames:[] };
   }
 
-  // A redrawn companion moves: each frame is made the first time it is needed, as the picture, its firelit edge, and its open and closed eyes.
+  // It moves: each frame is made the first time it is needed, as the picture, its firelit edge, and its open and closed eyes.
   function petFrame(i){
-    if(pet.frames[i]) return pet.frames[i]; const P = modelPixels(pet.model, pet.look, i), N = MOD_N+2, layer = px => { const c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'); for(const [x,y,col] of px){ q.fillStyle = col; q.fillRect(x+1,y+1,1,1); } return c; };
+    if(pet.frames[i]) return pet.frames[i]; const P = modelPixels(pet.model, pet.look, i), N = MOD_N+2, layer = px => pixelCanvas(px, N, 1);
     const tint = c => { const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(16,18,52,${dark*.34})`; q.fillRect(0,0,N,N); return c; }, far = {}; for(const [x,y] of P.out) far[y] = Math.max(far[y]||0, x);
     return pet.frames[i] = { base:tint(layer(P.out)), rim:layer(P.out.filter(([x,y])=>x===far[y]-1).map(([x,y])=>[x,y,'#ffb45c'])), open:layer(P.open), shut:tint(layer(P.shut)) }; }
 
@@ -11223,13 +8974,13 @@ const Camp = (()=>{
     const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, frames:[] };
   }
   function bossStep(i){
-    if(boss.frames[i]) return boss.frames[i]; const P = modelPixels(boss.model, { n:BN }, i), N = BN+2, layer = (px, tint) => { const c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'); for(const [x,y,col] of px){ q.fillStyle = tint||col; q.fillRect(x+1,y+1,1,1); } return c; };
+    if(boss.frames[i]) return boss.frames[i]; const P = modelPixels(boss.model, { n:BN }, i), N = BN+2, layer = (px, one) => pixelCanvas(px, N, 1, one); let pale = null;
     const base = layer(P.out), q = base.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(18,18,48,${.08+dark*.3})`; q.fillRect(0,0,N,N);
-    return boss.frames[i] = { base, shine:layer(P.out.filter(p=>P.glow[p[3]] && p[4]>=0)), eyes:layer(P.open), pale:layer(P.out, '#ffd9c8') };
+    return boss.frames[i] = { base, shine:layer(P.out.filter(p=>P.glow[p[3]] && p[4]>=0)), eyes:layer(P.open), get pale(){ return pale = pale || layer(P.out, '#ffd9c8'); } };
   }
   const BN = 72, volcanoX = () => Math.round(W*.45), bossX = () => ax('boss');   // the boss is drawn with more pixels, so it still towers over the camp
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0), x = bossX()-BN/2-1+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8)-(moving && t-bossAt<420 ? Math.round(Math.sin((t-bossAt)/420*Math.PI)*4) : 0);   // it sinks behind the trees as it weakens
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0)), x = bossX()-BN/2-1+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8)-(moving && t-bossAt<420 ? Math.round(Math.sin((t-bossAt)/420*Math.PI)*4) : 0);   // it sinks behind the trees as it weakens
     g.drawImage(F.base,x,y); g.drawImage(F.shine,x,y); if(!moving || s%5.3>.16) g.drawImage(F.eyes,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(F.pale,x,y); g.globalAlpha = 1; }
   }
   // Curtains of light, two pixels wide, fading upwards in steps.
@@ -11245,11 +8996,12 @@ const Camp = (()=>{
       const from = heat[(y+1)*FW + Math.max(0,Math.min(FW-1, x+Math.floor(Math.random()*3)-1))], edge = Math.abs(x-mid)/(wide+1);
       heat[y*FW+x] = Math.max(0, from - Math.random()*2*36/tall*(.42+edge*1.25)); }
   }
+  function paintFire(){ fireCv.width = FW; fireCv.height = FH; const q = fireCv.getContext('2d'); for(let y=0;y<FH;y++) for(let x=0;x<FW;x++){ const v = heat[y*FW+x]; if(v<6) continue; let c = ''; for(const [m,col] of FIRE) if(v>=m) c = col; q.fillStyle = c; q.fillRect(x,y,1,1); } }
   const oval = (x,y,rx,ry,col,a)=>{ g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.ellipse(x,y,rx,ry,0,0,6.3); g.fill(); g.globalAlpha = 1; };
   const spot = (x,y,c,a)=>{ g.globalAlpha = a==null?1:Math.max(0,Math.min(1,a)); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),1,1); g.globalAlpha = 1; };
 
   function draw(t){
-    if(!W) return; paintBackdrop(); loadPet(); loadBoss();
+    if(!W) return; made = false; paintBackdrop(); loadPet(); loadBoss();
     const s = t/1000, fx = ax('fire'), fy = ay('fire'), moving = !STILL.matches, tick = t-fireAt >= 1000/12-4;   // flames keep their crisp 12 steps a second
     if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); }
     g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
@@ -11271,18 +9023,16 @@ const Camp = (()=>{
     for(const [x,y] of pit.back.torch){ const f = (gust*7+x)%1<.5 ? 1 : 0; g.fillStyle = '#ec6a22'; g.fillRect(fx+x-1,fy+y-1,3,2); g.fillStyle = '#f7a531'; g.fillRect(fx+x-f,fy+y-2,2,2); g.fillStyle = '#ffe9a0'; g.fillRect(fx+x,fy+y-3-f,1,3); }
     if(moving && R.camp.lit) Scenery.smoke(g, fx, fy-12-ratio*13, s+3, 7, 34, .34, dark);
     if(moving){ if(tick) stepFire(); } else for(let i=0;i<30;i++) stepFire();
-    for(let y=0;y<FH;y++) for(let x=0;x<FW;x++){ const v = heat[y*FW+x]; if(v<6) continue; let c = ''; for(const [m,col] of FIRE) if(v>=m) c = col; g.fillStyle = c; g.fillRect(fx-(FW-1)/2+x, fy-1-pit.hi-FH+y, 1, 1); }
+    if(tick || !moving) paintFire(); g.drawImage(fireCv, fx-(FW-1)/2, fy-1-pit.hi-FH);
     g.drawImage(pitCv,fx-24,fy-30); if(moving && R.camp.lit && pit.pot.px.length) Scenery.smoke(g, fx, fy-21, s+1, 4, 14, .3, dark); g.drawImage(potCv,fx-24,fy-30);
     // companion
     if(pet){
-      const half = pet.model ? 25 : 21, px0 = ax('pet')-half, ground = ay('pet'), dt = t-hopAt, hop = moving && dt<760 ? Math.round(Math.abs(Math.sin(dt/760*Math.PI*2))*9*(dt<380?1:.6)) : 0;
-      const y0 = ground-(pet.maxY+2), y1 = y0-hop, sag = moving && !hop && (s%2.6)>1.5 ? 1 : 0;
-      oval(px0+half, ground, (pet.model?16:13)-hop*.5, 2.2, '#000', .32);
+      const half = 25, px0 = ax('pet')-half, ground = ay('pet'), dt = t-hopAt, hop = moving && dt<760 ? Math.round(Math.abs(Math.sin(dt/760*Math.PI*2))*9*(dt<380?1:.6)) : 0;
+      const y1 = ground-(pet.maxY+2)-hop;
+      oval(px0+half, ground, 16-hop*.5, 2.2, '#000', .32);
       if(pet.glow) [18,13,8].forEach(r=>oval(px0+half, y1+half+1, r, r*.9, pet.glow, .1));
-      const put = (c,a)=>{ g.globalAlpha = a; g.drawImage(c,0,pet.split+1,42,42-pet.split-1,px0,y1+pet.split+1,42,42-pet.split-1); g.drawImage(c,0,0,42,pet.split+1,px0,y1+sag,42,pet.split+1); g.globalAlpha = 1; };
       const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
-      if(pet.model){ const P = petFrame(moving ? Math.floor(t%pet.ms/pet.ms*MOD_FRAMES) : 0); g.drawImage(P.base,px0,y1); g.globalAlpha = rimA; g.drawImage(P.rim,px0,y1); g.globalAlpha = 1; g.drawImage(blink?P.shut:P.open,px0,y1); }
-      else { put(pet.base,1); put(pet.rim, rimA); if(blink) put(pet.lids,1); }
+      const P = petFrame(ready(pet, moving ? Math.floor(t%pet.ms/pet.ms*MOD_FRAMES) : 0)); g.drawImage(P.base,px0,y1); g.globalAlpha = rimA; g.drawImage(P.rim,px0,y1); g.globalAlpha = 1; g.drawImage(blink?P.shut:P.open,px0,y1);
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1,y1+y+1,'#fff6b0',a); });
     }
     // the companion's attack, on its way to the boss
@@ -11306,7 +9056,7 @@ const Camp = (()=>{
     drawChests(t, s, moving);
     if(R.camp.lit) Scenery.firelight(g, fx, fy-4, (.1+.5*dark)*(.5+.5*ratio)*flick);
     // a sign over whatever has something waiting
-    signs.forEach((q,i)=>{ if(q.id==='chest'){ const n = chestN(); if(!n || moving && t-dropAt<FALL) return; q.x = ax('chest')+(n>1 ? 10 : 0); q.y = ay('chest')-(n>2 ? 44 : 30); } const y = q.y+(moving ? Math.round(Math.sin(s*3.2+i*1.3)) : 0); SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') spot(q.x-4+k, y+j, SIGNC[ch]); })); });
+    signs.forEach((q,i)=>{ if(q.id==='chest'){ const n = chestN(); if(!n || moving && t-dropAt<FALL) return; q.x = ax('chest')+(n>1 ? 10 : 0); q.y = ay('chest')-(n>2 ? 44 : 30); } const y = q.y+(moving ? Math.round(Math.sin(s*3.2+i*1.3)) : 0); g.drawImage(signC, Math.round(q.x-4), Math.round(y)); });
     if(!moving) return;
     if(Math.random() < (.12+ratio*.6)*PACE) parts.push({ x:fx+(Math.random()-.5)*(4+ratio*8), y:fy-6-ratio*12, vx:(Math.random()-.5)*6, vy:-10-Math.random()*14, life:1.4+Math.random(), c: ratio>=RULES.medals.gold ? '#ffe9a0' : '#f7a531' });
     parts = parts.filter(p=>(p.life -= 1/FPS)>0);
@@ -11335,13 +9085,13 @@ const Camp = (()=>{
   function drawChests(t, s, moving){
     const n = chestN(); if(!n) return; if(!chestC) chestC = picOf('feat-chest'); const x0 = ax('chest'), y0 = ay('chest'), dt = t-dropAt;
     for(let i=0;i<n;i++){ const [dx,dy] = PILE[i], newest = moving && i===n-1 && dt<FALL+900, q = Math.min(1,Math.max(0,dt)/FALL), after = dt-FALL, high = !newest ? 0 : q<1 ? (1-q*q)*(y0+16) : after<260 ? Math.sin(after/260*Math.PI)*7 : after<420 ? Math.sin((after-260)/160*Math.PI)*2 : 0, poked = moving && t-chestAt<420 ? Math.round(Math.sin((t-chestAt)/52)*2) : 0, x = x0+dx, y = y0+dy;
-      if(!dy) oval(x, y, 11-Math.min(7,high*.08), 2.2, '#000', .36); if(!(newest && q<1)) Scenery.glow(g, x, y-9, 19+(moving ? Math.sin(s*2.1+i)*2.5 : 0), [140,200,255], .3+.1*dark); else for(let j=1;j<9;j++) spot(x+(j%3-1)*4, y-high-14-j*4, j%2?'#ffe9a0':'#9fe0ff', .9-j*.1);
+      if(!dy) oval(x, y, 11-Math.min(7,high*.08), 2.2, '#000', .36); if(!(newest && q<1)) Scenery.glowing(g, x, y-9, 19+(moving ? Math.sin(s*2.1+i)*2.5 : 0), [140,200,255], .3+.1*dark); else for(let j=1;j<9;j++) spot(x+(j%3-1)*4, y-high-14-j*4, j%2?'#ffe9a0':'#9fe0ff', .9-j*.1);
       g.drawImage(chestC.c, Math.round(x-chestC.w/2)+poked, Math.round(y-chestC.h-high)+1);
       if(moving && !newest) for(let j=0;j<3;j++){ const a = Math.sin(s*2.4+j*2.1+i); if(a>.2){ const px = x-8+((j*7+i*5+Math.floor((s*2.4+j*2.1+i)/6.283)*3)%17), py = y-6-(j*5+i*3)%10; spot(px,py,'#ffffff',a); for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(px+u,py+v,'#ffe9a0',a*.5); } }
       if(newest && after>0 && after<420) for(let j=0;j<10;j++){ const k = after/420, side = j%2?1:-1; spot(x+side*(9+k*(6+j*1.6)), y-1-Math.sin(k*3.14)*(j%5), '#d8c8a8', 1-k); } } }
   function drop(){ if(STILL.matches || !W || !chestN()) return draw(performance.now()); dropAt = performance.now()+120; sfxLater('thump', FALL+120); start(); setTimeout(()=>{ const at = view==='today' && pointOf('chest'); if(!at) return; cv.classList.remove('thump'); void cv.offsetWidth; cv.classList.add('thump'); Fx.burst(at.x, at.y+6, ['#ffe9a0','#9fe0ff','#d8c8a8'], 26, 260); }, FALL+120); }
   const sfxLater = (name, ms) => setTimeout(()=>{ if(view==='today') sfx(name); }, ms);
-  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last >= 1000/FPS-4){ last = t; draw(t); } requestAnimationFrame(loop); }
+  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
   function start(){ if(!running && cv.isConnected && seen){ if(STILL.matches) return draw(performance.now()); running = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);
   window.addEventListener('resize', ()=>mount());
@@ -11412,7 +9162,8 @@ const Arena = (()=>{
   }
   // Where everyone stands: the leader in front, the two others behind.
   const spots = () => { const k = Math.min(1, W/179); return [[Math.round(43*k), 125],[Math.round(18*k)+1, 106],[Math.round(66*k), 109]]; }, bossAt = () => [W-Math.round(Math.min(52, W*.29)), 120];
-  const layer = (n, px, tint) => { const c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'); for(const [x,y,col] of px){ q.fillStyle = tint||col; q.fillRect(x+1,y+1,1,1); } return c; };
+  const layer = (n, px, one) => pixelCanvas(px, n, 1, one);
+  let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
   function loadTeam(){
     team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||''); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
   }
@@ -11422,9 +9173,9 @@ const Arena = (()=>{
     const X = R.boss, N = W<165 ? 80 : 96, key = [X.def.id, N, X.dead].join('|'); if(key===bossKey) return; bossKey = key; const model = 'boss_'+X.def.id; boss = { model, N, ms:MODELS[model].ms, dead:X.dead, maxY:modelFrame(model, 0, N).maxY, frames:[] };
   }
   function bossFrame(i){
-    if(boss.frames[i]) return boss.frames[i]; const { model, N } = boss, P = modelPixels(model, { n:N }, i), n = N+2, fit = MODELS[model].fit||1, u = 100*fit/N, eyes = { px:[], lid:[] };
+    if(boss.frames[i]) return boss.frames[i]; const { model, N } = boss, P = modelPixels(model, { n:N }, i), n = N+2, fit = MODELS[model].fit||1, u = 100*fit/N, eyes = { px:[], lid:[] }; let pale = null;
     for(const e of MODELS[model].f(i/MOD_FRAMES).eyes||[]) for(const k of ['px','lid']){ const X = Math.round((e.x-50+50*fit)/u-e.px[0].length), Y = Math.round((e.y-96+96*fit)/u-e.px.length); e[k].forEach((r,j)=>[...r].forEach((ch,x)=>{ if(ch!=='.') for(const [a,c] of [[0,0],[1,0],[0,1],[1,1]]) eyes[k].push([X+x*2+a, Y+j*2+c, css(e.col[ch])]); })); }
-    const F = { open:layer(n, P.out.concat(eyes.px)), shut:layer(n, P.out.concat(eyes.lid)), pale:layer(n, P.out, '#ffd9c8') };
+    const F = { open:layer(n, P.out.concat(eyes.px)), shut:layer(n, P.out.concat(eyes.lid)), get pale(){ return pale = pale || layer(n, P.out, '#ffd9c8'); } };
     if(boss.dead) for(const c of [F.shut]){ const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(40,38,62,.5)'; q.fillRect(0,0,n,n); }
     return boss.frames[i] = F;
   }
@@ -11470,16 +9221,16 @@ const Arena = (()=>{
   const left = () => shown==null ? R.boss.left : shown;
 
   function draw(t){
-    if(!W || !R.boss.def || !boss) return; const s = t/1000, moving = !STILL.matches, P = spots(), to = bossAt(), dead = boss.dead;
+    if(!W || !R.boss.def || !boss) return; made = false; const s = t/1000, moving = !STILL.matches, P = spots(), to = bossAt(), dead = boss.dead;
     if(moving && !dead){
       if(act && t-act.at >= LEN){ act = null; idleAt = t+(queue.length ? 60 : 1500+Math.random()*1200); if(!queue.length && shown!=null){ shown = null; showLeft(); } }
       if(!act && t>=idleAt && t-lungeAt>900){ const h = queue.shift(); if(h) act = { ...h, at:t }; else if(turn%4===3){ lungeAt = t; turn++; idleAt = t+2200; } else if(team.length){ act = { who:turn%team.length, n:0, at:t }; turn++; } if(act){ act.kind = act.who<0 ? '' : (team[act.who]||{}).kind; if(act.kind===undefined) act.kind = ''; } }
       if(act && !act.hit && t-act.at >= LEN*HIT){ act.hit = true; land(act, t); } }
     g.globalAlpha = 1; g.drawImage(bg,0,0);
     const lq = (t-lungeAt)/900, lunge = moving && lq<1, brace = lunge && lq>.35 && lq<.75 ? Math.sin((lq-.35)/.4*Math.PI)*7 : 0;
-    const fighter = i => { const p = team[i]; if(!p) return; const mine = moving && act && act.who===i, q = mine ? (t-act.at)/LEN : 0, [dx,dy] = mine ? step(p.kind, q, P[i], to) : [-brace*.6, -brace], cheer = moving && dead ? -Math.abs(Math.sin(s*3.2+i*1.1))*4 : 0, F = palFrame(p, moving ? Math.floor((t+i*400)/p.ms*MOD_FRAMES)%MOD_FRAMES : 0), shut = moving && (s+i*1.7)%4.1<.14;
+    const fighter = i => { const p = team[i]; if(!p) return; const mine = moving && act && act.who===i, q = mine ? (t-act.at)/LEN : 0, [dx,dy] = mine ? step(p.kind, q, P[i], to) : [-brace*.6, -brace], cheer = moving && dead ? -Math.abs(Math.sin(s*3.2+i*1.1))*4 : 0, F = palFrame(p, ready(p, moving ? Math.floor((t+i*400)/p.ms*MOD_FRAMES)%MOD_FRAMES : 0)), shut = moving && (s+i*1.7)%4.1<.14;
       oval(P[i][0]+dx, P[i][1]+(mine?dy*.2:0), 11); g.drawImage(shut?F.shut:F.open, Math.round(P[i][0]-PN/2+dx), Math.round(P[i][1]-p.maxY-2+dy+cheer)); };
-    const drawBoss = () => { const d = t-hurtAt, hurt = moving && d<hurtLen, F = bossFrame(moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0), x = Math.round(to[0]-boss.N/2-1+(hurt ? Math.sin(d/28)*3*(1-d/hurtLen)+(1-d/hurtLen)*3 : 0)-(lunge ? Math.sin(lq*Math.PI)*12 : 0)), y = Math.round(to[1]-boss.maxY-2-(lunge ? Math.sin(Math.min(1,lq*1.4)*Math.PI)*5 : 0));
+    const drawBoss = () => { const d = t-hurtAt, hurt = moving && d<hurtLen, F = bossFrame(ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0)), x = Math.round(to[0]-boss.N/2-1+(hurt ? Math.sin(d/28)*3*(1-d/hurtLen)+(1-d/hurtLen)*3 : 0)-(lunge ? Math.sin(lq*Math.PI)*12 : 0)), y = Math.round(to[1]-boss.maxY-2-(lunge ? Math.sin(Math.min(1,lq*1.4)*Math.PI)*5 : 0));
       oval(to[0], to[1], boss.N*.36); g.drawImage(dead || hurt && d<240 || moving && s%5.3<.16 ? F.shut : F.open, x, y); if(hurt && d<110 && hurtLen>300){ g.globalAlpha = .7; g.drawImage(F.pale, x, y); g.globalAlpha = 1; }
       if(dead) for(let j=0;j<2;j++){ const p = moving ? (s/3.2+j/2)%1 : .3+j*.3, zx = Math.round(to[0]+10+p*12), zy = Math.round(to[1]-boss.N*.8-p*18), a = Math.min(1,p*5,(1-p)*3); dot(zx,zy,'#f2ead6',a,5); dot(zx+3,zy+1,'#f2ead6',a); dot(zx+2,zy+2,'#f2ead6',a); dot(zx+1,zy+3,'#f2ead6',a); dot(zx,zy+4,'#f2ead6',a,5); } };
     fighter(1); fighter(2); drawBoss(); if(act && act.who>0) fighter(act.who); fighter(0);
@@ -11621,21 +9372,21 @@ const Tent = (()=>{
     for(let i=0;i<9;i++){ box(b,cx-41+i,y0+1,1,3,PAPER[i%8?4:2]); } box(b,cx-38,y0+1,2,3,'#a8322a');   // a rolled letter with a ribbon
     spots.push({ id:'table', x0:cx-e-2, y0:y0-16, x1:cx+e+2, y1:y1+24 }); }
   function paint(){
-    bg.width = W; bg.height = H; spots = []; lights = []; shown = onDisplay(); const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2), G = ramp(GOLD,.05);
+    bg.width = W; bg.height = H; spots = []; lights = []; shown = onDisplay(); const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
     roofAndWalls(b,l); door(b,l); spots.push({ id:'door', x0:cx-34, y0:56, x1:cx+34, y1:FLOOR }); rug(b,l); medals(b); plaques(b); bookcase(b,l);
     // a string of little lights, once the tent has grown
     if(l>1) for(const [x0,x1] of [[4,cx-42],[cx+42,W-4]]) for(let x=x0;x<=x1;x++){ const y = EAVE+10+Math.round(Math.sin((x-x0)/(x1-x0)*3.14)*5); box(b,x,y,1,1,INK); if((x-x0)%9===4) lights.push([x,y+1]); }
     pedestal(b); const gx = W-Math.max(20,Math.round(W*.075)); put(b, ITEMS(forged().length ? gearStand() : { id:'hoard1' }), gx, FLOOR+30); spots.push({ id:'gear', x0:gx-14, y0:FLOOR+4, x1:gx+14, y1:FLOOR+34 }); table(b);
   }
-  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(pal && pal.k===k) return; pal = { k }; if(def && MODELS[def.sprite]) Object.assign(pal, { sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelPixels(def.sprite, petLook(def), 0).maxY }); }
-  function frame(i){ if(pal.frames[i]) return pal.frames[i]; const P = modelPixels(pal.sprite, pal.look, i), c = document.createElement('canvas'); c.width = c.height = MOD_N; const q = c.getContext('2d'); for(const [x,y,col] of P.out.concat(P.open)){ q.fillStyle = col; q.fillRect(x,y,1,1); } return pal.frames[i] = c; }
+  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(pal && pal.k===k) return; pal = { k }; if(def) Object.assign(pal, { sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelPixels(def.sprite, petLook(def), 0).maxY }); }
+  function frame(i){ if(pal.frames[i]) return pal.frames[i]; const P = modelPixels(pal.sprite, pal.look, i); return pal.frames[i] = pixelCanvas(P.out.concat(P.open), MOD_N); }
   const petAt = () => Math.max(20, Math.round(W*.13));
   function draw(t){
     const s = STILL.matches ? 0 : t/1000, cx = tableAt(); g.imageSmoothingEnabled = false; g.drawImage(bg,0,0);
-    lights.forEach(([x,y],i)=>{ const c = ['#ffd76a','#ff9a6a','#8fd0ff','#a8e08a'][i%4], up = Math.sin(s*2+i*1.9)>-.4; box(g,x-1,y,3,3,up ? c : '#8a6a50'); if(up){ box(g,x,y+1,1,1,'#fffbe0'); Scenery.glow(g,x,y+1,7,[255,200,120],.22); } });
-    lamps().forEach((x,k)=>{ const sway = Math.round(Math.sin(s*1.1+k*1.7)*1.6), lx = x+sway; for(let y=0;y<26;y++) box(g,x+Math.round(sway*y/26),y,1,1,INK); Scenery.glow(g,lx,34,38,[255,190,96],.2+.03*Math.sin(s*7+k*2)); box(g,lx-5,26,11,16,INK); box(g,lx-2,24,5,2,INK); box(g,lx-4,27,9,2,'#8a90a8'); box(g,lx-4,40,9,1,'#5b5f74'); box(g,lx-3,29,7,11,'#f2a53a'); box(g,lx-2,31,5,8,'#ffe08a'); box(g,lx-1,34,3,4,'#fffbe0'); box(g,lx,29,1,11,'rgba(26,13,16,.35)'); });
+    lights.forEach(([x,y],i)=>{ const c = ['#ffd76a','#ff9a6a','#8fd0ff','#a8e08a'][i%4], up = Math.sin(s*2+i*1.9)>-.4; box(g,x-1,y,3,3,up ? c : '#8a6a50'); if(up){ box(g,x,y+1,1,1,'#fffbe0'); Scenery.glowing(g,x,y+1,7,[255,200,120],.22); } });
+    lamps().forEach((x,k)=>{ const sway = Math.round(Math.sin(s*1.1+k*1.7)*1.6), lx = x+sway; for(let y=0;y<26;y++) box(g,x+Math.round(sway*y/26),y,1,1,INK); Scenery.glowing(g,lx,34,38,[255,190,96],.2+.03*Math.sin(s*7+k*2)); box(g,lx-5,26,11,16,INK); box(g,lx-2,24,5,2,INK); box(g,lx-4,27,9,2,'#8a90a8'); box(g,lx-4,40,9,1,'#5b5f74'); box(g,lx-3,29,7,11,'#f2a53a'); box(g,lx-2,31,5,8,'#ffe08a'); box(g,lx-1,34,3,4,'#fffbe0'); box(g,lx,29,1,11,'rgba(26,13,16,.35)'); });
     // the candle on the table, and the flag where the camp stands
-    const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glow(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
+    const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glowing(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
     if(flag){ const [x,y] = flag, w = Math.sin(s*3)>0; box(g,x,y-11,1,11,INK); box(g,x+1,y-11,7,5,INK); box(g,x+1,y-10,6,1,'#f0604a'); box(g,x+1,y-9+(w?0:1),6,2,'#d2452f'); box(g,x+1,y-9+(w?1:0),2,1,'#f0604a'); box(g,x-1,y,3,1,'rgba(60,20,20,.5)'); }
     if(trailNews()){ const y = TABLE-20+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,cx-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }
     if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
@@ -11644,7 +9395,7 @@ const Tent = (()=>{
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
     if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
-  function loop(t){ if(!cv.isConnected || STILL.matches){ on = false; return; } if(t-last >= 1000/FPS-4){ last = t; draw(t); } requestAnimationFrame(loop); }
+  function loop(t){ if(!cv.isConnected || STILL.matches){ on = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
   function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); draw(performance.now()); if(!on && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
   window.addEventListener('resize', ()=>{ if(cv.isConnected) mount(); });
   return { mount, whatAt };
@@ -11914,11 +9665,11 @@ const WAR = (()=>{
   const tentAt = (b, x, y, s) => { b.fillStyle = 'rgba(20,8,14,.35)'; b.fillRect(x-10,y+1,20,1); stamp(b, tentPx(), x, y); for(let i=0;i<3;i++){ const q = (s*.4+i/3)%1; b.globalAlpha = .5*(1-q); b.fillStyle = '#f4ecdc'; b.fillRect(x+9+Math.round(Math.sin(s+i*2)*1.4), Math.round(y-3-q*13), 2, 2); } b.globalAlpha = 1; b.fillStyle = Math.sin(s*9)>0 ? '#ffb347' : '#f0602a'; b.fillRect(x+9,y-1,2,2); };
   // Companions and bosses. Working out a frame of movement takes a moment, so at most one new one is made each 60 ms; until then the last one stays up and the map unrolls smoothly.
   let madeAt = 0; const lastShot = {};
-  const shots = {}; function sprite(model, look, i, n){ const k = [model,n,i,look.shiny?1:0,look.hue||0,JSON.stringify(look.pal||'')].join(); const one = model+(n||''); if(shots[k]) return lastShot[one] = shots[k]; const now = performance.now(); if(lastShot[one] && now-madeAt<60) return lastShot[one]; const P = modelPixels(model, { ...look, ...(n ? { n } : {}) }, i), N = n || MOD_N, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = N; for(const [x,y,col] of P.out.concat(P.open)){ q.fillStyle = col; q.fillRect(x,y,1,1); } madeAt = performance.now(); return lastShot[one] = shots[k] = c; }
+  const shots = {}; function sprite(model, look, i, n){ const k = [model,n,i,look.shiny?1:0,look.hue||0,JSON.stringify(look.pal||'')].join(); const one = model+(n||''); if(shots[k]) return lastShot[one] = shots[k]; const now = performance.now(); if(lastShot[one] && now-madeAt<60) return lastShot[one]; const P = modelPixels(model, { ...look, ...(n ? { n } : {}) }, i), c = pixelCanvas(P.out.concat(P.open), n || MOD_N); madeAt = performance.now(); return lastShot[one] = shots[k] = c; }
   const frameAt = (model, s) => STILL.matches ? 0 : Math.floor(s*1000/MODELS[model].ms*MOD_FRAMES)%MOD_FRAMES, bossOn = (b, id, x, y, s) => { const m = 'boss_'+id, i = frameAt(m, s); b.fillStyle = 'rgba(20,8,14,.34)'; b.fillRect(Math.round(x)-15,Math.round(y)-1,30,3); b.drawImage(sprite(m,{},i,48), Math.round(x)-24, Math.round(y)-46); };
-  const friends = () => partyNow().filter(p=>MODELS[p.sprite]).map(p=>({ model:p.sprite, look:petLook(p), maxY:modelPixels(p.sprite, petLook(p), 0).maxY })), walker = (b, p, x, y, s, moving) => b.drawImage(sprite(p.model, p.look, frameAt(p.model, s)), Math.round(x)-24, Math.round(y)-p.maxY-(moving ? Math.round(Math.abs(Math.sin(s*7+x*.02))*2) : 0));
+  const friends = () => partyNow().map(p=>({ model:p.sprite, look:petLook(p), maxY:modelPixels(p.sprite, petLook(p), 0).maxY })), walker = (b, p, x, y, s, moving) => b.drawImage(sprite(p.model, p.look, frameAt(p.model, s)), Math.round(x)-24, Math.round(y)-p.maxY-(moving ? Math.round(Math.abs(Math.sin(s*7+x*.02))*2) : 0));
   const puff = (b, x, y, q, n, c) => { for(let i=0;i<n;i++){ const a = i/n*3.14, r = q*(9+rnd(i,2)*9); b.globalAlpha = Math.max(0,1-q)*.8; b.fillStyle = c||'#e8dcc4'; const z = 2+Math.floor(rnd(i,5)*3); b.fillRect(Math.round(x+Math.cos(a)*r*1.5), Math.round(y-Math.sin(a)*r*.7), z, z); } b.globalAlpha = 1; };
-  return { paper, road, wagon, tentAt, bossOn, friends, walker, puff, stamp };
+  return { paper, road, wagon, tentAt, bossOn, friends, walker, puff };
 })();
 
 /* ---- The map screen ---- */
@@ -12418,7 +10169,7 @@ function balanceNews(){
 function petSheet(id){
   const p = petDefs().find(x=>x.id===id); if(!p) return;
   const got = R.pets[p.id], isComp = state.profile.pet===p.id;
-  openSheet(`<div class="label" style="color:var(--gold)">${got ? (p.rare?'Shiny companion':'Companion') : 'Not yet found'}</div><h2 id="f-pettitle">${got ? esc(petTitle(p)) : '???'}</h2>
+  openSheet(`<div class="label" style="color:var(--gold)">${got ? (p.rare?'Shiny companion':'Companion') : 'Not yet found'}</div><h2>${got ? esc(petTitle(p)) : '???'}</h2>
     ${got ? `<button type="button" class="petbig petpet ${p.form}" id="f-petpet" aria-label="${esc(petTitle(p))}" style="align-self:center">${petArt(p, 200)}</button>` : `<div class="petbig ${p.form}" style="align-self:center">${petArt(p, 200, true)}</div>`}
     ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
     ${got ? loyaltyHTML(p) + allyHTML(p) : ''}

@@ -1,42 +1,4 @@
 function hslc(h,s,l){ return `hsl(${Math.round(((h%360)+360)%360)} ${Math.round(Math.max(0,Math.min(100,s)))}% ${Math.round(Math.max(0,Math.min(100,l)))}%)`; }
-function sprGrid(name){
-  const sp = SPR[name] || SPR.slime, N = 32, g = Array.from({length:N}, ()=>Array(N).fill('.'));
-  const rows = sp.rows.map(r => r.length===16 ? r + [...r].reverse().join('') : r);
-  let minX = N, maxX = -1;
-  rows.forEach(r=>[...r].forEach((ch,x)=>{ if(ch!=='.'){ minX=Math.min(minX,x); maxX=Math.max(maxX,x); } }));
-  const dx = Math.round((N - 1 - maxX - minX)/2), top = N - 2 - rows.length;
-  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{ const X=x+dx, Y=y+top; if(ch!=='.' && X>=0 && X<N && Y>=0) g[Y][X]=ch; }));
-  return g;
-}
-// Companions are drawn at 40x40: the 32x32 art is smoothed (Scale3x) and folded to 40x40, then lit from the upper left.
-const SPR_N = 40, hdCache = {};
-function hdGrid(name){
-  if(hdCache[name]) return hdCache[name];
-  const g = sprGrid(name), N = 32, M = 96, T = SPR_N, at = (x,y) => (x<0||y<0||x>=N||y>=N) ? '.' : g[y][x];
-  const big = Array.from({length:M}, ()=>Array(M).fill('.'));
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
-    const A=at(x-1,y-1),B=at(x,y-1),C=at(x+1,y-1),D=at(x-1,y),E=at(x,y),F=at(x+1,y),G=at(x-1,y+1),H=at(x,y+1),I=at(x+1,y+1), o=[E,E,E,E,E,E,E,E,E];
-    if(B!==H && D!==F){
-      o[0]= D===B?D:E; o[1]=(D===B&&E!==C)||(B===F&&E!==A)?B:E; o[2]= B===F?F:E;
-      o[3]=(D===B&&E!==G)||(D===H&&E!==A)?D:E; o[5]=(B===F&&E!==I)||(H===F&&E!==C)?F:E;
-      o[6]= D===H?D:E; o[7]=(D===H&&E!==I)||(H===F&&E!==G)?H:E; o[8]= H===F?F:E;
-    }
-    for(let i=0;i<9;i++) big[y*3+(i/3|0)][x*3+i%3] = o[i];
-  }
-  const st = M / T, out = Array.from({length:T}, ()=>Array(T).fill('.'));
-  for(let y=0;y<T;y++) for(let x=0;x<T;x++){
-    const c = {}; let n = 0;
-    for(let j=0;j<3;j++) for(let i=0;i<3;i++){ const ch = big[Math.min(M-1,Math.floor((y+(j+.5)/3)*st))][Math.min(M-1,Math.floor((x+(i+.5)/3)*st))]; c[ch]=(c[ch]||0)+1; n++; }
-    const solid = Object.entries(c).filter(([k])=>k!=='.').sort((a,b)=>b[1]-a[1]);
-    out[y][x] = solid.length && n-(c['.']||0) >= 4 ? solid[0][0] : '.';
-    if(out[y][x]!=='.'){ if(c.e>=2) out[y][x]='e'; else if((c.n||0)>=3) out[y][x]='n'; else if((c.w||0)>=3) out[y][x]='w'; }
-  }
-  // keep left/right symmetric creatures symmetric after the uneven rescale
-  let mn=N, mx=-1; for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(g[y][x]!=='.'){ mn=Math.min(mn,x); mx=Math.max(mx,x); }
-  const cs = mn+mx; let sym = mx>=0; for(let y=0;y<N&&sym;y++) for(let x=mn;x<=mx;x++) if(g[y][x]!==g[y][cs-x]){ sym=false; break; }
-  if(sym){ const c2 = Math.round((cs+2)*T/N-1); for(let y=0;y<T;y++) for(let x=0;2*x<c2;x++) if(c2-x<T) out[y][c2-x] = out[y][x]; }
-  return hdCache[name] = out;
-}
 // Pixels to SVG: neighbouring pixels of a colour become one run, and each colour is a single path.
 function pixelPaths(px){
   const rows = {}, d = {};
@@ -45,58 +7,6 @@ function pixelPaths(px){
     for(let a=0; a<xs.length; ){ let b = a; while(b+1<xs.length && xs[b+1]<=xs[b]+1) b++; d[c] = (d[c]||'') + `M${xs[a]} ${y}h${xs[b]-xs[a]+1.02}v1.02H${xs[a]}z`; a = b+1; } }
   return Object.entries(d).map(([c,p])=>`<path fill="${c}" d="${p}"/>`).join('');
 }
-function sprSVG(name, opts){
-  opts = opts || {}; if(MODELS[name] && !opts.flat) return modelSVG(name, opts);   // redrawn in 16-bit: see 19-companion-models.js
-  const width = opts.width || 96, locked = !!opts.locked, shiny = !!opts.shiny, N = SPR_N, k5 = N/32;
-  const sp = SPR[name] || SPR.slime, g = hdGrid(SPR[name] ? name : 'slime');
-  const handPicked = shiny && sp.shinyPal;   // some creatures have hand-picked shiny colours
-  const shift = (shiny && !handPicked ? (sp.shinyShift != null ? sp.shinyShift : 150) : 0) + (opts.hue || 0);
-  const pal = Object.assign({}, handPicked ? sp.shinyPal : sp.pal, opts.pal || {});
-  const tone = (ch, k) => { const [h,s,l] = pal[ch]; return hslc(h + shift - k*7, s + (shiny?10:0) + (k<0 ? -k*4 : k*3), l + (shiny?4:0) - k*10); };
-  const flat = { e: shiny ? '#ffffff' : (sp.e || '#120c0a'), w:'#f3eee4', n:'#1a1110' };
-  const solid = (x,y) => y>=0 && y<N && x>=0 && x<N && g[y][x] !== '.';
-  const key = [name, shiny, locked, shift, JSON.stringify(opts.pal||'')].join('|'), memo = sprSVG.memo[key];
-  const out = memo ? memo.out.slice() : []; let minX = memo ? memo.minX : N, maxX = memo ? memo.maxX : 0, maxY = memo ? memo.maxY : 0;
-  if(!memo) for(let y=0;y<N;y++) for(let x=0;x<N;x++){
-    const ch = g[y][x];
-    if(ch==='.'){ if(solid(x-1,y)||solid(x+1,y)||solid(x,y-1)||solid(x,y+1)) out.push([x,y, locked?'#000':'#100a08']); continue; }
-    minX=Math.min(minX,x); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y);
-    let col;
-    if(locked) col = '#2c2522';
-    else if(pal[ch]){
-      let nx=0, ny=0, edge=9;   // which way this pixel faces, from the empty space around it
-      for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ if(!dx&&!dy) continue; const d=Math.hypot(dx,dy); if(d>4.2 || solid(x+dx,y+dy)) continue; nx+=dx/d; ny+=dy/d; edge=Math.min(edge,d); }
-      const nl = Math.hypot(nx,ny) || 1; let v = (nx*-0.55 + ny*-0.83)/nl * Math.min(1, nl/2.5);
-      if(edge>=4) v += 0.12;
-      if(edge<=1.01 && v>0.25) v += 0.5;
-      const below = solid(x,y+1) ? g[y+1][x] : '.', right = solid(x+1,y) ? g[y][x+1] : '.';
-      if((below!=='.' && below!==ch && pal[below]) || (right!=='.' && right!==ch && pal[right])) v -= 0.6;   // line where two parts meet
-      if(!solid(x,y+1)) v -= 0.35;
-      let k = Math.max(-1, Math.min(1, Math.round(-v*1.6))); if(edge<=1.01 && v>0.6) k = -2;
-      col = tone(ch, k);
-    } else {
-      col = flat[ch] || (pal.a ? tone('a',0) : '#888');
-      if(ch==='e' && !shiny && !(solid(x-1,y-1) && g[y-1][x-1]==='e') && g[y][x+1]==='e' && g[y+1] && g[y+1][x]==='e') col = '#ffffff';   // glint
-    }
-    out.push([x,y,col]);
-  }
-  if(!memo) sprSVG.memo[key] = { out: out.slice(), minX, maxX, maxY };
-  let extra = '', glowCol = '';
-  const halo = gid => `<ellipse cx="${16*k5}" cy="${17*k5}" rx="${16*k5}" ry="${15*k5}" fill="url(#${gid})"/>`;
-  if(opts.aura && !locked){ glowCol = opts.aura; const gid = 'la' + (++sprSVG.n); extra = `<defs><radialGradient id="${gid}"><stop offset="0" stop-color="${opts.aura}" stop-opacity=".42"/><stop offset="1" stop-color="${opts.aura}" stop-opacity="0"/></radialGradient></defs>${halo(gid)}`; }
-  if(shiny && !locked){
-    const gid = 'sg' + (++sprSVG.n), gc = pal.a ? tone('a',-1) : '#fff'; glowCol = gc;
-    extra = `<defs><radialGradient id="${gid}"><stop offset="0" stop-color="${gc}" stop-opacity=".5"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></radialGradient></defs>${halo(gid)}`;
-    for(const [x,y] of [[2,5],[35,9],[5,25],[36,27],[30,1]]) if(!solid(x,y)) out.push([x,y,'#fff6b0']);
-  }
-  const cx = (minX+maxX+1)/2, rw = Math.max(5,(maxX-minX+1)*0.4);
-  const shadow = `<ellipse cx="${cx}" cy="${maxY+1.8}" rx="${rw}" ry="1.5" fill="#000" opacity=".38"/>`;
-  sprSVG.last = { out, glow: glowCol };
-  return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${extra}${shadow}${pixelPaths(out)}</svg>`;
-}
-sprSVG.n = 0; sprSVG.memo = {};
-
-
 
 // Companions: each skill has a level 5 pet, a different level 10 pet, and a shiny level 5 (1 in 1,000 per quest).
 // Each ability has its own level 5 and level 10 pets. Everyone starts with Cat.

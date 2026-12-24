@@ -119,7 +119,7 @@ Object.assign(FEAT_ART, (()=>{
       S.part(()=>{ for(let y=-15;y<-4;y++) S.put(-6,y,'white',y<-9?.95:.6); S.put(-5,-15,'white',.8); }, true); S.part(()=>S.box(-6,-20,13,2,'gold',(u,v)=>.86-u*.4-v*.2)); S.part(()=>S.box(-5,-24,11,4,'wood',(u,v,i,j)=>.8-u*.3-v*.2-(rnd(i,j)>.76?.24:0))); },
     // More sides than you can count, and light where they meet.
     prism(S){
-      const V = [[0,-27],[8,-20],[9,-9],[0,-1],[-9,-9],[-8,-20]], C = [[-3,-18],[5,-15],[-1,-8]], F = [[0,5,0],[0,1,3],[1,2,4],[2,3,5],[3,4,6],[4,5,7]];
+      const V = [[0,-27],[8,-20],[9,-9],[0,-1],[-9,-9],[-8,-20]], C = [[-3,-18],[5,-15],[-1,-8]];
       const T = [[V[0],V[5],C[0],.9],[V[0],V[1],C[0],.66],[V[1],C[0],C[1],.56],[V[1],V[2],C[1],.4],[V[2],C[1],C[2],.3],[V[2],V[3],C[2],.16],[V[3],V[4],C[2],.36],[V[4],C[0],C[2],.6],[V[4],V[5],C[0],.76],[C[0],C[1],C[2],.82]];
       const side = (p,a,b) => (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
       S.part(()=>{ for(let y=-27;y<=-1;y++) for(let x=-9;x<=9;x++) for(const [i,[a,b,c,t]] of T.entries()){ const p = [x,y], q = [side(p,a,b),side(p,b,c),side(p,c,a)]; if(q.every(v=>v>=-.01) || q.every(v=>v<=.01)){ S.put(x,y,i===9 ? 'pink' : 'violet',t+.04); break; } } });

@@ -1,7 +1,7 @@
 /* ============ The campfire egg ============ */
 const EGG_DAYS = 5;
 function newEgg(){
-  const today = todayKey(), used = usedSprites(), pool = TIER_POOLS[0].filter(x=>SPR[x] && !used.has(x)), from = pool.length ? pool : TIER_POOLS[0];
+  const today = todayKey(), used = usedSprites(), pool = TIER_POOLS[0].filter(x=>!used.has(x)), from = pool.length ? pool : TIER_POOLS[0];
   state.egg = { sprite: from[Math.floor(Math.random()*from.length)], from: (state.created||today) >= addDays(today,-3) ? (state.created||today) : today };   // someone who just started gets credit for their first days
 }
 // Shields work from the day they arrive; streaks lost before that stay lost.

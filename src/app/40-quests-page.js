@@ -86,12 +86,8 @@ function viewToday(){
   const isToday = k === R.today;
   const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
   const m = RULES.medals;
-  let next = '';
-  if(!d.possible) next = '';
-  else if(d.ratio < m.bronze) next = `${fmt(Math.ceil(m.bronze*d.possible - d.earned))} to Bronze`;
-  else if(d.ratio < m.silver) next = `${fmt(Math.ceil(m.silver*d.possible - d.earned))} to Silver`;
-  else if(d.ratio < m.gold)   next = `${fmt(Math.ceil(m.gold*d.possible - d.earned))} to Gold`;
-  else next = d.ratio>=1 ? 'Flawless day' : 'Gold secured';
+  const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
+  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.ratio>=1 ? 'Flawless day' : 'Gold secured';
   const all = state.tasks.filter(t=>isActive(t,k));
   const tasks = all.filter(t=>!noMedal(t) && dueOn(t,k)), resting = all.filter(t=>!dueOn(t,k)), weekly = all.filter(isWeekly);
   const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));

@@ -28,7 +28,8 @@ const Arena = (()=>{
   }
   // Where everyone stands: the leader in front, the two others behind.
   const spots = () => { const k = Math.min(1, W/179); return [[Math.round(43*k), 125],[Math.round(18*k)+1, 106],[Math.round(66*k), 109]]; }, bossAt = () => [W-Math.round(Math.min(52, W*.29)), 120];
-  const layer = (n, px, tint) => { const c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'); for(const [x,y,col] of px){ q.fillStyle = tint||col; q.fillRect(x+1,y+1,1,1); } return c; };
+  const layer = (n, px, one) => pixelCanvas(px, n, 1, one);
+  let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
   function loadTeam(){
     team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||''); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
   }
@@ -38,9 +39,9 @@ const Arena = (()=>{
     const X = R.boss, N = W<165 ? 80 : 96, key = [X.def.id, N, X.dead].join('|'); if(key===bossKey) return; bossKey = key; const model = 'boss_'+X.def.id; boss = { model, N, ms:MODELS[model].ms, dead:X.dead, maxY:modelFrame(model, 0, N).maxY, frames:[] };
   }
   function bossFrame(i){
-    if(boss.frames[i]) return boss.frames[i]; const { model, N } = boss, P = modelPixels(model, { n:N }, i), n = N+2, fit = MODELS[model].fit||1, u = 100*fit/N, eyes = { px:[], lid:[] };
+    if(boss.frames[i]) return boss.frames[i]; const { model, N } = boss, P = modelPixels(model, { n:N }, i), n = N+2, fit = MODELS[model].fit||1, u = 100*fit/N, eyes = { px:[], lid:[] }; let pale = null;
     for(const e of MODELS[model].f(i/MOD_FRAMES).eyes||[]) for(const k of ['px','lid']){ const X = Math.round((e.x-50+50*fit)/u-e.px[0].length), Y = Math.round((e.y-96+96*fit)/u-e.px.length); e[k].forEach((r,j)=>[...r].forEach((ch,x)=>{ if(ch!=='.') for(const [a,c] of [[0,0],[1,0],[0,1],[1,1]]) eyes[k].push([X+x*2+a, Y+j*2+c, css(e.col[ch])]); })); }
-    const F = { open:layer(n, P.out.concat(eyes.px)), shut:layer(n, P.out.concat(eyes.lid)), pale:layer(n, P.out, '#ffd9c8') };
+    const F = { open:layer(n, P.out.concat(eyes.px)), shut:layer(n, P.out.concat(eyes.lid)), get pale(){ return pale = pale || layer(n, P.out, '#ffd9c8'); } };
     if(boss.dead) for(const c of [F.shut]){ const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(40,38,62,.5)'; q.fillRect(0,0,n,n); }
     return boss.frames[i] = F;
   }
@@ -86,16 +87,16 @@ const Arena = (()=>{
   const left = () => shown==null ? R.boss.left : shown;
 
   function draw(t){
-    if(!W || !R.boss.def || !boss) return; const s = t/1000, moving = !STILL.matches, P = spots(), to = bossAt(), dead = boss.dead;
+    if(!W || !R.boss.def || !boss) return; made = false; const s = t/1000, moving = !STILL.matches, P = spots(), to = bossAt(), dead = boss.dead;
     if(moving && !dead){
       if(act && t-act.at >= LEN){ act = null; idleAt = t+(queue.length ? 60 : 1500+Math.random()*1200); if(!queue.length && shown!=null){ shown = null; showLeft(); } }
       if(!act && t>=idleAt && t-lungeAt>900){ const h = queue.shift(); if(h) act = { ...h, at:t }; else if(turn%4===3){ lungeAt = t; turn++; idleAt = t+2200; } else if(team.length){ act = { who:turn%team.length, n:0, at:t }; turn++; } if(act){ act.kind = act.who<0 ? '' : (team[act.who]||{}).kind; if(act.kind===undefined) act.kind = ''; } }
       if(act && !act.hit && t-act.at >= LEN*HIT){ act.hit = true; land(act, t); } }
     g.globalAlpha = 1; g.drawImage(bg,0,0);
     const lq = (t-lungeAt)/900, lunge = moving && lq<1, brace = lunge && lq>.35 && lq<.75 ? Math.sin((lq-.35)/.4*Math.PI)*7 : 0;
-    const fighter = i => { const p = team[i]; if(!p) return; const mine = moving && act && act.who===i, q = mine ? (t-act.at)/LEN : 0, [dx,dy] = mine ? step(p.kind, q, P[i], to) : [-brace*.6, -brace], cheer = moving && dead ? -Math.abs(Math.sin(s*3.2+i*1.1))*4 : 0, F = palFrame(p, moving ? Math.floor((t+i*400)/p.ms*MOD_FRAMES)%MOD_FRAMES : 0), shut = moving && (s+i*1.7)%4.1<.14;
+    const fighter = i => { const p = team[i]; if(!p) return; const mine = moving && act && act.who===i, q = mine ? (t-act.at)/LEN : 0, [dx,dy] = mine ? step(p.kind, q, P[i], to) : [-brace*.6, -brace], cheer = moving && dead ? -Math.abs(Math.sin(s*3.2+i*1.1))*4 : 0, F = palFrame(p, ready(p, moving ? Math.floor((t+i*400)/p.ms*MOD_FRAMES)%MOD_FRAMES : 0)), shut = moving && (s+i*1.7)%4.1<.14;
       oval(P[i][0]+dx, P[i][1]+(mine?dy*.2:0), 11); g.drawImage(shut?F.shut:F.open, Math.round(P[i][0]-PN/2+dx), Math.round(P[i][1]-p.maxY-2+dy+cheer)); };
-    const drawBoss = () => { const d = t-hurtAt, hurt = moving && d<hurtLen, F = bossFrame(moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0), x = Math.round(to[0]-boss.N/2-1+(hurt ? Math.sin(d/28)*3*(1-d/hurtLen)+(1-d/hurtLen)*3 : 0)-(lunge ? Math.sin(lq*Math.PI)*12 : 0)), y = Math.round(to[1]-boss.maxY-2-(lunge ? Math.sin(Math.min(1,lq*1.4)*Math.PI)*5 : 0));
+    const drawBoss = () => { const d = t-hurtAt, hurt = moving && d<hurtLen, F = bossFrame(ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0)), x = Math.round(to[0]-boss.N/2-1+(hurt ? Math.sin(d/28)*3*(1-d/hurtLen)+(1-d/hurtLen)*3 : 0)-(lunge ? Math.sin(lq*Math.PI)*12 : 0)), y = Math.round(to[1]-boss.maxY-2-(lunge ? Math.sin(Math.min(1,lq*1.4)*Math.PI)*5 : 0));
       oval(to[0], to[1], boss.N*.36); g.drawImage(dead || hurt && d<240 || moving && s%5.3<.16 ? F.shut : F.open, x, y); if(hurt && d<110 && hurtLen>300){ g.globalAlpha = .7; g.drawImage(F.pale, x, y); g.globalAlpha = 1; }
       if(dead) for(let j=0;j<2;j++){ const p = moving ? (s/3.2+j/2)%1 : .3+j*.3, zx = Math.round(to[0]+10+p*12), zy = Math.round(to[1]-boss.N*.8-p*18), a = Math.min(1,p*5,(1-p)*3); dot(zx,zy,'#f2ead6',a,5); dot(zx+3,zy+1,'#f2ead6',a); dot(zx+2,zy+2,'#f2ead6',a); dot(zx+1,zy+3,'#f2ead6',a); dot(zx,zy+4,'#f2ead6',a,5); } };
     fighter(1); fighter(2); drawBoss(); if(act && act.who>0) fighter(act.who); fighter(0);

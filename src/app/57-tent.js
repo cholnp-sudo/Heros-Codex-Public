@@ -84,21 +84,21 @@ const Tent = (()=>{
     for(let i=0;i<9;i++){ box(b,cx-41+i,y0+1,1,3,PAPER[i%8?4:2]); } box(b,cx-38,y0+1,2,3,'#a8322a');   // a rolled letter with a ribbon
     spots.push({ id:'table', x0:cx-e-2, y0:y0-16, x1:cx+e+2, y1:y1+24 }); }
   function paint(){
-    bg.width = W; bg.height = H; spots = []; lights = []; shown = onDisplay(); const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2), G = ramp(GOLD,.05);
+    bg.width = W; bg.height = H; spots = []; lights = []; shown = onDisplay(); const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
     roofAndWalls(b,l); door(b,l); spots.push({ id:'door', x0:cx-34, y0:56, x1:cx+34, y1:FLOOR }); rug(b,l); medals(b); plaques(b); bookcase(b,l);
     // a string of little lights, once the tent has grown
     if(l>1) for(const [x0,x1] of [[4,cx-42],[cx+42,W-4]]) for(let x=x0;x<=x1;x++){ const y = EAVE+10+Math.round(Math.sin((x-x0)/(x1-x0)*3.14)*5); box(b,x,y,1,1,INK); if((x-x0)%9===4) lights.push([x,y+1]); }
     pedestal(b); const gx = W-Math.max(20,Math.round(W*.075)); put(b, ITEMS(forged().length ? gearStand() : { id:'hoard1' }), gx, FLOOR+30); spots.push({ id:'gear', x0:gx-14, y0:FLOOR+4, x1:gx+14, y1:FLOOR+34 }); table(b);
   }
-  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(pal && pal.k===k) return; pal = { k }; if(def && MODELS[def.sprite]) Object.assign(pal, { sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelPixels(def.sprite, petLook(def), 0).maxY }); }
-  function frame(i){ if(pal.frames[i]) return pal.frames[i]; const P = modelPixels(pal.sprite, pal.look, i), c = document.createElement('canvas'); c.width = c.height = MOD_N; const q = c.getContext('2d'); for(const [x,y,col] of P.out.concat(P.open)){ q.fillStyle = col; q.fillRect(x,y,1,1); } return pal.frames[i] = c; }
+  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(pal && pal.k===k) return; pal = { k }; if(def) Object.assign(pal, { sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelPixels(def.sprite, petLook(def), 0).maxY }); }
+  function frame(i){ if(pal.frames[i]) return pal.frames[i]; const P = modelPixels(pal.sprite, pal.look, i); return pal.frames[i] = pixelCanvas(P.out.concat(P.open), MOD_N); }
   const petAt = () => Math.max(20, Math.round(W*.13));
   function draw(t){
     const s = STILL.matches ? 0 : t/1000, cx = tableAt(); g.imageSmoothingEnabled = false; g.drawImage(bg,0,0);
-    lights.forEach(([x,y],i)=>{ const c = ['#ffd76a','#ff9a6a','#8fd0ff','#a8e08a'][i%4], up = Math.sin(s*2+i*1.9)>-.4; box(g,x-1,y,3,3,up ? c : '#8a6a50'); if(up){ box(g,x,y+1,1,1,'#fffbe0'); Scenery.glow(g,x,y+1,7,[255,200,120],.22); } });
-    lamps().forEach((x,k)=>{ const sway = Math.round(Math.sin(s*1.1+k*1.7)*1.6), lx = x+sway; for(let y=0;y<26;y++) box(g,x+Math.round(sway*y/26),y,1,1,INK); Scenery.glow(g,lx,34,38,[255,190,96],.2+.03*Math.sin(s*7+k*2)); box(g,lx-5,26,11,16,INK); box(g,lx-2,24,5,2,INK); box(g,lx-4,27,9,2,'#8a90a8'); box(g,lx-4,40,9,1,'#5b5f74'); box(g,lx-3,29,7,11,'#f2a53a'); box(g,lx-2,31,5,8,'#ffe08a'); box(g,lx-1,34,3,4,'#fffbe0'); box(g,lx,29,1,11,'rgba(26,13,16,.35)'); });
+    lights.forEach(([x,y],i)=>{ const c = ['#ffd76a','#ff9a6a','#8fd0ff','#a8e08a'][i%4], up = Math.sin(s*2+i*1.9)>-.4; box(g,x-1,y,3,3,up ? c : '#8a6a50'); if(up){ box(g,x,y+1,1,1,'#fffbe0'); Scenery.glowing(g,x,y+1,7,[255,200,120],.22); } });
+    lamps().forEach((x,k)=>{ const sway = Math.round(Math.sin(s*1.1+k*1.7)*1.6), lx = x+sway; for(let y=0;y<26;y++) box(g,x+Math.round(sway*y/26),y,1,1,INK); Scenery.glowing(g,lx,34,38,[255,190,96],.2+.03*Math.sin(s*7+k*2)); box(g,lx-5,26,11,16,INK); box(g,lx-2,24,5,2,INK); box(g,lx-4,27,9,2,'#8a90a8'); box(g,lx-4,40,9,1,'#5b5f74'); box(g,lx-3,29,7,11,'#f2a53a'); box(g,lx-2,31,5,8,'#ffe08a'); box(g,lx-1,34,3,4,'#fffbe0'); box(g,lx,29,1,11,'rgba(26,13,16,.35)'); });
     // the candle on the table, and the flag where the camp stands
-    const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glow(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
+    const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glowing(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
     if(flag){ const [x,y] = flag, w = Math.sin(s*3)>0; box(g,x,y-11,1,11,INK); box(g,x+1,y-11,7,5,INK); box(g,x+1,y-10,6,1,'#f0604a'); box(g,x+1,y-9+(w?0:1),6,2,'#d2452f'); box(g,x+1,y-9+(w?1:0),2,1,'#f0604a'); box(g,x-1,y,3,1,'rgba(60,20,20,.5)'); }
     if(trailNews()){ const y = TABLE-20+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,cx-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }
     if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
@@ -107,7 +107,7 @@ const Tent = (()=>{
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
     if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
-  function loop(t){ if(!cv.isConnected || STILL.matches){ on = false; return; } if(t-last >= 1000/FPS-4){ last = t; draw(t); } requestAnimationFrame(loop); }
+  function loop(t){ if(!cv.isConnected || STILL.matches){ on = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
   function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); draw(performance.now()); if(!on && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
   window.addEventListener('resize', ()=>{ if(cv.isConnected) mount(); });
   return { mount, whatAt };
