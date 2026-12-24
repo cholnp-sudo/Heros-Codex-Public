@@ -11,7 +11,7 @@ First-week egg, automatic XP, streak shields, growing camp, quests on chosen day
 
 Look and layout, round one: richer campfire scene, camp dock, one-row skills, quest ideas to pick from by skill. First 16-bit companions, moving by the fire: cat, dog, parrot, phoenix, red dragon. Then the 13 other companions found at level 5, and the 20 others in the first tier, so every companion an egg can hold. Then the level 10 tier in two batches, and the level 15 tier in three: beasts, giants, and magic folk with the lich. All 111 companions are redrawn. All 46 line icons redrawn as pixel icons.
 
-Owner's choices: every boss win leaves crafting material for the forge, first wins included. The quest ideas list is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
+Owner's choices: every boss win leaves crafting material for the forge, first wins included. The quest ideas list (the longer one of 2026-12-24) is approved as it stands: ask before changing it, and leave quests people already have alone. Companions are redrawn in 16-bit style: 48x48 pixels, six tones per colour.
 
 ## Live since December 2026
 - **The steady boss.** Health is 60% of a normal week and never rises because of a win; each loss eases it by 5 points for good, down to 45%. A new quest is all bonus for two weeks. Past 160 XP a day (about eight medium quests) more quests never add health. After an early win, a chest of embers fills up until Sunday: 1 for every 10 damage, up to the plan. A boss already here keeps its health.
@@ -48,16 +48,20 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - The Decorate screen shows what is in the camp on top and folds the rest into five groups. Curator asks for the first nine, so nobody loses it.
 - **Smaller things with it:** Friends or Settings tapped again leads back to the quests; the map has an X at the top as well as the button below; the constellations use the 16-bit animals; the bar of the day shows little medals instead of B, S and G; campfire music on the Quests page (fire and tune made in code, so nothing to license), with its own switch in Settings.
 
+- **68 more quest ideas** (126 in all), after an audit and some research. The Quest ideas screen folds by skill: you open one at a time, and each row says how many ideas it has or how many you picked.
+  - 10,000 steps has three bubbles (5,000, 7,000 and 10,000) because most of the benefit comes by 7,000. It counts as exercise. You tap it yourself: the app can't read the phone's step count.
+  - Money sits under Self-Concept (owner's choice), since there is no money skill.
+  - Left out on purpose: weighing yourself, counting calories and no-spend days. They easily turn into guilt.
+
 ## Next (the owner picks; one feature at a time)
 1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 3. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
-4. **New quest ideas.** Asked for by the owner. More to pick from in the approved list (`IDEAS` in 63-quest-ideas), by skill. Draft the list first: the owner approves it before any go in.
-5. **Clean up the older, crowded screens.** Asked for by the owner: older screens and pop-ups that are very busy. First example: "Write your own quest" (62-quest-forms). Look through the others as well, and show before and after pictures.
-   - Ready-made quests: nest them under their category, so you open one category at a time (owner's idea).
+4. **Clean up the older, crowded screens.** Asked for by the owner: older screens and pop-ups that are very busy. First example: "Write your own quest" (62-quest-forms). Look through the others as well, and show before and after pictures.
+   - Ready-made quests are nested under their skill already, one open at a time (owner's idea, done with the new quest ideas).
    - "Skill it trains" on the new daily quest screen: nest the skills the same way, each with its own icon (owner's idea). Nesting is welcome on other long lists too.
    - Check that every icon on these screens is drawn at its right size, in steps of 5.333px (see 11-icons and 06-layout), so the pixels stay sharp.
-6. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
+5. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
