@@ -935,7 +935,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0126';
+const APP_VERSION = '2026.12.24-0154';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7721,10 +7721,11 @@ function tripBarHTML(){
 }
 function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML(); }
 /* ============ The weekly boss ============ */
-// A boss stands behind the trees from Monday to Sunday. Every XP you earn is a point of damage, and weekly quests count double.
-// Its health is settled when it arrives, from the quests you have then. If the week runs out, it just leaves.
+// A fight lasts seven days, from the day the boss and the camp meet. Every XP you earn is a point of damage, and weekly quests count double.
+// In the save each fight stands in boss.weeks under its first day (older ones under their Monday), and runs to fightEnd().
+// Its health is settled when it arrives, from the quests you have then. If the seven days run out, it just leaves.
 // Health is a share of a normal week. Each win in a place makes that place's next boss a little tougher (tough, up to toughMax wins), and each loss eases every boss for good.
-// Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten place rests for a week (quiet). A new quest adds nothing to health for its first weeks,
+// Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten place rests for seven days from the win (rests). A new quest adds nothing to health for its first weeks,
 // and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
 const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
 const streakEdge = n => n<BOSS.edgeFrom ? 0 : Math.min(BOSS.edgeMax, n*BOSS.edge);   // the extra damage of a quest on a streak of n days
@@ -7852,6 +7853,7 @@ const BOSSES = [
   { id:'hats', place:'city', weak:'CON', firm:'STR', soft:'One after another suits you fine.', hard:'There are six of them.', name:'The Six Straw Hats', fam:'king', kind:'mount', gift:'strawhat', prize:'Straw hat', excuse:'There’s always another one waiting.', say:'You beat the first one. Behind him was another one. He was not even surprised.' },
   { id:'sewer', place:'city', weak:'CHA', firm:'CON', soft:'Good friends know who you are.', hard:'Whatever you wear down grows back.', name:'The Thing in the Sewer', fam:'toad', kind:'mount', gift:'labsleeve', prize:'Torn sleeve', excuse:'I’m just not myself today.', say:'He had a name badge once. It is still pinned to the coat. The coat is not doing well.' },
 ];
+const fightEnd = k => state.boss.weeks[k].end || addDays(k,6);   // the last day of a fight. end: set when the camp reached another place before that
 const bossById = id => BOSSES.find(b=>b.id===id);
 // The two attributes that matter against a boss, as chips.
 const foeHTML = (b, X) => `<div class="foe"><span class="weak" style="${abVar(b.weak)}"><b>Weak to ${ABILITY_NAME[b.weak]}</b><small>+${Math.round(BOSS.weak*100)}% damage${X && X.weak ? `, ${fmt(X.weak)} extra so far` : ''}</small></span><span class="firm" style="${abVar(b.firm)}"><b>Resists ${ABILITY_NAME[b.firm]}</b><small>-${Math.round(BOSS.firm*100)}% damage${X && X.firm ? `, ${fmt(X.firm)} lost so far` : ''}</small></span></div>`;
@@ -7895,13 +7897,13 @@ function bossAlive(box, id, asleep){
 }
 function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', mount:'', next:{}, seen:'', ally: todayKey(), band: todayKey(), edge: todayKey(), want:[], party:[], saw:{} }; }   // next: next week's posters (25-bounty.js), and the one you chose (id)
    // ally: companions help from this day on, so older weeks keep their result. band: three of them do, with the balanced skills (26). edge: streaks add damage. saw: the damage you have watched on the Boss tab
-function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
+function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('end' in w && typeof w.end!=='string') delete w.end; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
   b.want = b.want.filter(x=>typeof x==='string'); b.party = b.party.filter(p=>isObj(p) && typeof p.from==='string' && Array.isArray(p.pets) && p.pets.every(x=>typeof x==='string'));
   if(!boardOk(b.next.board) || typeof b.next.wk!=='string') b.next = {}; else if(!bossById(b.next.id)) b.next.id = ''; }
 // Damage done to a week's boss, quest by quest, then what the companions (help, and each one in pals) and kept vows (crit) add to it.
 function bossHits(k0, w, days){
   const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, flow = 0, weak = 0, firm = 0, fought = 0; const foe = w.place ? bossById(w.id) : null;   // weeks from before the trail have no place, and keep their old damage
-  for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at) continue;
+  for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
     const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();
     for(const t of state.tasks){ const it = d.items[t.id]; if(!it || !(it.val>0)) continue;
       const n = isWeekly(t) ? it.xp*BOSS.weekly : isSide(t) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n;
@@ -7921,9 +7923,9 @@ function bonusQuests(k){
   const L = state.tasks.filter(t=>isActive(t,k) && !isSide(t)), born = t => t.created||'0000', first = L.reduce((a,t)=>born(t) < a ? born(t) : a, k), base = first > (state.created||'') ? first : state.created, from = addDays(k,-BOSS.newDays);
   return new Set(L.filter(t=>born(t) > base && born(t) > from));
 }
-// What your quests could do to a boss from day k to the end of its week, with weekly quests done about half as often as planned.
-function bossPlan(k){
-  const end = addDays(weekStart(k), 6), sum = skip => {
+// What your quests could do to a boss from day k to the end of its fight, with weekly quests done about half as often as planned.
+function bossPlan(k, end){
+  const sum = skip => {
     let p = 0, n = 0; const wk = state.tasks.filter(t=>isWeekly(t) && isActive(t,k) && !skip.has(t)).reduce((a,t)=>a+possibleXP(t)*perWeek(t),0);
     for(let d = k; d <= end; d = addDays(d,1)){ p += dayPossible(d, skip); n++; }
     return Math.min(BOSS.dayCap*n, p + wk*BOSS.weekly/2*n/7); };
@@ -7934,12 +7936,14 @@ const hoardMax = w => w && w.plan ? Math.max(0, Math.floor((w.plan-w.hp)/BOSS.ho
 const hoardOf = (w, dmg) => Math.max(0, Math.min(hoardMax(w), Math.floor((dmg-w.hp)/BOSS.hoard)));
 // Called at the end of compute(), so it may not use R.
 function bossState(days, today){
-  const B = state.boss, T = state.trail, wk = weekStart(today); if(B.from > today) B.from = today; if(B.ally > today) B.ally = today; if(B.band > today) B.band = today; if(B.edge > today) B.edge = today; if(T.on > today) T.on = today; if(T.chose > today) T.chose = today; if(T.trip.to && T.trip.start > today) T.trip.start = today;
-  const past = Object.keys(B.weeks).filter(k=>k<wk).sort(), beat = k => !!B.weeks[k].won || bossHits(k, B.weeks[k], days).sum >= B.weeks[k].hp;
+  const B = state.boss, T = state.trail; if(B.from > today) B.from = today; if(B.ally > today) B.ally = today; if(B.band > today) B.band = today; if(B.edge > today) B.edge = today; if(T.on > today) T.on = today; if(T.trip.to && T.trip.start > today) T.trip.start = today;
+  const running = () => Object.keys(B.weeks).filter(k=>k<=today && !B.weeks[k].end && today<=fightEnd(k)).sort().pop(), ahead = Object.keys(B.weeks).filter(k=>k>today).sort()[0];
+  if(ahead && !running() && !B.weeks[today]){ B.weeks[today] = { ...B.weeks[ahead], at:today }; delete B.weeks[ahead]; }   // the clock went back: the fight comes along
+  const cur = running(), wk = cur || today, past = Object.keys(B.weeks).filter(k=>k<wk).sort(), beat = k => !!B.weeks[k].won || bossHits(k, B.weeks[k], days).sum >= B.weeks[k].hp;
   const wins = {}; let total = 0; for(const k in B.weeks) if(B.weeks[k].won){ wins[B.weeks[k].id] = (wins[B.weeks[k].id]||0)+1; total++; }
-  // A place where you won last week rests this week, unless there is nowhere else to go.
-  const lastWk = addDays(wk,-7), roam = foundStops().length>1, restful = roam && B.weeks[lastWk] && B.weeks[lastWk].place && beat(lastWk) ? B.weeks[lastWk].place : '';
-  let w = B.weeks[wk]; const quiet = !w && (!!T.trip.to || restful===T.at), at = w ? w.at : [B.from, wk, T.on||''].sort().pop(), plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at) : 0;
+  // A place where you won rests until seven days after the win (rests: the day its next boss wakes), unless there is nowhere else to go.
+  const roam = foundStops().length>1, rests = {}; if(roam) for(const k of [...past, ...(cur ? [cur] : [])]){ const f = B.weeks[k]; if(!f.place || !beat(k)) continue; const up = addDays(f.won||today, 7); if(up>today && !(rests[f.place]>up)) rests[f.place] = up; }
+  let w = cur && B.weeks[cur]; const quiet = !w && (!!T.trip.to || !!rests[T.at] || !!B.weeks[today]), at = w ? w.at : today, plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at, addDays(wk,6)) : 0;
   if(quiet) B.next = {};
   else if(!w && !plan) B.from = today;   // nobody to fight until there are quests
   else {
@@ -7953,13 +7957,15 @@ function bossState(days, today){
       w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
     }
   }
-  const restNext = !!w && !!w.won && roam && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: next week this place is quiet
-  else if(w && w.won && !T.trip.to && (B.next.wk !== addDays(wk,7) || !livesAt(B.next.board, T.at))) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: next week's posters go up
-  const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK === addDays(wk,-7) ? Object.assign({ beat:beat(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
+  const restNext = !!w && !!w.won && roam && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
+  else if(w && w.won && !T.trip.to && (B.next.wk !== addDays(wk,7) || !livesAt(B.next.board, T.at))) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: the next posters go up
+  const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK && fightEnd(lastK) >= addDays(wk,-7) ? Object.assign({ beat:beat(lastK), till:fightEnd(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
   const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
-  if(!w) return { wk, quiet, restful, restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
+  // rests: when each beaten place wakes. nextDay: when a boss comes to this place again. since: the first quiet day.
+  const nextDay = T.trip.to ? '' : restNext || quiet ? rests[T.at]||'' : w && w.won ? addDays(wk,7) : '', since = quiet && !T.trip.to ? [T.on||'', lastK ? addDays(fightEnd(lastK),1) : ''].sort().pop() : '';
+  if(!w) return { wk, quiet, rests, nextDay, since, end:'', restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
-  return { wk, quiet, restful, restNext: w.won && roam && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
+  return { wk, quiet, rests, nextDay, since, end: fightEnd(wk), restNext: w.won && roam && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(fightEnd(wk))-parseKey(today))/864e5)+1 };
 }
 const bossUse = kind => { const b = BOSSES.find(b=>b.kind===kind && b.gift===state.boss[kind]); return b && R.boss.wins[b.id] ? b.gift : ''; }, bossScene = () => bossUse('scene'), bossFrame = () => bossUse('frame');
 const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.total))*(skyOn('phoenix', R.today) ? 1.5 : 1));
@@ -7967,15 +7973,15 @@ const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.tot
 function claimBoss(){
   const k = R.boss.due[0]; if(!k) return false;
   const w = state.boss.weeks[k], b = bossById(w.id), first = !R.boss.wins[b.id], e = bossPay(), now = k===R.boss.wk, h = now ? hoardMax(w) : hoardOf(w, bossHits(k, w, R.days).sum);
-  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 192)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`New ${KIND[b.kind].toLowerCase()}: ${b.prize}`, b.kind==='mount' && !state.boss.mount ? 'It stands beside your tent.' : 'Put it to use on the Boss tab.'] : []), `+1 ${gearById(famOf(b)).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers by Sunday.` : `+${h} embers from its hoard`] : [])] });
+  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 192)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`New ${KIND[b.kind].toLowerCase()}: ${b.prize}`, b.kind==='mount' && !state.boss.mount ? 'It stands beside your tent.' : 'Put it to use on the Boss tab.'] : []), `+1 ${gearById(famOf(b)).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers ${byDay(R.boss.end)}.` : `+${h} embers from its hoard`] : [])] });
   mutate(()=>{ w.won = todayKey(); w.e = e; if(first && b.kind==='mount' && !state.boss.mount) state.boss.mount = b.gift; state.camp.got += e; }); return true;
 }
 // Says once who has arrived.
 function bossNews(){
   const X = R.boss; if(DEMO || !X.def || X.dead || state.boss.seen===X.wk || $('#sheet')) return;
   state.boss.seen = X.wk; storeQuietly();
-  if(X.open && !X.sure) return toast('New bounties are up', `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Choose who you fight this week.`, 'skull');
-  toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Your quests deal damage until Sunday.`, 'skull');
+  if(X.open && !X.sure) return toast('New bounties are up', `${X.last && !X.last.beat ? 'The last boss slipped away. ' : ''}Choose who you fight next.`, 'skull');
+  toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'The last boss slipped away. ' : ''}You have ${X.days===1 ? 'one day' : X.days+' days'} to beat it.`, 'skull');
 }
 // The hoard: an open chest where the boss stood, filling up in four steps. Drawn in 55-items.
 const hoardChest = () => ({ id:'hoard'+(R.boss.hoard >= R.boss.hoardMax ? 4 : 1+Math.floor(3*R.boss.hoard/R.boss.hoardMax)), at:[.62,98] });
@@ -7983,24 +7989,24 @@ const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
 function hoardHTML(){
   const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;
   return `<div class="hoard">${findArt(hoardChest(), 72)}<div class="field"><div class="worth"><span class="label">The hoard</span><b class="num">+${X.hoard} of ${X.hoardMax}</b></div>${bar('hoard-'+X.wk, X.hoard/X.hoardMax*100)}
-    <span class="hint">${full ? 'Every ember is yours. The rest of the week is just for you.' : `Every ${BOSS.hoard} damage until Sunday adds 1 ember. Resting is fine too.`}</span></div></div>`;
+    <span class="hint">${full ? 'Every ember is yours. The days left are just for you.' : `Every ${BOSS.hoard} damage ${byDay(X.end)} adds 1 ember. Resting is fine too.`}</span></div></div>`;
 }
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 function bossBarHTML(){
   const X = R.boss; if(X.quiet) return `<button class="campbar bossbar can" data-act="trail" aria-label="${esc(restHint())}"><span class="di">${svg('mountain')}</span><b>${onRoad() ? 'On the road' : 'Quiet'}</b><em>${onRoad() ? 'Map' : 'Travel'}</em></button>`; if(!X.def) return '';
-  if(X.open && !X.sure) return `<button class="campbar bossbar can" data-act="board" aria-label="Choose the boss you fight this week"><span class="di">${svg('skull')}</span><b>Bounties</b><em>Choose</em></button>`;
+  if(X.open && !X.sure) return `<button class="campbar bossbar can" data-act="board" aria-label="Choose the boss you fight next"><span class="di">${svg('skull')}</span><b>Bounties</b><em>Choose</em></button>`;
   return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>${X.hoardMax ? `Hoard +${X.hoard}` : 'Trophies'}</em></button>`
     : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
 }
 /* ============ The bounty board: choose the boss you fight ============ */
-// Three posters each week. The top one is already waiting at the camp, and you can swap it for another until your first hit, so no damage is ever lost.
-// All three have the same health. Next week's posters go up as soon as this week's boss is beaten. A beaten boss can be called back from the book, where it lives.
+// Three posters for each fight. The top one is already waiting at the camp, and you can swap it for another until your first hit, so no damage is ever lost.
+// All three have the same health. When only one place is found, the next posters go up as soon as this boss is beaten. A beaten boss can be called back from the book, where it lives.
 const KIND = { scene:'Camp scene', frame:'Portrait frame', mount:'Camp trophy' };
 const famOf = b => b.fam || b.id;   // whose relic it leaves: one of the six in GEAR (26)
 const famWins = id => BOSSES.reduce((a,b)=>a+(famOf(b)===id ? R.boss.wins[b.id]||0 : 0), 0);
 const livesAt = (board, at) => board.every(id=>bossById(id).place===at);
-// The posters for a week: three who live where the camp is, because bosses never leave their place. New ones first, then the ones you met longest ago, and never the same one twice in a row.
-// The one that got away last week gets a poster too. Nothing here is random, so they never change on their own. past: the weeks before it, oldest first.
+// The posters for a fight: three who live where the camp is, because bosses never leave their place. New ones first, then the ones you met longest ago, and never the same one twice in a row.
+// The one that just got away gets a poster too. Nothing here is random, so they never change on their own. past: the weeks before it, oldest first.
 function makeBoard(past, beat, weeks, at = state.trail.at){
   const met = {}, won = new Set(); past.forEach((k,i)=>{ met[weeks[k].id] = i; if(beat(k)) won.add(weeks[k].id); }); const age = b => b.id in met ? met[b.id] : -1, lastK = past[past.length-1], prev = lastK ? weeks[lastK].id : '';
   const L = localsOf(at).sort((a,b)=>won.has(a.id)-won.has(b.id) || age(a)-age(b)), top = L.find(b=>b.id!==prev), again = !won.has(prev) && L.find(b=>b.id===prev);
@@ -8010,7 +8016,7 @@ const boardFor = (wk, days, at) => { const W = state.boss.weeks; return makeBoar
 // How tough a place has become, and what answers it.
 const toughText = id => { const n = winsAt(id), t = Math.round((toughAt(id)-1)*100); return `${n ? `You have won here ${n===1 ? 'once' : n+' times'}, so its bosses are ${t}% tougher${n>=BOSS.toughMax ? ', as tough as they get' : ''}.` : 'You have not won here yet. Each win makes the next boss here a little tougher.'} Streaks answer that: a quest hits up to ${Math.round(BOSS.edgeMax*100)}% harder the longer its streak.`; };
 const boardOk = L => Array.isArray(L) && L.length===3 && L.every(bossById);
-// What you can choose right now: this week's boss until the first hit, next week's once this one is beaten, or nothing.
+// What you can choose right now: this boss until the first hit, the next one once this one is beaten, or nothing.
 function bountyNow(){
   const X = R.boss; if(!X.def) return null; if(X.open) return { board:X.board, id:X.sure ? X.def.id : '', next:false };
   const N = state.boss.next; return X.dead && boardOk(N.board) ? { board:N.board, id:N.id||'', next:true } : null;
@@ -8019,7 +8025,7 @@ const canChoose = id => { const c = bountyNow(); return !!c && (c.board.includes
 function chooseBoss(id){
   const c = bountyNow(); if(!c || !canChoose(id)) return; const b = bossById(id); closeSheet();
   mutate(()=>{ if(c.next) state.boss.next.id = id; else { const w = state.boss.weeks[R.boss.wk]; w.id = id; w.sure = true; } });
-  sfx('medal'); toast(c.next ? 'Bounty taken' : `${b.name} approaches`, c.next ? `${b.name} comes to your camp on Monday.` : 'Your first quest is your first hit.', 'skull');
+  sfx('medal'); toast(c.next ? 'Bounty taken' : `${b.name} approaches`, c.next ? `${b.name} comes to your camp ${whenDay(R.boss.nextDay)}.` : 'Your first quest is your first hit.', 'skull');
 }
 function posterHTML(id, c){
   const b = bossById(id), n = R.boss.wins[id]||0, was = Object.keys(state.boss.weeks).some(k=>k<R.boss.wk && state.boss.weeks[k].id===id), on = c.id===id, from = b.place===state.trail.at ? 'Lives here' : state.trail.found[b.place] ? `From ${stopById(b.place).name}` : 'From further along the trail';
@@ -8035,8 +8041,8 @@ function bookHTML(X, c){
 }
 function boardSheet(){
   const X = R.boss, c = bountyNow(), got = BOSSES.filter(b=>X.wins[b.id]).length;
-  openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? 'Who comes on Monday?' : 'Who will you fight this week?' : onRoad() ? 'Nobody out here' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
-    <p class="hint" style="margin:0">${c ? `Every boss here would have the same health, so pick one whose weakness suits your quests. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : restHint() || 'They go up as soon as this week’s boss is beaten, or on Monday.'}</p>
+  openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? `Who comes ${whenDay(X.nextDay)}?` : 'Who will you fight next?' : onRoad() ? 'Nobody out here' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
+    <p class="hint" style="margin:0">${c ? `Every boss here would have the same health, so pick one whose weakness suits your quests. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : restHint() || 'They go up once this fight is over.'}</p>
     <p class="hint" style="margin:0">${onRoad() ? '' : toughText(state.trail.at)}</p>${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
     <div class="field"><label>Book of bosses · ${got} of ${BOSSES.length}</label>${bookHTML(X, c)}
@@ -8052,13 +8058,13 @@ function bossPage(id){
   openSheet(`<div class="label" style="color:var(--gold)">Beaten ${n===1 ? 'once' : n+' times'}</div><h2>${b.name}</h2><div class="bossbig">${bossArt(id, 192)}</div>
     <p style="margin:0;text-align:center">${b.say}</p><p class="hint" style="margin:0;text-align:center">“${b.excuse}”</p>
     <p class="ploot" style="justify-content:center">${relicArt(famOf(b), 24)}<span>Leaves ${gearById(famOf(b)).relic}</span></p>
-    ${b.place!==state.trail.at ? `<p class="hint" style="margin:0;text-align:center">Lives in ${inText(b.place)}. Camp there to fight again.</p>` : c && c.id!==id ? `<button class="btn primary block" id="f-again">${c.next ? 'Fight again on Monday' : 'Fight again this week'}</button>` : ''}
+    ${b.place!==state.trail.at ? `<p class="hint" style="margin:0;text-align:center">Lives in ${inText(b.place)}. Camp there to fight again.</p>` : c && c.id!==id ? `<button class="btn primary block" id="f-again">${c.next ? `Fight again ${whenDay(R.boss.nextDay)}` : 'Fight again now'}</button>` : ''}
     <button class="btn block" id="f-back">Back to the board</button>`, root=>{ bossAlive(root.querySelector('.bossbig'), id); root.querySelector('#f-back').onclick = boardSheet; const again = root.querySelector('#f-again'); if(again) again.onclick = ()=>chooseBoss(id); });
 }
 const boardPic = () => findArt({ id:'board' }, 56);
 function boardBannerHTML(){
   const c = bountyNow(), N = c && c.id && bossById(c.id);
-  return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? onRoad() ? 'The camp is on the road' : R.boss.quiet || R.boss.restNext===state.trail.at ? 'This place is resting' : 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes on Monday` : 'Next week’s posters are up' : N ? 'You can still change your mind' : 'Choose who you fight this week'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
+  return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? onRoad() ? 'The camp is on the road' : R.boss.quiet || R.boss.restNext===state.trail.at ? 'This place is resting' : 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes ${whenDay(R.boss.nextDay)}` : 'The next posters are up' : N ? 'You can still change your mind' : 'Choose who you fight next'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
 }
 /* ---- Trophies on a pole beside the tent, drawn in 55-items ---- */
 const mountPole = gift => ({ id:'mount-'+gift, at:[.965,92] });
@@ -8492,7 +8498,7 @@ function readNext(){
   $('#sheet #f-cancel').onclick = ()=>{ closeSheet(); showCelebration({ kind:'gold', kicker:'The end', art:`<div class="keepart">${findArt(e,150)}</div>`, what:T.name, more:[`+${TALE.ending} embers`, first ? `${e.name}: a keepsake for your camp` : 'You knew how this one ended', ...(first && !state.tales.done[T.ends.find(x=>x!==e).id] ? ['There is another ending to find.'] : [])] }); };
 }
 /* ============ The trail: nine places, and the camp that moves between them ============ */
-// Each silver or gold week finds the next place, the Monday after, and the camp moves there. A quieter week changes nothing.
+// Each silver or gold week (Monday to Sunday, like the medals) finds the next place, the Monday after. A quieter week changes nothing. The camp only moves when you set out.
 // From the war table in the tent (59-war-table.js) you can set out for any place you have found: a day to the next one along, two days further than that. On the way the camp stands in the old pine valley ('road').
 // Every boss lives in one place (place in BOSSES), and the bounty board shows who lives where the camp stands. The places are painted in 54-trail-lands and 54-trail-lands2.
 // at: where the camp and the boss stand on the map, in its art pixels (MAPW by MAPH).
@@ -8510,13 +8516,13 @@ const STOPS = [
 ];
 const stopById = id => STOPS.find(p=>p.id===id);
 // from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week led to.
-// Bosses never leave their place. Once you arrive, or land your first hit, you stay until the boss is beaten or the week ends (held()). next: where you planned to go after that.
-// on: the day you last arrived by yourself, '' after a good week moved the camp. chose: the day you last set out yourself. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
-function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, on:'', chose:'', next:'', trip:{}, seen:'' }; }
+// Bosses never leave their place. Once you arrive, or land your first hit, you stay until the boss is beaten or its seven days are over (held()). next: where you planned to go after that.
+// on: the day you last arrived. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
+function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, on:'', next:'', trip:{}, seen:'' }; }
 function cleanTrail(T){
   for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k];
   if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; if(T.next && (!T.found[T.next] || T.next===T.at)) T.next = ''; }
-const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), nextStop = () => STOPS.find(p=>!state.trail.found[p.id]) || STOPS[(STOPS.findIndex(p=>p.id===state.trail.at)+1)%STOPS.length];
+const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), unfound = () => STOPS.find(p=>!state.trail.found[p.id]);   // unfound: the next place on the trail
 const inText = id => stopById(id).name.replace(/^The/,'the');   // for the middle of a sentence
 const placeName = () => onRoad() ? 'On the road' : stopById(state.trail.at).name, localsOf = id => BOSSES.filter(b=>b.place===id);
 // The stops you pass from one place to another. The road follows the trail; once every place is found it is a ring, and the shorter way round is taken.
@@ -8524,7 +8530,9 @@ function routeTo(from, to){
   const n = STOPS.length, a = STOPS.findIndex(p=>p.id===from), b = STOPS.findIndex(p=>p.id===to), way = d => { const out = [a]; while(out[out.length-1]!==b) out.push((out[out.length-1]+d+n)%n); return out; }, straight = way(b>a ? 1 : -1), round = way(b>a ? -1 : 1);
   return (foundStops().length===n && round.length<straight.length ? round : straight).map(i=>STOPS[i].id); }
 const tripDays = (from, to) => Math.min(2, routeTo(from, to).length-1), arriveDay = P => addDays(P.start, P.days);
-const whenArrive = P => { const k = arriveDay(P); return k<=R.today ? 'today' : k===addDays(R.today,1) ? 'tomorrow' : 'on '+parseKey(k).toLocaleDateString('en', { weekday:'long' }); };
+// Days in words: when something happens, until when, and by when.
+const dayName = k => parseKey(k).toLocaleDateString('en', { weekday:'long' }), whenDay = k => !k || k<=R.today ? 'today' : k===addDays(R.today,1) ? 'tomorrow' : k<addDays(R.today,7) ? 'on '+dayName(k) : 'in a week', untilDay = k => whenDay(k)==='in a week' ? 'for a week' : 'until '+whenDay(k).replace('on ',''), byDay = k => k<=R.today ? 'today' : 'by '+(k===addDays(R.today,1) ? 'tomorrow' : dayName(k));
+const whenArrive = P => whenDay(arriveDay(P));
 // How far along the road the camp is, from 0 to 1, by the clock.
 const tripShare = P => { const end = parseKey(arriveDay(P)).getTime(), t0 = Math.min(+P.t||0, Date.now()); return Math.max(.08, Math.min(.92, (Date.now()-t0)/Math.max(1, end-t0))); };
 // This week so far, rated the way a week is.
@@ -8535,33 +8543,31 @@ const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || 
 function leaveBoss(){ const X = R.boss; if(X.open) delete state.boss.weeks[X.wk]; state.boss.next = {}; state.boss.scene = ''; }   // a scene won from a boss is rolled up, so the new place can be seen
 function setOut(id){
   const T = state.trail; if(!T.found[id] || onRoad() || id===T.at || held()) return false; depart(id, R.today); return true; }
-function depart(id, day){ const T = state.trail; mutate(()=>{ leaveBoss(); T.trip = { to:id, start:day, days:tripDays(T.at, id), t:day===R.today ? Date.now() : parseKey(day).getTime() }; T.chose = R.today; T.next = ''; }); }
+function depart(id, day){ const T = state.trail; mutate(()=>{ leaveBoss(); T.trip = { to:id, start:day, days:tripDays(T.at, id), t:day===R.today ? Date.now() : parseKey(day).getTime() }; T.next = ''; }); }
 function planTrip(id){ const T = state.trail; if(id && (!T.found[id] || id===T.at || onRoad())) return; T.next = id; save(); dataDirty = false; render(); }
-// The fight is over: off to the place you planned. After a win the camp leaves the same day, otherwise it left on Monday.
+// The fight is over: off to the place you planned. After a win the camp leaves the same day, otherwise it left the day after the last one.
 function claimNext(){
-  const T = state.trail, id = T.next; if(!id || onRoad() || held()) return false; const X = R.boss; depart(id, X.def && X.open ? X.wk : R.today); claimTrip(); if(onRoad()) toast('The camp sets out', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); return true; }   // a trip that began on Monday can be over already
+  const T = state.trail, id = T.next; if(!id || onRoad() || held()) return false; const X = R.boss; const free = X.open && X.last ? addDays(X.last.till,1) : R.today; depart(id, free<R.today ? free : R.today); claimTrip(); if(onRoad()) toast('The camp sets out', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); return true; }   // a trip that began while you were away can be over already
 function turnBack(){ if(!onRoad()) return; mutate(()=>{ state.trail.trip = {}; state.trail.on = R.today; }); }   // you are back by the evening
+// A new place means a new fight, so the hoard of the last one closes with what is in it.
+function closeFight(){ const X = R.boss, w = X.def && state.boss.weeks[X.wk]; if(w && w.won){ w.keep = X.dmg; w.end = [addDays(R.today,-1), X.wk].sort().pop(); } }
 function claimTrip(){
   const P = onRoad(), T = state.trail; if(!P || R.today < arriveDay(P)) return false; const from = T.at;
-  mutate(()=>{ T.at = P.to; T.trip = {}; T.on = R.today; }); arrive([from, T.at], { kicker:'You have arrived' }); return true; }
+  mutate(()=>{ closeFight(); T.at = P.to; T.trip = {}; T.on = R.today; }); arrive([from, T.at], { kicker:'You have arrived' }); return true; }
 // Good weeks that have not led anywhere yet. Filling in a day later counts, and nothing is ever taken back.
 const goodWeeks = () => Object.keys(R.weeks).filter(k=>k<weekStart(R.today) && addDays(k,6)>=state.trail.from && ['silver','gold'].includes(R.weeks[k].medal) && !state.trail.went[k]).sort();
 function claimTrail(){
-  if(claimTrip() || claimNext()) return true; const L = goodWeeks(), T = state.trail; if(!L.length) return false; const from = T.at, medal = R.weeks[L[L.length-1]].medal, news = []; let moved = false;
-  mutate(()=>{ for(const k of L){ const p = nextStop(), isNew = !T.found[p.id]; T.went[k] = p.id;
-    if(isNew){ T.found[p.id] = R.today; news.push(p.id); }
-    if(onRoad() || held() || R.boss.sure || (!isNew && T.chose>=k)) continue;   // on the road, in a fight or with a boss you chose, the map grows and the camp keeps its course
-    if(!moved) leaveBoss(); T.at = p.id; T.on = ''; moved = true;
-  } });
-  if(moved) arrive([from, T.at], { kicker:`A ${medal} week`, news:news.length>0, passed:news.slice(0,-1) }); else if(news.length) arrive([news[news.length-1]], { kicker:`A ${medal} week`, news:true, far:true }); return moved || news.length>0; }
+  if(claimTrip() || claimNext()) return true; const L = goodWeeks(), T = state.trail, news = []; if(!L.length || !unfound()) return false; const medal = R.weeks[L[L.length-1]].medal;
+  mutate(()=>{ for(const k of L){ const p = unfound(); if(!p) break; T.found[p.id] = R.today; T.went[k] = p.id; news.push(p.id); } T.seen = ''; });
+  arrive([news[news.length-1]], { kicker:`A ${medal} week`, news:true, far:true, passed:news.slice(0,-1) }); return true; }
 
 /* ---- Which places have a boss ---- */
-// 'here': its boss is fighting you. 'won': beaten this week, so it rests next week too. 'rest': beaten last week. 'awake': someone is waiting.
-const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dead ? 'won' : 'here' : X.restful===id ? 'rest' : 'awake'; };
+// 'here': its boss is fighting you. 'won': you just beat it. 'rest': beaten less than a week ago. 'awake': someone is waiting.
+const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dead ? 'won' : 'here' : X.rests[id] ? 'rest' : 'awake'; };
 // Who you would meet in a place now, or '' while it rests. The same poster hangs on top when you get there.
-const bossIn = id => { const s = stopState(id); return s==='here' ? R.boss.def.id : s==='awake' ? boardFor(R.boss.wk, R.days, id).find(b=>!R.boss.def || R.boss.dead || b!==R.boss.def.id) || '' : ''; };
-const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${X.dead ? 'The boss there waits for Monday.' : 'The boss there will only have health for the days left in the week.'}` : X.quiet ? `You won here last week, so ${inText(state.trail.at)} is quiet until Monday. Bosses are awake in the other places you have found.` : X.restNext===state.trail.at ? `${n} will be quiet next week. Travel, or let a silver or gold week move the camp, to find the next boss.` : ''; };
-const trailNews = () => !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.wk);
+const bossIn = id => { const s = stopState(id); return s==='here' ? R.boss.def.id : s==='awake' ? boardFor(R.boss.dead ? addDays(R.today,1) : R.boss.wk, R.days, id).find(b=>!R.boss.def || R.boss.dead || b!==R.boss.def.id) || '' : ''; };
+const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
+const trailNews = () => !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.
 const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6e5); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
 function defaultState(){
@@ -8628,11 +8634,11 @@ function demoState(){
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
   { const wk = weekStart(t), old = Object.fromEntries([[49,'bramble'],[42,'golem'],[35,'toad'],[28,'tower'],[21,'golem']].map(([n,id])=>[addDays(wk,-n), { id, at:addDays(wk,-n), hp:400, won:addDays(wk,3-n), e:80 }]));
     s.gear = { made:[{ id:'golem', l:1, k:addDays(t,-9), c:150, r:1 },{ id:'bramble', l:1, k:addDays(t,-5), c:150, r:1 }], away:false };
-    s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, plan:1000, won:addDays(wk,-2), e:90 } }, scene:'', frame:'briar', mount:'helm', next:{}, seen:wk, ally:addDays(wk,-14), band:addDays(wk,-14), want:[], party:[{ from:addDays(wk,-14), pets:['p_creativity_rare'] }], saw:{} }; }
+    s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, plan:1000, won:addDays(wk,-2), e:90 }, [wk]:{ id:'deep', at:wk, hp:670, plan:1120, board:['deep','crab','lure'], sure:true, place:'shore' } }, scene:'', frame:'briar', mount:'helm', next:{}, seen:wk, ally:addDays(wk,-14), band:addDays(wk,-14), want:[], party:[{ from:addDays(wk,-14), pets:['p_creativity_rare'] }], saw:{} }; }
   s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.sky = { from:addDays(t,-12), order:[], extra:17, seen:t }; s.road = { at:'', paid:0, n:0 };
   s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{} };
-  s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, on:'', chose:'', next:'', trip:{}, seen:'' };
+  s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, on:'', next:'', trip:{}, seen:'' };
   s.displays = { slots:{} };
   s.look = { day:'', seen:{}, stars:-1, tapped:false };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
@@ -9449,7 +9455,7 @@ function openBoss(){ closeSheet(); view = 'boss'; skillView = null; try{ session
 // Who fights today: the companion you travel with first, then the two who joined.
 const partyNow = () => { const lead = currentCompanion(); return lead ? [lead, ...helpersNow()] : []; };
 const fighterName = p => petNick(p) || p.name;
-// Hits made since you last looked, in the order they are played. What was seen is remembered per week.
+// Hits made since you last looked, in the order they are played. What was seen is remembered per fight.
 function newHits(){
   const X = R.boss, was = state.boss.saw.wk===X.wk ? state.boss.saw : {}, own = X.dmg-X.help-X.crit, now = { wk:X.wk, own, crit:X.crit, pals:X.pals }, more = (a, b) => Math.max(0, a-(+b||0)), out = [];
   if(!X.def || document.hidden || JSON.stringify(state.boss.saw)===JSON.stringify(now)) return out;   // a window in the background has not shown you anything
@@ -9458,12 +9464,12 @@ function newHits(){
   state.boss.saw = now; storeQuietly(); return X.dead ? [] : out.filter(h=>h.n>0);
 }
 function fightRows(){
-  const X = R.boss, team = partyNow(), n = v => `<b class="num" aria-label="${fmt(v)} damage this week">${fmt(v)}</b>`, others = Object.keys(X.pals).filter(id=>!team.some(p=>p.id===id)).reduce((a,id)=>a+X.pals[id], 0);
+  const X = R.boss, team = partyNow(), n = v => `<b class="num" aria-label="${fmt(v)} damage in this fight">${fmt(v)}</b>`, others = Object.keys(X.pals).filter(id=>!team.some(p=>p.id===id)).reduce((a,id)=>a+X.pals[id], 0);
   return `<div class="fighters"><div class="fighter you"><span class="fsig">${svg('sword')}</span><span class="cm"><b>You</b><small>Every XP you earn is a hit. Weekly quests hit twice as hard.</small></span>${n(X.dmg-X.help-X.crit-X.flow)}</div>
     ${X.flow ? `<div class="fighter you"><span class="fsig">${svg('flame')}</span><span class="cm"><b>Your streaks</b><small>Longer streaks hit harder, up to ${Math.round(BOSS.edgeMax*100)}% more</small></span>${n(X.flow)}</div>` : ''}
     ${X.crit ? `<div class="fighter you"><span class="fsig">${svg('star')}</span><span class="cm"><b>Kept oaths</b><small>Critical hits</small></span>${n(X.crit)}</div>` : ''}
     ${team.map((p,i)=>{ const k = allyKind(p.id); return `<button class="fighter" style="--c:${ALLY_SHOT[k][0]}" data-act="pet" data-id="${p.id}">${petArt(p, 48)}<span class="cm"><b>${esc(fighterName(p))}</b><small><i>${ALLY[k].name}</i>${i ? '' : ' · leads'}</small><small>${ALLY[k].plain}</small></span>${n(X.pals[p.id]||0)}</button>`; }).join('')}
-    ${others ? `<div class="fighter you"><span class="fsig">${svg('paw')}</span><span class="cm"><b>Others</b><small>Companions who fought earlier this week</small></span>${n(others)}</div>` : ''}</div>`;
+    ${others ? `<div class="fighter you"><span class="fsig">${svg('paw')}</span><span class="cm"><b>Others</b><small>Companions who fought earlier</small></span>${n(others)}</div>` : ''}</div>`;
 }
 function viewBoss(){
   const X = R.boss, b = X.def;
@@ -9471,23 +9477,23 @@ function viewBoss(){
   if(!b) return `<div class="frame"><div class="in" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center"><h2>No boss yet</h2><p style="margin:0">Add your first quest and one will come to your camp. Every quest you finish is a hit.</p><button class="btn primary block" data-act="ideas">Pick a quest</button></div></div>${prizesHTML()}${gearBannerHTML()}`;
   Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
-  return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten this week' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
+  return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
       ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
     <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
   ${X.dead ? hoardHTML() : ''}
-  <div class="bosswords"><p>${b.say}</p>${X.dead ? '' : foeHTML(b, X)+`<p class="hint">${b.soft} ${b.hard}</p>`}${X.dead ? `<p class="hint">${restHint() || 'The next boss arrives on Monday.'}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}` : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and a relic for your forge (${gearById(famOf(b)).relic}). If the week runs out, it just leaves and you lose nothing.</p>`}</div>
+  <div class="bosswords"><p>${b.say}</p>${X.dead ? '' : foeHTML(b, X)+`<p class="hint">${b.soft} ${b.hard}</p>`}${X.dead ? `<p class="hint">${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}` : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and a relic for your forge (${gearById(famOf(b)).relic}). If the seven days run out, it just leaves and you lose nothing.</p>`}</div>
   ${boardBannerHTML()}
   <div class="rule">Your party</div>
   ${fightRows()}
   ${team.length ? `<button class="btn block" data-act="party">Choose who joins</button>` : `<p class="hint" style="margin:0;text-align:center">Travel with a companion and it will help you fight, with two friends from camp. Pick one on the Hero tab.</p>`}
-  ${top.length ? `<div class="rule">Hardest hits this week</div><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}</div>` : ''}
+  ${top.length ? `<div class="rule">Hardest hits in this fight</div><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}</div>` : ''}
   ${prizesHTML()}${gearBannerHTML()}`;
 }
 function prizesHTML(){
-  const X = R.boss, got = BOSSES.filter(x=>X.wins[x.id]).length;
-  return `<div class="rule">Boss trophies · ${got}/${BOSSES.length}</div><div class="finds">${BOSSES.map(x=>{ const n = X.wins[x.id], on = n && bossUse(x.kind)===x.gift;
-    return n ? `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>` : `<div>${bossArt(x.id, 48, true)}<span>Not beaten</span><small>${KIND[x.kind]}</small></div>`; }).join('')}</div>
-    <p class="hint" style="margin:0;text-align:center">${got ? 'Tap one to use it or put it away.' : 'Beat a boss to win its trophy.'} You can use one of each kind at a time.</p>`;
+  const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]);
+  return `<div class="rule">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds">${won.map(x=>{ const on = bossUse(x.kind)===x.gift;
+    return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }).join('')}</div>` : ''}
+    <p class="hint" style="margin:0;text-align:center">${won.length ? 'Tap one to use it or put it away. You can use one of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
 }
 function usePrize(id){ const x = bossById(id), B = state.boss; if(!x || !R.boss.wins[id]) return; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render(); }
 /* ---- Choose the two who join. All three are of different kinds, so a pick takes the place of one of its own kind first. ---- */
@@ -11149,16 +11155,16 @@ function tapTent(e){
   if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), slot = id.startsWith('slot:') ? id.slice(5) : '', c = currentCompanion(), go = { slot:()=>displaySheet(slot), table:()=>trailSheet(), pet:()=>c && petSheet(c.id), shelf:()=>displaySheet('shelf1'), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[slot ? 'slot' : id];
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
-  const w = weekNow(), next = STOPS.find(p=>!state.trail.found[p.id]), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
-  return `<div class="weekline"><span>${next ? w.ratio>=RULES.medals.silver ? 'On course: a new place opens on Monday' : 'A silver or gold week finds the next place' : 'A silver or gold week moves the camp along'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
-const goWhen = () => 'as soon as you win, or on Monday';
+  if(!unfound()) return ''; const w = weekNow(), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
+  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: a new place joins your map on Monday' : 'A silver or gold week, Monday to Sunday, finds the next place'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
+const goWhen = () => 'as soon as you win, or when the seven days are over';
 function stopInfoHTML(id){
   const T = state.trail, p = stopById(id), P = onRoad(), here = !P && T.at===id;
   if(!T.found[id]){ const next = STOPS.find(q=>!T.found[q.id])===p; return `<div class="cm"><small class="ptag">${next ? 'Next on the trail' : 'Far away'}</small><h2>${next ? 'A shape on the horizon' : 'Nobody has drawn this yet'}</h2><p>${next ? `Travellers speak of ${p.live.toLowerCase()}.` : 'The map fills in one place at a time.'}</p></div>`; }
   const s = stopState(id), b = bossIn(id) && bossById(bossIn(id)), days = here || P ? 0 : tripDays(T.at, id);
   return `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">${here ? 'Your camp is here' : P && P.to===id ? `You get there ${whenArrive(P)}` : `${days || tripDays(T.at,id) || 1} ${(days || tripDays(T.at,id) || 1)===1 ? 'day' : 'days'} away`}</small><h2>${p.name}</h2><p>${p.say}</p>
-    <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? 'is here, and the fight starts on Monday' : 'is waiting here'}. ${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : s==='won' ? 'Beaten. It is quiet here until the week after next.' : 'Quiet until Monday, after your win last week.'}</span></p></div>
-    ${here ? '' : P ? P.to===id || T.at===id ? `<button class="btn block" id="f-back">Turn back to ${inText(T.at)}</button>` : '<p class="hint" style="margin:0">The camp is already on the road.</p>' : held() ? T.next===id ? `<p class="hint" style="margin:0">Planned. The camp sets out ${goWhen()}.</p><button class="btn block" id="f-unplan">Cancel the plan</button>` : `<p class="hint" style="margin:0">You stay in ${inText(T.at)} until ${R.boss.def.name.replace(/^The/,'the')} is beaten or the week ends. Plan ahead and the camp sets out ${goWhen()}.</p><button class="btn primary block" id="f-plan">Go to ${inText(id)} next</button>` : `<button class="btn primary block" id="f-go">Set out for ${inText(id)}</button>`}`; }
+    <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? `is here, and the fight starts ${whenDay(R.boss.nextDay)}` : 'is waiting here'}. ${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : `Beaten. It is quiet here ${untilDay(R.boss.rests[id] || R.boss.nextDay)}.`}</span></p></div>
+    ${here ? '' : P ? P.to===id || T.at===id ? `<button class="btn block" id="f-back">Turn back to ${inText(T.at)}</button>` : '<p class="hint" style="margin:0">The camp is already on the road.</p>' : held() ? T.next===id ? `<p class="hint" style="margin:0">Planned. The camp sets out ${goWhen()}.</p><button class="btn block" id="f-unplan">Cancel the plan</button>` : `<p class="hint" style="margin:0">You stay in ${inText(T.at)} until ${R.boss.def.name.replace(/^The/,'the')} is beaten or its seven days are over. Plan ahead and the camp sets out ${goWhen()}.</p><button class="btn primary block" id="f-plan">Go to ${inText(id)} next</button>` : `<button class="btn primary block" id="f-go">Set out for ${inText(id)}</button>`}`; }
 function trailSheet(){
   const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = mapPick && stopById(mapPick) ? mapPick : onRoad() ? onRoad().to : T.at; if(onRoad()) mapPick = onRoad().to;
   openSheet(`<div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && STOPS.find(q=>!T.found[q.id])===p, x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f?'':'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : next ? 'The next place, not found yet' : 'A place far away'}"><span>${f ? p.name.replace('The ','') : next ? 'Next' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
@@ -11203,7 +11209,7 @@ function breakCamp(cv, from, each, done){
 /* ---- Arriving: the road rolls by and the new place comes into view ---- */
 function arrive(way, o){
   const id = way[way.length-1], p = stopById(id), P = onRoad(), b = !o.far && R.boss.def && !R.boss.dead ? R.boss.def : null, from = o.far ? id : 'road';
-  showCelebration({ kind:'trail', kicker:o.kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:p.name, more:[p.say, ...(o.news ? [o.far ? `A new place on your map. ${P ? `The camp keeps its course for ${inText(P.to)}.` : 'Your camp stays for its fight.'}` : 'A new place on the trail.'] : []), ...(o.passed && o.passed.length ? [`Also on your map: ${o.passed.map(x=>stopById(x).name).join(', ')}`] : []), ...(b ? [`${b.name} is here.`] : [])], run:el=>{
+  showCelebration({ kind:'trail', kicker:o.kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:p.name, more:[p.say, ...(o.news ? [o.far ? `A new place on your map. ${P ? `The camp keeps its course for ${inText(P.to)}.` : held() ? 'Your camp stays for its fight, but you can plan ahead at the war table.' : 'Set out from the war table whenever you like.'}` : 'A new place on the trail.'] : []), ...(o.passed && o.passed.length ? [`Also on your map: ${o.passed.map(x=>stopById(x).name).join(', ')}`] : []), ...(b ? [`${b.name} is here.`] : [])], run:el=>{
     const cv = el.querySelector('.arrival'), g = cv.getContext('2d'), W = 236, H = 104, a = Camp.view(from, W), z = Camp.view(id, W), all = document.createElement('canvas'), q = all.getContext('2d'), team = WAR.friends(), born = performance.now(), D = o.far ? 0 : 3.4; cv.width = W; cv.height = H; all.width = W*2; all.height = H; q.drawImage(z,W,-14); q.drawImage(a,0,-14);
     const A = z.getContext('2d'); for(let y=0;y<H;y++) for(let x=0;x<56;x++) if((x/56)*16>[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(y&3)*4+(x&3)]+.5){ const d = A.getImageData(0,0,1,1); if(d) q.clearRect(W-56+x,y,1,1); } q.globalCompositeOperation = 'destination-over'; q.save(); q.translate(W,0); q.scale(-1,1); q.drawImage(z,0,-14); q.restore();   // the old view gives way to the new one, pixel by pixel
     const draw = s => { const k = D ? Math.min(1,s/D) : 1, e = k*k*(3-2*k); g.drawImage(all,-Math.round(W*e),0); if(o.far) return; const on = k<1; if(on || STILL.matches===false && s<D+.5) WAR.wagon(g, W*.62, H-9, s, on); else WAR.tentAt(g, Math.round(W*.64), H-10, s); if(s>D+.5 && s<D+1.1) WAR.puff(g, W*.64, H-10, (s-D-.5)/.6, 14); team.forEach((c,i)=>WAR.walker(g, c, W*.42-i*30, H-7+(i&1?2:0), s, on)); };

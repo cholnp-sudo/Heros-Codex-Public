@@ -61,7 +61,7 @@ Choose a companion to travel with you from the Hero tab. It appears on your char
 
 ## The weekly boss
 
-A new boss stands behind your camp every week, Monday to Sunday. Every XP you earn deals 1 damage, and weekly quests hit twice as hard. Its health comes from your own quests on the day it arrives. Beating it earns embers and, the first time, a camp scene or a portrait frame. If the week runs out, it just leaves. Winning never makes the next one tougher, and a loss makes the next ones a little easier. A new quest is all bonus for its first two weeks: it deals damage without adding health. Past about eight medium daily quests, more quests never add health either.
+A boss stands behind your camp, and you have seven days to beat it. Every XP you earn deals 1 damage, and weekly quests hit twice as hard. Its health comes from your own quests on the day it arrives. Beating it earns embers and, the first time, a camp scene or a portrait frame. If the seven days run out, it just leaves. Each win in a place makes its next boss a little tougher, and a loss makes the next ones a little easier. A new quest is all bonus for its first two weeks: it deals damage without adding health. Past about eight medium daily quests, more quests never add health either.
 
 **The hoard:** beat the boss early and a chest of embers stands open in the camp until Sunday. Every 10 damage adds 1 ember, up to what you had planned for the week. Resting is fine too.
 

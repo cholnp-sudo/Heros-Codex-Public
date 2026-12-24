@@ -4,7 +4,7 @@ function openBoss(){ closeSheet(); view = 'boss'; skillView = null; try{ session
 // Who fights today: the companion you travel with first, then the two who joined.
 const partyNow = () => { const lead = currentCompanion(); return lead ? [lead, ...helpersNow()] : []; };
 const fighterName = p => petNick(p) || p.name;
-// Hits made since you last looked, in the order they are played. What was seen is remembered per week.
+// Hits made since you last looked, in the order they are played. What was seen is remembered per fight.
 function newHits(){
   const X = R.boss, was = state.boss.saw.wk===X.wk ? state.boss.saw : {}, own = X.dmg-X.help-X.crit, now = { wk:X.wk, own, crit:X.crit, pals:X.pals }, more = (a, b) => Math.max(0, a-(+b||0)), out = [];
   if(!X.def || document.hidden || JSON.stringify(state.boss.saw)===JSON.stringify(now)) return out;   // a window in the background has not shown you anything
@@ -13,12 +13,12 @@ function newHits(){
   state.boss.saw = now; storeQuietly(); return X.dead ? [] : out.filter(h=>h.n>0);
 }
 function fightRows(){
-  const X = R.boss, team = partyNow(), n = v => `<b class="num" aria-label="${fmt(v)} damage this week">${fmt(v)}</b>`, others = Object.keys(X.pals).filter(id=>!team.some(p=>p.id===id)).reduce((a,id)=>a+X.pals[id], 0);
+  const X = R.boss, team = partyNow(), n = v => `<b class="num" aria-label="${fmt(v)} damage in this fight">${fmt(v)}</b>`, others = Object.keys(X.pals).filter(id=>!team.some(p=>p.id===id)).reduce((a,id)=>a+X.pals[id], 0);
   return `<div class="fighters"><div class="fighter you"><span class="fsig">${svg('sword')}</span><span class="cm"><b>You</b><small>Every XP you earn is a hit. Weekly quests hit twice as hard.</small></span>${n(X.dmg-X.help-X.crit-X.flow)}</div>
     ${X.flow ? `<div class="fighter you"><span class="fsig">${svg('flame')}</span><span class="cm"><b>Your streaks</b><small>Longer streaks hit harder, up to ${Math.round(BOSS.edgeMax*100)}% more</small></span>${n(X.flow)}</div>` : ''}
     ${X.crit ? `<div class="fighter you"><span class="fsig">${svg('star')}</span><span class="cm"><b>Kept oaths</b><small>Critical hits</small></span>${n(X.crit)}</div>` : ''}
     ${team.map((p,i)=>{ const k = allyKind(p.id); return `<button class="fighter" style="--c:${ALLY_SHOT[k][0]}" data-act="pet" data-id="${p.id}">${petArt(p, 48)}<span class="cm"><b>${esc(fighterName(p))}</b><small><i>${ALLY[k].name}</i>${i ? '' : ' · leads'}</small><small>${ALLY[k].plain}</small></span>${n(X.pals[p.id]||0)}</button>`; }).join('')}
-    ${others ? `<div class="fighter you"><span class="fsig">${svg('paw')}</span><span class="cm"><b>Others</b><small>Companions who fought earlier this week</small></span>${n(others)}</div>` : ''}</div>`;
+    ${others ? `<div class="fighter you"><span class="fsig">${svg('paw')}</span><span class="cm"><b>Others</b><small>Companions who fought earlier</small></span>${n(others)}</div>` : ''}</div>`;
 }
 function viewBoss(){
   const X = R.boss, b = X.def;
@@ -26,23 +26,23 @@ function viewBoss(){
   if(!b) return `<div class="frame"><div class="in" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center"><h2>No boss yet</h2><p style="margin:0">Add your first quest and one will come to your camp. Every quest you finish is a hit.</p><button class="btn primary block" data-act="ideas">Pick a quest</button></div></div>${prizesHTML()}${gearBannerHTML()}`;
   Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
-  return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten this week' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
+  return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
       ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
     <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
   ${X.dead ? hoardHTML() : ''}
-  <div class="bosswords"><p>${b.say}</p>${X.dead ? '' : foeHTML(b, X)+`<p class="hint">${b.soft} ${b.hard}</p>`}${X.dead ? `<p class="hint">${restHint() || 'The next boss arrives on Monday.'}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}` : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and a relic for your forge (${gearById(famOf(b)).relic}). If the week runs out, it just leaves and you lose nothing.</p>`}</div>
+  <div class="bosswords"><p>${b.say}</p>${X.dead ? '' : foeHTML(b, X)+`<p class="hint">${b.soft} ${b.hard}</p>`}${X.dead ? `<p class="hint">${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}` : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and a relic for your forge (${gearById(famOf(b)).relic}). If the seven days run out, it just leaves and you lose nothing.</p>`}</div>
   ${boardBannerHTML()}
   <div class="rule">Your party</div>
   ${fightRows()}
   ${team.length ? `<button class="btn block" data-act="party">Choose who joins</button>` : `<p class="hint" style="margin:0;text-align:center">Travel with a companion and it will help you fight, with two friends from camp. Pick one on the Hero tab.</p>`}
-  ${top.length ? `<div class="rule">Hardest hits this week</div><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}</div>` : ''}
+  ${top.length ? `<div class="rule">Hardest hits in this fight</div><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}</div>` : ''}
   ${prizesHTML()}${gearBannerHTML()}`;
 }
 function prizesHTML(){
-  const X = R.boss, got = BOSSES.filter(x=>X.wins[x.id]).length;
-  return `<div class="rule">Boss trophies · ${got}/${BOSSES.length}</div><div class="finds">${BOSSES.map(x=>{ const n = X.wins[x.id], on = n && bossUse(x.kind)===x.gift;
-    return n ? `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>` : `<div>${bossArt(x.id, 48, true)}<span>Not beaten</span><small>${KIND[x.kind]}</small></div>`; }).join('')}</div>
-    <p class="hint" style="margin:0;text-align:center">${got ? 'Tap one to use it or put it away.' : 'Beat a boss to win its trophy.'} You can use one of each kind at a time.</p>`;
+  const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]);
+  return `<div class="rule">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds">${won.map(x=>{ const on = bossUse(x.kind)===x.gift;
+    return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }).join('')}</div>` : ''}
+    <p class="hint" style="margin:0;text-align:center">${won.length ? 'Tap one to use it or put it away. You can use one of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
 }
 function usePrize(id){ const x = bossById(id), B = state.boss; if(!x || !R.boss.wins[id]) return; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render(); }
 /* ---- Choose the two who join. All three are of different kinds, so a pick takes the place of one of its own kind first. ---- */

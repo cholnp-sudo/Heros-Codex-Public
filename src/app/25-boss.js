@@ -1,8 +1,9 @@
 /* ============ The weekly boss ============ */
-// A boss stands behind the trees from Monday to Sunday. Every XP you earn is a point of damage, and weekly quests count double.
-// Its health is settled when it arrives, from the quests you have then. If the week runs out, it just leaves.
+// A fight lasts seven days, from the day the boss and the camp meet. Every XP you earn is a point of damage, and weekly quests count double.
+// In the save each fight stands in boss.weeks under its first day (older ones under their Monday), and runs to fightEnd().
+// Its health is settled when it arrives, from the quests you have then. If the seven days run out, it just leaves.
 // Health is a share of a normal week. Each win in a place makes that place's next boss a little tougher (tough, up to toughMax wins), and each loss eases every boss for good.
-// Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten place rests for a week (quiet). A new quest adds nothing to health for its first weeks,
+// Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten place rests for seven days from the win (rests). A new quest adds nothing to health for its first weeks,
 // and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
 const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
 const streakEdge = n => n<BOSS.edgeFrom ? 0 : Math.min(BOSS.edgeMax, n*BOSS.edge);   // the extra damage of a quest on a streak of n days
@@ -130,6 +131,7 @@ const BOSSES = [
   { id:'hats', place:'city', weak:'CON', firm:'STR', soft:'One after another suits you fine.', hard:'There are six of them.', name:'The Six Straw Hats', fam:'king', kind:'mount', gift:'strawhat', prize:'Straw hat', excuse:'There’s always another one waiting.', say:'You beat the first one. Behind him was another one. He was not even surprised.' },
   { id:'sewer', place:'city', weak:'CHA', firm:'CON', soft:'Good friends know who you are.', hard:'Whatever you wear down grows back.', name:'The Thing in the Sewer', fam:'toad', kind:'mount', gift:'labsleeve', prize:'Torn sleeve', excuse:'I’m just not myself today.', say:'He had a name badge once. It is still pinned to the coat. The coat is not doing well.' },
 ];
+const fightEnd = k => state.boss.weeks[k].end || addDays(k,6);   // the last day of a fight. end: set when the camp reached another place before that
 const bossById = id => BOSSES.find(b=>b.id===id);
 // The two attributes that matter against a boss, as chips.
 const foeHTML = (b, X) => `<div class="foe"><span class="weak" style="${abVar(b.weak)}"><b>Weak to ${ABILITY_NAME[b.weak]}</b><small>+${Math.round(BOSS.weak*100)}% damage${X && X.weak ? `, ${fmt(X.weak)} extra so far` : ''}</small></span><span class="firm" style="${abVar(b.firm)}"><b>Resists ${ABILITY_NAME[b.firm]}</b><small>-${Math.round(BOSS.firm*100)}% damage${X && X.firm ? `, ${fmt(X.firm)} lost so far` : ''}</small></span></div>`;
@@ -173,13 +175,13 @@ function bossAlive(box, id, asleep){
 }
 function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', mount:'', next:{}, seen:'', ally: todayKey(), band: todayKey(), edge: todayKey(), want:[], party:[], saw:{} }; }   // next: next week's posters (25-bounty.js), and the one you chose (id)
    // ally: companions help from this day on, so older weeks keep their result. band: three of them do, with the balanced skills (26). edge: streaks add damage. saw: the damage you have watched on the Boss tab
-function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
+function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('end' in w && typeof w.end!=='string') delete w.end; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
   b.want = b.want.filter(x=>typeof x==='string'); b.party = b.party.filter(p=>isObj(p) && typeof p.from==='string' && Array.isArray(p.pets) && p.pets.every(x=>typeof x==='string'));
   if(!boardOk(b.next.board) || typeof b.next.wk!=='string') b.next = {}; else if(!bossById(b.next.id)) b.next.id = ''; }
 // Damage done to a week's boss, quest by quest, then what the companions (help, and each one in pals) and kept vows (crit) add to it.
 function bossHits(k0, w, days){
   const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, flow = 0, weak = 0, firm = 0, fought = 0; const foe = w.place ? bossById(w.id) : null;   // weeks from before the trail have no place, and keep their old damage
-  for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at) continue;
+  for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
     const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();
     for(const t of state.tasks){ const it = d.items[t.id]; if(!it || !(it.val>0)) continue;
       const n = isWeekly(t) ? it.xp*BOSS.weekly : isSide(t) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n;
@@ -199,9 +201,9 @@ function bonusQuests(k){
   const L = state.tasks.filter(t=>isActive(t,k) && !isSide(t)), born = t => t.created||'0000', first = L.reduce((a,t)=>born(t) < a ? born(t) : a, k), base = first > (state.created||'') ? first : state.created, from = addDays(k,-BOSS.newDays);
   return new Set(L.filter(t=>born(t) > base && born(t) > from));
 }
-// What your quests could do to a boss from day k to the end of its week, with weekly quests done about half as often as planned.
-function bossPlan(k){
-  const end = addDays(weekStart(k), 6), sum = skip => {
+// What your quests could do to a boss from day k to the end of its fight, with weekly quests done about half as often as planned.
+function bossPlan(k, end){
+  const sum = skip => {
     let p = 0, n = 0; const wk = state.tasks.filter(t=>isWeekly(t) && isActive(t,k) && !skip.has(t)).reduce((a,t)=>a+possibleXP(t)*perWeek(t),0);
     for(let d = k; d <= end; d = addDays(d,1)){ p += dayPossible(d, skip); n++; }
     return Math.min(BOSS.dayCap*n, p + wk*BOSS.weekly/2*n/7); };
@@ -212,12 +214,14 @@ const hoardMax = w => w && w.plan ? Math.max(0, Math.floor((w.plan-w.hp)/BOSS.ho
 const hoardOf = (w, dmg) => Math.max(0, Math.min(hoardMax(w), Math.floor((dmg-w.hp)/BOSS.hoard)));
 // Called at the end of compute(), so it may not use R.
 function bossState(days, today){
-  const B = state.boss, T = state.trail, wk = weekStart(today); if(B.from > today) B.from = today; if(B.ally > today) B.ally = today; if(B.band > today) B.band = today; if(B.edge > today) B.edge = today; if(T.on > today) T.on = today; if(T.chose > today) T.chose = today; if(T.trip.to && T.trip.start > today) T.trip.start = today;
-  const past = Object.keys(B.weeks).filter(k=>k<wk).sort(), beat = k => !!B.weeks[k].won || bossHits(k, B.weeks[k], days).sum >= B.weeks[k].hp;
+  const B = state.boss, T = state.trail; if(B.from > today) B.from = today; if(B.ally > today) B.ally = today; if(B.band > today) B.band = today; if(B.edge > today) B.edge = today; if(T.on > today) T.on = today; if(T.trip.to && T.trip.start > today) T.trip.start = today;
+  const running = () => Object.keys(B.weeks).filter(k=>k<=today && !B.weeks[k].end && today<=fightEnd(k)).sort().pop(), ahead = Object.keys(B.weeks).filter(k=>k>today).sort()[0];
+  if(ahead && !running() && !B.weeks[today]){ B.weeks[today] = { ...B.weeks[ahead], at:today }; delete B.weeks[ahead]; }   // the clock went back: the fight comes along
+  const cur = running(), wk = cur || today, past = Object.keys(B.weeks).filter(k=>k<wk).sort(), beat = k => !!B.weeks[k].won || bossHits(k, B.weeks[k], days).sum >= B.weeks[k].hp;
   const wins = {}; let total = 0; for(const k in B.weeks) if(B.weeks[k].won){ wins[B.weeks[k].id] = (wins[B.weeks[k].id]||0)+1; total++; }
-  // A place where you won last week rests this week, unless there is nowhere else to go.
-  const lastWk = addDays(wk,-7), roam = foundStops().length>1, restful = roam && B.weeks[lastWk] && B.weeks[lastWk].place && beat(lastWk) ? B.weeks[lastWk].place : '';
-  let w = B.weeks[wk]; const quiet = !w && (!!T.trip.to || restful===T.at), at = w ? w.at : [B.from, wk, T.on||''].sort().pop(), plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at) : 0;
+  // A place where you won rests until seven days after the win (rests: the day its next boss wakes), unless there is nowhere else to go.
+  const roam = foundStops().length>1, rests = {}; if(roam) for(const k of [...past, ...(cur ? [cur] : [])]){ const f = B.weeks[k]; if(!f.place || !beat(k)) continue; const up = addDays(f.won||today, 7); if(up>today && !(rests[f.place]>up)) rests[f.place] = up; }
+  let w = cur && B.weeks[cur]; const quiet = !w && (!!T.trip.to || !!rests[T.at] || !!B.weeks[today]), at = w ? w.at : today, plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at, addDays(wk,6)) : 0;
   if(quiet) B.next = {};
   else if(!w && !plan) B.from = today;   // nobody to fight until there are quests
   else {
@@ -231,13 +235,15 @@ function bossState(days, today){
       w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
     }
   }
-  const restNext = !!w && !!w.won && roam && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: next week this place is quiet
-  else if(w && w.won && !T.trip.to && (B.next.wk !== addDays(wk,7) || !livesAt(B.next.board, T.at))) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: next week's posters go up
-  const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK === addDays(wk,-7) ? Object.assign({ beat:beat(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
+  const restNext = !!w && !!w.won && roam && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
+  else if(w && w.won && !T.trip.to && (B.next.wk !== addDays(wk,7) || !livesAt(B.next.board, T.at))) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: the next posters go up
+  const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK && fightEnd(lastK) >= addDays(wk,-7) ? Object.assign({ beat:beat(lastK), till:fightEnd(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
   const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
-  if(!w) return { wk, quiet, restful, restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
+  // rests: when each beaten place wakes. nextDay: when a boss comes to this place again. since: the first quiet day.
+  const nextDay = T.trip.to ? '' : restNext || quiet ? rests[T.at]||'' : w && w.won ? addDays(wk,7) : '', since = quiet && !T.trip.to ? [T.on||'', lastK ? addDays(fightEnd(lastK),1) : ''].sort().pop() : '';
+  if(!w) return { wk, quiet, rests, nextDay, since, end:'', restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
-  return { wk, quiet, restful, restNext: w.won && roam && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(addDays(wk,6))-parseKey(today))/864e5)+1 };
+  return { wk, quiet, rests, nextDay, since, end: fightEnd(wk), restNext: w.won && roam && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(fightEnd(wk))-parseKey(today))/864e5)+1 };
 }
 const bossUse = kind => { const b = BOSSES.find(b=>b.kind===kind && b.gift===state.boss[kind]); return b && R.boss.wins[b.id] ? b.gift : ''; }, bossScene = () => bossUse('scene'), bossFrame = () => bossUse('frame');
 const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.total))*(skyOn('phoenix', R.today) ? 1.5 : 1));
@@ -245,15 +251,15 @@ const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.tot
 function claimBoss(){
   const k = R.boss.due[0]; if(!k) return false;
   const w = state.boss.weeks[k], b = bossById(w.id), first = !R.boss.wins[b.id], e = bossPay(), now = k===R.boss.wk, h = now ? hoardMax(w) : hoardOf(w, bossHits(k, w, R.days).sum);
-  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 192)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`New ${KIND[b.kind].toLowerCase()}: ${b.prize}`, b.kind==='mount' && !state.boss.mount ? 'It stands beside your tent.' : 'Put it to use on the Boss tab.'] : []), `+1 ${gearById(famOf(b)).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers by Sunday.` : `+${h} embers from its hoard`] : [])] });
+  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 192)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`New ${KIND[b.kind].toLowerCase()}: ${b.prize}`, b.kind==='mount' && !state.boss.mount ? 'It stands beside your tent.' : 'Put it to use on the Boss tab.'] : []), `+1 ${gearById(famOf(b)).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers ${byDay(R.boss.end)}.` : `+${h} embers from its hoard`] : [])] });
   mutate(()=>{ w.won = todayKey(); w.e = e; if(first && b.kind==='mount' && !state.boss.mount) state.boss.mount = b.gift; state.camp.got += e; }); return true;
 }
 // Says once who has arrived.
 function bossNews(){
   const X = R.boss; if(DEMO || !X.def || X.dead || state.boss.seen===X.wk || $('#sheet')) return;
   state.boss.seen = X.wk; storeQuietly();
-  if(X.open && !X.sure) return toast('New bounties are up', `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Choose who you fight this week.`, 'skull');
-  toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'Last week’s boss slipped away. ' : ''}Your quests deal damage until Sunday.`, 'skull');
+  if(X.open && !X.sure) return toast('New bounties are up', `${X.last && !X.last.beat ? 'The last boss slipped away. ' : ''}Choose who you fight next.`, 'skull');
+  toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'The last boss slipped away. ' : ''}You have ${X.days===1 ? 'one day' : X.days+' days'} to beat it.`, 'skull');
 }
 // The hoard: an open chest where the boss stood, filling up in four steps. Drawn in 55-items.
 const hoardChest = () => ({ id:'hoard'+(R.boss.hoard >= R.boss.hoardMax ? 4 : 1+Math.floor(3*R.boss.hoard/R.boss.hoardMax)), at:[.62,98] });
@@ -261,12 +267,12 @@ const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
 function hoardHTML(){
   const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;
   return `<div class="hoard">${findArt(hoardChest(), 72)}<div class="field"><div class="worth"><span class="label">The hoard</span><b class="num">+${X.hoard} of ${X.hoardMax}</b></div>${bar('hoard-'+X.wk, X.hoard/X.hoardMax*100)}
-    <span class="hint">${full ? 'Every ember is yours. The rest of the week is just for you.' : `Every ${BOSS.hoard} damage until Sunday adds 1 ember. Resting is fine too.`}</span></div></div>`;
+    <span class="hint">${full ? 'Every ember is yours. The days left are just for you.' : `Every ${BOSS.hoard} damage ${byDay(X.end)} adds 1 ember. Resting is fine too.`}</span></div></div>`;
 }
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 function bossBarHTML(){
   const X = R.boss; if(X.quiet) return `<button class="campbar bossbar can" data-act="trail" aria-label="${esc(restHint())}"><span class="di">${svg('mountain')}</span><b>${onRoad() ? 'On the road' : 'Quiet'}</b><em>${onRoad() ? 'Map' : 'Travel'}</em></button>`; if(!X.def) return '';
-  if(X.open && !X.sure) return `<button class="campbar bossbar can" data-act="board" aria-label="Choose the boss you fight this week"><span class="di">${svg('skull')}</span><b>Bounties</b><em>Choose</em></button>`;
+  if(X.open && !X.sure) return `<button class="campbar bossbar can" data-act="board" aria-label="Choose the boss you fight next"><span class="di">${svg('skull')}</span><b>Bounties</b><em>Choose</em></button>`;
   return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>${X.hoardMax ? `Hoard +${X.hoard}` : 'Trophies'}</em></button>`
     : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
 }
