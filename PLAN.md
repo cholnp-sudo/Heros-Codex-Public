@@ -59,17 +59,17 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - The Camp screen has two halves, Build and Places.
   - The welcome has three short pages (name, companion, first quests), and a First steps card leads through the first days. It can be hidden and never comes back.
   - Without a daily or weekly quest no boss comes. The camp, the Boss tab and the map now say so, and what starts the fight.
-- **Piano by the fire** (asked for by the owner, in the mood of calm exploring music in games): our own music, played in code, with an echo, and slower and lower after dark. The first version had long rests and seemed to stop, so it became a three-minute piece that goes round without an end (on a branch until the owner puts it online). Music from real games can't be used: it belongs to its makers and this app is public.
+- **Piano by the fire** (asked for by the owner, in the mood of calm exploring music in games): our own music, played in code, with an echo, and slower and lower after dark. The first version had long rests and seemed to stop, so it became a three-minute piece that goes round without an end. Music from real games can't be used: it belongs to its makers and this app is public.
 - **Fixed:** a building you tap now stretches together with its light and its flag.
 - **Shields hang a little higher** in the camp, clear of the Decorate button (owner's choice of three).
-- **Less on the Quests page** (all asked for by the owner; on a branch until the owner puts it online):
+- **Less on the Quests page** (all asked for by the owner):
   - No Forge tile under the camp: a sign over the forge says when something can be made.
   - A roomier camp (the owner picked mockup A): the picture is taller and the row of tiles under it is gone. Embers sit top left and open Build. The boss's health is a thin bar over its head, without a number (the owner's choice of four). Companions home from a trip wait top right as a picture, with a number when there are more; otherwise a small bag there opens the trips. Stars and shields are next to your title. The egg's count and stages are on the egg's own screen.
   - Stories moved into the tent and have a purpose now: "Build a habit in three weeks". You pick the habit first, then its story. The end counts as a habit built, with its days and keepsake. A sign over the tent and the bookcase says when a chapter is open.
   - A small plus next to the titles of daily, weekly and side quests instead of three wide buttons.
-- **Relic gear redrawn** in 64x64 with worked-out light, a look for each of the three levels, and a big picture on the forge screen (same branch).
+- **Relic gear redrawn** in 64x64 with worked-out light, a look for each of the three levels, and a big picture on the forge screen.
 
-- **Tune-up, round three** (December 2026, on a branch until the owner puts it online):
+- **Tune-up, round three** (December 2026):
   - The camp moves exactly as before and needs less. The label over the fire bobs in three small steps. The glow of an open chapter is painted once and fades. The tent rests once you scroll past it, and any scene rests behind a pop-up that hides all of it. The sound system sleeps 20 seconds after the last sound.
   - **The music follows you** (asked for by the owner): one piece through every page. The fire is muffled and the piano nearer in the tent, drums and low strings join in a boss fight until it is won, and it is softer on the other pages.
   - A plus opens Quest ideas on the right list, and "Write my own" is called "Custom Quest" (owner's choice).
