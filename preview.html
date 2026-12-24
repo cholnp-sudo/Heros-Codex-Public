@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w96AzUN1529yltrDJlHbfuWnzHyScieV1/FGcXJ6io8=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iz+6FeEjp29uwaFabqfnWjZIkj4EAJTHu7cq2CxsWuM=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1087,6 +1087,7 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 @media (prefers-reduced-motion:reduce){.welcomepage.in>*{animation:none}}
 @media (min-width:1024px){.welcomeland{width:calc(100% + 52px);margin:0 -26px}}
 .bub input::-webkit-inner-spin-button,.bub input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bub input{appearance:textfield;-moz-appearance:textfield}
+.healthsteps{margin:0 0 12px;padding-left:22px;font-size:15px;line-height:1.45;color:var(--muted)}.healthsteps li{margin-bottom:7px}.healthsteps b{color:var(--fg)}
 </style>
 
 <div id="app"></div>
@@ -1108,7 +1109,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1811';
+const APP_VERSION = '2026.12.24-1846';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7234,6 +7235,7 @@ function demoState(){
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
+  s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
 }
@@ -7283,8 +7285,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -8062,6 +8064,7 @@ function viewSettings(){
   return `<div class="rule">Sound</div>
   <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div><button class="btn ${soundOn()?'gold':''}" data-act="sound" aria-pressed="${soundOn()}">${soundOn()?'On':'Off'}</button></div>
     <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano that follow you around the app, with drums in a boss fight' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
+  ${healthRow()}
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
@@ -10898,8 +10901,8 @@ function rollRarePet(task){
   for(const lv of [5,10,15]){ const base = `p_ab_${ab}_${lv}`, sh = base + '_shiny';
     if(R.pets[base] && !state.pets[sh] && Math.random() < luck*RULES.rarePetChance) state.pets[sh] = { date: viewDate }; }
 }
-function setVal(id, val){
-  const k = viewDate; const e = state.log[k] = state.log[k] || {};
+function setVal(id, val, fromHealth){
+  const k = viewDate; if(!fromHealth) byHand(id, k); const e = state.log[k] = state.log[k] || {};
   if(val>0 && !e[id]){ const t = state.tasks.find(x=>x.id===id); if(t && !(state.rolled||{})[k+'|'+id]) rollRarePet(t); }
   if(!(val>0) && e[id]) (state.rolled = state.rolled || {})[k+'|'+id] = 1;   // ticking it again that day isn't another chance at a shiny
   if(val>0) e[id] = val; else delete e[id];
@@ -11266,6 +11269,92 @@ function ideasSheet(kind){
     draw();
   });
 }
+/* ============ Apple Health: an iPhone Shortcut reads the numbers and hands them over ============ */
+// A web app can't read Health. The Shortcut opens the app with the numbers behind the address, or copies them for the Paste button.
+// They look like this: 2026-12-24;steps=5400, with yesterday's behind it if you like: 2026-12-24;steps=5400;2026-12-23;steps=10300
+// What you enter by hand always wins (owner's rule): Health only raises what it filled in itself, and never touches a quest you changed that day.
+function newHealth(){ state.health = { at:0, steps:0, hand:{}, fill:{} }; }   // hand: quests you changed yourself, fill: what Health entered. Both by day, for the last few days only
+const HEALTH_KEEP = 2;
+function pruneHealth(){ const old = addDays(todayKey(), -HEALTH_KEEP); for(const M of [state.health.hand, state.health.fill]) for(const k in M) if(k < old || !isObj(M[k])) delete M[k]; }
+// Called by setVal() for everything you tick, change or undo.
+function byHand(id, k){ if(k < addDays(todayKey(), -1)) return; pruneHealth(); const H = state.health.hand; (H[k] = H[k] || {})[id] = 1; }
+
+// Shortcuts may write a number as 5400, 5,400, 5.400 or 5400.25. The sign this phone uses for decimals decides when it could be either.
+function healthNumber(x, dec = (1.5).toLocaleString().includes(',') ? ',' : '.'){
+  x = String(x).replace(/[\s\u00a0\u202f'\u2019]/g, ''); if(!/^\d[\d.,]*$/.test(x)) return NaN;
+  const sep = dec===',' ? '.' : ',', [whole, ...rest] = x.split(dec), groups = whole.split(sep);
+  if(rest.length > 1) return NaN;
+  const grouped = groups.slice(1).every(g=>g.length===3), n = Math.floor(+(grouped ? groups.join('') : groups.length===2 && !rest.length ? groups.join('.') : 'x'));
+  return n >= 0 && n <= 300000 ? n : NaN;
+}
+// The numbers by day: { '2026-12-24': { steps:5400 } }. null when it isn't from the Shortcut at all.
+function readHealth(text){
+  const L = String(text||'').trim().slice(0, 500).replace(/^.*#?health=/, '').split(/[;\n]/), out = {}; let k = '';
+  for(const p of L){ const day = p.trim().match(/^(\d{4}-\d\d-\d\d)/), v = p.match(/^\s*steps\s*=(.*)$/i);
+    if(day) out[k = day[1]] = out[day[1]] || {}; else if(v && k){ const n = healthNumber(v[1]); if(!isNaN(n)) out[k].steps = n; } }
+  return Object.keys(out).some(d=>out[d].steps !== undefined) ? out : null;
+}
+// What a number of steps is worth for this quest: the bubble it reaches, or 1 for a quest with the steps in its name.
+function stepsValue(t, k, steps){
+  if((t.cadence||'daily') !== 'daily') return null; const c = cfgAt(t, k);
+  if(c.type==='tiers') return /^steps?$/i.test(c.unit||'') ? (tierFor(c, steps)||{ amt:0 }).amt : null;
+  const m = c.type==='once' && String(t.name).match(/(\d[\d.,]*)\s*(k)?\s*steps\b/i); if(!m) return null;
+  const goal = m[2] ? parseFloat(m[1].replace(',', '.'))*1000 : healthNumber(m[1]); return goal >= 500 ? (steps >= goal ? 1 : 0) : null;
+}
+// Enters the numbers. Says how it went: { steps, quests, kept, raised }.
+function applyHealth(days){
+  const H = state.health, today = todayKey(), got = { steps:0, quests:0, kept:0, raised:0 }, todo = [];
+  for(const k of [addDays(today,-1), today]){ const n = (days[k]||{}).steps; if(n === undefined) continue; if(k===today) got.steps = n;
+    for(const t of state.tasks){ if(t.deleted || !isActive(t,k) || !dueOn(t,k)) continue; const v = stepsValue(t, k, n); if(v === null) continue;
+      const cur = (state.log[k]||{})[t.id]||0, mine = (H.fill[k]||{})[t.id]||0; if(k===today) got.quests++;
+      if((H.hand[k]||{})[t.id] || cur !== mine){ if(k===today) got.kept++; continue; }
+      if(v > cur) todo.push([t.id, k, v]); } }
+  got.raised = todo.length;
+  const enter = () => { pruneHealth(); H.at = Date.now(); H.steps = got.steps; const was = viewDate;
+    for(const [id, k, v] of todo){ viewDate = k; setVal(id, v, true); (H.fill[k] = H.fill[k] || {})[id] = v; } viewDate = was; };
+  if(todo.length) mutate(enter); else { enter(); save(); dataDirty = false; }
+  return got;
+}
+function takeHealth(text){
+  const days = readHealth(text), today = todayKey();
+  if(!days) return toast('Apple Health', 'No numbers from the Shortcut found.', 'heart'), false;
+  if(!days[today] && !days[addDays(today,-1)]) return toast('Apple Health', 'These numbers are from another day. Run the Shortcut again.', 'heart'), false;
+  const g = applyHealth(days);
+  toast('Apple Health', (days[today] ? `${fmt(g.steps)} steps today.` : 'Yesterday is up to date.') + (!days[today] ? '' : !g.quests ? ' No quest counts steps today.' : g.kept===g.quests ? ' Your own entry stays.' : ''), 'heart');
+  return true;
+}
+// Opened by the Shortcut. The numbers leave the address at once, so they count one time only.
+function healthFromAddress(){
+  if(!/^#health=/.test(location.hash)) return false; let text = location.hash; try{ text = decodeURIComponent(text); }catch(e){}
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  if(!state.met && firstRun) return false; return takeHealth(text);
+}
+const healthAddress = () => 'webapp://' + location.host + location.pathname.replace(/[^/]*$/, '') + '#health=';
+const healthWhen = () => { const H = state.health; if(!H.at || H.at > Date.now()+6e4) return 'Not used yet'; const d = new Date(H.at), day = keyOf(d); return `${day===todayKey() ? 'Today' : 'Last on '+d.toLocaleDateString(undefined, { month:'short', day:'numeric' })} at ${d.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' })}, ${fmt(H.steps)} steps`; };
+const healthRow = () => `<div class="rule">Apple Health</div>
+  <div class="mlist"><div class="mrow"><div class="sigil">${svg('heart')}</div><div class="mm"><b>Steps</b><span>${esc(healthWhen())}</span></div><button class="btn" data-act="health">Open</button></div></div>`;
+function healthSheet(){
+  openSheet(`<h2>Apple Health</h2>
+    <p class="hint" style="margin:0">An iPhone Shortcut brings your steps here. What you enter yourself always stays.</p>
+    <button class="btn primary block" id="f-paste">Paste from Health</button>
+    <div class="field" id="f-pastebox" hidden><label for="f-numbers">Numbers from the Shortcut</label><input id="f-numbers" autocomplete="off" maxlength="500"><button class="btn gold block" id="f-use" style="margin-top:8px">Use these numbers</button></div>
+    <details class="unfold"><summary><b>Set up the Shortcut</b>${svg('right')}</summary><div class="unfolded">
+      <ol class="healthsteps"><li><b>Find Health Samples</b>: Steps, where Start Date is today. If you wear a watch, add Source is your watch, or steps can count twice.</li>
+      <li><b>Calculate Statistics</b>: Sum.</li>
+      <li><b>Text</b>: paste the address below. Behind it put Current Date, then <b>;steps=</b> and then the Statistics.</li>
+      <li>Tap Current Date in that text and set the format to ISO 8601.</li>
+      <li><b>Copy to Clipboard</b>: the Text.</li>
+      <li><b>Open URLs</b>: the Text.</li></ol>
+      <div class="field"><input id="f-address" readonly value="${esc(healthAddress())}" aria-label="Address"></div><button class="btn block" id="f-copy" style="margin-top:8px">Copy address</button></div></details>
+    ${how('Each time the Shortcut runs, your steps can go up, never down.', 'Once you change the quest yourself, Health leaves it alone for that day.', 'The numbers stay on this phone.')}
+    <button class="btn block" id="f-cancel">Done</button>`, root=>{
+    const q = x => root.querySelector(x), byKey = () => { q('#f-pastebox').hidden = false; q('#f-numbers').focus(); };
+    q('#f-cancel').onclick = closeSheet;
+    q('#f-paste').onclick = ()=>{ (navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject()).then(t=>{ if(!root.isConnected) return; if(readHealth(t)) closeSheet(); takeHealth(t); }).catch(byKey); };
+    q('#f-use').onclick = ()=>{ const t = q('#f-numbers').value; if(readHealth(t)) closeSheet(); takeHealth(t); };
+    q('#f-copy').onclick = ()=>{ const i = q('#f-address'); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(()=>{ q('#f-copy').textContent = 'Copied'; }).catch(()=>{ i.focus(); i.select(); }); };
+  });
+}
 function daySheet(k){
   const d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
   const done = state.tasks.filter(t=>((d.items[t.id]||{}).val||0) > 0);
@@ -11555,7 +11644,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newRecaps(); newGuide();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
@@ -11695,6 +11784,7 @@ document.addEventListener('click', e=>{
   else if(a==='side-undo'){ const k = R.sideDone[id]; if(k) mutate(()=>{ const e = state.log[k]; if(e){ delete e[id]; if(!Object.keys(e).length) delete state.log[k]; } }); }
   else if(a==='edit-skill') skillSheet(id);
   else if(a==='new-skill') skillSheet(null);
+  else if(a==='health') healthSheet();
   else if(a==='export') exportSheet();
   else if(a==='import') importSheet();
   else if(a==='reset-ask') resetSheet();
@@ -11712,10 +11802,12 @@ function startApp(){
   setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible'){ leftAt = Date.now(); return; } if(cameBack()) return;
     if(!adoptOtherWindow() && !newDay() && view==='today'){ showPile(); showTrip(); }
+    healthFromAddress();
     checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
   window.addEventListener('online', ()=>hideCards());
   window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
-  render();
+  window.addEventListener('hashchange', healthFromAddress);
+  render(); if(!loadIssue) healthFromAddress();
   if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }
   setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
@@ -11725,6 +11817,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, readHealth, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>

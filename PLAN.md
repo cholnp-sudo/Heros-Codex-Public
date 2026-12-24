@@ -119,11 +119,12 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **Apple Health.** Being looked into; nothing is built yet. Web apps can't read it, so an iPhone Shortcut reads the numbers and copies them, and the app takes them over. The Shortcut for steps works on a real phone.
+1. **Apple Health.** The steps version is built on a branch and not online yet: quests that count steps, today and yesterday, with a row in Settings. Web apps can't read it, so an iPhone Shortcut reads the numbers and copies them, and the app takes them over. The Shortcut for steps works on a real phone.
    - **What you enter by hand always wins** (owner's rule). Health only fills in quests you haven't touched that day. It never lowers or removes anything, what you untick stays unticked, and a missing number means "not known", never zero. The log holds one value per quest and day, so it needs a small note of what was entered by hand.
    - **Good fits** among the quest ideas: 10,000 steps and Walk 100,000 steps; quests about recorded workouts (needs the free Actions app); Go to bed on time and Get up at your usual time (needs your usual times in the app). Everything else is quicker to tick.
    - **The app isn't in the list of apps that can start an automation** (tried), so it can't run by itself when the app opens.
-   - **To try on a phone first:** a Shortcut that opens the installed app with a `webapp://` address (reported by others, not confirmed). If that works, one icon can read, copy and open. If not: a button in the app that starts the Shortcut, then paste.
+   - **A Shortcut can open the installed app** with a `webapp://` address (tried on a phone, it works). Still to try, once this is online: whether the numbers behind that address arrive, with the app closed and with it already open. If they don't, the Paste button in Settings does the same.
+   - **Later:** sleep, workouts, and Walk 100,000 steps (needs a total over two weeks).
    - **Other ways:** a small online mailbox (no taps, but health numbers leave the phone and it needs a server of our own) or a real iPhone app (99 dollars a year).
    - Shortcuts can't read Health while the phone is locked, and one can stop when a kind of data is empty.
 

@@ -90,3 +90,4 @@
 @media (prefers-reduced-motion:reduce){.welcomepage.in>*{animation:none}}
 @media (min-width:1024px){.welcomeland{width:calc(100% + 52px);margin:0 -26px}}
 .bub input::-webkit-inner-spin-button,.bub input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bub input{appearance:textfield;-moz-appearance:textfield}
+.healthsteps{margin:0 0 12px;padding-left:22px;font-size:15px;line-height:1.45;color:var(--muted)}.healthsteps li{margin-bottom:7px}.healthsteps b{color:var(--fg)}

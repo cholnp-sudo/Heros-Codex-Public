@@ -85,6 +85,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 56-arena.js | `Arena`: the battle on the Boss tab. `LAND` holds each boss's scenery, `step()` how each kind moves in, `effect()` what it throws |
 | 60-changes.js | `mutate()`, ticking quests |
 | 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it, folded by skill with one open at a time. Ask the owner before changing the list |
+| 64-health.js | Steps from Apple Health, handed over by an iPhone Shortcut: behind the address (`#health=2026-12-24;steps=5400`) or pasted. `readHealth()` reads the text, `applyHealth()` enters today and yesterday, `stepsValue()` says what steps are worth for a quest. What a person enters always wins: `setVal()` notes it with `byHand()`, and `state.health.fill` holds what Health entered, which may only go up |
 | 61-sheets.js | Parts of every pop-up: `openSheet()` (adds the X; give a screen that draws itself again after a tap a name with `same`, so it changes in place), `how()` for the rules, `lrow()`, `switchRow()`, `oneOpen()` for folds, icon and ability pickers. Use these for new screens |
 | 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset |
 | 66-first-steps.js | The First steps card: `GUIDE`, worked out from the save. `state.guide.off`: the day it was done or hidden |
