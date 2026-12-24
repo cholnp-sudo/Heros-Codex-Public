@@ -135,7 +135,7 @@ function yearShow(p){
     el.querySelectorAll('.ybbars i').forEach((b,j)=>b.classList.toggle('on', j<=i)); el.querySelector('.ybnav span').textContent = `${i+1} / ${pages.length}`; el.querySelector('[data-go=back]').disabled = !i; el.querySelector('.ybnav [data-go=next]').disabled = i===pages.length-1;
     draw(turned); if(!still) requestAnimationFrame(count); sfx(q.id==='end' ? 'treasure' : q.id==='medals' || q.id==='level' ? 'medal' : 'tap'); if(i+1<pages.length) setTimeout(()=>{ if(el.isConnected && at===i) land(i+1); }, 500); };   // the next page is painted ahead, so turning is quick
   const close = () => { window.removeEventListener('resize', fit); el.remove(); nextCelebration(); }, fit = () => { size(); draw(performance.now()); };
-  let from = null, swiped = 0;
+  let from = null, swiped = -1e9;
   el.addEventListener('pointerdown', e=>{ from = { x:e.clientX, y:e.clientY }; }); el.addEventListener('pointercancel', ()=>{ from = null; });
   el.addEventListener('pointerup', e=>{ if(!from) return; const dx = e.clientX-from.x, dy = e.clientY-from.y; from = null; if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3){ swiped = performance.now(); go(at+(dx<0 ? 1 : -1)); } });
   el.addEventListener('click', e=>{ if(performance.now()-swiped<350) return; const b = e.target.closest('button'), r = cv.getBoundingClientRect(); if(b){ const w = b.dataset.go; if(w==='close') close(); else if(w==='again') go(0); else go(at+(w==='back' ? -1 : 1)); return; } go(at+(e.clientX && e.clientX<r.left+r.width*.3 ? -1 : 1)); });

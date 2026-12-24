@@ -262,3 +262,5 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 /* One list of skills: the colour and the small word say which ability each belongs to. */
 .skillcard .xp-row i{font-style:normal;color:rgb(var(--abr))}@media (max-width:360px){.skillcard .xp-row i{display:none}}
 .skillcard{transition:opacity .2s}.skillcard.dim{opacity:.35}
+/* Weekly quests: a small gem for each time you planned to do it this week */
+.wkgems{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 2px}.wkgems i{width:8px;height:8px;transform:rotate(45deg);border:1px solid rgba(var(--abr),.7);background:var(--inset)}.wkgems i.on{background:rgb(var(--abr))}.wkgems.met i{background:var(--gold);border-color:var(--gold-hi)}.wkgems b{margin-left:2px;font-size:12px;color:var(--gold)}
