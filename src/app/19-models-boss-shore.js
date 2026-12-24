@@ -1,7 +1,7 @@
 /* ============ 16-bit bosses: more of the Long Shore ============ */
 // Bosses from BOSSES.md, our own versions, put together from the parts in 19-model-parts.js.
 Object.assign(MODELS, (()=>{
-  const { TAU, sin, cos, rad, lerp, abs, max, hyp, E, T, F, v, up, run, at, bob, mirror, sides, ray, spike, claws, teeth, flame, bolt, rising, chain, crown, eyeball, sword, hand, paw, batWing, featherWing, look, COLD, HOT, RED, GREEN, VIOLET, dragonHead, dragonSide, wolfHead, skull, face, ground, paint, scales, fur, stripes, spots, cracks, plates, folds, bossModel } = BOSSKIT;
+  const { TAU, sin, cos, rad, lerp, abs, max, hyp, E, T, F, v, up, run, at, bob, mirror, mirror0, sides, ray, spike, claws, teeth, flame, bolt, rising, chain, crown, eyeball, sword, hand, paw, batWing, featherWing, look, COLD, HOT, RED, GREEN, VIOLET, dragonHead, dragonSide, wolfHead, skull, face, ground, paint, scales, fur, stripes, spots, cracks, plates, folds, bossModel } = BOSSKIT;
   const floor = Math.floor;
   const sea = (y=93,ry=5) => { E(50,y,-10,49,ry,20,'b',{tag:'sea'}); for(let i=0;i<4;i++) T([[6+i*24+v()*2,y-1],[12+i*24+v()*2,y-2.4],[19+i*24+v()*2,y-1]],.9,.9,'w',{z:30}); paint('sea','z2',(x,q)=>(x+q*5+200)%17<3); };
   const SEA = { b:[208,62,38], z2:[192,60,60] };
@@ -87,22 +87,29 @@ Object.assign(MODELS, (()=>{
   }
   function crawl(){
     // Nobody has ever finished it in one go. Nobody has ever been asked to.
-    E(50,94,-6,48,4,20,'e2',{tag:'sand'}); mirror(()=>{ for(let i=0;i<3;i++) T([[30-i*2,72],[10-i*2,54+i*11-up(i)*2],[5+i*5,93]],5.4,1.6,'a',{z:-4+i*5,tag:'shell'}); });
-    bob(v()*1.2,()=>{ F([[12,66],[18,48],[26,42],[28,28],[36,26],[42,10],[50,4],[56,12],[62,22],[70,24],[74,40],[84,50],[88,66],[74,78],[26,78]],-2,'a',{bev:12,tag:'shell'}); for(const [x,y,L,a] of [[30,30,10,-120],[42,14,9,-105],[62,20,9,-60],[76,40,11,-36],[20,48,10,-150]]) spike(x,y,a,L,3.4,'c',8); for(const [x,h] of [[34,8],[66,9],[72,6]]) F([[x-4,30],[x,30-h*1.6],[x+4,30]],10,'m',{bev:1.6});
-      for(const [x,y,r,k] of [[50,26,6.4,0],[34,44,4.8,1.4],[66,42,5,2.6],[24,60,3.8,3.4],[76,60,3.8,4.6]]){ const g = 1+v(k)*.12; E(x,y,18,r*1.4,r*1.4,3,'d'); E(x,y,20,r*g,r*g,3.4,'y'); E(x-r*.3,y-r*.3,23,r*.3,r*.3,1,'w'); }
-      F([[32,58],[68,58],[74,70],[64,84],[50,88],[36,84],[26,70]],16,'a',{bev:7,tag:'shell'}); mirror(()=>{ E(42,66,27,4,2.8,2,'g'); E(42.6,66,29,1.4,2,1,'k'); F([[32,60],[47,65],[46,67.4],[33,64]],30,'a',{bev:1.4}); T([[42,78],[36,86],[42,93]],3.4,1.2,'c',{z:28}); T([[47,79],[44,87],[48,91]],2,1,'c',{z:29}); }); E(50,76,26,7,3+up(2)*2.6,3,'k'); teeth(44,74,56,74,4,3.4,30,'w',-.6); });
-    mirror(()=>{ T([[24,70],[8,66],[8,80+v(1)*2]],6,5,'a',{z:18,tag:'shell'}); F([[3,78+v(1)*2],[14,78+v(1)*2],[24,88],[26,95],[16,92],[15,95.6],[5,92]],24,'c',{bev:4}); });
-    cracks('shell','d',.3); for(const [x,y,X,Y] of [[45,33,38,40],[55,33,62,38],[31,49,26,56],[69,47,74,56],[50,34,50,52]]) T([[x,y],[(x+X)/2+1.4,(y+Y)/2],[X,Y]],.9,.6,'x',{z:19}); paint('sand','f',(x,y)=>(x*3+y*7+200)%19<2); return { glow:{ y:.86, x:.5, g:.8 }, mats:()=>({ e2:[42,48,70] }) };
+    E(50,95,-10,49,3.6,20,'e2',{tag:'sand'}); mirror(()=>{ for(let i=0;i<2;i++) T([[26,68],[6+i*2,50+i*14-up(i)*2],[1+i*8,92]],7,2.4,'a',{z:-8+i*6,tag:'rock'}); });
+    bob(v(),()=>{ // the mountain on its back: rock, ledges of grass, and a little snow at the top
+      F([[8,68],[13,52],[24,46],[26,34],[36,30],[41,14],[50,3],[58,13],[63,28],[74,33],[77,46],[88,52],[92,68],[76,80],[24,80]],-2,'a',{bev:16,tag:'rock'}); F([[39,19],[50,1],[61,18],[56,16],[53,22],[49,17],[45,23]],14,'w',{bev:3}); for(const [x,y,r] of [[31,33,9],[70,35,9],[17,53,10],[84,53,9]]){ E(x,y,14,r,3.4,7,'m'); E(x-r*.4,y+2.6,15,r*.4,2.4,4,'m'); } for(const [x,y,h] of [[27,31,12],[35,30,9],[73,33,11],[14,51,10],[87,51,11]]) F([[x-4,y],[x,y-h],[x+4,y]],20,'m3',{bev:2});
+      T([[62,20],[60,30],[64,40],[61,50]],2.2,3.4,'z',{z:15});
+      // the places that glow
+      for(const [x,y,r,k] of [[47,36,7,0],[30,48,5,1.4],[72,50,5.4,2.6]]){ const g = 1+v(k)*.1; E(x,y,17,r*1.5,r*1.4,4,'d'); E(x,y,21,r*g,r*g,4,'x'); E(x,y,25,r*.62*g,r*.62*g,2,'y'); E(x-r*.3,y-r*.3,27,r*.24,r*.24,1,'w'); }
+      // the face at the foot of it
+      F([[25,62],[36,56],[64,56],[75,62],[76,76],[64,88],[50,91],[36,88],[24,76]],20,'c',{bev:8,tag:'face'}); mirror(()=>{ E(38,69,31,6.4,5.4,2.6,'k'); E(38.6,69.4,34,3.6,3.8,1.6,'g'); E(39.4,69.6,36,1.3,2.8,.8,'k'); T([[27,61],[37,62.4],[46,67]],3.4,2.6,'a',{z:36}); }); const o = up(2)*2; E(50,80,30,12,3.6+o,3,'k'); teeth(39.6,78-o*.4,60.4,78-o*.4,6,4,36,'e',-1); teeth(41,83+o,59,83+o,5,-3.4,36,'e',1); });
+    mirror(()=>{ const l = v(1)*2; T([[20,72],[7,72],[8,80+l]],7,6,'a',{z:22,tag:'rock'}); F([[1,78+l],[14,77+l],[25,85+l],[29,95],[19,92],[16,96],[4,95]],28,'c',{bev:5}); });
+    paint('rock','d',(x,y)=>(y+sin(x*.2)*2.4+200)%10<1.2); cracks('face','q',.3); paint('sand','f',(x,y)=>(x*3+y*7+200)%19<2); return { glow:{ y:.9, x:.5, g:.86 }, mats:()=>({ a:[252,12,42], d:[252,16,28], c:[30,22,56], q:[24,22,36], x:[300,62,50], y:[310,90,78], e2:[42,48,70], m:[96,40,42], m3:[130,34,28] }) };
   }
   function rook(){
     // The shadow comes first. Then the wind. Then a feather the size of a fishing boat.
-    const f = v()*8; at(0,-f*.3,1,()=>{ mirror(()=>{ for(let i=0;i<8;i++){ const a = 190+i*-14, L = 42-i*1.4; const [x,y] = ray(40,42,a+f*(1-i*.1),L); T([[38,42+i*1.4],[(38+x)/2,(42+y)/2-4+f*.2],[x,y]],4.6,1.2,i%2?'a':'x',{z:-10+i*.6,tag:'wing'}); } for(let i=0;i<6;i++){ const [x,y] = ray(42,40,186-i*13+f,29-i); T([[40,42],[x,y]],4.8,2,'c',{z:-3+i*.5,tag:'cov'}); } T([[44,42],[28,32-f*.3],[14,34-f*.8]],6,3,'a',{z:4,tag:'cov2'}); });
-      for(let i=0;i<5;i++) T([[50,62],[42+i*4,76],[36+i*7,90]],4,1.8,i%2?'c':'a',{z:-6+(i%2),tag:'wing'}); E(50,50,4,16,20,14,'a',{tag:'cov2'}); E(50,54,12,11,15,8,'c',{tag:'cov'}); mirror(()=>{ T([[44,66],[42,74]],3.6,2.4,'c',{z:12}); T([[42,74],[41,79]],1.8,1.8,'y',{z:14}); for(const a of [60,90,120]) { const [x,y] = ray(41,79,a,6); T([[41,79],[x,y]],1.6,1.2,'y',{z:15}); spike(x,y,a+10,4,1.2,'k',15); } });
-      at(50,30,1.24,()=>{ E(0,0,20,11,10.6,9,'w'); for(let i=0;i<5;i++) T([[-6+i*3,-6],[-10+i*5,-13+abs(i-2)*1.4]],2.2,.6,'w',{z:14}); for(let i=0;i<7;i++) F([[-10+i*3,6],[-7+i*3,6],[-8.6+i*3,14-abs(i-3)]],19,i%2?'w':'c',{bev:1}); for(const s of [-1,1]){ E(s*5,-.6,27,2.6,2.4,1.4,'y'); E(s*4.6,-.4,28.6,1.1,1.5,.8,'k'); F([[s*10,-4.4],[s*2,-1.6],[s*2.4,-.4],[s*9.6,-1.8]],30,'x',{bev:1}); } F([[-4.4,1],[4.4,1],[3.6,6],[1,12],[-1,12],[-3.6,6]],28,'y',{bev:2.6}); F([[-1.8,10],[1.8,10],[0,15]],30,'y',{bev:1}); T([[-4,3.6],[0,5],[4,3.6]],.6,.6,'k',{z:33}); }); });
-    // a very small ship below
-    at(76,90,.7,()=>{ F([[-9,0],[9,0],[6,5],[-6,5]],20,'n',{bev:1.4}); T([[0,0],[0,-13]],.8,.8,'n',{z:20}); F([[1,-12],[7,-3],[1,-2]],21,'w',{bev:1}); },{ rot:v(1)*8 }); T([[62,94],[70,93],[78,94.4],[90,93]],1.2,1,'z3',{z:20}); T([[12,94],[22,93],[30,94]],1.1,.9,'z3',{z:20}); rising(3,(i,q)=>at(16+i*8+v(i)*4,30+q*60,.8,()=>F([[-5,0],[0,-1.8],[6,0],[0,1.8]],30,'c',{bev:.8}),{ rot:q*300 }));
-    paint('wing','k2',(x,y)=>abs((hyp(x-50,y-42)+200)%13-6)<.8); paint('cov','a',(x,y)=>((x+floor(y/4)*3+200)%6)<1.2); paint('cov2','j',(x,y)=>((x+floor(y/4)*3+200)%6)<1); return { mats:()=>({ k2:[20,40,14], z3:[200,60,64] }) };
+    const f = v()*7; T([[4,95],[24,93.4],[44,95],[70,93.4],[96,95]],2,1.6,'z3',{z:-6}); T([[14,98],[40,97],[84,98]],1.4,1.2,'z3',{z:-6});
+    at(0,-f*.35,1,()=>{ mirror(()=>{ at(36,46,1,()=>{ featherWing(0,0,-86+f,-180+f*.4,9,40,-16,'x','k2',5); featherWing(2,2,-88+f,-178+f*.4,8,26,-6,'a','x',5); T([[6,2],[-8,-10-f*.2],[-10,-24-f*.4]],8,4,'a',{z:6,tag:'down'}); }); });
+      for(let i=0;i<5;i++) T([[50,66],[34+i*8,86-abs(i-2)*2]],6,3,i%2?'a':'x',{z:-8}); E(50,56,4,20,22,16,'a',{tag:'down'}); E(50,60,14,13,16,8,'c',{tag:'down'}); });
+    at(0,-f*.3,1,()=>{ mirror(()=>{ E(37,70,16,8,9,8,'a',{tag:'down'}); T([[36,76],[35,83]],3.6,3.2,'y',{z:22}); for(const [a,L] of [[140,9],[100,10],[58,9]]){ const [x,y] = ray(35,83,a,L*.7); T([[35,83],[x,y]],2.8,2.2,'y',{z:26}); spike(x,y,a-(a-90)*.5,6,2,'k',28); } });
+      // the whole head is one bad mood
+      at(50,31,1.72,()=>{ E(0,0,20,11.4,10.4,10,'w'); E(0,5,18,10,8,9,'w'); for(let i=0;i<7;i++) F([[-11+i*3.2,7],[-7.8+i*3.2,7],[-9.4+i*3.2,15.4-abs(i-3)*1.2]],19,i%2?'w':'e',{bev:1.4}); for(let i=0;i<5;i++) spike(-6+i*3,-7+abs(i-2)*.8,-130+i*20,6,2.2,'w',14); mirror0(()=>{ E(-5.2,-.4,29,2.9,2.5,1.4,'y'); E(-4.6,-.2,31,1.3,1.6,.8,'k'); F([[-11.4,-5.4],[-1.6,-1.8],[-2,.2],[-10.8,-2.2]],32,'x',{bev:1.4}); }); F([[-4.6,.6],[0,-.8],[4.6,.6],[4.4,5],[2,8.6],[0,13],[-2,8.6],[-4.4,5]],30,'y',{bev:3}); mirror0(()=>E(-1.8,3,36,.7,.9,.5,'k')); T([[-4.6,5.6],[0,6.8],[4.6,5.6]],.7,.7,'o2',{z:36}); }); });
+    // somebody's fishing boat
+    at(50,88-f*.3,1,()=>{ F([[-20,0],[20,0],[14,9],[-14,9]],20,'n',{bev:3,tag:'boat'}); T([[-20,0],[20,0]],1.4,1.4,'f',{z:25}); },{ rot:v(1)*5 });
+    paint('down','j',(x,y)=>((x+floor(y/5)*2.6+200)%5.2)<1.1&&(y+200)%5<2.6); paint('boat','k',(x,y)=>(y+200)%4<.8); return { mats:()=>({ a:[26,44,34], x:[22,42,24], k2:[20,40,14], j:[24,42,22], z3:[200,60,64], o2:[26,84,40] }) };
   }
   return { boss_band: bossModel(band, 2200, 4, 1.05, 0.6), boss_claws: bossModel(claws2, 2200, 4, 1.05), boss_veil: bossModel(veil, 4600, 8, 1.1), boss_tyrant: bossModel(tyrant, 3600, 2, 1.05, 0.5), boss_drinker: bossModel(drinker, 3400, 3, 1.07, 0.5),
-    boss_unseen: bossModel(unseen, 3200, 4, 1.01), boss_shepherd: bossModel(shepherd, 3600, 4, 1.06, 1.8), boss_falls: bossModel(falls, 1800, 3, 1.05, 1.5), boss_crawl: bossModel(crawl, 3000, 4, 1.02, 0.5), boss_rook: bossModel(rook, 2000, 10, 1.12) };
+    boss_unseen: bossModel(unseen, 3200, 4, 1.01), boss_shepherd: bossModel(shepherd, 3600, 4, 1.06, 1.8), boss_falls: bossModel(falls, 1800, 3, 1.05, 1.5), boss_crawl: bossModel(crawl, 3000, 4, 1.08, 1), boss_rook: bossModel(rook, 2000, 10, 1.18, 2.3) };
 })());

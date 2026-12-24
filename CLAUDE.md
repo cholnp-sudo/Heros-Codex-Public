@@ -34,10 +34,10 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 19-models-level15b.js | The 12 giants and monsters of the level 15 tier, titan to emperorslime |
 | 19-models-level15c.js | The 12 magic folk and spirits, vampire to tengu, and the lich (reading skills only). With these, every companion is redrawn |
 | 19-models-bosses.js | The six weekly bosses in 16-bit: 64x64 on the boss screen, 48x48 in the camp (`n`). `lift` raises one above the trees, `fit` keeps it inside its picture. `bossAlive()` in 25 moves the big one |
-| 19-models-bosses2.js | The first four from the bounty board: `tower`, `lich`, `storms`, `deep`. |
+| 19-models-bosses2.js | The first ones from the bounty board: `tower`, `lich`, `deep` |
 | 19-models-bosses3.js, 4, 5 | The next 17, by place: Wildwood, Long Shore, Amber Dunes (3); Cinderlands, Frostgate, Thunder Peaks (4); Glowing Deep, Hollow Keep, Restless City (5) |
 | 19-model-parts.js | `BOSSKIT`: ready parts to draw a boss with (heads, wings, hands, swords, flames, fur, scales). The list of parts is at the top |
-| 19-models-boss-*.js | The other 93, one file for each place (peaks, ember, dunes, keep, wood, shore, frost, deep, city), made from those parts. A new boss is one function here plus a line in the return; `fit` and `sink` keep it inside its picture |
+| 19-models-boss-*.js | The other 94, one file for each place (peaks, ember, dunes, keep, wood, shore, frost, deep, city), made from those parts. A new boss is one function here plus a line in the return; `fit` and `sink` keep it inside its picture |
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations |
