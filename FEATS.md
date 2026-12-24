@@ -289,7 +289,7 @@ Only games the owner has really played go on this list. To ask about:
 - **Nintendo:** Ocarina of Time, Majora's Mask, Wind Waker, Super Mario Odyssey, Metroid, Pokémon, Animal Crossing, Luigi's Mansion.
 
 ## Titles
-**Waiting for the owner's yes.** One title for each of the 40 feats, in our own words instead of names from the games. None is used elsewhere in the app, and the longest is 22 characters.
+**Built** (approved by the owner). One title for each of the 40 feats, in our own words instead of names from the games. None is used elsewhere in the app, and the longest is 22 characters.
 
 | Item | Kind | Title |
 |---|---|---|
@@ -334,7 +334,7 @@ Only games the owner has really played go on this list. To ask about:
 | The Long Road Ring | Artifact | Bearer of Four Seasons |
 | The Amulet of the First Day | Artifact | Here Since Day One |
 
-Suggested: a title rises out of the chest with its item and joins the titles you can already pick on the Hero tab. Nothing is put on by itself. Chests opened before give their title too. The three achievements for earning 5, 10 and 15 titles keep counting only the titles they count now, so they stay as hard as they are.
+How they work: a title rises out of the chest with its item and joins the others on the Hero tab, in the colour of its kind. Nothing is put on by itself. Chests opened before give their title too. The three achievements for earning 5, 10 and 15 titles don't count these, so they stay as hard as they were.
 
 ## Things to know before building
 - **Written for six bosses:** some drafts still are. There are 120 now, so they need new numbers.
