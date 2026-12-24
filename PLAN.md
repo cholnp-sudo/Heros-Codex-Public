@@ -33,7 +33,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **Four tabs.** Friends is top left and Settings top right, on every page. Settings holds sound, backup, reset and updates.
   - **The tent** holds medals, the calendar, boss trophies, companions and achievements, and says what is new. It replaces the Trophies page.
 - **The trail, the war table and the new tent.**
-  - Nine places, each painted, starting in the Wildwood. A silver or gold week (Monday to Sunday, like the medals) puts the next one on the map. The camp only moves when you set out from the war table (owner's choice).
+  - Nine places, each painted, starting in the Wildwood. A silver or gold week (Monday to Sunday, like the medals) puts the next one on the map. Beating every boss in a place does so too, right away and once for each place (owner's choice), so nobody runs out of bosses. The camp only moves when you set out from the war table (owner's choice).
   - The war table in the tent unrolls a map: the continent takes on colour as you find places, bosses who are awake stand in theirs and move, a dotted road joins them. Setting out: the camp packs up, the scroll closes, and the wagon needs a day to a neighbour and two days for anything further. On the way the camp stands in the old pine valley.
   - **A beaten place rests**: no boss there for seven days after a win (only once you know two places). Every place has its own boss at the same time, and bosses never leave their place (owner's choice). A fight lasts seven days from the day you meet the boss, whatever the weekday (owner's choice). Once you arrive or land a hit you stay until it is beaten or the seven days are over. Win early and you can travel to the next fight at once. Plan the next stop on the map and the camp leaves by itself when the fight is over.
   - **Tougher and stronger**: each win in a place makes its next boss 5% tougher, up to 30%. From three days on, a streak adds 1.5% damage a day, up to 30%.
@@ -95,10 +95,9 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **Still retro:** the drawings are the same. Movement slides, doubles or drops whole rows of pixels.
 
 ## Questions for the owner
-1. Someone with decent weeks that never reach silver doesn't find a second place, and runs out of bosses after about four months. Should clearing a place also reveal the next one? (Suggested: yes.)
-2. The feats still to earn take about two screens in the tent. Fold those too?
-3. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
-4. Should the companion also move like this in the tent and on its own page?
+1. The feats still to earn take about two screens in the tent. Fold those too?
+2. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
+3. Should the companion also move like this in the tent and on its own page?
 
 ## Next (the owner picks; one feature at a time)
 - **The rest of the tune-up**: open from the saved copy instead of downloading the app each time. Needs extra care. The other parts are live.

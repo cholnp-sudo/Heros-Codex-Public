@@ -1,6 +1,6 @@
 // Offline support. VERSION is stamped by build.sh on every build.
 const PREFIX = 'hcp-';   // only touch this app's caches
-const VERSION = PREFIX + '2026.12.24-0806';
+const VERSION = PREFIX + '2026.12.24-1348';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './fonts/cinzel-latin.woff2', './fonts/roboto-condensed-latin.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

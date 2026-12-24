@@ -70,7 +70,7 @@ function tapTent(e){
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
   if(!unfound()) return ''; const w = weekNow(), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
-  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: a new place joins your map on Monday' : 'A silver or gold week, Monday to Sunday, finds the next place'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
+  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: a new place joins your map on Monday' : 'A silver or gold week, Monday to Sunday, finds the next place. So does beating every boss in a place'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
 const goWhen = () => 'as soon as you win, or when the seven days are over';
 function stopInfoHTML(id){
   const T = state.trail, p = stopById(id), P = onRoad(), here = !P && T.at===id;
