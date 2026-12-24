@@ -232,7 +232,7 @@ function compute(){
     if(hit.size >= 5) c.allSkillsDay = true;
     wkE += earned; wkP += possible;
     if(parseKey(k).getDay()===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
-    c.level = levelFromDays(uChar).level; if(!featLv.char && c.level>=FEAT.level) featLv.char = k; if(!featLv.skill && state.skills.some(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.skill)) featLv.skill = k;
+    c.level = levelFromDays(uChar).level; if(!featLv.char && c.level>=FEAT.level) featLv.char = k; if(!featLv.skill && state.skills.some(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.skill)) featLv.skill = k; if(!featLv.many && state.skills.filter(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.manyLv).length>=FEAT.many) featLv.many = k;
     c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
     c.maxLevelUps = Math.max(c.maxLevelUps, levelUps); c.maxWS = Math.max(c.maxWS, wsToday);
     for(const d of defs) if(!d.meta && !ach[d.id] && d.test(c)) ach[d.id] = k;
@@ -258,7 +258,7 @@ function compute(){
     if(petDates[who]){ const as = id => ({ id, lv:loyaltyLevel(loyalty[id]||0) }); days[k].ally = as(who); days[k].pals = partyOn(k).filter(id=>id!==who && petDates[id]).map(as); }   // who fought beside you, as loyal as they were that morning
     const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
   const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
-  res.boss = bossState(days, today); res.feats = featDates(days, weeks, start, today, featLv); res.camp = campState(days, cur, earnedE + res.boss.hoards, today);
+  res.boss = bossState(days, today); { const F = featDates(days, weeks, start, today, Object.assign(featLv, { hero:uChar, skills:state.skills.map(s=>uSkill[s.id]||0), stars:res.sky.lit }), res.sky.n===SKY.length ? Object.values(skyDone).sort().pop().replace(SKY_OLD, today) : ''); res.feats = F.dates; res.far = F.far; res.backFrom = F.back; } res.camp = campState(days, cur, earnedE + res.boss.hoards, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.

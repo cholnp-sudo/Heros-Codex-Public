@@ -47,7 +47,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 26-relics.js | Boss relics: `GEAR` pieces, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; relics are counted from boss wins |
 | 27-vow.js | The morning oath, still called vow in the code and the save: `VOW` numbers, card, screen, wax seal |
 | 28-stars.js | Star map: `SKY` constellations and gifts. `skyOn(id, day)` says whether a gift counts that day. Stars come from gold days in `compute()` |
-| 29-feats.js | Feats of strength: `FEAT` numbers, `FEATS` names and stories, `featDates()` works out the day each was done, `claimFeats()` keeps it and drops a chest, `openChest()` is the opening, `featsHTML()` the haul in the tent. `state.feats`: `won` (the day) and `open` (chests opened) |
+| 29-feats.js | Feats of strength: `FEAT` numbers, `FEATS` names, what to do and stories, `RANKS` (uncommon to artifact), `featDates()` works out the day each was done and how far along the others are, `farOf()` puts that into words, `claimFeats()` keeps it and drops a chest, `openChest()` is the opening, `featsHTML()` the haul in the tent. `state.feats`: `won` (the day) and `open` (chests opened) |
 | 29-road.js | The road back: welcome and three lanterns after days away |
 | 29-tales.js | Stories: `TALES` text, endings and keepsakes, `taleDays()` |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
@@ -61,7 +61,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 59-war-table.js | `WAR` draws the map, wagon and small tent. `trailSheet()` is the map screen, `breakCamp()` setting out, `arrive()` arriving |
 | 57-displays.js | `SLOTS`: what is on show in the tent. `displayThings()` lists what can be: add new kinds there |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
-| 55-feat-items.js | `FEAT_ART`: the items for feats of strength and their chest. A new feat needs a line in `FEATS`, its day in `featDates()` and a drawing here, at most 32x40 |
+| 55-feat-items.js, 55-feat-more.js | `FEAT_ART`: the items for feats of strength and their chest. A new feat needs a line in `FEATS`, its day and how far along it is in `featDates()`, and a drawing here, at most 32x40 |
 | 55-items.js | `ITEMS({ id })`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a drawing here |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the top corners (`cornersHTML()`), the campfire canvas (`Camp`), sparks, sound, celebrations. In `Camp`, `AT` says where each place stands (132 art pixels high); `whatAt()` says what a tap hit, `poke()` makes it answer |
 | 57-tent.js | `Tent`: the picture inside the tent. `whatAt()` says what a tap hit |

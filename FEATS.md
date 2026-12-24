@@ -1,7 +1,51 @@
 # Feats of strength: items, titles and draft feats
 
-The first eight are built, in `src/app/29-feats.js`, under our own names: the well-done steak, the Joker, the Ghost mask, the old nail, the marshmallow, the wolf medallion, Hornet's needle and the Master Sword. `PLAN.md` says how it works and what was decided. This file is the running list: **add a game, item or feat here whenever the owner names one.** No personal details: this file is public.
+**40 are built**, in `src/app/29-feats.js`, under our own names and with our own drawings. `PLAN.md` says how they work and what was decided. The tables further down are the ideas they came from: the numbers in the app are the ones that count. **Add a game, item or feat here whenever the owner names one.** No personal details: this file is public.
 
+| Built | Kind | In the spirit of |
+|---|---|---|
+| The Laughing Card | Uncommon | Balatro |
+| The Homemade Mask | Uncommon | Spider-Man |
+| The Quiet Giraffe | Uncommon | The Last of Us |
+| The Grappling Hook | Uncommon | Monster Hunter Wilds |
+| The Perfect Roast | Uncommon | Monster Hunter: World |
+| The Stormwalker’s Mask | Uncommon | Ghost of Tsushima |
+| The Three Banners | Uncommon | Three Houses |
+| The Pink Flamingo | Uncommon | Grand Theft Auto VI |
+| The Painter’s Armband | Rare | Expedition 33 |
+| The Patient Blade | Rare | Sekiro |
+| The Stubborn Flame | Rare | Nightreign |
+| The Coiled Ring | Rare | Slay the Spire 2 |
+| The Horned Helm | Rare | Skyrim |
+| The Helm of Dusk | Rare | Twilight Princess |
+| The Battle Bread | Rare | Expedition 33 |
+| The Key to Everywhere | Rare | Borderlands |
+| The Good Teacup | Rare | Three Houses |
+| The Riddle Stone | Rare | Baldur's Gate 3 |
+| The Last Marshmallow | Exquisite | Outer Wilds |
+| The Broken Halo | Exquisite | Elden Ring |
+| The Moonlit Staff | Exquisite | Hades II |
+| The Victor’s Laurel | Exquisite | Fortune's Weave |
+| The Star in the Cage | Exquisite | Outer Wilds |
+| The Old Guitar | Exquisite | The Last of Us |
+| The Unreadable Scroll | Exquisite | Skyrim |
+| The Jar of Glowflies | Exquisite | Monster Hunter: World |
+| The Axe That Comes Back | Exquisite | God of War |
+| The Sunken Hourglass | Exquisite | Phantom Hourglass |
+| The Traveler’s Journal | Legendary | Red Dead Redemption 2 |
+| The Thousandth Seed | Legendary | Breath of the Wild |
+| The Old Slate | Legendary | Tears of the Kingdom |
+| The First Blade | Legendary | Hollow Knight |
+| The Blade of Many Blades | Legendary | Terraria |
+| The Humming Medallion | Legendary | The Witcher 3 |
+| Needle and Silver Thread | Legendary | Silksong |
+| The Sword That Waited | Artifact | Breath of the Wild |
+| The Paper Crown | Artifact | RuneScape |
+| The Spear of Many Rings | Artifact | God of War Ragnarök |
+| The Long Road Ring | Artifact | The Lord of the Rings |
+| The Amulet of the First Day | Artifact | Oblivion |
+
+## Before adding more
 - **Everything here is a draft.** The owner picked the games, Hornet's needle, the Artifact, and "every goal met for 10 weeks straight". The other items and all the pairings are suggestions.
 - ★ marks the suggested pick if a game gets only one item.
 - **Level:** 1 is a strong month or so. 2 is a season of effort. 3 is once in a lifetime.
@@ -248,8 +292,7 @@ Only games the owner has really played go on this list. To ask about:
 Earned with an item and worn under the hero's name. Drafts: Tarnished, Dragonborn, One-Armed Wolf, Nightfarer, Hunter of the Fifth Fleet, Ring-bearer, Hero of the Wild, Knight of Hallownest, Hearthian, The Professor, Protector of Pharloom, Princess of the Underworld or Prince of it, Ghost of Sparta, Outlaw, White Wolf, Expeditioner, High Roller, Hero of Kvatch, Vault Hunter, Champion of Cyrodiil, The Ghost, Friendly Neighbor.
 
 ## Things to know before building
-- **Next:** the other ★ items, in batches, as with companions.
-- **Written for six bosses:** there are 120 now, so "collect every boss trophy", "beat every weekly boss at least 3 times", "beat all 6 bosses in a row" and "beat Cinderjaw 3 times" need new numbers.
+- **Written for six bosses:** some drafts still are. There are 120 now, so they need new numbers.
 - **How long levels take** (full days, streak bonus included): level 10 about 4 months, 12 about 5, 15 about 8, 20 about 14, 25 about 21, 30 about 29.
 - **Two drafts overlap with achievements** the app already has: "The Gilded" (30 gold days) and "Year of the Hero" (a quest every day for a year). A feat could add the item to the same moment.
 - **Some need new counting:** minutes on a quest, a date chosen by the owner, skills grouped by theme, best weeks in a row. The rest can be worked out from the log and what is saved.

@@ -4,7 +4,7 @@
 // lamps: [x, y, radius] of a glow after dark. flag and stack: where the moving flag and smoke start. Painted into the scene by stamp() in 55.
 const BUILD = (()=>{
   const COL = { red:[188,54,44], cream:[232,204,152], blue:[70,94,170], gold:[226,176,80], wood:[150,98,58], stone:[142,140,154], iron:[88,94,116], soil:[134,90,60], leaf:[88,160,68], straw:[222,180,92], pump:[228,122,42], berry:[214,60,60], sun:[246,200,74], white:[240,236,228], dim:[46,22,24], hot:[255,150,56],
-    moss:[104,142,74], ice:[104,206,232], bone:[214,202,172], steel:[176,192,196], violet:[126,96,160], ash:[92,92,112], coral:[226,92,70], storm:[238,200,90], teal:[95,235,214], pink:[214,130,240], ink:[120,108,100], green:[104,186,96], sky:[96,156,232], meat:[186,96,50], navy:[54,62,140] };
+    moss:[104,142,74], ice:[104,206,232], bone:[214,202,172], steel:[176,192,196], violet:[126,96,160], ash:[92,92,112], coral:[226,92,70], storm:[238,200,90], teal:[95,235,214], pink:[214,130,240], ink:[120,108,100], green:[104,186,96], sky:[96,156,232], meat:[186,96,50], navy:[54,62,140], rose:[246,128,158] };
   const { mix } = Scenery, DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(x=>(x+.5)/16-.5);
   const tone = (m, i) => i<0 ? mix(COL[m],[14,8,14],.86) : mix(COL[m], ...[[[34,16,52],.62],[[44,18,56],.38],[[60,24,50],.16],[[255,236,190],.05],[[255,240,196],.3],[[255,248,220],.56]][i]);
   const rnd = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); }, lerp = (a,b,t)=>a+(b-a)*t;
