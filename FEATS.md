@@ -14,7 +14,7 @@ The first eight are built, in `src/app/29-feats.js`, under our own names: the we
 ### Hollow Knight
 | Item | Why it matters | Draft feat | Level |
 |---|---|---|---|
-| ★ The old nail | The plain blade you start with and keep making better | Take one skill from level 1 to level 20 | 2 |
+| ★ The old nail | The plain blade you start with and keep making better | Take one skill from level 1 to level 12 | 2 |
 | The delicate flower | One hit and it breaks, so you carry it with care | 14 perfect days in a row | 2 |
 | A rescued grub in its jar | Small good deeds that add up | Complete 100 side quests | 2 |
 

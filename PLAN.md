@@ -38,9 +38,10 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
   - **Weak to and resists**: 20% more and 10% less damage, by attribute. All 120 bosses have theirs in `BOSSES.md`.
   - **On display**: two plaques, three cubbies in the bookcase and a pedestal. You choose from boss trophies, tomes and decorations. Artifacts will join them.
 - **All 120 bosses.** Every boss of `BOSSES.md` is drawn, 13 or 14 in each place, always our own version with its own name and look. Each has a trophy, a relic and its own weakness, and the posters only show who lives there. The book of bosses goes place by place, yours first; places not found yet keep theirs secret. The owner found some of them a little rough: twelve were redrawn bigger and clearer (one big shape, a big face, few thin pieces). More on request.
+- **Feats of strength, the first eight.** A chest falls into the camp when you do something truly impressive, and the item inside joins the trophy haul in the tent. Details further down.
 
 ## Next (the owner picks; one feature at a time)
-1. **More feats of strength.** The first eight are built (see below, on a branch until the owner puts them online). The others follow in batches from `FEATS.md`, picked with the owner. Titles that come with an item are still an idea.
+1. **More feats of strength.** The first eight are live (see below). The others follow in batches from `FEATS.md`, picked with the owner. Titles that come with an item are still an idea.
 2. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
 3. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
 4. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
@@ -54,15 +55,15 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - The tests take about 90 seconds, mostly for the same reason, so they gain too.
 - **First round done** with the new bosses: working out one frame costs about a third less, and all pictures are exactly the same as before.
 
-## Feats of strength in detail (first eight built, waiting for the owner's go to put them online)
+## Feats of strength in detail (first eight live)
 One-of-a-kind items for doing something truly impressive, once. They sit above achievements (many, some easy) and boss relics (earned again and again).
 
-- **The first eight** (owner's choice): the roast (7 perfect days in a row), the card (double your best day), the mask (a week away, then a gold week), the first blade (a skill from level 1 to 20), the marshmallow (a quest 100 days in a row), the medallion (25 bosses), the needle (every goal met for 10 weeks straight), the sword (level 30).
+- **The first eight** (owner's choice): the roast (7 perfect days in a row), the card (double your best day), the mask (a week away, then a gold week), the first blade (a skill from level 1 to 12), the marshmallow (a quest 100 days in a row), the medallion (25 bosses), the needle (every goal met for 10 weeks straight), the sword (level 30).
 - **The moment** (asked for by the owner): a chest falls into the camp, lands with a thump and glows until you tap it. It shakes, bursts open in light, and the item rises out with its name, the feat, its date and its story. Several chests wait in a pile and open one by one. The chest is night blue with a star, so it can't be mistaken for the boss hoard. With movement turned off on the phone, it opens without the shaking.
 - **The haul** is in the tent. Items can also stand in the display places. Before you earn one you see a dark shape and a hint, never a countdown.
 - **Agreed with the owner:** feats already done count, with their real dates. Shields and rest days make a run wait: they never end it and never count for it. Our own drawings and names only. An item is kept for good, even if a quest is un-ticked later.
 - **Settled while building:** doubling your best day only counts after 14 days with something done. "Every goal" is every daily quest due that day and every weekly quest as often as planned, Monday to Sunday; any step of a quest with steps counts. The gold week can come any time after the week away.
-- **To decide with the owner:** level 20 in a skill takes about 14 months of full days, and level 30 about two and a half years. The first was meant to be a season of effort: level 12 would be about five months.
+- **How long the level feats take:** level 12 in a skill is about five months of full days (owner's choice, instead of level 20 at 14 months), and level 30 about two and a half years.
 
 **The running list is in `FEATS.md`.** Some drafts there were written for six bosses and need new numbers now that there are 120. Add to it whenever the owner names something.
 

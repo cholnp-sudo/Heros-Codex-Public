@@ -940,7 +940,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0249';
+const APP_VERSION = '2026.12.24-0254';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -8366,7 +8366,7 @@ function skyNews(){
 // Something truly impressive, done once, earns a one of a kind item. A chest drops into the camp and waits there until you tap it. The item then stays in the tent, with the day the feat was done.
 // Everything is worked out from the log in featDates(), so what you did before this existed counts too. FEATS.md holds the ideas for more: a new feat needs a line in FEATS, its day in featDates() and a drawing in 55-feat-items.
 // Shields and rest days make a run wait: they never end it and never count for it. hint is all you see before you earn it: no countdown.
-const FEAT = { perfect:7, best:2, known:14, away:7, skill:20, days:100, bosses:25, weeks:10, level:30 };   // known: days with something done before a best day can be doubled
+const FEAT = { perfect:7, best:2, known:14, away:7, skill:12, days:100, bosses:25, weeks:10, level:30 };   // known: days with something done before a best day can be doubled
 const FEATS = [
   { id:'roast', name:'The Perfect Roast', feat:`${FEAT.perfect} perfect days in a row`, hint:'A whole week, done just right', story:'Turned by hand over a low fire, night after night, and lifted off at exactly the right moment. Nobody has ever managed it by accident.' },
   { id:'card', name:'The Laughing Card', feat:'Doubled your best day ever', hint:'One day, twice as big as any before it', story:'It was not in the deck when you sat down. It turned up on the day you doubled everything, and it has been laughing since.' },
