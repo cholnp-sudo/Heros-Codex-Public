@@ -48,7 +48,7 @@ function boardSheet(){
     ${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
     <div class="field book120">${lrow('Book of bosses', '', `${got} of ${BOSSES.length} beaten`)}${bookHTML(X)}</div>
-    ${how(c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at), 'Every boss you beat gets a page in the book. Tap one there to visit it.')}
+    ${how(c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at))}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
     root.querySelectorAll('[data-fight]').forEach(el=>el.onclick = ()=>chooseBoss(el.dataset.fight));
@@ -66,7 +66,7 @@ function bossPage(id){
 const boardPic = () => findArt({ id:'board' }, 56);
 function boardBannerHTML(){
   const c = bountyNow(), N = c && c.id && bossById(c.id);
-  return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? onRoad() ? 'The camp is on the road' : cleared(state.trail.at) ? 'Everyone here is beaten' : R.boss.quiet || R.boss.restNext===state.trail.at ? 'This place is resting' : 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes ${whenDay(R.boss.nextDay)}` : 'The next posters are up' : N ? 'You can still change your mind' : 'Choose who you fight next'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
+  return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? onRoad() ? 'The camp is on the road' : cleared(state.trail.at) ? 'Everyone here is beaten' : R.boss.quiet || R.boss.restNext===state.trail.at ? 'This place is resting' : 'Posters and the book of bosses' : c.next ? N ? `${N.name} comes ${whenDay(R.boss.nextDay)}` : 'The next posters are up' : N ? 'You can still change your mind' : 'Choose who you fight next'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
 }
 /* ---- Trophies on a pole beside the tent, drawn in 55-items ---- */
 const mountPole = gift => ({ id:'mount-'+gift, at:[.965,92] });

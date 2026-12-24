@@ -65,7 +65,7 @@ function monthLine(X){
   if(X.bosses.length) return `${X.bosses[0].def.name} came to your camp and left without a trophy. You kept it.`;
   if(X.to>X.from) return `You began it at level ${X.from}. ${X.over ? `You left it at level ${X.to}.` : 'That is already behind you.'}`;
   if(X.active<8) return 'A quiet month. The fire was glad every time you came by.';
-  return 'Small things, done again and again. That is how camps like this get built.'; }
+  return 'Small things, done again and again.'; }
 const petTile = q => `<div class="got">${petArt(q, 56)}<span>${esc(petNick(q) || q.name)}</span><small>Companion</small></div>`;
 function recapHaul(X, max){
   const L = [...X.feats.map(f=>`<div class="got">${featArt(f.id, 56)}<span>${f.name}</span><small>Feat of strength</small></div>`), ...X.bosses.map(b=>`<div class="got">${sprSVG('boss_'+b.def.id, { width:56 })}<span>${b.def.name}</span><small>Beaten</small></div>`), ...X.pets.map(petTile), ...X.keeps.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>Story finished</small></div>`), ...X.finds.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>From a trip</small></div>`)];

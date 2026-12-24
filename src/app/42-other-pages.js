@@ -81,7 +81,6 @@ function viewTrophies(){
       <span class="label">${esc(MON[parseKey(calStart).getMonth()]+' '+parseKey(calStart).getDate())} \u2013 ${esc(MON[parseKey(addDays(calStart,34)).getMonth()]+' '+parseKey(addDays(calStart,34)).getDate())}</span>
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
-    <p class="hint" style="margin:0;text-align:center">Tap a day to see how it went.</p>
     ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}</div>`;
   return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
@@ -126,7 +125,6 @@ function tomeHTML(){
     ${unitRows ? `<div class="label sub">Totals</div><div class="stats">${unitRows}</div>` : ''}
     <div class="label sub">Skills</div>
     <div>${state.skills.map(skillBlock).join('') || '<p class="hint">No skills yet.</p>'}</div>
-    <p class="hint" style="margin:0;text-align:center">Tap a skill to see each of its quests.</p>
   </div></details>`;
 }
 function viewHero(){
@@ -141,7 +139,7 @@ function viewHero(){
   ${foldHTML('skills','skills','Skills', state.skills.length, ()=>`<div class="mlist">${skillRows}</div><button class="btn block" data-act="new-skill">Add a skill</button>`)}</div>
   <button class="btn primary block" data-act="ideas">Add a quest</button>
   <div class="rule">Companion, card and conditions</div>
-  <div class="folds">${foldHTML('companion','paw','Who travels with you', esc(currentCompanion() ? shortName(currentCompanion().id) : 'Nobody'), ()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
+  <div class="folds">${foldHTML('companion','paw','Traveling companion', esc(currentCompanion() ? shortName(currentCompanion().id) : 'Nobody'), ()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
     if(!owned.length) return `<p class="hint" style="margin:0;text-align:center">No companions yet. Your next arrives when a skill or ability reaches level 5, or by a lucky shiny drop on any quest. Once you have one, choose it here to show it on your Quests page.</p>`;
     return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })}
   ${foldHTML('badges','star','Friend card badges', `${(state.profile.showcase||[]).filter(id=>R.ach[id]).length} of 3`, ()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);

@@ -76,10 +76,10 @@ function taskSheet(id, preset){
     <div class="field"><div class="seg seg3" role="group" aria-label="How often"><button type="button" id="f-daily">Daily</button><button type="button" id="f-weekly">Weekly</button><button type="button" id="f-side">Side quest</button></div>
       <span class="hint" id="f-cad-hint"></span></div>
     <div class="field" id="f-days-wrap">${lrow('Which days','f-days-note')}<div class="seg seg7">${WEEK.map(d=>`<button type="button" data-wd="${d}" aria-label="${DAY_NAMES[d]}">${DAY_NAMES[d][0]}</button>`).join('')}</div>
-      <span class="hint" id="f-days-hint">Resting on the other days never breaks a streak.</span></div>
+      <span class="hint" id="f-days-hint">Days off don’t break a streak.</span></div>
     <div class="field" id="f-pw-wrap">${lrow('Times a week','f-pw-note')}<div class="seg seg7">${[1,2,3,4,5,6,7].map(n=>`<button type="button" data-pw="${n}">${n}</button>`).join('')}</div></div>
     ${switchRow('f-rep', t.repeat, 'Repeatable', 'It stays on your board, so you can do it again any day.')}
-    <div class="field" id="f-size-wrap">${lrow('How big is it?','f-size-note')}<div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
+    <div class="field" id="f-size-wrap">${lrow('Size','f-size-note')}<div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
     <details class="unfold" id="f-more" ${type==='tiers'?'open':''}><summary><b>More options</b><span id="f-more-note"></span>${svg('right')}</summary><div class="unfolded subform">
       <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once">Checkbox</button><button type="button" id="f-tiers">Bubbles</button></div>
         <span class="hint" id="f-type-hint"></span></div>
@@ -110,7 +110,7 @@ function taskSheet(id, preset){
       if(type==='tiers'){ const A = amounts(); if(A.length) balancedTiers(Object.assign(d, {tiers:A})).forEach(x=>{ q('#f-xp'+x.i).textContent = x.xp; xp = Math.max(xp, x.xp); }); }
       else xp = balanced(d).xp;
       q('#f-size-wrap').hidden = timed;
-      q('#f-type-hint').textContent = type==='once' ? 'Done or not done.' : timed ? 'Each amount earns what its time is worth.' : 'More done, more XP. The biggest one is the most it gives in a day.';
+      q('#f-type-hint').hidden = type==='once'; q('#f-type-hint').textContent = type==='once' ? '' : timed ? 'Each amount earns what its time is worth.' : 'More done, more XP. The biggest one is the most it gives in a day.';
       root.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.size===sz));
       q('#f-worth').innerHTML = xp ? `${type==='tiers'?'<small>up to</small> ':''}${xp} <small>XP</small>` : '';
       q('#f-size-note').textContent = (one ? SIDE_HINT : SIZE_HINT)[sz].replace(/\.$/,'');

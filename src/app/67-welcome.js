@@ -5,10 +5,10 @@ const welcomeQuests = () => WELCOME_IDEAS.map(([id,name])=>{ const s = state.ski
 function welcomeSheet(){
   let page = 0, pet = 'p_cat', name = ''; const L = welcomeQuests(), picked = new Set(), sprite = () => STARTERS.find(x=>x[0]===pet)[1];
   const P = [
-    { kick:'Hero’s Codex', title:'A new story begins', html:()=>`<p>Do good things in real life and tick them off here. You grow stronger, and so does this little camp.</p>
-      <div class="field"><label for="f-wname">What is our hero called?</label><input id="f-wname" class="bigname" placeholder="Your name" maxlength="40" value="${esc(name)}" autocomplete="off"></div>`, next:'Next' },
-    { kick:'Your first companion', title:'Who travels with you?', html:()=>`<div class="starters">${STARTERS.map(([id,sp,n])=>`<button type="button" class="starter ${id===pet?'sel':''}" data-starter="${id}" aria-pressed="${id===pet}">${sprSVG(sp,{width:96})}<span>${n}</span></button>`).join('')}</div><p>Many more will find you on the way. One of them is still in that egg.</p>`, next:'Next' },
-    { kick:'Your first quests', title:'Where do you start?', html:()=>`<p>Tap two or three you would like to do every day. You can change them any time, and write your own.</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
+    { kick:'Hero’s Codex', title:'A new story begins', html:()=>`<p>Do good things in real life. Your hero and your camp grow with you.</p>
+      <div class="field"><label for="f-wname">Name your hero</label><input id="f-wname" class="bigname" placeholder="Your name" maxlength="40" value="${esc(name)}" autocomplete="off"></div>`, next:'Next' },
+    { kick:'Hero’s Codex', title:'Choose a companion', html:()=>`<div class="starters">${STARTERS.map(([id,sp,n])=>`<button type="button" class="starter ${id===pet?'sel':''}" data-starter="${id}" aria-pressed="${id===pet}">${sprSVG(sp,{width:96})}<span>${n}</span></button>`).join('')}</div><p>Many more will find you on the way. One of them is still in that egg.</p>`, next:'Next' },
+    { kick:'Hero’s Codex', title:'Your first quests', html:()=>`<p>Pick two or three for every day. You can change them later.</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
   ];
   const begin = ()=>{
     state.met = 1; state.profile.name = name.trim().slice(0,40); state.profile.starter = pet; setCompanion(pet);

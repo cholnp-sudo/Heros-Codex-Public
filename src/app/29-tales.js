@@ -15,7 +15,7 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
         ['Into the Wind','yeti','The wind takes your matches, then your hat. Halfway up, something huge and white is sitting beside a dead lamp. It has been trying to light it with two stones and has got very good at being patient. You show it how. It carries the ladder the rest of the way.'],
         ['The Light on the Pass','wisp','On the last night you light the last lamp, right at the top. Far below, a line of travelers stops, turns, and starts walking toward it. The wisp settles into the glass and stays there. It leaves you a lamp of your own, the kind no storm can put out.'] ] },
       { id:'paperlights', pick:'Down to the village', name:'Paper lanterns', at:[.77,128], pages:[
-        ['Closed Doors','sheep','The first night, one curtain moves. The second night, somebody has left a jar of oil on a step. By the end of the week an old sheep is knitting under the lamp by the well, because, she says, the light is better out here. It isn’t the light. It’s that other people are there.'],
+        ['Closed Doors','sheep','The first night, one curtain moves. The second night, somebody has left a jar of oil on a step. By the end of the week an old sheep is knitting under the lamp by the well, because, she says, the light is better out here. She has an excellent lamp at home.'],
         ['Every Window','gnome','You light the last lamp and turn around, and there is a candle in every window behind you. Somebody has brought a table out. Somebody has brought a drum. The children have made paper lanterns, far too many, so you take a string of them home. The wisp is in the red one.'] ] } ] },
   { id:'giant', name:'The Sleeping Giant', art:'rockgolem', tint:'104,186,112', blurb:'The river has stopped. Something very large is lying in it.',
     pages:[
@@ -84,14 +84,14 @@ function taleSheet(){
   if(tale()) return taleNowSheet(); const L = taleQuestList();
   openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Build a habit in three weeks</h2>
     <p style="margin:0">Pick the one habit you most want to become second nature. A story opens as you keep it, and at the end you get a keepsake for your camp.</p>
-    ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t set you back. The story waits for you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
+    ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t count against you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
     ${L ? `<div class="field"><span class="label">Which habit?</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
     ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>pickTale(b.dataset.tq)); });
 }
 function pickTale(quest){
   const t = state.tasks.find(x=>x.id===quest), D = state.tales.done;
-  openSheet(`<div class="label" style="color:var(--gold)">${esc(t.name)}</div><h2>Which story goes with it?</h2>
+  openSheet(`<div class="label" style="color:var(--gold)">${esc(t.name)}</div><h2>Choose a story</h2>
     ${TALES.map(T=>{ const e = T.ends.filter(x=>D[x.id]).length; return `<button type="button" class="book" data-tale="${T.id}" style="--tint:${T.tint}">${sprSVG(T.art,{width:72})}<span class="vm"><b>${T.name}</b><small>${T.blurb}</small><small style="color:var(--gold)">${e ? `${e} of 2 endings found` : 'Two endings'}</small></span></button>`; }).join('')}
     <button class="btn block" id="f-cancel">Back</button>`, root=>{
     root.querySelector('#f-cancel').onclick = taleSheet;
@@ -102,7 +102,7 @@ const builtHTML = () => state.tales.built.length ? `<div class="field"><span cla
 const keepsHTML = got => got ? `<button class="btn gold block" data-act="decorate">Keepsakes from stories · ${got} of ${KEEPS.length}</button>` : `<p class="hint" style="margin:0;text-align:center">Every ending leaves a keepsake for your camp.</p>`;
 // Another quest carries the tale on, when the first one is gone or no longer fits.
 function pickTaleQuest(){
-  openSheet(`<div class="label" style="color:var(--gold)">${tale().name}</div><h2>Which habit carries it on?</h2><p style="margin:0">The chapters you have read and the days so far stay.</p>
+  openSheet(`<div class="label" style="color:var(--gold)">${tale().name}</div><h2>Choose a quest</h2><p style="margin:0">The chapters you have read and the days so far stay.</p>
     <div class="vowlist">${taleQuestList()}</div><button class="btn block" id="f-cancel">Back</button>`, root=>{
     root.querySelector('#f-cancel').onclick = taleSheet;
     root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>{ mutate(()=>{ if(state.tales.now.quest!==b.dataset.tq){ taleLetGo(); state.tales.now.quest = b.dataset.tq; } }); closeSheet(); });
