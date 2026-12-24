@@ -75,7 +75,7 @@
 .ideaslink{align-self:flex-start;min-height:44px}
 
 /* The big companion picture stands clear of the text under it. */
-.petpet{height:204px}
+.petpet{height:204px;flex:none}.petcv{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);image-rendering:pixelated;pointer-events:none}
 
 /* Pixel icons (11-icons.js). Sizes are steps of 5.333px, so one art pixel is a whole number of screen pixels on an iPhone: 16, 21.333, 26.667, 32. */
 .pxi{display:block;flex:none;width:16px;height:16px}
@@ -192,7 +192,7 @@ button.fighter:active{transform:translateY(2px)}
 .rar1{--rar:#86d070;--rag:134,208,112}.rar2{--rar:#72b4ff;--rag:114,180,255}.rar3{--rar:#c794ff;--rag:199,148,255}.rar4{--rar:#ffb545;--rag:255,181,69}.rar5{--rar:#ff7a66;--rag:255,122,102}
 .rarity{color:var(--rar)}.k-feat .rarity{font-weight:700;font-size:16px}.k-feat .what{color:var(--rar)}
 .haul .got{border-color:var(--rar);background:radial-gradient(circle at 50% 38%,rgba(var(--rag),.24),rgba(var(--rag),.03) 70%);cursor:pointer}.haul .got b{color:var(--rar)}.haul .got:active{transform:translateY(2px)}
-.shades{display:grid;gap:10px;margin-top:12px}.shades p{margin:0;text-align:center}.shades h3{margin:4px 0 0;display:flex;justify-content:space-between;font-size:16px;color:var(--rar)}.shades h3 small{font-size:14px;font-weight:400;color:var(--muted)}
+.toearn{margin:12px 0 8px;text-align:center}
 .shades>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.shades button{position:relative;display:grid;place-items:center;padding:10px 0 13px;border:1px solid rgba(var(--rag),.34);background:var(--inset);cursor:pointer}.shades button:active{transform:translateY(2px)}
 .shades i{position:absolute;left:0;bottom:0;height:3px;width:var(--far);background:var(--rar)}.farbar .bar>*{background:var(--rar)}
 .vow.chestbar{border-color:#6f8ce0;background:linear-gradient(180deg,#232a5c,#171a3a)}.chestbar>svg{flex:none}
@@ -234,7 +234,7 @@ button.fighter:active{transform:translateY(2px)}
 .fold{border:1px solid var(--line);background:var(--inset)}
 .fold>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;cursor:pointer;list-style:none;font-size:15px}
 .fold>summary::-webkit-details-marker{display:none}
-.fold>summary b{flex:1}.fold>summary span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
+.fold>summary b{flex:1}.fold>summary>span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
 .fold>summary svg:last-child{color:var(--muted);transition:transform .15s}.fold[open]>summary svg:last-child{transform:rotate(90deg)}
 .fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
 /* Small text buttons look small but are easy to hit: the area around them counts too. */

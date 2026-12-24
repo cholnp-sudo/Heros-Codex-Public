@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zjmvDbv/o1eK4BRq5QnNOMgf/56834VEZarLGGo5Ap8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aP2ti+Hgmw6+oQIni94tPIDWu/sOlIaNaH2M5ssqkl4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -517,8 +517,6 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .pet .ph{font-size:11px;color:var(--faint);line-height:1.25}
 .pet.got .ph{color:var(--muted)}
 .petpet{border:0;padding:0;cursor:pointer;position:relative;color:inherit}
-.petpet.wiggle svg{animation:petwiggle .45s ease}
-@keyframes petwiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.04)}75%{transform:rotate(6deg) scale(1.04)}}
 .petbubble{position:absolute;top:2px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:14px;background:var(--fg);color:var(--bg);font-weight:700;font-size:16px;white-space:nowrap;pointer-events:none;animation:petbub 1.1s ease forwards;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .petbubble::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--fg)}
 @keyframes petbub{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
@@ -815,7 +813,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .ideaslink{align-self:flex-start;min-height:44px}
 
 /* The big companion picture stands clear of the text under it. */
-.petpet{height:204px}
+.petpet{height:204px;flex:none}.petcv{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);image-rendering:pixelated;pointer-events:none}
 
 /* Pixel icons (11-icons.js). Sizes are steps of 5.333px, so one art pixel is a whole number of screen pixels on an iPhone: 16, 21.333, 26.667, 32. */
 .pxi{display:block;flex:none;width:16px;height:16px}
@@ -932,7 +930,7 @@ button.fighter:active{transform:translateY(2px)}
 .rar1{--rar:#86d070;--rag:134,208,112}.rar2{--rar:#72b4ff;--rag:114,180,255}.rar3{--rar:#c794ff;--rag:199,148,255}.rar4{--rar:#ffb545;--rag:255,181,69}.rar5{--rar:#ff7a66;--rag:255,122,102}
 .rarity{color:var(--rar)}.k-feat .rarity{font-weight:700;font-size:16px}.k-feat .what{color:var(--rar)}
 .haul .got{border-color:var(--rar);background:radial-gradient(circle at 50% 38%,rgba(var(--rag),.24),rgba(var(--rag),.03) 70%);cursor:pointer}.haul .got b{color:var(--rar)}.haul .got:active{transform:translateY(2px)}
-.shades{display:grid;gap:10px;margin-top:12px}.shades p{margin:0;text-align:center}.shades h3{margin:4px 0 0;display:flex;justify-content:space-between;font-size:16px;color:var(--rar)}.shades h3 small{font-size:14px;font-weight:400;color:var(--muted)}
+.toearn{margin:12px 0 8px;text-align:center}
 .shades>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.shades button{position:relative;display:grid;place-items:center;padding:10px 0 13px;border:1px solid rgba(var(--rag),.34);background:var(--inset);cursor:pointer}.shades button:active{transform:translateY(2px)}
 .shades i{position:absolute;left:0;bottom:0;height:3px;width:var(--far);background:var(--rar)}.farbar .bar>*{background:var(--rar)}
 .vow.chestbar{border-color:#6f8ce0;background:linear-gradient(180deg,#232a5c,#171a3a)}.chestbar>svg{flex:none}
@@ -974,7 +972,7 @@ button.fighter:active{transform:translateY(2px)}
 .fold{border:1px solid var(--line);background:var(--inset)}
 .fold>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;cursor:pointer;list-style:none;font-size:15px}
 .fold>summary::-webkit-details-marker{display:none}
-.fold>summary b{flex:1}.fold>summary span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
+.fold>summary b{flex:1}.fold>summary>span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
 .fold>summary svg:last-child{color:var(--muted);transition:transform .15s}.fold[open]>summary svg:last-child{transform:rotate(90deg)}
 .fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
 /* Small text buttons look small but are easy to hit: the area around them counts too. */
@@ -1095,7 +1093,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1348';
+const APP_VERSION = '2026.12.24-1435';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6810,7 +6808,7 @@ function featsHTML(){
   const own = new Set(featsOwned().map(f=>f.id)), n = chestsWaiting().length, got = FEATS.filter(f=>own.has(f.id)).sort((a,b)=>state.feats.won[b.id].localeCompare(state.feats.won[a.id]));
   return `<div class="rule">Feats of strength · ${own.size}/${FEATS.length}</div>${n ? `<button class="vow chestbar" data-act="feat-open">${findArt({ id:'feat-chest' }, 44)}<span class="vm"><b>${n>1 ? n+' chests are' : 'A chest is'} waiting</b><small>Something you did has earned this</small></span><em>Open${svg('right')}</em></button>` : ''}
   ${got.length ? `<div class="haul">${got.map(f=>`<button type="button" class="got rar${f.rank}" data-act="feat" data-id="${f.id}">${featArt(f.id, 88)}<b>${f.name}</b><small>${RANKS[f.rank]} · ${featShort(f.id)}</small></button>`).join('')}</div>` : ''}
-  ${got.length<FEATS.length ? `<div class="shades"><p class="hint">Tap one to see what it takes to earn it.</p>${RANKS.map((name,k)=>{ const L = FEATS.filter(f=>f.rank===k), left = L.filter(f=>!own.has(f.id)); return left.length ? `<h3 class="rar${k}">${name}<small class="num">${L.length-left.length}/${L.length}</small></h3><div class="rar${k}">${left.map(f=>`<button type="button" data-act="feat" data-id="${f.id}" aria-label="${f.name}, ${name}, not earned yet">${featArt(f.id, 56, true)}<i style="--far:${Math.round(farOf(f.id).part*100)}%"></i></button>`).join('')}</div>` : ''; }).join('')}</div>` : ''}`; }
+  ${got.length<FEATS.length ? `<p class="hint toearn">Still to earn. Tap one to see what it takes.</p><div class="folds">${RANKS.map((name,k)=>{ const L = FEATS.filter(f=>f.rank===k), left = L.filter(f=>!own.has(f.id)); return left.length ? foldHTML('feat-'+k, 'trophy', `<span class="rarity rar${k}">${name}</span>`, `${L.length-left.length} of ${L.length}`, ()=>`<div class="shades"><div class="rar${k}">${left.map(f=>`<button type="button" data-act="feat" data-id="${f.id}" aria-label="${f.name}, ${name}, not earned yet">${featArt(f.id, 56, true)}<i style="--far:${Math.round(farOf(f.id).part*100)}%"></i></button>`).join('')}</div></div>`) : ''; }).join('')}</div>` : ''}`; }
 // How far along a feat is, for its bar: part from 0 to 1, and the words. No words means there is nothing to count yet.
 function farOf(id){
   if(state.feats.won[id]) return { part:1, text:'Done' };
@@ -10172,6 +10170,32 @@ const Arena = (()=>{
   function strikeNow(){ lungeAt = performance.now(); act = null; idleAt = lungeAt+BOSS_BLOW+900; }
   return { mount, play, left, rest, strikeNow };
 })();
+/* ============ A companion that lives on a canvas: in the tent (57-tent.js) and on its own page (petSheet) ============ */
+// livingPet(def) moves, blinks, reacts in its own way (reactPose in 27) and sleeps at night, like the one in the camp. react(t): something nice happened. draw(g, t, x, y): x, y is the top left of its picture. busy(t): it is in the middle of a move, so draw more often.
+// up: false for one that never sleeps (it is out on a trip).
+function livingPet(def, up){
+  const look = petLook(def), F = modelPixels(def.sprite, look, 0), M = MODELS[def.sprite], move = moveOf(def.sprite), maxY = F.maxY, glow = look.shiny ? F.glowCol : look.aura, stars = look.shiny ? modelTwinkles(F) : [], cols = ALLY_SHOT[allyKind(def.id)], pics = []; let at = -1e9, big = 1, woke = -1e9;
+  const pic = (i, shut) => { const k = i*2+(shut ? 1 : 0); if(pics[k]) return pics[k]; const P = modelPixels(def.sprite, look, i); return pics[k] = pixelCanvas(P.out.concat(shut ? P.shut : P.open), MOD_N); };
+  const far = t => (t-at)/MOVE_MS[move], asleep = t => up!==false && far(t)>=1 && nightNow() && t-woke>BEDTIME.awake;
+  return { move, maxY, asleep, busy: t => far(t)<1,
+    react(t, k=1){ if(far(t)>=.55){ at = t; big = k; } woke = t; },   // a tap in the first half of a move doesn't start it again
+    draw(g, t, x, y){
+      const still = STILL.matches, s = still ? 1 : t/1000, q = still ? 2 : far(t), zzz = asleep(t), o = q<1 && q>=0 ? reactPose(move, q, big) : zzz ? still ? { grow:-6, wide:3 } : sleepPose(s) : {}, mid = x+MOD_N/2+(o.x||0), foot = y+maxY+1, high = o.y||0, a = o.alpha==null ? 1 : o.alpha;
+      const dot = (X,Y,c,A=1,w=1,h=1) => { if(A<=0) return; g.globalAlpha = Math.min(1,A); g.fillStyle = c; g.fillRect(Math.round(X),Math.round(Y),w,h); g.globalAlpha = 1; };
+      const oval = (X,Y,rx,ry,c,A) => { for(let j=-Math.floor(ry);j<=ry;j++){ const w = Math.round(rx*Math.sqrt(Math.max(0,1-(j/ry)**2))); if(w) dot(X-w, Y+j, c, A, w*2, 1); } };
+      if(a>0) oval(mid, foot+1, 16-Math.max(0,high)*.4, 2.2, '#000', .36*a); if(glow) for(const r of [19,14,9]) oval(mid, y+MOD_N*.53-high, r, r*.9, glow, .1*a);
+      const i = still ? 0 : Math.floor(((t%M.ms)/M.ms*(zzz ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES; drawPose(g, pic(i, zzz || o.shut || !still && s%5.3<.15), x, y, maxY+1, o);
+      stars.forEach(([X,Y],k)=>{ const v = still ? 1 : Math.sin(s*2.2+k*1.7); if(v>0) dot(x+X, y+Y-high, '#fff6b0', v); });
+      if(q<1) reactBits(dot, move, q, big, x+MOD_N/2, foot, cols); else if(zzz) drawZ(dot, x+MOD_N/2+9, y+8, s); } }; }
+
+// Its own page: it greets you when the page opens, and answers every tap. Four screen pixels for each of its own. The canvas is bigger than the button, so there is room to jump.
+const PAGE_PET = { w:72, h:68, z:4 };
+function petPortrait(box, def, up){
+  const { w, h, z } = PAGE_PET, cv = document.createElement('canvas'), g = cv.getContext('2d'), P = livingPet(def, up), y = h-P.maxY-6; let last = 0, seen = true, on = false; cv.className = 'petcv'; cv.width = w; cv.height = h; cv.style.width = w*z+'px'; cv.style.height = h*z+'px'; cv.setAttribute('aria-hidden','true');
+  const paint = t => { g.clearRect(0,0,w,h); P.draw(g, t, (w-MOD_N)/2, y); }, loop = t => { if(!cv.isConnected || !seen || STILL.matches){ on = false; return; } const fps = P.busy(t) ? 24 : 12; if(t-last >= 1000/fps-4){ last = t; paint(t); } nextPicture(loop, fps); }, start = () => { if(!on && seen && !STILL.matches){ on = true; requestAnimationFrame(loop); } };
+  box.innerHTML = ''; box.appendChild(cv); paint(performance.now()); start(); if(window.IntersectionObserver) new IntersectionObserver(L=>{ seen = L[L.length-1].isIntersecting; if(cv.isConnected) start(); }).observe(cv);
+  if(!P.asleep(performance.now())) setTimeout(()=>P.react(performance.now()), 260);
+  return { react(){ P.react(performance.now()); paint(performance.now()); } }; }
 /* ============ What you put on show in the tent ============ */
 // Six places: two plaques on the wall, three cubbies in the bookcase and a pedestal. You choose what goes where, and anything can go in any place it fits.
 // state.displays.slots: slot id -> thing id, or '-' for a place you keep empty. A place you never touched fills itself with something you own.
@@ -10301,8 +10325,9 @@ const Tent = (()=>{
     if(l>1) for(const [x0,x1] of [[4,cx-42],[cx+42,W-4]]) for(let x=x0;x<=x1;x++){ const y = EAVE+10+Math.round(Math.sin((x-x0)/(x1-x0)*3.14)*5); box(b,x,y,1,1,INK); if((x-x0)%9===4) lights.push([x,y+1]); }
     pedestal(b); const gx = W-Math.max(20,Math.round(W*.075)); put(b, ITEMS(forged().length ? gearStand() : { id:'hoard1' }), gx, FLOOR+30); spots.push({ id:'gear', x0:gx-14, y0:FLOOR+4, x1:gx+14, y1:FLOOR+34 }); table(b);
   }
-  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(pal && pal.k===k) return; pal = { k }; if(def) Object.assign(pal, { sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelPixels(def.sprite, petLook(def), 0).maxY }); }
-  function frame(i, shut){ const k = i+(shut ? 'z' : ''); if(pal.frames[k]) return pal.frames[k]; const P = modelPixels(pal.sprite, pal.look, i); return pal.frames[k] = pixelCanvas(P.out.concat(shut ? P.shut : P.open), MOD_N); }
+  // The companion says hello when you come in, and moves in its own way now and then (56-living-pet.js).
+  function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(!pal || pal.k!==k) pal = def ? Object.assign(livingPet(def), { k }) : { k }; }
+  const HELLO = 450, AGAIN = 16000; let hello = 0;
   const petAt = () => Math.max(20, Math.round(W*.13));
   function draw(t){
     const s = STILL.matches ? 0 : t/1000, cx = tableAt(); g.imageSmoothingEnabled = false; g.drawImage(bg,0,0);
@@ -10312,16 +10337,16 @@ const Tent = (()=>{
     const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glowing(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
     if(flag){ const [x,y] = flag, w = Math.sin(s*3)>0; box(g,x,y-11,1,11,INK); box(g,x+1,y-11,7,5,INK); box(g,x+1,y-10,6,1,'#f0604a'); box(g,x+1,y-9+(w?0:1),6,2,'#d2452f'); box(g,x+1,y-9+(w?1:0),2,1,'#f0604a'); box(g,x-1,y,3,1,'rgba(60,20,20,.5)'); }
     const sign = (x, y0) => { const y = y0+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,x-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }; if(trailNews()) sign(cx, TABLE-20); if(chapter) sign(chapter, 41);   // a chapter waits on the bookcase
-    if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; if(nightNow()){ drawPose(g, frame(0, true), x, y, pal.maxY, STILL.matches ? { grow:-6, wide:3 } : sleepPose(s)); drawZ((a,b,c,o=1,w=1,h=1)=>{ g.globalAlpha = Math.max(0,o); box(g,a,b,w,h,c); g.globalAlpha = 1; }, x+33, y+8, STILL.matches ? 1 : s); } else g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
+    if(pal && pal.draw){ if(!STILL.matches && t>=hello){ hello = t+AGAIN; if(!pal.asleep(t)) pal.react(t, .8); } pal.draw(g, t, petAt()-20, H-8-pal.maxY); }
     if(!STILL.matches) for(let i=0;i<9;i++){ const x = (rnd(i,1)*W+s*(1.5+rnd(i,2)*2))%W, y = 50+(rnd(i,4)*80+Math.sin(s*.4+i)*7); g.globalAlpha = .25+.2*Math.sin(s*.9+i*2); box(g,x,y,1,1,'#ffe9b8'); } g.globalAlpha = 1;   // dust in the lamplight
   }
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
-    if(chapter && inn(by('tale'),3)) return 'tale'; if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
-  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ on = false; return; } if(t-last < 1000/FPS-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, FPS); }
+    if(chapter && inn(by('tale'),3)) return 'tale'; if(inn(by('table'),2)) return 'table'; if(pal && pal.draw && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
+  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ on = false; return; } const fps = pal && pal.draw && pal.busy(t) ? 24 : FPS; if(t-last < 1000/fps-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, fps); }
   function start(){ if(!on && cv.isConnected && seen && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);   // it rests once you scroll past it
-  function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); seen = true; draw(performance.now()); start(); }
+  function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); seen = true; const t = performance.now(); if(t-last>1500) hello = t+HELLO; draw(t); start(); }
   window.addEventListener('resize', ()=>{ if(cv.isConnected) mount(); });
   return { mount, whatAt };
 })();
@@ -11229,9 +11254,10 @@ function petSheet(id){
     if(inp) inp.onkeydown = e=>{ if(e.key==='Enter') setName(inp.value); };
     const un = root.querySelector('#f-unname'); if(un) un.onclick = ()=>setName('');
     const pet = root.querySelector('#f-petpet');
-    if(pet) pet.onclick = e=>{
+    const live = pet && petPortrait(pet, p, !tripFor(p.id));
+    if(pet) pet.onclick = e=>{ live.react();
       const b = document.createElement('span'); b.className = 'petbubble'; b.textContent = PET_SOUNDS[Math.floor(Math.random()*PET_SOUNDS.length)];
-      pet.appendChild(b); pet.classList.remove('wiggle'); void pet.offsetWidth; pet.classList.add('wiggle'); setTimeout(()=>b.remove(), 1100);
+      pet.appendChild(b); setTimeout(()=>b.remove(), 1100);
       const k = todayKey(); state.petPets = state.petPets || {};
       if(!state.petPets[k]){ mutate(()=>{ state.petPets[k] = true; }, e); }   // 1 XP for the first pet of the day, never more
     };
@@ -11540,7 +11566,7 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, buildCard, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, buildCard, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
 
