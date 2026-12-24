@@ -964,7 +964,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0417';
+const APP_VERSION = '2026.12.24-0422';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -5479,12 +5479,12 @@ function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML
 // In the save each fight stands in boss.weeks under its first day (older ones under their Monday), and runs to fightEnd().
 // Its health is settled when it arrives, from the quests you have then. If the seven days run out, it just leaves.
 // Health is a share of a normal week. Each win in a place makes that place's next boss a little tougher (tough, up to toughMax wins), and each loss eases every boss for good.
-// Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten place rests for seven days from the win (rests). A new quest adds nothing to health for its first weeks,
+// Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten boss never comes back. Its place rests for seven days from the win (rests), or for good once everyone there is beaten (cleared). A new quest adds nothing to health for its first weeks,
 // and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
 const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:160, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
 const streakEdge = n => n<BOSS.edgeFrom ? 0 : Math.min(BOSS.edgeMax, n*BOSS.edge);   // the extra damage of a quest on a streak of n days
 const winsAt = (id, before) => Object.keys(state.boss.weeks).filter(k=>state.boss.weeks[k].won && state.boss.weeks[k].place===id && (!before || k<before)).length, toughAt = (id, before) => 1+BOSS.tough*Math.min(BOSS.toughMax, winsAt(id, before));
-// place: where it lives (STOPS in 29-trail). weak and firm: the attribute that hits it harder and the one it resists, with soft and hard to say why (all 120 are in BOSSES.md). kind and gift: the trophy a first win gives. fam: the boss whose relic it leaves (the first six leave their own). excuse: what it stands for, on its poster (25-bounty.js).
+// place: where it lives (STOPS in 29-trail). weak and firm: the attribute that hits it harder and the one it resists, with soft and hard to say why (all 120 are in BOSSES.md). kind and gift: the trophy a first win gives. fam: the boss whose crafting material it leaves (the first six leave their own). excuse: what it stands for, on its poster (25-bounty.js).
 const BOSSES = [
   { id:'toad',    place:'wood', weak:'STR', firm:'CHA', soft:'A body on the move never waits for tomorrow.', hard:'His promises are smoother than yours.', name:'Bogbelly',        kind:'scene', gift:'caps',   prize:'Glowcap Hollow',   excuse:'I’ll start tomorrow.', say:'He promises you’ll start tomorrow. He has been promising that for three hundred years.' },
   { id:'bramble', place:'wood', weak:'INT', firm:'DEX', soft:'Think an excuse through and it falls apart.', hard:'Thorns catch quick fingers.', name:'Bramblehide',     kind:'frame', gift:'briar',  prize:'Briar frame',      excuse:'I would, but...', say:'Every excuse it hears grows another thorn.' },
@@ -5697,12 +5697,17 @@ function bossState(days, today){
   const wins = {}; let total = 0; for(const k in B.weeks) if(B.weeks[k].won){ wins[B.weeks[k].id] = (wins[B.weeks[k].id]||0)+1; total++; }
   // A place where you won rests until seven days after the win (rests: the day its next boss wakes), unless there is nowhere else to go.
   const roam = foundStops().length>1, rests = {}; if(roam) for(const k of [...past, ...(cur ? [cur] : [])]){ const f = B.weeks[k]; if(!f.place || !beat(k)) continue; const up = addDays(f.won||today, 7); if(up>today && !(rests[f.place]>up)) rests[f.place] = up; }
-  let w = cur && B.weeks[cur]; const quiet = !w && (!!T.trip.to || !!rests[T.at] || !!B.weeks[today]), at = w ? w.at : today, plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at, addDays(wk,6)) : 0;
+  // Every boss is beaten only once. gone: the ones beaten so far. cleared: the places where nobody is left.
+  const gone = new Set(Object.keys(B.weeks).filter(k=>k<=wk && beat(k)).map(k=>B.weeks[k].id)), cleared = STOPS.filter(p=>localsOf(p.id).every(b=>gone.has(b.id))).map(p=>p.id), done = cleared.includes(T.at); for(const id of cleared) delete rests[id]; if(gone.has(B.next.id)) B.next.id = '';
+  let w = cur && B.weeks[cur];
+  // A poster of a boss beaten since, before the first hit: other posters go up. A fight that has begun goes on.
+  if(w && w.board && !w.won && w.board.some(id=>gone.has(id)) && !bossHits(cur, w, days).sum){ const L = boardFor(wk, days); if(!L.length){ delete B.weeks[cur]; w = null; } else { w.board = L; if(!L.includes(w.id)){ w.id = L[0]; w.sure = false; } } }
+  const quiet = !w && (!!T.trip.to || done || !!rests[T.at] || !!B.weeks[today]), at = w ? w.at : today, plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at, addDays(wk,6)) : 0;
   if(quiet) B.next = {};
   else if(!w && !plan) B.from = today;   // nobody to fight until there are quests
   else {
     if(!w){
-      const N = B.next.wk <= wk && livesAt(B.next.board, T.at) ? B.next : { board: boardFor(wk, days) };
+      const N = B.next.wk <= wk && livesAt(B.next.board, T.at) && !B.next.board.some(id=>gone.has(id)) ? B.next : { board: boardFor(wk, days) };
       w = B.weeks[wk] = { id: N.id || N.board[0], at, hp: 0, board: N.board, sure: !!N.id, place: T.at }; B.next = {};
     }
     // Health may still change on the day it arrives, while you are setting up quests. After that it is fixed.
@@ -5711,15 +5716,15 @@ function bossState(days, today){
       w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
     }
   }
-  const restNext = !!w && !!w.won && roam && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
-  else if(w && w.won && !T.trip.to && (B.next.wk !== addDays(wk,7) || !livesAt(B.next.board, T.at))) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: the next posters go up
+  const restNext = !!w && !!w.won && (roam || done) && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
+  else if(w && w.won && !T.trip.to && (B.next.wk !== addDays(wk,7) || !livesAt(B.next.board, T.at) || B.next.board.some(id=>gone.has(id)))) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: the next posters go up
   const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK && fightEnd(lastK) >= addDays(wk,-7) ? Object.assign({ beat:beat(lastK), till:fightEnd(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
   const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
-  // rests: when each beaten place wakes. nextDay: when a boss comes to this place again. since: the first quiet day.
+  // rests: when each beaten place wakes. cleared: the ones that never do. nextDay: when a boss comes to this place again. since: the first quiet day.
   const nextDay = T.trip.to ? '' : restNext || quiet ? rests[T.at]||'' : w && w.won ? addDays(wk,7) : '', since = quiet && !T.trip.to ? [T.on||'', lastK ? addDays(fightEnd(lastK),1) : ''].sort().pop() : '';
-  if(!w) return { wk, quiet, rests, nextDay, since, end:'', restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
+  if(!w) return { wk, quiet, rests, cleared, nextDay, since, end:'', restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
-  return { wk, quiet, rests, nextDay, since, end: fightEnd(wk), restNext: w.won && roam && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(fightEnd(wk))-parseKey(today))/864e5)+1 };
+  return { wk, quiet, rests, cleared, nextDay, since, end: fightEnd(wk), restNext: w.won && (roam || done) && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(fightEnd(wk))-parseKey(today))/864e5)+1 };
 }
 const bossUse = kind => { const b = BOSSES.find(b=>b.kind===kind && b.gift===state.boss[kind]); return b && R.boss.wins[b.id] ? b.gift : ''; }, bossScene = () => bossUse('scene'), bossFrame = () => bossUse('frame');
 const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.total))*(skyOn('phoenix', R.today) ? 1.5 : 1));
@@ -5727,7 +5732,7 @@ const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.tot
 function claimBoss(){
   const k = R.boss.due[0]; if(!k) return false;
   const w = state.boss.weeks[k], b = bossById(w.id), first = !R.boss.wins[b.id], e = bossPay(), now = k===R.boss.wk, h = now ? hoardMax(w) : hoardOf(w, bossHits(k, w, R.days).sum);
-  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 192)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`New ${KIND[b.kind].toLowerCase()}: ${b.prize}`, b.kind==='mount' && !state.boss.mount ? 'It stands beside your tent.' : 'Put it to use on the Boss tab.'] : []), `+1 ${gearById(famOf(b)).relic}, a relic for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers ${byDay(R.boss.end)}.` : `+${h} embers from its hoard`] : [])] });
+  showCelebration({ kind:'gold', kicker:'Boss defeated', art:`<div class="bosswon">${bossArt(b.id, 192)}</div>`, what:`${b.name} is beaten`, more:[`+${e} embers for your camp`, ...(first ? [`New ${KIND[b.kind].toLowerCase()}: ${b.prize}`, b.kind==='mount' && !state.boss.mount ? 'It stands beside your tent.' : 'Put it to use on the Boss tab.'] : []), `+1 ${gearById(famOf(b)).ore} for your forge`, ...(h ? [now ? `Its hoard lies open: up to ${h} more embers ${byDay(R.boss.end)}.` : `+${h} embers from its hoard`] : [])] });
   mutate(()=>{ w.won = todayKey(); w.e = e; if(first && b.kind==='mount' && !state.boss.mount) state.boss.mount = b.gift; state.camp.got += e; }); return true;
 }
 // Says once who has arrived.
@@ -5754,53 +5759,55 @@ function bossBarHTML(){
 }
 /* ============ The bounty board: choose the boss you fight ============ */
 // Three posters for each fight. The top one is already waiting at the camp, and you can swap it for another until your first hit, so no damage is ever lost.
-// All three have the same health. When only one place is found, the next posters go up as soon as this boss is beaten. A beaten boss can be called back from the book, where it lives.
+// All three have the same health. When only one place is found, the next posters go up as soon as this boss is beaten.
+// Every boss is fought until you beat it, once. After that it keeps a page in the book and never comes back, and a place where all are beaten has no more fights (cleared).
 const KIND = { scene:'Camp scene', frame:'Portrait frame', mount:'Camp trophy' };
-const famOf = b => b.fam || b.id;   // whose relic it leaves: one of the six in GEAR (26)
+const famOf = b => b.fam || b.id;   // whose crafting material it leaves: one of the six in GEAR (26)
 const famWins = id => BOSSES.reduce((a,b)=>a+(famOf(b)===id ? R.boss.wins[b.id]||0 : 0), 0);
 const livesAt = (board, at) => board.every(id=>bossById(id).place===at);
-// The posters for a fight: three who live where the camp is, because bosses never leave their place. New ones first, then the ones you met longest ago, and never the same one twice in a row.
+// The posters for a fight: up to three who live where the camp is and are not beaten yet, because bosses never leave their place. New ones first, then the ones you met longest ago, and never the same one twice in a row unless nobody else is left.
 // The one that just got away gets a poster too. Nothing here is random, so they never change on their own. past: the weeks before it, oldest first.
 function makeBoard(past, beat, weeks, at = state.trail.at){
   const met = {}, won = new Set(); past.forEach((k,i)=>{ met[weeks[k].id] = i; if(beat(k)) won.add(weeks[k].id); }); const age = b => b.id in met ? met[b.id] : -1, lastK = past[past.length-1], prev = lastK ? weeks[lastK].id : '';
-  const L = localsOf(at).sort((a,b)=>won.has(a.id)-won.has(b.id) || age(a)-age(b)), top = L.find(b=>b.id!==prev), again = !won.has(prev) && L.find(b=>b.id===prev);
+  const L = localsOf(at).filter(b=>!won.has(b.id)).sort((a,b)=>age(a)-age(b)), top = L.find(b=>b.id!==prev) || L[0], again = L.find(b=>b.id===prev && b!==top); if(!top) return [];
   const out = [top, ...(again ? [again] : []), ...L.filter(b=>b!==top && b!==again)].slice(0,3); return [top, ...out.slice(1).sort((a,b)=>(a.id===prev)-(b.id===prev))].map(b=>b.id);
 }
 const boardFor = (wk, days, at) => { const W = state.boss.weeks; return makeBoard(Object.keys(W).filter(k=>k<wk).sort(), k=>!!W[k].won || bossHits(k, W[k], days).sum >= W[k].hp, W, at); };
 // How tough a place has become, and what answers it.
 const toughText = id => { const n = winsAt(id), t = Math.round((toughAt(id)-1)*100); return `${n ? `You have won here ${n===1 ? 'once' : n+' times'}, so its bosses are ${t}% tougher${n>=BOSS.toughMax ? ', as tough as they get' : ''}.` : 'You have not won here yet. Each win makes the next boss here a little tougher.'} Streaks answer that: a quest hits up to ${Math.round(BOSS.edgeMax*100)}% harder the longer its streak.`; };
-const boardOk = L => Array.isArray(L) && L.length===3 && L.every(bossById);
+const boardOk = L => Array.isArray(L) && L.length>0 && L.length<4 && L.every(bossById);
 // What you can choose right now: this boss until the first hit, the next one once this one is beaten, or nothing.
 function bountyNow(){
   const X = R.boss; if(!X.def) return null; if(X.open) return { board:X.board, id:X.sure ? X.def.id : '', next:false };
   const N = state.boss.next; return X.dead && boardOk(N.board) ? { board:N.board, id:N.id||'', next:true } : null;
 }
-const canChoose = id => { const c = bountyNow(); return !!c && (c.board.includes(id) || !!R.boss.wins[id] && bossById(id).place===state.trail.at); };
+const canChoose = id => { const c = bountyNow(); return !!c && c.board.includes(id); };
 function chooseBoss(id){
   const c = bountyNow(); if(!c || !canChoose(id)) return; const b = bossById(id); closeSheet();
   mutate(()=>{ if(c.next) state.boss.next.id = id; else { const w = state.boss.weeks[R.boss.wk]; w.id = id; w.sure = true; } });
   sfx('medal'); toast(c.next ? 'Bounty taken' : `${b.name} approaches`, c.next ? `${b.name} comes to your camp ${whenDay(R.boss.nextDay)}.` : 'Your first quest is your first hit.', 'skull');
 }
 function posterHTML(id, c){
-  const b = bossById(id), n = R.boss.wins[id]||0, was = Object.keys(state.boss.weeks).some(k=>k<R.boss.wk && state.boss.weeks[k].id===id), on = c.id===id, from = b.place===state.trail.at ? 'Lives here' : state.trail.found[b.place] ? `From ${stopById(b.place).name}` : 'From further along the trail';
-  return `<div class="poster ${on?'on':''}"><div class="posterart" data-alive="${id}">${bossArt(id, 96)}</div><div class="cm"><small class="ptag">${n ? `Beaten ${n===1 ? 'once' : n+' times'}` : was ? 'It got away' : 'New'} · ${from}</small><b>${b.name}</b><p>“${b.excuse}”</p>${foeHTML(b)}
-    <p class="ploot">${relicArt(famOf(b), 24)}<span>${gearById(famOf(b)).relic}${n ? '' : `<br>${KIND[b.kind]}: ${b.prize}`}</span></p></div><button class="btn block ${on?'gold':'primary'}" data-fight="${id}" ${on?'disabled':''} aria-label="${on ? `${b.name} is chosen` : `Fight ${b.name}`}">${on ? 'Chosen' : 'Fight this one'}</button></div>`;
+  const b = bossById(id), was = Object.keys(state.boss.weeks).some(k=>k<R.boss.wk && state.boss.weeks[k].id===id), on = c.id===id;
+  return `<div class="poster ${on?'on':''}"><div class="posterart" data-alive="${id}">${bossArt(id, 96)}</div><div class="cm"><small class="ptag">${was ? 'It got away' : 'New'} · Lives here</small><b>${b.name}</b><p>“${b.excuse}”</p>${foeHTML(b)}
+    <p class="ploot">${relicArt(famOf(b), 24)}<span>${gearById(famOf(b)).ore}<br>${KIND[b.kind]}: ${b.prize}</span></p></div><button class="btn block ${on?'gold':'primary'}" data-fight="${id}" ${on?'disabled':''} aria-label="${on ? `${b.name} is chosen` : `Fight ${b.name}`}">${on ? 'Chosen' : 'Fight this one'}</button></div>`;
 }
+const beatenText = id => R.boss.wins[id]>1 ? `Beaten ${R.boss.wins[id]} times` : 'Beaten';   // more than once only in saves from when bosses came back
 // The book of bosses, place by place: the ones you beat, then the shapes of those still waiting. Places you have not found keep their secrets.
-function bookHTML(X, c){
+function bookHTML(X){
   const at = state.trail.at, known = STOPS.filter(p=>state.trail.found[p.id]).sort((a,b)=>(b.id===at)-(a.id===at)), far = BOSSES.filter(b=>!state.trail.found[b.place]);
-  const tile = b => `<button type="button" class="got ${c && c.id===b.id?'on':''}" data-page="${b.id}">${bossArt(b.id, 48)}<span>${b.name}</span><small>Beaten ${X.wins[b.id]===1 ? 'once' : X.wins[b.id]+' times'}</small></button>`;
+  const tile = b => `<button type="button" class="got" data-page="${b.id}">${bossArt(b.id, 48)}<span>${b.name}</span><small>${beatenText(b.id)}</small></button>`;
   const group = (name, L, shapes) => { const won = L.filter(b=>X.wins[b.id]), rest = L.filter(b=>!X.wins[b.id]); return `<div class="bookplace"><small class="ptag">${name} · ${won.length} of ${L.length} beaten</small>${won.length ? `<div class="finds">${won.map(tile).join('')}</div>` : ''}${shapes && rest.length ? `<div class="shapes" role="img" aria-label="${rest.length} not beaten yet">${rest.map(b=>bossArt(b.id, 48, true)).join('')}</div>` : ''}</div>`; };
   return known.map(p=>group(p.name, BOSSES.filter(b=>b.place===p.id), true)).join('') + (far.length ? group('Further along the trail', far) : '');
 }
 function boardSheet(){
   const X = R.boss, c = bountyNow(), got = BOSSES.filter(b=>X.wins[b.id]).length;
-  openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? `Who comes ${whenDay(X.nextDay)}?` : 'Who will you fight next?' : onRoad() ? 'Nobody out here' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
-    <p class="hint" style="margin:0">${c ? `Every boss here would have the same health, so pick one whose weakness suits your quests. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : restHint() || 'They go up once this fight is over.'}</p>
-    <p class="hint" style="margin:0">${onRoad() ? '' : toughText(state.trail.at)}</p>${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
+  openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? `Who comes ${whenDay(X.nextDay)}?` : 'Who will you fight next?' : onRoad() ? 'Nobody out here' : cleared(state.trail.at) ? 'Peace and quiet' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
+    <p class="hint" style="margin:0">${c ? `${c.board.length>1 ? 'Every boss here would have the same health, so pick one whose weakness suits your quests.' : 'This is the last one left in this place.'} ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : restHint() || 'They go up once this fight is over.'}</p>
+    <p class="hint" style="margin:0">${onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at)}</p>${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
-    <div class="field"><label>Book of bosses · ${got} of ${BOSSES.length}</label>${bookHTML(X, c)}
-      <span class="hint">${got ? `Tap a boss to visit it${c ? ', or to call it back for another fight' : ''}.` : 'Every boss you beat gets a page here.'}</span></div>
+    <div class="field"><label>Book of bosses · ${got} of ${BOSSES.length}</label>${bookHTML(X)}
+      <span class="hint">${got ? 'Tap a boss to visit it.' : 'Every boss you beat gets a page here.'}</span></div>
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
     root.querySelectorAll('[data-fight]').forEach(el=>el.onclick = ()=>chooseBoss(el.dataset.fight));
@@ -5808,17 +5815,17 @@ function boardSheet(){
 }
 // One page of the book: a boss you have beaten, awake again.
 function bossPage(id){
-  const b = bossById(id), c = bountyNow(), n = R.boss.wins[id]||0; if(!n) return;
-  openSheet(`<div class="label" style="color:var(--gold)">Beaten ${n===1 ? 'once' : n+' times'}</div><h2>${b.name}</h2><div class="bossbig">${bossArt(id, 192)}</div>
+  const b = bossById(id); if(!R.boss.wins[id]) return;
+  openSheet(`<div class="label" style="color:var(--gold)">${beatenText(id)}</div><h2>${b.name}</h2><div class="bossbig">${bossArt(id, 192)}</div>
     <p style="margin:0;text-align:center">${b.say}</p><p class="hint" style="margin:0;text-align:center">“${b.excuse}”</p>
-    <p class="ploot" style="justify-content:center">${relicArt(famOf(b), 24)}<span>Leaves ${gearById(famOf(b)).relic}</span></p>
-    ${b.place!==state.trail.at ? `<p class="hint" style="margin:0;text-align:center">Lives in ${inText(b.place)}. Camp there to fight again.</p>` : c && c.id!==id ? `<button class="btn primary block" id="f-again">${c.next ? `Fight again ${whenDay(R.boss.nextDay)}` : 'Fight again now'}</button>` : ''}
-    <button class="btn block" id="f-back">Back to the board</button>`, root=>{ bossAlive(root.querySelector('.bossbig'), id); root.querySelector('#f-back').onclick = boardSheet; const again = root.querySelector('#f-again'); if(again) again.onclick = ()=>chooseBoss(id); });
+    <p class="ploot" style="justify-content:center">${relicArt(famOf(b), 24)}<span>Left you ${gearById(famOf(b)).ore}</span></p>
+    <p class="hint" style="margin:0;text-align:center">Lives in ${inText(b.place)}.</p>
+    <button class="btn block" id="f-back">Back to the board</button>`, root=>{ bossAlive(root.querySelector('.bossbig'), id); root.querySelector('#f-back').onclick = boardSheet; });
 }
 const boardPic = () => findArt({ id:'board' }, 56);
 function boardBannerHTML(){
   const c = bountyNow(), N = c && c.id && bossById(c.id);
-  return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? onRoad() ? 'The camp is on the road' : R.boss.quiet || R.boss.restNext===state.trail.at ? 'This place is resting' : 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes ${whenDay(R.boss.nextDay)}` : 'The next posters are up' : N ? 'You can still change your mind' : 'Choose who you fight next'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
+  return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? onRoad() ? 'The camp is on the road' : cleared(state.trail.at) ? 'Everyone here is beaten' : R.boss.quiet || R.boss.restNext===state.trail.at ? 'This place is resting' : 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes ${whenDay(R.boss.nextDay)}` : 'The next posters are up' : N ? 'You can still change your mind' : 'Choose who you fight next'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
 }
 /* ---- Trophies on a pole beside the tent, drawn in 55-items ---- */
 const mountPole = gift => ({ id:'mount-'+gift, at:[.965,92] });
@@ -5877,17 +5884,18 @@ const ALLY_SHOT = {
   STR: ['#8a8a92','#c9c9d2',['.xxx.','xoxxx','xxxxx','xxxxx','.xxx.']], DEX: ['#68ba70','#d8ffd0',['x..x.','ox.ox','.ox.o','..x.x','...x.']], CON: ['#e49640','#ffe0b0',['xxxxx','xoxxx','xoxxx','.xxx.','..x..']],
   INT: ['#64a2e6','#e0f2ff',['..x..','..o..','xooox','..o..','..x..']], WIS: ['#ae86e6','#fff6b0',['x...x','.xox.','.ooo.','.xox.','x...x']], CHA: ['#e676a6','#ffd6e8',['.x.x.','xoxxx','xxxxx','.xxx.','..x..']], HEARTH: ['#f7a531','#ffe9a0',['x.x.x','.....','.xxx.','xooox','.xxx.']],
 };
-/* ============ Boss relics: beat a boss, win its relic, forge it into gear ============ */
-// Every win over a boss leaves one relic, and the first also gives its trophy (25). Relics are counted from the wins, so only what you forged is saved.
+/* ============ Relic gear: beat a boss, win crafting material, forge it into gear ============ */
+// Every win over a boss leaves one piece of material (ore) and its trophy (25). Material is counted from the wins, so only what you forged is saved.
+// In the code material is still called relics(). There are at least 12 bosses for each kind, and a piece of gear needs 4 for all its levels, so beating each boss once is plenty.
 // Gear works from the day it is forged, like the camp buildings. It never changes XP or levels.
 const RELIC = { need:[1,1,2], cost:[150,400,900], rank:['Forged','Improved','Masterwork'] };
 const GEAR = [
-  { id:'bramble', name:'Thornblade',           relic:'Iron thorn',   eff:l=>`Your quests hit bosses ${4*l}% harder.` },
-  { id:'king',    name:'Vowkeeper Helm',       relic:'Hollow gold',  eff:l=>`Critical hits from kept oaths are ${20*l}% stronger.` },
-  { id:'yeti',    name:'Rimefur Cloak',        relic:'Rime fur',     eff:l=>`The fire holds ${4*l} more hours of embers while you’re away.` },
-  { id:'dragon',  name:'Cinderscale Gauntlets',relic:'Cinder scale', eff:l=>`The fire makes ${10*l}% more embers.` },
-  { id:'golem',   name:'Runestone Shield',     relic:'Rune shard',   eff:l=>`When a streak shield saves you, you also get ${15*l} embers.` },
-  { id:'toad',    name:'Bogwalker Boots',      relic:'Bog leather',  eff:l=>`Expeditions come home ${5*l}% sooner.` },
+  { id:'bramble', name:'Thornblade',           ore:'Adamantite ore', eff:l=>`Your quests hit bosses ${4*l}% harder.` },
+  { id:'king',    name:'Vowkeeper Helm',       ore:'Gold ore',       eff:l=>`Critical hits from kept oaths are ${20*l}% stronger.` },
+  { id:'yeti',    name:'Rimefur Cloak',        ore:'Moonsilk',       eff:l=>`The fire holds ${4*l} more hours of embers while you’re away.` },
+  { id:'dragon',  name:'Cinderscale Gauntlets',ore:'Mithril ore',    eff:l=>`The fire makes ${10*l}% more embers.` },
+  { id:'golem',   name:'Runestone Shield',     ore:'Orichalcum ore', eff:l=>`When a streak shield saves you, you also get ${15*l} embers.` },
+  { id:'toad',    name:'Bogwalker Boots',      ore:'Thick hide',     eff:l=>`Expeditions come home ${5*l}% sooner.` },
 ];
 const gearById = id => GEAR.find(g=>g.id===id);
 function newGear(){ state.gear = { made:[], away:false }; }   // made: every forging, with its day (k), embers (c) and relics (r)
@@ -5982,19 +5990,24 @@ function gearSVG(id, { width, locked, pal:trim, aura }){
   const halo = aura ? 'la'+(++sprSVG.n) : '', glow = aura ? `<defs><radialGradient id="${halo}"><stop offset="0" stop-color="${aura}" stop-opacity=".42"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${16*k5}" cy="${17*k5}" rx="${16*k5}" ry="${15*k5}" fill="url(#${halo})"/>` : '';
   return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${glow}<ellipse cx="${(minX+maxX+1)/2}" cy="${maxY+1.8}" rx="${Math.max(5,(maxX-minX+1)*0.4)}" ry="1.5" fill="#000" opacity=".38"/>${pixelPaths(out)}</svg>`;
 }
-// Relics: h is lit, g the middle tone, d the shadow, e glows.
-const RELIC_PX = {
-  toad:   [['#a3b86a','#71884a','#465a2c','#2e3d1e'], ['hh...hg...gg','hhhhhgggggg.','.hggggggggg.','.hgeggggdgg.','..ggggggddg.','..hggdgggg..','.hggddggdgg.','.hgggggggdg.','hgggggegggdd','hgd.gggd.ddd']],
-  bramble:[['#dfe9dc','#8fa58c','#4f6650','#d8405e'], ['..........h.','.........hg.','........hgg.','.......hggd.','......hggd..','....hhggdd..','...hggggd...','..hgggdd....','.eehgdd.....','.eeed.......','..e.........']],
-  yeti:   [['#f4faff','#b9d0e6','#7f9cc0','#7af0ff'], ['.....h......','..h.hh..h...','..hhhg.hh.h.','.h.hhghhghg.','.hhhgghggggd','..hhggggggd.','.hhgghggddd.','..hggggggd..','...eeeeee...','...ggdddd...','....gdd.....']],
-  dragon: [['#ff9a6a','#c23a26','#7a1c18','#ffc861'], ['.....hh.....','....hggg....','...hggggg...','..hgggeggg..','..hggegegd..','.hggeggged..','.hgggggggdd.','.hggeggeggd.','..hggeegdd..','...hggddd...','....gddd....','.....dd.....']],
-  golem:  [['#c6bfb8','#8b847c','#544e48','#5ff5e0'], ['....hhg.....','...hggggd...','..hgggeggd..','..hggeggggd.','.hgggeegggd.','.hggggeeggd.','.hgggggeggd.','..hggeeggdd.','..hgggggdd..','...gggddd...','....ddd.....']],
-  king:   [['#ffe9a0','#d9ad55','#8c6a2b','#6a4a92'], ['....hhhh....','..hhggggdd..','.hggeeeeggd.','.hgeeeeeegd.','hgeegeegeegd','hgeegeegeegd','hgeeeeeeeegd','hggeeggeeggd','.hgegeegegd.','.hggeeeeggd.','..ddggggdd..','....dddd....']],
+// Crafting materials: h is lit, g the middle tone, d the shadow, e shines. In ore, s, t and u are the stone around it, from light to dark.
+const STONE = ['#a39a94','#736a68','#48403f'], ORE = [
+  ['....sss.....','..ssshhgt...','..sthhggdt..','.sstheggdtt.','.stttggdttt.','sshhttttthgu','sheggttthggd','thggddtteggd','tuggdtuttgdu','.uttuuutttu.','..uuu.uuuu..'],
+  ['.....hh.....','..s.hhgg....','.sssheggd...','sstthgggdts.','sttttggdtttu','shhttttttttu','hheggttthhgu','hgggdtthhegd','tggdduttgggd','.uduuuutgdu.','...uu.uuuu..'],
+  ['...ssss.....','.sssttttss..','.sthhttttts.','sshhegttthhu','sthggggthegd','sttggddtgggd','ttttddtttddu','thhgttthgtuu','uheggtuggdu.','.uggduuuuu..','..uu..uu....'],
+  ['......ss....','...hhssst...','..hhegsttt..','.shgggdttts.','sstggddthhtu','sttttttheggu','shhtttuggggd','hheggtuuggdu','hgggduuttuu.','tggdduttuu..','.uuu..uuu...'],
+], ORE_PX = {
+  bramble:[['#a8f7c4','#3fbf86','#1f7458','#f2fff6', ...STONE], ORE[0]],
+  king:   [['#ffe28a','#e0a83c','#99682a','#fffbe0', ...STONE], ORE[1]],
+  dragon: [['#d4ecff','#86b6e8','#4a70ac','#ffffff', ...STONE], ORE[2]],
+  golem:  [['#ffc0a0','#e07a5c','#98443e','#fff1e2', ...STONE], ORE[3]],
+  yeti:   [['#f4f0ff','#c4b8ec','#8478b8','#ffffff','#c89058','#94603a','#5e3a28'], ['.ssst.......','stttuhhhhg..','.tuuhhhhhgg.','..ghhegggggd','..gheggggggd','..ghggggggdd','..gggggggddd','..gddddddddu','.stthgggddtu','stttugggd.u.','.uuu.ggd....','......d.....']],
+  toad:   [['#dca878','#ad744a','#744830','#f6d2a6','#c08c5e','#d0a274','#5e3a28'], ['.hh..gg..gd.','.hheghhgggd.','..hehgggdd..','..hggggggd..','..hgsssggd..','..hssttsgd..','..hssttsgd..','..hgsssggd..','..hggggggd..','.hhgggggddd.','.hgd.gd.gdd.','.gd..d...dd.']],
 };
 function relicArt(id, width, off){
-  const [pal, rows] = RELIC_PX[id], at = (x,y)=>((rows[y]||'')[x]||'.')!=='.', px = [];
-  for(let y=-1;y<=12;y++) for(let x=-1;x<=12;x++) if(at(x,y)) px.push([x, y, off ? '#2c2522' : pal['hgde'.indexOf(rows[y][x])]]); else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)) px.push([x, y, '#100a08']);
-  return `<svg width="${width}" height="${width}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`;
+  const [pal, rows] = ORE_PX[id], at = (x,y)=>((rows[y]||'')[x]||'.')!=='.', px = [];
+  for(let y=-1;y<=12;y++) for(let x=-1;x<=12;x++) if(at(x,y)) px.push([x, y, pal['hgdestu'.indexOf(rows[y][x])]]); else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)) px.push([x, y, '#100a08']);
+  return `<svg width="${width}" height="${width}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"${off ? ' opacity=".4"' : ''}>${pixelPaths(px)}</svg>`;
 }
 // The stand by the fire, drawn in 55-items. It fills up piece by piece: gold trim at level 2, a glint at level 3.
 const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.72,98] });
@@ -6006,19 +6019,23 @@ const gearCount = () => GEAR.filter(g=>gearLv(g.id)).length, readyToForge = () =
 function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics" aria-label="${g.name} can be ${gearLv(g.id) ? 'improved' : 'forged'}"><span class="di">${relicArt(g.id, 24)}</span><b>${g.name}</b><em>Forge</em></button>` : ''; }
 function gearBannerHTML(){
   const n = gearCount(), have = GEAR.reduce((a,g)=>a+relics(g.id),0), g = readyToForge();
-  return `<button class="vow gearbanner" data-act="relics">${findArt(gearStand(), 56)}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} relic${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
+  return `<button class="vow gearbanner" data-act="relics">${findArt(gearStand(), 56)}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} material${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
 }
+// Where the next piece of a material can be won: the nearest places you have found with a boss that leaves it.
+function whereOre(id){
+  const at = state.trail.at, L = BOSSES.filter(b=>famOf(b)===id && !R.boss.wins[b.id]), near = foundStops().filter(p=>L.some(b=>b.place===p.id)).sort((a,b)=>(b.id===at)-(a.id===at)).slice(0,2).map(p=>inText(p.id));
+  return near.length ? `Bosses in ${near.join(' and ')} leave it.` : 'Bosses further along the trail leave it.'; }
 function relicSheet(){
   const n = Math.max(0, embers()), forge = campLv('forge')>0, made = forged().length;
   openSheet(`<div class="label" style="color:var(--gold)">At the forge</div><h2>Relic gear</h2>
     <div class="gearstand">${findArt(gearStand(), 168)}</div>
-    <p class="hint" style="margin:0">Every boss you beat leaves a relic. Forge relics into gear that helps you for good.</p>
+    <p class="hint" style="margin:0">Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.</p>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
-    ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can work with relics.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
-    <div class="camplist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], wins = famWins(g.id), ok = canForge(g.id), from = BOSSES.filter(b=>famOf(b)===g.id && R.boss.wins[b.id]).map(b=>b.name).join(' or ');
+    ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
+    <div class="camplist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
       return `<div class="camprow gearrow ${l?'own':''}"><div>${gearArt(g.id, 56, l)}</div><div class="cm"><b>${g.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
-        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${relicArt(g.id, 24, !have)}<span>${g.relic} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${wins ? `Beat ${from} again to win one.` : 'From a boss you haven’t beaten yet.'}</p>`}` : ''}</div>
-        ${need ? `<button class="btn ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.relic} and ${cost} embers">${l?'Improve':'Forge'}<small><i class="ember"></i>${fmt(cost)}</small></button>` : `<span class="maxed">Masterwork</span>`}</div>`; }).join('')}</div>
+        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${relicArt(g.id, 24, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${whereOre(g.id)}</p>`}` : ''}</div>
+        ${need ? `<button class="btn ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'}<small><i class="ember"></i>${fmt(cost)}</small></button>` : `<span class="maxed">Masterwork</span>`}</div>`; }).join('')}</div>
     ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button><p class="hint" style="margin:0;text-align:center">Your gear helps either way.</p>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));
@@ -6575,11 +6592,14 @@ function claimTrail(){
   arrive([news[news.length-1]], { kicker:`A ${medal} week`, news:true, far:true, passed:news.slice(0,-1) }); return true; }
 
 /* ---- Which places have a boss ---- */
-// 'here': its boss is fighting you. 'won': you just beat it. 'rest': beaten less than a week ago. 'awake': someone is waiting.
-const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dead ? 'won' : 'here' : X.rests[id] ? 'rest' : 'awake'; };
+// 'here': its boss is fighting you. 'won': you just beat it. 'done': everyone there is beaten. 'rest': beaten less than a week ago. 'awake': someone is waiting.
+const cleared = id => R.boss.cleared.includes(id);
+const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dead ? 'won' : 'here' : cleared(id) ? 'done' : X.rests[id] ? 'rest' : 'awake'; };
 // Who you would meet in a place now, or '' while it rests. The same poster hangs on top when you get there.
 const bossIn = id => { const s = stopState(id); return s==='here' ? R.boss.def.id : s==='awake' ? boardFor(R.boss.dead ? addDays(R.today,1) : R.boss.wk, R.days, id).find(b=>!R.boss.def || R.boss.dead || b!==R.boss.def.id) || '' : ''; };
-const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
+// Everyone here is beaten: what now?
+const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = R.boss, id = state.trail.at; return `You have beaten all ${localsOf(id).length} bosses of ${inText(id)}. ${L.some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : L.length ? 'The other places you have found are resting.' : unfound() ? 'A silver or gold week finds the next place on the trail.' : 'Nobody is left to fight, anywhere. The whole trail is at peace.'}`; };
+const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${cleared(P.to) ? 'Everyone there is beaten, so it is peaceful.' : X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : cleared(state.trail.at) && (X.quiet || X.dead) ? clearText() : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id] && !cleared(p.id)) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
 const trailNews = () => !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.
 const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6e5); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
@@ -7489,7 +7509,7 @@ function fightRows(){
 }
 function viewBoss(){
   const X = R.boss, b = X.def;
-  if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${boardBannerHTML()}${prizesHTML()}${gearBannerHTML()}`;
+  if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${boardBannerHTML()}${prizesHTML()}${gearBannerHTML()}`;
   if(!b) return `<div class="frame"><div class="in" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center"><h2>No boss yet</h2><p style="margin:0">Add your first quest and one will come to your camp. Every quest you finish is a hit.</p><button class="btn primary block" data-act="ideas">Pick a quest</button></div></div>${prizesHTML()}${gearBannerHTML()}`;
   Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
@@ -7497,7 +7517,7 @@ function viewBoss(){
       ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
     <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
   ${X.dead ? hoardHTML() : ''}
-  <div class="bosswords"><p>${b.say}</p>${X.dead ? '' : foeHTML(b, X)+`<p class="hint">${b.soft} ${b.hard}</p>`}${X.dead ? `<p class="hint">${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}` : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and a relic for your forge (${gearById(famOf(b)).relic}). If the seven days run out, it just leaves and you lose nothing.</p>`}</div>
+  <div class="bosswords"><p>${b.say}</p>${X.dead ? '' : foeHTML(b, X)+`<p class="hint">${b.soft} ${b.hard}</p>`}${X.dead ? `<p class="hint">${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}` : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and 1 ${gearById(famOf(b)).ore} for your forge. If the seven days run out, it just leaves and you lose nothing.</p>`}</div>
   ${boardBannerHTML()}
   <div class="rule">Your party</div>
   ${fightRows()}
@@ -9675,7 +9695,7 @@ function stopInfoHTML(id){
   if(!T.found[id]){ const next = STOPS.find(q=>!T.found[q.id])===p; return `<div class="cm"><small class="ptag">${next ? 'Next on the trail' : 'Far away'}</small><h2>${next ? 'A shape on the horizon' : 'Nobody has drawn this yet'}</h2><p>${next ? `Travellers speak of ${p.live.toLowerCase()}.` : 'The map fills in one place at a time.'}</p></div>`; }
   const s = stopState(id), b = bossIn(id) && bossById(bossIn(id)), days = here || P ? 0 : tripDays(T.at, id);
   return `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">${here ? 'Your camp is here' : P && P.to===id ? `You get there ${whenArrive(P)}` : `${days || tripDays(T.at,id) || 1} ${(days || tripDays(T.at,id) || 1)===1 ? 'day' : 'days'} away`}</small><h2>${p.name}</h2><p>${p.say}</p>
-    <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? `is here, and the fight starts ${whenDay(R.boss.nextDay)}` : 'is waiting here'}. ${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : `Beaten. It is quiet here ${untilDay(R.boss.rests[id] || R.boss.nextDay)}.`}</span></p></div>
+    <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? `is here, and the fight starts ${whenDay(R.boss.nextDay)}` : 'is waiting here'}. ${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : cleared(id) ? `All ${localsOf(id).length} bosses here are beaten. It is peaceful now.` : `Beaten. It is quiet here ${untilDay(R.boss.rests[id] || R.boss.nextDay)}.`}</span></p></div>
     ${here ? '' : P ? P.to===id || T.at===id ? `<button class="btn block" id="f-back">Turn back to ${inText(T.at)}</button>` : '<p class="hint" style="margin:0">The camp is already on the road.</p>' : held() ? T.next===id ? `<p class="hint" style="margin:0">Planned. The camp sets out ${goWhen()}.</p><button class="btn block" id="f-unplan">Cancel the plan</button>` : `<p class="hint" style="margin:0">You stay in ${inText(T.at)} until ${R.boss.def.name.replace(/^The/,'the')} is beaten or its seven days are over. Plan ahead and the camp sets out ${goWhen()}.</p><button class="btn primary block" id="f-plan">Go to ${inText(id)} next</button>` : `<button class="btn primary block" id="f-go">Set out for ${inText(id)}</button>`}`; }
 function trailSheet(){
   const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = mapPick && stopById(mapPick) ? mapPick : onRoad() ? onRoad().to : T.at; if(onRoad()) mapPick = onRoad().to;

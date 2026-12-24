@@ -1,14 +1,15 @@
-/* ============ Boss relics: beat a boss, win its relic, forge it into gear ============ */
-// Every win over a boss leaves one relic, and the first also gives its trophy (25). Relics are counted from the wins, so only what you forged is saved.
+/* ============ Relic gear: beat a boss, win crafting material, forge it into gear ============ */
+// Every win over a boss leaves one piece of material (ore) and its trophy (25). Material is counted from the wins, so only what you forged is saved.
+// In the code material is still called relics(). There are at least 12 bosses for each kind, and a piece of gear needs 4 for all its levels, so beating each boss once is plenty.
 // Gear works from the day it is forged, like the camp buildings. It never changes XP or levels.
 const RELIC = { need:[1,1,2], cost:[150,400,900], rank:['Forged','Improved','Masterwork'] };
 const GEAR = [
-  { id:'bramble', name:'Thornblade',           relic:'Iron thorn',   eff:l=>`Your quests hit bosses ${4*l}% harder.` },
-  { id:'king',    name:'Vowkeeper Helm',       relic:'Hollow gold',  eff:l=>`Critical hits from kept oaths are ${20*l}% stronger.` },
-  { id:'yeti',    name:'Rimefur Cloak',        relic:'Rime fur',     eff:l=>`The fire holds ${4*l} more hours of embers while you’re away.` },
-  { id:'dragon',  name:'Cinderscale Gauntlets',relic:'Cinder scale', eff:l=>`The fire makes ${10*l}% more embers.` },
-  { id:'golem',   name:'Runestone Shield',     relic:'Rune shard',   eff:l=>`When a streak shield saves you, you also get ${15*l} embers.` },
-  { id:'toad',    name:'Bogwalker Boots',      relic:'Bog leather',  eff:l=>`Expeditions come home ${5*l}% sooner.` },
+  { id:'bramble', name:'Thornblade',           ore:'Adamantite ore', eff:l=>`Your quests hit bosses ${4*l}% harder.` },
+  { id:'king',    name:'Vowkeeper Helm',       ore:'Gold ore',       eff:l=>`Critical hits from kept oaths are ${20*l}% stronger.` },
+  { id:'yeti',    name:'Rimefur Cloak',        ore:'Moonsilk',       eff:l=>`The fire holds ${4*l} more hours of embers while you’re away.` },
+  { id:'dragon',  name:'Cinderscale Gauntlets',ore:'Mithril ore',    eff:l=>`The fire makes ${10*l}% more embers.` },
+  { id:'golem',   name:'Runestone Shield',     ore:'Orichalcum ore', eff:l=>`When a streak shield saves you, you also get ${15*l} embers.` },
+  { id:'toad',    name:'Bogwalker Boots',      ore:'Thick hide',     eff:l=>`Expeditions come home ${5*l}% sooner.` },
 ];
 const gearById = id => GEAR.find(g=>g.id===id);
 function newGear(){ state.gear = { made:[], away:false }; }   // made: every forging, with its day (k), embers (c) and relics (r)
@@ -103,19 +104,24 @@ function gearSVG(id, { width, locked, pal:trim, aura }){
   const halo = aura ? 'la'+(++sprSVG.n) : '', glow = aura ? `<defs><radialGradient id="${halo}"><stop offset="0" stop-color="${aura}" stop-opacity=".42"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${16*k5}" cy="${17*k5}" rx="${16*k5}" ry="${15*k5}" fill="url(#${halo})"/>` : '';
   return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${glow}<ellipse cx="${(minX+maxX+1)/2}" cy="${maxY+1.8}" rx="${Math.max(5,(maxX-minX+1)*0.4)}" ry="1.5" fill="#000" opacity=".38"/>${pixelPaths(out)}</svg>`;
 }
-// Relics: h is lit, g the middle tone, d the shadow, e glows.
-const RELIC_PX = {
-  toad:   [['#a3b86a','#71884a','#465a2c','#2e3d1e'], ['hh...hg...gg','hhhhhgggggg.','.hggggggggg.','.hgeggggdgg.','..ggggggddg.','..hggdgggg..','.hggddggdgg.','.hgggggggdg.','hgggggegggdd','hgd.gggd.ddd']],
-  bramble:[['#dfe9dc','#8fa58c','#4f6650','#d8405e'], ['..........h.','.........hg.','........hgg.','.......hggd.','......hggd..','....hhggdd..','...hggggd...','..hgggdd....','.eehgdd.....','.eeed.......','..e.........']],
-  yeti:   [['#f4faff','#b9d0e6','#7f9cc0','#7af0ff'], ['.....h......','..h.hh..h...','..hhhg.hh.h.','.h.hhghhghg.','.hhhgghggggd','..hhggggggd.','.hhgghggddd.','..hggggggd..','...eeeeee...','...ggdddd...','....gdd.....']],
-  dragon: [['#ff9a6a','#c23a26','#7a1c18','#ffc861'], ['.....hh.....','....hggg....','...hggggg...','..hgggeggg..','..hggegegd..','.hggeggged..','.hgggggggdd.','.hggeggeggd.','..hggeegdd..','...hggddd...','....gddd....','.....dd.....']],
-  golem:  [['#c6bfb8','#8b847c','#544e48','#5ff5e0'], ['....hhg.....','...hggggd...','..hgggeggd..','..hggeggggd.','.hgggeegggd.','.hggggeeggd.','.hgggggeggd.','..hggeeggdd.','..hgggggdd..','...gggddd...','....ddd.....']],
-  king:   [['#ffe9a0','#d9ad55','#8c6a2b','#6a4a92'], ['....hhhh....','..hhggggdd..','.hggeeeeggd.','.hgeeeeeegd.','hgeegeegeegd','hgeegeegeegd','hgeeeeeeeegd','hggeeggeeggd','.hgegeegegd.','.hggeeeeggd.','..ddggggdd..','....dddd....']],
+// Crafting materials: h is lit, g the middle tone, d the shadow, e shines. In ore, s, t and u are the stone around it, from light to dark.
+const STONE = ['#a39a94','#736a68','#48403f'], ORE = [
+  ['....sss.....','..ssshhgt...','..sthhggdt..','.sstheggdtt.','.stttggdttt.','sshhttttthgu','sheggttthggd','thggddtteggd','tuggdtuttgdu','.uttuuutttu.','..uuu.uuuu..'],
+  ['.....hh.....','..s.hhgg....','.sssheggd...','sstthgggdts.','sttttggdtttu','shhttttttttu','hheggttthhgu','hgggdtthhegd','tggdduttgggd','.uduuuutgdu.','...uu.uuuu..'],
+  ['...ssss.....','.sssttttss..','.sthhttttts.','sshhegttthhu','sthggggthegd','sttggddtgggd','ttttddtttddu','thhgttthgtuu','uheggtuggdu.','.uggduuuuu..','..uu..uu....'],
+  ['......ss....','...hhssst...','..hhegsttt..','.shgggdttts.','sstggddthhtu','sttttttheggu','shhtttuggggd','hheggtuuggdu','hgggduuttuu.','tggdduttuu..','.uuu..uuu...'],
+], ORE_PX = {
+  bramble:[['#a8f7c4','#3fbf86','#1f7458','#f2fff6', ...STONE], ORE[0]],
+  king:   [['#ffe28a','#e0a83c','#99682a','#fffbe0', ...STONE], ORE[1]],
+  dragon: [['#d4ecff','#86b6e8','#4a70ac','#ffffff', ...STONE], ORE[2]],
+  golem:  [['#ffc0a0','#e07a5c','#98443e','#fff1e2', ...STONE], ORE[3]],
+  yeti:   [['#f4f0ff','#c4b8ec','#8478b8','#ffffff','#c89058','#94603a','#5e3a28'], ['.ssst.......','stttuhhhhg..','.tuuhhhhhgg.','..ghhegggggd','..gheggggggd','..ghggggggdd','..gggggggddd','..gddddddddu','.stthgggddtu','stttugggd.u.','.uuu.ggd....','......d.....']],
+  toad:   [['#dca878','#ad744a','#744830','#f6d2a6','#c08c5e','#d0a274','#5e3a28'], ['.hh..gg..gd.','.hheghhgggd.','..hehgggdd..','..hggggggd..','..hgsssggd..','..hssttsgd..','..hssttsgd..','..hgsssggd..','..hggggggd..','.hhgggggddd.','.hgd.gd.gdd.','.gd..d...dd.']],
 };
 function relicArt(id, width, off){
-  const [pal, rows] = RELIC_PX[id], at = (x,y)=>((rows[y]||'')[x]||'.')!=='.', px = [];
-  for(let y=-1;y<=12;y++) for(let x=-1;x<=12;x++) if(at(x,y)) px.push([x, y, off ? '#2c2522' : pal['hgde'.indexOf(rows[y][x])]]); else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)) px.push([x, y, '#100a08']);
-  return `<svg width="${width}" height="${width}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`;
+  const [pal, rows] = ORE_PX[id], at = (x,y)=>((rows[y]||'')[x]||'.')!=='.', px = [];
+  for(let y=-1;y<=12;y++) for(let x=-1;x<=12;x++) if(at(x,y)) px.push([x, y, pal['hgdestu'.indexOf(rows[y][x])]]); else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)) px.push([x, y, '#100a08']);
+  return `<svg width="${width}" height="${width}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"${off ? ' opacity=".4"' : ''}>${pixelPaths(px)}</svg>`;
 }
 // The stand by the fire, drawn in 55-items. It fills up piece by piece: gold trim at level 2, a glint at level 3.
 const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.72,98] });
@@ -127,19 +133,23 @@ const gearCount = () => GEAR.filter(g=>gearLv(g.id)).length, readyToForge = () =
 function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics" aria-label="${g.name} can be ${gearLv(g.id) ? 'improved' : 'forged'}"><span class="di">${relicArt(g.id, 24)}</span><b>${g.name}</b><em>Forge</em></button>` : ''; }
 function gearBannerHTML(){
   const n = gearCount(), have = GEAR.reduce((a,g)=>a+relics(g.id),0), g = readyToForge();
-  return `<button class="vow gearbanner" data-act="relics">${findArt(gearStand(), 56)}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} relic${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
+  return `<button class="vow gearbanner" data-act="relics">${findArt(gearStand(), 56)}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} material${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
 }
+// Where the next piece of a material can be won: the nearest places you have found with a boss that leaves it.
+function whereOre(id){
+  const at = state.trail.at, L = BOSSES.filter(b=>famOf(b)===id && !R.boss.wins[b.id]), near = foundStops().filter(p=>L.some(b=>b.place===p.id)).sort((a,b)=>(b.id===at)-(a.id===at)).slice(0,2).map(p=>inText(p.id));
+  return near.length ? `Bosses in ${near.join(' and ')} leave it.` : 'Bosses further along the trail leave it.'; }
 function relicSheet(){
   const n = Math.max(0, embers()), forge = campLv('forge')>0, made = forged().length;
   openSheet(`<div class="label" style="color:var(--gold)">At the forge</div><h2>Relic gear</h2>
     <div class="gearstand">${findArt(gearStand(), 168)}</div>
-    <p class="hint" style="margin:0">Every boss you beat leaves a relic. Forge relics into gear that helps you for good.</p>
+    <p class="hint" style="margin:0">Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.</p>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
-    ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can work with relics.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
-    <div class="camplist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], wins = famWins(g.id), ok = canForge(g.id), from = BOSSES.filter(b=>famOf(b)===g.id && R.boss.wins[b.id]).map(b=>b.name).join(' or ');
+    ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
+    <div class="camplist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
       return `<div class="camprow gearrow ${l?'own':''}"><div>${gearArt(g.id, 56, l)}</div><div class="cm"><b>${g.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
-        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${relicArt(g.id, 24, !have)}<span>${g.relic} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${wins ? `Beat ${from} again to win one.` : 'From a boss you haven’t beaten yet.'}</p>`}` : ''}</div>
-        ${need ? `<button class="btn ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.relic} and ${cost} embers">${l?'Improve':'Forge'}<small><i class="ember"></i>${fmt(cost)}</small></button>` : `<span class="maxed">Masterwork</span>`}</div>`; }).join('')}</div>
+        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${relicArt(g.id, 24, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${whereOre(g.id)}</p>`}` : ''}</div>
+        ${need ? `<button class="btn ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'}<small><i class="ember"></i>${fmt(cost)}</small></button>` : `<span class="maxed">Masterwork</span>`}</div>`; }).join('')}</div>
     ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button><p class="hint" style="margin:0;text-align:center">Your gear helps either way.</p>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));
