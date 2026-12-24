@@ -1,12 +1,12 @@
 /* ============ What you put on show in the tent ============ */
 // Six places: two plaques on the wall, three cubbies in the bookcase and a pedestal. You choose what goes where, and anything can go in any place it fits.
 // state.displays.slots: slot id -> thing id, or '-' for a place you keep empty. A place you never touched fills itself with something you own.
-// Things: boss heads, tomes, and the decorations that are not out in the camp. Artifacts for feats of strength will join in displayThings(). Drawn in 57-tent.
+// Things: items from feats of strength (29-feats), boss heads, tomes, and the decorations that are not out in the camp. Drawn in 57-tent.
 const SLOTS = [ { id:'wall1', name:'Left plaque', w:28, h:28 }, { id:'wall2', name:'Right plaque', w:28, h:28 }, { id:'stand', name:'Pedestal', w:32, h:40 }, { id:'shelf1', name:'Top shelf', w:24, h:21 }, { id:'shelf2', name:'Middle shelf', w:24, h:21 }, { id:'shelf3', name:'Bottom shelf', w:24, h:21 } ];
 function newDisplays(){ state.displays = { slots:{} }; }
-// kind orders the list and the filling: heads first, then tomes, then decorations.
+// kind orders the list and the filling: feats first, then heads, tomes and decorations.
 function displayThings(){
-  const L = BOSSES.filter(b=>b.kind==='mount' && R.boss.wins[b.id]).map(b=>({ id:'head-'+b.gift, name:b.prize, kind:'Boss trophies' }));
+  const L = [...featsOwned().map(f=>({ id:'feat-'+f.id, name:f.name, kind:'Feats of strength' })), ...BOSSES.filter(b=>b.kind==='mount' && R.boss.wins[b.id]).map(b=>({ id:'head-'+b.gift, name:b.prize, kind:'Boss trophies' }))];
   if(R.boss.total) L.push({ id:'tome-bosses', name:'The book of bosses', kind:'Tomes' });
   for(const t of TALES) if(t.ends.some(k=>state.tales.done[k.id])) L.push({ id:'tome-'+t.id, name:t.name, kind:'Tomes' });
   if(R.sky.n) L.push({ id:'tome-stars', name:'The star atlas', kind:'Tomes' });
@@ -16,7 +16,7 @@ const fitsSlot = (q, id) => { const s = thingSize(id); return s.w<=q.w && s.h<=q
 // What stands where right now: { slot id: thing }.
 function onDisplay(){
   const all = displayThings(), S = state.displays.slots, out = {}, used = new Set(); for(const q of SLOTS){ const t = all.find(x=>x.id===S[q.id]); if(t && !t.out && !used.has(t.id)){ out[q.id] = t; used.add(t.id); } }
-  const order = { 'Boss trophies':['wall1','wall2','stand'], Tomes:['shelf1','shelf2','shelf3'], Decorations:['shelf2','shelf3','stand','shelf1','wall2','wall1'] };
+  const order = { 'Feats of strength':['stand','wall1','wall2','shelf1','shelf2','shelf3'], 'Boss trophies':['wall1','wall2','stand'], Tomes:['shelf1','shelf2','shelf3'], Decorations:['shelf2','shelf3','stand','shelf1','wall2','wall1'] };
   for(const t of all) if(!t.out && !used.has(t.id)){ const id = order[t.kind].find(id=>!out[id] && S[id]!=='-' && fitsSlot(SLOTS.find(q=>q.id===id), t.id)); if(id){ out[id] = t; used.add(t.id); } }
   return out; }
 function putOnShow(slot, id){

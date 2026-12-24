@@ -1,6 +1,6 @@
 # Feats of strength: items, titles and draft feats
 
-A future feature, not started. `PLAN.md` says what it is and what has to be settled first. This file is the running list: **add a game, item or feat here whenever the owner names one.** No personal details: this file is public.
+The first eight are built, in `src/app/29-feats.js`, under our own names: the well-done steak, the Joker, the Ghost mask, the old nail, the marshmallow, the wolf medallion, Hornet's needle and the Master Sword. `PLAN.md` says how it works and what was decided. This file is the running list: **add a game, item or feat here whenever the owner names one.** No personal details: this file is public.
 
 - **Everything here is a draft.** The owner picked the games, Hornet's needle, the Artifact, and "every goal met for 10 weeks straight". The other items and all the pairings are suggestions.
 - ★ marks the suggested pick if a game gets only one item.
@@ -14,7 +14,7 @@ A future feature, not started. `PLAN.md` says what it is and what has to be sett
 ### Hollow Knight
 | Item | Why it matters | Draft feat | Level |
 |---|---|---|---|
-| ★ The old nail | The plain blade you start with and keep making better | Take one skill from level 1 to level 20 | 2 |
+| ★ The old nail | The plain blade you start with and keep making better | Take one skill from level 1 to level 12 | 2 |
 | The delicate flower | One hit and it breaks, so you carry it with care | 14 perfect days in a row | 2 |
 | A rescued grub in its jar | Small good deeds that add up | Complete 100 side quests | 2 |
 
@@ -248,7 +248,9 @@ Only games the owner has really played go on this list. To ask about:
 Earned with an item and worn under the hero's name. Drafts: Tarnished, Dragonborn, One-Armed Wolf, Nightfarer, Hunter of the Fifth Fleet, Ring-bearer, Hero of the Wild, Knight of Hallownest, Hearthian, The Professor, Protector of Pharloom, Princess of the Underworld or Prince of it, Ghost of Sparta, Outlaw, White Wolf, Expeditioner, High Roller, Hero of Kvatch, Vault Hunter, Champion of Cyrodiil, The Ghost, Friendly Neighbor.
 
 ## Things to know before building
-- **Best first set:** the ★ items, 33 in all. Add the others in batches, as with companions.
+- **Next:** the other ★ items, in batches, as with companions.
+- **Written for six bosses:** there are 120 now, so "collect every boss trophy", "beat every weekly boss at least 3 times", "beat all 6 bosses in a row" and "beat Cinderjaw 3 times" need new numbers.
+- **How long levels take** (full days, streak bonus included): level 10 about 4 months, 12 about 5, 15 about 8, 20 about 14, 25 about 21, 30 about 29.
 - **Two drafts overlap with achievements** the app already has: "The Gilded" (30 gold days) and "Year of the Hero" (a quest every day for a year). A feat could add the item to the same moment.
 - **Some need new counting:** minutes on a quest, a date chosen by the owner, skills grouped by theme, best weeks in a row. The rest can be worked out from the log and what is saved.
 - **Names and looks.** The app and its code are public, so being free doesn't settle the question of rights. The owner is happy with versions that are clearly our own but keep the spirit. Suggested: use those in the public app from the start. Draw our own shape, colours and name, and never copy game art, logos, music or quotes.

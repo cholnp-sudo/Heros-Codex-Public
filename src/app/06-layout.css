@@ -171,3 +171,20 @@ button.fighter:active{transform:translateY(2px)}
 .foe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foe span{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:1px solid var(--line-hi);border-left:4px solid rgb(var(--abr));background:var(--inset);font-size:14px;line-height:1.25;text-align:left}.foe small{color:var(--muted);font-size:12px}.foe .weak small{color:var(--gold)}
 .slots>button{cursor:pointer}.finds [disabled]{opacity:.45}
 .bookplace{display:grid;gap:8px;margin-top:4px}.bookplace+.bookplace{margin-top:16px}.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;justify-items:center;padding:8px 4px;border:1px solid var(--line);background:var(--inset)}
+/* Feats of strength: the chest landing, its opening, and the haul in the tent */
+@keyframes thump{20%{transform:translateY(4px)}45%{transform:translateY(-3px)}70%{transform:translateY(1px)}}.campcv.thump{animation:thump .32s ease-out}
+.celebrate.k-feat{background:radial-gradient(circle at 50% 42%,rgba(40,46,112,.96),rgba(5,4,12,.98) 72%)}
+.k-feat .stage{min-height:0}.k-feat canvas{position:relative;z-index:1;display:block;width:min(324px,82vw,44vh);height:auto;image-rendering:pixelated;cursor:pointer}
+.k-feat .rays{opacity:0;transition:opacity .5s}.k-feat.open .rays{opacity:1}
+.k-feat .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}.k-feat.open .flash{animation:flash .6s ease-out}
+.k-feat .box{display:grid;justify-items:center}.k-feat .closed,.k-feat .tail{grid-column:1;grid-row:3;position:relative;z-index:1}.k-feat .closed{align-self:start;font-size:15px;color:var(--muted)}.k-feat.shaking .closed,.k-feat.open .closed{visibility:hidden}
+.k-feat .tail{visibility:hidden}.k-feat.open .tail{visibility:visible;animation:fade .5s ease .75s both}
+@media (max-height:660px){.k-feat canvas{width:32vh}.k-feat .box{gap:6px}.k-feat .tail{gap:5px}.k-feat .tap{margin-top:4px}}
+.featdid{text-wrap:balance;color:var(--gold-hi);font-weight:700;font-size:16px}.featday{font-size:14px;color:var(--muted)}
+.haul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.haul>*{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border:1px solid var(--line);background:var(--inset);text-align:center;line-height:1.25;font-size:15px}
+.haul b{font-weight:700}.haul small{font-size:13px;color:var(--muted)}.haul>div b{color:var(--faint)}
+.haul .got{border-color:var(--gold);background:radial-gradient(circle at 50% 38%,rgba(217,173,85,.26),rgba(217,173,85,.04) 70%);cursor:pointer}.haul .got small{color:var(--gold)}.haul .got:active{transform:translateY(2px)}
+.vow.chestbar{border-color:#6f8ce0;background:linear-gradient(180deg,#232a5c,#171a3a)}.chestbar>svg{flex:none}
+.featbig{display:grid;place-items:center;padding:12px;border:1px solid rgba(217,173,85,.45);background:radial-gradient(circle at 50% 45%,rgba(217,173,85,.28),rgba(0,0,0,0) 66%),var(--inset)}
+@media (prefers-reduced-motion:reduce){.campcv.thump{animation:none}}
