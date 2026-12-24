@@ -150,7 +150,7 @@ function viewHero(){
   ${how('Leveling is measured in full days: a day where you complete every daily quest for that skill, ability or your character (weekly quests count as often as you plan to do them).', 'Level 2 takes 4 full days, then 6, 10, 13, 16, 19, then 2 more days each level.', 'Partial days, streak bonuses, weekly and side quests all count, and adding quests raises what future levels need without taking away levels you have earned.')}`;
 }
 function viewSettings(){
-  return `<div class="rule">Sound</div>
+  return `${healthBanner()}<div class="rule">Sound</div>
   <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div><button class="btn ${soundOn()?'gold':''}" data-act="sound" aria-pressed="${soundOn()}">${soundOn()?'On':'Off'}</button></div>
     <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano that follow you around the app, with drums in a boss fight' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
   <div class="rule">Backup</div>

@@ -70,6 +70,7 @@ function demoState(){
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
+  s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
 }
@@ -119,8 +120,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;

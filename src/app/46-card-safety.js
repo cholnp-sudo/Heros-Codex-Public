@@ -75,7 +75,7 @@ function dropDamaged(){ confirmDelete('Delete the damaged save?', 'This erases t
 const cardFacts = 'Your card shows your name, photo, title, level, companion and abilities, up to three achievements you choose with the day you earned them, and when it was last updated. Quests are only on it if you make them public.';
 const privacyHTML = () => `<div class="rule">Privacy</div>
   <details class="how"><summary><i>?</i>What stays on this phone</summary>
-    <p>Your quests, journal, conditions and progress are kept on this phone. There is no account, no ads and no tracking.</p>
+    <p>Your quests, steps, journal, conditions and progress are kept on this phone. There is no account, no ads and no tracking.</p>
     <p>Only the Friends page sends anything, and only once you add a friend or create a card. Cards are kept in an online database run by the maker of the original Hero\u2019s Codex, who could read them. So can anyone with your code.</p>
     <p>Anyone who can open this phone, or who has a backup of yours, can read everything in it.</p>
     <p>Stop sharing your card before you delete the app. Without the app it can\u2019t be taken down.</p></details>`;

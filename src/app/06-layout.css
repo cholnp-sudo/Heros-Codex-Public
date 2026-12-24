@@ -130,6 +130,7 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 /* The top of every page: Friends on the left, Settings on the right. */
 .corners{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;max-width:560px;height:44px;margin:0 auto;padding:4px max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));box-sizing:content-box;text-align:center}
 .corners span{font-family:var(--display);font-size:16px;letter-spacing:.06em;color:var(--gold)}
+.corners.wide{grid-template-columns:88px 1fr 88px}.cornerpair{display:flex}
 .corner{position:relative;width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
 .corner .pxi{width:21.333px;height:21.333px}
 .corner[aria-current]{color:var(--gold)}

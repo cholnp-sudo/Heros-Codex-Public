@@ -90,3 +90,14 @@
 @media (prefers-reduced-motion:reduce){.welcomepage.in>*{animation:none}}
 @media (min-width:1024px){.welcomeland{width:calc(100% + 52px);margin:0 -26px}}
 .bub input::-webkit-inner-spin-button,.bub input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bub input{appearance:textfield;-moz-appearance:textfield}
+/* Apple Health: the banner, the setup and the sync pop-up */
+.healthbanner{padding:16px;display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;margin-bottom:12px}.healthbanner h2{margin:0;font-size:20px}.healthbanner p{margin:3px 0 0;color:var(--muted)}.healthbanner .btnrow{grid-column:1/-1}
+.hbart{width:60px;height:60px;display:grid;place-items:center;color:var(--red-hi);background:var(--inset);border:1px solid var(--gold)}.hbart .pxi{width:42.667px;height:42.667px}
+.setup+.savebar .guidepips{flex:1 0 100%;justify-content:center}
+.setuphead{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.setuphead h2{margin:0}.setuphead .num{flex:none;width:38px;height:38px;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--gold);border:1px solid var(--gold);background:var(--inset)}
+.setupbody{min-height:318px;display:grid;gap:12px;align-content:start}.setupbody ol{margin:0;padding-left:22px}.setupbody ol,.setupbody p{font-size:17px;line-height:1.45}.setupbody p{margin:0;color:var(--muted)}.setupbody li+li{margin-top:8px}.setupbody p .pxi{display:inline-block;width:16px;height:16px;vertical-align:-2px;color:var(--gold)}
+.sblock{display:grid;gap:6px;padding:12px 14px;background:var(--inset);border:1px solid var(--line);border-left:3px solid var(--gold);font-size:16px;overflow-wrap:anywhere;line-height:1.6}.svar{font-style:normal;padding:1px 7px;color:#9cc7ff;background:rgba(90,150,235,.18);overflow-wrap:normal;white-space:nowrap}
+.syncbox{display:grid;gap:12px;text-align:center;justify-items:center;padding:10px 0 4px}.syncbox h2,.syncbox p{margin:0}.syncbox p{color:var(--muted)}.syncbox>.btn,.syncbox>.btnrow,.syncbox>.field{width:100%}.syncbox .field{text-align:left}.syncbox .field textarea{min-height:76px;font:inherit;font-size:16px}
+.syncart{color:var(--muted)}.syncart .pxi{width:64px;height:64px;display:block}.syncart.ok,.syncart.turn{color:var(--gold)}.syncart.turn{animation:spin 1.6s steps(8) infinite}.syncart.ok{animation:pop .3s ease-out}
+.syncsteps{display:grid;gap:4px;color:var(--muted)}.syncsteps b{display:block;font-size:40px;line-height:1.1;color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.syncart{animation:none!important}}

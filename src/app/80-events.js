@@ -85,6 +85,8 @@ document.addEventListener('click', e=>{
   else if(a==='side-undo'){ const k = R.sideDone[id]; if(k) mutate(()=>{ const e = state.log[k]; if(e){ delete e[id]; if(!Object.keys(e).length) delete state.log[k]; } }); }
   else if(a==='edit-skill') skillSheet(id);
   else if(a==='new-skill') skillSheet(null);
+  else if(a==='sync') startSync();
+  else if(a==='health') setupSheet();
   else if(a==='export') exportSheet();
   else if(a==='import') importSheet();
   else if(a==='reset-ask') resetSheet();
@@ -102,11 +104,12 @@ function startApp(){
   setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible'){ leftAt = Date.now(); return; } if(cameBack()) return;
     if(!adoptOtherWindow() && !newDay() && view==='today'){ showPile(); showTrip(); }
+    backFromSync();
     checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
   window.addEventListener('online', ()=>hideCards());
   window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
   render();
-  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }
+  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }   // a sync that waits for you comes before the news, which wait for the next opening
   setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
 if(openSave()){ startApp(); note('opened'); } else rescueScreen();

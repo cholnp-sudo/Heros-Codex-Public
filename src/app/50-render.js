@@ -27,7 +27,7 @@ function renderTabs(){
 const PAGE_NAME = { today:'Hero’s Codex', skills:'Skills', boss:'Boss', trophies:'Your tent', friends:'Friends', hero:'Hero', settings:'Settings' };
 function cornersHTML(){
   const news = !!soc().unread, b = (id, icon, label, dot) => `<button class="corner" data-act="tab" data-id="${id}" aria-label="${view===id ? 'Back to quests' : label}" ${view===id ? 'aria-current="page"' : ''}>${svg(icon)}${dot ? '<i></i>' : ''}</button>`;
-  return `<header class="corners">${b('friends','users', news ? 'Friends: new thumbs up' : 'Friends', news)}<span class="${view==='today'?'brand':''}">${PAGE_NAME[view]}</span>${b('settings','gear','Settings')}</header>`;
+  return `<header class="corners ${syncShown()?'wide':''}">${b('friends','users', news ? 'Friends: new thumbs up' : 'Friends', news)}<span class="${view==='today'?'brand':''}">${PAGE_NAME[view]}</span>${syncShown() ? `<div class="cornerpair"><button class="corner" data-act="sync" aria-label="Sync with Apple Health">${svg('sync')}</button>${b('settings','gear','Settings')}</div>` : b('settings','gear','Settings')}</header>`;
 }
 // Signs and glows that never stop rest while they are scrolled out of sight.
 const unseen = window.IntersectionObserver && new IntersectionObserver(L=>{ for(const x of L) x.target.classList.toggle('resting', !x.isIntersecting); }, { rootMargin:'60px' });

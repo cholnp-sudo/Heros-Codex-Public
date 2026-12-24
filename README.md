@@ -35,6 +35,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Sound effects** are off until you turn them on in the Hero tab.
 - **Safety copy:** the app keeps its own copy of your progress once a day and goes back to it if the main save is ever damaged. It doesn't replace making backups.
 - **Conditions** (Poisoned, Exhausted, Happy, or your own) are logged per day.
+- **Apple Health:** on an iPhone, the Sync button on the Quests page fills in daily quests that count steps. A Shortcut reads the steps, and Settings shows how to make it. What you enter yourself always stays, and the steps never leave your phone.
 
 ## Starting skills
 
