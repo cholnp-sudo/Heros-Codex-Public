@@ -2,20 +2,16 @@ function viewSkills(){
   if(skillView) return viewSkill(skillView);
   const card = s=>{
     const L = R.skills[s.id];
-    return `<button class="frame skillcard" style="${abVar(s.ability)}" data-act="skill" data-id="${s.id}"><div class="in">
+    return `<button class="frame skillcard" style="${abVar(s.ability)}" data-act="skill" data-id="${s.id}" data-ab="${s.ability}"><div class="in">
       <div class="sigil">${svg(s.icon)}</div>
       <div class="skillmid"><div class="skillname">${esc(s.name)}</div>${bar('sk-'+s.id, L.into/L.need*100, 'thin abfill')}
-        <div class="xp-row num" style="font-size:12px"><span>${fmt(L.into)} / ${fmt(L.need)}</span><span>${fmt(L.total)} total</span></div></div>
+        <div class="xp-row num" style="font-size:12px"><span>${fmt(L.into)} / ${fmt(L.need)}</span><i>${esc(ABILITY_NAME[s.ability]||'')}</i><span>${fmt(L.total)} total</span></div></div>
       <div class="skilllvl"><span class="label">Level</span><b class="num">${L.level}</b></div>
     </div></button>`;
   };
-  const boxes = ABILITIES.map(([ab,name])=>{ const A = R.abilities[ab]; return `<a class="abox" style="${abVar(ab)}" href="#ab-${ab}" data-act="ability" data-id="${ab}"><span class="an">${name}</span><b class="num">${A.level}</b><span class="ax num">${fmt(A.total)} XP</span>${bar('ab-'+ab, A.into/A.need*100, 'thin abfill')}</a>`; }).join('');
-  const groups = ABILITIES.map(([ab,name])=>{
-    const list = state.skills.filter(s=>s.ability===ab);
-    if(!list.length) return '';
-    return `<div class="rule" id="ab-${ab}">${name}</div><div class="grid2">${list.map(card).join('')}</div>`;
-  }).join('');
-  return `<section class="frame gold hero"><div class="in">${topbarHTML()}</div></section><div class="rule">Abilities</div><div class="aboxes">${boxes}</div>${groups}
+  const boxes = ABILITIES.map(([ab,name])=>{ const A = R.abilities[ab]; return `<a class="abox" style="${abVar(ab)}" href="#" data-act="ability" data-id="${ab}"><span class="an">${name}</span><b class="num">${A.level}</b><span class="ax num">${fmt(A.total)} XP</span>${bar('ab-'+ab, A.into/A.need*100, 'thin abfill')}</a>`; }).join('');
+  const list = ABILITIES.flatMap(([ab])=>state.skills.filter(s=>s.ability===ab));   // the colours show which ability each belongs to
+  return `<div class="aboxes">${boxes}</div><div class="rule">Skills</div><div class="grid2">${list.map(card).join('')}</div>
   <p class="hint" style="text-align:center">Skill XP counts toward its ability and your character level.</p>`;
 }
 function viewSkill(id){
@@ -136,28 +132,11 @@ function tomeHTML(){
   </div></details>`;
 }
 function viewHero(){
-  const p = state.profile, T = titleDefs(R), cur = currentTitle(R);
-  const chip = t => `<button class="tchip got ${t.feat ? 'rar'+t.feat.rank : ''} ${t.name===cur?'sel':''}" data-act="title" data-id="${t.id}">${esc(t.name)}</button>`;
-  const totalTime = Object.values(R.skills).reduce((a,s)=>a+s.minutes,0);
   const skillRows = state.skills.map(s=>`<div class="mrow" style="${abVar(s.ability)}"><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>${esc(ABILITY_NAME[s.ability]||'')} · ${state.tasks.filter(t=>t.skill===s.id && !t.retired).length} active quest(s)</span></div><button class="btn" data-act="edit-skill" data-id="${s.id}">Edit</button></div>`).join('');
   const questRow = t => `<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${t.days && !noMedal(t)?' · '+daysLabel(t.days):''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`;
   const questFold = (id, icon, name, L) => L.length ? foldHTML('q-'+id, icon, name, L.length, ()=>`<div class="mlist">${L.map(questRow).join('')}</div>`) : '', Q = state.tasks.filter(t=>!t.deleted), live = Q.filter(t=>!t.retired);
-  return `<section class="frame gold profile"><div class="in">
-    ${portraitHTML()}
-    <label class="btn gold" for="f-photo">Change portrait</label>
-    <input type="file" id="f-photo" accept="image/*" hidden>
-    <div class="field"><label for="f-heroname">Name</label><input id="f-heroname" value="${esc(p.name)}" placeholder="Your hero’s name" autocomplete="off"></div>
-    <div class="field"><label>Title</label><div class="titlechips">${T.filter(t=>t.ok && !t.feat).map(chip).join('')}</div>${T.some(t=>t.ok && t.feat) ? `<label>From feats of strength</label><div class="titlechips">${T.filter(t=>t.ok && t.feat).map(chip).join('')}</div>` : ''}
-      <span class="hint">${T.filter(t=>!t.ok).length} more titles to unlock through levels, skills, achievements and feats of strength.</span></div>
-  </div></section>
-  <div class="stats">
-    <div class="stat"><b class="num">${R.char.level}</b><span>Level</span></div>
-    <div class="stat"><b class="num">${fmt(R.char.total)}</b><span>Total XP</span></div>
-    <div class="stat"><b class="num">${fmtMin(totalTime)}</b><span>Time trained</span></div>
-    <div class="stat"><b class="num">${R.c.bestStreak}</b><span>Longest streak</span></div>
-  </div>
+  return `${heroCardHTML()}
   ${tentBannerHTML()}
-  ${gearBannerHTML()}
   ${tomeHTML()}
   <div class="rule">Quests and skills</div>
   <div class="folds">${questFold('daily','sun','Daily quests', live.filter(t=>!noMedal(t)))}${questFold('weekly','moon','Weekly quests', live.filter(isWeekly))}${questFold('side','quests','Side quests', live.filter(isSide))}${questFold('old','hourglass','Retired quests', Q.filter(t=>t.retired))}

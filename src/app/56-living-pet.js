@@ -18,8 +18,8 @@ function livingPet(def, up){
 
 // Its own page: it greets you when the page opens, and answers every tap. Four screen pixels for each of its own. The canvas is bigger than the button, so there is room to jump.
 const PAGE_PET = { w:72, h:68, z:4 };
-function petPortrait(box, def, up){
-  const { w, h, z } = PAGE_PET, cv = document.createElement('canvas'), g = cv.getContext('2d'), P = livingPet(def, up), y = h-P.maxY-6; let last = 0, seen = true, on = false; cv.className = 'petcv'; cv.width = w; cv.height = h; cv.style.width = w*z+'px'; cv.style.height = h*z+'px'; cv.setAttribute('aria-hidden','true');
+function petPortrait(box, def, up, z=PAGE_PET.z){
+  const { w, h } = PAGE_PET, cv = document.createElement('canvas'), g = cv.getContext('2d'), P = livingPet(def, up), y = h-P.maxY-6; let last = 0, seen = true, on = false; cv.className = 'petcv'; cv.width = w; cv.height = h; cv.style.width = w*z+'px'; cv.style.height = h*z+'px'; cv.setAttribute('aria-hidden','true');
   const paint = t => { g.clearRect(0,0,w,h); P.draw(g, t, (w-MOD_N)/2, y); }, loop = t => { if(!cv.isConnected || !seen || STILL.matches){ on = false; return; } const fps = P.busy(t) ? 24 : 12; if(t-last >= 1000/fps-4){ last = t; paint(t); } nextPicture(loop, fps); }, start = () => { if(!on && seen && !STILL.matches){ on = true; requestAnimationFrame(loop); } };
   box.innerHTML = ''; box.appendChild(cv); paint(performance.now()); start(); if(window.IntersectionObserver) new IntersectionObserver(L=>{ seen = L[L.length-1].isIntersecting; if(cv.isConnected) start(); }).observe(cv);
   if(!P.asleep(performance.now())) setTimeout(()=>P.react(performance.now()), 260);
