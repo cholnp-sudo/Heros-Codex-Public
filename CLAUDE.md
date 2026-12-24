@@ -59,7 +59,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 29-tales.js | "Build a habit in three weeks", in the tent: pick a quest, then the story that opens as you keep it. `TALES` text, endings and keepsakes, `taleDays()`. `state.tales.built`: the habits carried to the end |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
 | 35-engine.js | `compute()`: replays the log day by day into `R`. `CALC` remembers what was worked out during one run and is empty again after it: never keep anything there that outlives the run. Streaks, shields, levels, medals, achievements (`achDefs`) |
-| 40-quests-page.js, 42-other-pages.js | `viewToday` (`weeklyHTML()`: the weekly list), skills, the tent (`viewTrophies`, still `trophies` in the code), hero, settings |
+| 40-quests-page.js, 42-other-pages.js | `viewToday` (`weeklyHTML()`, `sidesHTML()`: the weekly and side lists), skills, the tent (`viewTrophies`, still `trophies` in the code), hero, settings |
 | 41-hero-card.js | The top of the Hero tab: `heroCardHTML()` (the place where the camp is, portrait, companion, title, gear, numbers) and `heroSheet()`, the pop-up behind Edit for name, portrait and title |
 | 41-page-folds.js | The folds on the Hero tab and in the tent: `foldHTML(id, icon, name, count, body)` fills a group only when it is opened, and `pageOpen` remembers which are open until the app closes. `petsHTML()`, `achsHTML()`: the newest three, the rest in groups |
 | 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins |
