@@ -88,7 +88,7 @@ function viewTrophies(){
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]); const ownedN = pets.filter(p=>R.pets[p.id]).length;   // ability shinies stay hidden until their normal form is found
   const petCardHTML = p=>{ const got = !!R.pets[p.id];
     return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
-  return `${tentTopHTML()}${featsHTML()}<div class="rule">Medals</div>
+  return `${tentTopHTML()}${recapShelfHTML()}${featsHTML()}<div class="rule">Medals</div>
   <div class="medalcount">
     ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
   </div>
@@ -192,7 +192,8 @@ function viewHero(){
 }
 function viewSettings(){
   return `<div class="rule">Sound</div>
-  <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div><button class="btn ${soundOn()?'gold':''}" data-act="sound" aria-pressed="${soundOn()}">${soundOn()?'On':'Off'}</button></div></div>
+  <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div><button class="btn ${soundOn()?'gold':''}" data-act="sound" aria-pressed="${soundOn()}">${soundOn()?'On':'Off'}</button></div>
+    <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet tune on the Quests page' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
