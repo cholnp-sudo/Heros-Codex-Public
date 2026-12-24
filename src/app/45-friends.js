@@ -5,7 +5,7 @@ const socialReady = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SOCIAL.url
 const CODE_RE = /^[A-Z]{4}-[0-9]{4}$/;
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|hsl\(\d{1,3} \d{1,3}% \d{1,3}%\))$/;
 var friendsMsg = '', friendsBusy = false;
-function soc(){ if(!state.social) state.social = { on:false, code:'', secret:'', friends:[], cache:{}, lastPub:0, lastPull:0 }; return state.social; }
+function soc(){ if(!state.social) state.social = { on:false, code:'', secret:'', friends:[], cache:{}, lastPub:0, lastPull:0, gone:[] }; cardsToHide(state.social); return state.social; }
 function randCode(){ const L='ABCDEFGHJKLMNPQRSTUVWXYZ', a=new Uint32Array(8); crypto.getRandomValues(a); return [0,1,2,3].map(i=>L[a[i]%L.length]).join('')+'-'+[4,5,6,7].map(i=>a[i]%10).join(''); }
 function randSecret(){ const a=new Uint8Array(24); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,'0')).join(''); }
 async function rpc(fn, body){
@@ -68,8 +68,8 @@ function badgesHTML(list, who){
 function buildCard(pic){
   const comp = currentCompanion(), ab = {};
   for(const [k] of ABILITIES){ const A = R.abilities[k]; ab[k] = { l:A.level, i:A.into, n:A.need }; }
-  return { v:1, app:APP_KIND, name: (state.profile.name||'Unnamed Hero').slice(0,40), title: currentTitle(R), lvl:R.char.level, xi:R.char.into, xn:R.char.need,
-    pic: pic||'', comp: comp ? { name: petTitle(comp).slice(0,60), s: spriteData(comp) } : null, ab, badges: showcaseBadges(),
+  return { v:1, app:APP_KIND, name: (state.profile.name||'Unnamed Hero').slice(0,40), title: cardTitle(), lvl:R.char.level, xi:R.char.into, xn:R.char.need,
+    pic: pic||'', comp: comp ? { name: cardPetName(comp).slice(0,60), s: spriteData(comp) } : null, ab, badges: showcaseBadges(),
     pq: publicQuests().slice(0,60).map(t=>{ const d = lastDone(t.id); return { id:String(t.id).slice(0,40), n:String(t.name).slice(0,40), i:skillById(t.skill).icon, d, t: d ? thumbCount(String(t.id).slice(0,40), d) : 0 }; }) };
 }
 // Public quests: chosen quests appear on your friend card with when you last did them. Friends can give a thumbs up.
@@ -94,14 +94,14 @@ function publicQuestsHTML(c, key){
 function publicQuestSheet(){
   const ids = new Set(state.profile.publicQuests || []), tasks = state.tasks.filter(t=>!t.deleted && !t.retired);
   openSheet(`<div class="label" style="color:var(--gold)">Friend card</div><h2>Public quests</h2>
-    <p class="hint" style="margin:0">Friends see these quests on your card, with when you last completed them, and can give you a thumbs up. Nothing else about your quests is shared.</p>
+    <p class="hint" style="margin:0">Friends see these quests on your card, with when you last completed them, and can give you a thumbs up. Nothing else about your quests is shared. \u201cShow all\u201d leaves out quests that may be about your health: tap one to show it anyway.</p>
     <div class="pqlist">${tasks.map(t=>`<button type="button" class="pqrow ${ids.has(t.id)?'on':''}" data-pq="${esc(t.id)}" aria-pressed="${ids.has(t.id)}"><span class="sigil">${svg(skillById(t.skill).icon)}</span><b>${esc(t.name)}</b><span class="pqbox">${ids.has(t.id)?'Public':'Private'}</span></button>`).join('')}</div>
     <div class="btnrow"><button class="btn" id="f-pqall">Show all</button><button class="btn" id="f-pqnone">Hide all</button></div>
     <button class="btn primary block" id="f-cancel">Done</button>`, root=>{
     const sync = ()=>{ state.profile.publicQuests = tasks.map(t=>t.id).filter(id=>ids.has(id)); save(); render();
       root.querySelectorAll('[data-pq]').forEach(b=>{ const on = ids.has(b.dataset.pq); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.pqbox').textContent = on ? 'Public' : 'Private'; }); };
     root.querySelectorAll('[data-pq]').forEach(b=>b.onclick = ()=>{ const id = b.dataset.pq; ids.has(id) ? ids.delete(id) : ids.add(id); sync(); });
-    root.querySelector('#f-pqall').onclick = ()=>{ tasks.forEach(t=>ids.add(t.id)); sync(); };
+    root.querySelector('#f-pqall').onclick = ()=>{ tasks.forEach(t=>{ if(!aboutHealth(t)) ids.add(t.id); }); sync(); };
     root.querySelector('#f-pqnone').onclick = ()=>{ ids.clear(); sync(); };
     root.querySelector('#f-cancel').onclick = closeSheet; });
 }
@@ -140,7 +140,8 @@ function schedulePublish(){ const S = state.social; if(!S || !S.on || !socialRea
 async function publishCard(){
   const S = soc(); if(!S.on || !socialReady()) return false;
   try{
-    const ok = await rpc('publish_card', { p_code:S.code, p_secret:S.secret, p_card: buildCard(await thumbPortrait()) });
+    const pic = await thumbPortrait(); if(!S.on) return false; const { code, secret } = S, ok = await rpc('publish_card', { p_code:code, p_secret:secret, p_card: buildCard(pic) });
+    if(!S.on || S.code!==code){ if(!S.gone.some(x=>x.code===code)) S.gone.push({ code, secret }); storeQuietly(); hideCards(); return false; }   // stopped sharing while this was on its way
     if(ok === false && !S.lastPub && pubTries++ < 5){ S.code = randCode(); save(); return publishCard(); }   // code already taken: pick another
     if(ok === false) return false;
     S.lastPub = Date.now(); pubTries = 0; storeQuietly();
@@ -152,7 +153,7 @@ async function refreshFriends(force){
   if(!force && Date.now() - S.lastPull < 30000) return;
   try{
     const rows = await rpc('get_cards', { p_codes: S.friends });
-    for(const r of rows) if(r && CODE_RE.test(r.code)) S.cache[r.code] = { card:r.card, at:r.updated_at };
+    for(const r of rows) if(r && S.friends.includes(r.code)) S.cache[r.code] = { card:fitCard(r.card), at:String(r.updated_at||'').slice(0,40) };
     S.lastPull = Date.now(); friendsMsg = ''; save();
   }catch(e){ friendsMsg = 'Couldn’t reach the server. Showing the last cards you loaded.'; }
   if(view==='friends') render();
@@ -183,15 +184,18 @@ let myCardOpen = false;
 function viewFriends(){
   const S = soc();
   if(!socialReady()) return `<div class="rule">Friends</div><p class="hint" style="text-align:center">${DEMO ? 'Friends are turned off in the sample preview. They work in the installed app.' : 'Friends aren’t connected yet.'}</p>`;
-  const me = S.on ? `
+  const waiting = S.gone.length ? `<p class="hint" role="status" style="margin:0;text-align:center;color:var(--gold)">Your ${S.on ? 'old ' : ''}card is still online. It comes down as soon as this phone reaches the server.</p>` : '';
+  const me = S.on ? `${waiting}
     ${friendCardHTML(buildCard(state.profile.portrait), 'me')}
     ${(state.profile.showcase||[]).filter(id=>R.ach[id]).length ? '' : `<p class="hint" style="margin:0;text-align:center">Show off up to 3 achievements on your card: choose them in the Hero tab.</p>`}
     <button class="btn gold block pqbtn" data-act="pq-edit">${svg('thumb')} Public quests · ${publicQuests().length} shown</button>
     <div class="codebox"><span class="label">Your friend code</span><b class="num" id="mycode">${esc(S.code)}</b>
       <div class="btnrow"><button class="btn gold" data-act="copy-code">Copy code</button><button class="btn" data-act="share-code">Share</button></div>
       <span class="hint">${S.lastPub ? 'Card updated '+ago(new Date(S.lastPub).toISOString()) : 'Publishing your card…'}. It updates whenever your progress changes.</span>
-      <button class="linkbtn" data-act="social-off" style="align-self:center">Stop sharing my card</button></div>`
-    : `<p class="hint" style="margin:0;text-align:center">Create a friend card to share your name, title, level, companion and ability levels with friends you choose. Your quests stay private unless you choose to make some public. History and conditions are never shared.</p>
+      <div class="btnrow" style="justify-content:space-evenly"><button class="linkbtn" style="min-height:44px" data-act="new-code">Get a new code</button><button class="linkbtn" style="min-height:44px" data-act="social-off">Stop sharing my card</button></div></div>
+      <p class="hint" style="margin:0;text-align:center">${cardFacts} Your journal and conditions are never shared.</p>`
+    : `${waiting}
+       <p class="hint" style="margin:0;text-align:center">Create a friend card to share your progress with friends you choose. ${cardFacts} Your journal and conditions are never shared. The card is kept in an online database run by the maker of the original Hero\u2019s Codex.</p>
        <button class="btn primary block" data-act="social-on">Create my friend card</button>`;
   const list = S.friends.map(code=>{ const f = S.cache[code];
     const foot = `<div class="ffoot"><span class="muted num">${esc(code)}${f && f.at ? ' · updated '+esc(ago(f.at)) : ''}</span><button class="linkbtn" data-act="remove-friend" data-id="${esc(code)}">Remove</button></div>`;
@@ -200,7 +204,7 @@ function viewFriends(){
   <div class="addfriend"><input id="f-fcode" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" maxlength="9" aria-label="Friend code"><button class="btn primary" data-act="add-friend">${friendsBusy?'Adding…':'Add friend'}</button></div>
   ${friendsMsg ? `<p class="hint" style="margin:0;color:var(--err)">${esc(friendsMsg)}</p>` : ''}
   ${list || `<p class="hint" style="text-align:center;margin:0">No friends yet. Ask a friend for their code, from the Friends page in their app.</p>`}
-  <details class="mycard" id="mycard" ${myCardOpen?'open':''}><summary><span class="sectitle">Your friend card</span><span class="seccount">${S.on ? esc(S.code) : 'Not shared yet'}</span>${svg('chevron','chev')}</summary>
+  <details class="mycard" id="mycard" ${myCardOpen?'open':''}><summary><span class="sectitle">Your friend card</span><span class="seccount">${S.on ? esc(S.code) : S.gone.length ? 'Coming down' : 'Not shared'}</span>${svg('chevron','chev')}</summary>
     <div class="mybody">${me}</div></details>`;
 }
 async function addFriend(){
@@ -213,7 +217,7 @@ async function addFriend(){
   try{
     const rows = await rpc('get_cards', { p_codes:[code] }); friendsBusy = false;
     if(!rows.length){ friendsMsg = 'No hero has that code. Check it with your friend.'; return render(); }
-    S.friends.push(code); S.cache[code] = { card: rows[0].card, at: rows[0].updated_at }; friendsMsg = ''; save(); render();
+    S.friends.push(code); S.cache[code] = { card: fitCard(rows[0].card), at: String(rows[0].updated_at||'').slice(0,40) }; friendsMsg = ''; save(); render();
     toast('Friend added', String((rows[0].card && rows[0].card.name) || code).slice(0,40), 'heart');
   }catch(e){ friendsBusy = false; friendsMsg = 'Couldn’t reach the server. Check your connection and try again.'; render(); }
 }

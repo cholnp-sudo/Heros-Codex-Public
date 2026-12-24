@@ -3,7 +3,7 @@ document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.matches('.corner') && b.dataset.id===view ? 'today' : b.dataset.id;   // Friends or Settings, tapped again: back to the Quests page
   if(opened && !$('#sheet') && (adoptOtherWindow() || newDay())) return toast('Page refreshed', 'Tap again to continue.', 'sun');   // the page was out of date, so this tap could have gone to the wrong day
-  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
+  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); hideCards(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
   else if(a==='toggle'){ const t = state.tasks.find(x=>x.id===id), cur = ((state.log[viewDate]||{})[id])||0, k = viewDate, pt = winPoint(b, e);
     if(!cur) justDone = id;
     mutate(()=>{ setVal(id, cur?0:1); if(cur) setAmount(k, id, 0); }, pt);
@@ -48,8 +48,9 @@ document.addEventListener('click', e=>{
   else if(a==='decorate') decorateSheet();
   else if(a==='put') putDecoration(id);
   else if(a==='check-update'){ checkForUpdate(true); }
-  else if(a==='social-on'){ const S = soc(); if(!S.code){ S.code = randCode(); S.secret = randSecret(); } S.on = true; save(); render(); publishCard().then(ok=>{ if(!ok) friendsMsg = 'Your card couldn\u2019t be published yet. It will try again next time you open the app.'; else friendsMsg = ''; if(view==='friends') render(); }); }
-  else if(a==='social-off'){ const S = soc(); rpc('publish_card', { p_code:S.code, p_secret:S.secret, p_card:{ v:1, hidden:true } }).catch(()=>{}); S.on = false; save(); render(); }
+  else if(a==='social-on'){ const S = soc(); if(!S.code){ S.code = randCode(); S.secret = randSecret(); } S.on = true; S.gone = S.gone.filter(x=>x.code!==S.code); save(); render(); publishCard().then(ok=>{ if(!ok) friendsMsg = 'Your card couldn\u2019t be published yet. It will try again next time you open the app.'; else friendsMsg = ''; if(view==='friends') render(); }); }
+  else if(a==='social-off') stopSharing();
+  else if(a==='new-code') newCodeSheet();
   else if(a==='copy-code'){ const code = soc().code; (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(()=>toast('Copied', code, 'users')).catch(()=>toast('Your code', code, 'users')); }
   else if(a==='share-code'){ const code = soc().code, text = `Add me on Hero\u2019s Codex! My friend code is ${code}`; if(navigator.share) navigator.share({ text }).catch(()=>{}); else (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>toast('Copied','Invite text copied.','users')).catch(()=>toast('Your code', code, 'users')); }
   else if(a==='add-friend'){ addFriend(); }
@@ -84,6 +85,7 @@ document.addEventListener('click', e=>{
   else if(a==='import') importSheet();
   else if(a==='reset-ask') resetSheet();
   else if(a==='copy-damaged') copyDamaged();
+  else if(a==='drop-damaged') dropDamaged();
 });
 // Roll over to a new day if the app stays open past midnight. True when the day changed.
 function newDay(){
@@ -116,11 +118,12 @@ function startApp(){
   setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return;
     if(!adoptOtherWindow() && !newDay() && view==='today'){ showPile(); showTrip(); }
-    checkForUpdate(false); refreshFriends(false); pullThumbs(); schedulePublish(); });
+    checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
+  window.addEventListener('online', ()=>hideCards());
   window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
   render();
   if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }
-  setTimeout(()=>{ schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
+  setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
 if(openSave()) startApp(); else rescueScreen();
 setTimeout(()=>checkForUpdate(false), 1500);

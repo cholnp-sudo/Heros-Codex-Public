@@ -14,7 +14,7 @@ This is a restyled version of [Hero's Codex by Davisdwm](https://github.com/Davi
 
 Android: open the link in Chrome and choose **Add to Home screen** from the menu.
 
-Your progress is saved on your own phone. Nobody else can see it, including whoever shared this link. Use **Hero tab → Save backup** now and then. Removing the app from your home screen deletes its data.
+Your progress is saved on your own phone. Nobody else can see it, including whoever shared this link, unless you create a friend card. Use **Hero tab → Save backup** now and then. Removing the app from your home screen deletes its data.
 
 ## How it works
 
@@ -31,7 +31,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Streak shields:** you start with one and can hold two. When a streak of 7 days or more would break, a shield is used automatically and every streak is kept for that day. Five medal days earn a new one.
 - **Skills** each belong to one of six **abilities** (Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma). Quest XP goes to the skill, its ability and your character level. Levels need 1.5x more XP each time (1.2x from level 10 on), rounded up to the nearest 50.
 - **Weekly and side quests** are grouped by ability in collapsible lists, so long lists stay tidy.
-- **Friends:** create a friend card in the Friends tab and share your code. Friends see your name, title, level, companion, ability levels and up to three achievement badges you choose in the Hero tab. Nothing else is shared.
+- **Friends:** create a friend card in the Friends tab and share your code. Friends see your name, photo, title, level, companion, ability levels, up to three achievement badges you choose in the Hero tab, any quests you make public, and when the card was last updated. Nothing else is shared. Cards are kept in an online database run by the original author. To take yours down, tap **Stop sharing my card** before you delete the app.
 - **Sound effects** are off until you turn them on in the Hero tab.
 - **Safety copy:** the app keeps its own copy of your progress once a day and goes back to it if the main save is ever damaged. It doesn't replace making backups.
 - **Conditions** (Poisoned, Exhausted, Happy, or your own) are logged per day.
@@ -82,7 +82,7 @@ A boss stands behind your camp, and you have seven days to beat it. Every XP you
 This is a single web page with no server and no accounts.
 
 - `src/app/` is the whole app in parts: styles, logic and sprites. `CLAUDE.md` says what each part does.
-- `src/sw.js` is the offline helper.
+- `src/sw.js` is the offline helper. `fonts/` holds the lettering (Cinzel and Roboto Condensed, SIL Open Font License).
 - `./build.sh` joins the parts and builds `index.html`, `preview.html` (with sample data), `sw.js` and `version.json`, stamping a new version number each time.
 - Rules such as streak bonuses, medal thresholds and shiny odds are in `RULES` in `src/app/10-basics.js`.
 - `tests/` checks the built app: serve the folder on your own computer and open `/tests/`.

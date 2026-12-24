@@ -52,7 +52,7 @@ function confirmDelete(title, body, onYes){
     <button class="btn danger block" id="f-yes">Delete forever</button>
     <button class="btn block" id="f-no">Keep it</button>`, root=>{
     root.querySelector('#f-no').onclick = closeSheet;
-    root.querySelector('#f-yes').onclick = ()=>{ closeSheet(); mutate(onYes); };
+    root.querySelector('#f-yes').onclick = ()=>{ closeSheet(); mutate(onYes); renewCopy(); };
   });
 }
 function taskSheet(id, preset){

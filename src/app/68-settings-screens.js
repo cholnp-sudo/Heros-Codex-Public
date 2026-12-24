@@ -13,7 +13,7 @@ function condSheet(id){
     q('#f-bad').onclick = ()=>{ kind='bad'; sync(); }; q('#f-good').onclick = ()=>{ kind='good'; sync(); };
     wireIcons(root, i=>icon=i);
     const del = q('#f-del');
-    if(del) del.onclick = ()=>{ state.conditionDefs = state.conditionDefs.filter(x=>x.id!==id); for(const k in state.conditions){ state.conditions[k] = state.conditions[k].filter(x=>x!==id); if(!state.conditions[k].length) delete state.conditions[k]; } save(); closeSheet(); render(); };
+    if(del) del.onclick = ()=>{ state.conditionDefs = state.conditionDefs.filter(x=>x.id!==id); for(const k in state.conditions){ state.conditions[k] = state.conditions[k].filter(x=>x!==id); if(!state.conditions[k].length) delete state.conditions[k]; } save(); renewCopy(); closeSheet(); render(); };
     q('#f-save').onclick = ()=>{
       const name = q('#f-cname').value.trim();
       if(!name){ const e=q('#f-err'); e.textContent='Give the condition a name.'; e.hidden=false; return; }
@@ -24,10 +24,10 @@ function condSheet(id){
   });
 }
 function exportSheet(){
-  const data = JSON.stringify(state);
+  const data = backupText();
   const fname = `heros-codex-backup-${todayKey()}.json`;
   openSheet(`<h2>Save backup</h2>
-    <p class="hint" style="margin:0">Save the file to the Files app or iCloud Drive, or copy the text and keep it in a note.</p>
+    <p class="hint" style="margin:0">Save the file to the Files app or iCloud Drive, or copy the text and keep it in a note. It isn\u2019t locked: whoever has it can read your quests and journal and change your friend card, so keep it to yourself.</p>
     <div class="btnrow"><button class="btn primary" id="f-share">Save file</button><button class="btn gold" id="f-copy">Copy text</button></div>
     <details class="unfold"><summary><b>See the backup text</b>${svg('right')}</summary><div class="unfolded"><div class="field"><textarea id="f-data" aria-label="Backup text" readonly>${esc(data)}</textarea></div></div></details>
     <p class="hint" id="f-msg" hidden></p>
@@ -64,9 +64,9 @@ function importSheet(){
       try{
         const text = root.querySelector('#f-paste').value, s = JSON.parse(text), was = state, day = viewDate;
         if(!s || !s.tasks || !s.log) throw 0;
-        const next = readSave(text, true);
+        const next = readSave(text, true), ask = cardFromBackup(was.social, next);
         if(!tryOpen(next)){ state = was; R = compute(); viewDate = day; throw 0; }   // a broken backup never replaces good progress
-        save(); viewDate = R.today; closeSheet(); render(); toast('Restored','Your progress is back.','shield');
+        save(); viewDate = R.today; closeSheet(); render(); toast('Restored','Your progress is back.','shield'); if(ask) sharedCardSheet(); else hideCards();
       }catch(e){ err.textContent = 'That doesn’t look like a Hero’s Codex backup. Check that you pasted the whole text.'; err.hidden=false; }
     };
   });
@@ -105,6 +105,6 @@ function resetSheet(){
     <button class="btn danger block" id="f-yes">${DEMO?'Clear sample data':'Erase progress'}</button>
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
-    root.querySelector('#f-yes').onclick = ()=>{ resetProgress(); save(); R = compute(); dataDirty = false; viewDate = R.today; closeSheet(); render(); };
+    root.querySelector('#f-yes').onclick = ()=>{ resetProgress(); save(); renewCopy(); R = compute(); dataDirty = false; viewDate = R.today; closeSheet(); render(); };
   });
 }

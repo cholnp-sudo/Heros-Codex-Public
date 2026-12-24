@@ -183,7 +183,7 @@ function viewHero(){
   <div class="rule">Friend card badges</div>
   ${(()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
     if(!earned.length) return `<p class="hint" style="margin:0;text-align:center">Earn achievements first (they’re in your tent at the camp), then choose up to 3 to show on your friend card.</p>`;
-    return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card \u00b7 ${sel.length}/3 chosen</p>
+    return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card. Friends see their names, so one about a skill also names the skill \u00b7 ${sel.length}/3 chosen</p>
     <div class="achs">${earned.map(d=>{ const on = sel.includes(d.id); return `<button class="ach got t-${d.tier} pickbadge ${on?'sel':''}" data-act="badge" data-id="${d.id}" aria-pressed="${on}"><div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div>${on?`<div class="ad">Showing #${sel.indexOf(d.id)+1}</div>`:''}</button>`; }).join('')}</div>`; })()}
   <div class="rule">Conditions</div>
   <div class="mlist">${state.conditionDefs.map(c=>`<div class="mrow"><div class="sigil cond-${c.kind}">${svg(c.icon)}</div><div class="mm"><b>${esc(c.name)}</b><span>${c.kind==='good'?'Positive':'Negative'}${c.desc?' · '+esc(c.desc):''}</span></div><button class="btn" data-act="edit-cond" data-id="${c.id}">Edit</button></div>`).join('') || '<div class="mrow"><span class="muted">No conditions yet.</span></div>'}</div>
@@ -197,7 +197,8 @@ function viewSettings(){
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
-  ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button>` : ''}
+  ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button><button class="linkbtn" data-act="drop-damaged" style="align-self:center">Delete the damaged save</button>` : ''}
+  ${privacyHTML()}
   <button class="btn danger block" data-act="reset-ask">${DEMO?'Clear sample data and start fresh':'Reset all progress'}</button>
   <div class="verrow"><span class="hint">App version ${esc(APP_VERSION)}</span><button class="linkbtn" data-act="check-update">Check for updates</button></div>`;
 }

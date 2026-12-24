@@ -1,13 +1,17 @@
 <!doctype html>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yfz1CpVHEO2vD8wFg/SW03dJVZ9kQAYkp1KMvAXl5Ok=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
 <title>Hero's Codex - Public</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Roboto+Condensed:wght@400;500;700&display=swap">
 <style>
+/* The lettering comes with the app (fonts/), so opening it never asks another site for anything. */
+@font-face{font-family:"Cinzel";font-weight:500 700;font-display:swap;src:url(fonts/cinzel-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Cinzel";font-weight:500 700;font-display:swap;src:url(fonts/cinzel-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Roboto Condensed";font-weight:400 700;font-display:swap;src:url(fonts/roboto-condensed-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Roboto Condensed";font-weight:400 700;font-display:swap;src:url(fonts/roboto-condensed-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Layout: a single-column character sheet — hero header, framed quest rows, bottom tab bar. Dark, single theme by choice. */
 :root{
   --bg:#0f0d0c; --panel:#191514; --panel-hi:#231d1a; --inset:#0b0a09;
@@ -1074,7 +1078,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0652';
+const APP_VERSION = '2026.12.24-0722';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7035,7 +7039,7 @@ const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
 function readSave(raw, fromBackup){
   let s = JSON.parse(raw);
   if(!isObj(s) || (s.tasks && !Array.isArray(s.tasks)) || (s.skills && !Array.isArray(s.skills)) || (s.log && !isObj(s.log))) throw new Error('not a save');
-  if(fromBackup) s = cleanBackup(s);
+  if(fromBackup){ s = cleanBackup(s); if(isObj(s.profile) && s.profile.portrait && !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.profile.portrait)) s.profile.portrait = ''; }   // a portrait is a picture in the save, never an address
   for(const k of ['tasks','skills','conditionDefs']) if(s[k]) s[k] = Array.isArray(s[k]) ? s[k].filter(x=>isObj(x) && x.id) : undefined;
   if(s.tasks) s.tasks = s.tasks.filter(t=>t.type!=='tiers' || (Array.isArray(t.tiers) && t.tiers.length));
   for(const k of ['log','journal','conditions','amounts','pets','petNames','petPets']){ if(s[k] && !isObj(s[k])) delete s[k]; for(const d in s[k]||{}) if(s[k][d] == null) delete s[k][d]; }
@@ -7097,8 +7101,9 @@ let saveWarned = false;
 var dataDirty = false;
 let lastRaw = '';   // the save as this window last wrote or read it
 function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
-const storeQuietly = () => { try{ store(); }catch(e){} };
-function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ store(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
+const storeOrMakeRoom = () => { try{ store(); }catch(e){ if(!makeRoom()) throw e; store(); } };   // friends' cards never stand in the way of progress
+const storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
+function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ storeOrMakeRoom(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
 // The app is open in another window too: take over what was saved there instead of overwriting it.
 function adoptOtherWindow(){
   let raw = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
@@ -7793,7 +7798,7 @@ function viewHero(){
   <div class="rule">Friend card badges</div>
   ${(()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
     if(!earned.length) return `<p class="hint" style="margin:0;text-align:center">Earn achievements first (they’re in your tent at the camp), then choose up to 3 to show on your friend card.</p>`;
-    return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card \u00b7 ${sel.length}/3 chosen</p>
+    return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card. Friends see their names, so one about a skill also names the skill \u00b7 ${sel.length}/3 chosen</p>
     <div class="achs">${earned.map(d=>{ const on = sel.includes(d.id); return `<button class="ach got t-${d.tier} pickbadge ${on?'sel':''}" data-act="badge" data-id="${d.id}" aria-pressed="${on}"><div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div>${on?`<div class="ad">Showing #${sel.indexOf(d.id)+1}</div>`:''}</button>`; }).join('')}</div>`; })()}
   <div class="rule">Conditions</div>
   <div class="mlist">${state.conditionDefs.map(c=>`<div class="mrow"><div class="sigil cond-${c.kind}">${svg(c.icon)}</div><div class="mm"><b>${esc(c.name)}</b><span>${c.kind==='good'?'Positive':'Negative'}${c.desc?' · '+esc(c.desc):''}</span></div><button class="btn" data-act="edit-cond" data-id="${c.id}">Edit</button></div>`).join('') || '<div class="mrow"><span class="muted">No conditions yet.</span></div>'}</div>
@@ -7807,7 +7812,8 @@ function viewSettings(){
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
-  ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button>` : ''}
+  ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button><button class="linkbtn" data-act="drop-damaged" style="align-self:center">Delete the damaged save</button>` : ''}
+  ${privacyHTML()}
   <button class="btn danger block" data-act="reset-ask">${DEMO?'Clear sample data and start fresh':'Reset all progress'}</button>
   <div class="verrow"><span class="hint">App version ${esc(APP_VERSION)}</span><button class="linkbtn" data-act="check-update">Check for updates</button></div>`;
 }
@@ -8035,7 +8041,7 @@ const socialReady = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SOCIAL.url
 const CODE_RE = /^[A-Z]{4}-[0-9]{4}$/;
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|hsl\(\d{1,3} \d{1,3}% \d{1,3}%\))$/;
 var friendsMsg = '', friendsBusy = false;
-function soc(){ if(!state.social) state.social = { on:false, code:'', secret:'', friends:[], cache:{}, lastPub:0, lastPull:0 }; return state.social; }
+function soc(){ if(!state.social) state.social = { on:false, code:'', secret:'', friends:[], cache:{}, lastPub:0, lastPull:0, gone:[] }; cardsToHide(state.social); return state.social; }
 function randCode(){ const L='ABCDEFGHJKLMNPQRSTUVWXYZ', a=new Uint32Array(8); crypto.getRandomValues(a); return [0,1,2,3].map(i=>L[a[i]%L.length]).join('')+'-'+[4,5,6,7].map(i=>a[i]%10).join(''); }
 function randSecret(){ const a=new Uint8Array(24); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,'0')).join(''); }
 async function rpc(fn, body){
@@ -8098,8 +8104,8 @@ function badgesHTML(list, who){
 function buildCard(pic){
   const comp = currentCompanion(), ab = {};
   for(const [k] of ABILITIES){ const A = R.abilities[k]; ab[k] = { l:A.level, i:A.into, n:A.need }; }
-  return { v:1, app:APP_KIND, name: (state.profile.name||'Unnamed Hero').slice(0,40), title: currentTitle(R), lvl:R.char.level, xi:R.char.into, xn:R.char.need,
-    pic: pic||'', comp: comp ? { name: petTitle(comp).slice(0,60), s: spriteData(comp) } : null, ab, badges: showcaseBadges(),
+  return { v:1, app:APP_KIND, name: (state.profile.name||'Unnamed Hero').slice(0,40), title: cardTitle(), lvl:R.char.level, xi:R.char.into, xn:R.char.need,
+    pic: pic||'', comp: comp ? { name: cardPetName(comp).slice(0,60), s: spriteData(comp) } : null, ab, badges: showcaseBadges(),
     pq: publicQuests().slice(0,60).map(t=>{ const d = lastDone(t.id); return { id:String(t.id).slice(0,40), n:String(t.name).slice(0,40), i:skillById(t.skill).icon, d, t: d ? thumbCount(String(t.id).slice(0,40), d) : 0 }; }) };
 }
 // Public quests: chosen quests appear on your friend card with when you last did them. Friends can give a thumbs up.
@@ -8124,14 +8130,14 @@ function publicQuestsHTML(c, key){
 function publicQuestSheet(){
   const ids = new Set(state.profile.publicQuests || []), tasks = state.tasks.filter(t=>!t.deleted && !t.retired);
   openSheet(`<div class="label" style="color:var(--gold)">Friend card</div><h2>Public quests</h2>
-    <p class="hint" style="margin:0">Friends see these quests on your card, with when you last completed them, and can give you a thumbs up. Nothing else about your quests is shared.</p>
+    <p class="hint" style="margin:0">Friends see these quests on your card, with when you last completed them, and can give you a thumbs up. Nothing else about your quests is shared. \u201cShow all\u201d leaves out quests that may be about your health: tap one to show it anyway.</p>
     <div class="pqlist">${tasks.map(t=>`<button type="button" class="pqrow ${ids.has(t.id)?'on':''}" data-pq="${esc(t.id)}" aria-pressed="${ids.has(t.id)}"><span class="sigil">${svg(skillById(t.skill).icon)}</span><b>${esc(t.name)}</b><span class="pqbox">${ids.has(t.id)?'Public':'Private'}</span></button>`).join('')}</div>
     <div class="btnrow"><button class="btn" id="f-pqall">Show all</button><button class="btn" id="f-pqnone">Hide all</button></div>
     <button class="btn primary block" id="f-cancel">Done</button>`, root=>{
     const sync = ()=>{ state.profile.publicQuests = tasks.map(t=>t.id).filter(id=>ids.has(id)); save(); render();
       root.querySelectorAll('[data-pq]').forEach(b=>{ const on = ids.has(b.dataset.pq); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.pqbox').textContent = on ? 'Public' : 'Private'; }); };
     root.querySelectorAll('[data-pq]').forEach(b=>b.onclick = ()=>{ const id = b.dataset.pq; ids.has(id) ? ids.delete(id) : ids.add(id); sync(); });
-    root.querySelector('#f-pqall').onclick = ()=>{ tasks.forEach(t=>ids.add(t.id)); sync(); };
+    root.querySelector('#f-pqall').onclick = ()=>{ tasks.forEach(t=>{ if(!aboutHealth(t)) ids.add(t.id); }); sync(); };
     root.querySelector('#f-pqnone').onclick = ()=>{ ids.clear(); sync(); };
     root.querySelector('#f-cancel').onclick = closeSheet; });
 }
@@ -8170,7 +8176,8 @@ function schedulePublish(){ const S = state.social; if(!S || !S.on || !socialRea
 async function publishCard(){
   const S = soc(); if(!S.on || !socialReady()) return false;
   try{
-    const ok = await rpc('publish_card', { p_code:S.code, p_secret:S.secret, p_card: buildCard(await thumbPortrait()) });
+    const pic = await thumbPortrait(); if(!S.on) return false; const { code, secret } = S, ok = await rpc('publish_card', { p_code:code, p_secret:secret, p_card: buildCard(pic) });
+    if(!S.on || S.code!==code){ if(!S.gone.some(x=>x.code===code)) S.gone.push({ code, secret }); storeQuietly(); hideCards(); return false; }   // stopped sharing while this was on its way
     if(ok === false && !S.lastPub && pubTries++ < 5){ S.code = randCode(); save(); return publishCard(); }   // code already taken: pick another
     if(ok === false) return false;
     S.lastPub = Date.now(); pubTries = 0; storeQuietly();
@@ -8182,7 +8189,7 @@ async function refreshFriends(force){
   if(!force && Date.now() - S.lastPull < 30000) return;
   try{
     const rows = await rpc('get_cards', { p_codes: S.friends });
-    for(const r of rows) if(r && CODE_RE.test(r.code)) S.cache[r.code] = { card:r.card, at:r.updated_at };
+    for(const r of rows) if(r && S.friends.includes(r.code)) S.cache[r.code] = { card:fitCard(r.card), at:String(r.updated_at||'').slice(0,40) };
     S.lastPull = Date.now(); friendsMsg = ''; save();
   }catch(e){ friendsMsg = 'Couldn’t reach the server. Showing the last cards you loaded.'; }
   if(view==='friends') render();
@@ -8213,15 +8220,18 @@ let myCardOpen = false;
 function viewFriends(){
   const S = soc();
   if(!socialReady()) return `<div class="rule">Friends</div><p class="hint" style="text-align:center">${DEMO ? 'Friends are turned off in the sample preview. They work in the installed app.' : 'Friends aren’t connected yet.'}</p>`;
-  const me = S.on ? `
+  const waiting = S.gone.length ? `<p class="hint" role="status" style="margin:0;text-align:center;color:var(--gold)">Your ${S.on ? 'old ' : ''}card is still online. It comes down as soon as this phone reaches the server.</p>` : '';
+  const me = S.on ? `${waiting}
     ${friendCardHTML(buildCard(state.profile.portrait), 'me')}
     ${(state.profile.showcase||[]).filter(id=>R.ach[id]).length ? '' : `<p class="hint" style="margin:0;text-align:center">Show off up to 3 achievements on your card: choose them in the Hero tab.</p>`}
     <button class="btn gold block pqbtn" data-act="pq-edit">${svg('thumb')} Public quests · ${publicQuests().length} shown</button>
     <div class="codebox"><span class="label">Your friend code</span><b class="num" id="mycode">${esc(S.code)}</b>
       <div class="btnrow"><button class="btn gold" data-act="copy-code">Copy code</button><button class="btn" data-act="share-code">Share</button></div>
       <span class="hint">${S.lastPub ? 'Card updated '+ago(new Date(S.lastPub).toISOString()) : 'Publishing your card…'}. It updates whenever your progress changes.</span>
-      <button class="linkbtn" data-act="social-off" style="align-self:center">Stop sharing my card</button></div>`
-    : `<p class="hint" style="margin:0;text-align:center">Create a friend card to share your name, title, level, companion and ability levels with friends you choose. Your quests stay private unless you choose to make some public. History and conditions are never shared.</p>
+      <div class="btnrow" style="justify-content:space-evenly"><button class="linkbtn" style="min-height:44px" data-act="new-code">Get a new code</button><button class="linkbtn" style="min-height:44px" data-act="social-off">Stop sharing my card</button></div></div>
+      <p class="hint" style="margin:0;text-align:center">${cardFacts} Your journal and conditions are never shared.</p>`
+    : `${waiting}
+       <p class="hint" style="margin:0;text-align:center">Create a friend card to share your progress with friends you choose. ${cardFacts} Your journal and conditions are never shared. The card is kept in an online database run by the maker of the original Hero\u2019s Codex.</p>
        <button class="btn primary block" data-act="social-on">Create my friend card</button>`;
   const list = S.friends.map(code=>{ const f = S.cache[code];
     const foot = `<div class="ffoot"><span class="muted num">${esc(code)}${f && f.at ? ' · updated '+esc(ago(f.at)) : ''}</span><button class="linkbtn" data-act="remove-friend" data-id="${esc(code)}">Remove</button></div>`;
@@ -8230,7 +8240,7 @@ function viewFriends(){
   <div class="addfriend"><input id="f-fcode" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" maxlength="9" aria-label="Friend code"><button class="btn primary" data-act="add-friend">${friendsBusy?'Adding…':'Add friend'}</button></div>
   ${friendsMsg ? `<p class="hint" style="margin:0;color:var(--err)">${esc(friendsMsg)}</p>` : ''}
   ${list || `<p class="hint" style="text-align:center;margin:0">No friends yet. Ask a friend for their code, from the Friends page in their app.</p>`}
-  <details class="mycard" id="mycard" ${myCardOpen?'open':''}><summary><span class="sectitle">Your friend card</span><span class="seccount">${S.on ? esc(S.code) : 'Not shared yet'}</span>${svg('chevron','chev')}</summary>
+  <details class="mycard" id="mycard" ${myCardOpen?'open':''}><summary><span class="sectitle">Your friend card</span><span class="seccount">${S.on ? esc(S.code) : S.gone.length ? 'Coming down' : 'Not shared'}</span>${svg('chevron','chev')}</summary>
     <div class="mybody">${me}</div></details>`;
 }
 async function addFriend(){
@@ -8243,11 +8253,92 @@ async function addFriend(){
   try{
     const rows = await rpc('get_cards', { p_codes:[code] }); friendsBusy = false;
     if(!rows.length){ friendsMsg = 'No hero has that code. Check it with your friend.'; return render(); }
-    S.friends.push(code); S.cache[code] = { card: rows[0].card, at: rows[0].updated_at }; friendsMsg = ''; save(); render();
+    S.friends.push(code); S.cache[code] = { card: fitCard(rows[0].card), at: String(rows[0].updated_at||'').slice(0,40) }; friendsMsg = ''; save(); render();
     toast('Friend added', String((rows[0].card && rows[0].card.name) || code).slice(0,40), 'heart');
   }catch(e){ friendsBusy = false; friendsMsg = 'Couldn’t reach the server. Check your connection and try again.'; render(); }
 }
 
+/* ============ What a friend card gives away, and how to take one down ============ */
+// Skills people name themselves can say something private ("Physical therapy"), and so do the companions and titles named after them. The card leaves that name out.
+const PET_FORMS = { base:['',0], elder:['Grand ',1], legend:['Legendary ',2], rare:['Shiny ',0] };
+const echoesSkill = (text, s) => (String(s.name||'').toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || []).some(w=>String(text||'').toLowerCase().includes(w));
+function cardPetName(p){
+  const s = p.group==='skill' && state.skills.find(x=>x.id===p.skill), [word, at] = PET_FORMS[p.form] || ['',0], own = s && Array.isArray(s.pets) && s.pets.length===3 && s.pets[at];
+  if(!own || !(own.auto || echoesSkill(p.name, s))) return petTitle(p);
+  const kind = word + (CREATURES[p.sprite] || 'Companion'), nick = petNick(p); return nick ? `${nick}, the ${kind}` : kind;
+}
+function cardTitle(){
+  const T = titleDefs(R), t = T.find(x=>x.id===state.profile.title && x.ok), s = t && t.skill && state.skills.find(x=>x.id===t.skill), plain = T.filter(x=>x.id[0]==='L' && x.ok).pop().name;
+  if(!s) return currentTitle(R);
+  const first = defaultState().skills.find(x=>x.id===s.id);   // the titles a starting skill came with are fine
+  return t.name && ((first && first.titles.includes(t.name)) || ((s.titles||[]).length && !echoesSkill(t.name, s))) ? t.name : plain;
+}
+// Quests that may say something about someone's health. "Show all" passes over them: only a tap on the quest itself makes one public.
+const HEALTH_WORDS = /\b(meds?|medic\w*|pills?|tablets?|dos(e|es|age)|insulin|inhaler|inject\w*|vitamins?|supplements?|prescri\w*|therap\w*|counsel\w*|psych\w*|doctor|dentist|clinic|hospital|blood|glucose|weigh\w*|diet\w*|calorie\w*|sober|sobriety|alcohol|drinking|smok\w*|nicotine|vap(e|es|ing)|anxi\w*|depress\w*|mood|panic|trauma|grief|fertility|pregnan\w*|symptom\w*|pain|rehab\w*|recovery|physio\w*)\b/i;
+const aboutHealth = t => t.skill==='health' || HEALTH_WORDS.test(t.name) || HEALTH_WORDS.test(skillById(t.skill).name);
+
+// A card is off the internet only once the server has said so. Until then its code and key wait in S.gone, and the app keeps trying.
+// A save from before this existed: whoever had stopped sharing gets it asked for once more, in case it never arrived.
+function cardsToHide(S){ if(!Array.isArray(S.gone)) S.gone = !S.on && CODE_RE.test(S.code) && S.secret ? [{ code:S.code, secret:S.secret }] : []; return S.gone; }
+function dropCard(S){ if(S.code && !cardsToHide(S).some(x=>x.code===S.code)) S.gone.push({ code:S.code, secret:S.secret }); }
+var hiding = false;
+async function hideCards(){
+  const S = soc(); if(hiding || !socialReady() || !cardsToHide(S).length) return; hiding = true;
+  while(S.gone.length){ const g = S.gone[0];
+    try{ await rpc('publish_card', { p_code:g.code, p_secret:g.secret, p_card:{ v:1, hidden:true } }); }catch(e){ break; }
+    S.gone = S.gone.filter(x=>x!==g); }
+  hiding = false; storeQuietly(); if(S.on) schedulePublish(); if(view==='friends') render();
+}
+function stopSharing(){ const S = soc(); cardsToHide(S); S.on = false; dropCard(S); save(); render(); hideCards(); }
+function newCodeSheet(){
+  openSheet(`<div class="label" style="color:var(--gold)">Friend card</div><h2>Get a new code?</h2>
+    <p style="margin:0">Your old code stops working, and everyone who has it no longer sees your card. Give the new code to the friends you want to keep.</p>
+    <p class="hint" style="margin:0">Your progress and your list of friends stay as they are.</p>
+    <button class="btn gold block" id="f-yes">Get a new code</button><button class="btn block" id="f-cancel">Keep my code</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet;
+    root.querySelector('#f-yes').onclick = ()=>{ const S = soc(); dropCard(S); Object.assign(S, { code:randCode(), secret:randSecret(), lastPub:0, thumbs:[], seenThumbs:[] }); pubTries = 0; save(); closeSheet(); render(); toast('Your new code', S.code, 'users'); hideCards(); publishCard().then(()=>{ if(view==='friends') render(); }); }; });
+}
+
+// Cards of friends are only a copy. One that is far too big is cut down, and when the phone is out of room they all make way for your own progress.
+const CARD_MAX = 40000;
+function fitCard(c){
+  if(!isObj(c)) return null; const fits = x => JSON.stringify(x).length <= CARD_MAX; if(fits(c)) return c; const d = { ...c, pic:'' };
+  return fits(d) ? d : { v:1, name:String(c.name||'').slice(0,40), title:String(c.title||'').slice(0,40), lvl:Number(c.lvl)||1 };
+}
+function makeRoom(){ const S = state.social; if(!S || !isObj(S.cache) || !Object.keys(S.cache).length) return false; S.cache = {}; return true; }
+
+// A backup leaves out the cards of friends: they load again by themselves. Your own code and its key stay in, so your card moves to a new phone with you.
+const backupText = () => JSON.stringify(state.social ? { ...state, social:{ ...state.social, cache:{}, thumbs:[] } } : state);
+// Before a backup takes over: keeps this phone's own card if the backup has none, and never starts sharing by itself. True when there is something to ask.
+function cardFromBackup(now, next){
+  const has = x => isObj(x) && CODE_RE.test(x.code) && typeof x.secret==='string' && x.secret.length>=20, codes = x => (Array.isArray(x) ? x : []).filter(c=>CODE_RE.test(c)), was = has(now) ? now : null, S = next.social;
+  if(S !== undefined && !isObj(S)) delete next.social;
+  if(isObj(next.social)){ S.friends = codes(S.friends); S.cache = isObj(S.cache) ? S.cache : {}; S.gone = (Array.isArray(S.gone) ? S.gone : []).filter(has); }
+  if(!has(next.social)){ if(was) next.social = { ...was, friends:[...new Set([...codes(was.friends), ...codes((next.social||{}).friends)])] }; else if(next.social) next.social.on = false; return false; }
+  if(was && was.code===S.code){ S.on = was.on; S.gone = [...cardsToHide(was)]; return false; }
+  if(was){ S.gone.push(...cardsToHide(was).filter(x=>x.code!==S.code)); if(was.on) S.gone.push({ code:was.code, secret:was.secret }); }
+  const ask = !!S.on; S.on = false; return ask;
+}
+function sharedCardSheet(){
+  const S = soc();
+  openSheet(`<div class="label" style="color:var(--gold)">Friend card</div><h2>Keep sharing your card?</h2>
+    <p style="margin:0">This backup comes with a friend card, <b>${esc(S.code)}</b>. If the backup is yours, keep it, and friends go on seeing your progress.</p>
+    <button class="btn gold block" id="f-yes">Keep sharing it</button><button class="btn block" id="f-cancel">Not on this phone</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet;
+    root.querySelector('#f-yes').onclick = ()=>{ S.on = true; S.gone = S.gone.filter(x=>x.code!==S.code); save(); closeSheet(); render(); }; });
+}
+
+// The app's own copy of the save, made again after something was deleted for good, so the deleted thing isn't in there either.
+function renewCopy(){ try{ const raw = localStorage.getItem(STORE_KEY); if(raw && raw===lastRaw) localStorage.setItem(GOOD_KEY, JSON.stringify({ day:todayKey(), raw })); }catch(e){} }
+function dropDamaged(){ confirmDelete('Delete the damaged save?', 'This erases the damaged copy that was set aside. Your progress in the app stays as it is.', ()=>{ try{ localStorage.removeItem(DAMAGED_KEY); }catch(e){} }); }
+
+const cardFacts = 'Your card shows your name, photo, title, level, companion and abilities, up to three achievements you choose with the day you earned them, and when it was last updated. Quests are only on it if you make them public.';
+const privacyHTML = () => `<div class="rule">Privacy</div>
+  <details class="how"><summary><i>?</i>What stays on this phone</summary>
+    <p>Your quests, journal, conditions and progress are kept on this phone. There is no account, no ads and no tracking.</p>
+    <p>Only the Friends page sends anything, and only once you add a friend or create a card. Cards are kept in an online database run by the maker of the original Hero\u2019s Codex, who could read them. So can anyone with your code.</p>
+    <p>Anyone who can open this phone, or who has a backup of yours, can read everything in it.</p>
+    <p>Stop sharing your card before you delete the app. Without the app it can\u2019t be taken down.</p></details>`;
 /* ============ Render ============ */
 // On a computer screen, move each tab's summary cards into a side column next to the main list.
 const DESK = window.matchMedia('(min-width:1024px)');
@@ -10552,7 +10643,7 @@ function confirmDelete(title, body, onYes){
     <button class="btn danger block" id="f-yes">Delete forever</button>
     <button class="btn block" id="f-no">Keep it</button>`, root=>{
     root.querySelector('#f-no').onclick = closeSheet;
-    root.querySelector('#f-yes').onclick = ()=>{ closeSheet(); mutate(onYes); };
+    root.querySelector('#f-yes').onclick = ()=>{ closeSheet(); mutate(onYes); renewCopy(); };
   });
 }
 function taskSheet(id, preset){
@@ -11025,7 +11116,7 @@ function condSheet(id){
     q('#f-bad').onclick = ()=>{ kind='bad'; sync(); }; q('#f-good').onclick = ()=>{ kind='good'; sync(); };
     wireIcons(root, i=>icon=i);
     const del = q('#f-del');
-    if(del) del.onclick = ()=>{ state.conditionDefs = state.conditionDefs.filter(x=>x.id!==id); for(const k in state.conditions){ state.conditions[k] = state.conditions[k].filter(x=>x!==id); if(!state.conditions[k].length) delete state.conditions[k]; } save(); closeSheet(); render(); };
+    if(del) del.onclick = ()=>{ state.conditionDefs = state.conditionDefs.filter(x=>x.id!==id); for(const k in state.conditions){ state.conditions[k] = state.conditions[k].filter(x=>x!==id); if(!state.conditions[k].length) delete state.conditions[k]; } save(); renewCopy(); closeSheet(); render(); };
     q('#f-save').onclick = ()=>{
       const name = q('#f-cname').value.trim();
       if(!name){ const e=q('#f-err'); e.textContent='Give the condition a name.'; e.hidden=false; return; }
@@ -11036,10 +11127,10 @@ function condSheet(id){
   });
 }
 function exportSheet(){
-  const data = JSON.stringify(state);
+  const data = backupText();
   const fname = `heros-codex-backup-${todayKey()}.json`;
   openSheet(`<h2>Save backup</h2>
-    <p class="hint" style="margin:0">Save the file to the Files app or iCloud Drive, or copy the text and keep it in a note.</p>
+    <p class="hint" style="margin:0">Save the file to the Files app or iCloud Drive, or copy the text and keep it in a note. It isn\u2019t locked: whoever has it can read your quests and journal and change your friend card, so keep it to yourself.</p>
     <div class="btnrow"><button class="btn primary" id="f-share">Save file</button><button class="btn gold" id="f-copy">Copy text</button></div>
     <details class="unfold"><summary><b>See the backup text</b>${svg('right')}</summary><div class="unfolded"><div class="field"><textarea id="f-data" aria-label="Backup text" readonly>${esc(data)}</textarea></div></div></details>
     <p class="hint" id="f-msg" hidden></p>
@@ -11076,9 +11167,9 @@ function importSheet(){
       try{
         const text = root.querySelector('#f-paste').value, s = JSON.parse(text), was = state, day = viewDate;
         if(!s || !s.tasks || !s.log) throw 0;
-        const next = readSave(text, true);
+        const next = readSave(text, true), ask = cardFromBackup(was.social, next);
         if(!tryOpen(next)){ state = was; R = compute(); viewDate = day; throw 0; }   // a broken backup never replaces good progress
-        save(); viewDate = R.today; closeSheet(); render(); toast('Restored','Your progress is back.','shield');
+        save(); viewDate = R.today; closeSheet(); render(); toast('Restored','Your progress is back.','shield'); if(ask) sharedCardSheet(); else hideCards();
       }catch(e){ err.textContent = 'That doesn’t look like a Hero’s Codex backup. Check that you pasted the whole text.'; err.hidden=false; }
     };
   });
@@ -11117,7 +11208,7 @@ function resetSheet(){
     <button class="btn danger block" id="f-yes">${DEMO?'Clear sample data':'Erase progress'}</button>
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
-    root.querySelector('#f-yes').onclick = ()=>{ resetProgress(); save(); R = compute(); dataDirty = false; viewDate = R.today; closeSheet(); render(); };
+    root.querySelector('#f-yes').onclick = ()=>{ resetProgress(); save(); renewCopy(); R = compute(); dataDirty = false; viewDate = R.today; closeSheet(); render(); };
   });
 }
 /* ============ Events ============ */
@@ -11125,7 +11216,7 @@ document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.matches('.corner') && b.dataset.id===view ? 'today' : b.dataset.id;   // Friends or Settings, tapped again: back to the Quests page
   if(opened && !$('#sheet') && (adoptOtherWindow() || newDay())) return toast('Page refreshed', 'Tap again to continue.', 'sun');   // the page was out of date, so this tap could have gone to the wrong day
-  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
+  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); hideCards(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
   else if(a==='toggle'){ const t = state.tasks.find(x=>x.id===id), cur = ((state.log[viewDate]||{})[id])||0, k = viewDate, pt = winPoint(b, e);
     if(!cur) justDone = id;
     mutate(()=>{ setVal(id, cur?0:1); if(cur) setAmount(k, id, 0); }, pt);
@@ -11170,8 +11261,9 @@ document.addEventListener('click', e=>{
   else if(a==='decorate') decorateSheet();
   else if(a==='put') putDecoration(id);
   else if(a==='check-update'){ checkForUpdate(true); }
-  else if(a==='social-on'){ const S = soc(); if(!S.code){ S.code = randCode(); S.secret = randSecret(); } S.on = true; save(); render(); publishCard().then(ok=>{ if(!ok) friendsMsg = 'Your card couldn\u2019t be published yet. It will try again next time you open the app.'; else friendsMsg = ''; if(view==='friends') render(); }); }
-  else if(a==='social-off'){ const S = soc(); rpc('publish_card', { p_code:S.code, p_secret:S.secret, p_card:{ v:1, hidden:true } }).catch(()=>{}); S.on = false; save(); render(); }
+  else if(a==='social-on'){ const S = soc(); if(!S.code){ S.code = randCode(); S.secret = randSecret(); } S.on = true; S.gone = S.gone.filter(x=>x.code!==S.code); save(); render(); publishCard().then(ok=>{ if(!ok) friendsMsg = 'Your card couldn\u2019t be published yet. It will try again next time you open the app.'; else friendsMsg = ''; if(view==='friends') render(); }); }
+  else if(a==='social-off') stopSharing();
+  else if(a==='new-code') newCodeSheet();
   else if(a==='copy-code'){ const code = soc().code; (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(()=>toast('Copied', code, 'users')).catch(()=>toast('Your code', code, 'users')); }
   else if(a==='share-code'){ const code = soc().code, text = `Add me on Hero\u2019s Codex! My friend code is ${code}`; if(navigator.share) navigator.share({ text }).catch(()=>{}); else (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>toast('Copied','Invite text copied.','users')).catch(()=>toast('Your code', code, 'users')); }
   else if(a==='add-friend'){ addFriend(); }
@@ -11206,6 +11298,7 @@ document.addEventListener('click', e=>{
   else if(a==='import') importSheet();
   else if(a==='reset-ask') resetSheet();
   else if(a==='copy-damaged') copyDamaged();
+  else if(a==='drop-damaged') dropDamaged();
 });
 // Roll over to a new day if the app stays open past midnight. True when the day changed.
 function newDay(){
@@ -11238,11 +11331,12 @@ function startApp(){
   setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return;
     if(!adoptOtherWindow() && !newDay() && view==='today'){ showPile(); showTrip(); }
-    checkForUpdate(false); refreshFriends(false); pullThumbs(); schedulePublish(); });
+    checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
+  window.addEventListener('online', ()=>hideCards());
   window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
   render();
   if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }
-  setTimeout(()=>{ schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
+  setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
 if(openSave()) startApp(); else rescueScreen();
 setTimeout(()=>checkForUpdate(false), 1500);
@@ -11250,6 +11344,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, buildCard, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
