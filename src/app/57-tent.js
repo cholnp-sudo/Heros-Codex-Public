@@ -83,8 +83,11 @@ const Tent = (()=>{
     for(let j=0;j<8;j++) box(b,cx+37,y0-6+j,3,1,j===0?'#fff6d8':j>5?G[3]:'#e8dcc0'); box(b,cx+39,y0-5,1,6,'#b8a884'); box(b,cx+35,y0+2,7,1,G[4]); box(b,cx+35,y0+3,7,1,G[1]);
     for(let i=0;i<9;i++){ box(b,cx-41+i,y0+1,1,3,PAPER[i%8?4:2]); } box(b,cx-38,y0+1,2,3,'#a8322a');   // a rolled letter with a ribbon
     spots.push({ id:'table', x0:cx-e-2, y0:y0-16, x1:cx+e+2, y1:y1+24 }); }
+  // The picture is kept, and painted again only when something in it has changed. The view through the door follows the hour, every ten minutes.
+  let kept = '';
   function paint(){
-    bg.width = W; bg.height = H; spots = []; lights = []; shown = onDisplay(); const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
+    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
+    bg.width = W; bg.height = H; spots = []; lights = []; shown = now; const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
     roofAndWalls(b,l); door(b,l); spots.push({ id:'door', x0:cx-34, y0:56, x1:cx+34, y1:FLOOR }); rug(b,l); medals(b); plaques(b); bookcase(b,l);
     // a string of little lights, once the tent has grown
     if(l>1) for(const [x0,x1] of [[4,cx-42],[cx+42,W-4]]) for(let x=x0;x<=x1;x++){ const y = EAVE+10+Math.round(Math.sin((x-x0)/(x1-x0)*3.14)*5); box(b,x,y,1,1,INK); if((x-x0)%9===4) lights.push([x,y+1]); }

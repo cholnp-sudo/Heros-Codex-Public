@@ -271,7 +271,8 @@ function replay(){
   const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: FINDS.filter(f=>f.trip && state.trips.finds[f.id]).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, gear: gearCount(), masters: GEAR.filter(g=>gearLv(g.id)===3).length, vows, sky: res.sky.n, tales: Object.keys(state.tales.done).length, roads: state.road.n, places: Object.keys(state.trail.found).length };
   meta.titles = titleDefs(res).filter(t=>t.ok).length;
   state.achSeen = state.achSeen || {};
-  for(const d of defs) if(d.meta && !ach[d.id] && d.test(meta)){ ach[d.id] = state.achSeen[d.id] || today; state.achSeen[d.id] = ach[d.id]; }
+  // Once a day has passed it is yours for good, also when you travel with someone else or a friend leaves. On the day itself it goes again if you take back what earned it.
+  for(const d of defs) if(d.meta && !ach[d.id]){ const since = state.achSeen[d.id]; if(d.test(meta) || since < today) state.achSeen[d.id] = ach[d.id] = since || today; else if(since===today) delete state.achSeen[d.id]; }
   return res;
 }
 

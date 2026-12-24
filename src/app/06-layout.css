@@ -239,3 +239,6 @@ button.fighter:active{transform:translateY(2px)}
 .fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
 /* Small text buttons look small but are easy to hit: the area around them counts too. */
 button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after,button.back:not(.triptag)::after{content:'';position:absolute;inset:-12px -10px}
+/* Long lists on the tent and Hero pages, folded into groups (41-page-folds). */
+.folds{display:flex;flex-direction:column;gap:8px}.pagefold{background:var(--panel)}.pagefold>summary b{font-weight:700}.pagefold>summary>svg:first-child{width:21.333px;height:21.333px;flex:none}.pagefold>summary .num{text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagefold>.foldin{padding:2px 8px 10px;display:flex;flex-direction:column;gap:10px}.pagefold .mlist{border:0}

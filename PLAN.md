@@ -82,8 +82,20 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **Condition of the owner:** friends on older versions lose nothing. Checked with the last version by the original author and the one before the first merge: their saves, backups and installed apps move over with everything, and cards work in both directions.
   - **Can’t be fixed from here:** the friends database belongs to the original author, who can read the cards. Whether it limits the size of cards or guessing codes isn’t known.
 
+## Waiting for the owner: the check before New Year (branch `claude/jolly-ride-xt3tq0`)
+Not online yet. Each part is a commit of its own, so one can be left out.
+- **Quicker after years of use.** Ticking a quest takes about a third less work, with one year of history and with five. Checked with 171 made-up histories, old and new next to each other: every level, streak and medal is the same. Going further would mean storing earlier results, which was judged too risky.
+- **Shorter tent and Hero tab.** The tent went from about 14 phone screens to 5, the Hero tab from 5 to 2. The newest three companions and achievements stay in view, the rest folds into groups that say how many you have. The tent and the map keep their finished picture, so opening them again is nearly instant.
+- **Achievements about a bond or a name stay yours** when you travel with another companion. Before, they could go again the next day.
+- **Small text buttons** ("Undo", "All skills") are easier to hit, and the warning before deleting a quest says that levels, companions and achievements can go down with it.
+- **How it was checked:** four pretend players over 13 months (time zones, summer time, New Year, a clock that jumps back), the saves of all 65 published versions, and every page and pop-up at 375, 390 and 440 wide with very long names.
+- **To decide:**
+  1. Someone with decent weeks that never reach silver doesn't find a second place, and runs out of bosses after about four months. Should clearing a place also reveal the next one?
+  2. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. Leave it?
+  3. The feats still to earn take about two screens in the tent. Fold those too?
+
 ## Next (the owner picks; one feature at a time)
-- **The rest of the tune-up**, proposed to the owner: keep finished pictures of the tent and the map (each opening paints them again), fold companions and achievements in the tent (about 15 phone screens long) and badges and quests on the Hero tab, make `compute()` lighter for years of quests (ten times slower with two years than with 27 days), and open from the saved copy instead of downloading the app each time. The last two need extra care.
+- **The rest of the tune-up**: open from the saved copy instead of downloading the app each time. Needs extra care. The other parts wait on a branch, see below.
 1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far). Pixel icons and the pop-up screens are done.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 3. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.

@@ -57,8 +57,9 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 29-road.js | The road back: welcome and three lanterns after days away |
 | 29-tales.js | "Build a habit in three weeks", in the tent: pick a quest, then the story that opens as you keep it. `TALES` text, endings and keepsakes, `taleDays()`. `state.tales.built`: the habits carried to the end |
 | 30-saving.js | Defaults, sample save, `migrate`, `openSave`, `save` |
-| 35-engine.js | `compute()`: replays the log day by day into `R`. Streaks, shields, levels, medals, achievements (`achDefs`) |
+| 35-engine.js | `compute()`: replays the log day by day into `R`. `CALC` remembers what was worked out during one run and is empty again after it: never keep anything there that outlives the run. Streaks, shields, levels, medals, achievements (`achDefs`) |
 | 40-quests-page.js, 42-other-pages.js | `viewToday`, skills, the tent (`viewTrophies`, still `trophies` in the code), hero, settings |
+| 41-page-folds.js | The folds on the Hero tab and in the tent: `foldHTML(id, icon, name, count, body)` fills a group only when it is opened, and `pageOpen` remembers which are open until the app closes. `petsHTML()`, `achsHTML()`: the newest three, the rest in groups |
 | 43-boss-tab.js | `viewBoss()`: the fight, party, boss trophies, forge. `newHits()` finds what you have not seen yet, `partySheet()` picks who joins |
 | 44-recaps.js | Recaps, in the tent as "The chronicle": `recapOf('2027-03')` or `recapOf('2027')` works one out, `monthSheet()` is the month on one page, `yearPages()` the year's pages (add one with `add(id, {...})`), `yearShow()` turns them, `recapNews()` says which one asks to be read. Only good news, never what was missed. `state.recaps.seen`: the ones opened |
 | 45-friends.js | Friend cards. `spriteData()` puts the 16-bit companion on a card as 40x40 pixels and at most 70 colours, which older versions can read too: keep it so |

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nQzcUyWs1HYvloddTuuUuMKzaFU8ahK4K7o0s21Kjjc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OUcR3O2ZVzjEkDkJa/t8YvpWBGcOgsoAlp4VbY6aQPQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -979,6 +979,9 @@ button.fighter:active{transform:translateY(2px)}
 .fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
 /* Small text buttons look small but are easy to hit: the area around them counts too. */
 button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after,button.back:not(.triptag)::after{content:'';position:absolute;inset:-12px -10px}
+/* Long lists on the tent and Hero pages, folded into groups (41-page-folds). */
+.folds{display:flex;flex-direction:column;gap:8px}.pagefold{background:var(--panel)}.pagefold>summary b{font-weight:700}.pagefold>summary>svg:first-child{width:21.333px;height:21.333px;flex:none}.pagefold>summary .num{text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagefold>.foldin{padding:2px 8px 10px;display:flex;flex-direction:column;gap:10px}.pagefold .mlist{border:0}
 
 /* ---- Pop-ups: the parts they share (61-sheets.js) ---- */
 .sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,rgba(24,19,17,.94) 48%,rgba(24,19,17,0) 70%)}
@@ -1092,7 +1095,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0745';
+const APP_VERSION = '2026.12.24-0748';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7409,7 +7412,8 @@ function replay(){
   const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: FINDS.filter(f=>f.trip && state.trips.finds[f.id]).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, gear: gearCount(), masters: GEAR.filter(g=>gearLv(g.id)===3).length, vows, sky: res.sky.n, tales: Object.keys(state.tales.done).length, roads: state.road.n, places: Object.keys(state.trail.found).length };
   meta.titles = titleDefs(res).filter(t=>t.ok).length;
   state.achSeen = state.achSeen || {};
-  for(const d of defs) if(d.meta && !ach[d.id] && d.test(meta)){ ach[d.id] = state.achSeen[d.id] || today; state.achSeen[d.id] = ach[d.id]; }
+  // Once a day has passed it is yours for good, also when you travel with someone else or a friend leaves. On the day itself it goes again if you take back what earned it.
+  for(const d of defs) if(d.meta && !ach[d.id]){ const since = state.achSeen[d.id]; if(d.test(meta) || since < today) state.achSeen[d.id] = ach[d.id] = since || today; else if(since===today) delete state.achSeen[d.id]; }
   return res;
 }
 
@@ -7639,6 +7643,35 @@ function questRow(t, k, d, opt){
     ${ctrl}</div></article>`;
 }
 
+/* ============ Long lists on a page fold into groups ============ */
+// foldHTML(id, icon, name, count, body, open): one line that says how much is in a group, and opens it. body is a function, called once the group is open for the first time, so a page full of closed groups opens quickly.
+// pageOpen remembers which ones you opened or closed, until the app closes.
+const pageOpen = {}, foldBody = {};
+function foldHTML(id, icon, name, count, body, open=false){
+  const on = id in pageOpen ? pageOpen[id] : open; foldBody[id] = body;
+  return `<details class="fold pagefold" data-pagefold="${id}" ${on?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${count}</span>${svg('right')}</summary><div class="foldin">${on ? body() : ''}</div></details>`; }
+document.addEventListener('toggle', e=>{ const d = e.target, id = d.dataset && d.dataset.pagefold; if(!id) return; pageOpen[id] = d.open; const box = d.querySelector('.foldin'); if(d.open && !box.firstChild) box.innerHTML = foldBody[id](); }, true);
+
+/* ---- The tent: companions and achievements. What you got last stays in sight ---- */
+const petDay = p => R.pets[p.id]||'', latest = (L, day, n) => L.map((x,i)=>[x,i]).sort((a,b)=>day(b[0]).localeCompare(day(a[0])) || b[1]-a[1]).slice(0,n).map(x=>x[0]);
+function petsHTML(){
+  const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]), own = pets.filter(p=>R.pets[p.id]);   // ability shinies stay hidden until their normal form is found
+  const card = p => { const got = !!R.pets[p.id];
+    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
+  const group = (g, icon, name, four) => { const L = pets.filter(p=>(p.group==='egg' ? 'starter' : p.group)===g); return foldHTML('pets-'+g, icon, name, `${L.filter(p=>R.pets[p.id]).length} of ${L.length}`, ()=>`<div class="pets ${four?'pets4':''}">${L.map(card).join('')}</div>`); };
+  return `<div class="rule">Companions · ${own.length}/${pets.length}</div>
+  <div class="pets newest">${latest(own, petDay, 3).map(card).join('')}</div>
+  <div class="folds">${group('starter','paw','Starter and eggs')}${group('skill','skills','From your skills',1)}${group('ability','star','From your abilities')}</div>
+  ${how('Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests.', 'Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.')}`; }
+const ACH_GROUPS = [
+  ['days','flame','Streaks and days', d=>/^(streak|days)\d/.test(d.id)], ['skill','skills','Skills', d=>d.id.startsWith('q_')], ['side','quests','Weekly and side quests', d=>/^(side|ws)\d/.test(d.id)],
+  ['camp','home','Camp, bosses and companions', d=>d.meta], ['medal','shield','Medals and levels', ()=>true] ];   // the last one takes everything else
+const achGroup = d => ACH_GROUPS.find(g=>g[3](d))[0];
+function achsHTML(){
+  const defs = R.defs, got = defs.filter(d=>R.ach[d.id]), tile = d => { const inner = `<div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div><div class="ad">${esc(d.desc)}</div>`;
+    return R.ach[d.id] ? `<button type="button" class="ach t-${d.tier} got" data-act="ach-info" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: earned">${inner}</button>` : `<div class="ach t-${d.tier}">${inner}</div>`; };
+  return `<div class="rule">Achievements · ${got.length}/${defs.length}</div>${got.length ? `<div class="achs newest">${latest(got, d=>R.ach[d.id], 3).map(tile).join('')}</div>` : ''}
+  <div class="folds">${['days','medal','skill','side','camp'].map(id=>{ const [,icon,name] = ACH_GROUPS.find(g=>g[0]===id), L = defs.filter(d=>achGroup(d)===id); return foldHTML('ach-'+id, icon, name, `${L.filter(d=>R.ach[d.id]).length} of ${L.length}`, ()=>`<div class="achs">${L.map(tile).join('')}</div>`); }).join('')}</div>`; }
 function viewSkills(){
   if(skillView) return viewSkill(skillView);
   const card = s=>{
@@ -7719,16 +7752,6 @@ function viewTrophies(){
     const W = R.weeks[wk];
     cal += `<span class="w">${W && W.medal ? `<span class="coin ${W.medal}" title="${W.medal} week">W</span>` : `<span class="none" title="${W?'No medal':'In progress'}"></span>`}</span>`;
   }
-  const defs = R.defs;
-  const got = defs.filter(d=>R.ach[d.id]).length;
-  const achs = defs.map(d=>{
-    const k = R.ach[d.id];
-    const inner = `<div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div><div class="ad">${esc(d.desc)}</div>`;
-    return k ? `<button type="button" class="ach t-${d.tier} got" data-act="ach-info" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: earned">${inner}</button>` : `<div class="ach t-${d.tier}">${inner}</div>`;
-  }).join('');
-  const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]); const ownedN = pets.filter(p=>R.pets[p.id]).length;   // ability shinies stay hidden until their normal form is found
-  const petCardHTML = p=>{ const got = !!R.pets[p.id];
-    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
   return `${tentTopHTML()}${recapShelfHTML()}${featsHTML()}<div class="rule">Medals</div>
   <div class="medalcount">
     ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
@@ -7742,14 +7765,11 @@ function viewTrophies(){
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
     <p class="hint" style="margin:0;text-align:center">Tap a day to see how it went.</p>
-    <p class="hint" style="margin:0">Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday. A dashed gold ring means a shield protected your streaks.</p>
+    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}
   </div></section>
   ${prizesHTML()}
-  <div class="rule">Companions · ${ownedN}/${pets.length}</div>
-  <p class="hint" style="margin:-8px 0 0;text-align:center">Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests. Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.</p>
-  ${[['starter','Starter and egg'],['skill','Skill companions'],['ability','Ability companions']].map(([g,label])=>`<div class="label" style="text-align:center">${label}</div><div class="pets ${g==='skill'?'pets4':''}">${pets.map((p,i)=>[p,i]).filter(([p])=>(p.group==='egg' ? 'starter' : p.group)===g).map(([p])=>petCardHTML(p)).join('')}</div>`).join('')}
-  <div class="rule">Achievements · ${got}/${defs.length}</div>
-  <div class="achs">${achs}</div>`;
+  ${petsHTML()}
+  ${achsHTML()}`;
 }
 
 let tomeOpen = false; const tomeSkills = new Set();
@@ -7793,7 +7813,8 @@ function viewHero(){
   const p = state.profile, T = titleDefs(R), cur = currentTitle(R);
   const totalTime = Object.values(R.skills).reduce((a,s)=>a+s.minutes,0);
   const skillRows = state.skills.map(s=>`<div class="mrow" style="${abVar(s.ability)}"><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>${esc(ABILITY_NAME[s.ability]||'')} · ${state.tasks.filter(t=>t.skill===s.id && !t.retired).length} active quest(s)</span></div><button class="btn" data-act="edit-skill" data-id="${s.id}">Edit</button></div>`).join('');
-  const questRows = state.tasks.filter(t=>!t.deleted).map(t=>`<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${t.days && !noMedal(t)?' · '+daysLabel(t.days):''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`).join('');
+  const questRow = t => `<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${t.days && !noMedal(t)?' · '+daysLabel(t.days):''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`;
+  const questFold = (id, icon, name, L) => L.length ? foldHTML('q-'+id, icon, name, L.length, ()=>`<div class="mlist">${L.map(questRow).join('')}</div>`) : '', Q = state.tasks.filter(t=>!t.deleted), live = Q.filter(t=>!t.retired);
   return `<section class="frame gold profile"><div class="in">
     ${portraitHTML()}
     <label class="btn gold" for="f-photo">Change portrait</label>
@@ -7811,25 +7832,20 @@ function viewHero(){
   ${tentBannerHTML()}
   ${gearBannerHTML()}
   ${tomeHTML()}
-  <div class="rule">Quests</div>
-  <div class="mlist">${questRows}</div>
+  <div class="rule">Quests and skills</div>
+  <div class="folds">${questFold('daily','sun','Daily quests', live.filter(t=>!noMedal(t)))}${questFold('weekly','moon','Weekly quests', live.filter(isWeekly))}${questFold('side','quests','Side quests', live.filter(isSide))}${questFold('old','hourglass','Retired quests', Q.filter(t=>t.retired))}
+  ${foldHTML('skills','skills','Skills', state.skills.length, ()=>`<div class="mlist">${skillRows}</div><button class="btn block" data-act="new-skill">Add a skill</button>`)}</div>
   <button class="btn primary block" data-act="ideas">Add a quest</button>
-  <div class="rule">Skills</div>
-  <div class="mlist">${skillRows}</div>
-  <button class="btn block" data-act="new-skill">Add a skill</button>
-  <div class="rule">Companion</div>
-  ${(()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
+  <div class="rule">Companion, card and conditions</div>
+  <div class="folds">${foldHTML('companion','paw','Who travels with you', esc(currentCompanion() ? shortName(currentCompanion().id) : 'Nobody'), ()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
     if(!owned.length) return `<p class="hint" style="margin:0;text-align:center">No companions yet. Your next arrives when a skill or ability reaches level 5, or by a lucky shiny drop on any quest. Once you have one, choose it here to show it on your Quests page.</p>`;
-    return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })()}
-  <div class="rule">Friend card badges</div>
-  ${(()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
+    return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })}
+  ${foldHTML('badges','star','Friend card badges', `${(state.profile.showcase||[]).filter(id=>R.ach[id]).length} of 3`, ()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
     if(!earned.length) return `<p class="hint" style="margin:0;text-align:center">Earn achievements first (they’re in your tent at the camp), then choose up to 3 to show on your friend card.</p>`;
-    return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card. Friends see their names, so one about a skill also names the skill \u00b7 ${sel.length}/3 chosen</p>
-    <div class="achs">${earned.map(d=>{ const on = sel.includes(d.id); return `<button class="ach got t-${d.tier} pickbadge ${on?'sel':''}" data-act="badge" data-id="${d.id}" aria-pressed="${on}"><div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div>${on?`<div class="ad">Showing #${sel.indexOf(d.id)+1}</div>`:''}</button>`; }).join('')}</div>`; })()}
-  <div class="rule">Conditions</div>
-  <div class="mlist">${state.conditionDefs.map(c=>`<div class="mrow"><div class="sigil cond-${c.kind}">${svg(c.icon)}</div><div class="mm"><b>${esc(c.name)}</b><span>${c.kind==='good'?'Positive':'Negative'}${c.desc?' · '+esc(c.desc):''}</span></div><button class="btn" data-act="edit-cond" data-id="${c.id}">Edit</button></div>`).join('') || '<div class="mrow"><span class="muted">No conditions yet.</span></div>'}</div>
-  <button class="btn block" data-act="new-cond">Add a condition</button>
-  <p class="hint" style="text-align:center;margin:0">Leveling is measured in full days: a day where you complete every daily quest for that skill, ability or your character (weekly quests count as often as you plan to do them). Level 2 takes 4 full days, then 6, 10, 13, 16, 19, then 2 more days each level. Partial days, streak bonuses, weekly and side quests all count, and adding quests raises what future levels need without taking away levels you have earned.</p>`;
+    return `<p class="hint" style="margin:0;text-align:center">Choose up to 3 achievements to show on your friend card. Friends see their names, so one about a skill also names the skill.</p>
+    <div class="achs">${earned.map(d=>{ const on = sel.includes(d.id); return `<button class="ach got t-${d.tier} pickbadge ${on?'sel':''}" data-act="badge" data-id="${d.id}" aria-pressed="${on}"><div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div>${on?`<div class="ad">Showing #${sel.indexOf(d.id)+1}</div>`:''}</button>`; }).join('')}</div>`; })}
+  ${foldHTML('conds','drop','Conditions', state.conditionDefs.length, ()=>`<div class="mlist">${state.conditionDefs.map(c=>`<div class="mrow"><div class="sigil cond-${c.kind}">${svg(c.icon)}</div><div class="mm"><b>${esc(c.name)}</b><span>${c.kind==='good'?'Positive':'Negative'}${c.desc?' · '+esc(c.desc):''}</span></div><button class="btn" data-act="edit-cond" data-id="${c.id}">Edit</button></div>`).join('') || '<div class="mrow"><span class="muted">No conditions yet.</span></div>'}</div><button class="btn block" data-act="new-cond">Add a condition</button>`)}</div>
+  ${how('Leveling is measured in full days: a day where you complete every daily quest for that skill, ability or your character (weekly quests count as often as you plan to do them).', 'Level 2 takes 4 full days, then 6, 10, 13, 16, 19, then 2 more days each level.', 'Partial days, streak bonuses, weekly and side quests all count, and adding quests raises what future levels need without taking away levels you have earned.')}`;
 }
 function viewSettings(){
   return `<div class="rule">Sound</div>
@@ -10130,8 +10146,11 @@ const Tent = (()=>{
     for(let j=0;j<8;j++) box(b,cx+37,y0-6+j,3,1,j===0?'#fff6d8':j>5?G[3]:'#e8dcc0'); box(b,cx+39,y0-5,1,6,'#b8a884'); box(b,cx+35,y0+2,7,1,G[4]); box(b,cx+35,y0+3,7,1,G[1]);
     for(let i=0;i<9;i++){ box(b,cx-41+i,y0+1,1,3,PAPER[i%8?4:2]); } box(b,cx-38,y0+1,2,3,'#a8322a');   // a rolled letter with a ribbon
     spots.push({ id:'table', x0:cx-e-2, y0:y0-16, x1:cx+e+2, y1:y1+24 }); }
+  // The picture is kept, and painted again only when something in it has changed. The view through the door follows the hour, every ten minutes.
+  let kept = '';
   function paint(){
-    bg.width = W; bg.height = H; spots = []; lights = []; shown = onDisplay(); const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
+    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
+    bg.width = W; bg.height = H; spots = []; lights = []; shown = now; const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
     roofAndWalls(b,l); door(b,l); spots.push({ id:'door', x0:cx-34, y0:56, x1:cx+34, y1:FLOOR }); rug(b,l); medals(b); plaques(b); bookcase(b,l);
     // a string of little lights, once the tent has grown
     if(l>1) for(const [x0,x1] of [[4,cx-42],[cx+42,W-4]]) for(let x=x0;x<=x1;x++){ const y = EAVE+10+Math.round(Math.sin((x-x0)/(x1-x0)*3.14)*5); box(b,x,y,1,1,INK); if((x-x0)%9===4) lights.push([x,y+1]); }
@@ -10459,7 +10478,11 @@ const WAR = (()=>{
   const road = ids => ids.slice(1).flatMap((id,i)=>leg(ids[i], id));
   const TREE = { wood:(P)=>{ P.ball(0,-4,2,[84,134,68]); P.put(0,-1,'#6a4630'); P.put(0,0,'#6a4630'); }, shore:P=>{ P.put(0,0,'#8a6a40'); P.put(0,-1,'#8a6a40'); P.put(0,-2,'#8a6a40'); for(const [x,y] of [[-2,-3],[-1,-4],[0,-4],[1,-4],[2,-3]]) P.put(x,y,'#5f9a5a'); }, dunes:P=>{ for(let i=-4;i<5;i++) P.put(i,-Math.round(Math.cos(i/3)*2),'#e8bc7a'); }, ember:P=>P.peak(0,0,4,6,[104,72,78],[236,110,50]), peaks:P=>P.peak(0,0,5,9,[126,132,158],[232,238,248]), frost:P=>{ for(let j=0;j<7;j++) P.box(-Math.floor(j/2),-7+j,Math.floor(j/2)*2+1,1,j%3 ? [92,132,132] : [240,246,252],4); }, deep:P=>{ for(const [x,h] of [[-2,4],[0,7],[2,5]]) for(let j=0;j<h;j++) P.put(x,-j,j>h-3 ? '#d8c8ff' : '#8f7ae0'); }, keep:P=>{ P.box(-2,-5,4,6,[150,154,166]); P.put(0,-3,'#5a5e74'); }, city:P=>{ P.box(-3,-4,6,5,[196,160,144]); for(let j=0;j<3;j++) P.box(-j-1,-7+j,j*2+2,1,[170,76,72],4); P.put(-1,-2,'#ffe08a'); } };
 
+  // The finished map is kept until you find another place.
+  let sheet = null, sheetOf = '';
   function paper(cv){
+    const key = Object.keys(state.trail.found).sort().join(); if(key!==sheetOf){ sheet = document.createElement('canvas'); drawPaper(sheet); sheetOf = key; } cv.width = MAPW; cv.height = MAPH; cv.getContext('2d').drawImage(sheet,0,0); }
+  function drawPaper(cv){
     const T = state.trail, W = MAPW, H = MAPH, b = cv.getContext('2d'); cv.width = W; cv.height = H; const next = STOPS.find(p=>!T.found[p.id]), Pr = ramp(PAPER,0), Sea = ramp([126,168,174],0), blot = Object.fromEntries(STOPS.map(p=>[p.id, ramp(T.found[p.id] ? HUE[p.id] : mix(PAPER,[190,156,108],.35),0)]));
     const land = (x,y) => { const u = (x-W/2)/(W/2), v = (y-H/2-4)/(H/2); return 1-Math.abs(u)**3.4-Math.abs(v)**4.4+Math.sin(x*.09+y*.03)*.07+Math.sin(y*.11-x*.05)*.07+Math.sin(x*.31+y*.23)*.035+(rnd(x>>1,y>>1)-.5)*.02; };
     const own = (x,y) => { let m = null, d0 = 1e9; for(const p of STOPS){ const d = Math.hypot(x-p.at[0],(y-p.at[1]+16)*1.12)+Math.sin(x*.21+p.at[1])*4+Math.sin(y*.19+p.at[0])*4+DITH[(y&3)*4+(x&3)]*5; if(d<d0){ d0 = d; m = p.id; } } return m; };
@@ -10533,7 +10556,8 @@ function trailSheet(){
 // The picture of the chosen place, with whoever is awake there.
 const SCENEH = 84;
 function sceneStrip(cv){ cv.width = MAPW; cv.height = SCENEH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return g; }
-function stopScene(cv, id){ const g = sceneStrip(cv), land = Camp.view(id, MAPW), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; let last = 0; const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
+const viewMemo = {}; function placeView(id){ const now = Math.floor(Date.now()/6e5), v = viewMemo[id]; return v && v.now===now ? v.cv : (viewMemo[id] = { now, cv:Camp.view(id, MAPW) }).cv; }   // kept for ten minutes, because the light changes with the hour
+function stopScene(cv, id){ const g = sceneStrip(cv), land = placeView(id), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; let last = 0; const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 // Breaking camp: the tent comes down, bundles hop into the wagon, and everybody walks off. each(seconds) runs along with it.
 function breakCamp(cv, from, each, done){
   const g = sceneStrip(cv), land = Camp.view(from, MAPW), T = BUILD('tent', campLv('tent')), team = WAR.friends(), y0 = SCENEH-9, tx = 84, wx = 142, born = performance.now(), END = 5.2, ease = q => q<0 ? 0 : q>1 ? 1 : q*q*(3-2*q), BITS = ['#c8372a','#e8d09a','#8a5a34','#5a6ea8','#d9a550']; let last = 0, ended = false;
