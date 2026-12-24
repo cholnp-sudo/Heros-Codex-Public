@@ -52,7 +52,7 @@ function recapShelfHTML(){
   const L = recapMonths(), news = recapNews(), out = []; let year = ''; if(!L.length) return '';
   for(const p of L){ const y = p.slice(0,4); if(y!==year){ year = y; if(recapOf(y).active>=RECAP.year) out.push(yearReady(y) ? `<button type="button" class="rcyear ${news===y?'new':''}" data-act="recap" data-id="${y}">${svg('crown')}<b>${y}</b><small>${news===y ? 'New' : 'Your year'}</small></button>` : `<div class="rcyear shut">${svg('crown')}<b>${y}</b><small>Opens December 26</small></div>`); }
     out.push(`<button type="button" class="${news===p?'new':''}" data-act="recap" data-id="${p}">${miniMonth(p)}<b>${monthName(p)}</b><small>${news===p ? 'New' : recapOf(p).over ? y : 'So far'}</small></button>`); }
-  return `<div class="rule">The chronicle</div><div class="rcshelf">${out.join('')}</div>`; }
+  return `<div class="rcshelf">${out.join('')}</div>`; }
 function openRecap(p){ if(!/^\d{4}(-\d\d)?$/.test(p||'')) return; if(isYear(p)) yearShow(p); else monthSheet(p); }
 
 /* ---- The month ---- */

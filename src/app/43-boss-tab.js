@@ -26,7 +26,7 @@ const spoilsHTML = b => { const cell = (art, name, small) => `<span><span class=
 function bossLinksHTML(board){
   const won = BOSSES.filter(x=>R.boss.wins[x.id]), last = won.find(x=>bossUse(x.kind)===x.gift) || won[0];
   return `<div class="bosslinks">${board ? boardBannerHTML() : ''}${last ? `<button class="vow" data-act="boss-trophies">${bossArt(last.id, 48)}<span class="vm"><b>Boss trophies</b><small>${won.length} of ${BOSSES.length}, in your tent</small></span><em>Open${svg('right')}</em></button>` : ''}${gearBannerHTML()}</div>`; }
-function openTrophies(){ openTent(); const el = $('#bosstrophies'); if(el) el.scrollIntoView({ block:'start' }); }
+function openTrophies(){ pageOpen['all-boss'] = true; openTent(); const el = $('#bosstrophies'); if(el) el.scrollIntoView({ block:'start' }); }
 function viewBoss(){
   const X = R.boss, b = X.def;
   if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${bossLinksHTML(true)}`;
@@ -41,11 +41,12 @@ function viewBoss(){
   ${crewHTML()}${damageHTML()}${bossLinksHTML(true)}
   ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help. Each has its own way of fighting: tap one to read it.', X.dead ? '' : 'If the seven days run out, the boss just leaves and you lose nothing.')}`;
 }
+// In the tent: the newest three, and all of them by kind in a fold.
 function prizesHTML(){
-  const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]);
-  return `<div class="rule" id="bosstrophies">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds">${won.map(x=>{ const on = bossUse(x.kind)===x.gift;
-    return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }).join('')}</div>` : ''}
-    <p class="hint" style="margin:0;text-align:center">${won.length ? 'Tap one to use it or put it away. You can use one of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
+  const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]), day = {}; for(const w of Object.values(state.boss.weeks)) if(w.won && !(day[w.id]>w.won)) day[w.id] = w.won;
+  const tile = x => { const on = bossUse(x.kind)===x.gift; return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }, hint = `<p class="hint" style="margin:0;text-align:center">${won.length ? 'Tap one to use it or put it away. You can use one of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
+  return `<div class="rule" id="bosstrophies">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds trophies newest">${latest(won, x=>day[x.id]||'', 3).map(tile).join('')}</div>` : ''}
+    ${won.length>3 ? `<div class="folds">${foldHTML('all-boss', 'skull', 'All boss trophies', '', ()=>`${hint}${Object.keys(KIND).map(k=>{ const L = won.filter(x=>x.kind===k); return L.length ? `<div class="label">${(KIND[k]+'s').replace('ys','ies')} · ${L.length}</div><div class="finds trophies">${L.map(tile).join('')}</div>` : ''; }).join('')}`)}</div>` : hint}`;
 }
 function usePrize(id){ const x = bossById(id), B = state.boss; if(!x || !R.boss.wins[id]) return; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render(); }
 /* ---- Choose the two who join. All three are of different kinds, so a pick takes the place of one of its own kind first. ---- */

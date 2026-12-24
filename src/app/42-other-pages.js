@@ -74,12 +74,7 @@ function viewTrophies(){
     const W = R.weeks[wk];
     cal += `<span class="w">${W && W.medal ? `<span class="coin ${W.medal}" title="${W.medal} week">W</span>` : `<span class="none" title="${W?'No medal':'In progress'}"></span>`}</span>`;
   }
-  return `${tentTopHTML()}${recapShelfHTML()}${featsHTML()}<div class="rule">Medals</div>
-  <div class="medalcount">
-    ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
-  </div>
-  ${skyBannerHTML()}
-  <section class="frame week"><div class="in">
+  const calendar = () => `<div class="week">
     <div class="medal-line"><span><span class="label">This week</span><br><b class="num">${fmt(e)}</b> <span class="muted">of ${fmt(p)} XP possible</span></span>${wm?`<span class="chip ${wm}"><span class="dot"></span>${wm} pace</span>`:`<span class="chip"><span class="dot"></span>${Math.round(wr*100)}%</span>`}</div>
     ${bar('week', wr*100, 'goldfill')}
     <div class="calnav"><button class="iconbtn" data-act="calpage" data-n="1" aria-label="Earlier weeks" ${addDays(calStart,-1) < R.start ? 'disabled' : ''}>${svg('left')}</button>
@@ -87,8 +82,11 @@ function viewTrophies(){
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
     <p class="hint" style="margin:0;text-align:center">Tap a day to see how it went.</p>
-    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}
-  </div></section>
+    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}</div>`;
+  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}
+    <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
+    ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
+  ${featsHTML()}
   ${prizesHTML()}
   ${petsHTML()}
   ${achsHTML()}`;

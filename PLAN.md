@@ -112,13 +112,13 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **A Decorate button in the tent** (live since 2026-12-24; owner's choice), in the same corner as in the camp. Tapping the shelves, plaques and pedestal no longer opens anything. Both Decorate screens change in place, without the flicker between taps.
 - **The web of roads** (live since 2026-12-24; the owner picked it from three mock-ups). Twelve roads join the nine places, two to four at each. A silver or gold week, or beating every boss in a place, lets you choose which place to find next, among those one road away from any you have found. The map opens by itself to ask, once; put it off and the signs on the tent and the war table keep reminding you, and the choice is never lost. When only one road is left, or as many choices as places, they are found by themselves. Travelling takes a day along one road and two days for anything further, as before. Places already found stay. Could be added later: a short, rough way and a long, quiet way between places.
 - **A shorter Boss tab** (live since 2026-12-24). About a third shorter: the reward is one row of pictures, the party three tiles with what each did, all numbers wait under "Damage in this fight", and the explanations under "How it works". The boss trophies are only in the tent now, one tap away.
+- **A shorter tent** (built, not online yet). About two and a half screens instead of four, and it stays that long however much you collect. Feats, boss trophies, companions and achievements each show the newest three, with everything else in one fold. The chronicle holds the recaps, the medals, the star map and the calendar, which is a fold of its own. That was the last step of look and layout, round two.
 
 ## Questions for the owner
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **Look and layout, round two, what is left.** From looking at every page: a shorter tent (about four screens in the sample).
-2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+1. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.

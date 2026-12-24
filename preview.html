@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FZDvZrgzN+mWaWvx7pMAK70WzbcWDjxsJ4xFAoj95rI=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rcJbV4I2H+SxgOSfiVfFs7j2UiyZYD8Pi0CWhcDl84=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -558,9 +558,6 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .tchip.sel{background:var(--red-deep);border-color:var(--red);color:var(--fg)}
 
 /* Trophies */
-.medalcount{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mc .in{padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.mc b{font-family:var(--display);font-size:26px}
 .coin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:13px;color:#1b130b;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35)}
 .coin.bronze{background:radial-gradient(circle at 35% 30%,#e3a273,var(--bronze) 55%,#7a4524)}
 .coin.silver{background:radial-gradient(circle at 35% 30%,#f2f5f7,var(--silver) 55%,#7c848b)}
@@ -578,7 +575,7 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .cal .w{display:grid;place-items:center}
 .cal .w .coin{width:22px;height:22px;font-size:9px}
 .cal .w .none{width:22px;height:22px;border-radius:50%;border:1px dashed var(--line)}
-.week .in{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.week{padding:6px 8px 4px;display:flex;flex-direction:column;gap:10px}
 .achs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ach{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 6px;border:1px solid var(--line);background:var(--panel);width:100%}
 .ach .badge{width:52px;height:58px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line);position:relative}
@@ -924,7 +921,10 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .rar1{--rar:#86d070;--rag:134,208,112}.rar2{--rar:#72b4ff;--rag:114,180,255}.rar3{--rar:#c794ff;--rag:199,148,255}.rar4{--rar:#ffb545;--rag:255,181,69}.rar5{--rar:#ff7a66;--rag:255,122,102}
 .rarity{color:var(--rar)}.k-feat .rarity{font-weight:700;font-size:16px}.k-feat .what{color:var(--rar)}
 .haul .got{border-color:var(--rar);background:radial-gradient(circle at 50% 38%,rgba(var(--rag),.24),rgba(var(--rag),.03) 70%);cursor:pointer}.haul .got b{color:var(--rar)}.haul .got:active{transform:translateY(2px)}
-.toearn{margin:12px 0 8px;text-align:center}
+.haul.newest{grid-template-columns:repeat(3,minmax(0,1fr))}.haul.newest>*{padding:10px 4px;font-size:14px}
+.chron{display:flex;flex-direction:column;gap:10px}.medalcount b{font-family:var(--display);font-size:20px}.medalcount .coin{width:32px;height:32px}
+.pagefold .pagefold{background:var(--inset)}.foldin>.how{margin:4px 0}
+.toearn{margin:6px 0 0;text-align:center}
 .shades>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.shades button{position:relative;display:grid;place-items:center;padding:10px 0 13px;border:1px solid rgba(var(--rag),.34);background:var(--inset);cursor:pointer}.shades button:active{transform:translateY(2px)}
 .shades i{position:absolute;left:0;bottom:0;height:3px;width:var(--far);background:var(--rar)}.farbar .bar>*{background:var(--rar)}
 .vow.chestbar{border-color:#6f8ce0;background:linear-gradient(180deg,#232a5c,#171a3a)}.chestbar>svg{flex:none}
@@ -1107,7 +1107,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1732';
+const APP_VERSION = '2026.12.24-1741';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -1948,6 +1948,40 @@ dddddddllddddddd
 ...#llllllll#...
 ..############..
 ..############..`,
+  calendar:`
+................
+...##.....##....
+...##.....##....
+.#############..
+.#############..
+.#############..
+.#kkkkkkkkkkk#..
+.#k##k##k##kk#..
+.#k##k##k##kk#..
+.#kkkkkkkkkkk#..
+.#k##k##kmmkk#..
+.#k##k##kmmkk#..
+.#kkkkkkkkkkk#..
+.#############..
+................
+................`,
+  medal:`
+..##........##..
+..###......###..
+...###....###...
+...####..####...
+....###..###....
+.....######.....
+......####......
+.....######.....
+....########....
+...###llll###...
+...##llmmll##...
+...##lmmmml##...
+...##llmmll##...
+...###llll###...
+....########....
+.....######.....`,
 };
 const ICON_MEMO = {};
 function iconPaths(name){
@@ -6827,8 +6861,9 @@ const featPics = {}, featArt = (id, width, dark) => { const key = id+width+(dark
 function featsHTML(){
   const own = new Set(featsOwned().map(f=>f.id)), n = chestsWaiting().length, got = FEATS.filter(f=>own.has(f.id)).sort((a,b)=>state.feats.won[b.id].localeCompare(state.feats.won[a.id]));
   return `<div class="rule">Feats of strength · ${own.size}/${FEATS.length}</div>${n ? `<button class="vow chestbar" data-act="feat-open">${findArt({ id:'feat-chest' }, 44)}<span class="vm"><b>${n>1 ? n+' chests are' : 'A chest is'} waiting</b><small>Something you did has earned this</small></span><em>Open${svg('right')}</em></button>` : ''}
-  ${got.length ? `<div class="haul">${got.map(f=>`<button type="button" class="got rar${f.rank}" data-act="feat" data-id="${f.id}">${featArt(f.id, 88)}<b>${f.name}</b><small>${RANKS[f.rank]} · ${featShort(f.id)}</small></button>`).join('')}</div>` : ''}
-  ${got.length<FEATS.length ? `<p class="hint toearn">Still to earn. Tap one to see what it takes.</p><div class="folds">${RANKS.map((name,k)=>{ const L = FEATS.filter(f=>f.rank===k), left = L.filter(f=>!own.has(f.id)); return left.length ? foldHTML('feat-'+k, 'trophy', `<span class="rarity rar${k}">${name}</span>`, `${L.length-left.length} of ${L.length}`, ()=>`<div class="shades"><div class="rar${k}">${left.map(f=>`<button type="button" data-act="feat" data-id="${f.id}" aria-label="${f.name}, ${name}, not earned yet">${featArt(f.id, 56, true)}<i style="--far:${Math.round(farOf(f.id).part*100)}%"></i></button>`).join('')}</div></div>`) : ''; }).join('')}</div>` : ''}`; }
+  ${got.length ? `<div class="haul newest">${got.slice(0,3).map(f=>`<button type="button" class="got rar${f.rank}" data-act="feat" data-id="${f.id}">${featArt(f.id, 88)}<b>${f.name}</b><small>${RANKS[f.rank]}</small></button>`).join('')}</div>` : ''}
+  <div class="folds">${foldHTML('all-feats', 'trophy', got.length<FEATS.length ? 'All feats, and how to earn them' : 'All feats', '', ()=>`${got.length>3 ? `<div class="haul">${got.map(f=>`<button type="button" class="got rar${f.rank}" data-act="feat" data-id="${f.id}">${featArt(f.id, 88)}<b>${f.name}</b><small>${RANKS[f.rank]} · ${featShort(f.id)}</small></button>`).join('')}</div>` : ''}
+  ${got.length<FEATS.length ? `<p class="hint toearn">Still to earn. Tap one to see what it takes.</p>${RANKS.map((name,k)=>{ const L = FEATS.filter(f=>f.rank===k), left = L.filter(f=>!own.has(f.id)); return left.length ? foldHTML('feat-'+k, 'trophy', `<span class="rarity rar${k}">${name}</span>`, `${L.length-left.length} of ${L.length}`, ()=>`<div class="shades"><div class="rar${k}">${left.map(f=>`<button type="button" data-act="feat" data-id="${f.id}" aria-label="${f.name}, ${name}, not earned yet">${featArt(f.id, 56, true)}<i style="--far:${Math.round(farOf(f.id).part*100)}%"></i></button>`).join('')}</div></div>`) : ''; }).join('')}` : ''}`)}</div>`; }
 // How far along a feat is, for its bar: part from 0 to 1, and the words. No words means there is nothing to count yet.
 function farOf(id){
   if(state.feats.won[id]) return { part:1, text:'Done' };
@@ -7850,7 +7885,7 @@ function foldHTML(id, icon, name, count, body, open=false){
   return `<details class="fold pagefold" data-pagefold="${id}" ${on?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${count}</span>${svg('right')}</summary><div class="foldin">${on ? body() : ''}</div></details>`; }
 document.addEventListener('toggle', e=>{ const d = e.target, id = d.dataset && d.dataset.pagefold; if(!id) return; pageOpen[id] = d.open; const box = d.querySelector('.foldin'); if(d.open && !box.firstChild){ box.innerHTML = foldBody[id](); markTent(); } }, true);
 
-/* ---- The tent: companions and achievements. What you got last stays in sight ---- */
+/* ---- The tent: companions and achievements. What you got last stays in sight, everything else is one fold (all-...) with the groups inside ---- */
 const petDay = p => R.pets[p.id]||'', latest = (L, day, n) => L.map((x,i)=>[x,i]).sort((a,b)=>day(b[0]).localeCompare(day(a[0])) || b[1]-a[1]).slice(0,n).map(x=>x[0]);
 function petsHTML(){
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]), own = pets.filter(p=>R.pets[p.id]);   // ability shinies stay hidden until their normal form is found
@@ -7859,8 +7894,7 @@ function petsHTML(){
   const group = (g, icon, name, four) => { const L = pets.filter(p=>(p.group==='egg' ? 'starter' : p.group)===g); return foldHTML('pets-'+g, icon, name, `${L.filter(p=>R.pets[p.id]).length} of ${L.length}`, ()=>`<div class="pets ${four?'pets4':''}">${L.map(card).join('')}</div>`); };
   return `<div class="rule">Companions · ${own.length}/${pets.length}</div>
   <div class="pets newest">${latest(own, petDay, 3).map(card).join('')}</div>
-  <div class="folds">${group('starter','paw','Starter and eggs')}${group('skill','skills','From your skills',1)}${group('ability','star','From your abilities')}</div>
-  ${how('Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests.', 'Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.')}`; }
+  <div class="folds">${foldHTML('all-pets', 'paw', 'All companions', '', ()=>`${group('starter','paw','Starter and eggs')}${group('skill','skills','From your skills',1)}${group('ability','star','From your abilities')}${how('Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests.', 'Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.')}`)}</div>`; }
 const ACH_GROUPS = [
   ['days','flame','Streaks and days', d=>/^(streak|days)\d/.test(d.id)], ['skill','skills','Skills', d=>d.id.startsWith('q_')], ['side','quests','Weekly and side quests', d=>/^(side|ws)\d/.test(d.id)],
   ['camp','home','Camp, bosses and companions', d=>d.meta], ['medal','shield','Medals and levels', ()=>true] ];   // the last one takes everything else
@@ -7869,7 +7903,7 @@ function achsHTML(){
   const defs = R.defs, got = defs.filter(d=>R.ach[d.id]), tile = d => { const inner = `<div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div><div class="ad">${esc(d.desc)}</div>`;
     return R.ach[d.id] ? `<button type="button" class="ach t-${d.tier} got" data-act="ach-info" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: earned">${inner}</button>` : `<div class="ach t-${d.tier}">${inner}</div>`; };
   return `<div class="rule">Achievements · ${got.length}/${defs.length}</div>${got.length ? `<div class="achs newest">${latest(got, d=>R.ach[d.id], 3).map(tile).join('')}</div>` : ''}
-  <div class="folds">${['days','medal','skill','side','camp'].map(id=>{ const [,icon,name] = ACH_GROUPS.find(g=>g[0]===id), L = defs.filter(d=>achGroup(d)===id); return foldHTML('ach-'+id, icon, name, `${L.filter(d=>R.ach[d.id]).length} of ${L.length}`, ()=>`<div class="achs">${L.map(tile).join('')}</div>`); }).join('')}</div>`; }
+  <div class="folds">${foldHTML('all-achs', 'medal', 'All achievements', '', ()=>['days','medal','skill','side','camp'].map(id=>{ const [,icon,name] = ACH_GROUPS.find(g=>g[0]===id), L = defs.filter(d=>achGroup(d)===id); return foldHTML('ach-'+id, icon, name, `${L.filter(d=>R.ach[d.id]).length} of ${L.length}`, ()=>`<div class="achs">${L.map(tile).join('')}</div>`); }).join(''))}</div>`; }
 function viewSkills(){
   if(skillView) return viewSkill(skillView);
   const card = s=>{
@@ -7946,12 +7980,7 @@ function viewTrophies(){
     const W = R.weeks[wk];
     cal += `<span class="w">${W && W.medal ? `<span class="coin ${W.medal}" title="${W.medal} week">W</span>` : `<span class="none" title="${W?'No medal':'In progress'}"></span>`}</span>`;
   }
-  return `${tentTopHTML()}${recapShelfHTML()}${featsHTML()}<div class="rule">Medals</div>
-  <div class="medalcount">
-    ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
-  </div>
-  ${skyBannerHTML()}
-  <section class="frame week"><div class="in">
+  const calendar = () => `<div class="week">
     <div class="medal-line"><span><span class="label">This week</span><br><b class="num">${fmt(e)}</b> <span class="muted">of ${fmt(p)} XP possible</span></span>${wm?`<span class="chip ${wm}"><span class="dot"></span>${wm} pace</span>`:`<span class="chip"><span class="dot"></span>${Math.round(wr*100)}%</span>`}</div>
     ${bar('week', wr*100, 'goldfill')}
     <div class="calnav"><button class="iconbtn" data-act="calpage" data-n="1" aria-label="Earlier weeks" ${addDays(calStart,-1) < R.start ? 'disabled' : ''}>${svg('left')}</button>
@@ -7959,8 +7988,11 @@ function viewTrophies(){
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
     <p class="hint" style="margin:0;text-align:center">Tap a day to see how it went.</p>
-    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}
-  </div></section>
+    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}</div>`;
+  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}
+    <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
+    ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
+  ${featsHTML()}
   ${prizesHTML()}
   ${petsHTML()}
   ${achsHTML()}`;
@@ -8065,7 +8097,7 @@ const spoilsHTML = b => { const cell = (art, name, small) => `<span><span class=
 function bossLinksHTML(board){
   const won = BOSSES.filter(x=>R.boss.wins[x.id]), last = won.find(x=>bossUse(x.kind)===x.gift) || won[0];
   return `<div class="bosslinks">${board ? boardBannerHTML() : ''}${last ? `<button class="vow" data-act="boss-trophies">${bossArt(last.id, 48)}<span class="vm"><b>Boss trophies</b><small>${won.length} of ${BOSSES.length}, in your tent</small></span><em>Open${svg('right')}</em></button>` : ''}${gearBannerHTML()}</div>`; }
-function openTrophies(){ openTent(); const el = $('#bosstrophies'); if(el) el.scrollIntoView({ block:'start' }); }
+function openTrophies(){ pageOpen['all-boss'] = true; openTent(); const el = $('#bosstrophies'); if(el) el.scrollIntoView({ block:'start' }); }
 function viewBoss(){
   const X = R.boss, b = X.def;
   if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${bossLinksHTML(true)}`;
@@ -8080,11 +8112,12 @@ function viewBoss(){
   ${crewHTML()}${damageHTML()}${bossLinksHTML(true)}
   ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help. Each has its own way of fighting: tap one to read it.', X.dead ? '' : 'If the seven days run out, the boss just leaves and you lose nothing.')}`;
 }
+// In the tent: the newest three, and all of them by kind in a fold.
 function prizesHTML(){
-  const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]);
-  return `<div class="rule" id="bosstrophies">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds">${won.map(x=>{ const on = bossUse(x.kind)===x.gift;
-    return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }).join('')}</div>` : ''}
-    <p class="hint" style="margin:0;text-align:center">${won.length ? 'Tap one to use it or put it away. You can use one of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
+  const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]), day = {}; for(const w of Object.values(state.boss.weeks)) if(w.won && !(day[w.id]>w.won)) day[w.id] = w.won;
+  const tile = x => { const on = bossUse(x.kind)===x.gift; return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }, hint = `<p class="hint" style="margin:0;text-align:center">${won.length ? 'Tap one to use it or put it away. You can use one of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
+  return `<div class="rule" id="bosstrophies">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds trophies newest">${latest(won, x=>day[x.id]||'', 3).map(tile).join('')}</div>` : ''}
+    ${won.length>3 ? `<div class="folds">${foldHTML('all-boss', 'skull', 'All boss trophies', '', ()=>`${hint}${Object.keys(KIND).map(k=>{ const L = won.filter(x=>x.kind===k); return L.length ? `<div class="label">${(KIND[k]+'s').replace('ys','ies')} · ${L.length}</div><div class="finds trophies">${L.map(tile).join('')}</div>` : ''; }).join('')}`)}</div>` : hint}`;
 }
 function usePrize(id){ const x = bossById(id), B = state.boss; if(!x || !R.boss.wins[id]) return; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render(); }
 /* ---- Choose the two who join. All three are of different kinds, so a pick takes the place of one of its own kind first. ---- */
@@ -8156,7 +8189,7 @@ function recapShelfHTML(){
   const L = recapMonths(), news = recapNews(), out = []; let year = ''; if(!L.length) return '';
   for(const p of L){ const y = p.slice(0,4); if(y!==year){ year = y; if(recapOf(y).active>=RECAP.year) out.push(yearReady(y) ? `<button type="button" class="rcyear ${news===y?'new':''}" data-act="recap" data-id="${y}">${svg('crown')}<b>${y}</b><small>${news===y ? 'New' : 'Your year'}</small></button>` : `<div class="rcyear shut">${svg('crown')}<b>${y}</b><small>Opens December 26</small></div>`); }
     out.push(`<button type="button" class="${news===p?'new':''}" data-act="recap" data-id="${p}">${miniMonth(p)}<b>${monthName(p)}</b><small>${news===p ? 'New' : recapOf(p).over ? y : 'So far'}</small></button>`); }
-  return `<div class="rule">The chronicle</div><div class="rcshelf">${out.join('')}</div>`; }
+  return `<div class="rcshelf">${out.join('')}</div>`; }
 function openRecap(p){ if(!/^\d{4}(-\d\d)?$/.test(p||'')) return; if(isYear(p)) yearShow(p); else monthSheet(p); }
 
 /* ---- The month ---- */
@@ -8570,7 +8603,7 @@ const DESK_SIDE = {
   skills:   (el, i, kids) => kids[1] && kids[1].matches('.detailhead') ? i <= 4 :   // one skill: header, stats and calendar beside the list
             el.matches('.aboxes'),
   boss:     el => el.matches('.arenabox, .hoard, .bosswords'),
-  trophies: el => el.matches('.back, .tentbox, .medalcount, .frame.week, .skybanner') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.medalcount')),
+  trophies: el => el.matches('.back, .tentbox, .chron'),
   hero:     el => el.matches('.profile, .tentbanner'),
 };
 function deskLayout(){
@@ -10686,10 +10719,10 @@ function tentNewsHTML(){
   return L.length ? `<div class="tentnews"><b>New in here</b>${L.join('')}</div>` : ''; }
 // Where a new thing is on the page: its own tile, or the group it is folded in.
 function tentSpots(id){
-  const key = CSS.escape(id.slice(2)), k = partOf(id), all = s => [...document.querySelectorAll('main '+s)];
-  if(k==='shelf') return all('[data-act=displays]'); if(k==='feats') return all(`.haul [data-id="${key}"]`); if(k==='boss') return all(`[data-prize="${key}"]`);
-  const near = all(`.newest [data-id="${key}"]`); if(near.length) return near; const inside = all(`.pagefold[open] .${k==='pets' ? 'pet' : 'ach'}[data-id="${key}"]`);
-  const p = k==='pets' && petDefs().find(x=>x.id===id.slice(2)), d = k==='achs' && R.defs.find(x=>x.id===id.slice(2)), fold = p ? 'pets-'+(p.group==='egg' ? 'starter' : p.group) : d ? 'ach-'+achGroup(d) : ''; return [...all(`[data-pagefold="${fold}"]>summary`), ...inside]; }
+  const key = CSS.escape(id.slice(2)), k = partOf(id), all = s => [...document.querySelectorAll('main '+s)], list = { feats:'.haul', boss:'.trophies', pets:'.pets', achs:'.achs' }[k];
+  if(k==='shelf') return all('[data-act=displays]'); const near = all(`${list}.newest [data-id="${key}"]`); if(near.length) return near;
+  const p = k==='pets' && petDefs().find(x=>x.id===id.slice(2)), d = k==='achs' && R.defs.find(x=>x.id===id.slice(2)), fold = p ? 'pets-'+(p.group==='egg' ? 'starter' : p.group) : d ? 'ach-'+achGroup(d) : '';
+  return [...all(`[data-pagefold="all-${k}"]>summary`), ...all(`[data-pagefold="${fold}"]>summary`), ...all(`.pagefold[open] ${list} [data-id="${key}"]`)]; }
 function markTent(){
   if(view!=='trophies') return; const put = el => { if(!el || el.querySelector(':scope>.mark')) return; const at = el.matches('.vow') ? el.querySelector('em') : el.matches('summary') ? el.querySelector('.num') : null; if(at) at.insertAdjacentHTML('beforebegin', markHTML()); else { el.insertAdjacentHTML('beforeend', markHTML()); el.classList.add('marked'); } };
   if(tentWatch) tentWatch.disconnect(); clearTimeout(tentTimer); const wait = new Map(), saw = ids => { let any = false; for(const id of ids) if(!state.look.seen[id]){ state.look.seen[id] = 1; any = true; } if(any) storeQuietly(); };
