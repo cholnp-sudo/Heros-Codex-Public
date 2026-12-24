@@ -148,7 +148,7 @@ function achDefs(){
 
 function compute(){ CALC = { day:'', counted:null, xp:new Map(), was:new Map(), hits:new Map() }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth();
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway();
   if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps();
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
   const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
@@ -166,10 +166,10 @@ function replay(){
   const days = {}, ach = {}, petDates = {}, sideDone = {};
   let uChar = 0; const uSkill = {}, uAb = {}, featLv = {};   // progress in full days, earned day by day
   const c = { quests:0, bestStreak:0, medals:{bronze:0,silver:0,gold:0}, weekMedals:{bronze:0,silver:0,gold:0}, perfect:0, sideDone:0, dayRun:0, bestDayRun:0, maxLevelUps:0, maxWS:0, allSkillsDay:false, level:1, total:0, skillQty, skillCount };
-  let wkE=0, wkP=0; const weeks = {};
+  let wkL = []; const weeks = {};
   const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
   for(let k = start; k <= today; k = addDays(k,1)){
-    if(weekday(k)===1){ wkE=0; wkP=0; }
+    if(weekday(k)===1) wkL = [];
     if(k === today){
       // Progress earned before today never goes down, even if quests are edited later.
       const F = state.levelFloor || (state.levelFloor = { char:0, skills:{}, abilities:{} });
@@ -179,8 +179,8 @@ function replay(){
     }
     const e = state.log[k] || {};
     // A finished day that would break a long streak uses a shield: every streak then waits instead of ending.
-    let shielded = false;
-    if(k < today && k >= state.shields.from && shN > 0){
+    const off = awayOn(k); let shielded = false;   // off: a day away or a rest day (28-away.js)
+    if(!off && k < today && k >= state.shields.from && shN > 0){
       const didGroup = new Set(tasks.filter(t=>t.oneOf && e[t.id]>0 && !fromHealth(t.id, k)).map(t=>t.oneOf));
       const saved = tasks.filter(t=>!noMedal(t) && isActive(t,k) && dueOn(t,k) && !(e[t.id]>0) && streak[t.id] >= SH.guard && !(t.oneOf && didGroup.has(t.oneOf)));
       if(saved.length){ shielded = true; shN--; shUsed.push({ k, saved: saved.map(t=>[t.name, streak[t.id]]), e:15*gearLv('golem',k) }); if(k >= state.camp.from) earnedE += 15*gearLv('golem',k); }
@@ -192,7 +192,7 @@ function replay(){
       const val = e[t.id] || 0, active = isActive(t,k), due = dueOn(t,k), counts = active && due && !noMedal(t), tc = cfgAt(t,k);
       if(counts && t.oneOf) gCap[t.oneOf] = Math.max(gCap[t.oneOf]||0, possibleXP(tc));
       prevStreak[t.id] = streak[t.id];
-      streak[t.id] = val>0 ? streak[t.id]+1 : shielded || (active && !due) ? streak[t.id] : 0;   // a rest day neither grows nor breaks a streak
+      streak[t.id] = val>0 ? streak[t.id]+1 : shielded || off || (active && !due) ? streak[t.id] : 0;   // a rest day neither grows nor breaks a streak
       best[t.id] = Math.max(best[t.id], streak[t.id]);
       const b = baseXP(tc,val), m = val>0 ? multFor(streak[t.id]) : 1, x = Math.round(b*m);
       items[t.id] = {val, base:b, xp:x, streak:streak[t.id], mult:m, qty: t.type==='once' ? loggedAmt(k, t.id) : val};
@@ -224,10 +224,10 @@ function replay(){
     for(const sid of hit){ const lv = levelFromDays(uSkill[sid]||0).level; if(lv>=5 && !petDates[`p_${sid}_5`]) petDates[`p_${sid}_5`] = k; if(lv>=10 && !petDates[`p_${sid}_10`]) petDates[`p_${sid}_10`] = k; if(lv>=15 && !petDates[`p_${sid}_15`]) petDates[`p_${sid}_15`] = k; }
     if(hit.size) for(const g of eggs) if(k >= g.from && ++g.warm === EGG_DAYS) petDates[g.id] = k;   // a day with any finished quest keeps the egg warm
     // skill-level streaks (any quest of that skill)
-    for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
+    for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
-    const ratio = possible ? earned/possible : 0, medal = medalFor(ratio);
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest};
+    let ratio = possible ? earned/possible : 0; const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off}; if(off) days[k].away = true; if(idle) days[k].asked = asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
@@ -235,10 +235,10 @@ function replay(){
     if(medal==='gold'){ goldDays.push(k); const p = skyP.find(p=>p.b===goldDays.length+state.sky.extra); if(p) skyDone[p.id] = k; }
     if(ratio>=1) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
-    wkE += earned; wkP += possible;
-    if(weekday(k)===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
+    wkL.push(days[k]);
+    if(weekday(k)===0){ const W = weekOf(wkL), wr = W.p ? W.e/W.p : 0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
     c.level = days[k].lv = levelFromDays(uChar).level; days[k].ups = ups; if(!featLv.char && c.level>=FEAT.level) featLv.char = k; if(!featLv.skill && state.skills.some(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.skill)) featLv.skill = k; if(!featLv.many && state.skills.filter(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.manyLv).length>=FEAT.many) featLv.many = k;
-    c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
+    c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest || off ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
     c.maxLevelUps = Math.max(c.maxLevelUps, ups.length); c.maxWS = Math.max(c.maxWS, wsToday);
     let won = false; for(const d of open) if(!ach[d.id] && d.test(c)){ ach[d.id] = k; won = true; } if(won) open = open.filter(d=>!ach[d.id]);
   }

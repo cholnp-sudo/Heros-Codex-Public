@@ -10,6 +10,7 @@ function bar(id, pct, cls){
   return `<div class="bar ${cls||''}"><i data-bar="${id}" data-w="${pct}" style="width:${from}%"></i></div>`;
 }
 function fitNames(){
+  document.querySelectorAll('.namerow h1').forEach(el=>{ let fs = 20; el.style.fontSize = ''; el.classList.remove('two'); while(el.scrollWidth > el.clientWidth && fs > 14){ fs -= .5; el.style.fontSize = fs+'px'; } if(el.scrollWidth > el.clientWidth){ el.classList.add('two'); while((el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight+1) && fs > 10){ fs -= .5; el.style.fontSize = fs+'px'; } } });   // a long name makes room for the signs beside it
   document.querySelectorAll('.skillname').forEach(el=>{ let fs = 15; el.style.fontSize = ''; while(el.scrollWidth > el.clientWidth + 0.5 && fs > 9){ fs -= 0.5; el.style.fontSize = fs + 'px'; } });
 }
 function settleBars(){
@@ -23,28 +24,11 @@ function portraitHTML(){
   const fr = bossFrame(), open = `<div class="portrait ${fr?'framed':''}">`, ring = fr ? ringArt(fr) : '';
   return p.portrait ? `${open}<div style="background-image:url('${p.portrait}')" role="img" aria-label="Portrait"></div>${ring}</div>` : `${open}<div aria-hidden="true">${init}</div>${ring}</div>`;
 }
-let condOpen = false;
-function condBar(k){
-  const on = state.conditions[k] || [], defs = state.conditionDefs;
-  const active = defs.filter(c=>on.includes(c.id));
-  const chips = active.length ? active.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('') : `<span class="muted">None</span>`;
-  return `<details class="conds" id="conds" ${condOpen?'open':''}><summary><span class="label">Conditions</span><span class="condchips">${chips}</span>${svg('chevron','chev')}</summary>
-    <div class="condlist">${defs.map(c=>`<button class="condopt ${c.kind} ${on.includes(c.id)?'on':''}" data-act="cond" data-id="${c.id}" aria-pressed="${on.includes(c.id)}">${svg(c.icon)}<span><b>${esc(c.name)}</b>${c.desc?`<small>${esc(c.desc)}</small>`:''}</span></button>`).join('') || '<p class="hint" style="margin:0">Add conditions from the Hero tab.</p>'}</div></details>`;
-}
 function currentCompanion(){ const id = state.profile.pet; if(!id || !R.pets[id]) return null; return petDefs().find(p=>p.id===id) || null; }
-// Quest Journal: a short note per day, kept on this device only (never on friend cards).
-let journalOpen = false;
-function journalBar(k){
-  const text = (state.journal||{})[k] || '';
-  const preview = text ? esc(text.replace(/\s+/g,' ').slice(0,60)) + (text.length>60 ? '\u2026' : '') : '<span class="muted">Add a note about the day</span>';
-  return `<details class="conds journal" id="journal" ${journalOpen?'open':''}><summary><span class="label">Journal</span><span class="jprev">${preview}</span>${svg('chevron','chev')}</summary>
-    <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
-    <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : ''}</span></details>`;
-}
 function topbarHTML(camp){
   const ch = R.char;
   return `<div class="topbar"><button class="pbtn" data-act="tab" data-id="hero" aria-label="Open your hero page">${portraitHTML()}</button>
-    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? starsAndShieldsHTML() : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
+    <div style="min-width:0"><div class="namerow"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1>${camp ? statusHTML(viewDate) : ''}</div><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? starsAndShieldsHTML() : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
@@ -91,7 +75,7 @@ function viewToday(){
   const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
   const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.ratio>=1 ? 'Flawless day' : 'Gold secured';
   const all = state.tasks.filter(t=>isActive(t,k));
-  const tasks = all.filter(t=>!noMedal(t) && dueOn(t,k)), resting = all.filter(t=>!dueOn(t,k)), weekly = all.filter(isWeekly);
+  const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(isWeekly);
   const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
   const sidesDone = state.tasks.filter(t=>isSide(t) && !t.repeat && !t.deleted && R.sideDone[t.id] && R.sideDone[t.id]!==k).sort((a,b)=>R.sideDone[b.id].localeCompare(R.sideDone[a.id]));
   const e0 = state.log[k] || {};
@@ -99,11 +83,7 @@ function viewToday(){
   const wk = weekStart(k), weekCount = id => { let n=0; for(let i=0;i<7;i++){ const kk = addDays(wk,i); if(kk<=R.today && (state.log[kk]||{})[id]) n++; } return n; };
   const slots = {}; tasks.forEach(t=>{ const g = t.oneOf || t.id; slots[g] = slots[g] || !!e0[t.id]; });   // quests that share a slot (exercise) count once
   const slotN = Object.keys(slots).length, doneN = Object.values(slots).filter(Boolean).length;
-  const rows = ABILITIES.map(([ab])=>{
-    const list = tasks.filter(t=>abilityOf(t.skill)===ab);
-    if(!list.length) return '';
-    return list.map(t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]})).join('');
-  }).join('');
+  const rows = dailyHTML(tasks, k, t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]}));
   return `
   ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
   ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
@@ -114,17 +94,16 @@ function viewToday(){
     <div class="daybar">
       <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
       <div><h2>${isToday ? 'Today' : esc(niceDate(k).split(',')[0])} <span>${esc(niceDate(k).split(', ')[1])}</span></h2>
-        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
+        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : off && !restDay(k) ? 'Time away, nothing due' : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
       <button class="iconbtn" data-act="day" data-n="1" aria-label="Next day" ${isToday?'disabled':''}>${svg('right')}</button>
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
     </div>
   </div></section>
-  ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : vowHTML()) : ''}
-  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span>${rows||resting.length ? plusHTML('daily') : ''}</div>
-  ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
-  ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
+  ${isToday ? awayHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
+  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? `${slotN ? ' \u00b7 ' : ''}<b>+${fmt(d.xp)} XP</b>` : ''}</span>${orderBtn(tasks.length+resting.length)}${rows||resting.length ? plusHTML('daily') : ''}</div>
+  ${rows ? rows : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
+  ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
-  <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
   <div class="qhead"><h2>Weekly quests</h2>${weekly.length ? `<span class="num">${weekly.filter(t=>weekCount(t.id)>=perWeek(t)).length} of ${weekly.length} done</span>` : ''}${plusHTML('weekly')}</div>
   ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>

@@ -69,8 +69,8 @@ function goalsOf(k){ const G = {}; for(const t of state.tasks) if(isActive(t,k) 
 // 'met', 'missed', or 'wait' when a shield covered a miss. A week counts when it is over, or on its Sunday once everything is done.
 function weekGoals(ws, days, today){
   const L = Array.from({ length:7 }, (_,i)=>addDays(ws,i)); if(L[6]>today || !days[ws]) return ''; let any = false, wait = false;
-  for(const k of L) for(const g of goalsOf(k)){ if(g.some(t=>goalMet(t,k))) any = true; else if(days[k].shielded) wait = true; else return k===today || L[6]===today ? '' : 'missed'; }
-  for(const t of state.tasks) if(isWeekly(t) && isActive(t,ws) && t.created!==ws && isActive(t,L[6])){ any = true; if(L.filter(k=>goalMet(t,k)).length < perWeek(cfgAt(t,L[6]))) return L[6]===today ? '' : 'missed'; }
+  for(const k of L) for(const g of goalsOf(k)){ if(g.some(t=>goalMet(t,k))) any = true; else if(days[k].shielded || days[k].away) wait = true; else return k===today || L[6]===today ? '' : 'missed'; }
+  for(const t of state.tasks) if(isWeekly(t) && isActive(t,ws) && t.created!==ws && isActive(t,L[6])){ any = true; if(L.filter(k=>goalMet(t,k)).length < perWeek(cfgAt(t,L[6]))){ if(L.some(k=>days[k].away)) wait = true; else return L[6]===today ? '' : 'missed'; } }
   return wait ? 'wait' : any ? 'met' : 'missed'; }
 // Quests that belong together, told by their name and the name of their skill.
 const FEAT_KINDS = {
@@ -90,7 +90,7 @@ function featDates(days, weeks, start, today, lv, sky){
     perfect = d.ratio>=1 ? perfect+1 : waits ? perfect : 0; if(perfect>=FEAT.perfect) give('roast', k);
     run = did ? run+1 : waits ? run : 0; if(run>=FEAT.days) give('marshmallow', k);
     if(active>=FEAT.known && best>=RULES.minFullDay && d.xp>=best*FEAT.best) give('card', k); if(k!==today) best0 = best = Math.max(best, d.xp); else best = Math.max(best, d.xp);
-    const next = did && active && gone>=FEAT.gone; if(did){ if(active && gone>=FEAT.away && !back) back = k; gone = 0; active++; first = first || k; } else if(d.possible>0) gone++;
+    const next = did && active && gone>=FEAT.gone; if(did){ if(active && gone>=FEAT.away && !back) back = k; gone = 0; active++; first = first || k; } else if(d.possible>0 || d.away) gone++;
     // One day.
     let done = 0; for(const t of state.tasks){ const i = d.items[t.id]; if(!i) continue; if(!(i.val>0)){ if(k!==today && !i.streak){ if(hot[t.id]>=FEAT.lost) lost[t.id] = Math.max(lost[t.id]||0, hot[t.id]); hot[t.id] = 0; } continue; }
       done++; quests++; count[t.id] = (count[t.id]||0)+1; if(count[t.id]>=FEAT.same) give('spear', k); if(quests>=FEAT.quests) give('seed', k); if(unitOf(t)==='min') minutes += i.qty; for(const x of kinds[t.id]) byKind[x]++;

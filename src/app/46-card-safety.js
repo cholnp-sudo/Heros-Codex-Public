@@ -48,7 +48,7 @@ function fitCard(c){
 function makeRoom(){ const S = state.social; if(!S || !isObj(S.cache) || !Object.keys(S.cache).length) return false; S.cache = {}; return true; }
 
 // A backup leaves out the cards of friends: they load again by themselves. Your own code and its key stay in, so your card moves to a new phone with you.
-const backupText = () => JSON.stringify(state.social ? { ...state, social:{ ...state.social, cache:{}, thumbs:[] } } : state);
+const backupText = () => JSON.stringify({ ...state, backup:{ ...state.backup, at:todayKey() }, ...(state.social ? { social:{ ...state.social, cache:{}, thumbs:[] } } : {}) });   // it knows the day it was made
 // Before a backup takes over: keeps this phone's own card if the backup has none, and never starts sharing by itself. True when there is something to ask.
 function cardFromBackup(now, next){
   const has = x => isObj(x) && CODE_RE.test(x.code) && typeof x.secret==='string' && x.secret.length>=20, codes = x => (Array.isArray(x) ? x : []).filter(c=>CODE_RE.test(c)), was = has(now) ? now : null, S = next.social;

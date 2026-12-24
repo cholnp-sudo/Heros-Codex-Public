@@ -81,6 +81,7 @@ function taskSheet(id, preset){
     ${switchRow('f-rep', t.repeat, 'Repeatable', 'It stays on your board, so you can do it again any day.')}
     <div class="field" id="f-size-wrap">${lrow('Size','f-size-note')}<div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
     <details class="unfold" id="f-more" ${type==='tiers'?'open':''}><summary><b>More options</b><span id="f-more-note"></span>${svg('right')}</summary><div class="unfolded subform">
+      <div class="field" id="f-when-wrap"><label for="f-when">Time of day</label><select id="f-when"><option value="">Any time</option>${PARTS.map(([v,l])=>`<option value="${v}" ${v===t.when?'selected':''}>${l}</option>`).join('')}</select></div>
       <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once">Checkbox</button><button type="button" id="f-tiers">Bubbles</button></div>
         <span class="hint" id="f-type-hint"></span></div>
       <div id="f-tiers-wrap" class="subform">
@@ -137,7 +138,7 @@ function taskSheet(id, preset){
       q('#f-ex-wrap').hidden = cadence!=='daily';
       q('#f-rep-wrap').hidden = cadence!=='side';
       q('#f-pw-wrap').hidden = cadence!=='weekly';
-      q('#f-days-wrap').hidden = cadence!=='daily';
+      q('#f-days-wrap').hidden = q('#f-when-wrap').hidden = cadence!=='daily';
       root.querySelectorAll('[data-wd]').forEach(b=>b.setAttribute('aria-pressed', on.has(+b.dataset.wd)));
       q('#f-days-note').textContent = on.size===7 ? 'Every day' : !on.size ? 'Pick at least one' : daysLabel([...on]);
       q('#f-days-hint').hidden = on.size===7 || !on.size;
@@ -185,12 +186,13 @@ function taskSheet(id, preset){
         if(new Set(list.map(x=>x.amt)).size !== list.length) return fail('Each bubble needs a different amount.');
         fields = {type:'tiers', unit:unitV, tiers:list}; if(q('#f-log').checked) fields.log = true;
       }
+      const when = cadence==='daily' ? q('#f-when').value : '';
       mutate(()=>{
         if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:newAb, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
-        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
+        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {}, when ? {when} : {});
         Object.assign(fields, balanced(Object.assign({name}, fields)));
         if(id){ const snap = x=>JSON.stringify({type:x.type, xp:x.xp, unit:x.unit, tiers:x.tiers, target:x.target, perWeek:x.perWeek, days:x.days||null}); const before = snap(t), old = {type:t.type, xp:t.xp, unit:t.unit, tiers:t.tiers, target:t.target, perWeek:t.perWeek, days:t.days||null};
-          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
+          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days','when'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
           if(snap(t) !== before) (t.hist = t.hist || []).push(Object.assign({ until: todayKey() }, old)); }
         else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey()}, fields));
       });

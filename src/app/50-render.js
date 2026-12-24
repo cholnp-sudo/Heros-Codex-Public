@@ -2,7 +2,7 @@
 // On a computer screen, move each tab's summary cards into a side column next to the main list.
 const DESK = window.matchMedia('(min-width:1024px)');
 const DESK_SIDE = {
-  today:    el => el.matches('.banner, .hero, .notes'),
+  today:    el => el.matches('.banner, .hero'),
   skills:   (el, i, kids) => kids[1] && kids[1].matches('.detailhead') ? i <= 4 :   // one skill: header, stats and calendar beside the list
             el.matches('.aboxes'),
   boss:     el => el.matches('.arenabox, .hoard, .bosswords'),
@@ -43,16 +43,9 @@ function render(){
   Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
   campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
-  const cd = $('#conds'); if(cd) cd.addEventListener('toggle', ()=>{ condOpen = cd.open; });
-  const jd = $('#journal'); if(jd) jd.addEventListener('toggle', ()=>{ journalOpen = jd.open; });
   const mc = $('#mycard'); if(mc) mc.addEventListener('toggle', ()=>{ myCardOpen = mc.open; });
   const tm = $('#tome'); if(tm) tm.addEventListener('toggle', ()=>{ tomeOpen = tm.open; });
   document.querySelectorAll('.tskill').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) tomeSkills.add(d.dataset.sid); else tomeSkills.delete(d.dataset.sid); }));
-  const jt = $('#f-journal');
-  if(jt){ let jtimer = null; const day = viewDate;
-    jt.addEventListener('input', ()=>{ state.journal = state.journal || {}; const v = jt.value.slice(0,1000); if(v.trim()) state.journal[day] = v; else delete state.journal[day];
-      storeQuietly();
-      const sv = $('#f-jsaved'); if(sv) sv.textContent = 'Saving\u2026'; clearTimeout(jtimer); jtimer = setTimeout(()=>{ const s2 = $('#f-jsaved'); if(s2) s2.textContent = 'Saved'; const pv = document.querySelector('#journal .jprev'); if(pv) pv.textContent = v.trim() ? v.replace(/\s+/g,' ').slice(0,60) + (v.length>60?'\u2026':'') : 'Add a note about the day'; }, 500); }); }
   document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
   if(view==='hero') mountHeroPet(); restSigns();
 }

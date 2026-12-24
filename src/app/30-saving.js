@@ -1,7 +1,7 @@
 function defaultState(){
   const t = todayKey();
   return {
-    v: SCHEMA, created: t, balance: { v:1, from: t },
+    v: SCHEMA, condPack: COND_PACK, created: t, balance: { v:1, from: t },
     profile: { name: '', portrait: '', title: '', pet: 'p_cat', starter: 'p_cat' },
     conditionDefs: DEFAULT_CONDITIONS(), conditions: {}, pets: {},
     skills: [
@@ -71,6 +71,7 @@ function demoState(){
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
   s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
+  s.backup = { at:addDays(t,-12), off:'' }; s.journal = { [addDays(t,-9)]:'Sketched the old bridge for an hour. The arches are harder than they look.', [addDays(t,-4)]:'Long walk by the river with Sam. We saw a heron and talked about nothing in particular.', [addDays(t,-1)]:'Finished the chapter I kept putting off.' };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
 }
@@ -80,6 +81,7 @@ function migrate(s){
   s.skills = s.skills || d.skills; s.tasks = s.tasks || d.tasks; s.log = s.log || {};
   s.created = s.created || todayKey();
   s.conditionDefs = s.conditionDefs || DEFAULT_CONDITIONS(); s.conditions = s.conditions || {}; s.pets = s.pets || {};
+  if(!(s.condPack>=COND_PACK)){ const has = c => s.conditionDefs.some(x=>x && (x.id===c.id || c.id!==REST && String(x.name).trim().toLowerCase()===c.name.toLowerCase())); for(const c of DEFAULT_CONDITIONS()) if(!OLD_CONDITIONS.includes(c.id) && !has(c)) s.conditionDefs.push(c); s.condPack = COND_PACK; }   // the longer list, once: one you delete stays gone
   s.skills.forEach(k=>{ if(!ABILITY_NAME[k.ability]) k.ability = 'WIS'; });
   if((s.v||1) < 2){
     const cr = s.skills.find(k=>k.id==='creativity'); if(cr && cr.ability==='DEX') cr.ability = 'CHA';
@@ -110,7 +112,7 @@ function readSave(raw, fromBackup){
   return ensurePetSince(migrate(s));
 }
 // A backup may come from someone else. Only names, notes and descriptions may hold any character: the app makes those safe when it shows them.
-const FREE_TEXT = ['name','desc','titles','journal','petNames','news'], stripped = x => x.replace(/[<>"'`&]/g, '');
+const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => x.replace(/[<>"'`&]/g, '');
 function cleanBackup(x, free){
   if(typeof x==='string') return free ? x : stripped(x);
   if(Array.isArray(x)) return x.map(v=>cleanBackup(v, free));
@@ -120,8 +122,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -132,6 +134,7 @@ function fillGaps(){
     if(key==='tales') cleanTales(had);
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
+    if(key==='away') cleanAway(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }

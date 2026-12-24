@@ -38,12 +38,12 @@ function routeTo(from, to){
   return go(id=>state.trail.found[id]) || go(()=>true); }
 const tripDays = (from, to) => Math.min(2, routeTo(from, to).length-1), arriveDay = P => addDays(P.start, P.days);
 // Days in words: when something happens, until when, and by when.
-const dayName = k => parseKey(k).toLocaleDateString('en', { weekday:'long' }), whenDay = k => !k || k<=R.today ? 'today' : k===addDays(R.today,1) ? 'tomorrow' : k<addDays(R.today,7) ? 'on '+dayName(k) : 'in a week', untilDay = k => whenDay(k)==='in a week' ? 'for a week' : 'until '+whenDay(k).replace('on ',''), byDay = k => k<=R.today ? 'today' : 'by '+(k===addDays(R.today,1) ? 'tomorrow' : dayName(k));
+const dayName = k => parseKey(k).toLocaleDateString('en', { weekday:'long' }), whenDay = k => !k || k<=R.today ? 'today' : k===addDays(R.today,1) ? 'tomorrow' : k<addDays(R.today,7) ? 'on '+dayName(k) : k===addDays(R.today,7) ? 'in a week' : 'on '+shortDay(k), untilDay = k => whenDay(k)==='in a week' ? 'for a week' : 'until '+whenDay(k).replace('on ',''), byDay = k => k<=R.today ? 'today' : 'by '+(k===addDays(R.today,1) ? 'tomorrow' : k<addDays(R.today,7) ? dayName(k) : shortDay(k));
 const whenArrive = P => whenDay(arriveDay(P));
 // How far along the road the camp is, from 0 to 1, by the clock.
 const tripShare = P => { const end = parseKey(arriveDay(P)).getTime(), t0 = Math.min(+P.t||0, Date.now()); return Math.max(.08, Math.min(.92, (Date.now()-t0)/Math.max(1, end-t0))); };
 // This week so far, rated the way a week is.
-function weekNow(){ const ws = weekStart(R.today); let e = 0, p = 0; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d){ e += d.earned; p += d.possible; } else if(k>R.today) p += dayPossible(k); } const ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
+function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:dayPossible(k) } : { earned:0, possible:dayPossible(k) }); } const { e, p } = weekOf(L), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
 
 // The fight that keeps you where you are.
 const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || state.trail.on>=X.wk); };

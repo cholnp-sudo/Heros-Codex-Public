@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+dDERnFGCY+a+jbTMsUcfpfdnLS6FM2EQNLYXGddvR0=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVzrdFuazV7pMvTGKiBHr8L+o+luY4WdmeXy9kLoepA=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -242,11 +242,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .qhead .num{margin-left:auto}
 .qhead span{font-size:14px;color:var(--muted)}
 .qhead span b{color:var(--gold)}
-.notes .in{padding:2px 14px 4px}
-.notes .conds{padding:0}
-.notes .conds:first-child{border-top:0}
-.notes .conds summary{min-height:48px}
-.notes .conds[open]{padding-bottom:12px}
 
 .portrait{width:76px;height:76px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--gold),#7a5a24,var(--gold-hi),#7a5a24,var(--gold));flex:none}
 .portrait>div{width:100%;height:100%;border-radius:50%;background:#2a1714 center/cover no-repeat;display:grid;place-items:center;font-family:var(--display);font-size:30px;color:var(--gold);border:2px solid var(--inset)}
@@ -443,10 +438,6 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .pastbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:linear-gradient(180deg,#2a1d18,#1d1512);border:1px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45);font-size:14px}
 .pastbar b{color:var(--gold-hi)}
 .pastbar .btn{min-height:38px;padding:0 14px;flex:none}
-.journal{border-top:0;padding-top:0}
-.journal .jprev{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.journal textarea{width:100%;min-height:110px;margin-top:10px;padding:10px 12px;background:var(--inset);border:1px solid var(--line-hi);border-radius:2px;font-size:16px;line-height:1.4;resize:vertical;font-family:var(--body)}
-.journal .jsaved{display:block;text-align:right;margin-top:4px;font-size:12px}
 .jentry{margin:0;padding:10px 12px;background:var(--inset);border-left:2px solid var(--gold);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
 .mycard{border-top:1px solid var(--line-hi);border-bottom:1px solid var(--line-hi);background:linear-gradient(180deg,rgba(217,173,85,.06),rgba(0,0,0,0));margin-top:6px}
 .mycard>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 4px;cursor:pointer;min-height:52px}
@@ -467,12 +458,7 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .pick.sel{border-color:var(--gold);background:rgba(217,173,85,.12);box-shadow:inset 0 0 0 1px rgba(217,173,85,.4)}
 .companion{position:absolute;right:-10px;bottom:-8px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--inset);border:1px solid rgba(217,173,85,.6);box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .companion svg{width:32px;height:32px}
-.conds{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
-.conds summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:32px}
-.conds summary::-webkit-details-marker{display:none}
 .condchips{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0;font-size:14px}
-.conds .chev{width:18px;height:18px;color:var(--gold);transition:transform .2s;flex:none}
-.conds[open] .chev{transform:rotate(180deg)}
 .cond{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 6px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--line-hi);background:var(--inset)}
 .cond svg{width:14px;height:14px}
 .cond.bad{color:#9fd36b;border-color:#4d6a2c}
@@ -1099,6 +1085,31 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .syncart{color:var(--muted)}.syncart .pxi{width:64px;height:64px;display:block}.syncart.ok,.syncart.turn{color:var(--gold)}.syncart.turn{animation:spin 1.6s steps(8) infinite}.syncart.ok{animation:pop .3s ease-out}
 .syncsteps{display:grid;gap:4px;color:var(--muted)}.syncsteps b{display:block;font-size:40px;line-height:1.1;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.syncart{animation:none!important}}
+
+/* Status, journal, time away, order of the day, one quest's year, backup */
+.namerow{display:flex;align-items:center;gap:4px;min-width:0}.namerow h1{flex:0 1 auto;min-width:0}.namerow h1.two{white-space:normal;line-height:1.1;max-height:2.2em;overflow:hidden}
+.statusbar{display:flex;align-items:center;flex:none;margin:-10px 0 -8px auto}.statusbar button{display:flex;align-items:center;justify-content:center;min-width:36px;height:44px}.statusbar button:active{transform:translateY(2px)}
+.statusbtn{gap:3px;padding:0 4px}.statusbtn i{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line-hi);background:var(--inset)}.statusbtn i .pxi{width:16px;height:16px}.statusbtn i.good{color:var(--gold-hi);border-color:#6b5420}.statusbtn i.bad{color:#9fd36b;border-color:#4d6a2c}.statusbtn i.none{color:var(--muted);border-style:dashed}.statusbtn b{font-size:12px;color:var(--muted)}
+.awaycard{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:1px solid #46569a;background:linear-gradient(90deg,#1a2350,#121736)}.awaycard>svg{flex:none}.awaycard .vm{flex:1;min-width:0;text-align:left;display:grid;gap:2px}.awaycard .vm b{font-size:16px}.awaycard .vm small{color:var(--muted);font-size:14px;overflow-wrap:anywhere;line-height:1.3}.awaycard .btn{flex:none;padding-inline:14px}
+.backupcard{border-color:var(--line-hi);background:var(--panel);padding-right:4px;gap:10px}.notex{flex:none;width:44px;height:44px;margin-left:-8px;font-size:22px;color:var(--muted)}
+.awaydates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.awaydates input{min-width:0;-webkit-appearance:none;appearance:none;color-scheme:dark}
+.bookhead{display:flex;align-items:center;gap:14px}.bookhead h2{margin:0}
+.page{display:flex;flex-direction:column;gap:8px;padding:14px 16px 10px;color:#3a2a1a;border:2px solid #6b4a2a;background:linear-gradient(90deg,rgba(90,60,30,.28),transparent 14px),repeating-linear-gradient(transparent 0 27px,rgba(120,90,50,.16) 27px 28px),#ecdfc0;box-shadow:inset -4px -4px 0 rgba(120,90,50,.18)}
+.pagetop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#6b4a2a}.page .chip{background:#2a2019}.pagesigns{font-size:14px;color:#6b5638}
+.page textarea{width:100%;min-height:196px;padding:0;border:0;outline:0;background:none;color:inherit;font:17px/28px var(--body);resize:none}.page textarea::placeholder{color:#8a7350}.page:focus-within{border-color:var(--gold)}.page .jsaved{min-height:16px;font-size:12px;color:#7a6242;text-align:right}
+.pageturn{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}.qyear{display:flex;align-items:baseline;gap:10px}.qyear b{font-family:var(--display);font-size:20px;color:var(--fg)}
+.oldpage{display:grid;gap:6px;text-align:left;width:100%}.oldpage .label{color:var(--gold)}.oldpage .jentry{display:block}
+.pagelist{display:flex;flex-direction:column}.pagelist button{display:grid;gap:2px;padding:10px 12px;text-align:left;border-top:1px solid var(--line);min-height:48px}.pagelist b{font-size:14px;color:var(--gold)}.pagelist span{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vow.bookbar{border:1px solid rgba(210,88,58,.45);background:linear-gradient(90deg,rgba(165,56,31,.2),rgba(165,56,31,.04))}
+.orderbtn b{display:grid;place-items:center;width:28px;height:28px;border:1px solid rgba(217,173,85,.6);background:rgba(217,173,85,.08)}.orderbtn .pxi{width:16px;height:16px}.orderbtn:active b{transform:translateY(2px)}.qhead .orderbtn+.plusbtn{margin-left:-8px}.qhead .orderbtn{margin-right:0}
+.daypart{display:flex;align-items:center;justify-content:space-between;margin:6px 0 -8px;padding:6px 10px;border-left:3px solid;background:linear-gradient(90deg,var(--sky),transparent 80%)}.daypart h3,.arrange h3{display:flex;align-items:center;gap:8px;margin:0;font-family:var(--display);font-size:15px}.daypart .num{font-size:13px;color:var(--muted)}.daypart .pxi,.arrange h3 .pxi{width:16px;height:16px}
+.p-morning{--sky:rgba(240,140,90,.3);border-color:#f0a060}.p-day{--sky:rgba(90,160,220,.26);border-color:#7ab8e8}.p-evening{--sky:rgba(110,90,200,.34);border-color:#9a86e0}.p-any{--sky:rgba(217,173,85,.16);border-color:#8a6d35}
+.p-morning .pxi{color:#ffb878}.p-day .pxi{color:#a8d8f8}.p-evening .pxi{color:#c0b0ff}.p-any .pxi{color:var(--gold)}
+.arrange{display:flex;flex-direction:column;gap:12px}.arrange section{display:flex;flex-direction:column;gap:6px;min-height:52px}.arrange h3{padding:6px 10px;border-left:3px solid;background:linear-gradient(90deg,var(--sky),transparent 80%)}.arrange h3.p-morning{border-color:#f0a060}.arrange h3.p-day{border-color:#7ab8e8}.arrange h3.p-evening{border-color:#9a86e0}.arrange h3.p-any{border-color:#8a6d35}
+.arow{display:flex;align-items:center;gap:10px;min-height:48px;padding-left:8px;border:1px solid var(--line);background:var(--panel)}.arow b{flex:1;min-width:0;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.arow .sigil{width:32px;height:32px}.arow.held{position:relative;z-index:2;border-color:var(--gold);background:#2c221d;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.grip{flex:none;display:grid;place-items:center;width:52px;height:48px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grip i{width:18px;height:14px;background:repeating-linear-gradient(var(--gold) 0 2px,transparent 2px 6px)}
+.qgrid{width:100%;height:auto}.qgrid text{font:700 6px var(--body);fill:var(--muted)}
+.list>.qline{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 14px;text-align:left;border:0;border-top:1px solid var(--line);background:var(--panel);font-size:15px}.list>.qline:first-child{border-top:0}.qline .pxi{width:16px;height:16px;color:var(--muted);flex:none}.tskill .list>.qline{background:var(--inset)}
 </style>
 
 <div id="app"></div>
@@ -1120,7 +1131,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-2044';
+const APP_VERSION = '2026.12.24-2055';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -1944,6 +1955,23 @@ dddddddllddddddd
 ................
 ................
 ................`,
+  order:`
+................
+...##...........
+..####..######..
+.######.######..
+...##...........
+...##...######..
+...##...######..
+...##...........
+...##...######..
+...##...######..
+...##...........
+.######.######..
+..####..######..
+...##...........
+................
+................`,
   sync:`
 ................
 .....#####...#..
@@ -2529,10 +2557,22 @@ function starterPal(sprite){
 }
 const petLook = def => ({ shiny: !!def.rare, aura: def.form==='legend' ? '#f2cd78' : '', pal: def.pal || undefined, hue: def.hue || 0 });
 function petArt(def, width, locked){ return sprSVG(def.sprite, { width, locked, ...petLook(def) }); }
-const DEFAULT_CONDITIONS = () => [
-  { id:'poisoned',  name:'Poisoned',  desc:'Sick today',                icon:'drop', kind:'bad'  },
-  { id:'exhausted', name:'Exhausted', desc:'Didn’t sleep well',     icon:'moon', kind:'bad'  },
-  { id:'happy',     name:'Happy',     desc:'In good spirits',           icon:'sun',  kind:'good' },
+// Rest day is more than a label: streaks wait that day (28-away.js).
+const COND_PACK = 2, OLD_CONDITIONS = ['poisoned','exhausted','happy'], DEFAULT_CONDITIONS = () => [
+  { id:'rest',      name:'Rest day',  desc:'Streaks wait today',        icon:'leaf',   kind:'good' },
+  { id:'happy',     name:'Happy',     desc:'In good spirits',           icon:'sun',    kind:'good' },
+  { id:'energized', name:'Energized', desc:'Full of energy',            icon:'bolt',   kind:'good' },
+  { id:'focused',   name:'Focused',   desc:'A clear head',              icon:'star',   kind:'good' },
+  { id:'inspired',  name:'Inspired',  desc:'Full of ideas',             icon:'flame',  kind:'good' },
+  { id:'calm',      name:'Calm',      desc:'At peace',                  icon:'cloud',  kind:'good' },
+  { id:'proud',     name:'Proud',     desc:'Did something hard',        icon:'shield', kind:'good' },
+  { id:'exhausted', name:'Exhausted', desc:'Didn’t sleep well',         icon:'moon',   kind:'bad'  },
+  { id:'poisoned',  name:'Poisoned',  desc:'Sick today',                icon:'drop',   kind:'bad'  },
+  { id:'wounded',   name:'Wounded',   desc:'Hurt or in pain',           icon:'heart',  kind:'bad'  },
+  { id:'sore',      name:'Sore',      desc:'Muscles ache',              icon:'flame',  kind:'bad'  },
+  { id:'stressed',  name:'Stressed',  desc:'A lot going on',            icon:'bolt',   kind:'bad'  },
+  { id:'scattered', name:'Scattered', desc:'Hard to focus',             icon:'potion', kind:'bad'  },
+  { id:'gloomy',    name:'Gloomy',    desc:'Feeling low',               icon:'cloud',  kind:'bad'  },
 ];
 /* ============ Companions in 16-bit ============ */
 // Companions are small models made of lit shapes, drawn as 48x48 pixels with six tones per colour (air: it hovers, so its shadow stays on the ground).
@@ -5856,7 +5896,9 @@ const BOSSES = [
   { id:'hats', place:'city', weak:'CON', firm:'STR', soft:'One after another suits you fine.', hard:'There are six of them.', name:'The Six Straw Hats', fam:'king', kind:'mount', gift:'strawhat', prize:'Straw hat', excuse:'There’s always another one waiting.', say:'You beat the first one. Behind him was another one. He was not even surprised.' },
   { id:'sewer', place:'city', weak:'CHA', firm:'CON', soft:'Good friends know who you are.', hard:'Whatever you wear down grows back.', name:'The Thing in the Sewer', fam:'toad', kind:'mount', gift:'labsleeve', prize:'Torn sleeve', excuse:'I’m just not myself today.', say:'He had a name badge once. It is still pinned to the coat. The coat is not doing well.' },
 ];
-const fightEnd = k => state.boss.weeks[k].end || addDays(k,6);   // the last day of a fight. end: set when the camp reached another place before that
+const fightEnd = k => state.boss.weeks[k].end || addDays(k, 6+(state.boss.weeks[k].wait||0));   // the last day of a fight. end: set when the camp reached another place before that. wait: days away on which nothing was done, which don't count
+// The days the newest fight has waited so far. Fights before it keep the end they had, so two never overlap.
+function waitFight(k, today){ const w = state.boss.weeks[k]; if(!w || w.won || w.end) return; let n = 0, left = 7; for(let d = k; d <= today && left; d = addDays(d,1)) if(quietDay(d)) n++; else left--; if(n) w.wait = n; else delete w.wait; }
 const bossById = id => BOSSES.find(b=>b.id===id);
 // The two attributes that matter against a boss, as chips.
 const foeHTML = (b, X) => `<div class="foe"><span class="weak" style="${abVar(b.weak)}"><b>Weak to ${ABILITY_NAME[b.weak]}</b><small>+${Math.round(BOSS.weak*100)}% damage${X && X.weak ? `, ${fmt(X.weak)} extra so far` : ''}</small></span><span class="firm" style="${abVar(b.firm)}"><b>Resists ${ABILITY_NAME[b.firm]}</b><small>-${Math.round(BOSS.firm*100)}% damage${X && X.firm ? `, ${fmt(X.firm)} lost so far` : ''}</small></span></div>`;
@@ -5900,17 +5942,17 @@ function bossAlive(box, id, asleep){
 }
 function newBoss(){ state.boss = { from: todayKey(), weeks:{}, scene:'', frame:'', mount:'', next:{}, seen:'', ally: todayKey(), band: todayKey(), edge: todayKey(), want:[], party:[], saw:{} }; }   // next: next week's posters (25-bounty.js), and the one you chose (id)
    // ally: companions help from this day on, so older weeks keep their result. band: three of them do, with the balanced skills (26). edge: streaks add damage. saw: the damage you have watched on the Boss tab
-function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('end' in w && typeof w.end!=='string') delete w.end; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
+function cleanBoss(b){ for(const k in b.weeks){ const w = b.weeks[k]; if(!isObj(w) || !bossById(w.id) || !(w.hp>0) || typeof w.hp!=='number' || typeof w.at!=='string') delete b.weeks[k]; else { if('board' in w && !boardOk(w.board)) delete w.board; if('end' in w && typeof w.end!=='string') delete w.end; if('wait' in w && !(Number.isInteger(w.wait) && w.wait>0 && w.wait<4000)) delete w.wait; if('plan' in w && !(typeof w.plan==='number' && w.plan>0)) delete w.plan; } }
   b.want = b.want.filter(x=>typeof x==='string'); b.party = b.party.filter(p=>isObj(p) && typeof p.from==='string' && Array.isArray(p.pets) && p.pets.every(x=>typeof x==='string'));
   if(!boardOk(b.next.board) || typeof b.next.wk!=='string') b.next = {}; else if(!bossById(b.next.id)) b.next.id = ''; }
 // Damage done to a week's boss, quest by quest, then what the companions (help, and each one in pals) and kept vows (crit) add to it.
 // During compute() the same fights are asked for many times, so each is added up once for the health it has at the time.
 function bossHits(k0, w, days){
   if(!CALC || w.keep != null) return addHits(k0, w, days);
-  const key = [k0, w.id, w.hp, w.at, w.end, w.place, w.extra].join('|'); let h = CALC.hits.get(key); if(!h) CALC.hits.set(key, h = addHits(k0, w, days)); return h; }
+  const key = [k0, w.id, w.hp, w.at, w.end, w.wait, w.place, w.extra].join('|'); let h = CALC.hits.get(key); if(!h) CALC.hits.set(key, h = addHits(k0, w, days)); return h; }
 function addHits(k0, w, days){
   const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, flow = 0, weak = 0, firm = 0, fought = 0; const foe = w.place ? bossById(w.id) : null;   // weeks from before the trail have no place, and keep their old damage
-  for(let i=0;i<7;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
+  for(let i=0, n=7+(w.wait||0);i<n;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
     const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();
     for(const t of state.tasks){ const it = d.items[t.id]; if(!it || !(it.val>0)) continue;
       const n = isWeekly(t) ? it.xp*BOSS.weekly : isSide(t) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n;
@@ -5946,6 +5988,7 @@ function bossState(days, today){
   const B = state.boss, T = state.trail; if(B.from > today) B.from = today; if(B.ally > today) B.ally = today; if(B.band > today) B.band = today; if(B.edge > today) B.edge = today; if(T.on > today) T.on = today; if(T.trip.to && T.trip.start > today) T.trip.start = today;
   const running = () => Object.keys(B.weeks).filter(k=>k<=today && !B.weeks[k].end && today<=fightEnd(k)).sort().pop(), ahead = Object.keys(B.weeks).filter(k=>k>today).sort()[0];
   if(ahead && !running() && !B.weeks[today]){ B.weeks[today] = { ...B.weeks[ahead], at:today }; delete B.weeks[ahead]; }   // the clock went back: the fight comes along
+  waitFight(Object.keys(B.weeks).filter(k=>k<=today).sort().pop(), today);
   const cur = running(), wk = cur || today, past = Object.keys(B.weeks).filter(k=>k<wk).sort(), beat = k => !!B.weeks[k].won || bossHits(k, B.weeks[k], days).sum >= B.weeks[k].hp;
   const wins = {}; let total = 0; for(const k in B.weeks) if(B.weeks[k].won){ wins[B.weeks[k].id] = (wins[B.weeks[k].id]||0)+1; total++; }
   // A place where you won rests until seven days after the win (rests: the day its next boss wakes), unless there is nowhere else to go.
@@ -5969,12 +6012,12 @@ function bossState(days, today){
       w.hp = Math.max(BOSS.minHp, Math.round(plan*share/5)*5); w.plan = Math.round(plan);
     }
   }
-  const restNext = !!w && !!w.won && (roam || done) && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
-  else if(w && w.won && !T.trip.to && (B.next.wk !== addDays(wk,7) || !livesAt(B.next.board, T.at) || B.next.board.some(id=>gone.has(id)))) B.next = { wk: addDays(wk,7), board: boardFor(addDays(wk,7), days), id:'' };   // beaten early: the next posters go up
+  const after = addDays(wk, 7+((w && w.wait)||0)), restNext = !!w && !!w.won && (roam || done) && !T.trip.to && w.place===T.at; if(restNext) B.next = {};   // beaten here: this place rests
+  else if(w && w.won && !T.trip.to && (B.next.wk !== after || !livesAt(B.next.board, T.at) || B.next.board.some(id=>gone.has(id)))) B.next = { wk: after, board: boardFor(after, days), id:'' };   // beaten early: the next posters go up
   const due = Object.keys(B.weeks).filter(k=>k<=wk && !B.weeks[k].won && beat(k)), lastK = past[past.length-1], last = lastK && fightEnd(lastK) >= addDays(wk,-7) ? Object.assign({ beat:beat(lastK), till:fightEnd(lastK), dmg:bossHits(lastK, B.weeks[lastK], days).sum }, B.weeks[lastK]) : null;
   const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
   // rests: when each beaten place wakes. cleared: the ones that never do. nextDay: when a boss comes to this place again. since: the first quiet day.
-  const nextDay = T.trip.to ? '' : restNext || quiet ? rests[T.at]||'' : w && w.won ? addDays(wk,7) : '', since = quiet && !T.trip.to ? [T.on||'', lastK ? addDays(fightEnd(lastK),1) : ''].sort().pop() : '';
+  const nextDay = T.trip.to ? '' : restNext || quiet ? rests[T.at]||'' : w && w.won ? after : '', since = quiet && !T.trip.to ? [T.on||'', lastK ? addDays(fightEnd(lastK),1) : ''].sort().pop() : '';
   if(!w) return { wk, quiet, rests, cleared, nextDay, since, end:'', restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
   return { wk, quiet, rests, cleared, nextDay, since, end: fightEnd(wk), restNext: w.won && (roam || done) && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(fightEnd(wk))-parseKey(today))/864e5)+1 };
@@ -6507,7 +6550,7 @@ function reactBits(dot, kind, q, k, x, y, cols){
   else if(kind==='swim') for(let i=0;i<12;i++){ const v = (q*1.3-i%4*.12); if(v<=0 || v>=1) continue; const s = i%2 ? 1 : -1; dot(x+s*(4+v*(4+i*1.4)), y-hump(v)*(9+i%5*3), i%3 ? '#7cc4f0' : '#e6f8ff', 1.2-v, 1, i%3 ? 2 : 1); }
   else if(kind==='coil') for(let i=0;i<6;i++){ const v = (q-.1)/.6; if(v>0 && v<1) dot(x+(i%2?1:-1)*(10+v*(3+i*2)), y-hump(v)*(4+i%3*3), i%2 ? c1 : c2, 1-v, 2, 1); } }
 // Night is from nine in the evening until six. It sleeps then, unless you just woke it.
-const BEDTIME = { from:21, to:6, awake:45000 }, nightNow = () => { const h = new Date().getHours(); return h>=BEDTIME.from || h<BEDTIME.to; };
+const BEDTIME = { from:21, to:6, awake:45000 }, nightNow = () => { const h = new Date().getHours(); return R && awayOn(R.today) || h>=BEDTIME.from || h<BEDTIME.to; };
 const sleepPose = s => ({ grow:-6+Math.round(Math.sin(s*1.3)*1.4), wide:3, shut:true });
 const drawZ = (dot, x, y, s) => { for(let j=0;j<2;j++){ const p = (s/3.4+j/2)%1, zx = x+p*9, zy = y-p*15, a = Math.min(1,p*5,(1-p)*3); for(const [i,k,w] of [[0,0,4],[2,1,1],[1,2,1],[0,3,4]]) dot(zx+i, zy+k, '#f2ead6', a, w, 1); } };
 
@@ -6633,6 +6676,61 @@ function vowSheet(){
       const el = $('.vow.made'), r = el && el.getBoundingClientRect(); if(el){ el.classList.add('stamp'); Fx.burst(r.left+30, r.top+r.height/2, ['#d2452f','#a5281c','#ffe9a0'], 18, 180); } sfx('level'); };
     root.querySelectorAll('[data-vow]').forEach(b=>b.onclick = ()=>set(b.dataset.vow));
     const no = root.querySelector('#f-novow'); if(no) no.onclick = ()=>set('');
+  });
+}
+/* ============ Planned time away, and rest days ============ */
+// On a day away nothing is missed: every streak waits, no shield is used, and the day only counts toward a week when it earned a medal anyway. What you do finish counts as always.
+// A rest day is the condition with the id REST, and works the same way for one day.
+// Putting days down as away never takes anything back that was earned: weekOf() and awayEdit() see to that. There is no limit on how much (owner's choice).
+const AWAY = { least:3 }, REST = 'rest';   // least: days that count in a week before its days away are left out, so one gold day alone is not a gold week
+function newAway(){ state.away = { list:[] }; }   // list: { from, to, why }. to is the last day, or '' when you don't know it yet
+const realDay = k => typeof k==='string' && /^\d{4}-\d\d-\d\d$/.test(k) && keyOf(parseKey(k))===k;
+function cleanAway(A){ A.list = A.list.filter(x=>isObj(x) && realDay(x.from) && (!x.to || realDay(x.to) && x.to>=x.from)).map(x=>({ from:x.from, to:x.to||'', why:String(x.why||'').slice(0,60) })); }
+const awayAt = k => state.away.list.find(x=>x.from<=k && (!x.to || k<=x.to)) || null, restDay = k => (state.conditions[k]||[]).includes(REST), awayOn = k => restDay(k) || !!awayAt(k);
+const quietDay = k => awayOn(k) && !didAny(k);   // away and nothing finished: a boss waits as well
+// What a run of days adds up to for its week. Each: earned, possible, and for a day away without a medal, asked (what was possible that day).
+function weekOf(L){
+  let e = 0, p = 0, all = 0, asked = 0, n = 0;
+  for(const d of L){ all += d.earned; if(d.asked != null){ asked += d.asked; continue; } e += d.earned; p += d.possible; if(d.possible) n++; }
+  return asked && n<AWAY.least ? { e:all, p:p+asked } : { e, p }; }
+// Every change to days away or rest days goes through here, so the embers a shield brought in stay yours when it comes back.
+function awayEdit(fn){ if(state.camp.keep == null) state.camp.keep = embers(); fn(); }
+const shortDay = k => { const d = parseKey(k); return `${dayName(k).slice(0,3)}, ${MON[d.getMonth()]} ${d.getDate()}`; };
+const awaySpan = x => x.from===x.to ? shortDay(x.from) : x.to ? `${shortDay(x.from)} to ${shortDay(x.to)}` : `From ${shortDay(x.from)}`;
+const MOON_PX = ['....ooooo...','..oosslloo..','.oosslo.....','.osslo...y..','osslo.......','osslo..y....','osslo.....y.','osslo.......','.osslo......','.oosslo...o.','..oosslooso.','...oossssoo.','.....oooo...'];
+function moonArt(width){ const C = { o:'#2b3566', s:'#aab8ea', l:'#e6ecff', y:'#ffe9a0' }, px = []; MOON_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y,C[ch]]); })); return `<svg width="${width}" height="${Math.round(width*13/12)}" viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`; }
+// The card on the Quests page while you are away.
+function awayHTML(){
+  const x = awayAt(R.today); if(!x) return '';
+  return `<div class="awaycard">${moonArt(36)}<button type="button" class="vm" data-act="away"><b>Time away</b><small>${[x.why && esc(x.why), x.to ? `Until ${x.to===R.today ? 'tonight' : esc(shortDay(x.to))}` : 'Until you’re back'].filter(Boolean).join(' · ')}</small></button><button type="button" class="btn gold" data-act="away-back">I’m back</button></div>`; }
+function awayBack(){
+  const x = awayAt(R.today); if(!x) return;
+  mutate(()=>awayEdit(()=>{ if(x.from===R.today) state.away.list = state.away.list.filter(y=>y!==x); else x.to = addDays(R.today,-1); }));
+  toast('Welcome back', 'Your streaks go on from where they were.', 'flame'); if(!$('#sheet')) roadNews(); }
+function awaySheet(){
+  const now = awayAt(R.today), L = state.away.list, next = L.filter(x=>x.from>R.today).sort((a,b)=>a.from.localeCompare(b.from)), past = L.filter(x=>x.to && x.to<R.today).sort((a,b)=>b.from.localeCompare(a.from)).slice(0,5);
+  openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Planned time away</h2>
+    <p style="margin:0">Your streaks and the boss wait until you’re back.</p>
+    <div class="awaydates"><div class="field"><label for="f-from">First day</label><input type="date" id="f-from" value="${now ? now.from : R.today}" min="${R.start}" ${now ? 'disabled' : ''}></div>
+      <div class="field"><label for="f-to">Last day</label><input type="date" id="f-to" value="${now ? now.to : ''}"></div></div>
+    <p class="hint" style="margin:0">Leave the last day empty if you don’t know it yet.</p>
+    <div class="field"><label for="f-why">Reason (optional)</label><input id="f-why" maxlength="60" value="${now ? esc(now.why) : ''}" placeholder="e.g. Family trip" autocomplete="off"></div>
+    ${next.length ? `<div class="field"><span class="label">Coming up</span><div class="list">${next.map(x=>`<div><span>${esc(awaySpan(x))}${x.why ? `<br><span class="muted" style="font-size:13px">${esc(x.why)}</span>` : ''}</span><button type="button" class="linkbtn" data-drop="${L.indexOf(x)}">Remove</button></div>`).join('')}</div></div>` : ''}
+    ${past.length ? `<details class="unfold"><summary><b>Earlier</b>${svg('right')}</summary><div class="unfolded"><div class="list">${past.map(x=>`<div><span>${esc(awaySpan(x))}</span><span class="muted" style="font-size:13px;text-align:right">${esc(x.why)}</span></div>`).join('')}</div></div></details>` : ''}
+    ${how('A day away never ends a streak and never uses a shield. It isn’t part of the week’s medal unless it earns one itself.', 'Quests you finish while you’re away count as always.', 'The seven days of a boss fight skip the days away on which you finish nothing.')}
+    <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p>${now ? '<button class="btn" id="f-back">I’m back</button>' : ''}<button class="btn primary" id="f-save">Save</button></div>`, root=>{
+    const q = x=>root.querySelector(x), fail = m => { const e = q('#f-err'); e.textContent = m; e.hidden = false; };
+    if(now) q('#f-back').onclick = ()=>{ closeSheet(); awayBack(); };
+    root.querySelectorAll('[data-drop]').forEach(b=>b.onclick = ()=>{ const x = L[+b.dataset.drop]; mutate(()=>{ state.away.list = state.away.list.filter(y=>y!==x); }); awaySheet(); });
+    q('#f-save').onclick = ()=>{
+      if(R.today!==todayKey()){ closeSheet(); return newDay(); }
+      const from = now ? now.from : q('#f-from').value, to = q('#f-to').value, why = q('#f-why').value.trim().slice(0,60);
+      if(!realDay(from)) return fail('Choose the first day.'); if(from<R.start) return fail(`Your story began on ${shortDay(R.start)}.`);
+      if(to && (!realDay(to) || to<from)) return fail('The last day comes before the first.');
+      if(now && to && to<addDays(R.today,-1)) return fail('Those days have passed. Choose yesterday or later.');
+      if(L.some(x=>x!==now && x.from<=(to||'9999') && from<=(x.to||'9999'))) return fail('You already have time away on those days.');
+      closeSheet(); mutate(()=>awayEdit(()=>{ if(now) Object.assign(now, { to, why }); else L.push({ from, to, why }); }));
+      const x = awayAt(R.today); toast(x || from>R.today ? 'Time away is set' : 'Those days are covered', from>R.today ? `It starts on ${shortDay(from)}.` : x ? 'The fire keeps burning low until you’re back.' : 'Streaks from that time go on.', 'moon'); };
   });
 }
 /* ============ The star map: every gold day lights a star, every finished constellation gives a small gift ============ */
@@ -6785,8 +6883,8 @@ function goalsOf(k){ const G = {}; for(const t of state.tasks) if(isActive(t,k) 
 // 'met', 'missed', or 'wait' when a shield covered a miss. A week counts when it is over, or on its Sunday once everything is done.
 function weekGoals(ws, days, today){
   const L = Array.from({ length:7 }, (_,i)=>addDays(ws,i)); if(L[6]>today || !days[ws]) return ''; let any = false, wait = false;
-  for(const k of L) for(const g of goalsOf(k)){ if(g.some(t=>goalMet(t,k))) any = true; else if(days[k].shielded) wait = true; else return k===today || L[6]===today ? '' : 'missed'; }
-  for(const t of state.tasks) if(isWeekly(t) && isActive(t,ws) && t.created!==ws && isActive(t,L[6])){ any = true; if(L.filter(k=>goalMet(t,k)).length < perWeek(cfgAt(t,L[6]))) return L[6]===today ? '' : 'missed'; }
+  for(const k of L) for(const g of goalsOf(k)){ if(g.some(t=>goalMet(t,k))) any = true; else if(days[k].shielded || days[k].away) wait = true; else return k===today || L[6]===today ? '' : 'missed'; }
+  for(const t of state.tasks) if(isWeekly(t) && isActive(t,ws) && t.created!==ws && isActive(t,L[6])){ any = true; if(L.filter(k=>goalMet(t,k)).length < perWeek(cfgAt(t,L[6]))){ if(L.some(k=>days[k].away)) wait = true; else return L[6]===today ? '' : 'missed'; } }
   return wait ? 'wait' : any ? 'met' : 'missed'; }
 // Quests that belong together, told by their name and the name of their skill.
 const FEAT_KINDS = {
@@ -6806,7 +6904,7 @@ function featDates(days, weeks, start, today, lv, sky){
     perfect = d.ratio>=1 ? perfect+1 : waits ? perfect : 0; if(perfect>=FEAT.perfect) give('roast', k);
     run = did ? run+1 : waits ? run : 0; if(run>=FEAT.days) give('marshmallow', k);
     if(active>=FEAT.known && best>=RULES.minFullDay && d.xp>=best*FEAT.best) give('card', k); if(k!==today) best0 = best = Math.max(best, d.xp); else best = Math.max(best, d.xp);
-    const next = did && active && gone>=FEAT.gone; if(did){ if(active && gone>=FEAT.away && !back) back = k; gone = 0; active++; first = first || k; } else if(d.possible>0) gone++;
+    const next = did && active && gone>=FEAT.gone; if(did){ if(active && gone>=FEAT.away && !back) back = k; gone = 0; active++; first = first || k; } else if(d.possible>0 || d.away) gone++;
     // One day.
     let done = 0; for(const t of state.tasks){ const i = d.items[t.id]; if(!i) continue; if(!(i.val>0)){ if(k!==today && !i.streak){ if(hot[t.id]>=FEAT.lost) lost[t.id] = Math.max(lost[t.id]||0, hot[t.id]); hot[t.id] = 0; } continue; }
       done++; quests++; count[t.id] = (count[t.id]||0)+1; if(count[t.id]>=FEAT.same) give('spear', k); if(quests>=FEAT.quests) give('seed', k); if(unitOf(t)==='min') minutes += i.qty; for(const x of kinds[t.id]) byKind[x]++;
@@ -6856,7 +6954,7 @@ function dropChests(){ if(!falling || view!=='today') return; if(celebOpen){ aft
 const CHEST_W = 108, CHEST_H = 122;
 function openChest(){
   const f = chestsWaiting()[0]; if(!f || celebOpen) return; closeSheet(); celebOpen = true;
-  const el = document.createElement('div'); el.className = 'celebrate k-feat rar'+f.rank; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','A chest'); el.tabIndex = -1;
+  const el = document.createElement('div'); el.className = 'celebrate k-feat rar'+f.rank; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','A chest'); el.tabIndex = -1; holdPage(el);
   el.innerHTML = `<div class="flash"></div><div class="box"><div class="kicker">Feat of strength</div><div class="stage"><div class="rays"></div><canvas width="${CHEST_W}" height="${CHEST_H}" aria-hidden="true"></canvas></div>
     <div class="closed">Tap the chest</div><div class="tail"><div class="rarity">${RANKS[f.rank]}</div><div class="what">${esc(f.name)}</div><div class="featdid">${esc(f.feat)}</div><div class="featday">${esc(featDay(f.id))}</div><p class="petdesc">${esc(f.story)}</p><div class="newtitle"><span>New title<b>${esc(f.title)}</b></span><button type="button" class="btn">Wear it</button></div><div class="tap">Tap to continue</div></div></div>`;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), shut = picOf('feat-bigchest'), wide = picOf('feat-bigopen'), item = picOf('feat-'+f.id), cx = CHEST_W/2, base = CHEST_H-16, born = performance.now(), motes = Array.from({ length:16 }, (_,i)=>[(i*37%97)/97, (i*53%89)/89, 1+i%3]);
@@ -6926,10 +7024,10 @@ const didAny = k => Object.values(state.log[k]||{}).some(v=>v>0);
 const roadOn = () => !!state.road.at && state.road.paid < ROAD.pay.length;
 function roadSteps(){ let n = 0; for(let k = state.road.at; k <= R.today && n < ROAD.pay.length; k = addDays(k,1)) if(didAny(k)) n++; return n; }
 // Counts the days since the last finished quest that had something due. Zero when nothing was ever finished.
-function daysAway(){ let n = 0; for(let k = addDays(R.today,-1); k >= R.start; k = addDays(k,-1)){ if(didAny(k)) return { n, last:k }; if((R.days[k]||{}).possible > 0) n++; } return { n:0, last:'' }; }
+function daysAway(){ let n = 0; for(let k = addDays(R.today,-1); k >= R.start; k = addDays(k,-1)){ if(didAny(k)) return { n, last:k }; if((R.days[k]||{}).possible > 0 || (R.days[k]||{}).away) n++; } return { n:0, last:'' }; }
 function roadNews(){
   const W = state.road; if(W.at > R.today) W.at = R.today;
-  if(DEMO || $('#sheet') || celebOpen) return; const a = daysAway(); if(a.n < ROAD.gap || W.at > a.last) return;
+  if(DEMO || $('#sheet') || celebOpen || awayAt(R.today)) return; const a = daysAway(); if(a.n < ROAD.gap || W.at > a.last) return;
   W.at = R.today; W.paid = 0; const used = R.shield.used; if(used.length) state.shields.seen = used[used.length-1].k;   // old shield news would only confuse now
   save(); dataDirty = false; render(); if(!claimRoad()) roadSheet();
 }
@@ -7137,12 +7235,12 @@ function routeTo(from, to){
   return go(id=>state.trail.found[id]) || go(()=>true); }
 const tripDays = (from, to) => Math.min(2, routeTo(from, to).length-1), arriveDay = P => addDays(P.start, P.days);
 // Days in words: when something happens, until when, and by when.
-const dayName = k => parseKey(k).toLocaleDateString('en', { weekday:'long' }), whenDay = k => !k || k<=R.today ? 'today' : k===addDays(R.today,1) ? 'tomorrow' : k<addDays(R.today,7) ? 'on '+dayName(k) : 'in a week', untilDay = k => whenDay(k)==='in a week' ? 'for a week' : 'until '+whenDay(k).replace('on ',''), byDay = k => k<=R.today ? 'today' : 'by '+(k===addDays(R.today,1) ? 'tomorrow' : dayName(k));
+const dayName = k => parseKey(k).toLocaleDateString('en', { weekday:'long' }), whenDay = k => !k || k<=R.today ? 'today' : k===addDays(R.today,1) ? 'tomorrow' : k<addDays(R.today,7) ? 'on '+dayName(k) : k===addDays(R.today,7) ? 'in a week' : 'on '+shortDay(k), untilDay = k => whenDay(k)==='in a week' ? 'for a week' : 'until '+whenDay(k).replace('on ',''), byDay = k => k<=R.today ? 'today' : 'by '+(k===addDays(R.today,1) ? 'tomorrow' : k<addDays(R.today,7) ? dayName(k) : shortDay(k));
 const whenArrive = P => whenDay(arriveDay(P));
 // How far along the road the camp is, from 0 to 1, by the clock.
 const tripShare = P => { const end = parseKey(arriveDay(P)).getTime(), t0 = Math.min(+P.t||0, Date.now()); return Math.max(.08, Math.min(.92, (Date.now()-t0)/Math.max(1, end-t0))); };
 // This week so far, rated the way a week is.
-function weekNow(){ const ws = weekStart(R.today); let e = 0, p = 0; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d){ e += d.earned; p += d.possible; } else if(k>R.today) p += dayPossible(k); } const ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
+function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:dayPossible(k) } : { earned:0, possible:dayPossible(k) }); } const { e, p } = weekOf(L), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
 
 // The fight that keeps you where you are.
 const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || state.trail.on>=X.wk); };
@@ -7194,7 +7292,7 @@ const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6
 function defaultState(){
   const t = todayKey();
   return {
-    v: SCHEMA, created: t, balance: { v:1, from: t },
+    v: SCHEMA, condPack: COND_PACK, created: t, balance: { v:1, from: t },
     profile: { name: '', portrait: '', title: '', pet: 'p_cat', starter: 'p_cat' },
     conditionDefs: DEFAULT_CONDITIONS(), conditions: {}, pets: {},
     skills: [
@@ -7264,6 +7362,7 @@ function demoState(){
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
   s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
+  s.backup = { at:addDays(t,-12), off:'' }; s.journal = { [addDays(t,-9)]:'Sketched the old bridge for an hour. The arches are harder than they look.', [addDays(t,-4)]:'Long walk by the river with Sam. We saw a heron and talked about nothing in particular.', [addDays(t,-1)]:'Finished the chapter I kept putting off.' };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
 }
@@ -7273,6 +7372,7 @@ function migrate(s){
   s.skills = s.skills || d.skills; s.tasks = s.tasks || d.tasks; s.log = s.log || {};
   s.created = s.created || todayKey();
   s.conditionDefs = s.conditionDefs || DEFAULT_CONDITIONS(); s.conditions = s.conditions || {}; s.pets = s.pets || {};
+  if(!(s.condPack>=COND_PACK)){ const has = c => s.conditionDefs.some(x=>x && (x.id===c.id || c.id!==REST && String(x.name).trim().toLowerCase()===c.name.toLowerCase())); for(const c of DEFAULT_CONDITIONS()) if(!OLD_CONDITIONS.includes(c.id) && !has(c)) s.conditionDefs.push(c); s.condPack = COND_PACK; }   // the longer list, once: one you delete stays gone
   s.skills.forEach(k=>{ if(!ABILITY_NAME[k.ability]) k.ability = 'WIS'; });
   if((s.v||1) < 2){
     const cr = s.skills.find(k=>k.id==='creativity'); if(cr && cr.ability==='DEX') cr.ability = 'CHA';
@@ -7303,7 +7403,7 @@ function readSave(raw, fromBackup){
   return ensurePetSince(migrate(s));
 }
 // A backup may come from someone else. Only names, notes and descriptions may hold any character: the app makes those safe when it shows them.
-const FREE_TEXT = ['name','desc','titles','journal','petNames','news'], stripped = x => x.replace(/[<>"'`&]/g, '');
+const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => x.replace(/[<>"'`&]/g, '');
 function cleanBackup(x, free){
   if(typeof x==='string') return free ? x : stripped(x);
   if(Array.isArray(x)) return x.map(v=>cleanBackup(v, free));
@@ -7313,8 +7413,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -7325,6 +7425,7 @@ function fillGaps(){
     if(key==='tales') cleanTales(had);
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
+    if(key==='away') cleanAway(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
@@ -7522,7 +7623,7 @@ function achDefs(){
 
 function compute(){ CALC = { day:'', counted:null, xp:new Map(), was:new Map(), hits:new Map() }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth();
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway();
   if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps();
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
   const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
@@ -7540,10 +7641,10 @@ function replay(){
   const days = {}, ach = {}, petDates = {}, sideDone = {};
   let uChar = 0; const uSkill = {}, uAb = {}, featLv = {};   // progress in full days, earned day by day
   const c = { quests:0, bestStreak:0, medals:{bronze:0,silver:0,gold:0}, weekMedals:{bronze:0,silver:0,gold:0}, perfect:0, sideDone:0, dayRun:0, bestDayRun:0, maxLevelUps:0, maxWS:0, allSkillsDay:false, level:1, total:0, skillQty, skillCount };
-  let wkE=0, wkP=0; const weeks = {};
+  let wkL = []; const weeks = {};
   const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
   for(let k = start; k <= today; k = addDays(k,1)){
-    if(weekday(k)===1){ wkE=0; wkP=0; }
+    if(weekday(k)===1) wkL = [];
     if(k === today){
       // Progress earned before today never goes down, even if quests are edited later.
       const F = state.levelFloor || (state.levelFloor = { char:0, skills:{}, abilities:{} });
@@ -7553,8 +7654,8 @@ function replay(){
     }
     const e = state.log[k] || {};
     // A finished day that would break a long streak uses a shield: every streak then waits instead of ending.
-    let shielded = false;
-    if(k < today && k >= state.shields.from && shN > 0){
+    const off = awayOn(k); let shielded = false;   // off: a day away or a rest day (28-away.js)
+    if(!off && k < today && k >= state.shields.from && shN > 0){
       const didGroup = new Set(tasks.filter(t=>t.oneOf && e[t.id]>0 && !fromHealth(t.id, k)).map(t=>t.oneOf));
       const saved = tasks.filter(t=>!noMedal(t) && isActive(t,k) && dueOn(t,k) && !(e[t.id]>0) && streak[t.id] >= SH.guard && !(t.oneOf && didGroup.has(t.oneOf)));
       if(saved.length){ shielded = true; shN--; shUsed.push({ k, saved: saved.map(t=>[t.name, streak[t.id]]), e:15*gearLv('golem',k) }); if(k >= state.camp.from) earnedE += 15*gearLv('golem',k); }
@@ -7566,7 +7667,7 @@ function replay(){
       const val = e[t.id] || 0, active = isActive(t,k), due = dueOn(t,k), counts = active && due && !noMedal(t), tc = cfgAt(t,k);
       if(counts && t.oneOf) gCap[t.oneOf] = Math.max(gCap[t.oneOf]||0, possibleXP(tc));
       prevStreak[t.id] = streak[t.id];
-      streak[t.id] = val>0 ? streak[t.id]+1 : shielded || (active && !due) ? streak[t.id] : 0;   // a rest day neither grows nor breaks a streak
+      streak[t.id] = val>0 ? streak[t.id]+1 : shielded || off || (active && !due) ? streak[t.id] : 0;   // a rest day neither grows nor breaks a streak
       best[t.id] = Math.max(best[t.id], streak[t.id]);
       const b = baseXP(tc,val), m = val>0 ? multFor(streak[t.id]) : 1, x = Math.round(b*m);
       items[t.id] = {val, base:b, xp:x, streak:streak[t.id], mult:m, qty: t.type==='once' ? loggedAmt(k, t.id) : val};
@@ -7598,10 +7699,10 @@ function replay(){
     for(const sid of hit){ const lv = levelFromDays(uSkill[sid]||0).level; if(lv>=5 && !petDates[`p_${sid}_5`]) petDates[`p_${sid}_5`] = k; if(lv>=10 && !petDates[`p_${sid}_10`]) petDates[`p_${sid}_10`] = k; if(lv>=15 && !petDates[`p_${sid}_15`]) petDates[`p_${sid}_15`] = k; }
     if(hit.size) for(const g of eggs) if(k >= g.from && ++g.warm === EGG_DAYS) petDates[g.id] = k;   // a day with any finished quest keeps the egg warm
     // skill-level streaks (any quest of that skill)
-    for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
+    for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
-    const ratio = possible ? earned/possible : 0, medal = medalFor(ratio);
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest};
+    let ratio = possible ? earned/possible : 0; const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off}; if(off) days[k].away = true; if(idle) days[k].asked = asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
@@ -7609,10 +7710,10 @@ function replay(){
     if(medal==='gold'){ goldDays.push(k); const p = skyP.find(p=>p.b===goldDays.length+state.sky.extra); if(p) skyDone[p.id] = k; }
     if(ratio>=1) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
-    wkE += earned; wkP += possible;
-    if(weekday(k)===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
+    wkL.push(days[k]);
+    if(weekday(k)===0){ const W = weekOf(wkL), wr = W.p ? W.e/W.p : 0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
     c.level = days[k].lv = levelFromDays(uChar).level; days[k].ups = ups; if(!featLv.char && c.level>=FEAT.level) featLv.char = k; if(!featLv.skill && state.skills.some(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.skill)) featLv.skill = k; if(!featLv.many && state.skills.filter(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.manyLv).length>=FEAT.many) featLv.many = k;
-    c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
+    c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest || off ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
     c.maxLevelUps = Math.max(c.maxLevelUps, ups.length); c.maxWS = Math.max(c.maxWS, wsToday);
     let won = false; for(const d of open) if(!ach[d.id] && d.test(c)){ ach[d.id] = k; won = true; } if(won) open = open.filter(d=>!ach[d.id]);
   }
@@ -7701,6 +7802,7 @@ function bar(id, pct, cls){
   return `<div class="bar ${cls||''}"><i data-bar="${id}" data-w="${pct}" style="width:${from}%"></i></div>`;
 }
 function fitNames(){
+  document.querySelectorAll('.namerow h1').forEach(el=>{ let fs = 20; el.style.fontSize = ''; el.classList.remove('two'); while(el.scrollWidth > el.clientWidth && fs > 14){ fs -= .5; el.style.fontSize = fs+'px'; } if(el.scrollWidth > el.clientWidth){ el.classList.add('two'); while((el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight+1) && fs > 10){ fs -= .5; el.style.fontSize = fs+'px'; } } });   // a long name makes room for the signs beside it
   document.querySelectorAll('.skillname').forEach(el=>{ let fs = 15; el.style.fontSize = ''; while(el.scrollWidth > el.clientWidth + 0.5 && fs > 9){ fs -= 0.5; el.style.fontSize = fs + 'px'; } });
 }
 function settleBars(){
@@ -7714,28 +7816,11 @@ function portraitHTML(){
   const fr = bossFrame(), open = `<div class="portrait ${fr?'framed':''}">`, ring = fr ? ringArt(fr) : '';
   return p.portrait ? `${open}<div style="background-image:url('${p.portrait}')" role="img" aria-label="Portrait"></div>${ring}</div>` : `${open}<div aria-hidden="true">${init}</div>${ring}</div>`;
 }
-let condOpen = false;
-function condBar(k){
-  const on = state.conditions[k] || [], defs = state.conditionDefs;
-  const active = defs.filter(c=>on.includes(c.id));
-  const chips = active.length ? active.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('') : `<span class="muted">None</span>`;
-  return `<details class="conds" id="conds" ${condOpen?'open':''}><summary><span class="label">Conditions</span><span class="condchips">${chips}</span>${svg('chevron','chev')}</summary>
-    <div class="condlist">${defs.map(c=>`<button class="condopt ${c.kind} ${on.includes(c.id)?'on':''}" data-act="cond" data-id="${c.id}" aria-pressed="${on.includes(c.id)}">${svg(c.icon)}<span><b>${esc(c.name)}</b>${c.desc?`<small>${esc(c.desc)}</small>`:''}</span></button>`).join('') || '<p class="hint" style="margin:0">Add conditions from the Hero tab.</p>'}</div></details>`;
-}
 function currentCompanion(){ const id = state.profile.pet; if(!id || !R.pets[id]) return null; return petDefs().find(p=>p.id===id) || null; }
-// Quest Journal: a short note per day, kept on this device only (never on friend cards).
-let journalOpen = false;
-function journalBar(k){
-  const text = (state.journal||{})[k] || '';
-  const preview = text ? esc(text.replace(/\s+/g,' ').slice(0,60)) + (text.length>60 ? '\u2026' : '') : '<span class="muted">Add a note about the day</span>';
-  return `<details class="conds journal" id="journal" ${journalOpen?'open':''}><summary><span class="label">Journal</span><span class="jprev">${preview}</span>${svg('chevron','chev')}</summary>
-    <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
-    <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : ''}</span></details>`;
-}
 function topbarHTML(camp){
   const ch = R.char;
   return `<div class="topbar"><button class="pbtn" data-act="tab" data-id="hero" aria-label="Open your hero page">${portraitHTML()}</button>
-    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? starsAndShieldsHTML() : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
+    <div style="min-width:0"><div class="namerow"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1>${camp ? statusHTML(viewDate) : ''}</div><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? starsAndShieldsHTML() : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
@@ -7782,7 +7867,7 @@ function viewToday(){
   const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
   const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.ratio>=1 ? 'Flawless day' : 'Gold secured';
   const all = state.tasks.filter(t=>isActive(t,k));
-  const tasks = all.filter(t=>!noMedal(t) && dueOn(t,k)), resting = all.filter(t=>!dueOn(t,k)), weekly = all.filter(isWeekly);
+  const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(isWeekly);
   const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
   const sidesDone = state.tasks.filter(t=>isSide(t) && !t.repeat && !t.deleted && R.sideDone[t.id] && R.sideDone[t.id]!==k).sort((a,b)=>R.sideDone[b.id].localeCompare(R.sideDone[a.id]));
   const e0 = state.log[k] || {};
@@ -7790,11 +7875,7 @@ function viewToday(){
   const wk = weekStart(k), weekCount = id => { let n=0; for(let i=0;i<7;i++){ const kk = addDays(wk,i); if(kk<=R.today && (state.log[kk]||{})[id]) n++; } return n; };
   const slots = {}; tasks.forEach(t=>{ const g = t.oneOf || t.id; slots[g] = slots[g] || !!e0[t.id]; });   // quests that share a slot (exercise) count once
   const slotN = Object.keys(slots).length, doneN = Object.values(slots).filter(Boolean).length;
-  const rows = ABILITIES.map(([ab])=>{
-    const list = tasks.filter(t=>abilityOf(t.skill)===ab);
-    if(!list.length) return '';
-    return list.map(t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]})).join('');
-  }).join('');
+  const rows = dailyHTML(tasks, k, t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]}));
   return `
   ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
   ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
@@ -7805,17 +7886,16 @@ function viewToday(){
     <div class="daybar">
       <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
       <div><h2>${isToday ? 'Today' : esc(niceDate(k).split(',')[0])} <span>${esc(niceDate(k).split(', ')[1])}</span></h2>
-        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
+        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : off && !restDay(k) ? 'Time away, nothing due' : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
       <button class="iconbtn" data-act="day" data-n="1" aria-label="Next day" ${isToday?'disabled':''}>${svg('right')}</button>
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
     </div>
   </div></section>
-  ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : vowHTML()) : ''}
-  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span>${rows||resting.length ? plusHTML('daily') : ''}</div>
-  ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
-  ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
+  ${isToday ? awayHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
+  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? `${slotN ? ' \u00b7 ' : ''}<b>+${fmt(d.xp)} XP</b>` : ''}</span>${orderBtn(tasks.length+resting.length)}${rows||resting.length ? plusHTML('daily') : ''}</div>
+  ${rows ? rows : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
+  ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
-  <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
   <div class="qhead"><h2>Weekly quests</h2>${weekly.length ? `<span class="num">${weekly.filter(t=>weekCount(t.id)>=perWeek(t)).length} of ${weekly.length} done</span>` : ''}${plusHTML('weekly')}</div>
   ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
@@ -7879,6 +7959,38 @@ function questRow(t, k, d, opt){
     ${ctrl}</div></article>`;
 }
 
+/* ============ Your own order for the daily quests: morning, day and evening ============ */
+// when: the part of the day a quest belongs to. ord: its place in the order you made. Quests without either stay sorted by ability, as before.
+const PARTS = [['morning','Morning','sun',4], ['day','Day','cloud',11], ['evening','Evening','moon',17]], ANY = 'any';   // the last number: the hour it starts
+const partNow = (h = new Date().getHours()) => h<PARTS[0][3] ? 'evening' : PARTS.filter(p=>h>=p[3]).pop()[0];
+const partOfDay = t => PARTS.some(p=>p[0]===t.when) ? t.when : ANY;
+function inOrder(L){ const at = t => Number.isFinite(t.ord) ? t.ord : 1e6+ABILITIES.findIndex(a=>a[0]===abilityOf(t.skill)); return L.map((t,i)=>[t,i]).sort((a,b)=>at(a[0])-at(b[0]) || a[1]-b[1]).map(x=>x[0]); }
+// The daily list. Once a quest has a part of the day there are headings, and the part it is now comes first.
+function dailyHTML(tasks, k, row){
+  const L = inOrder(tasks), done = t => ((state.log[k]||{})[t.id]||0)>0; if(!L.length) return ''; if(L.every(t=>partOfDay(t)===ANY)) return `<div class="quests">${L.map(row).join('')}</div>`;
+  const now = k===R.today ? partNow() : '', order = [...PARTS.filter(p=>p[0]===now), ...PARTS.filter(p=>p[0]!==now), [ANY,'Any time','star']];
+  return order.map(([id, name, icon])=>{ const M = L.filter(t=>partOfDay(t)===id); return M.length ? `<div class="daypart p-${id} ${id===now?'now':''}"><h3>${svg(icon)}${name}</h3><span class="num">${M.filter(done).length} of ${M.length}</span></div><div class="quests">${M.map(row).join('')}</div>` : ''; }).join(''); }
+const orderBtn = n => n>1 ? `<button type="button" class="plusbtn orderbtn" data-act="arrange" aria-label="Arrange daily quests"><b>${svg('order')}</b></button>` : '';
+// Drag a quest by its handle, or move it with the arrow keys. Every drop is saved at once.
+function arrangeSheet(){
+  const L = inOrder(state.tasks.filter(t=>!noMedal(t) && !t.deleted && isActive(t, R.today))), zones = [...PARTS, [ANY,'Any time','star']];
+  openSheet(`<h2>Arrange daily quests</h2><p class="hint" style="margin:0">Drag a quest to where it belongs. The part of the day it is now comes first on the Quests page.</p>
+    <div class="arrange">${zones.map(([id,name,icon])=>`<section data-part="${id}"><h3 class="p-${id}">${svg(icon)}${name}</h3>${L.filter(t=>partOfDay(t)===id).map(t=>`<div class="arow" data-quest="${esc(t.id)}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(skillById(t.skill).icon)}</span><b>${esc(t.name)}</b><button type="button" class="grip" aria-label="Move ${esc(t.name)}"><i></i></button></div>`).join('')}</section>`).join('')}</div>
+    <button class="btn block" id="f-sort">Sort by ability again</button><button class="btn primary block" id="f-cancel">Done</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet;
+    root.querySelector('#f-sort').onclick = ()=>{ for(const t of L){ delete t.when; delete t.ord; } save(); render(); arrangeSheet(); };
+    const keep = ()=>{ let n = 0; root.querySelectorAll('[data-part]').forEach(z=>z.querySelectorAll('.arow').forEach(r=>{ const t = state.tasks.find(x=>x.id===r.dataset.quest); if(!t) return; t.ord = n++; if(z.dataset.part===ANY) delete t.when; else t.when = z.dataset.part; })); save(); render(); };
+    const spots = ()=>[...root.querySelectorAll('.arrange h3, .arow')];   // a quest always stands right after one of these
+    const place = (r, y)=>{ const S = spots().filter(x=>x!==r); let after = S[0]; for(const x of S){ const b = x.getBoundingClientRect(); if(y > (x.tagName==='H3' ? b.top : b.top+b.height/2)) after = x; } if(r.previousElementSibling!==after) after.after(r); };
+    root.querySelectorAll('.grip').forEach(g=>{ const r = g.closest('.arow'); let y = 0, slip = 0, drag = false, was = null;
+      const frame = ()=>{ if(!drag || !g.isConnected) return; const b = root.getBoundingClientRect(), v = y<b.top+60 ? -7 : y>b.bottom-60 ? 7 : 0; if(v) root.scrollTop += v; follow(); requestAnimationFrame(frame); };
+      const follow = ()=>{ place(r, y); r.style.transform = ''; const b = r.getBoundingClientRect(); r.style.transform = `translateY(${Math.round(y-slip-b.top)}px)`; };
+      const drop = ()=>{ if(!drag) return; drag = false; r.classList.remove('held'); r.style.transform = ''; if(was!==spots().map(x=>x.dataset.quest||x.textContent).join('|')){ keep(); sfx('tap'); } };
+      g.addEventListener('pointerdown', e=>{ if(e.button) return; e.preventDefault(); g.setPointerCapture(e.pointerId); y = e.clientY; slip = y-r.getBoundingClientRect().top; was = spots().map(x=>x.dataset.quest||x.textContent).join('|'); drag = true; r.classList.add('held'); frame(); });
+      g.addEventListener('pointermove', e=>{ if(drag) y = e.clientY; }); g.addEventListener('pointerup', drop); g.addEventListener('pointercancel', drop); g.addEventListener('lostpointercapture', drop);
+      g.addEventListener('keydown', e=>{ const d = { ArrowUp:-1, ArrowDown:1 }[e.key]; if(!d) return; e.preventDefault(); const S = spots(), i = S.indexOf(r), to = d>0 ? S[i+1] : S[i-2]; if(!to) return; to.after(r); keep(); g.focus(); }); });
+  });
+}
 /* ============ The top of the Hero tab: your hero in front of the place where the camp is, and the pop-up to change name, portrait and title ============ */
 // What you wear, piece by piece. A dark shape is a piece you don't have yet.
 function gearStripHTML(){
@@ -7937,6 +8049,58 @@ function achsHTML(){
     return R.ach[d.id] ? `<button type="button" class="ach t-${d.tier} got" data-act="ach-info" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: earned">${inner}</button>` : `<div class="ach t-${d.tier}">${inner}</div>`; };
   return `<div class="rule">Achievements · ${got.length}/${defs.length}</div>${got.length ? `<div class="achs newest">${latest(got, d=>R.ach[d.id], 3).map(tile).join('')}</div>` : ''}
   <div class="folds">${foldHTML('all-achs', 'medal', 'All achievements', '', ()=>['days','medal','skill','side','camp'].map(id=>{ const [,icon,name] = ACH_GROUPS.find(g=>g[0]===id), L = defs.filter(d=>achGroup(d)===id); return foldHTML('ach-'+id, icon, name, `${L.filter(d=>R.ach[d.id]).length} of ${L.length}`, ()=>`<div class="achs">${L.map(tile).join('')}</div>`); }).join(''))}</div>`; }
+/* ============ Beside your name: how you are today, and the journal ============ */
+// Conditions show as small signs, as in a game. A tap opens the list for the day you are looking at.
+const BOOK_PX = ['..ooooooooooo.','.obbbbbbbbbbbo','obrrrrrrrrrrdo','obrggggggggrdo','obrgrrrrrrgrdo','obrgrrggrrgrdo','obrgrggggrgrdo','obrgrggggrgrdo','obrgrrggrrgrdo','obrgrrrrrrgrdo','obrggggggggrdo','obrrrrrrrrrrdo','obdddddddddddo','oppppppppppppo','oqqqqqqqqqqqqo','.oddddddddddo.','..oooooooooo..'];
+function bookArt(width, on){ const C = on ? { o:'#140a06', b:'#d2583a', r:'#a5381f', d:'#6e2012', g:'#f2cd78', p:'#fff4d8', q:'#cbb88e' } : { o:'#140a06', b:'#8a5a40', r:'#6b4230', d:'#46291d', g:'#a08a5a', p:'#d8ccb0', q:'#a89a78' }, px = [];
+  BOOK_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y,C[ch]]); })); return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`; }
+const condsOn = k => state.conditionDefs.filter(c=>(state.conditions[k]||[]).includes(c.id));
+function statusHTML(k){
+  const L = condsOn(k), day = k===R.today ? 'today' : niceDate(k), wrote = !!(state.journal||{})[k];
+  return `<span class="statusbar"><button type="button" class="statusbtn" data-act="status" aria-label="Conditions ${esc(day)}: ${L.map(c=>esc(c.name)).join(', ') || 'none'}">${L.length ? L.slice(0, L.length>2 ? 1 : 2).map(c=>`<i class="${c.kind==='bad'?'bad':'good'}">${svg(c.icon)}</i>`).join('')+(L.length>2 ? `<b class="num">+${L.length-1}</b>` : '') : `<i class="none">${svg('heart')}</i>`}</button><button type="button" class="bookbtn" data-act="journal" aria-label="Journal ${esc(day)}${wrote ? ': written' : ''}">${bookArt(28, wrote)}</button></span>`; }
+function toggleCond(id, k){
+  const flip = ()=>{ const on = state.conditions[k] || []; const i = on.indexOf(id); if(i>=0) on.splice(i,1); else on.push(id); if(on.length) state.conditions[k] = on; else delete state.conditions[k]; };
+  mutate(()=>id===REST ? awayEdit(flip) : flip()); }
+function statusSheet(k = viewDate){
+  const on = state.conditions[k] || [], opt = c => `<button type="button" class="condopt ${c.kind==='bad'?'bad':'good'} ${on.includes(c.id)?'on':''}" data-cond="${esc(c.id)}" aria-pressed="${on.includes(c.id)}">${svg(c.icon)}<span><b>${esc(c.name)}</b>${c.desc?`<small>${esc(c.desc)}</small>`:''}</span></button>`, D = state.conditionDefs, part = (name, L) => L.length ? `<div class="field"><span class="label">${name}</span><div class="condlist" style="margin:0">${L.map(opt).join('')}</div></div>` : '';
+  openSheet(`<div class="label" style="color:var(--gold)">${k===R.today ? 'Today' : esc(niceDate(k))}</div><h2>Conditions</h2>
+    ${part('Positive', D.filter(c=>c.kind!=='bad'))}${part('Negative', D.filter(c=>c.kind==='bad'))}
+    <div class="btnrow"><button class="btn gold" id="f-newcond">New condition</button><button class="btn" id="f-away">Planned time away</button></div>
+    ${how('On a rest day your streaks wait and no shield is used. Quests you finish still count.', 'Every other condition is a note for yourself. Edit them on the Hero tab.')}
+    <button class="btn primary block" id="f-cancel">Done</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-newcond').onclick = ()=>condSheet(null); root.querySelector('#f-away').onclick = awaySheet;
+    root.querySelectorAll('[data-cond]').forEach(b=>b.onclick = ()=>{ if(R.today!==todayKey()){ closeSheet(); return newDay(); } toggleCond(b.dataset.cond, k); sfx('tap'); statusSheet(k); });
+  }, { same:'status' });
+}
+
+/* ---- The journal: one page for each day you wrote something, kept on this phone only (never on friend cards) ---- */
+const journalDays = () => Object.keys(state.journal||{}).filter(k=>realDay(k) && k<=R.today).sort();
+const longDate = k => `${niceDate(k)}, ${k.slice(0,4)}`;
+// The same day in earlier years, the latest first.
+const yearsAgo = k => journalDays().filter(d=>d<k && d.slice(5)===k.slice(5)).reverse().map(d=>{ const n = k.slice(0,4)-d.slice(0,4); return [d, n===1 ? 'A year ago' : `${n} years ago`]; });
+function journalSheet(k = R.today){
+  const L = journalDays(), text = (state.journal||{})[k]||'', prev = L.filter(d=>d<k).pop(), next = L.find(d=>d>k) || (k<R.today ? R.today : ''), d = R.days[k]||{}, C = condsOn(k), old = yearsAgo(k);
+  const months = [...new Set(L.map(x=>x.slice(0,7)))].reverse();
+  openSheet(`<div class="bookhead">${bookArt(42, true)}<div><div class="label" style="color:var(--gold)">Journal</div><h2>${k===R.today ? 'Today' : esc(niceDate(k))}</h2></div></div>
+    <div class="page"><div class="pagetop"><span>${esc(longDate(k))}</span>${d.medal ? `<span class="chip ${d.medal}"><span class="dot"></span>${d.medal}</span>` : ''}</div>
+      ${C.length ? `<div class="pagesigns">${C.map(c=>esc(c.name)).join(' · ')}</div>` : ''}
+      <textarea id="f-journal" maxlength="1000" aria-label="Journal, ${esc(longDate(k))}" placeholder="How did the day go?">${esc(text)}</textarea><span class="jsaved" id="f-jsaved" role="status"></span></div>
+    <div class="pageturn"><button type="button" class="iconbtn" id="f-prev" aria-label="Earlier page" ${prev?'':'disabled'}>${svg('left')}</button><span class="num">${L.length} page${L.length===1?'':'s'} written</span><button type="button" class="iconbtn" id="f-next" aria-label="Later page" ${next?'':'disabled'}>${svg('right')}</button></div>
+    ${old.map(([y, name])=>`<button type="button" class="oldpage" data-page="${y}"><span class="label">${name}</span><span class="jentry">${esc(state.journal[y])}</span></button>`).join('')}
+    ${months.length ? `<details class="unfold" id="f-pages"><summary><b>All pages</b>${svg('right')}</summary><div class="unfolded ideas">${months.map(m=>`<details data-month="${m}"><summary><b>${monthName(m)} ${m.slice(0,4)}</b><span class="num">${L.filter(x=>x.startsWith(m)).length}</span>${svg('right')}</summary><div class="pagelist"></div></details>`).join('')}</div></details>` : ''}
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{
+    const q = x=>root.querySelector(x), box = q('#f-journal'), go = day => journalSheet(day); let timer = 0;
+    box.addEventListener('input', ()=>{ const v = box.value.slice(0,1000), had = !!(state.journal||{})[k]; state.journal = state.journal || {}; if(v.trim()) state.journal[k] = v; else delete state.journal[k]; storeQuietly();
+      const s = q('#f-jsaved'); s.textContent = 'Saving\u2026'; clearTimeout(timer); timer = setTimeout(()=>{ s.textContent = 'Saved'; }, 500);
+      if(had !== !!v.trim()){ const b = $('.bookbtn'); if(b && k===viewDate) b.innerHTML = bookArt(28, !!v.trim()); } });
+    q('#f-prev').onclick = ()=>go(prev); q('#f-next').onclick = ()=>go(next); q('#f-cancel').onclick = closeSheet;
+    root.querySelectorAll('.oldpage').forEach(b=>b.onclick = ()=>go(b.dataset.page));
+    root.querySelectorAll('[data-month]').forEach(x=>x.addEventListener('toggle', ()=>{ const list = x.querySelector('.pagelist'); if(!x.open || list.firstChild) return;
+      list.innerHTML = L.filter(y=>y.startsWith(x.dataset.month)).reverse().map(y=>`<button type="button" data-page="${y}"><b>${esc(shortDay(y))}</b><span>${esc((state.journal[y]||'').replace(/\s+/g,' ').slice(0,80))}</span></button>`).join(''); list.querySelectorAll('button').forEach(b=>b.onclick = ()=>go(b.dataset.page)); }));
+  }, { same:'journal|'+k });
+}
+// The way to it from the tent.
+function journalShelfHTML(){ const L = journalDays(), old = yearsAgo(R.today)[0]; return `<button class="vow bookbar" data-act="journal" data-id="${R.today}">${bookArt(28, true)}<span class="vm"><b>Your journal</b><small>${old ? `${old[1]} today, you wrote something` : L.length ? `${L.length} page${L.length===1?'':'s'} written` : 'The first page is empty'}</small></span><em>Open${svg('right')}</em></button>`; }
 function viewSkills(){
   if(skillView) return viewSkill(skillView);
   const card = s=>{
@@ -7990,6 +8154,7 @@ function viewSkill(id){
   </div>
   <div class="rule">Last 4 weeks</div>
   <div style="display:flex;flex-direction:column;gap:6px"><div class="heatlabels">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="heat">${heat}</div></div>
+  ${skillQuestsHTML(tasks)}
   <div class="rule">Titles</div>
   <div class="titlechips">${titles.map(t=>`<span class="tchip ${t.ok?'got':''}">${esc(t.name)} <span class="muted" style="font-weight:400">· ${esc(t.how)}</span></span>`).join('')}</div>
   <div class="rule">Recent</div>
@@ -8021,7 +8186,7 @@ function viewTrophies(){
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
     ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}</div>`;
-  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}
+  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
   ${featsHTML()}
@@ -8051,7 +8216,7 @@ function tomeHTML(){
     const su = {}; for(const t of tasks){ const u = unitOf(t), q = qs[t.id]; if(u && q) su[u] = (su[u]||0) + q.amt; }
     const qrows = tasks.map(t=>{ const q = qs[t.id], u = unitOf(t);
       const detail = !q ? 'Not done yet' : `${q.n}×${u ? ' · '+qtyText(u, q.amt)+' total · best '+qtyText(u, q.top) : ''} · best streak ${R.best[t.id]||0} · last ${esc(shortDate(q.last))}`;
-      return `<div><span>${esc(t.name)}${t.retired?' <span class="muted">(retired)</span>':''}<br><span class="muted" style="font-size:13px">${detail}</span></span><b class="num" style="color:var(--gold)">${fmt(q?q.xp:0)} XP</b></div>`; }).join('');
+      return `<button type="button" class="qline" data-act="quest-page" data-id="${esc(t.id)}"><span>${esc(t.name)}${t.retired?' <span class="muted">(retired)</span>':''}<br><span class="muted" style="font-size:13px">${detail}</span></span><b class="num" style="color:var(--gold)">${fmt(q?q.xp:0)} XP</b></button>`; }).join('');
     const open = tomeSkills.has(s.id);
     return `<details class="tskill" data-sid="${esc(s.id)}" style="${abVar(s.ability)}" ${open?'open':''}><summary><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>Level ${L.level} · completed ${fmt(L.count)} time${L.count===1?'':'s'}</span></div>${svg('chevron','chev')}</summary>
       <div class="tbody"><div class="stats">${stat(fmt(L.total), 'Total XP')}${stat(fmt(L.count), 'Times completed')}${stat(fmt(days.size), 'Days trained')}${Object.keys(su).map(u=>stat(amtText(u, su[u]), esc(unitTitle(u)))).join('')}${stat(L.streak, 'Current streak')}${stat(L.best, 'Best streak')}${stat(esc(shortDate(first)), 'First logged')}${stat(esc(shortDate(last)), 'Last logged')}</div>
@@ -8094,6 +8259,7 @@ function viewSettings(){
     <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano that follow you around the app, with drums in a boss fight' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
+  <p id="backupline" style="margin:0;font-weight:700">${backupLine()}</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
   ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button><button class="linkbtn" data-act="drop-damaged" style="align-self:center">Delete the damaged save</button>` : ''}
   ${privacyHTML()}
@@ -8166,6 +8332,29 @@ function partySheet(){
     root.querySelector('#f-cancel').onclick = closeSheet; const auto = root.querySelector('#f-auto'); if(auto) auto.onclick = ()=>{ state.boss.want = []; save(); R = compute(); dataDirty = false; render(); mark(); };
     root.querySelectorAll('[data-fighter]').forEach(x=>x.onclick = ()=>{ pickFighter(x.dataset.fighter); mark(); }); });
 }
+/* ============ One quest and its year ============ */
+// Every day of a year as a square, in two rows of half a year. A day you did it is lit, brighter for a bigger bubble. Nothing is said about the others.
+let questYear = '';
+function questGrid(t, y){
+  const a = weekStart(y+'-01-01'), z = y+'-12-31', out = [], rgb = AB_RGB[abilityOf(t.skill)], top = Math.max(1, ...Object.values(R.days).map(d=>(d.items[t.id]||{}).base||0)); let i = 0, n = 0, m = '';
+  for(let k=a; k<=z; k=addDays(k,1), i++){ if(k<y+'-01-01') continue; const x = Math.floor(i/7)%27*6, row = i<189 ? 0 : 1, it = ((R.days[k]||{}).items||{})[t.id], on = it && it.val>0; if(on) n++;
+    if(k.slice(5,7)!==m && (k.slice(8)==='01')){ m = k.slice(5,7); const at = weekday(k)===1 ? x : x+6, over = at>=162; out.push(`<text x="${over ? 0 : at}" y="${(over ? 1 : row)*56+6}">${MON[m-1]}</text>`); }
+    out.push(`<rect x="${x}" y="${i%7*6+9+row*56}" width="5" height="5" fill="${on ? `rgba(${rgb},${(.45+.55*it.base/top).toFixed(2)})` : k>R.today ? '#1d1715' : '#312824'}"${k===R.today ? ' stroke="#f2cd78" stroke-width="1"' : ''}/>`); }
+  return `<svg class="qgrid" viewBox="-1 0 163 108" shape-rendering="crispEdges" role="img" aria-label="${n} day${n===1?'':'s'} in ${y}">${out.join('')}</svg>`; }
+function questSheet(id, year){
+  const t = state.tasks.find(x=>x.id===id && !x.deleted); if(!t) return; const L = Object.keys(R.days).filter(k=>((R.days[k].items[id]||{}).val||0)>0).sort(), now = R.today.slice(0,4), first = (L[0]||R.today).slice(0,4), y = year || now, s = skillById(t.skill), u = unitOf(t);
+  const sum = L.reduce((a,k)=>a+(R.days[k].items[id].qty||0),0), xp = L.reduce((a,k)=>a+R.days[k].items[id].xp,0), stat = (v, l) => `<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`, day = k => `${MON[k.slice(5,7)-1]} ${+k.slice(8)}, ${k.slice(0,4)}`, inYear = L.filter(k=>k.startsWith(y)).length, cur = R.cur[id]||0;
+  const facts = [stat(fmt(L.length), L.length===1 ? 'Time done' : 'Times done'), stat(fmt(xp), 'XP earned'), ...(noMedal(t) || !cur ? [] : [stat(fmt(cur), 'Current streak')]), ...(noMedal(t) || !L.length ? [] : [stat(fmt(R.best[id]||0), 'Best streak')]), ...(u && sum ? [stat(u==='min' ? fmtMin(Math.round(sum)) : fmtQ(sum), esc(unitTitle(u)))] : []), ...(L.length ? [stat(esc(day(L[0])), 'First time'), stat(esc(day(L[L.length-1])), 'Last time')] : [])];
+  openSheet(`<div class="label" style="${abVar(s.ability)};color:rgb(var(--abr))">${esc(s.name)}</div><h2>${esc(t.name)}</h2>
+    <div class="pageturn"><button type="button" class="iconbtn" id="f-prev" aria-label="The year before" ${y>first?'':'disabled'}>${svg('left')}</button><span class="qyear"><b>${y}</b><span class="num">${inYear} day${inYear===1?'':'s'}</span></span><button type="button" class="iconbtn" id="f-next" aria-label="The year after" ${y<now?'':'disabled'}>${svg('right')}</button></div>
+    ${questGrid(t, y)}
+    <div class="stats">${facts.slice(0, facts.length-facts.length%2).join('')}</div>
+    <div class="btnrow"><button class="btn gold" data-act="edit-task" data-id="${esc(id)}">Edit quest</button><button class="btn" id="f-cancel">Close</button></div>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-prev').onclick = ()=>questSheet(id, String(y-1)); root.querySelector('#f-next').onclick = ()=>questSheet(id, String(+y+1));
+  }, { same:'quest|'+id });
+}
+// The quests of a skill, on its page.
+function skillQuestsHTML(tasks){ const L = tasks.filter(t=>!t.deleted && (!t.retired || R.best[t.id]>0)); return L.length ? `<div class="rule">Quests</div><div class="list">${L.map(t=>`<button type="button" class="qline" data-act="quest-page" data-id="${esc(t.id)}"><span>${esc(t.name)}${t.retired ? ' <span class="muted">(retired)</span>' : ''}</span>${svg('right')}</button>`).join('')}</div>` : ''; }
 /* ============ Recaps: a month on one page, and a year to swipe through ============ */
 // p is a month ('2027-03') or a year ('2027'). Nothing here is saved except which ones you have opened: recapOf(p) works everything out from R and the save.
 // Only good news: a recap never counts what was missed, and it compares with the month before only when you did more.
@@ -8288,7 +8477,7 @@ function yearGrid(X){
 function yearShow(p){
   if(celebOpen || !yearReady(p)) return; const X = recapOf(p); if(!X.active) return; closeSheet(); sawRecap(p); celebOpen = true;   // other big moments wait until the book is closed
   const pages = yearPages(X), el = document.createElement('div'), still = STILL.matches, Z = devicePixelRatio>1 ? Math.round(devicePixelRatio*8/3)/devicePixelRatio : 8/3, lands = {}; let at = -1, turned = 0, W = 0, H = 0, bits = [];
-  el.className = 'yearbook'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `Your ${p}`); el.tabIndex = -1;
+  el.className = 'yearbook'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `Your ${p}`); el.tabIndex = -1; holdPage(el);
   el.innerHTML = `<div class="ybin"><canvas aria-hidden="true"></canvas><div class="ybshade"></div><div class="ybbars" aria-hidden="true">${pages.map(()=>'<i></i>').join('')}</div><button class="ybx" data-go="close" aria-label="Close">\u00d7</button><div class="ybpage" aria-live="polite"></div><div class="ybnav"><button data-go="back" aria-label="Previous page">${svg('left')}</button><span class="num"></span><button data-go="next" aria-label="Next page">${svg('right')}</button></div></div>`;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), box = el.querySelector('.ybpage'), LAND = 132;
   // The land at the bottom, and its sky carried on up to the top of the screen.
@@ -8595,7 +8784,7 @@ function fitCard(c){
 function makeRoom(){ const S = state.social; if(!S || !isObj(S.cache) || !Object.keys(S.cache).length) return false; S.cache = {}; return true; }
 
 // A backup leaves out the cards of friends: they load again by themselves. Your own code and its key stay in, so your card moves to a new phone with you.
-const backupText = () => JSON.stringify(state.social ? { ...state, social:{ ...state.social, cache:{}, thumbs:[] } } : state);
+const backupText = () => JSON.stringify({ ...state, backup:{ ...state.backup, at:todayKey() }, ...(state.social ? { social:{ ...state.social, cache:{}, thumbs:[] } } : {}) });   // it knows the day it was made
 // Before a backup takes over: keeps this phone's own card if the backup has none, and never starts sharing by itself. True when there is something to ask.
 function cardFromBackup(now, next){
   const has = x => isObj(x) && CODE_RE.test(x.code) && typeof x.secret==='string' && x.secret.length>=20, codes = x => (Array.isArray(x) ? x : []).filter(c=>CODE_RE.test(c)), was = has(now) ? now : null, S = next.social;
@@ -8626,11 +8815,22 @@ const privacyHTML = () => `<div class="rule">Privacy</div>
     <p>Only the Friends page sends anything, and only once you add a friend or create a card. Cards are kept in an online database run by the maker of the original Hero\u2019s Codex, who could read them. So can anyone with your code.</p>
     <p>Anyone who can open this phone, or who has a backup of yours, can read everything in it.</p>
     <p>Stop sharing your card before you delete the app. Without the app it can\u2019t be taken down.</p></details>`;
+/* ============ The backup reminder ============ */
+// Everything lives on one phone, so once in a while a small card asks for a backup: two weeks after the first quest, then a month after the last backup or after you hid it.
+const BACKUP = { first:14, again:30 };
+function newBackup(){ state.backup = { at:'', off:'' }; }   // at: the day of the last backup. off: the day the card was hidden
+const daysSince = k => Math.max(0, Math.round((parseKey(R.today)-parseKey(k))/864e5));
+function backupDue(){ const B = state.backup, last = [B.at, B.off].filter(realDay).sort().pop(); if(last) return daysSince(last)>=BACKUP.again; const first = Object.keys(state.log).filter(realDay).sort()[0]; return !!first && daysSince(first)>=BACKUP.first; }
+const backupLine = () => { const k = state.backup.at; if(!realDay(k)) return 'No backup yet'; const n = daysSince(k); return `Last backup: ${n===0 ? 'today' : n===1 ? 'yesterday' : `${n} days ago`}`; };
+function backedUp(){ state.backup.at = todayKey(); storeQuietly(); const el = $('#backupline'); if(el) el.textContent = backupLine(); const c = $('.backupcard'); if(c) c.remove(); }
+const DISK_PX = ['oooooooooooo.','obbwwwwwwbbbo','obbwwwkkwbbbo','obbwwwkkwbbbo','obbwwwwwwbbbo','obbbbbbbbbbbo','obbbbbbbbbbbo','obppppppppppo'.slice(0,12)+'o','obpqqqqqqqpbo','obpppppppppbo','obpqqqqqqqpbo','obpppppppppbo','ooooooooooooo'];
+function chestIcon(width){ const C = { o:'#0c1230', b:'#4a68c8', w:'#d8e0f0', k:'#28345e', p:'#f2ead6', q:'#a89a78' }, px = []; DISK_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y,C[ch]]); })); return `<svg width="${width}" height="${width}" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`; }
+function backupNoteHTML(){ return !backupDue() || awayAt(R.today) ? '' : `<div class="awaycard backupcard">${chestIcon(36)}<span class="vm"><b>${realDay(state.backup.at) ? 'A month since your last backup' : 'Your first backup'}</b><small>All your progress is on this phone only.</small></span><button type="button" class="btn gold" data-act="export">Save</button><button type="button" class="notex" data-act="backup-off" aria-label="Hide for a month">\u00d7</button></div>`; }
 /* ============ Render ============ */
 // On a computer screen, move each tab's summary cards into a side column next to the main list.
 const DESK = window.matchMedia('(min-width:1024px)');
 const DESK_SIDE = {
-  today:    el => el.matches('.banner, .hero, .notes'),
+  today:    el => el.matches('.banner, .hero'),
   skills:   (el, i, kids) => kids[1] && kids[1].matches('.detailhead') ? i <= 4 :   // one skill: header, stats and calendar beside the list
             el.matches('.aboxes'),
   boss:     el => el.matches('.arenabox, .hoard, .bosswords'),
@@ -8671,16 +8871,9 @@ function render(){
   Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
   campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
-  const cd = $('#conds'); if(cd) cd.addEventListener('toggle', ()=>{ condOpen = cd.open; });
-  const jd = $('#journal'); if(jd) jd.addEventListener('toggle', ()=>{ journalOpen = jd.open; });
   const mc = $('#mycard'); if(mc) mc.addEventListener('toggle', ()=>{ myCardOpen = mc.open; });
   const tm = $('#tome'); if(tm) tm.addEventListener('toggle', ()=>{ tomeOpen = tm.open; });
   document.querySelectorAll('.tskill').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) tomeSkills.add(d.dataset.sid); else tomeSkills.delete(d.dataset.sid); }));
-  const jt = $('#f-journal');
-  if(jt){ let jtimer = null; const day = viewDate;
-    jt.addEventListener('input', ()=>{ state.journal = state.journal || {}; const v = jt.value.slice(0,1000); if(v.trim()) state.journal[day] = v; else delete state.journal[day];
-      storeQuietly();
-      const sv = $('#f-jsaved'); if(sv) sv.textContent = 'Saving\u2026'; clearTimeout(jtimer); jtimer = setTimeout(()=>{ const s2 = $('#f-jsaved'); if(s2) s2.textContent = 'Saved'; const pv = document.querySelector('#journal .jprev'); if(pv) pv.textContent = v.trim() ? v.replace(/\s+/g,' ').slice(0,60) + (v.length>60?'\u2026':'') : 'Add a note about the day'; }, 500); }); }
   document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
   if(view==='hero') mountHeroPet(); restSigns();
 }
@@ -9946,7 +10139,7 @@ const Camp = (()=>{
     paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; back(); return c; }
 
   function paintBackdrop(){
-    const now = new Date(), h = now.getHours() + now.getMinutes()/60;
+    const now = new Date(), h = awayAt(R.today) ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
     const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
     bg.width = farCv.width = W; bg.height = farCv.height = H; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth());
@@ -10565,7 +10758,7 @@ function showCelebration(o){ celebQueue.push(o); if(!celebOpen) nextCelebration(
 function nextCelebration(){
   const o = celebQueue.shift(); if(!o){ celebOpen = false; afterCeleb.splice(0).forEach((f,i)=>setTimeout(f, i*350)); return; } celebOpen = true;
   const el = document.createElement('div'), born = performance.now(), mid = ()=>{ const r = el.querySelector('.stage').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; };
-  el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1;
+  el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1; holdPage(el);
   const p = o.pet, titles = o.titles && o.titles.length ? `<div class="chip gold"><span class="dot"></span>New title: ${esc(o.titles.join(', '))}</div>` : '';
   el.innerHTML = `${p ? '<div class="flash"></div>' : ''}<div class="box"><div class="kicker">${esc(o.kicker)}</div>
     <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4, p.sprite) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
@@ -10953,10 +11146,13 @@ function setPortrait(file){
 // same: a name for a screen that draws itself again after a tap. It then changes in place: no fading in, and it stays where you had scrolled to.
 // Keeps the page behind a pop-up still: a finger or wheel only scrolls what is inside el, and never the camp behind it. The end of a scroller is handled in CSS (overscroll-behavior).
 function holdPage(el){
-  const inside = t => { for(let x = t; x && x!==el.parentNode && x.nodeType===1; x = x.parentNode){ const o = getComputedStyle(x), rolls = v => v==='auto' || v==='scroll';
-    if(rolls(o.overflowY) && x.scrollHeight>x.clientHeight+1 || rolls(o.overflowX) && x.scrollWidth>x.clientWidth+1) return true; } return false; };
-  const hold = e=>{ if(e.cancelable && !e.ctrlKey && !(e.touches && e.touches.length>1) && !inside(e.target)) e.preventDefault(); };
-  el.addEventListener('touchmove', hold, { passive:false }); el.addEventListener('wheel', hold, { passive:false });
+  let from = null; const rolls = v => v==='auto' || v==='scroll';
+  const inside = (t, side) => { for(let x = t; x && x!==el.parentNode && x.nodeType===1; x = x.parentNode){ const o = getComputedStyle(x);
+    if(side ? rolls(o.overflowX) && x.scrollWidth>x.clientWidth+1 : rolls(o.overflowY) && x.scrollHeight>x.clientHeight+1) return true; } return false; };
+  const hold = (e, dx, dy) => { if(e.cancelable && !inside(e.target, Math.abs(dx)>Math.abs(dy))) e.preventDefault(); };
+  el.addEventListener('touchstart', e=>{ from = e.touches[0]; }, { passive:true });
+  el.addEventListener('touchmove', e=>{ const p = e.touches[0]; if(from && e.touches.length===1) hold(e, p.clientX-from.clientX, p.clientY-from.clientY); }, { passive:false });
+  el.addEventListener('wheel', e=>{ if(!e.ctrlKey) hold(e, e.deltaX, e.deltaY); }, { passive:false });
 }
 function openSheet(html, onMount, { leave, stay, same } = {}){
   const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; closeSheet();
@@ -11064,6 +11260,7 @@ function taskSheet(id, preset){
     ${switchRow('f-rep', t.repeat, 'Repeatable', 'It stays on your board, so you can do it again any day.')}
     <div class="field" id="f-size-wrap">${lrow('Size','f-size-note')}<div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
     <details class="unfold" id="f-more" ${type==='tiers'?'open':''}><summary><b>More options</b><span id="f-more-note"></span>${svg('right')}</summary><div class="unfolded subform">
+      <div class="field" id="f-when-wrap"><label for="f-when">Time of day</label><select id="f-when"><option value="">Any time</option>${PARTS.map(([v,l])=>`<option value="${v}" ${v===t.when?'selected':''}>${l}</option>`).join('')}</select></div>
       <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once">Checkbox</button><button type="button" id="f-tiers">Bubbles</button></div>
         <span class="hint" id="f-type-hint"></span></div>
       <div id="f-tiers-wrap" class="subform">
@@ -11120,7 +11317,7 @@ function taskSheet(id, preset){
       q('#f-ex-wrap').hidden = cadence!=='daily';
       q('#f-rep-wrap').hidden = cadence!=='side';
       q('#f-pw-wrap').hidden = cadence!=='weekly';
-      q('#f-days-wrap').hidden = cadence!=='daily';
+      q('#f-days-wrap').hidden = q('#f-when-wrap').hidden = cadence!=='daily';
       root.querySelectorAll('[data-wd]').forEach(b=>b.setAttribute('aria-pressed', on.has(+b.dataset.wd)));
       q('#f-days-note').textContent = on.size===7 ? 'Every day' : !on.size ? 'Pick at least one' : daysLabel([...on]);
       q('#f-days-hint').hidden = on.size===7 || !on.size;
@@ -11168,12 +11365,13 @@ function taskSheet(id, preset){
         if(new Set(list.map(x=>x.amt)).size !== list.length) return fail('Each bubble needs a different amount.');
         fields = {type:'tiers', unit:unitV, tiers:list}; if(q('#f-log').checked) fields.log = true;
       }
+      const when = cadence==='daily' ? q('#f-when').value : '';
       mutate(()=>{
         if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:newAb, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
-        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
+        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {}, when ? {when} : {});
         Object.assign(fields, balanced(Object.assign({name}, fields)));
         if(id){ const snap = x=>JSON.stringify({type:x.type, xp:x.xp, unit:x.unit, tiers:x.tiers, target:x.target, perWeek:x.perWeek, days:x.days||null}); const before = snap(t), old = {type:t.type, xp:t.xp, unit:t.unit, tiers:t.tiers, target:t.target, perWeek:t.perWeek, days:t.days||null};
-          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
+          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days','when'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
           if(snap(t) !== before) (t.hist = t.hist || []).push(Object.assign({ until: todayKey() }, old)); }
         else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey()}, fields));
       });
@@ -11216,48 +11414,48 @@ function skillSheet(id){
 const PET_SOUNDS = ['Moo!','Meow!','Bark!','Caw!','Woof!','Purr\u2026','Quack!','Oink!','Baa!','Neigh!','Hoot!','Ribbit!','Squeak!','Chirp!','Hiss!','Roar!','Cluck!','Honk!','Tweet!','Grr\u2026','Bzzz!','Awoo!','Squawk!','Blub!'];
 let calPage = 0;
 /* ============ Quest ideas: a list to pick from, by skill ============ */
-// The owner approved this list on 2026-12-23 and the longer one on 2026-12-24. Ask before adding or removing anything.
+// The owner approved this list on 2026-12-23 and the longer one on 2026-12-24, and asked for more the same day (the last ones in each row). Ask before adding or removing anything.
 // Each idea is [name, size, extra fields]. Quests people already have never change when this list does.
 const IDEAS = (()=>{
   const ex = { oneOf:'exercise' }, mins = { type:'tiers', unit:'min', tiers:TIME_TIERS() }, pages = { type:'tiers', unit:'pages', tiers:PAGE_TIERS() }, again = { repeat:true };
   const steps = { ...ex, type:'tiers', unit:'steps', tiers:[{amt:5000},{amt:7000},{amt:10000}] };   // most of the benefit comes by 7,000, so every bubble counts
   return {
     exercise: {
-      daily:[['Cardio','big',ex],['Strength training','big',ex],['Go for a walk','medium',ex],['10,000 steps','big',steps],['Play a sport','big',ex],['Two quick stair climbs','quick'],['Dance to three songs','quick']],
-      weekly:[['Long run, ride or hike','big'],['Full-body strength','big',{ perWeek:2 }],['Try a new sport or class','big']],
-      side:[['Finish a race','big'],['Walk 10 km in one go','medium'],['Do your first pull-up','big'],['Walk 100,000 steps in two weeks','big']] },
+      daily:[['Cardio','big',ex],['Strength training','big',ex],['Go for a walk','medium',ex],['10,000 steps','big',steps],['Play a sport','big',ex],['Two quick stair climbs','quick'],['Dance to three songs','quick'],['Swim','big',ex],['Bike ride','big',ex],['Ten push-ups','quick'],['Hold a plank','quick'],['Take the stairs','quick']],
+      weekly:[['Long run, ride or hike','big'],['Full-body strength','big',{ perWeek:2 }],['Try a new sport or class','big'],['Exercise with someone','big'],['Sprint or hill session','medium'],['Walk somewhere you\u2019d usually drive','medium']],
+      side:[['Finish a race','big'],['Walk 10 km in one go','medium'],['Do your first pull-up','big'],['Walk 100,000 steps in two weeks','big'],['Run 5 km without stopping','big'],['Hike a trail you\u2019ve never walked','medium',again],['Learn a new swimming stroke','big'],['Get your bike ready to ride','quick']] },
     pliability: {
-      daily:[['Stretch','quick'],['Yoga','medium'],['Mobility work','quick'],['Balance practice','quick'],['Loosen your neck and shoulders','quick'],['Stretch your tightest spot for 4 minutes','quick']],
-      weekly:[['Foam roll','quick'],['Take a yoga, Pilates or tai chi class','big']],
-      side:[['Learn to touch your toes','big'],['Finish a 30-day yoga or stretching plan','big'],['Learn a short tai chi routine','big']] },
+      daily:[['Stretch','quick'],['Yoga','medium'],['Mobility work','quick'],['Balance practice','quick'],['Loosen your neck and shoulders','quick'],['Stretch your tightest spot for 4 minutes','quick'],['Stretch your hips','quick'],['Stretch your wrists and hands','quick'],['Sit in a deep squat for 2 minutes','quick'],['Stand up and move every hour','quick']],
+      weekly:[['Foam roll','quick'],['Take a yoga, Pilates or tai chi class','big'],['Do a long stretching session','medium'],['Take a dance class','big'],['Massage your sore spots','quick']],
+      side:[['Learn to touch your toes','big'],['Finish a 30-day yoga or stretching plan','big'],['Learn a short tai chi routine','big'],['Set up your desk to suit your body','quick'],['Hold a handstand against a wall','big'],['Learn to do the splits','big']] },
     creativity: {
-      daily:[['Creative practice','',mins],['Practice an instrument','',mins],['Write or sketch','medium'],['Make something with your hands','medium'],['Take a photo you like','quick'],['Sing or play a song','quick']],
-      weekly:[['Share something you made','quick'],['Follow a tutorial','medium'],['Work on a long project','big']],
-      side:[['Finish a creative project','big'],['Make a gift by hand','medium'],['Learn a whole song','big'],['Fill a sketchbook or notebook','big']] },
+      daily:[['Creative practice','',mins],['Practice an instrument','',mins],['Write or sketch','medium'],['Make something with your hands','medium'],['Take a photo you like','quick'],['Sing or play a song','quick'],['Write 200 words','medium'],['Doodle for ten minutes','quick'],['Write down one idea','quick'],['Edit something you made','medium']],
+      weekly:[['Share something you made','quick'],['Follow a tutorial','medium'],['Work on a long project','big'],['Go on a photo walk','medium'],['Try a new technique','medium'],['Make music with someone','big']],
+      side:[['Finish a creative project','big'],['Make a gift by hand','medium'],['Learn a whole song','big'],['Fill a sketchbook or notebook','big'],['Write a short story','big'],['Make a photo album','medium'],['Repair or upcycle something','medium',again],['Decorate a corner of your home','medium']] },
     hygiene: {
-      daily:[['Brush and floss','quick'],['Shower','quick'],['Skincare','quick'],['Put on sunscreen','quick'],['Make the bed','quick'],['Wash the dishes','quick'],['Tidy up for 10 minutes','quick']],
-      weekly:[['Deep clean your space','big'],['Do the laundry','medium'],['Clean the bathroom','medium'],['Change the sheets','quick'],['Clear out the fridge','quick'],['Water the plants','quick']],
-      side:[['Book a dentist visit','quick'],['Swap your toothbrush','quick',again],['Clear out one messy drawer','quick',again],['Sort out your wardrobe','medium']] },
+      daily:[['Brush and floss','quick'],['Shower','quick'],['Skincare','quick'],['Put on sunscreen','quick'],['Make the bed','quick'],['Wash the dishes','quick'],['Tidy up for 10 minutes','quick'],['Wash your face','quick'],['Clear your desk','quick'],['Take out the trash','quick'],['Leave the kitchen clean at night','medium'],['Lay out tomorrow\u2019s clothes','quick']],
+      weekly:[['Deep clean your space','big'],['Do the laundry','medium'],['Clean the bathroom','medium'],['Change the sheets','quick'],['Clear out the fridge','quick'],['Water the plants','quick'],['Vacuum or mop the floors','medium'],['Dust the shelves','quick'],['Trim your nails','quick']],
+      side:[['Book a dentist visit','quick'],['Swap your toothbrush','quick',again],['Clear out one messy drawer','quick',again],['Sort out your wardrobe','medium'],['Get a haircut','quick',again],['Give away things you don\u2019t use','medium',again],['Clean the windows','medium',again],['Clean out the car','medium',again],['Sort your papers','medium']] },
     health: {
-      daily:[['Take medication','quick'],['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Eat beans or whole grains','quick'],['No caffeine after lunch','quick'],['Get outside for 15 minutes','medium'],['Wind down for 30 minutes before bed','medium'],['Go to bed on time','quick'],['Get up at your usual time','quick']],
-      weekly:[['Cook a healthy meal','big'],['Prepare meals for the week','big'],['Spend two hours in nature','big']],
-      side:[['Book a check-up','quick'],['Book an eye test','quick'],['Get your vaccines up to date','quick'],['Learn three healthy recipes','big']] },
+      daily:[['Take medication','quick'],['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Eat beans or whole grains','quick'],['No caffeine after lunch','quick'],['Get outside for 15 minutes','medium'],['Wind down for 30 minutes before bed','medium'],['Go to bed on time','quick'],['Get up at your usual time','quick'],['Eat a meal away from screens','quick'],['Pack a healthy lunch','quick'],['Five minutes of slow breathing','quick'],['Rest your eyes every hour','quick'],['No screens in the hour before bed','medium']],
+      weekly:[['Cook a healthy meal','big'],['Prepare meals for the week','big'],['Spend two hours in nature','big'],['Shop for groceries with a list','medium'],['Try a vegetable you rarely eat','quick'],['Take an afternoon to rest','big']],
+      side:[['Book a check-up','quick'],['Book an eye test','quick'],['Get your vaccines up to date','quick'],['Learn three healthy recipes','big'],['Take a first aid course','big'],['Restock your first aid kit','quick'],['Write down your medical history','quick'],['Keep the same bedtime for a month','big']] },
     intellect: {
-      daily:[['Read','',pages],['Study','',mins],['Practice a language','medium'],['Do one lesson of a course','medium'],['Quiz yourself on what you learned','quick'],['Do a puzzle','quick']],
-      weekly:[['Watch a documentary or talk','big'],['Visit the library','medium']],
-      side:[['Finish a book','big'],['Finish a course','big'],['Learn a poem by heart','medium'],['Hold a conversation in a new language','big']] },
+      daily:[['Read','',pages],['Study','',mins],['Practice a language','medium'],['Do one lesson of a course','medium'],['Quiz yourself on what you learned','quick'],['Do a puzzle','quick'],['Listen to a podcast that teaches you something','medium'],['Read a long article','medium'],['Learn five new words','quick'],['Play chess or another strategy game','medium'],['Write down one thing you learned','quick']],
+      weekly:[['Watch a documentary or talk','big'],['Visit the library','medium'],['Go over your notes','medium'],['Explain something you learned to someone','quick'],['Practice a hard skill for an hour','big']],
+      side:[['Finish a book','big'],['Finish a course','big'],['Learn a poem by heart','medium'],['Hold a conversation in a new language','big'],['Go to a talk or lecture','medium',again],['Learn a new program or tool','big'],['Read a book you\u2019ve owned for ages','big'],['Learn every country on the map','big']] },
     selfconcept: {
-      daily:[['Journal or reflect','quick'],['Meditate','quick'],['Name three good things','quick'],['Write tomorrow\u2019s to-do list','quick'],['Do something you\u2019ve been putting off','medium']],
-      weekly:[['Plan the week','medium'],['Go over your money','quick'],['Spend time on your own','medium'],['Take a walk and look for wonders','medium'],['Three hours without your phone','big']],
-      side:[['Write a letter to your future self','quick'],['Write down what matters most to you','quick'],['Write your bucket list','quick'],['Make a budget','medium']] },
+      daily:[['Journal or reflect','quick'],['Meditate','quick'],['Name three good things','quick'],['Write tomorrow\u2019s to-do list','quick'],['Do something you\u2019ve been putting off','medium'],['Look back on the day','quick'],['Sit in silence for five minutes','quick'],['Say something kind to yourself','quick'],['Leave your phone outside the bedroom','quick'],['Say no to something you don\u2019t want to do','quick']],
+      weekly:[['Plan the week','medium'],['Go over your money','quick'],['Spend time on your own','medium'],['Take a walk and look for wonders','medium'],['Three hours without your phone','big'],['Look back on the week','medium'],['Do something just for fun','medium'],['Clear your inbox','medium'],['Put some money aside','quick']],
+      side:[['Write a letter to your future self','quick'],['Write down what matters most to you','quick'],['Write your bucket list','quick'],['Make a budget','medium'],['Plan the next three months','medium',again],['List what you\u2019re proud of','quick'],['Cancel a subscription you don\u2019t use','quick',again],['Do something that scares you a little','medium',again]] },
     culture: {
-      daily:[['Listen to a new album','medium'],['Read a poem','quick'],['Learn about one place in the world','quick'],['Read about a moment in history','quick']],
-      weekly:[['Experience something new','big'],['Watch a film you chose on purpose','big'],['Cook a dish from another culture','big'],['Try a food you\u2019ve never had','quick'],['Read a short story','medium']],
-      side:[['Visit a museum or gallery','big'],['See a live show','big'],['Explore a town you don\u2019t know','big'],['Read a book from another country','big']] },
+      daily:[['Listen to a new album','medium'],['Read a poem','quick'],['Learn about one place in the world','quick'],['Read about a moment in history','quick'],['Look closely at one artwork','quick'],['Read the news for ten minutes','quick'],['Listen to music from another country','quick'],['Learn a phrase in another language','quick']],
+      weekly:[['Experience something new','big'],['Watch a film you chose on purpose','big'],['Cook a dish from another culture','big'],['Try a food you\u2019ve never had','quick'],['Read a short story','medium'],['Watch a film in another language','big'],['Visit a market, park or landmark','medium'],['Read about a tradition you don\u2019t know','medium']],
+      side:[['Visit a museum or gallery','big'],['See a live show','big'],['Explore a town you don\u2019t know','big'],['Read a book from another country','big'],['Go to a concert','medium',again],['Go to a local festival','medium',again],['Visit a historic site','medium',again],['Read a classic','big'],['Learn three dishes from one country','big']] },
     connection: {
-      daily:[['Check in with someone','quick'],['Do something kind','quick'],['Thank someone','quick'],['Chat with someone you don\u2019t know well','quick'],['Share a phone-free meal','medium'],['Play with a child or a pet','medium']],
-      weekly:[['Reach out to a friend','quick'],['Call family','quick'],['Play a game together','medium'],['Spend time with friends','big']],
-      side:[['Meet someone new','big',again],['Reconnect with an old friend','quick'],['Host a dinner','medium'],['Start a regular get-together','medium'],['Volunteer','medium'],['Plan a trip with people you love','big']] },
+      daily:[['Check in with someone','quick'],['Do something kind','quick'],['Thank someone','quick'],['Chat with someone you don\u2019t know well','quick'],['Share a phone-free meal','medium'],['Play with a child or a pet','medium'],['Give someone a real compliment','quick'],['Listen without interrupting','quick'],['Send someone a photo or a joke','quick'],['Do a chore nobody asked you to do','quick']],
+      weekly:[['Reach out to a friend','quick'],['Call family','quick'],['Play a game together','medium'],['Spend time with friends','big'],['Go for a walk with someone','medium'],['Have a date night','big'],['Cook for someone','big'],['Ask someone how they really are','quick']],
+      side:[['Meet someone new','big',again],['Reconnect with an old friend','quick'],['Host a dinner','medium'],['Start a regular get-together','medium'],['Volunteer','medium'],['Plan a trip with people you love','big'],['Write a letter by hand','quick',again],['Make someone\u2019s birthday special','medium',again],['Ask an older relative for a story','medium',again],['Invite a neighbor over','medium']] },
   };
 })();
 const IDEA_KINDS = [['daily','Daily'],['weekly','Weekly'],['side','Side quest']];
@@ -11462,7 +11660,7 @@ function daySheet(k){
       <div class="stat"><b class="num">${fmt(d.xp)}</b><span>XP earned</span></div>
       <div class="stat"><b class="num">${done.length}</b><span>Quests done</span></div>
     </div>
-    ${done.length ? `<div class="list">${done.map(t=>{ const it = d.items[t.id]; return `<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${kind(t)} \u00b7 ${esc(skillById(t.skill).name)}${t.type==='tiers' ? ' \u00b7 '+esc(tierLabel(t, it.val)) : ''}</span></span><b class="num" style="color:var(--gold)">+${fmt(it.xp)}</b></div>`; }).join('')}</div>` : `<p class="hint" style="margin:0">${d.rest ? 'A rest day. No daily quests were due.' : 'No quests were completed this day.'}</p>`}
+    ${done.length ? `<div class="list">${done.map(t=>{ const it = d.items[t.id]; return `<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${kind(t)} \u00b7 ${esc(skillById(t.skill).name)}${t.type==='tiers' ? ' \u00b7 '+esc(tierLabel(t, it.val)) : ''}</span></span><b class="num" style="color:var(--gold)">+${fmt(it.xp)}</b></div>`; }).join('')}</div>` : `<p class="hint" style="margin:0">${awayAt(k) ? 'Time away.' : d.rest ? 'A rest day. No daily quests were due.' : 'No quests were completed this day.'}</p>`}
     ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks.</span></div>` : ''}
     ${conds.length ? `<div class="field"><label>Conditions</label><div class="condchips">${conds.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('')}</div></div>` : ''}
     ${achs.length ? `<div class="field"><label>Achievements earned</label><div class="condchips">${achs.map(a=>`<span class="cond good">${svg(a.icon)}${esc(a.name)}</span>`).join('')}</div></div>` : ''}
@@ -11523,6 +11721,7 @@ function shieldSheet(){
 
     ${last.length ? `<div class="field"><label>Shields used</label><div class="list">${last.map(u=>`<div><span>${esc(niceDate(u.k))}</span><span class="muted" style="font-size:13px;text-align:right">${esc(u.saved.map(x=>x[0]).join(', '))}</span></div>`).join('')}</div></div>` : ''}
     ${how(`If you miss a quest with a streak of ${H.guard} days or more, a shield is used by itself at the end of the day. It protects all your streaks that day. They don’t grow, but they don’t end.`, `Every ${S.every} days with a bronze, silver or gold medal earn a new shield.`)}
+    <button class="btn gold block" data-act="away">Planned time away</button>
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
 // The first time the app is opened after a shield was used, say what it saved.
@@ -11648,7 +11847,7 @@ function condSheet(id){
     <div class="field"><label for="f-cdesc">What it means</label><input id="f-cdesc" value="${esc(c.desc)}" placeholder="e.g. Full of ideas" autocomplete="off"></div>
     <div class="field"><label>Type</label><div class="seg"><button type="button" id="f-bad" aria-pressed="${kind==='bad'}">Negative</button><button type="button" id="f-good" aria-pressed="${kind==='good'}">Positive</button></div></div>
     <div class="field"><label>Icon</label><div class="icons six">${COND_ICONS.map(i=>`<button type="button" data-icon="${i}" aria-label="${i}" aria-pressed="${i===icon}">${svg(i)}</button>`).join('')}</div></div>
-    ${id ? `<button type="button" class="linkbtn dangerlink" id="f-del">Delete this condition</button>` : ''}
+    ${id && id!==REST ? `<button type="button" class="linkbtn dangerlink" id="f-del">Delete this condition</button>` : ''}
     <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p><button class="btn primary" id="f-save">${id?'Save condition':'Add condition'}</button></div>`, root=>{
     const q = x=>root.querySelector(x);
     const sync = ()=>{ q('#f-bad').setAttribute('aria-pressed', kind==='bad'); q('#f-good').setAttribute('aria-pressed', kind==='good'); };
@@ -11678,13 +11877,13 @@ function exportSheet(){
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelector('#f-copy').onclick = ()=>{
       const ta = root.querySelector('#f-data'); root.querySelector('details').open = !navigator.clipboard;
-      (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(()=>msg('Copied. Paste it somewhere safe, like a note.')).catch(()=>{ root.querySelector('details').open = true; ta.focus(); ta.select(); msg('Text selected. Use Copy from the menu.'); });
+      (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(()=>{ backedUp(); msg('Copied. Paste it somewhere safe, like a note.'); }).catch(()=>{ root.querySelector('details').open = true; ta.focus(); ta.select(); msg('Text selected. Use Copy from the menu.'); });
     };
     root.querySelector('#f-share').onclick = async ()=>{
       try{
         const file = new File([data], fname, {type:'application/json'});
-        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Hero’s Codex backup'}); msg('Backup shared.'); return; }
-        const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Hero’s Codex backup'}); backedUp(); msg('Backup saved.'); return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); backedUp();
         msg('If nothing downloaded, use Copy text instead.');
       }catch(e){ if(e && e.name==='AbortError') return; msg('This browser can’t save files here. Use Copy text instead.'); }
     };
@@ -11738,7 +11937,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
@@ -11811,7 +12010,13 @@ document.addEventListener('click', e=>{
   else if(a==='sound'){ state.settings = Object.assign({}, state.settings, { sound: !soundOn() }); save(); render(); sfx('medal'); }
   else if(a==='hearth'){ state.settings = Object.assign({}, state.settings, { hearth: !hearthOn() }); save(); render(); sfx('tap'); }
   else if(a==='log-amt'){ logSheet(id, viewDate); }
-  else if(a==='cond'){ const on = state.conditions[viewDate] || []; const i = on.indexOf(id); if(i>=0) on.splice(i,1); else on.push(id); if(on.length) state.conditions[viewDate] = on; else delete state.conditions[viewDate]; condOpen = true; save(); render(); }
+  else if(a==='status') statusSheet();
+  else if(a==='journal') journalSheet(realDay(id) ? id : viewDate);
+  else if(a==='away') awaySheet();
+  else if(a==='away-back') awayBack();
+  else if(a==='arrange') arrangeSheet();
+  else if(a==='quest-page') questSheet(id);
+  else if(a==='backup-off'){ state.backup.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='guide-off'){ state.guide.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='gather') gather();
   else if(a==='camp') campSheet();
@@ -11911,6 +12116,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>

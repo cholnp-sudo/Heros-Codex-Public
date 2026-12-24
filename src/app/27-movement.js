@@ -43,7 +43,7 @@ function reactBits(dot, kind, q, k, x, y, cols){
   else if(kind==='swim') for(let i=0;i<12;i++){ const v = (q*1.3-i%4*.12); if(v<=0 || v>=1) continue; const s = i%2 ? 1 : -1; dot(x+s*(4+v*(4+i*1.4)), y-hump(v)*(9+i%5*3), i%3 ? '#7cc4f0' : '#e6f8ff', 1.2-v, 1, i%3 ? 2 : 1); }
   else if(kind==='coil') for(let i=0;i<6;i++){ const v = (q-.1)/.6; if(v>0 && v<1) dot(x+(i%2?1:-1)*(10+v*(3+i*2)), y-hump(v)*(4+i%3*3), i%2 ? c1 : c2, 1-v, 2, 1); } }
 // Night is from nine in the evening until six. It sleeps then, unless you just woke it.
-const BEDTIME = { from:21, to:6, awake:45000 }, nightNow = () => { const h = new Date().getHours(); return h>=BEDTIME.from || h<BEDTIME.to; };
+const BEDTIME = { from:21, to:6, awake:45000 }, nightNow = () => { const h = new Date().getHours(); return R && awayOn(R.today) || h>=BEDTIME.from || h<BEDTIME.to; };
 const sleepPose = s => ({ grow:-6+Math.round(Math.sin(s*1.3)*1.4), wide:3, shut:true });
 const drawZ = (dot, x, y, s) => { for(let j=0;j<2;j++){ const p = (s/3.4+j/2)%1, zx = x+p*9, zy = y-p*15, a = Math.min(1,p*5,(1-p)*3); for(const [i,k,w] of [[0,0,4],[2,1,1],[1,2,1],[0,3,4]]) dot(zx+i, zy+k, '#f2ead6', a, w, 1); } };
 
