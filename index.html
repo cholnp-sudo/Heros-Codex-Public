@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aP2ti+Hgmw6+oQIni94tPIDWu/sOlIaNaH2M5ssqkl4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gKykeN33mZfUzzu7cvf3g2DY08wcLRB02/TI+B0bn+U='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -744,6 +744,8 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .embertag{left:0;top:0;padding:8px}
 .embertag b{color:#ffe9a0}.embertag em{padding-left:8px;border-left:1px solid rgba(217,173,85,.4);font-style:normal;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
 .bosstag{left:62%;top:8px;transform:translateX(-50%);justify-content:center;padding:0 0 16px}
+/* When the app opens, the camp is drawn a moment after the page. What hangs over a place in it waits for that. */
+.campwrap:has(.campslot:empty) :is(.bosstag,.firebtn){visibility:hidden}
 .bosstag small{display:block;font-size:11px;line-height:12px;color:var(--gold)}.bosstag .tag2:has(small){height:36px;line-height:15px;text-align:left}
 .bosstag .pxi{color:var(--red-hi)}
 .bosstag .hpslot{width:54px;height:6px}.bosstag .bar{height:6px;background:#2a100c;border:1px solid #0d0807}.bosstag .bar::after{display:none}.bosstag .bar>i{background:linear-gradient(#ff8a6a 50%,#d8351f 50%)}
@@ -1093,7 +1095,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1435';
+const APP_VERSION = '2026.12.24-1529';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -9997,7 +9999,11 @@ const Camp = (()=>{
   function start(){ if(!running && cv.isConnected && seen){ if(STILL.matches) return draw(performance.now()); running = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);
   window.addEventListener('resize', ()=>mount());
-  function mount(){
+  // Drawing the camp is most of the work of opening the app, so then the page shows first and the camp follows a moment later. Whatever needs the camp before that draws it at once.
+  let opening = true, due = false; setTimeout(()=>{ opening = false; }, 0);
+  const drawNow = () => { if(due){ due = false; paint(); } }, withCamp = f => (...a) => { drawNow(); return f(...a); };
+  function mount(){ if(!opening) return due ? drawNow() : paint(); due = true; requestAnimationFrame(()=>setTimeout(drawNow, 0)); setTimeout(drawNow, 300); }   // no picture comes round while the app is hidden, hence the second one
+  function paint(){
     const slot = $('#campslot'); if(!slot) return; if(cv.parentNode!==slot) slot.appendChild(cv);
     const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
     const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
@@ -10033,7 +10039,7 @@ const Camp = (()=>{
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
-  return { SIGN, SIGNC, resting:()=>dozing, mount, view, cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop };
+  return { SIGN, SIGNC, resting:()=>dozing, mount, view, ...Object.fromEntries(Object.entries({ cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop }).map(([k,f])=>[k, withCamp(f)])) };
 })();
 
 /* ============ The arena: the battle on the Boss tab ============ */
@@ -11433,6 +11439,47 @@ function resetSheet(){
     root.querySelector('#f-yes').onclick = ()=>{ resetProgress(); save(); renewCopy(); R = compute(); dataDirty = false; viewDate = R.today; closeSheet(); render(); };
   });
 }
+/* ============ Opening from the saved copy, and updates ============ */
+// sw.js opens the app from the copy on this phone when nothing is in doubt. It goes by two notes kept beside that copy: 'opened' (this version started properly here) and 'newest' (the site has nothing newer).
+const SITE = location.protocol==='https:' && !DEMO, shelf = v => 'hcp-'+v, notes = {};
+async function note(name){
+  if(!SITE || !window.caches) return; if(name) notes[name] = Date.now();
+  try{ if(!await caches.has(shelf(APP_VERSION))) return; const c = await caches.open(shelf(APP_VERSION)); for(const n in notes) await c.put('./'+n, new Response(String(notes[n]))); }catch(e){}
+}
+// Reload by itself at most once every 10 minutes for the same version, in case the site is still handing out the old page.
+function mayReload(v){
+  let last = {}; try{ last = JSON.parse(sessionStorage.getItem('hcp-tried') || '{}'); }catch(e){}
+  if(last.v === v && Date.now()-last.at < 6e5) return false;
+  try{ sessionStorage.setItem('hcp-tried', JSON.stringify({ v, at:Date.now() })); }catch(e){ return false; }
+  return true;
+}
+let touched = false, ready = '', leftAt = 0;   // ready: a newer version that is on this phone and opens next
+if(SITE) for(const ev of ['pointerdown','keydown','wheel']) addEventListener(ev, ()=>{ touched = true; }, { capture:true, passive:true });
+const idle = () => !typing() && !$('.yearbook');
+// Brings a newer version to this phone in the background. True once it is here and sw.js has accepted it.
+async function fetchUpdate(v){
+  const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if(!r) return true;   // nothing saved on this device: reloading asks the site anyway
+  await r.update(); const w = r.installing || r.waiting;
+  if(w) await new Promise(done=>{ const look = ()=>{ if(w.state==='activated' || w.state==='redundant') done(); }; w.addEventListener('statechange', look); look(); setTimeout(done, 65000); });
+  return caches.has(shelf(v));
+}
+// Ask the site which version is live. A newer one takes over by itself only while nothing has been touched. Otherwise it opens the next time, or when you come back to the app.
+function checkForUpdate(manual){
+  if(!SITE){ if(manual) toast('Updates','Updates only apply to the installed app.','shield'); return; }
+  fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r=>r.json()).then(async v=>{
+    if(!v || !v.version) return;
+    if(v.version===APP_VERSION){ note('newest'); if(manual) toast('Up to date', 'You have the newest version ('+APP_VERSION+').', 'shield'); return; }
+    if(manual) toast('Updating','Loading the newest version\u2026','star');
+    const here = await fetchUpdate(v.version).catch(()=>false);
+    if(!here){ if(manual) toast('Not ready yet','The new version hasn\u2019t arrived complete. This one keeps working, so try again later.','shield'); return; }
+    if(manual || (!touched && idle() && mayReload(v.version))) location.reload(); else ready = v.version;
+  }).catch(()=>{ if(manual) toast('Offline','Couldn\u2019t reach the server. Try again with a connection.','cloud'); });
+}
+// Back in the app after more than a minute: the newer version may open now. Shorter trips, such as picking a photo, are never interrupted. True when it is about to open.
+function cameBack(){
+  if(Date.now()-leftAt < 6e4) return false; touched = false;
+  if(!ready || !idle() || !mayReload(ready)) return false; location.reload(); return true;
+}
 /* ============ Events ============ */
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
@@ -11527,31 +11574,11 @@ function newDay(){
   if(R.today === todayKey()) return false;
   const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); return true;
 }
-// Reload by itself at most once every 10 minutes for the same version, in case the site is still handing out the old page.
-function mayReload(v){
-  let last = {}; try{ last = JSON.parse(sessionStorage.getItem('hcp-tried') || '{}'); }catch(e){}
-  if(last.v === v && Date.now()-last.at < 6e5) return false;
-  try{ sessionStorage.setItem('hcp-tried', JSON.stringify({ v, at:Date.now() })); }catch(e){ return false; }
-  return true;
-}
-// Ask the server which version is live; reload into it if this copy is older.
-function checkForUpdate(manual){
-  if(DEMO || location.protocol!=='https:'){ if(manual) toast('Updates','Updates only apply to the installed app.','shield'); return; }
-  fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r=>r.json()).then(v=>{
-    if(v && v.version && v.version !== APP_VERSION){
-      if(manual || (!document.getElementById('sheet') && !$('.yearbook') && mayReload(v.version))){
-        toast('Updating','Loading the newest version\u2026','star');
-        const go = ()=>setTimeout(()=>location.reload(), 600);
-        if(navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r ? r.update().then(go, go) : go(), go); else go();
-      }
-    } else if(manual) toast('Up to date', 'You have the newest version ('+APP_VERSION+').', 'shield');
-  }).catch(()=>{ if(manual) toast('Offline','Couldn\u2019t reach the server. Try again with a connection.','cloud'); });
-}
 const typing = () => !!$('#sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
 function startApp(){
   opened = true;
   setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return;
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible'){ leftAt = Date.now(); return; } if(cameBack()) return;
     if(!adoptOtherWindow() && !newDay() && view==='today'){ showPile(); showTrip(); }
     checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
   window.addEventListener('online', ()=>hideCards());
@@ -11560,11 +11587,11 @@ function startApp(){
   if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }
   setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
-if(openSave()) startApp(); else rescueScreen();
+if(openSave()){ startApp(); note('opened'); } else rescueScreen();
 setTimeout(()=>checkForUpdate(false), 1500);
 if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
 window.__HL = { compute:()=>R, buildCard, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
