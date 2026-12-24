@@ -2,7 +2,7 @@
 
 What is live, what may come next, and what was decided. Kept here so any session, on any computer, can pick up from it. Update it when a feature goes live or the owner decides something. No personal details: this file is public.
 
-**Where this version stands:** nobody is using it yet, and it isn't on an iPhone yet (as of December 2026). The owner starts using it in the new year, 2027: from then on there is real progress to protect. Bold changes are fine and nobody's progress is at stake. Keep older saves opening anyway, since that is cheap. Test on a real iPhone before inviting people.
+**Where this version stands:** the owner has tried it on a phone and it works (December 2026). Nobody uses it for real yet. The owner starts using it in the new year, 2027: from then on there is real progress to protect. Bold changes are fine and nobody's progress is at stake. Keep older saves opening anyway, since that is cheap. Try new sound and movement on a real phone before inviting people.
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
@@ -53,14 +53,20 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - Money sits under Self-Concept (owner's choice), since there is no money skill.
   - Left out on purpose: weighing yourself, counting calories and no-spend days. They easily turn into guilt.
 
+- **Calmer screens** (asked for by the owner; on a branch until the owner puts it online):
+  - Every pop-up has an X in the corner, and its rules sit behind "How it works". Long lists fold, one open at a time: skills on the quest form, relic gear, the book of bosses, what is on display.
+  - The quest form starts with the name. A new quest asks for its skill instead of guessing one. Rare choices are under "More options".
+  - The Camp screen has two halves, Build and Places.
+  - The welcome has three short pages (name, companion, first quests), and a First steps card leads through the first days. It can be hidden and never comes back.
+  - Without a daily or weekly quest no boss comes. The camp, the Boss tab and the map now say so, and what starts the fight.
+- **Piano by the fire** (asked for by the owner, in the mood of calm exploring music in games): our own music, made up in code as it plays, with long rests, an echo, and slower and lower after dark. Music from real games can't be used: it belongs to its makers and this app is public.
+- **Fixed:** a building you tap now stretches together with its light and its flag.
+
 ## Next (the owner picks; one feature at a time)
-1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
+1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far). Pixel icons and the pop-up screens are done.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 3. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
-4. **Clean up the older, crowded screens.** Asked for by the owner: older screens and pop-ups that are very busy. First example: "Write your own quest" (62-quest-forms). Look through the others as well, and show before and after pictures.
-   - Ready-made quests are nested under their skill already, one open at a time (owner's idea, done with the new quest ideas).
-   - "Skill it trains" on the new daily quest screen: nest the skills the same way, each with its own icon (owner's idea). Nesting is welcome on other long lists too.
-   - Check that every icon on these screens is drawn at its right size, in steps of 5.333px (see 11-icons and 06-layout), so the pixels stay sharp.
+4. **Shields and the Decorate button.** They nearly touch in the bottom right corner of the camp. Three answers were drawn for the owner: hang the shields a little higher (suggested), move the brush under the companion's name, or drop the brush, since Decorate is also on the Camp screen. The owner picks.
 5. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
 
 ## Every now and then: optimization

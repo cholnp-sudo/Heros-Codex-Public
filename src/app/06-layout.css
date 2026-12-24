@@ -176,7 +176,7 @@ button.fighter:active{transform:translateY(2px)}
 @media (prefers-reduced-motion:reduce){.paper{transition:none}}
 .foe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foe span{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:1px solid var(--line-hi);border-left:4px solid rgb(var(--abr));background:var(--inset);font-size:14px;line-height:1.25;text-align:left}.foe small{color:var(--muted);font-size:12px}.foe .weak small{color:var(--gold)}
 .slots>button{cursor:pointer}.finds [disabled]{opacity:.45}
-.bookplace{display:grid;gap:8px;margin-top:4px}.bookplace+.bookplace{margin-top:16px}.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;justify-items:center;padding:8px 4px;border:1px solid var(--line);background:var(--inset)}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;justify-items:center;padding:8px 4px;border:1px solid var(--line);background:var(--inset)}
 /* Feats of strength: the chest landing, its opening, and the haul in the tent */
 @keyframes thump{20%{transform:translateY(4px)}45%{transform:translateY(-3px)}70%{transform:translateY(1px)}}.campcv.thump{animation:thump .32s ease-out}
 .celebrate.k-feat{background:radial-gradient(circle at 50% 42%,rgba(40,46,112,.96),rgba(5,4,12,.98) 72%)}

@@ -38,17 +38,17 @@ const beatenText = id => R.boss.wins[id]>1 ? `Beaten ${R.boss.wins[id]} times` :
 function bookHTML(X){
   const at = state.trail.at, known = STOPS.filter(p=>state.trail.found[p.id]).sort((a,b)=>(b.id===at)-(a.id===at)), far = BOSSES.filter(b=>!state.trail.found[b.place]);
   const tile = b => `<button type="button" class="got" data-page="${b.id}">${bossArt(b.id, 48)}<span>${b.name}</span><small>${beatenText(b.id)}</small></button>`;
-  const group = (name, L, shapes) => { const won = L.filter(b=>X.wins[b.id]), rest = L.filter(b=>!X.wins[b.id]); return `<div class="bookplace"><small class="ptag">${name} · ${won.length} of ${L.length} beaten</small>${won.length ? `<div class="finds">${won.map(tile).join('')}</div>` : ''}${shapes && rest.length ? `<div class="shapes" role="img" aria-label="${rest.length} not beaten yet">${rest.map(b=>bossArt(b.id, 48, true)).join('')}</div>` : ''}</div>`; };
-  return known.map(p=>group(p.name, BOSSES.filter(b=>b.place===p.id), true)).join('') + (far.length ? group('Further along the trail', far) : '');
+  const group = (name, L, shapes, open) => { const won = L.filter(b=>X.wins[b.id]), rest = L.filter(b=>!X.wins[b.id]); return `<details class="unfold bookplace" ${open?'open':''}><summary><b>${name}</b><span class="num">${won.length} of ${L.length}</span>${svg('right')}</summary><div class="unfolded">${won.length ? `<div class="finds">${won.map(tile).join('')}</div>` : ''}${shapes && rest.length ? `<div class="shapes" role="img" aria-label="${rest.length} not beaten yet">${rest.map(b=>bossArt(b.id, 48, true)).join('')}</div>` : ''}${won.length || shapes ? '' : '<p class="hint">None beaten yet.</p>'}</div></details>`; };
+  return known.map(p=>group(p.name, BOSSES.filter(b=>b.place===p.id), true, p.id===at && !bountyNow())).join('') + (far.length ? group('Further along the trail', far) : '');
 }
 function boardSheet(){
   const X = R.boss, c = bountyNow(), got = BOSSES.filter(b=>X.wins[b.id]).length;
   openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? `Who comes ${whenDay(X.nextDay)}?` : 'Who will you fight next?' : onRoad() ? 'Nobody out here' : cleared(state.trail.at) ? 'Peace and quiet' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
-    <p class="hint" style="margin:0">${c ? `${c.board.length>1 ? 'Every boss here would have the same health, so pick one whose weakness suits your quests.' : 'This is the last one left in this place.'} ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : restHint() || 'They go up once this fight is over.'}</p>
-    <p class="hint" style="margin:0">${onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at)}</p>${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
+    <p class="hint" style="margin:0">${c ? c.board.length>1 ? 'Pick one whose weakness suits your quests.' : 'This is the last one left in this place.' : restHint() || 'They go up once this fight is over.'}</p>
+    ${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
-    <div class="field"><label>Book of bosses · ${got} of ${BOSSES.length}</label>${bookHTML(X)}
-      <span class="hint">${got ? 'Tap a boss to visit it.' : 'Every boss you beat gets a page here.'}</span></div>
+    <div class="field book120">${lrow('Book of bosses', '', `${got} of ${BOSSES.length} beaten`)}${bookHTML(X)}</div>
+    ${how(c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at), 'Every boss you beat gets a page in the book. Tap one there to visit it.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
     root.querySelectorAll('[data-fight]').forEach(el=>el.onclick = ()=>chooseBoss(el.dataset.fight));

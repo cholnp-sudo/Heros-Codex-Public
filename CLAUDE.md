@@ -22,6 +22,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 |---|---|
 | 05-styles.css, 09-page.html | Styles and the empty page |
 | 06-layout.css | Camp dock, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
+| 07-sheets.css | Styles for the pop-ups: X, save bar, folds, switches, welcome, First steps |
 | 10-basics.js | `RULES`, dates, `esc`, `fmt` |
 | 11-icons.js | `ICONS`: every icon as a 16x16 grid with light and dark tones; `svg(name)` draws one in the text colour around it. Sizes are in 06, in steps of 5.333px |
 | 15-companion-colours.js, 16-boss-art.js | `SPR`: the colours of every companion and boss, and how a shiny one changes; portrait frames |
@@ -43,7 +44,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
 | 24-trips.js | Expeditions, supplies, `FINDS` decorations (all of them) |
 | 24-finds-more.js | `MORE_FINDS`: the decorations by place, season and the moving ones. `canFind()` says what a trip can bring home now, `decoSpots()` where each stands in the camp, `seasonOf(month)` |
-| 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
+| 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`). `lurking()`: the boss that waits because there is no daily or weekly quest yet |
 | 25-bounty.js | The bounty board, and `bookHTML()`, the book of bosses by place: `makeBoard()` picks up to three posters a week from the bosses who live where the camp is and are not beaten yet (each is beaten once; `R.boss.cleared` lists the places where all are) (saved with the fight, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` (with its `place`, `weak` and `firm`) and `MOTES` (25), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose material it leaves. It fights in front of its own place unless it has scenery in `LAND` (56) |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty, kept between the limits in `ALLY_FAIR`. Added up in `bossHits()` (25). `setParty()` works out inside `compute()` which two join the leader; `state.boss.party` keeps it by day |
 | 26-relics.js | Relic gear: `GEAR` pieces and the material (`ore`) each needs, `RELIC` costs, forge screen, the stand by the fire. `gearLv(id, day)` gives a piece's level; material is counted from boss wins (`relics()`) |
@@ -69,13 +70,16 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 55-items-places.js, 55-items-seasons.js | `DECO_ART`: drawings of `MORE_FINDS`, about 24 wide and at most 33 high. A moving one gets `q` from 0 to 1 and must end where it began; `drawMovers()` in 55-scene shows its `MOVE_STEPS` steps |
 | 55-items.js | `ITEMS({ id }, step)`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a line in 24 and a drawing here or in the two files above |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the top corners (`cornersHTML()`), the campfire canvas (`Camp`), sparks, sound, celebrations. In `Camp`, `AT` says where each place stands (132 art pixels high); `whatAt()` says what a tap hit, `poke()` makes it answer |
-| 58-hearth.js | `Hearth`: the campfire crackle and tune on the Quests page, made in code. `sync()` starts or stops it. Switch: `state.settings.hearth`, and sound must be on |
+| 58-hearth.js | `Hearth`: the campfire crackle and piano on the Quests page, made in code. `CHORDS` is where the piano may wander, `note()` works out one string, `phrase()` plays a few notes and says when the next ones come. `sync()` starts or stops it. Switch: `state.settings.hearth`, and sound must be on |
 | 57-tent.js | `Tent`: the picture inside the tent. `whatAt()` says what a tap hit |
 | 59-camp-places.js | `PLACES`: what each place in the camp opens. `campSigns()` says which have something waiting. The Decorate screen: decorations can't be tapped in the scene, and at most `MAX_DECO` stand there. `state.look` keeps what was already seen |
 | 56-arena.js | `Arena`: the battle on the Boss tab. `LAND` holds each boss's scenery, `step()` how each kind moves in, `effect()` what it throws |
 | 60-changes.js | `mutate()`, ticking quests |
 | 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it, folded by skill with one open at a time. Ask the owner before changing the list |
-| 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset, welcome |
+| 61-sheets.js | Parts of every pop-up: `openSheet()` (adds the X), `how()` for the rules, `lrow()`, `switchRow()`, `oneOpen()` for folds, icon and ability pickers. Use these for new screens |
+| 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset |
+| 66-first-steps.js | The First steps card: `GUIDE`, worked out from the save. `state.guide.off`: the day it was done or hidden |
+| 67-welcome.js | The welcome: name, companion, first quests (`WELCOME_IDEAS`, all from `IDEAS`) |
 | 80-events.js | One click handler for every `data-act`, midnight, updates, start |
 
 ## How it fits together
