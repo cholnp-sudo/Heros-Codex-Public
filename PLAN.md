@@ -103,7 +103,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - Tried: 16 ways it can go wrong (`tests/updates.py`), moving from the version before, and going back to it. The owner tried it on an iPhone and it works.
   - Left out: making the code smaller (saves about 12%), keeping the drawings in files of their own (they could go missing offline), and going back to an older version after a crash (it could drop things a newer one had added).
 - **Titles that come with a feat** (live since 2026-12-24). Each of the 40 feats gives a title of its own, approved by the owner; the list is in `FEATS.md`. It shows when the chest opens, with a button to wear it. Later it can be picked on the Hero tab or from the item in the tent. A feat you haven't done yet says which title it brings. They work for chests opened before, and don't count for the achievements for 5, 10 and 15 titles.
-- **Look and layout, round two, first step** (built, not online yet; the owner has yet to look at it).
+- **Look and layout, round two, first step** (live since 2026-12-24).
   - **The Hero tab opens with your hero** instead of a form: the place where you camp, your portrait, your companion moving beside you, title, level, the six pieces of gear and three numbers. Name, portrait and title are behind an Edit button.
   - **The Skills tab is one list.** The headings for each ability are gone, each row says its ability in its colour, and tapping an ability lights up its skills. The hero's name and level are no longer repeated there.
 
