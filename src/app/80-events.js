@@ -75,9 +75,6 @@ document.addEventListener('click', e=>{
   else if(a==='skills-back'){ skillView = null; render(); }
   else if(a==='title'){ state.profile.title = id; save(); render(); }
   else if(a==='edit-task') taskSheet(id);
-  else if(a==='new-task') taskSheet(null);
-  else if(a==='new-side') taskSheet(null, 'side');
-  else if(a==='new-weekly') taskSheet(null, 'weekly');
   else if(a==='new-daily') taskSheet(null, 'daily');
   else if(a==='ideas') ideasSheet(id);
   else if(a==='side-undo'){ const k = R.sideDone[id]; if(k) mutate(()=>{ const e = state.log[k]; if(e){ delete e[id]; if(!Object.keys(e).length) delete state.log[k]; } }); }

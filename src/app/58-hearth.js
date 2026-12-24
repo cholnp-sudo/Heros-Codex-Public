@@ -1,6 +1,6 @@
-/* ============ The hearth: a crackling fire and a quiet piano on the Quests page ============ */
+/* ============ The hearth: a crackling fire and a quiet piano that follow you around the app ============ */
 // Everything is made in code, like the other sounds: no recordings, so nothing to license or download, and it works offline.
-// It plays only while the Quests page is on screen, and only with sound on in Settings (it has a switch of its own there). A phone allows sound after the first tap, so it starts then.
+// It plays while the app is on screen, and only with sound on in Settings (it has a switch of its own there). One piece goes on through every page; only the room around it changes: see MOODS. A phone allows sound after the first tap, so it starts then.
 // The fire is worked out once as FIRE_S seconds that loop without a seam. The piano is our own piece: 32 bars, about three minutes, written so that the last bar leads into the first. It goes round without an end, a little different each time. After dark it plays slower and lower.
 const FIRE_S = 14, HEARTH_VOL = .8;
 const hearthOn = () => soundOn() && state.settings.hearth !== false;
@@ -33,6 +33,19 @@ const Hearth = (()=>{
     let knock = 0; for(let i=0;i<sr*.05;i++){ knock += ((Math.random()*2-1)-knock)*.07; d[i] += knock*.16*Math.exp(-i/(sr*.011)); }
     for(let i=0;i<120;i++) d[i] *= i/120; for(let i=0;i<sr;i++) d[n-1-i] *= i/sr; return strings[m] = b; }
   function play(ctx, out, t, m, loud){ const s = ctx.createBufferSource(), v = ctx.createGain(), soft = ctx.createBiquadFilter(); s.buffer = note(ctx, m); soft.type = 'lowpass'; soft.frequency.value = 900+loud*9000; v.gain.value = loud; let to = v; if(ctx.createStereoPanner){ to = ctx.createStereoPanner(); to.pan.value = Math.max(-.45, Math.min(.45, (m-62)/50)); v.connect(to); } s.connect(soft).connect(v); to.connect(out); s.start(t); }
+  // How each place sounds. veil: how much of the fire's brightness gets through. tune, fire, all: how loud. war: the drums of a boss fight.
+  const MOODS = { camp:{ all:1, tune:1.9, fire:.55, veil:20000, war:0 }, tent:{ all:1, tune:2.15, fire:.75, veil:480, war:0 }, fight:{ all:1, tune:1.7, fire:.2, veil:3000, war:1 }, away:{ all:.5, tune:1.9, fire:.25, veil:2500, war:0 } };
+  const moodNow = () => view==='trophies' ? 'tent' : view==='boss' ? (R.boss.def && !R.boss.dead ? 'fight' : 'camp') : view==='today' ? 'camp' : 'away';
+  function moodTo(L, name, s = 1.6){ if(L.mood===name) return; L.mood = name; const M = MOODS[name], t = L.main.context.currentTime, go = (p, v) => { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t+s); }; go(L.main.gain, L.vol*M.all); go(L.tune.gain, M.tune); go(L.fire.gain, M.fire); go(L.war.gain, M.war); go(L.veil.frequency, M.veil); }
+  // The fight: a deep drum, and low strings that press on under the same tune. [eighth, loudness] in each bar. Both are worked out once and kept.
+  const DRUMS = [[0,1],[1.5,.4],[2,.55],[4,.85],[5.5,.4],[6,.6],[7,.35]], PRESS = [0,1,2,3,4,5,6,7], kept = {};
+  function made(ctx, id, len, f){ if(kept[id]) return kept[id]; const sr = 24000, n = Math.round(sr*len), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0); f(d, sr, n); for(let i=0;i<400;i++) d[n-1-i] *= i/400; return kept[id] = b; }
+  const drum = ctx => made(ctx, 'drum', 1.3, (d, sr) => { let p = 0, k = 0; for(let i=0;i<d.length;i++){ const t = i/sr; p += 2*Math.PI*(58+75*Math.exp(-t*28))/sr; k += ((Math.random()*2-1)-k)*.12; d[i] = Math.min(1,i/40)*(Math.sin(p)*Math.exp(-t*4.2)*.75+Math.sin(p*2.02)*Math.exp(-t*9)*.3+k*1.3*Math.exp(-t*26)); } });
+  const press = (ctx, m) => made(ctx, 'low'+m, .6, (d, sr) => { const f = hz(m); for(let k=1;k<=9;k++) for(let i=0;i<d.length;i++) d[i] += Math.sin(2*Math.PI*f*k*i/sr+k)*.32/k*Math.exp(-(k-1)*.16); for(let i=0;i<d.length;i++) d[i] *= Math.min(1,i/500)*Math.exp(-i/sr*7.5); });
+  const strike = (ctx, out, b, t, loud) => { const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = b; v.gain.value = loud; s.connect(v).connect(out); s.start(t); };
+  // Every hit that falls between two moments, on the beat of the bars the piano is playing. bars: the last few that were laid out.
+  let bars = [];
+  function battle(ctx, out, from, to){ for(const { t, len, low } of bars){ const at = e => t+e*len/8, due = e => at(e)>=from && at(e)<to; for(const [e, loud] of DRUMS) if(due(e)) strike(ctx, out, drum(ctx), at(e), loud*.5); for(const e of PRESS) if(due(e)) strike(ctx, out, press(ctx, low[0]+(e%4===3 ? 19 : 12)), at(e), e%2 ? .13 : .2); } }
   let bed = null, live = null, timer = 0, touched = false, bar = 0, hall = null;
   // A held chord under the piano, like strings far away. It swells slowly and is still fading when the next one is already there, so the music never falls silent.
   function hold(ctx, out, t, notes, len){
@@ -40,7 +53,7 @@ const Hearth = (()=>{
     notes.forEach((m,i)=>{ for(const off of [-1.6,1.6]){ const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m+(m<45 ? 12 : 0)); o.detune.value = off*(2+i); o.connect(soft); o.start(t); o.stop(t+len*1.5+.05); } }); }
   // One bar, and how many seconds until the next.
   function phrase(ctx, out, t, hour = new Date().getHours(), live){   // live: the notes are worked out one at a time, so the screen never stutters
-    let asked = 0; const night = hour<7 || hour>=20, len = BAR_S*(night ? 1.25 : 1), n = bar%SONG.length, [low, tune] = SONG[n], again = bar>=SONG.length || n>=16; bar++;
+    let asked = 0; const night = hour<7 || hour>=20, len = BAR_S*(night ? 1.25 : 1), n = bar%SONG.length, [low, tune] = SONG[n], again = bar>=SONG.length || n>=16; bar++; bars = [...bars.slice(-2), { t, len, low }];
     const hit = (eighth, m, loud) => { const when = Math.max(0, eighth*len/8+between(-.03,.03)), go = ()=>play(ctx, out, t+when, m, loud*between(.86,1.1)); live ? setTimeout(go, 60*asked++) : go(); };
     hold(ctx, out, t, low, len);
     // left hand: up through the chord and back, so something is always moving
@@ -52,14 +65,16 @@ const Hearth = (()=>{
   function valley(ctx){ if(hall) return hall; const sr = ctx.sampleRate, n = Math.floor(sr*3.2), b = ctx.createBuffer(2, n, sr); for(let c=0;c<2;c++){ const d = b.getChannelData(c); let f = 0; for(let i=0;i<n;i++){ const q = i/n; f += ((Math.random()*2-1)-f)*(.5-.42*q); d[i] = f*Math.exp(-q*5.2)*Math.min(1,i/(sr*.03)); } } return hall = b; }
   // Fire and piano meet here. The piano also goes out into the valley and comes back softly.
   function room(ctx, vol){
-    const main = ctx.createGain(), tune = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(), fire = ctx.createGain(), src = ctx.createBufferSource(); main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
-    tune.gain.value = 1.9; fire.gain.value = .55; far.buffer = valley(ctx); back.gain.value = .55; tune.connect(main); tune.connect(far); far.connect(back); back.connect(main); bed = bed || fireBuffer(ctx); src.buffer = bed; src.loop = true; src.connect(fire); fire.connect(main); src.start(ctx.currentTime, Math.random()*FIRE_S); main.connect(ctx.destination); return { main, tune, src, fire }; }
+    const main = ctx.createGain(), tune = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(), fire = ctx.createGain(), src = ctx.createBufferSource(), veil = ctx.createBiquadFilter(), war = ctx.createGain(); main.gain.value = 0; main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
+    tune.gain.value = MOODS.camp.tune; fire.gain.value = MOODS.camp.fire; veil.type = 'lowpass'; veil.Q.value = -3; veil.frequency.value = MOODS.camp.veil; war.gain.value = 0; war.connect(main); far.buffer = valley(ctx); back.gain.value = .55; tune.connect(main); tune.connect(far); far.connect(back); back.connect(main); bed = bed || fireBuffer(ctx); src.buffer = bed; src.loop = true; src.connect(veil); veil.connect(fire); fire.connect(main); src.start(ctx.currentTime, Math.random()*FIRE_S); main.connect(ctx.destination); return { main, tune, src, fire, veil, war, vol, mood:'camp' }; }
+  // While a fight is on, the hits of the next moment are laid out, each once.
+  let drummed = 0; function drums(){ if(!live || live.mood!=='fight') return; const ctx = live.main.context, from = Math.max(drummed, ctx.currentTime+.06), to = ctx.currentTime+1.6; if(to>from){ battle(ctx, live.war, from, to); drummed = to; } }
   function start(){
-    const ctx = soundRoom(); if(!ctx) return; live = room(ctx, HEARTH_VOL); bar = [0,8,24][Math.floor(Math.random()*3)]; const mine = live; let next = ctx.currentTime+2.5;
-    const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1.8){ next = Math.max(next, ctx.currentTime+.8); next += phrase(ctx, mine.tune, next, undefined, true); } timer = setTimeout(ahead, 700); }; ahead(); }
-  function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : 2.4; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); }
+    const ctx = soundRoom(); if(!ctx) return; live = room(ctx, HEARTH_VOL); moodTo(live, moodNow(), 2); bars = []; drummed = 0; bar = [0,8,24][Math.floor(Math.random()*3)]; const mine = live; let next = ctx.currentTime+2.5;
+    const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1.8){ next = Math.max(next, ctx.currentTime+.8); next += phrase(ctx, mine.tune, next, undefined, true); } drums(); timer = setTimeout(ahead, 700); }; ahead(); }
+  function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : 2.4; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); quietSoon(fast ? 400 : undefined); }
   // Called on every redraw and tap: starts or stops when that is what should happen, and otherwise does nothing.
-  function sync(){ const want = touched && view==='today' && document.visibilityState==='visible' && hearthOn(); try{ if(want && !live) start(); else if(!want && live) stop(document.visibilityState!=='visible'); else if(live && audio.state!=='running') audio.resume(); }catch(e){} }
-  document.addEventListener('click', ()=>{ touched = true; setTimeout(sync, 0); }); document.addEventListener('visibilitychange', sync);
-  return { sync, playing:()=>!!live, room, phrase, bars:SONG.length, seek:n=>{ bar = n; } };
+  function sync(){ const want = touched && document.visibilityState==='visible' && hearthOn(); try{ if(want && !live) start(); else if(!want && live) stop(document.visibilityState!=='visible'); else if(live){ if(audio.state!=='running') audio.resume(); moodTo(live, moodNow()); drums(); } }catch(e){} }
+  document.addEventListener('click', ()=>{ touched = true; setTimeout(sync, 0); }); document.addEventListener('visibilitychange', ()=>{ sync(); if(audio && document.visibilityState!=='visible') quietSoon(400); });
+  return { sync, playing:()=>!!live, mood:()=>live ? live.mood : '', awake:()=>!!audio && audio.state==='running', room, phrase, battle, moodTo, bars:SONG.length, seek:n=>{ bar = n; } };
 })();

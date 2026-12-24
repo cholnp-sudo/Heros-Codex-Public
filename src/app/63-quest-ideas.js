@@ -18,11 +18,11 @@ const IDEAS = (()=>{
       weekly:[['Share something you made','quick'],['Follow a tutorial','medium'],['Work on a long project','big']],
       side:[['Finish a creative project','big'],['Make a gift by hand','medium'],['Learn a whole song','big'],['Fill a sketchbook or notebook','big']] },
     hygiene: {
-      daily:[['Brush and floss','quick'],['Take medication','quick'],['Shower','quick'],['Skincare','quick'],['Put on sunscreen','quick'],['Make the bed','quick'],['Wash the dishes','quick'],['Tidy up for 10 minutes','quick']],
+      daily:[['Brush and floss','quick'],['Shower','quick'],['Skincare','quick'],['Put on sunscreen','quick'],['Make the bed','quick'],['Wash the dishes','quick'],['Tidy up for 10 minutes','quick']],
       weekly:[['Deep clean your space','big'],['Do the laundry','medium'],['Clean the bathroom','medium'],['Change the sheets','quick'],['Clear out the fridge','quick'],['Water the plants','quick']],
       side:[['Book a dentist visit','quick'],['Swap your toothbrush','quick',again],['Clear out one messy drawer','quick',again],['Sort out your wardrobe','medium']] },
     health: {
-      daily:[['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Eat beans or whole grains','quick'],['No caffeine after lunch','quick'],['Get outside for 15 minutes','medium'],['Wind down for 30 minutes before bed','medium'],['Go to bed on time','quick'],['Get up at your usual time','quick']],
+      daily:[['Take medication','quick'],['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Eat beans or whole grains','quick'],['No caffeine after lunch','quick'],['Get outside for 15 minutes','medium'],['Wind down for 30 minutes before bed','medium'],['Go to bed on time','quick'],['Get up at your usual time','quick']],
       weekly:[['Cook a healthy meal','big'],['Prepare meals for the week','big'],['Spend two hours in nature','big']],
       side:[['Book a check-up','quick'],['Book an eye test','quick'],['Get your vaccines up to date','quick'],['Learn three healthy recipes','big']] },
     intellect: {
@@ -60,7 +60,7 @@ function ideasSheet(kind){
   openSheet(`<h2>Quest ideas</h2><p class="hint" style="margin:0">Tap a skill to see its ideas and tick the ones you like. Three or four is plenty to begin with, and you can add more any day.</p>
     <div class="seg seg3">${IDEA_KINDS.map(([k,l])=>`<button type="button" data-kind="${k}">${l}</button>`).join('')}</div>
     <div class="ideas" id="f-ideas"></div>
-    <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Write my own</button></div>`, root=>{
+    <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Custom Quest</button></div>`, root=>{
     const q = x=>root.querySelector(x), key = t => kind+'|'+t.name;
     const count = ()=>{ const n = picked.size; q('#f-addideas').disabled = !n; q('#f-addideas').textContent = n ? `Add ${n} quest${n===1?'':'s'}` : 'Pick a quest'; };
     const draw = ()=>{

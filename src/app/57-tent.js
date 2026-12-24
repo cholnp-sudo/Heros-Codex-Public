@@ -5,7 +5,7 @@
 const Tent = (()=>{
   const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, H = 194, EAVE = 44, FLOOR = 128, TABLE = 138, FPS = 12, { mix, css, ramp } = Scenery;
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas'); cv.className = 'campcv tentcv'; cv.style.height = H*Z+'px'; cv.setAttribute('aria-hidden','true');
-  let W = 0, last = 0, on = false, pal = null, spots = [], chapter = 0, flag = null, lights = [], shown = {};
+  let W = 0, last = 0, on = false, seen = true, pal = null, spots = [], chapter = 0, flag = null, lights = [], shown = {};
   const RED = [158,48,42], CREAM = [214,184,136], WOOD = [128,82,50], GOLD = [214,160,72], BLUE = [58,72,132], INK = '#1a0d10', DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16-.5);
   const tone = (T, v, x, y) => T[Math.max(0,Math.min(5,Math.floor(v*6+DITH[(y&3)*4+(x&3)]*.9)))], rnd = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
   const box = (b,x,y,w,h,c) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
@@ -107,8 +107,10 @@ const Tent = (()=>{
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
     if(chapter && inn(by('tale'),3)) return 'tale'; if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
-  function loop(t){ if(!cv.isConnected || STILL.matches){ on = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
-  function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); draw(performance.now()); if(!on && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
+  function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ on = false; return; } if(t-last < 1000/FPS-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, FPS); }
+  function start(){ if(!on && cv.isConnected && seen && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
+  if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);   // it rests once you scroll past it
+  function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); seen = true; draw(performance.now()); start(); }
   window.addEventListener('resize', ()=>{ if(cv.isConnected) mount(); });
   return { mount, whatAt };
 })();
