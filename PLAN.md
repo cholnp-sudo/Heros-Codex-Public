@@ -96,11 +96,19 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **In the tent and on its own page too** (owner's choice). It says hello when you come in or open its page, moves now and then in the tent, answers a tap on its page, and sleeps at night in both.
   - **Still retro:** the drawings are the same. Movement slides, doubles or drops whole rows of pixels.
 
+## Built, waiting for the owner to try it (not online yet)
+- **The app opens from the copy on the phone** (chosen by the owner, who asked for the safest way). It used to download itself, about half a megabyte, at every opening. On a test computer it now shows in under 0.2 seconds on any connection; before, it took 0.4 on good wifi, 5 on a weak signal, and stayed blank with a signal but no answer.
+  - **Any doubt, and it does what it always did: ask the site first.** The copy counts only if that version started properly on this phone the last time, and the site said within three days that there is nothing newer. It never waits longer than four seconds.
+  - **A version that is incomplete or broken is refused**, and the one that works stays. One that crashes while starting is replaced the first time the app opens after the fix, as before.
+  - **A new version takes over by itself only if nothing has been touched yet.** Otherwise it opens the next time, or on coming back after more than a minute.
+  - **The quests show first**, and the camp is drawn a moment later in its own space.
+  - Tried: 16 ways it can go wrong (`tests/updates.py`), moving from the version before, and going back to it. Still to try on a real iPhone.
+  - Left out: making the code smaller (saves about 12%), keeping the drawings in files of their own (they could go missing offline), and going back to an older version after a crash (it could drop things a newer one had added).
+
 ## Questions for the owner
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-- **The rest of the tune-up**: open from the saved copy instead of downloading the app each time. Needs extra care. The other parts are live.
 1. **Look and layout, round two.** The first version of companion movement is live. Pixel icons and the pop-up screens are done.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 3. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.

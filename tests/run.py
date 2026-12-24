@@ -1,12 +1,13 @@
 """Runs the tests, or takes a phone-sized picture of the sample app, in a Chrome without a window. Works on any computer with Python 3 and Chrome.
 
-  python3 tests/run.py                      all tests: prints one line, plus one for each failure
+  python3 tests/run.py                      all tests, and those of updates.py: prints one line for each, plus one for each failure
   python3 tests/run.py boss                 only tests with "boss" in the name
   python3 tests/run.py --part 1/3           a third of the tests: start 1/3, 2/3 and 3/3 at the same time to finish sooner
   python3 tests/run.py --shot out.png       the sample app's Quests tab
   python3 tests/run.py --shot out.png "[data-act=boss]" "#sheet [data-act=relics]"     after tapping these, in order
 """
 import functools, http.server, json, os, shutil, subprocess, sys, tempfile, threading, urllib.parse
+sys.dont_write_bytecode = True
 if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 done, result, taps = threading.Event(), [], []
@@ -63,5 +64,8 @@ def main():
         if result[0]: sys.exit(result[0])
         if not os.path.exists(shot): sys.exit('Chrome saved no picture.')
         print('Saved', shot); return
-    print(result[0]); sys.exit(0 if ' 0 failed' in result[0] and not result[0].startswith('0 passed') else 1)
-main()
+    print(result[0]); good = ' 0 failed' in result[0] and not result[0].startswith('0 passed')
+    if not args and not part:
+        import updates; good = updates.main() and good   # opening from the saved copy, and updates that go wrong
+    sys.exit(0 if good else 1)
+if __name__ == '__main__': main()

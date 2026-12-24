@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>Updates</title><body style="font:15px/1.5 system-ui"><script>
+// The cases for updates.py. Each opens the app in a frame, as a phone would, and tells its own little website what to do.
+const wait = ms => new Promise(r=>setTimeout(r, ms)), Q = new URLSearchParams(location.search), KEY = 'heros-codex-public-v1', DAY = 864e5;
+const eq = (a, b, what='') => { if(JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what} got ${JSON.stringify(a)}, expected ${JSON.stringify(b)}`); };
+const site = async x => (await fetch('/ctl', { method:'POST', body:JSON.stringify(x||{}) })).json();   // gives back which files were asked for since the last time
+const until = async (fn, what, ms=9000) => { const t = Date.now(); for(;;){ if(await fn()) return; if(Date.now()-t > ms) throw new Error('waited in vain: '+what); await wait(50); } };
+let f = null; const win = () => f.contentWindow, doc = () => f.contentDocument;
+// The version on the screen, with "blank" if nothing of the app shows.
+const shown = () => { const d = doc(), v = ([...d.scripts].map(s=>s.textContent).join('').match(/APP_VERSION = '([^']+)'/)||[])[1]; return v + (d.querySelector('#app main') ? '' : ' blank'); };
+async function open(path=''){ if(f) f.remove(); sessionStorage.clear(); f = document.createElement('iframe'); f.style.cssText = 'width:390px;height:844px;border:0'; f.src = '/app/'+path; document.body.append(f); const t = Date.now(); let on = false; f.onload = ()=>on = true; await until(()=>on, 'the page opens'); return Date.now()-t; }
+const shelf = async (v='v1') => await caches.has('hcp-'+v) ? caches.open('hcp-'+v) : null, noted = async (v, n) => { const c = await shelf(v); return !!c && !!await c.match('/app/'+n); };
+const settled = v => until(async()=>await noted(v,'opened') && await noted(v,'newest'), v+' is trusted'), becomes = v => until(()=>doc().readyState==='complete' && shown()===v, v+' takes over'), kept = async () => (await caches.keys()).sort();
+const setNewest = async at => (await shelf()).put('/app/newest', new Response(String(at)));
+const touch = () => doc().body.dispatchEvent(new (win().PointerEvent)('pointerdown', { bubbles:true }));
+const reopened = async (want, what) => { await open(); eq(shown(), want, what); };
+
+const CASES = {
+  async signal(){ await site(); await reopened('v1','trusted:'); eq((await site()).includes('index.html'), false, 'the page was downloaded again:'); await settled('v1');
+    await site({ silent:true }); const ms = await open(); eq([shown(), ms<1400], ['v1', true], `opened in ${ms} ms`); },
+  async doubt(){ await (await shelf()).delete('/app/opened'); await site({ silent:true }); const ms = await open(); eq([shown(), ms>1400, ms<6000], ['v1', true, true], `without an answer, after ${ms} ms`); await site({ silent:false });
+    await site(); await reopened('v1','with an answer:'); },
+  async update(){ await site({ publish:'v2' }); await reopened('v1','at first:'); await becomes('v2'); await settled('v2'); eq(await kept(), ['hcp-v2']); await site(); await reopened('v2','after that:'); eq((await site()).includes('index.html'), false, 'the page was downloaded again:'); },
+  async touched(){ await site({ publish:'v2' }); await open(); touch(); await until(()=>shelf('v2'), 'v2 arrives'); await wait(2500); eq(shown(), 'v1', 'it changed under your fingers:'); await reopened('v2','next time:'); },
+  async half(){ await site({ publish:'v2', only:['sw.js','version.json'] }); await reopened('v1',''); await wait(3000); eq([shown(), await kept()], ['v1', ['hcp-v1']]); await reopened('v1','again:');
+    await site({ publish:'v2' }); await open(); await becomes('v2'); },
+  async byhand(){ await refused('byhand'); },
+  async slip(){ await refused('slip'); },
+  async crash(){ await site({ publish:'crash' }); await open(); await becomes('v2 blank'); await wait(500); await reopened('v2 blank','before the fix:'); await site({ publish:'v3' }); await reopened('v3','the first time after the fix:'); },
+  async failsnow(){ localStorage.failsNow = 1; await reopened('v1 blank','it fails today:'); await site({ publish:'v3' }); await reopened('v3','the next time:'); },
+  async updater(){ await site({ publish:'v2', only:['index.html'] }); await reopened('v1','while trusted:'); await settled('v1'); await setNewest(Date.now()-4*DAY); await reopened('v2','after four days:'); },
+  async clock(){ await site({ publish:'v2', only:['index.html'] }); await setNewest(Date.now()+30*DAY); await reopened('v2','the clock went back:'); },
+  async cut(){ await site({ publish:'v2', cut:true }); await reopened('v1',''); await wait(2500); eq([shown(), await kept()], ['v1', ['hcp-v1']]); await site({ cut:false }); await open(); await becomes('v2'); },
+  async stalled(){ await site({ publish:'v2', silent:true }); await reopened('v1',''); await wait(4000); eq(shown(), 'v1'); await site({ silent:false }); await open(); await becomes('v2'); },
+  async missing(){ for(const down of [404, 503]){ await site({ down }); await reopened('v1',down+', trusted:'); await until(()=>noted('v1','opened'), 'started'); await (await shelf()).delete('/app/opened'); await reopened('v1',down+', in doubt:'); await until(()=>noted('v1','opened'), 'started'); } },
+  async button(){ const check = async () => { if(!doc().querySelector('[data-act=check-update]')) doc().querySelector('.corner[data-id=settings]').click(); await wait(50); touch(); doc().querySelector('[data-act=check-update]').click(); }, says = t => until(()=>doc().querySelector('#toasts').textContent.includes(t), t);
+    await open(); await check(); await says('newest version'); await site({ publish:'byhand' }); await check(); await says('Not ready yet'); eq(shown(), 'v1'); await site({ publish:'v3' }); await check(); await becomes('v3'); },
+  async rescue(){ const good = localStorage[KEY], s = JSON.parse(good); s.tasks[0] = { id:'x', name:'x', skill:'exercise', type:'tiers', unit:'min', tiers:[null], created:'2000-01-01' }; localStorage[KEY] = JSON.stringify(s); localStorage.removeItem(KEY+'-lastgood'); await open(); await wait(500); eq([doc().body.innerText.includes('still on this device'), await noted('v1','opened')], [true, false], 'a version that cannot use the save is not trusted:'); localStorage[KEY] = good; },
+};
+// A broken version is never shown, not even once, and the fix gets through.
+async function refused(v){ await site({ publish:v }); await reopened('v1',''); await wait(3000); eq([shown(), await kept()], ['v1', ['hcp-v1']]); await reopened('v1','again:'); await site({ publish:'v3' }); await open(); await becomes('v3'); }
+
+async function one(name){
+  await site({ publish:'v1' }); await open('preview.html'); await wait(300); localStorage[KEY] = localStorage['heros-codex-public-demo-v1']; const log = JSON.stringify(JSON.parse(localStorage[KEY]).log);
+  await open(); await settled('v1'); await reopened('v1','before anything:'); await settled('v1'); await CASES[name](); eq(JSON.stringify(JSON.parse(localStorage[KEY]).log), log, 'the progress:');
+}
+(async () => {
+  const me = Q.get('case'); if(me){ let bad = ''; try{ await one(me); }catch(e){ bad = e.message; } parent.postMessage({ me, bad }, '*'); return; }
+  const todo = Object.keys(CASES).filter(n=>n.includes(Q.get('only')||'')), bad = [], t0 = Date.now(), n = todo.length;
+  const next = async () => { for(let name; name = todo.shift();){ const fr = document.createElement('iframe'); fr.style.cssText = 'width:400px;height:850px;border:0'; fr.src = `http://${name}.localhost:${location.port}/?case=${name}`; const said = new Promise(r=>{ addEventListener('message', e=>{ if(e.data && e.data.me===name) r(e.data.bad); }); setTimeout(()=>r('no answer after a minute'), 60000); });
+    document.body.append(fr); const b = await said; if(b) bad.push(`FAIL ${name}: ${b}`); fr.remove(); } };
+  await Promise.all([1,2,3,4].map(next)); const out = `Updates: ${n-bad.length} passed, ${bad.length} failed (${Math.round((Date.now()-t0)/1000)} s)` + bad.map(x=>'\n'+x).join(''); document.body.append(out); fetch('/__result', { method:'POST', body:out });
+})();
+</script></body>

@@ -92,31 +92,11 @@ function newDay(){
   if(R.today === todayKey()) return false;
   const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); return true;
 }
-// Reload by itself at most once every 10 minutes for the same version, in case the site is still handing out the old page.
-function mayReload(v){
-  let last = {}; try{ last = JSON.parse(sessionStorage.getItem('hcp-tried') || '{}'); }catch(e){}
-  if(last.v === v && Date.now()-last.at < 6e5) return false;
-  try{ sessionStorage.setItem('hcp-tried', JSON.stringify({ v, at:Date.now() })); }catch(e){ return false; }
-  return true;
-}
-// Ask the server which version is live; reload into it if this copy is older.
-function checkForUpdate(manual){
-  if(DEMO || location.protocol!=='https:'){ if(manual) toast('Updates','Updates only apply to the installed app.','shield'); return; }
-  fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r=>r.json()).then(v=>{
-    if(v && v.version && v.version !== APP_VERSION){
-      if(manual || (!document.getElementById('sheet') && !$('.yearbook') && mayReload(v.version))){
-        toast('Updating','Loading the newest version\u2026','star');
-        const go = ()=>setTimeout(()=>location.reload(), 600);
-        if(navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r ? r.update().then(go, go) : go(), go); else go();
-      }
-    } else if(manual) toast('Up to date', 'You have the newest version ('+APP_VERSION+').', 'shield');
-  }).catch(()=>{ if(manual) toast('Offline','Couldn\u2019t reach the server. Try again with a connection.','cloud'); });
-}
 const typing = () => !!$('#sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
 function startApp(){
   opened = true;
   setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return;
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible'){ leftAt = Date.now(); return; } if(cameBack()) return;
     if(!adoptOtherWindow() && !newDay() && view==='today'){ showPile(); showTrip(); }
     checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
   window.addEventListener('online', ()=>hideCards());
@@ -125,9 +105,9 @@ function startApp(){
   if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }
   setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
-if(openSave()) startApp(); else rescueScreen();
+if(openSave()){ startApp(); note('opened'); } else rescueScreen();
 setTimeout(()=>checkForUpdate(false), 1500);
 if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
