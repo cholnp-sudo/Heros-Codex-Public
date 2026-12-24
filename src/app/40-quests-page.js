@@ -41,22 +41,24 @@ function journalBar(k){
     <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
     <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : 'Saves as you type'}</span></details>`;
 }
-function topbarHTML(){
+function topbarHTML(camp){
   const ch = R.char;
   return `<div class="topbar"><button class="pbtn" data-act="tab" data-id="hero" aria-label="Open your hero page">${portraitHTML()}</button>
-    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b><span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span></div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
+    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? starsAndShieldsHTML() : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
-  const E = R.egg, egg = E.hatched ? '' : `<button class="eggchip ${E.today?'warm':''}" data-act="egg" aria-label="Mysterious egg: ${E.warm} of ${EGG_DAYS} warm days"><span>Egg <b class="num">${E.warm}/${EGG_DAYS}</b></span></button>`;
-  const n = R.shield.n;
-  return `<div class="campwrap">${sceneHTML()}<div class="chips">${skyChipHTML()}<button class="eggchip ${n?'warm':''}" data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}"><span>${svg('shield')}<b class="num">${n}</b></span></button>${egg}</div><button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${campBarHTML()}`;
+  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
+// Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
-function campBarHTML(){
+function emberTagHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<button class="embertag" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="tag2"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b>${can?'<em>Build</em>':''}</span></button>`;
 }
+// Stars and shields, next to your title.
+function starsAndShieldsHTML(){
+  const p = R.sky.cur, n = R.shield.n; return `<span class="badges"><button data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}">${svg('star')}<b>${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></button><button data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}">${svg('shield')}<b>${n}</b></button></span>`; }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
 function gather(){
@@ -73,14 +75,14 @@ function buildCamp(id){
 }
 function sceneHTML(){
   const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';
-  return `<button class="camp-scene" data-act="scene" ${def ? `data-id="${def.id}"` : ''} aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}${def ? `<span class="campname">${esc(petNick(def) || def.name)}</span>` : ''}</button>`;
+  return `<button class="camp-scene" data-act="scene" ${def ? `data-id="${def.id}"` : ''} aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}</button>`;
 }
 
 /* ============ Views ============ */
-const pair = (a, b) => a && b ? `<div class="duo">${a}${b}</div>` : a + b;
 // A small medal on a ribbon, for the bar of the day.
 const MEDAL_PX = ['.rrr...rrr.','.rRr...rRr.','..rRr.rRr..','...rRrRr...','...ooooo...','..olllmmo..','.ollmmmmdo.','.olmmwmmdo.','.olmwwwmdo.','.ommmwmmdo.','.ommmmmddo.','..omddddo..','...ooooo...'], MEDAL_TONES = { bronze:['#ffd0a6','#c47b45','#8a4f28','#ffe9d2','#3a1d0e'], silver:['#ffffff','#b9c1c9','#7c868f','#ffffff','#262c33'], gold:['#fff0b8','#f0c24c','#ad7d18','#fffbe6','#45300a'] };
 const medalMemo = {}, medalArt = m => medalMemo[m] = medalMemo[m] || (()=>{ const [l,mid,d,w,o] = MEDAL_TONES[m], C = { r:'#8e2417', R:'#e5452e', l, m:mid, d, w, o }; return `<svg viewBox="0 0 11 13" width="24" height="28" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(MEDAL_PX.flatMap((r,y)=>[...r].flatMap((c,x)=>c==='.' ? [] : [[x,y,C[c]]])))}</svg>`; })();
+const plusHTML = kind => `<button type="button" class="plusbtn" data-act="new-${kind}" aria-label="Add a ${kind} quest"><i></i></button>`;
 function viewToday(){
   const k = viewDate, d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
   const isToday = k === R.today;
@@ -107,7 +109,7 @@ function viewToday(){
   ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
   ${DEMO ? `<div class="banner"><span>You’re viewing <b>sample progress</b>.</span><button class="linkbtn" data-act="reset-ask">Start fresh</button></div>` : ''}
   <section class="frame gold hero camp ${d.medal ? 'm-'+d.medal : ''}"><div class="in">
-    ${topbarHTML()}
+    ${topbarHTML(true)}
     ${campHTML()}
     <div class="daybar">
       <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
@@ -117,20 +119,17 @@ function viewToday(){
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
     </div>
   </div></section>
-  ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : pair(taleReady() ? taleHTML() : '', vowHTML())) : ''}
-  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
+  ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : vowHTML()) : ''}
+  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span>${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
-  <button class="btn ${rows||resting.length?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
+  ${rows||resting.length ? '' : '<button class="btn primary block" data-act="new-daily">Add a daily quest</button>'}
   ${rows||resting.length || (isToday && guideStep()) ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
-  ${isToday && !taleReady() && !firstHour() ? taleHTML() : ''}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
-  <div class="qhead"><h2>Weekly quests</h2></div>
+  <div class="qhead"><h2>Weekly quests</h2>${plusHTML('weekly')}</div>
   ${abGroups('weekly', weekly, t=>questRow(t, k, d, {week:weekCount(t.id)}), k) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
-  <button class="btn ghost block" data-act="new-weekly">Add a weekly quest</button>
-  <div class="qhead"><h2>Side quests</h2></div>
+  <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${abGroups('side', sides, t=>questRow(t, k, d, {side:true}), k) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
-  <button class="btn ghost block" data-act="new-side">Add a side quest</button>
   ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
     <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
 }

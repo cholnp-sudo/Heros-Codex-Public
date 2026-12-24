@@ -53,7 +53,8 @@ function eggSheet(){
   const left = EGG_DAYS - E.warm, mood = ['It is still and cool.','A faint warmth inside.','Something shifted.','You can hear scratching.','It could hatch any moment.'][E.warm];
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>${E.id==='p_egg' ? 'A mysterious egg' : 'An egg from the trail'}</h2>
     <div class="eggbig">${eggArt(112, E.warm)}</div>
-    <div class="eggpips" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<i class="${i<E.warm?'on':''}"></i>`).join('')}</div>
+    <div class="eggsteps" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<span class="${i===E.warm?'now':i<E.warm?'on':''}">${eggArt(28, i)}<b class="num">${i}</b></span>`).join('')}<span class="last">${svg('paw')}<b>Hatches</b></span></div>
+    <p style="margin:0;text-align:center"><b class="num" style="color:var(--gold)">${E.warm} of ${EGG_DAYS} warm days</b></p>
     <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
     <p class="hint" style="margin:0;text-align:center">${E.today ? 'Today is already warm.' : 'Finish any quest to keep it warm today.'}</p>
     ${how('A day is warm once you finish at least one quest. The days don’t have to be in a row, and missing one never sets it back.')}

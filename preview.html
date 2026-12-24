@@ -75,13 +75,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .campcv{display:block;height:var(--camph,176px);image-rendering:pixelated}
 .campwrap{position:relative}
 .ember{display:inline-block;width:11px;height:11px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe9a0,#f7a531 50%,#c9501c);box-shadow:0 0 8px rgba(247,165,49,.55);flex:none}
-.campbar{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px;background:rgba(247,165,49,.06);border-bottom:1px solid rgba(217,173,85,.3);text-align:left}
-.campbar b{font-size:18px;color:var(--fg)}
-.campbar b.bump{animation:bump .5s ease-out}
+.embertag b.bump{animation:bump .5s ease-out}
 @keyframes bump{40%{transform:scale(1.3);color:#ffe9a0}}
-.campbar span{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.campbar em{margin-left:auto;display:flex;align-items:center;gap:4px;font-style:normal;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:none}
-.campbar.can em{color:var(--gold)}
 .emberhead .pack{width:28px;height:28px;color:var(--gold)}
 .camprow .btn small svg{width:14px;height:14px}
 .triprow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-hi);background:var(--inset)}
@@ -102,10 +97,10 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .loot>.big{flex-direction:column;gap:4px}
 .loot b{font-size:20px}
 .loot span{color:var(--muted)}
-.firebtn{position:absolute;left:50.5%;bottom:0;width:56px;height:76px;margin-left:-28px;display:flex;justify-content:center;align-items:flex-start}
+.firebtn{position:absolute;left:50.5%;bottom:0;width:56px;height:84px;margin-left:-28px;display:flex;justify-content:center;align-items:flex-start}
 .firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite}
 @keyframes hover{50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.firebtn span,.campbar b.bump{animation:none}}
+@media (prefers-reduced-motion:reduce){.firebtn span,.embertag b.bump{animation:none}}
 .emberhead{display:flex;align-items:center;gap:10px;min-height:48px}
 .emberhead .ember{width:16px;height:16px;margin:0 4px}
 .emberhead b{font-size:32px;line-height:1}
@@ -148,15 +143,26 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .skyinfo p{margin:0;font-size:14px;line-height:1.4}
 .vow.skybanner{border:1px solid rgba(120,150,255,.4);background:linear-gradient(90deg,#141a3c,#0f1228)}
 .vow.gearbanner{border:1px solid rgba(217,130,70,.45);background:linear-gradient(90deg,rgba(236,106,34,.16),rgba(236,106,34,.03))}
-.gearstand{align-self:center;display:grid;place-items:center;width:200px;height:128px;background:radial-gradient(circle,rgba(236,106,34,.26),rgba(0,0,0,0) 68%)}
+.gearpic{flex:none;image-rendering:pixelated}
+.gearshow{position:relative;align-self:center;justify-self:center;display:grid;place-items:center;width:200px;max-width:100%;padding:6px 0;margin:0 auto;background:radial-gradient(closest-side,rgba(180,190,220,.16),transparent)}
+.gearshow.l2{background:radial-gradient(closest-side,rgba(242,185,62,.24),transparent)}
+.gearshow.l3{background:radial-gradient(closest-side,rgba(255,216,120,.42),rgba(236,106,34,.12) 62%,transparent)}
+.gearshow i{position:absolute;width:3px;height:3px;background:#fff;box-shadow:3px 0 #ffe9a0,-3px 0 #ffe9a0,0 3px #ffe9a0,0 -3px #ffe9a0,6px 0 #d9ad55,-6px 0 #d9ad55,0 6px #d9ad55,0 -6px #d9ad55;opacity:0;animation:gearspark 3.2s steps(4) infinite}
+.gearshow i:nth-of-type(1){left:14%;top:24%}.gearshow i:nth-of-type(2){right:12%;top:38%;animation-delay:.8s}.gearshow i:nth-of-type(3){left:22%;bottom:14%;animation-delay:1.6s}.gearshow i:nth-of-type(4){right:22%;top:10%;animation-delay:2.4s}
+@keyframes gearspark{0%,40%,100%{opacity:0}20%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gearshow i{animation:none;opacity:.8}}
 .gearrow .need{display:flex;align-items:center;gap:8px}
 .gearrow .need svg{flex:none}
 .gearrow .need .num{display:block}
 .gearrow .need.met span{color:var(--fg)}
 .gearrow .need.met b{color:var(--gold)}
-.vow.tale{border-style:solid;border-color:rgba(232,220,196,.28);background:rgba(232,220,196,.05)}
-.vow.tale .bar{margin-top:4px}
-.vow.tale.ready{border-color:var(--gold);background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));animation:glowpulse 2.4s ease-in-out infinite}
+.vow.tale.ready{background:linear-gradient(90deg,rgba(232,220,196,.2),rgba(217,173,85,.06));animation:glowpulse 2.4s ease-in-out infinite}
+.tsteps{display:flex;gap:3px;width:100%;margin-top:5px}
+.tsteps i{display:block;height:8px;background:rgba(0,0,0,.45);border:1px solid rgba(217,173,85,.4)}
+.tsteps b{display:block;height:100%;background:var(--gold)}
+.builtlist{display:flex;flex-direction:column}
+.builtlist>div{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 0;border-bottom:1px solid rgba(217,173,85,.18)}
+.builtlist>div>svg{flex:none}
 @keyframes glowpulse{50%{box-shadow:0 0 18px rgba(217,173,85,.4)}}
 .tag.taletag{color:#e8dcc4;border-color:rgba(232,220,196,.5)}
 .page{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px;color:#2b1d12;background:radial-gradient(120% 90% at 50% 40%,#f1e4c3,#d9c295);border:1px solid #6b4b26;box-shadow:inset 0 0 28px rgba(107,75,38,.45)}
@@ -203,11 +209,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .shieldbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line-hi);font-size:14px;color:var(--muted)}
 .shieldbar svg{width:18px;height:18px;color:var(--gold);flex:none}
 .cal .d.shielded{outline:2px dashed var(--gold);outline-offset:1px}
-.chips{position:absolute;right:5px;top:0;display:flex}
-.eggchip{min-height:44px;min-width:44px;padding:8px 5px;display:flex;align-items:flex-start;justify-content:flex-end}
-.eggchip svg{width:14px;height:14px;margin-right:5px}
-.eggchip span{display:flex;align-items:center;gap:0;white-space:pre;padding:3px 9px;background:rgba(11,10,9,.62);font-size:13px;font-weight:700;color:var(--muted)}
-.eggchip.warm span,.eggchip.warm b{color:var(--gold)}
 .eggpips{display:flex;gap:10px;justify-content:center}
 .eggpips i{width:16px;height:16px;transform:rotate(45deg);border:1px solid var(--line-hi);background:var(--inset)}
 .eggpips i.on{background:linear-gradient(135deg,#ffe9a0,#f7a531 55%,#c9501c);border-color:#f7a531;box-shadow:0 0 10px rgba(247,165,49,.5)}
@@ -215,7 +216,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .worth{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .worth b{color:var(--gold);font-size:18px;white-space:nowrap}
 .tierrow output{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--gold);font-size:16px}
-.campname{position:absolute;left:10px;top:8px;padding:3px 9px;background:rgba(11,10,9,.62);font-size:13px;font-weight:700;color:var(--fg);max-width:calc(100% - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .camp.m-gold{border-color:var(--gold-hi);box-shadow:0 0 0 1px rgba(242,205,120,.35),0 0 26px rgba(240,194,76,.28)}
 .daybar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px 8px;padding:10px 12px 14px}
 .daybar .iconbtn{width:44px;height:44px;border-color:transparent;background:none}
@@ -229,6 +229,11 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .track .pin.hit svg{filter:drop-shadow(0 0 5px rgba(255,214,120,.75))}
 .qhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:-8px}
 .qhead h2{font-size:18px}
+.qhead .plusbtn{align-self:center;display:grid;place-items:center;width:44px;height:44px;margin:-10px -6px -10px auto;color:var(--gold)}
+.plusbtn i{display:block;width:28px;height:28px;border:1px solid rgba(217,173,85,.6);background:linear-gradient(currentColor,currentColor) center/12px 3px no-repeat,linear-gradient(currentColor,currentColor) center/3px 12px no-repeat,rgba(217,173,85,.08)}
+.plusbtn:active i{background-color:rgba(217,173,85,.3);transform:translateY(2px)}
+.qhead .num+.plusbtn{margin-left:0}
+.qhead .num{margin-left:auto}
 .qhead span{font-size:14px;color:var(--muted)}
 .qhead span b{color:var(--gold)}
 .notes .in{padding:2px 14px 4px}
@@ -717,30 +722,29 @@ button.ach.got:hover{border-color:var(--line-hi)}
 @media (max-width:360px){.aboxes{grid-template-columns:repeat(2,minmax(0,1fr))}.achs{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{gap:4px 8px}}
 
 /* ============ Layout: the camp dock, paired cards, skill rows and the pixel finish ============ */
-/* The dock under the campfire: one tile per place in camp. The label turns gold when something is waiting there. */
-.dock{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid rgba(217,173,85,.3)}
-.dock .campbar{position:relative;flex-direction:column;justify-content:center;gap:3px;min-height:72px;padding:8px 4px 7px;border-bottom:0;text-align:center}
-.dock .campbar+.campbar{border-left:1px solid rgba(217,173,85,.18)}
-.dock .di{height:24px;display:grid;place-items:center;overflow:visible}
-.dock .di svg{width:20px;height:20px}
-.dock .relicbar .di svg{width:34px;height:34px;margin-top:-8px}
-.dock .bossbar .di{color:var(--red-hi)}.dock .tripbar .di{color:var(--gold)}
-.dock .ember{width:13px;height:13px}
-.dock .campbar b{display:block;max-width:100%;height:18px;overflow:hidden;font-size:15px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
-.dock .hpslot{width:100%;height:18px;display:grid;align-items:center;padding:0 10px}
-.dock .hpslot .bar{height:10px}
-.dock .campbar em{margin:0;font-size:12px;line-height:14px}
-.dock .can{background:linear-gradient(180deg,rgba(247,165,49,.2),rgba(247,165,49,.05))}
-.dock .can::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold)}
+/* Tags in the camp: embers on the left, the boss's health over the boss, whoever is back from a trip on the right. The button is larger than the tag, for your finger. */
+.embertag,.bosstag,.triptag{position:absolute;display:flex;min-width:44px;min-height:44px;z-index:1}
+.tag2{display:flex;align-items:center;gap:7px;height:28px;padding:0 9px;background:rgba(11,10,9,.86);border:1px solid rgba(217,173,85,.55);font-size:15px;font-weight:700;color:var(--fg);white-space:nowrap}
+.embertag{left:0;top:0;padding:8px}
+.embertag b{color:#ffe9a0}.embertag em{padding-left:8px;border-left:1px solid rgba(217,173,85,.4);font-style:normal;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.bosstag{left:62%;top:8px;transform:translateX(-50%);justify-content:center;padding:0 0 16px}
+.bosstag small{display:block;font-size:11px;line-height:12px;color:var(--gold)}.bosstag .tag2:has(small){height:36px;line-height:15px;text-align:left}
+.bosstag .pxi{color:var(--red-hi)}
+.bosstag .hpslot{width:54px;height:6px}.bosstag .bar{height:6px;background:#2a100c;border:1px solid #0d0807}.bosstag .bar::after{display:none}.bosstag .bar>i{background:linear-gradient(#ff8a6a 50%,#d8351f 50%)}
+@media (max-width:374px){.embertag em{display:none}.qhead h2{font-size:16px;white-space:nowrap}.qhead span{font-size:13px;white-space:nowrap}}
+.triptag{right:0;top:0;padding:8px;justify-content:flex-end}
+.triptag .tag2{position:relative;width:40px;height:40px;padding:0;justify-content:center;color:var(--muted)}
+.triptag.can .tag2{color:var(--gold)}.triptag:not(.back) .tag2{width:30px;height:30px}
+.triptag .tag2>svg:not(.pxi){width:36px;height:36px}
+.triptag i{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;padding:0 4px;background:var(--red);border:1px solid #ffb09a;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff}
+.badges{display:inline-flex}
+.badges button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;height:40px;margin:-11px 0;padding:0 6px;font-size:13px;color:var(--gold)}
+.topbar .sub .badges b{font-size:13px;letter-spacing:0}
+.eggsteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}
+.eggsteps span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px 0 5px;border:1px solid transparent;font-size:13px;color:var(--muted);opacity:.5}
+.eggsteps .on{opacity:.85}.eggsteps .now{opacity:1;border-color:var(--gold);background:rgba(247,165,49,.12);color:var(--gold)}
+.eggsteps .last b{font-size:11px}.eggsteps .last .pxi{width:26.667px;height:26.667px;margin-bottom:4px}
 .docknote{margin:0;padding:6px 14px;font-size:13px;line-height:18px;text-align:center;color:var(--gold);border-bottom:1px solid rgba(217,173,85,.3)}
-
-/* The story and the vow share a row when both are waiting. */
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.duo .vow{gap:10px;padding:8px 8px 8px 10px}
-.duo .vow>svg{width:32px;height:auto}
-.duo .vm b{font-size:15px;line-height:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.duo .vm small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:15px}
-.duo .vow em{font-size:0;gap:0}
 
 /* Skills: one row each. */
 .skillcard .in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 14px 10px 12px}
@@ -759,8 +763,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .btn.primary{box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.32)}
 .btn:active,.vow:is(button):active,.roadcard:active,.skillcard:active,.iconbtn:active{transform:translateY(2px)}
 .btn.primary:active{box-shadow:inset 0 3px 0 rgba(0,0,0,.3)}
-.dock .campbar:active{background:rgba(247,165,49,.26)}
-.dock .campbar:active>*,.tab:active>*{transform:translateY(2px)}
+.embertag:active>*,.bosstag:active>*,.triptag:active>*,.badges button:active,.tab:active>*{transform:translateY(2px)}
 .check:active::before{transform:rotate(45deg) scale(.86)}
 .bubble:active{transform:scale(.95)}
 
@@ -798,9 +801,9 @@ button.ach.got:hover{border-color:var(--line-hi)}
 
 /* Pixel icons (11-icons.js). Sizes are steps of 5.333px, so one art pixel is a whole number of screen pixels on an iPhone: 16, 21.333, 26.667, 32. */
 .pxi{display:block;flex:none;width:16px;height:16px}
-.campbar em .pxi,.camprow .btn small .pxi,.vow em .pxi,.eggchip .pxi,.streak .pxi,.cond .pxi,.back .pxi,.iconbtn .pxi,.tripbar>.pxi,.bossbar>.pxi,.shieldbar .pxi,.fqi .pxi,.fthumb .pxi,.pqbtn .pxi,.toast .badge .pxi,.fbadge.ach .badge .pxi,.vowlist button>.pxi:last-child{width:16px;height:16px}
+.camprow .btn small .pxi,.vow em .pxi,.badges .pxi,.streak .pxi,.cond .pxi,.back .pxi,.iconbtn .pxi,.bosstag .pxi,.shieldbar .pxi,.fqi .pxi,.fthumb .pxi,.pqbtn .pxi,.toast .badge .pxi,.fbadge.ach .badge .pxi,.vowlist button>.pxi:last-child{width:16px;height:16px}
 .mrow .sigil .pxi,.pqrow .sigil .pxi{width:16px;height:16px}
-.sigil .pxi,.dock .di .pxi,.tab .pxi,.condopt .pxi,.ach .badge .pxi,.icons .pxi,.check .pxi{width:21.333px;height:21.333px}
+.sigil .pxi,.triptag .pxi,.tab .pxi,.condopt .pxi,.ach .badge .pxi,.icons .pxi,.check .pxi{width:21.333px;height:21.333px}
 .detailhead .sigil .pxi{width:32px;height:32px}
 .ach.achbig .badge .pxi{width:42.667px;height:42.667px}
 .coin.xl .pxi{width:64px;height:64px}.medaldrop .coin.xl .pxi{width:48px;height:48px}
@@ -1069,7 +1072,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0538';
+const APP_VERSION = '2026.12.24-0614';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -5611,12 +5614,13 @@ function tripSheet(){
     root.querySelectorAll('[data-send]').forEach(b=>b.onclick = ()=>sendTrip(tripPick, b.dataset.send));
   });
 }
-function tripBarHTML(){
+// The corner of the camp: whoever is back from a trip, with a number when there are more. With nobody back it is the bag that opens the trips.
+function tripTagHTML(){
   if(!tripsOpen()) return '';
-  const T = state.trips, home = T.out.find(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = !home && T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id));
-  return `<button class="campbar tripbar ${home||go?'can':''}" id="tripbar" data-act="${home?'trip-back':'trips'}" aria-label="Trips: ${home ? `${esc(shortName(home.pet))} is back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="di">${svg(home?'paw':'briefcase')}</span><b class="num">${home ? 'Back' : next ? leftText(tripLeft(next)) : n}</b><em>${home?'Welcome':go?'Send':'Trips'}</em></button>`;
+  const T = state.trips, back = T.out.filter(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id)), names = back.map(o=>esc(shortName(o.pet))).join(' and ');
+  return `<button class="triptag ${back.length?'back':go?'can':''}" id="triptag" data-act="${back.length?'trip-back':'trips'}" aria-label="Trips: ${back.length ? `${names} ${back.length>1?'are':'is'} back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="tag2">${back.length ? petArt(petDefs().find(p=>p.id===back[0].pet) || currentCompanion(), 40) : svg('briefcase')}${back.length>1 ? `<i class="num">${back.length}</i>` : ''}</span></button>`;
 }
-function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML(); }
+function showTrip(){ const el = $('#triptag'); if(el) el.outerHTML = tripTagHTML(); }
 /* ============ The weekly boss ============ */
 // A fight lasts seven days, from the day the boss and the camp meet. Every XP you earn is a point of damage, and weekly quests count double.
 // In the save each fight stands in boss.weeks under its first day (older ones under their Monday), and runs to fightEnd().
@@ -5896,11 +5900,14 @@ function hoardHTML(){
 // Without a daily or weekly quest there is nothing to fight with, so the boss of this place keeps waiting. lurking: who that is, or null.
 const lurking = () => R.boss.def || R.boss.quiet ? null : bossById(bossIn(state.trail.at)) || null, lurkText = 'Add a daily or weekly quest and the fight starts by itself. Every quest you finish is a hit. Side quests alone don’t wake a boss.';
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
-function bossBarHTML(){
-  const X = R.boss; if(X.quiet) return `<button class="campbar bossbar can" data-act="trail" aria-label="${esc(restHint())}"><span class="di">${svg('mountain')}</span><b>${onRoad() ? 'On the road' : 'Quiet'}</b><em>${onRoad() ? 'Map' : 'Travel'}</em></button>`; const L = lurking(); if(L) return `<button class="campbar bossbar can" data-act="boss" aria-label="${esc(L.name)} is waiting. ${lurkText}"><span class="di">${svg('skull')}</span><b>Boss waiting</b><em>Add a quest</em></button>`; if(!X.def) return '';
-  if(X.open && !X.sure) return `<button class="campbar bossbar can" data-act="board" aria-label="Choose the boss you fight next"><span class="di">${svg('skull')}</span><b>Bounties</b><em>Choose</em></button>`;
-  return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>${X.hoardMax ? `Hoard +${X.hoard}` : 'Trophies'}</em></button>`
-    : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
+// The tag over the boss in the camp: a thin health bar during a fight (the owner's choice, no number), and otherwise what there is to do. 55-scene moves it to just over the boss's head (placeTag); data-over is how far above it the button starts.
+function bossTagHTML(){
+  const X = R.boss, tag = (act, label, inside, more='') => `<button class="bosstag" id="bosstag" data-act="${act}" aria-label="${label}" ${more}>${inside}</button>`, line = (icon, b, em='') => `<span class="tag2">${svg(icon)}<b>${b}${em ? `<small>${em}</small>` : ''}</b></span>`;
+  if(X.quiet) return tag('trail', esc(restHint()), onRoad() ? line('mountain', 'On the road') : line('mountain', 'Quiet', 'Travel'));
+  const L = lurking(); if(L) return tag('boss', `${esc(L.name)} is waiting. ${lurkText}`, line('skull', 'Boss waiting', 'Add a quest')); if(!X.def) return '';
+  if(X.open && !X.sure) return tag('board', 'Choose the boss you fight next', line('skull', 'Choose a boss'), 'data-over="34"');
+  if(X.dead) return tag('boss', `${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}`, line('trophy', X.hoardMax ? `Hoard +${X.hoard}` : 'Beaten'));
+  return tag('boss', `Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left`, `<span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span>`, 'data-over="9"');
 }
 /* ============ The bounty board: choose the boss you fight ============ */
 // Three posters for each fight. The top one is already waiting at the camp, and you can swap it for another until your first hit, so no damage is ever lost.
@@ -6096,6 +6103,187 @@ const MAT_ART = (()=>{
   const memo = {}; return id => { if(!memo[id]){ const S = sheet(); draw[id](S); memo[id] = pixelPaths(S.done()); } return memo[id]; };
 })();
 const matArt = (id, width, off) => `<svg class="mat" width="${width}" height="${width}" viewBox="-1 -1 34 34" shape-rendering="crispEdges" aria-hidden="true"${off ? ' opacity=".45"' : ''}>${MAT_ART(id)}</svg>`;
+/* ============ Relic gear, in 16-bit ============ */
+// GEAR_ART(id, level) paints one piece on a grid of 64x64: level 1 has iron trim, level 2 gold trim and more ornaments, level 3 glows. The ids are those of GEAR in 26-relics.
+// Everything is a part: a shape, given as a distance (below 0 is inside), with a rounded edge b wide. From that the light works out by itself, from the upper left:
+// a bright side, a dark side, a shine on metal and a little light coming back from below. A tone then picks one of the ten colours of its material.
+const GEAR_ART = (()=>{
+  const N = 64, LINE = '#0c080e', { min, max, abs, hypot, sin, cos, PI, floor, sqrt } = Math;
+  const hex = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), css = c => '#'+c.map(v=>max(0,min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+  // Ten tones from dark to light, mixed from a few.
+  const ramp = (...L) => { const K = L.map(hex); return Array.from({length:10}, (_,i)=>{ const p = i/9*(K.length-1), a = min(K.length-2, floor(p)), f = p-a; return K[a].map((v,j)=>v+(K[a+1][j]-v)*f); }); };
+  const M = {
+    iron:ramp('#17151f','#3a3a4c','#6b6e82','#a8aebd','#eef2f6'), gold:ramp('#3a1610','#7f3f14','#c27a1e','#f2b93e','#ffe88f','#fffdea'), steel:ramp('#131a2c','#33466a','#6c8bb4','#b4d0ea','#ffffff'),
+    adam:ramp('#062326','#0c4a48','#128068','#35bd86','#97f0b4','#f6fff2'), orich:ramp('#2b0d1a','#6a2430','#ad4a3e','#e58359','#ffc79a','#fff4e4'), scale:ramp('#260a14','#6b1420','#b32a22','#e8582c','#ffa552','#ffeaa8'),
+    mith:ramp('#141a38','#2c4478','#5a86be','#9ccaf0','#e2f4ff','#ffffff'), silk:ramp('#120f34','#2b2668','#4f49a6','#8580d8','#c3c2fa','#f6f4ff'), night:ramp('#0a0a24','#161840','#292d6c','#474f9e','#7c8ad0','#c4d0f6'), fur:ramp('#4a5478','#8894b4','#c2cde0','#eef3fa','#ffffff'),
+    stone:ramp('#1c1a24','#3c3a48','#646270','#928f98','#c4c0c0','#efe9e0'), hide:ramp('#1e0f0e','#48251a','#7c4629','#b0713f','#dba468','#f9dda4'), dark:ramp('#120b10','#26161c','#43262a','#6b4038','#9a6a50'), suede:ramp('#241614','#5a3c26','#94693e','#cb9c62','#f0d09a','#fff2d0'),
+    vine:ramp('#0c1810','#1d3a1e','#3b6a2c','#6fa03e','#b4d668','#eefab0'), rose:ramp('#33060f','#7a0f20','#c01f30','#ee4c4a','#ff9a86','#ffe2d2'), moss:ramp('#10200f','#264a1c','#4c7c2a','#86b13e','#c8e070','#f6ffc0'),
+    violet:ramp('#180a2c','#3a1a5e','#6a3298','#a45cd0','#dba0f4','#fbe8ff'), ruby:ramp('#2c0412','#780a26','#cc1c3a','#ff5a5c','#ffb8a4','#ffffff'), jade:ramp('#04241c','#07584a','#10a07c','#4ce8b0','#c0ffe0','#ffffff'), sapphire:ramp('#08103c','#143484','#2c74d6','#6cc0ff','#ccf0ff','#ffffff'), void:ramp('#040308','#0c0914','#181222','#2a2036') };
+  const METAL = { iron:1, gold:1.15, steel:1.1, adam:1.05, orich:1, mith:1.1, ruby:1.3, jade:1.3, sapphire:1.3, scale:.75, silk:.35, night:.2, hide:.3, suede:.12, dark:.2, stone:.12, fur:0, vine:.3, rose:.25, moss:.05, violet:.3, void:.1 };
+  /* ---- Shapes ---- */
+  let along = 0; const seg = (x,y,ax,ay,bx,by) => { const dx = bx-ax, dy = by-ay; let t = ((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1); t = t<0 ? 0 : t>1 ? 1 : t; along = t; const a = x-ax-dx*t, b = y-ay-dy*t; return a*a+b*b; };   // the distance squared, and how far along the line
+  const poly = P => (x,y) => { let d = 1e9, on = false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [ax,ay] = P[i], [bx,by] = P[j]; const q = seg(x,y,ax,ay,bx,by); if(q<d) d = q; if((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) on = !on; } d = sqrt(d); return on ? -d : d; };
+  // A smooth line through points, closed or open.
+  const curve = (P, open, n=6) => { const L = [], c = P.length, at = i => open ? P[max(0,min(c-1,i))] : P[(i+c)%c]; for(let i=0;i<(open?c-1:c);i++) for(let k=0;k<n;k++){ const t = k/n, [a,b,q,d] = [at(i-1),at(i),at(i+1),at(i+2)]; L.push([0,1].map(j=>.5*(2*b[j]+(q[j]-a[j])*t+(2*a[j]-5*b[j]+4*q[j]-d[j])*t*t+(3*b[j]-a[j]-3*q[j]+d[j])*t*t*t))); } if(open) L.push(P[c-1]); return L; };
+  const blob = P => poly(curve(P)), oval = (cx,cy,rx,ry=rx) => (x,y) => { const k = hypot((x-cx)/rx,(y-cy)/ry); return (k-1)*min(rx,ry); };
+  // A rope through points, r0 thick where it starts and r1 where it ends.
+  const rope = (P, r0, r1=r0) => { const L = curve(P, true); return (x,y) => { let d = 1e9; for(let i=0;i<L.length-1;i++){ const q = sqrt(seg(x,y,L[i][0],L[i][1],L[i+1][0],L[i+1][1]))-(r0+(r1-r0)*(i+along)/(L.length-1)); if(q<d) d = q; } return d; }; };
+  const both = (...F) => (x,y) => max(...F.map(f=>f(x,y))), any = (...F) => (x,y) => min(...F.map(f=>f(x,y))), but = (a,b) => (x,y) => max(a(x,y),-b(x,y)), grow = (f,k) => (x,y) => f(x,y)-k, mirror = f => (x,y) => f(64-x,y);
+  /* ---- The sheet ---- */
+  const LX = -.5, LY = -.66, LZ = .56;
+  function sheet(){
+    const g = new Map(), lit = [], S = {
+      // b: how wide the rounded edge is. h(x,y): extra height. tex(x,y,d): lighter or darker. tone: the whole part. mat may be a function of x and y. line:false leaves out the dark line around it.
+      part(f, mat, { b=3, h, tex, tone=0, line=true, shine=1, flat=0 }={}){
+        const D = new Float32Array(66*66).fill(9), H = new Float32Array(66*66), own = [];
+        // Squares of 6 by 6 that are far away are left out.
+        for(let v=-1;v<=N;v+=6) for(let u=-1;u<=N;u+=6) if(f(u+3,v+3)<7) for(let y=v;y<v+6;y++) for(let x=u;x<u+6;x++){ const i = (y+1)*66+x+1, d = D[i] = f(x+.5,y+.5), q = max(0,min(1,-d/b)); H[i] = sqrt(1-(1-q)*(1-q))*b*(1-flat)+(h ? h(x+.5,y+.5,d) : 0); }
+        for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const i = (y+1)*66+x+1; if(D[i]>=0) continue;
+          const dx = (H[i+1]-H[i-1])/2, dy = (H[i+66]-H[i-66])/2, l = hypot(dx,dy,1), nx = -dx/l, ny = -dy/l, nz = 1/l, m = typeof mat==='function' ? mat(x+.5,y+.5,D[i]) : mat, k = METAL[m]*shine;
+          const dif = nx*LX+ny*LY+nz*LZ, sp = max(0,(nx*LX+ny*LY+nz*(LZ+1))/1.766), back = max(0,nx*.55+ny*.75);
+          let t = .46+(dif-LZ)*.62+tone+k*(sp**26*.5-.1*(dif<LZ-.25?1:0))+back**3*.2*k; if(tex) t += tex(x+.5,y+.5,D[i]);
+          own.push([y*N+x, css(M[m][max(0,min(9,floor(t*10)))])]); }
+        const mine = new Set(own.map(o=>o[0])); if(line) for(const k of mine) for(const d of [1,-1,N,-N]) if(!mine.has(k+d) && g.has(k+d)) g.set(k+d, line===true ? LINE : line); for(const [k,c] of own) g.set(k,c); return S; },
+      put(x,y,m,t){ x = floor(x); y = floor(y); if(x>=0&&y>=0&&x<N&&y<N) g.set(y*N+x, m[0]==='#' ? m : css(M[m][max(0,min(9,floor(t*10)))])); },
+      // Something that gives light: pixels in colour c and a glow of reach r around them.
+      glow(pts, c, r=4, k=.5, core){ const C = hex(c); for(const [x,y] of pts){ if(core!==null) S.put(x,y,core||c); lit.push([floor(x),floor(y),C,r,k]); } },
+      spark(x,y,c='#ffffff',q=2){ S.put(x,y,'#ffffff'); for(let i=1;i<=q;i++) for(const [a,b] of [[i,0],[-i,0],[0,i],[0,-i]]) S.put(x+a,y+b,i===1&&q>1?'#ffffff':c); },
+      gem(cx,cy,r,m,ry=r){ S.part(oval(cx,cy,r+1,ry+1),'gold',{b:1.4}); S.part(oval(cx,cy,r,ry),m,{b:r*.9,line:false,tex:(x,y)=>(x-cx)/r*.16+(y-cy)/ry*.2}); S.put(cx-r*.4,cy-ry*.45,'#ffffff'); },
+      done(){
+        const L = new Map(); for(const [x,y,C,r,k] of lit) for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const d = hypot(i,j)/(r+.5); if(d>=1 || x+i<0 || y+j<0 || x+i>=N || y+j>=N) continue; const q = (y+j)*N+x+i, v = (1-d)*(1-d)*k, o = L.get(q); if(!o || o[1]<v) L.set(q,[C,v]); }
+        const core = new Set(lit.map(([x,y])=>y*N+x)), out = [], on = (x,y) => x>=0&&y>=0&&x<N&&y<N&&g.has(y*N+x);
+        for(let y=-1;y<=N;y++) for(let x=-1;x<=N;x++){ const q = y*N+x, l = L.get(q); if(on(x,y)){ let c = g.get(q); if(l && !core.has(q)){ const a = hex(c); c = css(a.map((v,i)=>v+(l[0][i]-v)*l[1]*.8)); } out.push([x,y,c]); }
+          else if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)) out.push([x,y,l&&x>=0&&y>=0 ? css(hex(LINE).map((v,i)=>v+(l[0][i]-v)*l[1]*.5)) : LINE]); else if(l && x>=0 && y>=0 && x<N && y<N && l[1]>.06) out.push([x,y,css(l[0])+Math.round(Math.ceil(l[1]*6)/6*150).toString(16).padStart(2,'0')]); }
+        return out; } };
+    return S; }
+  const trimOf = l => l>1 ? 'gold' : 'iron';
+
+  /* ---- The six pieces ---- */
+  const draw = {
+    // A thorned blade of adamantite, a guard of briar, and a rose where they meet.
+    bramble(S, l){
+      const T = trimOf(l), O = [22.8,41.2], q = Math.SQRT1_2, at = (u,v) => [O[0]+(u+v)*q, O[1]+(v-u)*q], U = (x,y) => ((x-O[0])-(y-O[1]))*q, V = (x,y) => ((x-O[0])+(y-O[1]))*q;
+      const W = [[2,3.8],[8,3.8],[10.5,4.6],[12.5,9.4],[18,4.8],[23,5],[25.5,5.8],[27.5,10],[33,6.2],[38,6.4],[43.5,5],[47.5,3],[51,0]], L = [[2,3.8],[4.5,4.4],[6.5,9],[12,4.5],[17,5],[19.5,10],[25,5.6],[32,6.3],[38,6.4],[43.5,5],[47.5,3]];
+      S.part(poly([...W.map(([u,v])=>at(u,v)), ...L.slice().reverse().map(([u,v])=>at(u,-v))]), 'adam', { b:1.4, tone:-.08, shine:.3, h:(x,y)=>-abs(V(x,y))*.42, tex:(x,y,d)=>{ const u = U(x,y), v = V(x,y), k = ((u*1.1-abs(v)*1.6)%17+17)%17; return (abs(v)<1.5 && u<41 ? (v<0?-.34:-.1) : 0)+(d>-1.5 ? .2 : 0)+(k<4 ? .12 : k<5.4 ? .05 : 0)-(u<8?.12:0)+(abs(v)>1.5&&abs(v)<2.4&&u<41?.1:0); } });
+      const vein = []; for(let u=8;u<38;u++) vein.push(at(u,0)); if(l>1) vein.forEach(([x,y],i)=>S.put(x,y,l>2?'#e8fff0':'gold',i%6<4?.8:.6)); if(l>2) S.glow(vein,'#5dffa8',5,.55,'#e6fff0');
+      // the grip and the pommel
+      S.part(rope([at(-1,0),at(-19,0)],2.9,2.6),'dark',{ b:2.4, tex:(x,y)=>{ const k = ((U(x,y)+V(x,y)*.5)%3.2+3.2)%3.2; return k<.9 ? .3 : k<1.8 ? -.1 : .04; } });
+      S.part(oval(...at(-18,0),3.3),T,{b:2}); S.part(oval(...at(-22,0),3.7),T,{b:3}); S.part(oval(...at(-22,0),2.1),l>1?'jade':'vine',{b:2,line:false}); S.put(...at(-22.5,-1),'#ffffff');
+      // the guard: two thorned stems that curl toward the blade
+      for(const s of [-1,1]){ const P = [[0,0],[-2,6*s],[-1.5,11.5*s],[2.5,16*s],[8.5,16*s],[10.5,12.4*s],[7.6,10.6*s]].map(([u,v])=>at(u,v)); S.part(rope(P,3.3,1.1),l>1?'gold':'vine',{ b:2.8, tex:(x,y)=>((x*1.1+y*.6)%5+5)%5<1.2?-.16:0 }); for(const [u,v,a,b] of [[-2,7,-7.5,9],[1,15,-3,20.4],[8,16.5,12.6,20.6]]) S.part(poly([at(u-1.4,(v-1.8)*s),at(a,b*s),at(u+1.8,(v+1.8)*s)]),T,{ b:1.6, line:false }); }
+      if(l>1) for(const [u,v,a] of [[5,8,.6],[5,-8,-.6]]) S.part(blob([at(u-3,v*.55),at(u,v+a*3),at(u+5,v+a*2),at(u+1,v-a*3)]),'vine',{ b:1.6, tex:(x,y)=>((x-y)%3+3)%3<.9?-.12:0 });
+      // the rose
+      const R = at(0,0); S.part(oval(...R,6.9),'rose',{ b:3, tone:-.3 }); ['...344.443...','..35541554...','.355421255541','.442134421454','4413455531245','5514256654134','5524245543143','4431234421443','.44321112354.','.334443144432','..23344213332','...2233.2221.','....111..11..'].forEach((r,y)=>[...r].forEach((c,x)=>{ if(c!=='.') S.put(R[0]-6+x,R[1]-6+y,'rose',[0,.12,.27,.44,.58,.74,.92][c]); }));
+      if(l>2){ S.spark(...at(44,-1.5),'#b8ffd8',3); S.spark(...at(22,-7),'#8affc0',1); } else S.put(...at(44,-1.5),'#ffffff'); },
+    // A golden great helm: crown, visor and a crest.
+    king(S, l){
+      const T = trimOf(l), sym = f => { f(x=>x); f(x=>64-x, true); };
+      // the crest behind
+      S.part(blob([[32,4],[37,5],[40,10],[39,20],[25,20],[24,10],[27,5]]),'violet',{ b:4, tex:(x,y)=>(abs(x-32)%2.4<.8?-.16:0)+(y<8?.08:0) });
+      if(l>2) sym((m)=>{ for(const [k,a,b] of [[0,2.5,9],[1,4,15],[2,6.5,21]]) S.part(poly(curve([[m(15),20+k*5],[m(a+5),b+1],[m(a),b-3],[m(a+1.5),b+5],[m(8+k),25+k*4],[m(15),27+k*4]])),'gold',{ b:2.2, tex:(x,y)=>((y*1.3+abs(x-32)*.5)%4+4)%4<1?-.14:.04 }); });
+      // the bowl
+      const bowl = blob([[32,13],[41,15],[47,22],[49,32],[48,42],[43,53],[36,60],[32,61.5],[28,60],[21,53],[16,42],[15,32],[17,22],[23,15]]);
+      S.part(bowl,'gold',{ b:11, tex:(x,y)=>{ const n = sin(x*2.1)*sin(y*1.7); return (n>.86?-.08:0)-(y>50?.08:0); } });
+      // cheek plates, one over the other
+      sym((m,r)=>{ const c = blob([[m(15.5),35],[m(24),37],[m(30),43],[m(30.6),59.5],[m(26),57.5],[m(20),51],[m(16.5),44]]); S.part(c,'gold',{ b:4, tone:r?-.1:.02 }); for(let i=0;i<4;i++) for(let j=0;j<3;j++){ const x = m(21.5+i*2.3), y = 45+j*3.2+(i&1)*1.4+i*.5; S.put(x,y,'void',.3); S.put(x,y+1,'gold',.86); } });
+      // the opening for the eyes and the breath
+      const eye = any(poly(curve([[17.6,31.8],[24,30.6],[32,33.4],[40,30.6],[46.4,31.8],[44.6,36],[38,37],[32,36],[26,37],[19.4,36]])), poly([[30.8,34],[33.2,34],[32.8,56],[31.2,56]]));
+      S.part(grow(eye,1.7),T,{ b:1.8 }); S.part(eye,'void',{ b:1.5, tone:-.2 });
+      sym(m=>{ const L = [[21,33],[22,33],[22,34],[23,34],[24,34],[25,34],[23,35],[24,35],[25,35],[26,35]].map(([x,y])=>[m(x+.5),y]); if(l>2) S.glow(L,'#c890ff',5,.8,'#fbeaff'); else if(l>1) L.forEach(([x,y])=>S.put(x,y,'violet',.7)); });
+      // the ridge
+      S.part(poly([[30,14],[34,14],[34.4,30],[32,33],[29.6,30]]),T,{ b:2 });
+      // the crown
+      const band = (x,y) => y-(27-((x-32)/17)**2*4.4), pts = [[14.6,24]]; const K = [[14.8,10.5],[18.5,18],[22.6,8.5],[26.5,17.5],[32,3.5],[37.5,17.5],[41.4,8.5],[45.5,18],[49.2,10.5]]; S.part(poly([[15,23.5],...K,[49,23.5],[44,26.4],[38,27.8],[32,28.3],[26,27.8],[20,26.4]]),T,{ b:2.4, tex:(x,y)=>band(x,y)>-5 && band(x,y)<-4 ? -.24 : band(x,y)>0.2 ? .1 : 0 });
+      for(const [x,y,r] of [[14.8,10.5,1.5],[22.6,8.5,1.7],[32,4,2.1],[41.4,8.5,1.7],[49.2,10.5,1.5]]) S.part(oval(x,y,r),l>1?'ruby':T,{ b:r });
+      S.gem(32,20.5,2.6,l>1?'ruby':'violet',3.2); if(l>1){ S.gem(22.4,21,1.5,'sapphire'); S.gem(41.6,21,1.5,'sapphire'); }
+      if(l>2){ S.glow([[32,20],[31,19],[32,21]],'#ff6a5a',5,.5,null); S.spark(20,29,'#fff3b0',2); S.spark(32,3,'#ffd0c0',2); } else S.put(21,24,'#ffffff'); },
+    // A cloak of moonsilk with a thick collar of frost fur.
+    yeti(S, l){
+      const T = trimOf(l), side = (x,y) => (x-32)/(9+(y-10)*.36), fold = (x,y) => { const a = side(x,y); return cos(a*11.5+sin(y*.09)*.5)*1.25*min(1,(y-12)/16); };
+      const out = blob([[22,13],[32,11],[42,13],[49,20],[53,33],[57,47],[58,57],[51,59.5],[44,57.5],[38,60.5],[32,58.5],[26,60.5],[20,57.5],[13,59.5],[6,57],[7,47],[11,33],[15,20]]);
+      S.part(out,'night',{ b:4, h:fold, tone:-.05 });
+      // the outside, falling open over the dark lining
+      for(const s of [0,1]){ const m = x => s ? 64-x : x, f = blob([[m(31.5),14],[m(23),12.5],[m(15),20],[m(11),33],[m(7),47],[m(5.5),57],[m(13),60],[m(19),57.6],[m(23.5),60],[m(26),50],[m(30),34]]); const hem = d => d>-3.4;
+        S.part(f,(x,y,d)=>y>51.5-abs(x-32)*.02 && y<55 ? T : 'silk',{ b:3.4, h:(x,y)=>fold(x,y)*1.9, tone:s?-.09:.03, tex:(x,y)=>(y>51&&y<52)||(y>54.6&&y<55.4)?-.2:0 });
+        // snowflakes sewn into the silk
+        const flake = (x,y,r) => { for(let i=1;i<=r;i++) for(const [a,b] of [[i,0],[-i,0],[0,i],[0,-i]]) S.put(m(x)+a*(s?-1:1),y+b,l>1?'fur':'silk',.9); for(const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]]) S.put(m(x)+a*(r>1?1:0),y+b*(r>1?1:0),l>1?'fur':'silk',.72); S.put(m(x),y,'#ffffff'); if(l>2) S.glow([[m(x),y]],'#a8d8ff',5,.75,'#ffffff'); };
+        flake(17.5,31,2); flake(12.5,44,3); flake(21.5,43,2); if(l>1){ flake(24.5,31,1); flake(16.5,38,1); } }
+      // the fur along the hem
+      if(l>1) for(let i=0;i<13;i++){ const x = 7.4+i*4.1, y = 58.6+[0,1,.6,-.4,.4,1.2,.2][i>6?12-i:i]; S.part(oval(x,y,3,2.7),'fur',{ b:2.4, line:'#38406a', tex:(X,Y)=>((X*1.7+Y)%3+3)%3<.9?-.12:0, tone:.1-(i/13)*.12 }); }
+      // the collar: rows of tufts, the front ones over the back ones
+      const tuft = (x,y,r,k) => S.part((X,Y)=>{ const a = Math.atan2(Y-y,X-x); return hypot(X-x,(Y-y)*1.05)-r-cos(a*7+x)*.6; },'fur',{ b:r*.95, tone:k+.12, line:'#38406a', tex:(X,Y)=>sin(X*2.3+Y*1.6+x)>.75?-.14:0 });
+      for(const [x,y,r] of [[24,9,4],[32,7.6,4.4],[40,9,4]]) tuft(x,y,r,-.2);
+      for(const [x,y,r] of [[13.5,19.5,4.4],[50.5,19.5,4.4],[17,13.6,4.8],[47,13.6,4.8],[19.5,20.5,4.8],[44.5,20.5,4.8],[23,14.8,4.6],[41,14.8,4.6],[25.5,20.5,4.4],[38.5,20.5,4.4]]) tuft(x,y,r,x>32?-.08:.06);
+      // the clasp
+      S.part(rope([[25,23],[28.5,26],[32,27],[35.5,26],[39,23]],1.2),T,{ b:1.2, tex:x=>(x%2.4)<1?-.24:.1 }); for(const x of [25,39]) S.part(oval(x,22.6,2.5),T,{b:2});
+      S.gem(32,25,3,l>1?'sapphire':'silk',3.4); if(l>2){ S.glow([[32,25],[31,24],[33,26]],'#8fd4ff',7,.7,null); S.spark(9,27,'#cfeaff',2); S.spark(55,38,'#cfeaff',1); S.spark(31,23.5,'#ffffff',1); } },
+    // A pair of gauntlets: dragon scales, mithril plates and claws.
+    dragon(S, l){
+      const T = trimOf(l), hand = (ox, oy, m, k) => { const X = x => m ? ox-x : ox+x, P = L => L.map(([x,y])=>[X(x),oy+y]), scales = (x,y) => { const v = y-oy, row = floor(v/3.6), u = ((x-ox)/4.4+(row&1)*.5+20)%1, w = v/3.6-row; return hypot((u-.5)*1.15,w-.1)>.72 ? -.24 : w<.3 ? .02 : w>.55 ? .14 : .06; };
+        // fingers: three joints each, ending in a claw
+        const F = [[-7.6,-9,-10,-17.4,2.3],[-2.7,-11,-3.6,-21,2.5],[2.7,-11,3.4,-20.4,2.5],[7.4,-9.6,9.4,-16.6,2.2]];
+        for(const [ax,ay,bx,by,r] of F){ const dx = bx-ax, dy = by-ay, d = hypot(dx,dy), nx = -dy/d, ny = dx/d, w = bx<0 ? .9 : -.9, A = P([[ax,ay]])[0], B = P([[bx,by]])[0], at = (x,y) => ((x-A[0])*(B[0]-A[0])+(y-A[1])*(B[1]-A[1]))/d;
+          S.part(poly(curve(P([[bx-nx*r*.86,by-ny*r*.86],[bx+dx/d*3.4+w*.2,by+dy/d*3.4-.4],[bx+dx/d*7+w*1.6,by+dy/d*7],[bx+nx*r*.86,by+ny*r*.86]]),false,4)),l>1?'gold':'mith',{ b:1.7 });
+          S.part(rope([A,B],r+.5,r),'scale',{ b:r, tone:k, tex:(x,y)=>{ const v = ((d-at(x,y))%3.7+3.7)%3.7; return v<.9 ? .2 : v>2.8 ? -.3 : 0; } }); }
+        // the thumb
+        S.part(poly(P([[14.6,-9.2],[17.8,-14.8],[17.4,-7.4]])),l>1?'gold':'mith',{ b:1.6 }); S.part(rope(P([[8,1],[13,-3],[15.8,-8]]),3.2,2.3),'scale',{ b:2.8, tone:k });
+        // the back of the hand and its plates
+        S.part(blob(P([[-10,-10],[-4,-13.4],[4,-13.4],[10,-10.4],[11,-3],[9,5],[0,7],[-8.6,5],[-10.8,-3]])),'scale',{ b:6, tone:k, tex:scales });
+        for(const [x,y] of [[-7.8,-9.4],[-2.7,-11.4],[2.7,-11.4],[7.6,-9.6]]) S.part(oval(X(x),oy+y,2.7,2.4),'mith',{ b:2.4, tone:k });
+        S.part(blob(P([[0,-9.5],[5.6,-6],[5,0],[0,4.6],[-5,0],[-5.6,-6]])),'mith',{ b:3, tone:k, h:x=>-abs(x-ox)*.35 });
+        S.gem(ox,oy-3,2.1,l>1?'ruby':'scale',2.7);
+        // the cuff, wide and ribbed, over the wrist
+        S.part(blob(P([[-8,4],[0,6],[8,4],[10,12],[13.4,22],[6,24.6],[0,25.4],[-6,24.6],[-13.4,22],[-10,12]])),'scale',{ b:6, tone:k-.02, tex:scales });
+        S.part(poly(curve(P([[0,7.5],[5.4,11],[6.4,18],[0,24],[-6.4,18],[-5.4,11]]))),'mith',{ b:3.4, tone:k, h:x=>-abs(x-ox)*.4 });
+        S.part(rope(P([[-8.6,5.4],[0,7.4],[8.6,5.4]]),1.7),T,{ b:1.7, tone:k }); S.part(rope(P([[-13.4,21.6],[-6,24.4],[0,25.2],[6,24.4],[13.4,21.6]]),1.9),T,{ b:1.9, tone:k });
+        if(l>1) for(const s of [-1,1]) S.part(poly(P([[s*10.4,11],[s*16.6,8.5],[s*12.4,16.5]])),'gold',{ b:1.6, tone:k });
+        if(l>2){ const L = []; for(const [x,y] of [[-8,9],[8,9],[-9,13.5],[9,13.5],[-10,18],[10,18],[-8,-3],[8,-3],[-7,1],[7,1]]) L.push([X(x),oy+y]); S.glow(L,'#ff8a2a',4,.75,'#ffe27a'); } };
+      hand(45, 29, true, -.13); hand(19.5, 35, false, .02); if(l>2){ S.glow([[19.5,32],[45,26]],'#ff5a3a',6,.7,null); S.spark(12,14,'#ffe0a0',2); S.spark(54,8,'#ffe0a0',1); } else S.put(17,30,'#ffffff'); },
+    // A shield of old stone in a rim of orichalcum, with runes cut deep.
+    golem(S, l){
+      const T = l>1 ? 'gold' : 'iron', body = blob([[32,3],[42,6.6],[55,7.6],[57,20],[56,34],[49,48],[39,57],[32,61.5],[25,57],[15,48],[8,34],[7,20],[9,7.6],[22,6.6]]), R = grow(body,5.4), noise = (x,y) => { const v = sin(floor(x)*12.99+floor(y)*78.23)*43758.5; return v-floor(v); };
+      S.part(body,'orich',{ b:3, tex:(x,y,d)=>d<-3.6?-.2:0 }); const inner = (x,y)=>body(x,y)+5;
+      S.part(inner,'stone',{ b:2.4, h:(x,y)=>-(((x-32)/16)**2+((y-30)/20)**2)*3.2, tex:(x,y)=>(noise(x,y)>.86?-.1:noise(x+9,y)>.9?.08:0) });
+      // cracks in the old stone
+      for(const L of [[[14,14],[17,17],[16,20],[19,23]],[[50,40],[47,42],[47,45],[44,47]],[[49,13],[46,15],[46,17]],[[15,38],[18,40],[18,43]]]){ const c = curve(L,true,8); c.forEach(([x,y],i)=>{ if(inner(x,y)>-2.4) return; if(i%3===0) S.put(x+1,y+1,'stone',.74); S.put(x,y,'stone',.1); }); }
+      // four bands that hold it together
+      const bar = (a,b,w) => S.part(both(rope([a,b],w),grow(inner,.5)),'orich',{ b:w, tex:(x,y)=>0 }); bar([32,6],[32,60],2.6); bar([9,27],[55,27],2.6);
+      // runes in the quarters
+      const RUNES = [[[20,13],[20,21],[24,16],[20,17],[24,21]],[[41,21],[44,12],[47,21]],[[17.5,34],[23,34],[20,34],[20,42],[17,39],[20,42],[23,39]],[[41,34],[41,43],[41,36],[45.5,39],[41,41]]], cut = [];
+      RUNES.forEach((P,i)=>{ for(let j=0;j<P.length-1;j++) if(!(i===0&&j===1)) { const [a,b] = [P[j],P[j+1]], n = Math.ceil(hypot(a[0]-b[0],a[1]-b[1])*1.5); for(let k=0;k<=n;k++) cut.push([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n]); } });
+      for(const [x,y] of cut) S.put(x+1,y+1,'stone',.85); for(const [x,y] of cut) S.put(x,y,l>1?'jade':'stone',l>1?.62:.06); if(l>2) S.glow(cut,'#3dffd8',5,.62,'#d8fff4');
+      // rivets
+      for(const [x,y] of [[13,11.6],[22.5,9.6],[41.5,9.6],[51,11.6],[53.8,24],[52,36],[45,48],[36.5,56],[27.5,56],[19,48],[12,36],[10.2,24]]) S.part(oval(x,y,1.7),T,{ b:1.6 });
+      // the boss in the middle
+      S.part((x,y)=>{ const a = Math.atan2(y-27,x-32); return hypot(x-32,y-27)-9.4-max(0,cos(a*8))*1.6; },T,{ b:2.4 }); S.part(oval(32,27,7.4),'orich',{ b:3 }); S.part(oval(32,27,4.6),l>1?'jade':'stone',{ b:4.4, tex:(x,y)=>(x+y-59)*.022 }); S.put(30,24.6,'#ffffff'); S.put(31,24.6,'#ffffff'); S.put(30,25.6,'#ffffff');
+      if(l>1) S.part(any(poly([[32,.8],[36.4,6],[32,11.4],[27.6,6]])),'gold',{ b:2 }), S.part(oval(32,6,1.7,2.2),'jade',{ b:1.6 });
+      if(l>2){ S.glow([[32,27],[31,26],[33,28]],'#3dffd8',9,.6,null); S.spark(13,17,'#c8fff2',2); S.spark(51,51,'#ffd8b0',1); } },
+    // Boots of thick hide, for ground that would rather keep you.
+    toad(S, l){
+      const T = trimOf(l), boot = (ox, oy, k) => { const P = L => L.map(([x,y])=>[ox+x,oy+y]);
+        // the sole
+        S.part(poly(curve(P([[-9,40],[-9.6,44.4],[-2,45.4],[1,43.6],[6,45.4],[20,45.4],[24.6,43],[24,39.4]]))),'dark',{ b:1.8, tone:.04 });
+        // shaft and foot
+        S.part(blob(P([[-8,4],[0,5.4],[8.4,4],[9,14],[8.6,23],[12,28],[20,31.6],[24.6,37],[23.6,41.4],[10,42],[-8,41.6],[-9.6,34],[-7.4,24],[-8.6,13]])),'hide',{ b:7, tone:k, tex:(x,y)=>{ const u = x-ox, v = y-oy; return (v>21&&v<30&&u<9 ? sin(v*1.9+u*.25)*.09 : 0)+(sin(u*3.7+v*5.1)*sin(u*1.9-v*2.7)>.8?-.09:0); } });
+        // the toe cap and the heel
+        S.part(both(blob(P([[13,30],[20,31.2],[25,37],[24,42],[13,42.4],[11.6,36]])),grow(blob(P([[-8,4],[0,5.4],[8.4,4],[9,14],[8.6,23],[12,28],[20,31.6],[24.6,37],[23.6,41.4],[10,42],[-8,41.6],[-9.6,34],[-7.4,24],[-8.6,13]])),.6)),l>1?'gold':'iron',{ b:4, tone:k, tex:(x,y)=>abs(hypot(x-ox-24,y-oy-42)-9.6)<.6?-.24:0 });
+        S.part(blob(P([[-10,32],[-5,33],[-4.4,41],[-9.6,42.4]])),'dark',{ b:2.6, tone:.1+k });
+        // stitches down the side
+        for(let i=0;i<7;i++){ S.put(ox-4.6+(i>4?.6:0),oy+13+i*2.6,'suede',.86+k); }
+        // straps with buckles
+        for(const [y,w] of [[16.4,9],[25,8.8]]){ S.part(rope(P([[-8.4,y-1],[0,y+.8],[w,y-1]]),1.9),'dark',{ b:1.7, tone:.12+k }); S.part(but((X,Y)=>max(abs(X-ox-3.4)-3,abs(Y-oy-y-.4)-2.9),(X,Y)=>max(abs(X-ox-3.4)-1.2,abs(Y-oy-y-.4)-1.1)),T,{ b:1.3, tone:k+.06 }); }
+        // the cuff, folded over, with fringes of moss
+        S.part(blob(P([[-10,-.4],[0,-1.6],[10.4,-.4],[11.4,8],[7,11],[4,9.6],[.5,12],[-3,10],[-6.6,11.6],[-10.8,8.6]])),'suede',{ b:4, tone:k, tex:(x,y)=>sin(x*2.9+y*4.3)>.86?-.1:0 }); S.part(oval(ox+.1,oy+.9,8.4,1.7),'void',{ b:1.4, line:false }); for(let i=-8;i<=8;i++) S.put(ox+i,oy+.9-1.9*sqrt(1-(i/9)**2),'suede',.8+k);
+        if(l>1){ S.part(rope(P([[-10,7.4],[-5,9],[0,9.2],[5,8.4],[10.6,7]]),.9),'gold',{ b:1, tone:k }); }
+        for(const [x,y,r] of [[-9,2.4,2.6],[-6,3.4,2.2],[-9.6,5.6,1.8]]) S.part(oval(ox+x,oy+y,r,r*.85),'moss',{ b:r, tone:k, tex:(X,Y)=>(floor(X)+floor(Y)*2)%3===0?-.14:0 }); for(const [x,y,r] of [[1,41.4,2],[4,42.2,1.6],[-2,42,1.7]]) S.part(oval(ox+x,oy+y,r,r*.8),'moss',{ b:r, tone:k }); };
+      boot(35.6, 5, -.12);
+      boot(15.4, 14, .03);
+      // a leaf, a toadstool, and for a masterwork the lights that lead you astray
+      if(l>1){ S.part(rope([[9.6,20],[8.6,15],[9.4,11]],1.2),'fur',{ b:1.2 }); S.part(both(oval(9.4,11,5,4.4),(x,y)=>y-12),'ruby',{ b:3.4, shine:.4 }); for(const [x,y] of [[7,9.6],[10,8.2],[12,10.4]]) S.put(x,y,'#fff2e0'); }
+      if(l>2){ for(const [x,y] of [[4,34],[31,7],[56,24],[29,29]]) S.glow([[x,y],[x+1,y],[x,y+1],[x+1,y+1]],'#b8ff5a',6,.75,'#fbffd8'); S.spark(35,50,'#fff3b0',2); } else S.put(33,49,'#ffffff'); },
+  };
+  const memo = {}; return (id, l) => { const k = id+l; if(!memo[k]){ const S = sheet(); draw[id](S, l); memo[k] = S.done(); } return memo[k]; };
+})();
 /* ============ Relic gear: beat a boss, win crafting material, forge it into gear ============ */
 // Every win over a boss leaves one piece of material (ore) and its trophy (25). Material is counted from the wins, so only what you forged is saved.
 // In the code material is still called relics(). There are at least 12 bosses for each kind, and a piece of gear needs 4 for all its levels, so beating each boss once is plenty.
@@ -6120,88 +6308,18 @@ const relics = id => Math.max(0, famWins(id) - forged().reduce((a,m)=>a+(m.id===
 const canForge = id => { const l = gearLv(id); return l<3 && campLv('forge')>0 && relics(id)>=RELIC.need[l] && embers()>=RELIC.cost[l]; };
 function forgeGear(id){
   if(!canForge(id)) return; const g = gearById(id), l = gearLv(id)+1; closeSheet(); view = 'today'; skillView = null; window.scrollTo(0,0);
-  showCelebration({ kind:'gold', kicker:RELIC.rank[l-1], art:`<div class="bosswon">${gearArt(id, 180, l)}</div>`, what:g.name, more:[g.eff(l), ...(forged().length ? [] : ['Your gear hangs on a stand by the fire.'])] });
+  showCelebration({ kind:'gold', kicker:RELIC.rank[l-1], art:`${gearShow(id, l, 192)}`, what:g.name, more:[g.eff(l), ...(forged().length ? [] : ['Your gear hangs on a stand by the fire.'])] });
   mutate(()=>{ state.gear.made.push({ id, l, k:todayKey(), c:RELIC.cost[l-1], r:RELIC.need[l-1] }); });
 }
 
-/* ---- Pictures ---- */
-// Text grids: the left half of each row, mirrored, with a letter for each colour (e is the colour of what glows). y is the metal trim, which changes with every level.
-const GEAR_PX = {
-toad: { pal:{a:[96,34,32], d:[88,30,44], x:[104,40,20], y:[30,30,42]}, rows:[
-"....yyyyyyyy....","....dddddddd....","....dddddddd....","....aaaaaaaa....","....aaaaaaaa....","....axxaaaaa....","....axxaaaaa....","....aaaaaaaa....","....yyyyyyyy....","....aaaaaaaa....","....aaaaaxxa....","...aaaaaaxxa....","..aaaaaaaaaa....",".aaaaaaaaaaa....",".aadddaaaaaa....",".adddddaaaaa....",".yyyyyyyyyyy....",".nnnnnnnnnnn...."]},
-bramble: { pal:{a:[140,14,74], c:[150,16,54], t:[128,36,34], x:[24,40,24], y:[30,30,42], r:[348,70,52]}, rows:[
-"...............a","..............aa","..............aa",".............aac",".............aac",".............aac","...........t.aac","...........ttaac","............taac",".............aac",".............aac",".............aac","..........t..aac","..........tttaac","............taac",".............aac",".............aac",".............aac",".......yy....aac",".......yyyyyyyyy","........yyyyyyrr","..........yyyyrr","..............xx","..............xx","..............xx","..............xx","..............xx",".............yyy",".............yrr","..............yy"]},
-yeti: { pal:{a:[212,38,40], c:[204,36,84], d:[218,42,24], x:[212,38,31], y:[30,30,42]}, rows:[
-"..........cccccc","........cccccccc","......cccccccccc",".....ccccccccccc",".....cccccccccyy","....ccccccccccyy","....accccccccccc","....aaaccccccddd","...aaaaaaacccddd","...aaaaaaaaaaddd","...aaaaaaaaaaddd","...aaaxaaaaaaddd","...aaaxaaaaaaddd","..aaaaxaaaxaaddd","..aaaaxaaaxaaddd","..aaaaxaaaxaaddd","..aaaxxaaaxaaddd","..aaaxaaaaxaaddd",".aaaaxaaaaxaaddd",".aaaaxaaaaxaaddd",".aaaaxaaaaxaaddd",".yyyyyyyyyyyyddd",".ccccccccccccddd",".cccccccccccc.dd","..cc.ccc.cccc..."]},
-dragon: { pal:{a:[6,62,42], c:[16,72,54], x:[2,58,26], y:[30,30,42]}, rows:[
-"...aa..aa.......","...aaa.aaa.aa...","...aaa.aaa.aaa..","...aaaxaaaxaaa..","...aaaxaaaxaaa..","...aaaxaaaxaaa..",".aaaaaaaaaaaaa..",".aaaaaaaaaaaaa..",".aaaaccaaaccaa..",".aaaaaaaaaaaaa..","..aaccaaaccaa...","...aaaaaaaaaa...","...yyyyyyyyyy...","...yyyyyyyyyy...","...aaccaaccaa...","...aaaaaaaaaa...","..aaccaaccaaaa..","..aaaaaaaaaaaa..","..accaaccaacca..","..aaaaaaaaaaaa..","..yyyyyyyyyyyy.."]},
-golem: { pal:{a:[36,8,50], x:[30,10,30], y:[30,30,42]}, e:'#5ff5e0', rows:[
-"...........yyyyy","........yyyyyyyy","......yyyyaaaaaa",".....yyyaaaaaaaa","....yyyaaaaaaaaa","....yyaaaaaaaaee","...yyaaaaxaaaaee","...yyaaaaxaaeeaa","...yyaaaaxaaeeaa","...yyaaaaxaaaaee","...yyaaaaxaaaaee","...yyaaaaxaaeeaa","...yyaaaaxaaeeaa","...yyaaaaxaaaaee","...yyaaaaaxaaaee","....yyaaaaxaaaaa","....yyaaaaaxaaaa",".....yyaaaaxaaaa",".....yyyaaaaaaaa","......yyyaaaaaaa","........yyyaaaaa","..........yyyaaa","............yyyy","..............yy"]},
-king: { pal:{a:[270,24,44], d:[270,26,28], x:[350,74,46], y:[30,30,42]}, rows:[
-"...............y",".......y......yy",".......y...y..yy",".......yy.yyy.yy",".......yyyyyyyyy",".......yxxyyyyxx",".......yyyyyyyyy",".......aaaaaaaaa","......aaaaaaaaaa","......aaaaaaaaaa","......aaaaaaaayy","......aaaaaaaayy","......addddddayy","......adnnnnnnyy","......adnnnnnnyy","......adddddddyy","......aaaaaaaayy","......aaadadaayy","......aaadadaayy","......aaadadaayy",".......aadadaayy",".......yaaaaaayy",".......yyyaaaayy",".........yyyyyyy"]},
-};
-const TRIM = [null, [30,30,42], [42,72,56], [46,92,66]];   // dull bronze, gold, bright gold
-const gearArt = (id, width, l) => gearSVG(id, l ? { width, pal:{ y:TRIM[l] }, aura: l>2 ? '#f2cd78' : '' } : { width, locked:true });
-// The 32x32 grid is smoothed (Scale3x) and folded to 40x40, then lit from the upper left.
-const GRID_N = 40, gridCache = {};
-function gearGrid(id){
-  if(gridCache[id]) return gridCache[id];
-  const N = 32, M = 96, T = GRID_N, rows = GEAR_PX[id].rows.map(r => r + [...r].reverse().join('')), top = N - 2 - rows.length, g = Array.from({length:N}, (_,y)=>[...(rows[y-top] || '.'.repeat(N))]);
-  const at = (x,y) => (x<0||y<0||x>=N||y>=N) ? '.' : g[y][x];
-  const big = Array.from({length:M}, ()=>Array(M).fill('.'));
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
-    const A=at(x-1,y-1),B=at(x,y-1),C=at(x+1,y-1),D=at(x-1,y),E=at(x,y),F=at(x+1,y),G=at(x-1,y+1),H=at(x,y+1),I=at(x+1,y+1), o=[E,E,E,E,E,E,E,E,E];
-    if(B!==H && D!==F){
-      o[0]= D===B?D:E; o[1]=(D===B&&E!==C)||(B===F&&E!==A)?B:E; o[2]= B===F?F:E;
-      o[3]=(D===B&&E!==G)||(D===H&&E!==A)?D:E; o[5]=(B===F&&E!==I)||(H===F&&E!==C)?F:E;
-      o[6]= D===H?D:E; o[7]=(D===H&&E!==I)||(H===F&&E!==G)?H:E; o[8]= H===F?F:E;
-    }
-    for(let i=0;i<9;i++) big[y*3+(i/3|0)][x*3+i%3] = o[i];
-  }
-  const st = M / T, out = Array.from({length:T}, ()=>Array(T).fill('.'));
-  for(let y=0;y<T;y++) for(let x=0;x<T;x++){
-    const c = {}; let n = 0;
-    for(let j=0;j<3;j++) for(let i=0;i<3;i++){ const ch = big[Math.min(M-1,Math.floor((y+(j+.5)/3)*st))][Math.min(M-1,Math.floor((x+(i+.5)/3)*st))]; c[ch]=(c[ch]||0)+1; n++; }
-    const solid = Object.entries(c).filter(([k])=>k!=='.').sort((a,b)=>b[1]-a[1]);
-    out[y][x] = solid.length && n-(c['.']||0) >= 4 ? solid[0][0] : '.';
-    if(out[y][x]!=='.'){ if(c.e>=2) out[y][x]='e'; else if((c.n||0)>=3) out[y][x]='n'; else if((c.w||0)>=3) out[y][x]='w'; }
-  }
-  // keep left/right symmetric creatures symmetric after the uneven rescale
-  let mn=N, mx=-1; for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(g[y][x]!=='.'){ mn=Math.min(mn,x); mx=Math.max(mx,x); }
-  const cs = mn+mx; let sym = mx>=0; for(let y=0;y<N&&sym;y++) for(let x=mn;x<=mx;x++) if(g[y][x]!==g[y][cs-x]){ sym=false; break; }
-  if(sym){ const c2 = Math.round((cs+2)*T/N-1); for(let y=0;y<T;y++) for(let x=0;2*x<c2;x++) if(c2-x<T) out[y][c2-x] = out[y][x]; }
-  return gridCache[id] = out;
-}
-function gearSVG(id, { width, locked, pal:trim, aura }){
-  const N = GRID_N, k5 = N/32, sp = GEAR_PX[id], g = gearGrid(id), pal = { ...sp.pal, ...trim }, flat = { e:sp.e || '#120c0a', n:'#1a1110' };
-  const tone = (ch, k) => { const [h,s,l] = pal[ch]; return hslc(h - k*7, s + (k<0 ? -k*4 : k*3), l - k*10); }, solid = (x,y) => y>=0 && y<N && x>=0 && x<N && g[y][x] !== '.';
-  const out = []; let minX = N, maxX = 0, maxY = 0;
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
-    const ch = g[y][x];
-    if(ch==='.'){ if(solid(x-1,y)||solid(x+1,y)||solid(x,y-1)||solid(x,y+1)) out.push([x,y, locked?'#000':'#100a08']); continue; }
-    minX=Math.min(minX,x); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y);
-    let col;
-    if(locked) col = '#2c2522';
-    else if(pal[ch]){
-      let nx=0, ny=0, edge=9;   // which way this pixel faces, from the empty space around it
-      for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ if(!dx&&!dy) continue; const d=Math.hypot(dx,dy); if(d>4.2 || solid(x+dx,y+dy)) continue; nx+=dx/d; ny+=dy/d; edge=Math.min(edge,d); }
-      const nl = Math.hypot(nx,ny) || 1; let v = (nx*-0.55 + ny*-0.83)/nl * Math.min(1, nl/2.5);
-      if(edge>=4) v += 0.12;
-      if(edge<=1.01 && v>0.25) v += 0.5;
-      const below = solid(x,y+1) ? g[y+1][x] : '.', right = solid(x+1,y) ? g[y][x+1] : '.';
-      if((below!=='.' && below!==ch && pal[below]) || (right!=='.' && right!==ch && pal[right])) v -= 0.6;   // line where two parts meet
-      if(!solid(x,y+1)) v -= 0.35;
-      let k = Math.max(-1, Math.min(1, Math.round(-v*1.6))); if(edge<=1.01 && v>0.6) k = -2;
-      col = tone(ch, k);
-    } else {
-      col = flat[ch];
-      if(ch==='e' && !(solid(x-1,y-1) && g[y-1][x-1]==='e') && g[y][x+1]==='e' && g[y+1] && g[y+1][x]==='e') col = '#ffffff';   // glint
-    }
-    out.push([x,y,col]);
-  }
-  const halo = aura ? 'la'+(++sprSVG.n) : '', glow = aura ? `<defs><radialGradient id="${halo}"><stop offset="0" stop-color="${aura}" stop-opacity=".42"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${16*k5}" cy="${17*k5}" rx="${16*k5}" ry="${15*k5}" fill="url(#${halo})"/>` : '';
-  return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${glow}<ellipse cx="${(minX+maxX+1)/2}" cy="${maxY+1.8}" rx="${Math.max(5,(maxX-minX+1)*0.4)}" ry="1.5" fill="#000" opacity=".38"/>${pixelPaths(out)}</svg>`;
-}
+/* ---- Pictures: drawn in 26-relic-art ---- */
+// Widths of 64, 128 or 192 keep the pixels sharp. Level 0 is only a dark shape.
+const gearMemo = {};
+function gearArt(id, width, l){
+  const k = id+l; if(!gearMemo[k]) gearMemo[k] = pixelPaths(l ? GEAR_ART(id, l) : GEAR_ART(id, 1).map(([x,y,c])=>[x, y, c==='#0c080e' ? '#000000' : '#2c2522']));
+  return `<svg class="gearpic" viewBox="0 0 64 64" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${gearMemo[k]}</svg>`; }
+// The big picture, with a light behind it and, for a masterwork, sparks around it.
+const gearShow = (id, l, width=128) => `<div class="gearshow l${l}">${gearArt(id, width, l)}${l>2 ? '<i></i><i></i><i></i><i></i>' : ''}</div>`;
 // The stand by the fire, drawn in 55-items. It fills up piece by piece: gold trim at level 2, a glint at level 3.
 const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.72,98] });
 const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [];
@@ -6209,10 +6327,9 @@ const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [
 /* ---- Screens ---- */
 const gearCount = () => GEAR.filter(g=>gearLv(g.id)).length, readyToForge = () => GEAR.find(g=>canForge(g.id));
 // On the Quests tab, only while something can be forged.
-function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics" aria-label="${g.name} can be ${gearLv(g.id) ? 'improved' : 'forged'}"><span class="di">${matArt(g.id, 34)}</span><b>${g.name}</b><em>Forge</em></button>` : ''; }
 function gearBannerHTML(){
   const n = gearCount(), have = GEAR.reduce((a,g)=>a+relics(g.id),0), g = readyToForge();
-  return `<button class="vow gearbanner" data-act="relics">${findArt(gearStand(), 56)}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} material${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
+  return `<button class="vow gearbanner" data-act="relics">${gearArt((GEAR.slice().sort((a,b)=>gearLv(b.id)-gearLv(a.id))[0]).id, 64, Math.max(...GEAR.map(g=>gearLv(g.id))))}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} material${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
 }
 // Where the next piece of a material can be won: the nearest places you have found with a boss that leaves it.
 function whereOre(id){
@@ -6223,11 +6340,10 @@ function relicSheet(){
   const n = Math.max(0, embers()), forge = campLv('forge')>0, made = forged().length;
   const first = readyToForge(), open = gearOpen || (first ? first.id : '');
   openSheet(`<div class="label" style="color:var(--gold)">At the forge</div><h2>Relic gear</h2>
-    <div class="gearstand">${findArt(gearStand(), 120)}</div>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
     ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
     <div class="gearlist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
-      return `<details class="unfold gearrow ${ok?'ready':''}" data-gear="${g.id}" ${g.id===open?'open':''}><summary>${gearArt(g.id, 48, l)}<b>${g.name}<i class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</i></b><span class="${ok || !need ? 'on' : ''}">${ok ? l ? 'Can improve' : 'Can be forged' : !need ? 'Masterwork' : have<need ? `${have} of ${need} ${g.ore.toLowerCase()}` : forge ? 'Needs embers' : 'Needs a forge'}</span>${svg('right')}</summary><div class="unfolded subform">
+      return `<details class="unfold gearrow ${ok?'ready':''}" data-gear="${g.id}" ${g.id===open?'open':''}><summary>${gearArt(g.id, 64, l)}<b>${g.name}<i class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</i></b><span class="${ok || !need ? 'on' : ''}">${ok ? l ? 'Can improve' : 'Can be forged' : !need ? 'Masterwork' : have<need ? `${have} of ${need} ${g.ore.toLowerCase()}` : forge ? 'Needs embers' : 'Needs a forge'}</span>${svg('right')}</summary><div class="unfolded subform">${gearShow(g.id, l)}
         <div class="gearsay">${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p>` : ''}</div>
         ${need ? `<p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b>${have>=need ? '' : `<br>${whereOre(g.id)}`}</span></p>
         <button class="btn block ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'} <i class="ember"></i>${fmt(cost)}</button>` : ''}</div></details>`; }).join('')}</div>
@@ -6329,7 +6445,6 @@ function skyArt(id, lit, width){
   P.forEach(([x,y],i)=>{ if(i<lit){ for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) px.push([x+a,y+b,full?'#ffe9a0':'#d9ad55']); px.push([x,y,'#ffffff']); } else for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) px.push([x+a,y+b,'#8296d8']); });
   return `<span class="skyart ${full?'full':''}" style="width:${width}px;height:${width}px"><svg viewBox="-1 -1 ${MOD_N+2} ${MOD_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${skyPaths(id)}</svg><svg viewBox="-1 -1 ${MOD_N+2} ${MOD_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg></span>`;
 }
-function skyChipHTML(){ const p = R.sky.cur; return `<button class="eggchip ${R.sky.lit?'warm':''}" data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}"><span>${svg('star')}<b class="num">${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></span></button>`; }
 function skyBannerHTML(){ const p = R.sky.cur || R.sky.plan[R.sky.plan.length-1]; return `<button class="vow skybanner" data-act="sky">${skyArt(p.id, p.lit, 52)}<span class="vm"><b>The star map</b><small>${R.sky.cur ? `${skyById(p.id).name}: ${p.lit} of ${p.n} stars` : 'Every constellation is finished'} · ${R.sky.n} of ${SKY.length} complete</small></span><em>Open${svg('right')}</em></button>`; }
 function skySheet(pick){
   sawStars();
@@ -6600,8 +6715,8 @@ function claimRoad(){
   else toast('A lantern is lit', `+${e} embers. ${ROAD.pay.length-1-i} more to go.`, 'flame');
   mutate(()=>{ W.paid++; if(end) W.n++; state.camp.got += e; }); return true;
 }
-/* ============ Stories: a tale that opens a chapter at a time as you build one habit ============ */
-// You tie a tale to a quest. Each day you finish it counts, in a row or not, and every few days a new chapter opens. Halfway you choose how it ends.
+/* ============ Stories: build one habit in three weeks, and a tale opens as you go ============ */
+// They live in the tent. You pick a habit (a quest), then the tale that goes with it. Each day you finish it counts, in a row or not, and every few days a new chapter opens. Halfway you choose how it ends.
 // need: days for each chapter, for a daily quest. Quests with fewer days a week need fewer, so every tale takes about three weeks.
 const TALE = { need:[2,3,4,5,6], chapter:25, ending:120, fork:3 };
 const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-items
@@ -6650,10 +6765,11 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
 ];
 const taleById = id => TALES.find(t=>t.id===id), KEEPS = TALES.flatMap(t=>t.ends);
 const keepsShown = () => KEEPS.filter(f=>state.tales.done[f.id] && !state.tales.away[f.id]);
-function newTales(){ state.tales = { now:{}, done:{}, away:{} }; }   // now: { id, quest, from, base, read, pick, need }. done: ending and the day you reached it
+function newTales(){ state.tales = { now:{}, done:{}, away:{}, built:[] }; }   // now: { id, quest, from, base, read, pick, need }. done: ending and the day you reached it. built: the habits carried to the end, { name, day, days, end }
 function cleanTales(T){
   const n = T.now; if(!taleById(n.id) || typeof n.quest!=='string' || typeof n.from!=='string' || !Array.isArray(n.need) || n.need.length!==5 || !n.need.every(x=>x>0) || !(n.base>=0) || !(n.read>=0 && n.read<=5) || (n.pick && !taleById(n.id).ends.some(e=>e.id===n.pick)) || (n.read>=TALE.fork && !n.pick)) T.now = {};
   for(const k in T.done) if(typeof T.done[k]!=='string') delete T.done[k];
+  T.built = T.built.filter(b=>isObj(b) && typeof b.name==='string' && typeof b.day==='string' && b.days>0 && KEEPS.some(k=>k.id===b.end));
 }
 const tale = () => taleById(state.tales.now.id), taleQuest = () => state.tasks.find(t=>t.id===state.tales.now.quest && isActive(t, R.today)) || null;
 const taleEnd = () => tale().ends.find(e=>e.id===state.tales.now.pick);
@@ -6667,44 +6783,57 @@ const taleNeed = t => { const D = daysAt(t, R.today), week = isWeekly(t) ? perWe
 function taleLetGo(){ const n = state.tales.now; n.base = taleDays(); n.from = didQuest(n.quest, todayKey()) ? addDays(todayKey(),1) : todayKey(); n.quest = ''; }
 const didQuest = (id, k) => !!id && ((state.log[k]||{})[id]||0) > 0;
 
+// How far the habit is: five stretches, one for each chapter, as wide as the days they take.
+function taleStepsHTML(){ const n = state.tales.now, d = taleDays(); return `<span class="tsteps" aria-hidden="true">${n.need.map((q,i)=>`<i style="flex:${q}"><b style="width:${Math.max(0, Math.min(1, (d-taleGoal(i))/q))*100}%"></b></i>`).join('')}</span>`; }
+const taleCount = () => `${Math.min(taleGoal(5), taleDays())} of ${taleGoal(5)} days`;
+function taleNext(){ const n = state.tales.now, left = taleGoal(n.read+1)-taleDays(); return left<1 ? 'A new chapter is open' : `${n.read===4 ? 'The last chapter' : 'Chapter '+(n.read+1)} opens after ${left} more day${left===1?'':'s'}`; }
+// The row in the tent.
 function taleHTML(){
-  if(!tale()) return state.tasks.some(t=>isActive(t,R.today) && !isSide(t)) ? `<button class="vow tale" data-act="tale">${sprSVG('bookmouse',{width:40})}<span class="vm"><b>${Object.keys(state.tales.done).length ? 'Begin another story' : 'Begin a story'}</b><small>Build one habit and a tale opens, chapter by chapter.</small></span><em>Read${svg('right')}</em></button>` : '';
-  const T = tale(), n = state.tales.now, q = taleQuest(), a = taleGoal(n.read), b = taleGoal(n.read+1), d = Math.min(b, taleDays()), left = b-d;
-  if(taleReady()) return `<button class="vow tale ready" data-act="tale-read">${sprSVG(T.art,{width:40})}<span class="vm"><b>A new chapter is open</b><small>${T.name} · ${n.read===4 ? 'The last chapter' : 'Chapter '+(n.read+1)}</small></span><em>Read${svg('right')}</em></button>`;
-  return `<button class="vow tale" data-act="tale">${sprSVG(T.art,{width:40})}<span class="vm"><b>${T.name}</b><small>${q ? `Chapter ${n.read+1} opens after ${left} more day${left===1?'':'s'} of ${esc(q.name)}` : 'Choose a quest to carry the story on'}</small>${bar('tale-'+n.id+n.read, (d-a)/(b-a)*100, 'goldfill')}</span><em>${svg('right')}</em></button>`;
+  const row = (art, act, name, small, em, more='') => `<button class="vow trailbar tale ${act==='tale-read'?'ready':''}" data-act="${act}">${sprSVG(art,{width:40})}<span class="vm"><b>${name}</b><small>${small}</small>${more}</span><em>${em}${svg('right')}</em></button>`;
+  if(!tale()) return row('bookmouse', 'tale', 'Build a habit in three weeks', state.tales.built.length ? `${state.tales.built.length} built so far. A story goes with each one.` : 'Pick one, and a story opens as you keep it', 'Begin');
+  const T = tale(), q = taleQuest(); if(taleReady()) return row(T.art, 'tale-read', 'A new chapter is open', `${q ? esc(q.name)+' · ' : ''}${taleCount()}`, 'Read', taleStepsHTML());
+  return row(T.art, 'tale', q ? esc(q.name) : 'Your habit needs a quest', q ? `${taleCount()}. ${taleNext()}.` : 'Choose a quest to carry the story on', '', taleStepsHTML());
 }
 const pageHTML = (T, p, label, first) => `<article class="page"><div class="plate" style="--tint:${T.tint}">${sprSVG(p[1],{width:132})}</div><div class="plabel">${label}</div><h3>${p[0]}</h3><p class="${first?'drop':''}">${p[2]}</p></article>`;
 function taleQuestList(){ return state.tasks.filter(t=>isActive(t,R.today) && !isSide(t)).map(t=>`<button type="button" data-tq="${esc(t.id)}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(skillById(t.skill).icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(skillById(t.skill).name)}${isWeekly(t)?' · Weekly':''}</small></span>${svg('right')}</button>`).join(''); }
-// The bookshelf, or the tale you are in.
+// Pick a habit first and then its tale, or see how the one you are on is going.
 function taleSheet(){
-  if(tale()) return taleNowSheet(); const D = state.tales.done, got = KEEPS.filter(k=>D[k.id]).length;
-  openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Choose a story</h2>
-    <p class="hint" style="margin:0">Tie a story to one habit. Every few days you finish it, the next chapter opens. Missed days don’t set it back, and halfway through you decide how it ends.</p>
-    ${TALES.map(t=>{ const e = t.ends.filter(x=>D[x.id]).length; return `<button type="button" class="book" data-tale="${t.id}" style="--tint:${t.tint}">${sprSVG(t.art,{width:72})}<span class="vm"><b>${t.name}</b><small>${t.blurb}</small><small style="color:var(--gold)">${e ? `${e} of 2 endings found` : 'Two endings'}</small></span></button>`; }).join('')}
-    ${keepsHTML(got)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tale]').forEach(b=>b.onclick = ()=>pickTaleQuest(b.dataset.tale)); });
+  if(tale()) return taleNowSheet(); const L = taleQuestList();
+  openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Build a habit in three weeks</h2>
+    <p style="margin:0">Pick the one habit you most want to become second nature. A story opens as you keep it, and at the end you get a keepsake for your camp.</p>
+    ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t set you back. The story waits for you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
+    ${L ? `<div class="field"><span class="label">Which habit?</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="new-daily">Add a daily quest</button>'}
+    ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>pickTale(b.dataset.tq)); });
 }
+function pickTale(quest){
+  const t = state.tasks.find(x=>x.id===quest), D = state.tales.done;
+  openSheet(`<div class="label" style="color:var(--gold)">${esc(t.name)}</div><h2>Which story goes with it?</h2>
+    ${TALES.map(T=>{ const e = T.ends.filter(x=>D[x.id]).length; return `<button type="button" class="book" data-tale="${T.id}" style="--tint:${T.tint}">${sprSVG(T.art,{width:72})}<span class="vm"><b>${T.name}</b><small>${T.blurb}</small><small style="color:var(--gold)">${e ? `${e} of 2 endings found` : 'Two endings'}</small></span></button>`; }).join('')}
+    <button class="btn block" id="f-cancel">Back</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = taleSheet;
+    root.querySelectorAll('[data-tale]').forEach(b=>b.onclick = ()=>{ mutate(()=>{ state.tales.now = { id:b.dataset.tale, quest, from:R.today, base:0, read:0, pick:'', need:taleNeed(t) }; }); readPage(0); sfx('reveal'); }); });
+}
+// The habits carried to the end, each with the keepsake its story left. The last one first.
+const builtHTML = () => state.tales.built.length ? `<div class="field"><span class="label">Habits you built</span><div class="builtlist">${state.tales.built.slice().reverse().map(b=>`<div>${findArt(KEEPS.find(k=>k.id===b.end), 44)}<span class="vm"><b>${esc(b.name)}</b><small>${b.days} days · ${esc(niceDate(b.day))}</small></span></div>`).join('')}</div></div>` : '';
 const keepsHTML = got => got ? `<button class="btn gold block" data-act="decorate">Keepsakes from stories · ${got} of ${KEEPS.length}</button>` : `<p class="hint" style="margin:0;text-align:center">Every ending leaves a keepsake for your camp.</p>`;
-// Ties a tale to a quest: a new tale, or the one you are in when its quest is gone or no longer fits.
-function pickTaleQuest(id){
-  const T = taleById(id), going = tale()===T;
-  openSheet(`<div class="label" style="color:var(--gold)">${T.name}</div><h2>Which habit carries it?</h2><p style="margin:0">${going ? 'The chapters you have read and the days so far stay.' : 'Pick the quest you most want to become second nature. It takes about three weeks.'}</p>
+// Another quest carries the tale on, when the first one is gone or no longer fits.
+function pickTaleQuest(){
+  openSheet(`<div class="label" style="color:var(--gold)">${tale().name}</div><h2>Which habit carries it on?</h2><p style="margin:0">The chapters you have read and the days so far stay.</p>
     <div class="vowlist">${taleQuestList()}</div><button class="btn block" id="f-cancel">Back</button>`, root=>{
     root.querySelector('#f-cancel').onclick = taleSheet;
-    root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>{ const t = state.tasks.find(x=>x.id===b.dataset.tq);
-      mutate(()=>{ if(going){ if(state.tales.now.quest!==t.id){ taleLetGo(); state.tales.now.quest = t.id; } } else state.tales.now = { id, quest:t.id, from:R.today, base:0, read:0, pick:'', need:taleNeed(t) }; });
-      if(going){ closeSheet(); return; } readPage(0); sfx('reveal'); });
+    root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>{ mutate(()=>{ if(state.tales.now.quest!==b.dataset.tq){ taleLetGo(); state.tales.now.quest = b.dataset.tq; } }); closeSheet(); });
   });
 }
 function taleNowSheet(){
-  const T = tale(), n = state.tales.now, q = taleQuest(), b = taleGoal(n.read+1), a = taleGoal(n.read), d = Math.min(b, taleDays());
-  openSheet(`<div class="label" style="color:var(--gold)">Your story</div><h2>${T.name}</h2>
-    <div class="field"><div class="worth"><span class="label">Chapter ${n.read+1} of 5</span><b class="num">${d-a} of ${b-a} days</b></div>${bar('ts-'+n.id+n.read, (d-a)/(b-a)*100, 'goldfill')}<span class="hint">${q ? `Each day you finish <b>${esc(q.name)}</b> counts, in a row or not.` : 'The quest for this story is gone. Choose another one to carry it on.'}</span></div>
+  const T = tale(), n = state.tales.now, q = taleQuest();
+  openSheet(`<div class="label" style="color:var(--gold)">Your three-week habit</div><h2>${q ? esc(q.name) : T.name}</h2>
+    <div class="field"><div class="worth"><span class="label">So far</span><b class="num">${taleCount()}</b></div>${taleStepsHTML()}<span class="hint">${q ? `${taleNext()}. Days count in a row or not.` : 'The quest for this habit is gone. Choose another one to carry it on.'}</span></div>
     ${taleReady() ? '<button class="btn primary block" data-act="tale-read">Read the new chapter</button>' : ''}
-    <div class="field"><label>Read again</label><div class="vowlist">${Array.from({length:n.read+1},(_,i)=>`<button type="button" data-page="${i}">${sprSVG(talePage(i)[1],{width:36})}<span class="vm"><b>${talePage(i)[0]}</b><small>${i ? 'Chapter '+i : 'How it began'}</small></span>${svg('right')}</button>`).join('')}</div></div>
-    ${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}
-    <div class="btnrow tight"><button class="btn ${q?'':'primary'}" id="f-quest">${q ? 'Change quest' : 'Choose a quest'}</button><button class="btn" id="f-stop">Put it away</button></div><button class="btn block" id="f-cancel">Close</button>`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; settleBars(); root.querySelector('#f-quest').onclick = ()=>pickTaleQuest(T.id);
+    <div class="field"><label>${T.name}: read again</label><div class="vowlist">${Array.from({length:n.read+1},(_,i)=>`<button type="button" data-page="${i}">${sprSVG(talePage(i)[1],{width:36})}<span class="vm"><b>${talePage(i)[0]}</b><small>${i ? 'Chapter '+i : 'How it began'}</small></span>${svg('right')}</button>`).join('')}</div></div>
+    ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}
+    <div class="btnrow tight"><button class="btn ${q?'':'primary'}" id="f-quest">${q ? 'Change habit' : 'Choose a quest'}</button><button class="btn" id="f-stop">Put it away</button></div><button class="btn block" id="f-cancel">Close</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-quest').onclick = pickTaleQuest;
     root.querySelectorAll('[data-page]').forEach(x=>x.onclick = ()=>readPage(+x.dataset.page, true));
     const s = root.querySelector('#f-stop'); s.onclick = ()=>{ if(!s.dataset.sure){ s.dataset.sure = 1; s.textContent = 'Tap again'; return; } mutate(()=>{ state.tales.now = {}; }); closeSheet(); }; });
 }
@@ -6720,9 +6849,9 @@ function readPage(i, again){
 function readNext(){
   if(!taleReady()) return taleSheet(); const n = state.tales.now, i = n.read+1; if(i===TALE.fork) return readPage(i);
   if(i<5){ mutate(()=>{ n.read = i; state.camp.got += TALE.chapter; }); readPage(i); return sfx('reveal'); }
-  const e = taleEnd(), first = !state.tales.done[e.id]; readPage(5); const T = tale();
-  mutate(()=>{ if(first) state.tales.done[e.id] = R.today; state.camp.got += TALE.ending; state.tales.now = {}; });
-  $('#sheet #f-cancel').onclick = ()=>{ closeSheet(); showCelebration({ kind:'gold', kicker:'The end', art:`<div class="keepart">${findArt(e,150)}</div>`, what:T.name, more:[`+${TALE.ending} embers`, first ? `${e.name}: a keepsake for your camp` : 'You knew how this one ended', ...(first && !state.tales.done[T.ends.find(x=>x!==e).id] ? ['There is another ending to find.'] : [])] }); };
+  const e = taleEnd(), first = !state.tales.done[e.id], q = state.tasks.find(t=>t.id===n.quest), days = taleDays(); readPage(5); const T = tale();
+  mutate(()=>{ if(first) state.tales.done[e.id] = R.today; state.camp.got += TALE.ending; if(q) state.tales.built.push({ name:q.name, day:R.today, days, end:e.id }); state.tales.now = {}; });
+  $('#sheet #f-cancel').onclick = ()=>{ closeSheet(); showCelebration({ kind:'gold', kicker:q ? 'Habit built' : 'The end', art:`<div class="keepart">${findArt(e,150)}</div>`, what:q ? esc(q.name) : T.name, more:[...(q ? [`${days} days, and all of ${T.name}`] : []), `+${TALE.ending} embers`, first ? `${e.name}: a keepsake for your camp` : 'You knew how this one ended', ...(first && !state.tales.done[T.ends.find(x=>x!==e).id] ? ['There is another ending to find.'] : [])] }); };
 }
 /* ============ The trail: nine places, and the camp that moves between them ============ */
 // Each silver or gold week (Monday to Sunday, like the medals) finds the next place, the Monday after. A quieter week changes nothing. The camp only moves when you set out.
@@ -6867,7 +6996,7 @@ function demoState(){
     s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, plan:1000, won:addDays(wk,-2), e:90 }, [wk]:{ id:'deep', at:wk, hp:670, plan:1120, board:['deep','crab','lure'], sure:true, place:'shore' } }, scene:'', frame:'briar', mount:'helm', next:{}, seen:wk, ally:addDays(wk,-14), band:addDays(wk,-14), want:[], party:[{ from:addDays(wk,-14), pets:['p_creativity_rare'] }], saw:{} }; }
   s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.sky = { from:addDays(t,-12), order:[], extra:17, seen:t }; s.road = { at:'', paid:0, n:0 };
-  s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{} };
+  s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{}, built:[{ name:'Brush and floss', day:addDays(t,-8), days:20, end:'stormlamp' }] };
   s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, on:'', next:'', trip:{}, seen:'' };
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
@@ -7332,22 +7461,24 @@ function journalBar(k){
     <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
     <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : 'Saves as you type'}</span></details>`;
 }
-function topbarHTML(){
+function topbarHTML(camp){
   const ch = R.char;
   return `<div class="topbar"><button class="pbtn" data-act="tab" data-id="hero" aria-label="Open your hero page">${portraitHTML()}</button>
-    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b><span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span></div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
+    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? starsAndShieldsHTML() : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
-  const E = R.egg, egg = E.hatched ? '' : `<button class="eggchip ${E.today?'warm':''}" data-act="egg" aria-label="Mysterious egg: ${E.warm} of ${EGG_DAYS} warm days"><span>Egg <b class="num">${E.warm}/${EGG_DAYS}</b></span></button>`;
-  const n = R.shield.n;
-  return `<div class="campwrap">${sceneHTML()}<div class="chips">${skyChipHTML()}<button class="eggchip ${n?'warm':''}" data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}"><span>${svg('shield')}<b class="num">${n}</b></span></button>${egg}</div><button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${campBarHTML()}`;
+  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
+// Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
-function campBarHTML(){
+function emberTagHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<button class="embertag" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="tag2"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b>${can?'<em>Build</em>':''}</span></button>`;
 }
+// Stars and shields, next to your title.
+function starsAndShieldsHTML(){
+  const p = R.sky.cur, n = R.shield.n; return `<span class="badges"><button data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}">${svg('star')}<b>${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></button><button data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}">${svg('shield')}<b>${n}</b></button></span>`; }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
 function gather(){
@@ -7364,14 +7495,14 @@ function buildCamp(id){
 }
 function sceneHTML(){
   const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';
-  return `<button class="camp-scene" data-act="scene" ${def ? `data-id="${def.id}"` : ''} aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}${def ? `<span class="campname">${esc(petNick(def) || def.name)}</span>` : ''}</button>`;
+  return `<button class="camp-scene" data-act="scene" ${def ? `data-id="${def.id}"` : ''} aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}</button>`;
 }
 
 /* ============ Views ============ */
-const pair = (a, b) => a && b ? `<div class="duo">${a}${b}</div>` : a + b;
 // A small medal on a ribbon, for the bar of the day.
 const MEDAL_PX = ['.rrr...rrr.','.rRr...rRr.','..rRr.rRr..','...rRrRr...','...ooooo...','..olllmmo..','.ollmmmmdo.','.olmmwmmdo.','.olmwwwmdo.','.ommmwmmdo.','.ommmmmddo.','..omddddo..','...ooooo...'], MEDAL_TONES = { bronze:['#ffd0a6','#c47b45','#8a4f28','#ffe9d2','#3a1d0e'], silver:['#ffffff','#b9c1c9','#7c868f','#ffffff','#262c33'], gold:['#fff0b8','#f0c24c','#ad7d18','#fffbe6','#45300a'] };
 const medalMemo = {}, medalArt = m => medalMemo[m] = medalMemo[m] || (()=>{ const [l,mid,d,w,o] = MEDAL_TONES[m], C = { r:'#8e2417', R:'#e5452e', l, m:mid, d, w, o }; return `<svg viewBox="0 0 11 13" width="24" height="28" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(MEDAL_PX.flatMap((r,y)=>[...r].flatMap((c,x)=>c==='.' ? [] : [[x,y,C[c]]])))}</svg>`; })();
+const plusHTML = kind => `<button type="button" class="plusbtn" data-act="new-${kind}" aria-label="Add a ${kind} quest"><i></i></button>`;
 function viewToday(){
   const k = viewDate, d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
   const isToday = k === R.today;
@@ -7398,7 +7529,7 @@ function viewToday(){
   ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
   ${DEMO ? `<div class="banner"><span>You’re viewing <b>sample progress</b>.</span><button class="linkbtn" data-act="reset-ask">Start fresh</button></div>` : ''}
   <section class="frame gold hero camp ${d.medal ? 'm-'+d.medal : ''}"><div class="in">
-    ${topbarHTML()}
+    ${topbarHTML(true)}
     ${campHTML()}
     <div class="daybar">
       <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
@@ -7408,20 +7539,17 @@ function viewToday(){
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
     </div>
   </div></section>
-  ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : pair(taleReady() ? taleHTML() : '', vowHTML())) : ''}
-  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
+  ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : vowHTML()) : ''}
+  <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span>${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
-  <button class="btn ${rows||resting.length?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
+  ${rows||resting.length ? '' : '<button class="btn primary block" data-act="new-daily">Add a daily quest</button>'}
   ${rows||resting.length || (isToday && guideStep()) ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
-  ${isToday && !taleReady() && !firstHour() ? taleHTML() : ''}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
-  <div class="qhead"><h2>Weekly quests</h2></div>
+  <div class="qhead"><h2>Weekly quests</h2>${plusHTML('weekly')}</div>
   ${abGroups('weekly', weekly, t=>questRow(t, k, d, {week:weekCount(t.id)}), k) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
-  <button class="btn ghost block" data-act="new-weekly">Add a weekly quest</button>
-  <div class="qhead"><h2>Side quests</h2></div>
+  <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${abGroups('side', sides, t=>questRow(t, k, d, {side:true}), k) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
-  <button class="btn ghost block" data-act="new-side">Add a side quest</button>
   ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
     <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
 }
@@ -9340,10 +9468,10 @@ const ITEMS = (()=>{
     if(L.yeti){ S.part(()=>{ for(let j=0;j<12;j++){ const w = 4+Math.floor(j*.28); for(let i=-w;i<=w;i++) S.put(i,-15+j,j===11?trim(L.yeti,'white'):'blue',.6+Math.sin(i*1.25+1)*.24-(i+w)*.012-j*.01); } }); S.part(()=>{ for(let i=-5;i<=5;i++) for(let j=0;j<3;j++) if(!(j===2&&(i&1))) S.put(i,-17+j,'white',.94-(i+5)*.04-j*.14); }); glint(L.yeti,1,-9); }
     if(L.dragon) for(const s of [-1,1]) S.part(()=>{ S.box(s*7-1,-15,3,5,'red',(u,v)=>.86-u*.34-v*.3-(s>0?.12:0)); S.box(s*7-1,-10,3,1,trim(L.dragon,'red'),.5); S.put(s*7,-16,'red',.9); });
     if(L.dragon) glint(L.dragon,7,-14);
-    if(L.king){ S.part(()=>{ S.box(-3,-24,7,7,'violet',(u,v)=>.84-u*.46-v*.08); S.box(-2,-21,5,1,'dim',.05); S.box(0,-21,1,4,'dim',.12); S.put(-2,-19,'dim',.2); S.put(2,-19,'dim',.2); }); S.part(()=>{ const m = trim(L.king,'wood'); S.box(-3,-25,7,2,m,(u,v)=>.9-u*.36-v*.2); for(const x of [-3,0,3]) S.box(x,-27+(x?1:0),1,2+(x?0:1),m,.86-(x+3)*.05); S.put(0,-25,'berry',.9); }); glint(L.king,-3,-26); }
+    if(L.king){ S.part(()=>{ S.box(-3,-24,7,7,'gold',(u,v)=>.8-u*.5-v*.08); S.box(-2,-21,5,1,'dim',.05); S.box(0,-21,1,4,'dim',.12); S.put(-2,-19,'dim',.2); S.put(2,-19,'dim',.2); }); S.part(()=>{ const m = trim(L.king,'steel'); S.box(-3,-25,7,2,m,(u,v)=>.9-u*.36-v*.2); for(const x of [-3,0,3]) S.box(x,-27+(x?1:0),1,2+(x?0:1),m,.86-(x+3)*.05); S.put(0,-25,'berry',.9); }); glint(L.king,-3,-26); }
     if(L.toad) for(const x of [-4,2]) S.part(()=>{ S.box(x,-5,3,4,'moss',(u,v)=>.84-u*.4-v*.16); S.box(x-1,-2,4,2,'moss',(u)=>.62-u*.36); S.box(x,-5,3,1,trim(L.toad,'moss'),.9); }); if(L.toad) glint(L.toad,3,-3);
-    if(L.golem){ S.part(()=>{ for(let j=0;j<10;j++){ const w = [3,4,4,4,4,4,3,3,2,1][j]; for(let i=-w;i<=w;i++){ const edge = Math.abs(i)===w || j===0 || j===9; S.put(-8+i,-11+j,edge?trim(L.golem,'stone'):'stone',(edge?.84:.56)-(i+w)*.05-j*.015); } } for(const [x,y] of [[-9,-9],[-9,-8],[-9,-7],[-9,-6],[-9,-5],[-8,-8],[-7,-7],[-8,-6],[-7,-9]]) S.put(x,y,'teal',.86,2); }); glint(L.golem,-11,-10); }
-    if(L.bramble){ S.part(()=>{ for(let j=0;j<15;j++){ S.put(8,-19+j,'steel',.98); S.put(9,-18+Math.min(j,14),'steel',.46); } }); S.part(()=>{ S.put(10,-14,'leaf',.7); S.put(7,-10,'leaf',.8); S.put(10,-8,'leaf',.5); S.put(9,-11,'berry',.7); }, true); S.part(()=>{ S.box(6,-4,6,1,trim(L.bramble,'wood'),(u)=>.9-u*.3); }); S.part(()=>{ S.box(8,-3,2,2,'wood',(u)=>.6-u*.3); S.put(8,-1,trim(L.bramble,'wood'),.9); S.put(9,-1,trim(L.bramble,'wood'),.6); }); glint(L.bramble,8,-19); }
+    if(L.golem){ S.part(()=>{ for(let j=0;j<10;j++){ const w = [3,4,4,4,4,4,3,3,2,1][j]; for(let i=-w;i<=w;i++){ const edge = Math.abs(i)===w || j===0 || j===9; S.put(-8+i,-11+j,edge?trim(L.golem,'coral'):'stone',(edge?.84:.56)-(i+w)*.05-j*.015); } } for(const [x,y] of [[-9,-9],[-9,-8],[-9,-7],[-9,-6],[-9,-5],[-8,-8],[-7,-7],[-8,-6],[-7,-9]]) S.put(x,y,'teal',.86,2); }); glint(L.golem,-11,-10); }
+    if(L.bramble){ S.part(()=>{ for(let j=0;j<15;j++){ S.put(8,-19+j,'green',.98); S.put(9,-18+Math.min(j,14),'green',.4); } }); S.part(()=>{ S.put(10,-14,'leaf',.7); S.put(7,-10,'leaf',.8); S.put(10,-8,'leaf',.5); S.put(9,-11,'berry',.7); }, true); S.part(()=>{ S.box(6,-4,6,1,trim(L.bramble,'wood'),(u)=>.9-u*.3); }); S.part(()=>{ S.box(8,-3,2,2,'wood',(u)=>.6-u*.3); S.put(8,-1,trim(L.bramble,'wood'),.9); S.put(9,-1,trim(L.bramble,'wood'),.6); }); glint(L.bramble,8,-19); }
   }
 
   /* ---- Tomes for the tent's bookcase: a thick book standing with its cover to you ---- */
@@ -9364,7 +9492,7 @@ draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i),
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
 const covered = () => !!document.querySelector('.yearbook');   // the book of the year fills the whole screen, so nothing behind it needs to move
 const Camp = (()=>{
-  const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, H = 132, HOR = 80, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
+  const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
   // hour, sky top, sky bottom, far hills, trees, darkness 0-1
   const SKY = [
     [0,   [10,14,34],   [28,31,68],    [24,27,56],    [12,15,34],  .92],
@@ -9382,10 +9510,12 @@ const Camp = (()=>{
   // Scenes won from bosses: what they do to the sky, hills, trees and ground.
   const THEMES = { caps:{ sky:[98,58,150], far:[78,58,124], near:[44,36,74], ground:[70,88,92], amt:.42 }, aurora:{ sky:[26,66,104], far:[70,100,140], near:[26,50,70], ground:[204,214,228], amt:.3, season:'winter' }, cinder:{ sky:[140,48,34], far:[74,44,48], near:[36,24,28], ground:[84,66,64], amt:.45 } };
   // Where everything stands: how far across, and the line it stands on. Two rows with open ground between them, and a clearing for the boss.
-  const AT = { tower:[.09,93], board:[.195,77], forge:[.385,94], boss:[.62,HOR], tent:[.865,98], garden:[0,128], pet:[.265,128], fire:[.505,122], egg:[.625,123], chest:[.75,130] };
+  const AT = { tower:[.09,110], board:[.195,90], forge:[.385,111], boss:[.62,94], tent:[.865,115], garden:[0,151], pet:[.265,151], fire:[.505,144], egg:[.625,145], chest:[.75,154] };
   const ax = id => Math.round(W*AT[id][0]), ay = id => AT[id][1];
   const SIGN = ['.ooooooo.','oyyyyyyyo','ogggkgggo','ogggkgggo','ogggkgggo','ogggggggo','odddkdddo','.ooodooo.','...odo...','....o....'], SIGNC = { o:'#100a08', y:'#ffe9a0', g:'#f2b63c', d:'#c9862a', k:'#3a1a10' };
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
+  let H = 158, HOR = 94;   // the picture's height and where the ground starts. view() paints other screens' pictures 132 high.
+  const down = y => Math.round(94+(y-80)*62/52);   // decorations are placed in the numbers of a camp 132 high
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
   const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'), fireCv = document.createElement('canvas'), signC = pixelCanvas(SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x,y,SIGNC[ch]])).filter(p=>p[2]), 10); let theme = '', land = null, light = null, movers = [], boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
@@ -9428,8 +9558,8 @@ const Camp = (()=>{
   }
   // A picture of a place for the map and the journey, w art pixels wide. h: the hour it shows, or now. month: 0 to 11, or this one.
   function view(place, w, h, month){
-    const now = new Date(), was = [dark, season], c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
-    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season] = was; bgKey = ''; return c; }   // the camp paints itself again after this
+    const now = new Date(), was = [dark, season, H, HOR]; H = 132; HOR = 80; const c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
+    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; bgKey = ''; return c; }   // the camp paints itself again after this
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
@@ -9438,8 +9568,8 @@ const Camp = (()=>{
     bg.width = farCv.width = W; bg.height = farCv.height = H; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth());
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const spots = decoSpots(shown, W, R.egg.hatched ? [] : [[eggX()-10, 105, eggX()+10, 124]]); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] }));
-    const place = front => { for(const { f, x, y } of spots) if((f.moves || MORE_FINDS.includes(f) ? y>104 : !!f.front)===front){ if(!f.moves) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
+    const spots = decoSpots(shown, W, R.egg.hatched ? [] : [[eggX()-10, 105, eggX()+10, 124]]).map(q=>({ ...q, y:down(q.y), front:q.f.moves || MORE_FINDS.includes(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] }));
+    const place = front => { for(const { f, x, y, front:near } of spots) if(near===front){ if(!f.moves) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
     if(R.boss.def || R.boss.quiet) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
@@ -9452,7 +9582,7 @@ const Camp = (()=>{
     // the front of the fire pit and the pot are drawn around the moving flames
     [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
     place(true);
-    stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*54), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
+    stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
   }
 
   // Working out a frame of movement takes a moment, so each picture makes at most one new one; until then the one before stays up. i: the frame it should be, m: who.
@@ -9472,7 +9602,7 @@ const Camp = (()=>{
   // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
   function loadBoss(){
     const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
-    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, frames:[] };
+    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, minY:Math.min(...modelPixels(model, { n:BN }, 0).out.map(p=>p[1])), frames:[] };
   }
   function bossStep(i){
     if(boss.frames[i]) return boss.frames[i]; const P = modelPixels(boss.model, { n:BN }, i), N = BN+2, layer = (px, one) => pixelCanvas(px, N, 1, one); let pale = null;
@@ -9480,8 +9610,11 @@ const Camp = (()=>{
     return boss.frames[i] = { base, shine:layer(P.out.filter(p=>P.glow[p[3]] && p[4]>=0)), eyes:layer(P.open), get pale(){ return pale = pale || layer(P.out, '#ffd9c8'); } };
   }
   const BN = 72, volcanoX = () => Math.round(W*.45), bossX = () => ax('boss');   // the boss is drawn with more pixels, so it still towers over the camp
+  const bossY = () => HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8), bossTop = () => Math.max(0, bossY()+boss.minY);   // it sinks behind the trees as it weakens
+  // The health tag floats just over its head.
+  function placeTag(){ const el = $('#bosstag'); if(el) el.style.top = (boss && el.dataset.over ? Math.max(8, Math.round(bossTop()*Z)-el.dataset.over) : 8)+'px'; }
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0)), x = bossX()-BN/2-1+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8)-(moving && t-bossAt<420 ? Math.round(Math.sin((t-bossAt)/420*Math.PI)*4) : 0);   // it sinks behind the trees as it weakens
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0)), x = bossX()-BN/2-1+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = bossY()-(moving && t-bossAt<420 ? Math.round(Math.sin((t-bossAt)/420*Math.PI)*4) : 0);
     g.drawImage(F.base,x,y); g.drawImage(F.shine,x,y); if(!moving || s%5.3>.16) g.drawImage(F.eyes,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(F.pale,x,y); g.globalAlpha = 1; }
   }
   // Decorations that move. Each step is painted the first time it is needed, and again when the light changes.
@@ -9546,7 +9679,7 @@ const Camp = (()=>{
       const px = Math.round(x), py = Math.round(y), each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(px+i-2, py+j-2, ch); }));
       g.fillStyle = '#100a08'; each((a,b)=>{ g.fillRect(a-1,b,3,1); g.fillRect(a,b-1,1,3); }); each((a,b,ch)=>spot(a, b, ch==='o'?c2:c1)); }
     if(!shC){ shC = document.createElement('canvas'); shC.width = 11; shC.height = 12; const c = shC.getContext('2d'); for(const [x,y,col] of shieldPixels()){ c.fillStyle = col; c.fillRect(x,y,1,1); } }
-    for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = 97; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
+    for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = ay('tent')-1; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
     if(!R.egg.hatched){
       const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
@@ -9603,7 +9736,7 @@ const Camp = (()=>{
     const slot = $('#campslot'); if(!slot) return; if(cv.parentNode!==slot) slot.appendChild(cv);
     const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
     const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
-    paintBackdrop(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
+    paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
     seen = true; draw(performance.now()); start();
   }
   // A still of the camp for the Decorate screen.
@@ -9624,7 +9757,7 @@ const Camp = (()=>{
     const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, box = (x0,y0,x1,y1) => Math.max(x0-x, x-x1, y0-y, y-y1, 0), L = signs.map(q=>[q.id, box(q.x-5,q.y-1,q.x+5,q.y+10)]);
     if(!R.egg.hatched) L.push(['egg', box(eggX()-9, ay('egg')-16, eggX()+9, ay('egg'))]); if(pet) L.push(['pet', box(ax('pet')-15, ay('pet')-40, ax('pet')+15, ay('pet'))]); L.push(['fire', box(ax('fire')-12, ay('fire')-24, ax('fire')+12, ay('fire'))]);
     PILE.slice(0,chestN()).forEach(([dx,dy])=>L.push(['chest', box(ax('chest')+dx-10, ay('chest')+dy-15, ax('chest')+dx+10, ay('chest')+dy)]));
-    for(const q of things) L.push([q.id, q.B.px.reduce((m,[a,b])=>Math.min(m, Math.max(Math.abs(q.x+a-x), Math.abs(q.y+b-y))), 99)]); if(boss) L.push(['boss', box(bossX()-28, 14, bossX()+28, HOR)]);
+    for(const q of things) L.push([q.id, q.B.px.reduce((m,[a,b])=>Math.min(m, Math.max(Math.abs(q.x+a-x), Math.abs(q.y+b-y))), 99)]); if(boss) L.push(['boss', box(bossX()-28, bossTop(), bossX()+28, HOR)]);
     const best = L.reduce((a,b)=>b[1]<a[1] ? b : a, ['',99]); return best[1]<=9 ? best[0] : y<HOR-26 ? 'sky' : ''; }
   // It answers: buildings stretch and shine, the boss and your companion hop, the egg rocks.
   function poke(id){
@@ -9798,7 +9931,7 @@ function displaySheet(slot){
 const Tent = (()=>{
   const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, H = 194, EAVE = 44, FLOOR = 128, TABLE = 138, FPS = 12, { mix, css, ramp } = Scenery;
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas'); cv.className = 'campcv tentcv'; cv.style.height = H*Z+'px'; cv.setAttribute('aria-hidden','true');
-  let W = 0, last = 0, on = false, pal = null, spots = [], flag = null, lights = [], shown = {};
+  let W = 0, last = 0, on = false, pal = null, spots = [], chapter = 0, flag = null, lights = [], shown = {};
   const RED = [158,48,42], CREAM = [214,184,136], WOOD = [128,82,50], GOLD = [214,160,72], BLUE = [58,72,132], INK = '#1a0d10', DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16-.5);
   const tone = (T, v, x, y) => T[Math.max(0,Math.min(5,Math.floor(v*6+DITH[(y&3)*4+(x&3)]*.9)))], rnd = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
   const box = (b,x,y,w,h,c) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
@@ -9853,7 +9986,7 @@ const Tent = (()=>{
     timber(b,x,y0,3,FLOOR-y0+3); timber(b,x+w-3,y0,3,FLOOR-y0+3); timber(b,x-2,y0-4,w+4,4); box(b,x-2,y0-4,w+4,1,G[4]); timber(b,x-1,FLOOR+1,w+2,4);
     rows.forEach((y,k)=>{ const id = 'shelf'+(k+1), left = k!==1, sx = left ? x+4 : x+w-31, cw = 27, top = (k ? rows[k-1] : y0)+(k?3:0); Scenery.glow(b, sx+13, y-8, 15, [255,190,110], .34); if(k<2) timber(b,x+3,y,w-6,3);
       timber(b, left ? sx+cw : sx-2, top, 2, y-top); for(let i=0;i<cw;i++) if(i%2===0) box(b,sx+i,top,1,1,G[3]); if(!show(b, id, sx+13, y-1)){ box(b,sx+9,y-3,9,2,'#8c2c30'); box(b,sx+8,y-1,11,1,G[2]); }   // an empty cubby holds a little cushion
-      books(b, left ? sx+cw+3 : x+4, left ? x+w-4 : sx-3, y, 3+l*4, k*7+1); slotSpot(id, sx-1, top, sx+cw+1, y+1); }); spots.push({ id:'shelf', x0:x-2, y0:y0-4, x1:x+w+2, y1:FLOOR+3 }); }
+      books(b, left ? sx+cw+3 : x+4, left ? x+w-4 : sx-3, y, 3+l*4, k*7+1); slotSpot(id, sx-1, top, sx+cw+1, y+1); }); chapter = taleReady() ? x+w/2 : 0; if(chapter) spots.push({ id:'tale', x0:x+w/2-9, y0:y0-20, x1:x+w/2+9, y1:y0-2 }); spots.push({ id:'shelf', x0:x-2, y0:y0-4, x1:x+w+2, y1:FLOOR+3 }); }
   function pedestal(b){
     const cx = Math.round(W/2)+74, y = FLOOR+34, T = ramp([150,146,166],.14), V = ramp(RED,.08), G = ramp(GOLD,.05); box(b,cx-13,y,27,2,'rgba(10,4,12,.4)');
     for(let j=0;j<20;j++){ const w = j<4 ? 11 : j<6 ? 9 : j<16 ? 7 : j<18 ? 9 : 11; for(let i=-w-1;i<=w+1;i++) box(b,cx+i,y-20+j,1,1, Math.abs(i)>w ? INK : j<2 ? V[i<0?5:3] : j===2 ? G[i<0?5:3] : tone(T, .78-(i+w)/(2*w)*.5-(j===4||j===6||j===16?.2:0)+(w===7&&i%3===0?-.12:0), cx+i, y-20+j)); } box(b,cx-11,y-21,23,1,INK);
@@ -9893,13 +10026,13 @@ const Tent = (()=>{
     // the candle on the table, and the flag where the camp stands
     const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glowing(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
     if(flag){ const [x,y] = flag, w = Math.sin(s*3)>0; box(g,x,y-11,1,11,INK); box(g,x+1,y-11,7,5,INK); box(g,x+1,y-10,6,1,'#f0604a'); box(g,x+1,y-9+(w?0:1),6,2,'#d2452f'); box(g,x+1,y-9+(w?1:0),2,1,'#f0604a'); box(g,x-1,y,3,1,'rgba(60,20,20,.5)'); }
-    if(trailNews()){ const y = TABLE-20+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,cx-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }
+    const sign = (x, y0) => { const y = y0+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,x-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }; if(trailNews()) sign(cx, TABLE-20); if(chapter) sign(chapter, 41);   // a chapter waits on the bookcase
     if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
     if(!STILL.matches) for(let i=0;i<9;i++){ const x = (rnd(i,1)*W+s*(1.5+rnd(i,2)*2))%W, y = 50+(rnd(i,4)*80+Math.sin(s*.4+i)*7); g.globalAlpha = .25+.2*Math.sin(s*.9+i*2); box(g,x,y,1,1,'#ffe9b8'); } g.globalAlpha = 1;   // dust in the lamplight
   }
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
-    if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
+    if(chapter && inn(by('tale'),3)) return 'tale'; if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
   function loop(t){ if(!cv.isConnected || STILL.matches){ on = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
   function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); draw(performance.now()); if(!on && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
   window.addEventListener('resize', ()=>{ if(cv.isConnected) mount(); });
@@ -10024,7 +10157,7 @@ function floatXP(x, y, n){
 /* ============ The hearth: a crackling fire and a quiet piano on the Quests page ============ */
 // Everything is made in code, like the other sounds: no recordings, so nothing to license or download, and it works offline.
 // It plays only while the Quests page is on screen, and only with sound on in Settings (it has a switch of its own there). A phone allows sound after the first tap, so it starts then.
-// The fire is worked out once as FIRE_S seconds that loop without a seam. The piano is our own and never plays the same thing twice: it wanders from chord to chord, a few notes at a time, with long rests where only the fire is left. After dark it plays slower and lower.
+// The fire is worked out once as FIRE_S seconds that loop without a seam. The piano is our own piece: 32 bars, about three minutes, written so that the last bar leads into the first. It goes round without an end, a little different each time. After dark it plays slower and lower.
 const FIRE_S = 14, HEARTH_VOL = .8;
 const hearthOn = () => soundOn() && state.settings.hearth !== false;
 const Hearth = (()=>{
@@ -10037,14 +10170,15 @@ const Hearth = (()=>{
     for(let t=1+rnd()*2;t<FIRE_S;t+=1.6+rnd()*3){ pop(t, .42+rnd()*.25, .02+rnd()*.035, .3+rnd()*.3); for(let i=0;i<2+rnd()*5;i++) pop(t+.03+rnd()*.3, .08+rnd()*.13, .006, .6); }
     const b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0); for(let i=0;i<n;i++) d[i] = i<over ? L[i]*Math.sqrt(i/over)+L[n+i]*Math.sqrt(1-i/over) : L[i];   // the end melts into the beginning
     return b; }
-  // Each chord: the low notes of the left hand, the notes the right hand may choose from, and where the piano may wander next.
-  const CHORDS = [
-    { low:[38,45,52], high:[66,69,73,74,76,81], to:[1,2,4] },   // home
-    { low:[35,42,49], high:[62,66,69,73,74,78], to:[2,3,5] },
-    { low:[31,43,50], high:[66,69,71,73,74,78], to:[0,3,4] },
-    { low:[40,47,54], high:[62,66,67,71,74,78], to:[2,4,5] },
-    { low:[33,45,52], high:[62,64,69,71,76,78], to:[0,1,2] },
-    { low:[42,49,57], high:[64,68,69,73,76,80], to:[1,2] } ], NOTE_S = 6, hz = m => 440*2**((m-69)/12), between = (a, b) => a+Math.random()*(b-a), any = L => L[Math.floor(Math.random()*L.length)];
+  // The piece. Each bar: the chord for the left hand, then the tune as [eighth, note]. Every eighth bar leans on A, which wants to go home to D: that is what carries one part into the next and the end into the beginning.
+  const PARTS = {
+    A:[ [[38,45,54],[[2,69],[3,73],[4,76],[6,74]]], [[35,42,50],[[1,73],[3,69],[6,66]]], [[31,43,50],[[2,71],[3,74],[4,78],[6,76]]], [[33,45,52],[[1,74],[4,73],[6,69],[7,71]]],
+        [[38,45,54],[[2,69],[3,73],[4,76],[5,81]]], [[42,49,57],[[1,80],[3,76],[6,73]]], [[31,43,50],[[1,74],[3,71],[5,69],[6,66]]], [[33,45,50],[[2,67],[4,69],[6,71],[7,73]]] ],
+    B:[ [[40,47,55],[[0,74],[3,71],[4,66],[6,67]]], [[33,45,52],[[1,69],[3,73],[6,76]]], [[42,49,57],[[0,76],[2,73],[5,69]]], [[35,42,50],[[1,73],[3,74],[4,78],[7,76]]],
+        [[31,43,50],[[1,74],[4,71],[6,69]]], [[42,50,57],[[1,66],[3,69],[5,74]]], [[40,47,55],[[0,78],[2,76],[4,71],[6,74]]], [[33,45,50],[[2,74],[4,71],[6,69],[7,66]]] ],
+    C:[ [[34,41,50],[[1,69],[3,72],[4,74],[6,77]]], [[36,43,52],[[1,76],[3,74],[6,67]]], [[38,45,54],[[1,69],[2,73],[3,76],[4,81]]], [[35,42,50],[[2,78],[5,73]]],
+        [[31,43,50],[[1,71],[3,74],[6,78]]], [[40,47,55],[[1,76],[3,71],[5,67]]], [[31,43,58],[[1,70],[3,74],[5,76]]], [[33,45,50],[[1,74],[4,73],[6,69],[7,71]]] ] }, SONG = [...PARTS.A, ...PARTS.B, ...PARTS.A, ...PARTS.C], BAR_S = 5.6;
+  const NOTE_S = 6, hz = m => 440*2**((m-69)/12), between = (a, b) => a+Math.random()*(b-a);
   // One piano note, worked out once and kept: overtones a little sharp, as on real strings, each fading at its own pace, and the soft knock of the hammer.
   const strings = {};
   function note(ctx, m){
@@ -10055,34 +10189,35 @@ const Hearth = (()=>{
     let knock = 0; for(let i=0;i<sr*.05;i++){ knock += ((Math.random()*2-1)-knock)*.07; d[i] += knock*.16*Math.exp(-i/(sr*.011)); }
     for(let i=0;i<120;i++) d[i] *= i/120; for(let i=0;i<sr;i++) d[n-1-i] *= i/sr; return strings[m] = b; }
   function play(ctx, out, t, m, loud){ const s = ctx.createBufferSource(), v = ctx.createGain(), soft = ctx.createBiquadFilter(); s.buffer = note(ctx, m); soft.type = 'lowpass'; soft.frequency.value = 900+loud*9000; v.gain.value = loud; let to = v; if(ctx.createStereoPanner){ to = ctx.createStereoPanner(); to.pan.value = Math.max(-.45, Math.min(.45, (m-62)/50)); v.connect(to); } s.connect(soft).connect(v); to.connect(out); s.start(t); }
-  let bed = null, live = null, timer = 0, touched = false, bar = 0, at = 0, hall = null;
-  // The next few notes, and how many seconds until the ones after them. Every fourth time the piano only leaves one low note behind and lets the fire speak.
+  let bed = null, live = null, timer = 0, touched = false, bar = 0, hall = null;
+  // A held chord under the piano, like strings far away. It swells slowly and is still fading when the next one is already there, so the music never falls silent.
+  function hold(ctx, out, t, notes, len){
+    const v = ctx.createGain(), soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 620; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.034, t+len*.45); v.gain.setValueAtTime(.034, t+len*.8); v.gain.linearRampToValueAtTime(0, t+len*1.5); soft.connect(v).connect(out);
+    notes.forEach((m,i)=>{ for(const off of [-1.6,1.6]){ const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m+(m<45 ? 12 : 0)); o.detune.value = off*(2+i); o.connect(soft); o.start(t); o.stop(t+len*1.5+.05); } }); }
+  // One bar, and how many seconds until the next.
   function phrase(ctx, out, t, hour = new Date().getHours(), live){   // live: the notes are worked out one at a time, so the screen never stutters
-    let asked = 0;
-    const night = hour<7 || hour>=20, C = CHORDS[at], down = night ? 12 : 0, pace = night ? 1.3 : 1, hit = (when, m, loud) => { const go = ()=>play(ctx, out, t+when*pace, m, loud*between(.85,1.1)); live ? setTimeout(go, 60*asked++) : go(); }, pick = [...C.high].sort(()=>Math.random()-.5), low = m => m-(m-down>76 ? down : down && m>73 ? 12 : 0);
-    const quiet = bar%4===3, kind = quiet ? 'rest' : bar===0 ? 'open' : any(['open','open','run','pair','high']); bar++; at = any(C.to); let end = 0;
-    if(kind==='rest'){ hit(0, C.low[0], .16); hit(.9, C.low[1], .1); return between(8,11)*pace; }
-    // left hand: rolled slowly, one note after the other
-    C.low.slice(0, kind==='high' ? 1 : 3).forEach((m,i)=>hit(i*between(.32,.5), m, .2-.03*i));
-    if(kind==='open'){ const two = pick.slice(0,2).sort((a,b)=>a-b); hit(1.5, low(two[0]), .2); hit(2.1, low(two[1]), .23); end = 2.1; if(Math.random()<.6){ hit(4.1, low(pick[2]), .17); end = 4.1; } }
-    if(kind==='run'){ const up = [...C.high].slice(0, 3+Math.floor(Math.random()*3)); if(Math.random()<.35) up.reverse(); let w = 1.6; up.forEach((m,i)=>{ hit(w, low(m), .12+.03*i); end = w; w += i===up.length-2 ? .34 : between(.15,.21); }); hit(end+2.2, low(pick[0]), .14); end += 2.2; }   // a quick ripple that comes to rest
-    if(kind==='pair') for(const [w,l] of [[1.4,.21],[3.6,.14]]){ hit(w, low(pick[0]), l); hit(w+.42, low(pick[1]), l*.9); end = w+.42; }   // two notes, then the same two from further away
-    if(kind==='high'){ const top = Math.max(...C.high)+(night ? 0 : 12); hit(1.2, top, .1); hit(1.75, top-5>84 ? top-12 : pick[0], .09); hit(3.2, low(pick[1]), .16); end = 3.2; }
-    return (end+between(3,5.5))*pace; }
+    let asked = 0; const night = hour<7 || hour>=20, len = BAR_S*(night ? 1.25 : 1), n = bar%SONG.length, [low, tune] = SONG[n], again = bar>=SONG.length || n>=16; bar++;
+    const hit = (eighth, m, loud) => { const when = Math.max(0, eighth*len/8+between(-.03,.03)), go = ()=>play(ctx, out, t+when, m, loud*between(.86,1.1)); live ? setTimeout(go, 60*asked++) : go(); };
+    hold(ctx, out, t, low, len);
+    // left hand: up through the chord and back, so something is always moving
+    const roll = n%4===3 ? [0,1,2,1,2] : n%2 ? [0,1,2,2] : [0,1,2,1]; roll.forEach((c,i)=>hit([0,1,2.5,4.5,6.5][i], low[c], [.2,.13,.13,.1,.09][i]));
+    // right hand. Once the piece has come round, a note may answer from further up, or be left out. The last notes of a bar always sound: they lead on.
+    tune.forEach(([e,m],i)=>{ const last = i===tune.length-1; if(again && !last && i && Math.random()<.16) return; hit(e, m-(night ? 12 : 0), last ? .19 : .17+.02*Math.min(i,3)); if(again && last && e<7 && Math.random()<.3) hit(e+.75, m+(night ? 0 : 12), .07); });
+    return len; }
   // The echo of a wide valley: noise that dies away over three seconds, a little different on each side.
   function valley(ctx){ if(hall) return hall; const sr = ctx.sampleRate, n = Math.floor(sr*3.2), b = ctx.createBuffer(2, n, sr); for(let c=0;c<2;c++){ const d = b.getChannelData(c); let f = 0; for(let i=0;i<n;i++){ const q = i/n; f += ((Math.random()*2-1)-f)*(.5-.42*q); d[i] = f*Math.exp(-q*5.2)*Math.min(1,i/(sr*.03)); } } return hall = b; }
   // Fire and piano meet here. The piano also goes out into the valley and comes back softly.
   function room(ctx, vol){
     const main = ctx.createGain(), tune = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(), fire = ctx.createGain(), src = ctx.createBufferSource(); main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
-    tune.gain.value = 1.9; fire.gain.value = .55; far.buffer = valley(ctx); back.gain.value = .55; tune.connect(main); tune.connect(far); far.connect(back); back.connect(main); bed = bed || fireBuffer(ctx); src.buffer = bed; src.loop = true; src.connect(fire); fire.connect(main); src.start(ctx.currentTime, Math.random()*FIRE_S); main.connect(ctx.destination); return { main, tune, src }; }
+    tune.gain.value = 1.9; fire.gain.value = .55; far.buffer = valley(ctx); back.gain.value = .55; tune.connect(main); tune.connect(far); far.connect(back); back.connect(main); bed = bed || fireBuffer(ctx); src.buffer = bed; src.loop = true; src.connect(fire); fire.connect(main); src.start(ctx.currentTime, Math.random()*FIRE_S); main.connect(ctx.destination); return { main, tune, src, fire }; }
   function start(){
-    const ctx = soundRoom(); if(!ctx) return; live = room(ctx, HEARTH_VOL); const mine = live; let next = ctx.currentTime+2.5;
+    const ctx = soundRoom(); if(!ctx) return; live = room(ctx, HEARTH_VOL); bar = [0,8,24][Math.floor(Math.random()*3)]; const mine = live; let next = ctx.currentTime+2.5;
     const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1.8){ next = Math.max(next, ctx.currentTime+.8); next += phrase(ctx, mine.tune, next, undefined, true); } timer = setTimeout(ahead, 700); }; ahead(); }
-  function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : .9; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); }
+  function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : 2.4; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); }
   // Called on every redraw and tap: starts or stops when that is what should happen, and otherwise does nothing.
   function sync(){ const want = touched && view==='today' && document.visibilityState==='visible' && hearthOn(); try{ if(want && !live) start(); else if(!want && live) stop(document.visibilityState!=='visible'); else if(live && audio.state!=='running') audio.resume(); }catch(e){} }
   document.addEventListener('click', ()=>{ touched = true; setTimeout(sync, 0); }); document.addEventListener('visibilitychange', sync);
-  return { sync, playing:()=>!!live, room, phrase };
+  return { sync, playing:()=>!!live, room, phrase, bars:SONG.length, seek:n=>{ bar = n; } };
 })();
 /* ============ Places in the camp: what a tap opens, the signs, decorating, and the way into the tent ============ */
 // Only places that do something can be tapped. Decorations are scenery: they are arranged on their own screen. Drawing and hit testing are in 55-scene (whatAt, poke).
@@ -10100,7 +10235,7 @@ function tapCamp(e){
 }
 // The same places as large buttons on the Camp screen, for anyone who would rather not tap small things.
 function placesHTML(){
-  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
+  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],...(R.egg.hatched ? [] : [['egg','egg']]),['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
   return `<div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
 
 /* ---- What you have not looked at yet ---- */
@@ -10113,7 +10248,7 @@ function newInTent(){
   return tentThings().filter(([id])=>!state.look.seen[id]); }
 function sawStars(){ if(state.look.stars===R.sky.lit) return; state.look.stars = R.sky.lit; storeQuietly(); if(view==='today') Camp.mount(); }
 function campSigns(){
-  const news = newInTent(), b = bountyNow(), S = chestsWaiting().length ? ['chest'] : []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || trailNews() || recapNews()) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); return S; }
+  const news = newInTent(), b = bountyNow(), S = chestsWaiting().length ? ['chest'] : []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || trailNews() || recapNews() || taleReady()) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); return S; }
 
 /* ---- Decorations: a few at a time, so the camp stays easy to read ---- */
 const MAX_DECO = 6;
@@ -10145,11 +10280,11 @@ function decorateSheet(){
 /* ---- The tent: medals, trophies, companions and achievements. The page is viewTrophies() in 42, still called trophies in the code. ---- */
 let tentNew = [];
 function openTent(){ closeSheet(); tentNew = newInTent().map(x=>x[1]); seeTent(); storeQuietly(); view = 'trophies'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
-const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${newInTent().length ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
+const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${taleReady() ? 'A new chapter is open' : newInTent().length ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
 function tentTopHTML(){
   const L = tentNew.slice(0,3).map(esc), more = tentNew.length-L.length;
   return `<button class="back" data-act="tab" data-id="today">${svg('left')}Back to camp</button>
-  <section class="frame gold tentbox"><div class="in"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div>${trailBarHTML()}<button class="vow trailbar" data-act="displays">${svg('trophy')}<span class="vm"><b>On display</b><small>Choose what hangs on the wall and stands on the shelves</small></span><em>Arrange${svg('right')}</em></button>${L.length ? `<p class="tentnews"><b>New:</b> ${L.join(', ')}${more>0 ? ` and ${more} more` : ''}</p>` : ''}</div></section>`; }
+  <section class="frame gold tentbox"><div class="in"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div>${trailBarHTML()}${taleHTML()}<button class="vow trailbar" data-act="displays">${svg('trophy')}<span class="vm"><b>On display</b><small>Choose what hangs on the wall and stands on the shelves</small></span><em>Arrange${svg('right')}</em></button>${L.length ? `<p class="tentnews"><b>New:</b> ${L.join(', ')}${more>0 ? ` and ${more} more` : ''}</p>` : ''}</div></section>`; }
 /* ============ The war table: the map of the trail, setting out and arriving ============ */
 // A tap on the table in the tent unrolls the map. The continent takes on colour as you find its places. Bosses who are awake stand in their places and move, and a dotted road joins them.
 // WAR draws: paper() the map, landmark() a place's picture on it, wagon() and tentAt() the camp on the road and at rest.
@@ -10214,7 +10349,7 @@ const WAR = (()=>{
 let mapPick = '';
 const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
 function tapTent(e){
-  if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), slot = id.startsWith('slot:') ? id.slice(5) : '', c = currentCompanion(), go = { slot:()=>displaySheet(slot), table:()=>trailSheet(), pet:()=>c && petSheet(c.id), shelf:()=>displaySheet('shelf1'), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[slot ? 'slot' : id];
+  if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), slot = id.startsWith('slot:') ? id.slice(5) : '', c = currentCompanion(), go = { slot:()=>displaySheet(slot), table:()=>trailSheet(), pet:()=>c && petSheet(c.id), shelf:()=>displaySheet('shelf1'), tale:()=>readNext(), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[slot ? 'slot' : id];
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
   if(!unfound()) return ''; const w = weekNow(), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
@@ -10715,7 +10850,8 @@ function eggSheet(){
   const left = EGG_DAYS - E.warm, mood = ['It is still and cool.','A faint warmth inside.','Something shifted.','You can hear scratching.','It could hatch any moment.'][E.warm];
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>${E.id==='p_egg' ? 'A mysterious egg' : 'An egg from the trail'}</h2>
     <div class="eggbig">${eggArt(112, E.warm)}</div>
-    <div class="eggpips" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<i class="${i<E.warm?'on':''}"></i>`).join('')}</div>
+    <div class="eggsteps" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<span class="${i===E.warm?'now':i<E.warm?'on':''}">${eggArt(28, i)}<b class="num">${i}</b></span>`).join('')}<span class="last">${svg('paw')}<b>Hatches</b></span></div>
+    <p style="margin:0;text-align:center"><b class="num" style="color:var(--gold)">${E.warm} of ${EGG_DAYS} warm days</b></p>
     <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
     <p class="hint" style="margin:0;text-align:center">${E.today ? 'Today is already warm.' : 'Finish any quest to keep it warm today.'}</p>
     ${how('A day is warm once you finish at least one quest. The days don’t have to be in a row, and missing one never sets it back.')}
@@ -10799,7 +10935,7 @@ const GUIDE = [
   { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:'Finish a quest on a second day to warm the egg again. Five warm days and it hatches. They don’t have to be in a row.', act:['egg','Look at the egg'] },
 ];
 const guideStep = () => state.guide.off ? null : GUIDE.find(s=>!s.done()) || null;
-// On the very first day, until a first quest is ticked, the oath and the story wait: the quests should be the first thing to see.
+// On the very first day, until a first quest is ticked, the oath waits: the quests should be the first thing to see.
 const firstHour = () => !!guideStep() && state.created===R.today && !Object.keys(state.log).length;
 function guideHTML(){
   const s = guideStep(); if(!s) return ''; const i = GUIDE.indexOf(s), cost = CAMP[0].cost[0], n = Math.max(0, embers()), poor = s.id==='build' && n<cost;
@@ -11092,6 +11228,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>

@@ -14,7 +14,7 @@ function tapCamp(e){
 }
 // The same places as large buttons on the Camp screen, for anyone who would rather not tap small things.
 function placesHTML(){
-  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
+  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],...(R.egg.hatched ? [] : [['egg','egg']]),['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
   return `<div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
 
 /* ---- What you have not looked at yet ---- */
@@ -27,7 +27,7 @@ function newInTent(){
   return tentThings().filter(([id])=>!state.look.seen[id]); }
 function sawStars(){ if(state.look.stars===R.sky.lit) return; state.look.stars = R.sky.lit; storeQuietly(); if(view==='today') Camp.mount(); }
 function campSigns(){
-  const news = newInTent(), b = bountyNow(), S = chestsWaiting().length ? ['chest'] : []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || trailNews() || recapNews()) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); return S; }
+  const news = newInTent(), b = bountyNow(), S = chestsWaiting().length ? ['chest'] : []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || trailNews() || recapNews() || taleReady()) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); return S; }
 
 /* ---- Decorations: a few at a time, so the camp stays easy to read ---- */
 const MAX_DECO = 6;
@@ -59,8 +59,8 @@ function decorateSheet(){
 /* ---- The tent: medals, trophies, companions and achievements. The page is viewTrophies() in 42, still called trophies in the code. ---- */
 let tentNew = [];
 function openTent(){ closeSheet(); tentNew = newInTent().map(x=>x[1]); seeTent(); storeQuietly(); view = 'trophies'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
-const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${newInTent().length ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
+const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${taleReady() ? 'A new chapter is open' : newInTent().length ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
 function tentTopHTML(){
   const L = tentNew.slice(0,3).map(esc), more = tentNew.length-L.length;
   return `<button class="back" data-act="tab" data-id="today">${svg('left')}Back to camp</button>
-  <section class="frame gold tentbox"><div class="in"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div>${trailBarHTML()}<button class="vow trailbar" data-act="displays">${svg('trophy')}<span class="vm"><b>On display</b><small>Choose what hangs on the wall and stands on the shelves</small></span><em>Arrange${svg('right')}</em></button>${L.length ? `<p class="tentnews"><b>New:</b> ${L.join(', ')}${more>0 ? ` and ${more} more` : ''}</p>` : ''}</div></section>`; }
+  <section class="frame gold tentbox"><div class="in"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div>${trailBarHTML()}${taleHTML()}<button class="vow trailbar" data-act="displays">${svg('trophy')}<span class="vm"><b>On display</b><small>Choose what hangs on the wall and stands on the shelves</small></span><em>Arrange${svg('right')}</em></button>${L.length ? `<p class="tentnews"><b>New:</b> ${L.join(', ')}${more>0 ? ` and ${more} more` : ''}</p>` : ''}</div></section>`; }

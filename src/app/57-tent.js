@@ -5,7 +5,7 @@
 const Tent = (()=>{
   const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, H = 194, EAVE = 44, FLOOR = 128, TABLE = 138, FPS = 12, { mix, css, ramp } = Scenery;
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas'); cv.className = 'campcv tentcv'; cv.style.height = H*Z+'px'; cv.setAttribute('aria-hidden','true');
-  let W = 0, last = 0, on = false, pal = null, spots = [], flag = null, lights = [], shown = {};
+  let W = 0, last = 0, on = false, pal = null, spots = [], chapter = 0, flag = null, lights = [], shown = {};
   const RED = [158,48,42], CREAM = [214,184,136], WOOD = [128,82,50], GOLD = [214,160,72], BLUE = [58,72,132], INK = '#1a0d10', DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16-.5);
   const tone = (T, v, x, y) => T[Math.max(0,Math.min(5,Math.floor(v*6+DITH[(y&3)*4+(x&3)]*.9)))], rnd = (x,y) => { const v = Math.sin(x*127.1+y*311.7)*43758.5453; return v-Math.floor(v); };
   const box = (b,x,y,w,h,c) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
@@ -60,7 +60,7 @@ const Tent = (()=>{
     timber(b,x,y0,3,FLOOR-y0+3); timber(b,x+w-3,y0,3,FLOOR-y0+3); timber(b,x-2,y0-4,w+4,4); box(b,x-2,y0-4,w+4,1,G[4]); timber(b,x-1,FLOOR+1,w+2,4);
     rows.forEach((y,k)=>{ const id = 'shelf'+(k+1), left = k!==1, sx = left ? x+4 : x+w-31, cw = 27, top = (k ? rows[k-1] : y0)+(k?3:0); Scenery.glow(b, sx+13, y-8, 15, [255,190,110], .34); if(k<2) timber(b,x+3,y,w-6,3);
       timber(b, left ? sx+cw : sx-2, top, 2, y-top); for(let i=0;i<cw;i++) if(i%2===0) box(b,sx+i,top,1,1,G[3]); if(!show(b, id, sx+13, y-1)){ box(b,sx+9,y-3,9,2,'#8c2c30'); box(b,sx+8,y-1,11,1,G[2]); }   // an empty cubby holds a little cushion
-      books(b, left ? sx+cw+3 : x+4, left ? x+w-4 : sx-3, y, 3+l*4, k*7+1); slotSpot(id, sx-1, top, sx+cw+1, y+1); }); spots.push({ id:'shelf', x0:x-2, y0:y0-4, x1:x+w+2, y1:FLOOR+3 }); }
+      books(b, left ? sx+cw+3 : x+4, left ? x+w-4 : sx-3, y, 3+l*4, k*7+1); slotSpot(id, sx-1, top, sx+cw+1, y+1); }); chapter = taleReady() ? x+w/2 : 0; if(chapter) spots.push({ id:'tale', x0:x+w/2-9, y0:y0-20, x1:x+w/2+9, y1:y0-2 }); spots.push({ id:'shelf', x0:x-2, y0:y0-4, x1:x+w+2, y1:FLOOR+3 }); }
   function pedestal(b){
     const cx = Math.round(W/2)+74, y = FLOOR+34, T = ramp([150,146,166],.14), V = ramp(RED,.08), G = ramp(GOLD,.05); box(b,cx-13,y,27,2,'rgba(10,4,12,.4)');
     for(let j=0;j<20;j++){ const w = j<4 ? 11 : j<6 ? 9 : j<16 ? 7 : j<18 ? 9 : 11; for(let i=-w-1;i<=w+1;i++) box(b,cx+i,y-20+j,1,1, Math.abs(i)>w ? INK : j<2 ? V[i<0?5:3] : j===2 ? G[i<0?5:3] : tone(T, .78-(i+w)/(2*w)*.5-(j===4||j===6||j===16?.2:0)+(w===7&&i%3===0?-.12:0), cx+i, y-20+j)); } box(b,cx-11,y-21,23,1,INK);
@@ -100,13 +100,13 @@ const Tent = (()=>{
     // the candle on the table, and the flag where the camp stands
     const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glowing(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
     if(flag){ const [x,y] = flag, w = Math.sin(s*3)>0; box(g,x,y-11,1,11,INK); box(g,x+1,y-11,7,5,INK); box(g,x+1,y-10,6,1,'#f0604a'); box(g,x+1,y-9+(w?0:1),6,2,'#d2452f'); box(g,x+1,y-9+(w?1:0),2,1,'#f0604a'); box(g,x-1,y,3,1,'rgba(60,20,20,.5)'); }
-    if(trailNews()){ const y = TABLE-20+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,cx-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }
+    const sign = (x, y0) => { const y = y0+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,x-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }; if(trailNews()) sign(cx, TABLE-20); if(chapter) sign(chapter, 41);   // a chapter waits on the bookcase
     if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
     if(!STILL.matches) for(let i=0;i<9;i++){ const x = (rnd(i,1)*W+s*(1.5+rnd(i,2)*2))%W, y = 50+(rnd(i,4)*80+Math.sin(s*.4+i)*7); g.globalAlpha = .25+.2*Math.sin(s*.9+i*2); box(g,x,y,1,1,'#ffe9b8'); } g.globalAlpha = 1;   // dust in the lamplight
   }
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
-    if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
+    if(chapter && inn(by('tale'),3)) return 'tale'; if(inn(by('table'),2)) return 'table'; if(pal && pal.sprite && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
   function loop(t){ if(!cv.isConnected || STILL.matches){ on = false; return; } if(t-last >= 1000/FPS-4){ last = t; if(!covered()) draw(t); } requestAnimationFrame(loop); }
   function mount(){ const slot = $('#tentslot'); if(!slot) return; slot.appendChild(cv); W = Math.max(220, Math.ceil(slot.clientWidth/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; loadPal(); paint(); draw(performance.now()); if(!on && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
   window.addEventListener('resize', ()=>{ if(cv.isConnected) mount(); });
