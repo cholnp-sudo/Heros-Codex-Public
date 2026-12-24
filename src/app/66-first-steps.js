@@ -8,7 +8,7 @@ const GUIDE = [
   { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:'Finish a quest on a second day to warm the egg again. Five warm days and it hatches. They don’t have to be in a row.', act:['egg','Look at the egg'] },
 ];
 const guideStep = () => state.guide.off ? null : GUIDE.find(s=>!s.done()) || null;
-// On the very first day, until a first quest is ticked, the oath and the story wait: the quests should be the first thing to see.
+// On the very first day, until a first quest is ticked, the oath waits: the quests should be the first thing to see.
 const firstHour = () => !!guideStep() && state.created===R.today && !Object.keys(state.log).length;
 function guideHTML(){
   const s = guideStep(); if(!s) return ''; const i = GUIDE.indexOf(s), cost = CAMP[0].cost[0], n = Math.max(0, embers()), poor = s.id==='build' && n<cost;

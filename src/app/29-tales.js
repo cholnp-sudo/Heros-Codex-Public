@@ -1,5 +1,5 @@
-/* ============ Stories: a tale that opens a chapter at a time as you build one habit ============ */
-// You tie a tale to a quest. Each day you finish it counts, in a row or not, and every few days a new chapter opens. Halfway you choose how it ends.
+/* ============ Stories: build one habit in three weeks, and a tale opens as you go ============ */
+// They live in the tent. You pick a habit (a quest), then the tale that goes with it. Each day you finish it counts, in a row or not, and every few days a new chapter opens. Halfway you choose how it ends.
 // need: days for each chapter, for a daily quest. Quests with fewer days a week need fewer, so every tale takes about three weeks.
 const TALE = { need:[2,3,4,5,6], chapter:25, ending:120, fork:3 };
 const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-items
@@ -48,10 +48,11 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
 ];
 const taleById = id => TALES.find(t=>t.id===id), KEEPS = TALES.flatMap(t=>t.ends);
 const keepsShown = () => KEEPS.filter(f=>state.tales.done[f.id] && !state.tales.away[f.id]);
-function newTales(){ state.tales = { now:{}, done:{}, away:{} }; }   // now: { id, quest, from, base, read, pick, need }. done: ending and the day you reached it
+function newTales(){ state.tales = { now:{}, done:{}, away:{}, built:[] }; }   // now: { id, quest, from, base, read, pick, need }. done: ending and the day you reached it. built: the habits carried to the end, { name, day, days, end }
 function cleanTales(T){
   const n = T.now; if(!taleById(n.id) || typeof n.quest!=='string' || typeof n.from!=='string' || !Array.isArray(n.need) || n.need.length!==5 || !n.need.every(x=>x>0) || !(n.base>=0) || !(n.read>=0 && n.read<=5) || (n.pick && !taleById(n.id).ends.some(e=>e.id===n.pick)) || (n.read>=TALE.fork && !n.pick)) T.now = {};
   for(const k in T.done) if(typeof T.done[k]!=='string') delete T.done[k];
+  T.built = T.built.filter(b=>isObj(b) && typeof b.name==='string' && typeof b.day==='string' && b.days>0 && KEEPS.some(k=>k.id===b.end));
 }
 const tale = () => taleById(state.tales.now.id), taleQuest = () => state.tasks.find(t=>t.id===state.tales.now.quest && isActive(t, R.today)) || null;
 const taleEnd = () => tale().ends.find(e=>e.id===state.tales.now.pick);
@@ -65,44 +66,57 @@ const taleNeed = t => { const D = daysAt(t, R.today), week = isWeekly(t) ? perWe
 function taleLetGo(){ const n = state.tales.now; n.base = taleDays(); n.from = didQuest(n.quest, todayKey()) ? addDays(todayKey(),1) : todayKey(); n.quest = ''; }
 const didQuest = (id, k) => !!id && ((state.log[k]||{})[id]||0) > 0;
 
+// How far the habit is: five stretches, one for each chapter, as wide as the days they take.
+function taleStepsHTML(){ const n = state.tales.now, d = taleDays(); return `<span class="tsteps" aria-hidden="true">${n.need.map((q,i)=>`<i style="flex:${q}"><b style="width:${Math.max(0, Math.min(1, (d-taleGoal(i))/q))*100}%"></b></i>`).join('')}</span>`; }
+const taleCount = () => `${Math.min(taleGoal(5), taleDays())} of ${taleGoal(5)} days`;
+function taleNext(){ const n = state.tales.now, left = taleGoal(n.read+1)-taleDays(); return left<1 ? 'A new chapter is open' : `${n.read===4 ? 'The last chapter' : 'Chapter '+(n.read+1)} opens after ${left} more day${left===1?'':'s'}`; }
+// The row in the tent.
 function taleHTML(){
-  if(!tale()) return state.tasks.some(t=>isActive(t,R.today) && !isSide(t)) ? `<button class="vow tale" data-act="tale">${sprSVG('bookmouse',{width:40})}<span class="vm"><b>${Object.keys(state.tales.done).length ? 'Begin another story' : 'Begin a story'}</b><small>Build one habit and a tale opens, chapter by chapter.</small></span><em>Read${svg('right')}</em></button>` : '';
-  const T = tale(), n = state.tales.now, q = taleQuest(), a = taleGoal(n.read), b = taleGoal(n.read+1), d = Math.min(b, taleDays()), left = b-d;
-  if(taleReady()) return `<button class="vow tale ready" data-act="tale-read">${sprSVG(T.art,{width:40})}<span class="vm"><b>A new chapter is open</b><small>${T.name} · ${n.read===4 ? 'The last chapter' : 'Chapter '+(n.read+1)}</small></span><em>Read${svg('right')}</em></button>`;
-  return `<button class="vow tale" data-act="tale">${sprSVG(T.art,{width:40})}<span class="vm"><b>${T.name}</b><small>${q ? `Chapter ${n.read+1} opens after ${left} more day${left===1?'':'s'} of ${esc(q.name)}` : 'Choose a quest to carry the story on'}</small>${bar('tale-'+n.id+n.read, (d-a)/(b-a)*100, 'goldfill')}</span><em>${svg('right')}</em></button>`;
+  const row = (art, act, name, small, em, more='') => `<button class="vow trailbar tale ${act==='tale-read'?'ready':''}" data-act="${act}">${sprSVG(art,{width:40})}<span class="vm"><b>${name}</b><small>${small}</small>${more}</span><em>${em}${svg('right')}</em></button>`;
+  if(!tale()) return row('bookmouse', 'tale', 'Build a habit in three weeks', state.tales.built.length ? `${state.tales.built.length} built so far. A story goes with each one.` : 'Pick one, and a story opens as you keep it', 'Begin');
+  const T = tale(), q = taleQuest(); if(taleReady()) return row(T.art, 'tale-read', 'A new chapter is open', `${q ? esc(q.name)+' · ' : ''}${taleCount()}`, 'Read', taleStepsHTML());
+  return row(T.art, 'tale', q ? esc(q.name) : 'Your habit needs a quest', q ? `${taleCount()}. ${taleNext()}.` : 'Choose a quest to carry the story on', '', taleStepsHTML());
 }
 const pageHTML = (T, p, label, first) => `<article class="page"><div class="plate" style="--tint:${T.tint}">${sprSVG(p[1],{width:132})}</div><div class="plabel">${label}</div><h3>${p[0]}</h3><p class="${first?'drop':''}">${p[2]}</p></article>`;
 function taleQuestList(){ return state.tasks.filter(t=>isActive(t,R.today) && !isSide(t)).map(t=>`<button type="button" data-tq="${esc(t.id)}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(skillById(t.skill).icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(skillById(t.skill).name)}${isWeekly(t)?' · Weekly':''}</small></span>${svg('right')}</button>`).join(''); }
-// The bookshelf, or the tale you are in.
+// Pick a habit first and then its tale, or see how the one you are on is going.
 function taleSheet(){
-  if(tale()) return taleNowSheet(); const D = state.tales.done, got = KEEPS.filter(k=>D[k.id]).length;
-  openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Choose a story</h2>
-    <p class="hint" style="margin:0">Tie a story to one habit. Every few days you finish it, the next chapter opens. Missed days don’t set it back, and halfway through you decide how it ends.</p>
-    ${TALES.map(t=>{ const e = t.ends.filter(x=>D[x.id]).length; return `<button type="button" class="book" data-tale="${t.id}" style="--tint:${t.tint}">${sprSVG(t.art,{width:72})}<span class="vm"><b>${t.name}</b><small>${t.blurb}</small><small style="color:var(--gold)">${e ? `${e} of 2 endings found` : 'Two endings'}</small></span></button>`; }).join('')}
-    ${keepsHTML(got)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tale]').forEach(b=>b.onclick = ()=>pickTaleQuest(b.dataset.tale)); });
+  if(tale()) return taleNowSheet(); const L = taleQuestList();
+  openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Build a habit in three weeks</h2>
+    <p style="margin:0">Pick the one habit you most want to become second nature. A story opens as you keep it, and at the end you get a keepsake for your camp.</p>
+    ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t set you back. The story waits for you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
+    ${L ? `<div class="field"><span class="label">Which habit?</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="new-daily">Add a daily quest</button>'}
+    ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>pickTale(b.dataset.tq)); });
 }
+function pickTale(quest){
+  const t = state.tasks.find(x=>x.id===quest), D = state.tales.done;
+  openSheet(`<div class="label" style="color:var(--gold)">${esc(t.name)}</div><h2>Which story goes with it?</h2>
+    ${TALES.map(T=>{ const e = T.ends.filter(x=>D[x.id]).length; return `<button type="button" class="book" data-tale="${T.id}" style="--tint:${T.tint}">${sprSVG(T.art,{width:72})}<span class="vm"><b>${T.name}</b><small>${T.blurb}</small><small style="color:var(--gold)">${e ? `${e} of 2 endings found` : 'Two endings'}</small></span></button>`; }).join('')}
+    <button class="btn block" id="f-cancel">Back</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = taleSheet;
+    root.querySelectorAll('[data-tale]').forEach(b=>b.onclick = ()=>{ mutate(()=>{ state.tales.now = { id:b.dataset.tale, quest, from:R.today, base:0, read:0, pick:'', need:taleNeed(t) }; }); readPage(0); sfx('reveal'); }); });
+}
+// The habits carried to the end, each with the keepsake its story left. The last one first.
+const builtHTML = () => state.tales.built.length ? `<div class="field"><span class="label">Habits you built</span><div class="builtlist">${state.tales.built.slice().reverse().map(b=>`<div>${findArt(KEEPS.find(k=>k.id===b.end), 44)}<span class="vm"><b>${esc(b.name)}</b><small>${b.days} days · ${esc(niceDate(b.day))}</small></span></div>`).join('')}</div></div>` : '';
 const keepsHTML = got => got ? `<button class="btn gold block" data-act="decorate">Keepsakes from stories · ${got} of ${KEEPS.length}</button>` : `<p class="hint" style="margin:0;text-align:center">Every ending leaves a keepsake for your camp.</p>`;
-// Ties a tale to a quest: a new tale, or the one you are in when its quest is gone or no longer fits.
-function pickTaleQuest(id){
-  const T = taleById(id), going = tale()===T;
-  openSheet(`<div class="label" style="color:var(--gold)">${T.name}</div><h2>Which habit carries it?</h2><p style="margin:0">${going ? 'The chapters you have read and the days so far stay.' : 'Pick the quest you most want to become second nature. It takes about three weeks.'}</p>
+// Another quest carries the tale on, when the first one is gone or no longer fits.
+function pickTaleQuest(){
+  openSheet(`<div class="label" style="color:var(--gold)">${tale().name}</div><h2>Which habit carries it on?</h2><p style="margin:0">The chapters you have read and the days so far stay.</p>
     <div class="vowlist">${taleQuestList()}</div><button class="btn block" id="f-cancel">Back</button>`, root=>{
     root.querySelector('#f-cancel').onclick = taleSheet;
-    root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>{ const t = state.tasks.find(x=>x.id===b.dataset.tq);
-      mutate(()=>{ if(going){ if(state.tales.now.quest!==t.id){ taleLetGo(); state.tales.now.quest = t.id; } } else state.tales.now = { id, quest:t.id, from:R.today, base:0, read:0, pick:'', need:taleNeed(t) }; });
-      if(going){ closeSheet(); return; } readPage(0); sfx('reveal'); });
+    root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>{ mutate(()=>{ if(state.tales.now.quest!==b.dataset.tq){ taleLetGo(); state.tales.now.quest = b.dataset.tq; } }); closeSheet(); });
   });
 }
 function taleNowSheet(){
-  const T = tale(), n = state.tales.now, q = taleQuest(), b = taleGoal(n.read+1), a = taleGoal(n.read), d = Math.min(b, taleDays());
-  openSheet(`<div class="label" style="color:var(--gold)">Your story</div><h2>${T.name}</h2>
-    <div class="field"><div class="worth"><span class="label">Chapter ${n.read+1} of 5</span><b class="num">${d-a} of ${b-a} days</b></div>${bar('ts-'+n.id+n.read, (d-a)/(b-a)*100, 'goldfill')}<span class="hint">${q ? `Each day you finish <b>${esc(q.name)}</b> counts, in a row or not.` : 'The quest for this story is gone. Choose another one to carry it on.'}</span></div>
+  const T = tale(), n = state.tales.now, q = taleQuest();
+  openSheet(`<div class="label" style="color:var(--gold)">Your three-week habit</div><h2>${q ? esc(q.name) : T.name}</h2>
+    <div class="field"><div class="worth"><span class="label">So far</span><b class="num">${taleCount()}</b></div>${taleStepsHTML()}<span class="hint">${q ? `${taleNext()}. Days count in a row or not.` : 'The quest for this habit is gone. Choose another one to carry it on.'}</span></div>
     ${taleReady() ? '<button class="btn primary block" data-act="tale-read">Read the new chapter</button>' : ''}
-    <div class="field"><label>Read again</label><div class="vowlist">${Array.from({length:n.read+1},(_,i)=>`<button type="button" data-page="${i}">${sprSVG(talePage(i)[1],{width:36})}<span class="vm"><b>${talePage(i)[0]}</b><small>${i ? 'Chapter '+i : 'How it began'}</small></span>${svg('right')}</button>`).join('')}</div></div>
-    ${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}
-    <div class="btnrow tight"><button class="btn ${q?'':'primary'}" id="f-quest">${q ? 'Change quest' : 'Choose a quest'}</button><button class="btn" id="f-stop">Put it away</button></div><button class="btn block" id="f-cancel">Close</button>`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; settleBars(); root.querySelector('#f-quest').onclick = ()=>pickTaleQuest(T.id);
+    <div class="field"><label>${T.name}: read again</label><div class="vowlist">${Array.from({length:n.read+1},(_,i)=>`<button type="button" data-page="${i}">${sprSVG(talePage(i)[1],{width:36})}<span class="vm"><b>${talePage(i)[0]}</b><small>${i ? 'Chapter '+i : 'How it began'}</small></span>${svg('right')}</button>`).join('')}</div></div>
+    ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}
+    <div class="btnrow tight"><button class="btn ${q?'':'primary'}" id="f-quest">${q ? 'Change habit' : 'Choose a quest'}</button><button class="btn" id="f-stop">Put it away</button></div><button class="btn block" id="f-cancel">Close</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-quest').onclick = pickTaleQuest;
     root.querySelectorAll('[data-page]').forEach(x=>x.onclick = ()=>readPage(+x.dataset.page, true));
     const s = root.querySelector('#f-stop'); s.onclick = ()=>{ if(!s.dataset.sure){ s.dataset.sure = 1; s.textContent = 'Tap again'; return; } mutate(()=>{ state.tales.now = {}; }); closeSheet(); }; });
 }
@@ -118,7 +132,7 @@ function readPage(i, again){
 function readNext(){
   if(!taleReady()) return taleSheet(); const n = state.tales.now, i = n.read+1; if(i===TALE.fork) return readPage(i);
   if(i<5){ mutate(()=>{ n.read = i; state.camp.got += TALE.chapter; }); readPage(i); return sfx('reveal'); }
-  const e = taleEnd(), first = !state.tales.done[e.id]; readPage(5); const T = tale();
-  mutate(()=>{ if(first) state.tales.done[e.id] = R.today; state.camp.got += TALE.ending; state.tales.now = {}; });
-  $('#sheet #f-cancel').onclick = ()=>{ closeSheet(); showCelebration({ kind:'gold', kicker:'The end', art:`<div class="keepart">${findArt(e,150)}</div>`, what:T.name, more:[`+${TALE.ending} embers`, first ? `${e.name}: a keepsake for your camp` : 'You knew how this one ended', ...(first && !state.tales.done[T.ends.find(x=>x!==e).id] ? ['There is another ending to find.'] : [])] }); };
+  const e = taleEnd(), first = !state.tales.done[e.id], q = state.tasks.find(t=>t.id===n.quest), days = taleDays(); readPage(5); const T = tale();
+  mutate(()=>{ if(first) state.tales.done[e.id] = R.today; state.camp.got += TALE.ending; if(q) state.tales.built.push({ name:q.name, day:R.today, days, end:e.id }); state.tales.now = {}; });
+  $('#sheet #f-cancel').onclick = ()=>{ closeSheet(); showCelebration({ kind:'gold', kicker:q ? 'Habit built' : 'The end', art:`<div class="keepart">${findArt(e,150)}</div>`, what:q ? esc(q.name) : T.name, more:[...(q ? [`${days} days, and all of ${T.name}`] : []), `+${TALE.ending} embers`, first ? `${e.name}: a keepsake for your camp` : 'You knew how this one ended', ...(first && !state.tales.done[T.ends.find(x=>x!==e).id] ? ['There is another ending to find.'] : [])] }); };
 }

@@ -62,7 +62,7 @@ const WAR = (()=>{
 let mapPick = '';
 const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
 function tapTent(e){
-  if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), slot = id.startsWith('slot:') ? id.slice(5) : '', c = currentCompanion(), go = { slot:()=>displaySheet(slot), table:()=>trailSheet(), pet:()=>c && petSheet(c.id), shelf:()=>displaySheet('shelf1'), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[slot ? 'slot' : id];
+  if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), slot = id.startsWith('slot:') ? id.slice(5) : '', c = currentCompanion(), go = { slot:()=>displaySheet(slot), table:()=>trailSheet(), pet:()=>c && petSheet(c.id), shelf:()=>displaySheet('shelf1'), tale:()=>readNext(), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[slot ? 'slot' : id];
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
   if(!unfound()) return ''; const w = weekNow(), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
