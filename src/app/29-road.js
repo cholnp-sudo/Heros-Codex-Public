@@ -28,7 +28,7 @@ function roadSheet(){
     ${small ? `<button class="btn primary block" id="f-small">Start small: ${esc(small.name)}</button>` : ''}<button class="btn ${small?'':'primary'} block" id="f-cancel">Back to camp</button>
     <button class="linkbtn" data-act="goday" data-id="${addDays(R.today,-1)}" style="align-self:center">I finished some quests while I was away</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; const s = root.querySelector('#f-small');
-    if(s) s.onclick = ()=>{ closeSheet(); if(R.today!==todayKey()) return newDay(); mutate(()=>{ state.vows.days[R.today] = small.id; }); toast('Today’s vow', `${small.name}. Just that one.`, 'quill'); };
+    if(s) s.onclick = ()=>{ closeSheet(); if(R.today!==todayKey()) return newDay(); mutate(()=>{ state.vows.days[R.today] = small.id; }); toast('Today’s oath', `${small.name}. Just that one.`, 'quill'); };
   });
 }
 // Pays for the next lantern. Un-ticking later never takes it back.

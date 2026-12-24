@@ -103,7 +103,7 @@ function tomeHTML(){
   for(const t of state.tasks){ const u = unitOf(t), q = qs[t.id]; if(u && q) units[u] = (units[u]||0) + q.amt; }
   const amtText = (u, n)=> u==='min' ? fmtMin(Math.round(n)) : fmtQ(n);
   const stat = (v, l)=>`<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`;
-  const shortDate = k => k ? `${MON[parseKey(k).getMonth()]} ${parseKey(k).getDate()}, ${parseKey(k).getFullYear()}` : '—';
+  const shortDate = k => k ? `${MON[parseKey(k).getMonth()]} ${parseKey(k).getDate()}, ${parseKey(k).getFullYear()}` : 'Not yet';
   const unitRows = Object.keys(units).sort((a,b)=>a==='min'?-1:b==='min'?1:0).map(u=>stat(amtText(u, units[u]), esc(unitTitle(u)))).join('');
   const skillBlock = s=>{
     const L = R.skills[s.id] || levelInfo(0), tasks = state.tasks.filter(t=>t.skill===s.id && !t.deleted);

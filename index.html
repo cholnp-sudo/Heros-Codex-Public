@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVzrdFuazV7pMvTGKiBHr8L+o+luY4WdmeXy9kLoepA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Lwi0sw17lWWkLzihMOc/tLTUFpF8YHO/vDLA+393S14='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1143,7 +1143,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-2055';
+const APP_VERSION = '2026.12.24-2232';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -5755,9 +5755,9 @@ function tripSheet(){
     <div class="emberhead">${svg('briefcase','pack')}<b class="num">${n}</b><span>${n===1?'supply':'supplies'}</span></div>
     ${T.out.map(o=>{ const t = tripById(o.trip), ms = tripLeft(o), def = petDefs().find(x=>x.id===o.pet); return `<div class="triprow">${def ? petArt(def, 52) : ''}<div class="cm"><b>${esc(shortName(o.pet))}</b><p>${ms ? `${t.name} · ${leftText(ms)} left` : `Back from the ${t.name}`}</p>${bar('tr-'+o.at, 100-ms/(t.hours*36e5)*100, 'goldfill')}</div>${ms ? '' : `<button class="btn primary" data-act="trip-back">Welcome</button>`}</div>`; }).join('')}
     ${!free ? `<p class="hint" style="margin:0">${tripSlots()===1 ? 'One companion can be out at a time. A level 2 tent makes room for two.' : 'Two companions can be out at a time.'}</p>` : !can.length ? `<p class="hint" style="margin:0">Nobody is free to go. The companion you travel with stays by the fire, so you need another one here.</p>` : `
-    <div class="field"><label>Who goes?</label><div class="goers">${can.map(p=>`<button type="button" class="${p.id===tripPick?'sel':''}" data-goer="${p.id}" aria-pressed="${p.id===tripPick}">${petArt(p, 56)}<span>${esc(petNick(p)||p.name)}</span></button>`).join('')}</div>
+    <div class="field"><label>Companion</label><div class="goers">${can.map(p=>`<button type="button" class="${p.id===tripPick?'sel':''}" data-goer="${p.id}" aria-pressed="${p.id===tripPick}">${petArt(p, 56)}<span>${esc(petNick(p)||p.name)}</span></button>`).join('')}</div>
       <span class="hint" id="f-bond"></span></div>
-    <div class="field"><label>Where to?</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
+    <div class="field"><label>Destination</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
       return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
     ${how('Bronze, silver and gold days earn 1, 2 and 3 supplies. A trip costs some, and brings back embers and now and then a decoration.', `Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}`)}
     ${found ? `<button class="btn gold block" data-act="decorate">Decorate your camp · ${found} of ${FINDS.length} found</button>` : ''}
@@ -6115,7 +6115,7 @@ function bookHTML(X){
 }
 function boardSheet(){
   const X = R.boss, c = bountyNow(), got = BOSSES.filter(b=>X.wins[b.id]).length;
-  openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? `Who comes ${whenDay(X.nextDay)}?` : 'Who will you fight next?' : onRoad() ? 'Nobody out here' : cleared(state.trail.at) ? 'Peace and quiet' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
+  openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? `The next boss comes ${whenDay(X.nextDay)}` : 'Your next boss' : onRoad() ? 'Nobody out here' : cleared(state.trail.at) ? 'Peace and quiet' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
     <p class="hint" style="margin:0">${c ? c.board.length>1 ? 'Pick one whose weakness suits your quests.' : 'This is the last one left in this place.' : restHint() || 'They go up once this fight is over.'}</p>
     ${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
@@ -6677,7 +6677,7 @@ function vowHTML(){
 function vowSheet(){
   const k = R.today, list = canVow(k), cur = state.vows.days[k], X = R.boss, fight = X.def && !X.dead; if(!vowOpen(k) || !list.length) return;
   const worth = t => { const xp = Math.round(possibleXP(t)*(R.nextMult[t.id]||1)); return vowCrit(isWeekly(t) ? xp*BOSS.weekly : xp, X.hp, k); };
-  openSheet(`<div class="label" style="color:var(--gold)">The morning oath</div><h2>What will you finish today?</h2>
+  openSheet(`<h2>The morning oath</h2>
     <p style="margin:0">Pick the one quest that matters most. Keeping your word lands ${esc(fight ? vowPrize() : 'you '+vowPrize())}.</p>
     <div class="vowlist">${list.map(t=>{ const s = skillById(t.skill); return `<button type="button" class="${t.id===cur?'on':''}" data-vow="${esc(t.id)}" aria-pressed="${t.id===cur}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isWeekly(t)?' · Weekly':''}</small></span>${fight ? `<em class="num">${t.type==='tiers'?'up to ':''}+${fmt(worth(t))} damage</em>` : ''}</button>`; }).join('')}</div>
     ${how(fight ? `${gearLv('king') ? 'A critical hit deals double damage or more.' : 'A critical hit deals up to double damage.'} A kept oath also earns ${vowPay(R.today)} embers.` : '', 'You can change it until you finish your first quest of the day.')}
@@ -6802,7 +6802,7 @@ function skySheet(pick){
     <p class="hint" style="margin:0">Every gold day lights a star. ${S.lit ? `You have lit <b class="num" style="color:var(--gold)">${fmt(S.lit)}</b> so far.` : 'Your first one lights the first star.'}</p>
     <div class="skymap"><svg class="dust" viewBox="0 0 170 330" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">${dust}</svg>${S.plan.map(p=>`<button type="button" class="${p.id===first?'on':''}" data-star="${p.id}" aria-pressed="${p.id===first}" aria-label="${skyById(p.id).name}: ${p.lit} of ${p.n} stars">${skyArt(p.id, p.lit, 116)}<span>${skyById(p.id).name}</span><small class="num">${p.lit===p.n ? 'Complete' : `${p.lit}/${p.n}`}</small></button>`).join('')}</div>
     <div class="skyinfo" aria-live="polite">${info(first)}</div>
-    ${how('A finished constellation gives your camp a gift for good. Tap one you haven’t started to fill it next.')}
+    ${how('A finished constellation gives your camp a gift for good. You can choose which unfinished one fills next.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; const box = root.querySelector('.skyinfo');
     const wire = ()=>{ const b = box.querySelector('[data-next]'); if(b) b.onclick = ()=>{ const id = b.dataset.next, was = $('#sheet .sheet').scrollTop; mutate(()=>{ state.sky.order = [...S.plan.filter(p=>p.lit).map(p=>p.id), id]; }); skySheet(id); $('#sheet .sheet').scrollTop = was; }; }; wire();
@@ -6959,7 +6959,7 @@ let falling = 0;   // chests that have been earned but not seen landing yet
 function claimFeats(){
   const N = FEATS.filter(f=>R.feats[f.id] && !state.feats.won[f.id]); if(!N.length) return false;
   for(const f of N) state.feats.won[f.id] = R.feats[f.id]; falling += N.length; storeQuietly(); if(view==='today' || view==='trophies') render(); else dropChests();
-  toast(N.length>1 ? `${N.length} chests have landed` : 'A chest has landed', N.length>1 ? 'Open them one by one in your camp.' : view==='today' ? 'Tap it in your camp to open it.' : 'It is waiting in your camp.', 'trophy'); return true; }
+  toast(N.length>1 ? `${N.length} chests have landed` : 'A chest has landed', N.length>1 ? 'They are waiting in your camp.' : 'It is waiting in your camp.', 'trophy'); return true; }
 function dropChests(){ if(!falling || view!=='today') return; if(celebOpen){ afterCeleb.push(dropChests); return; } falling = 0; Camp.drop(); }
 
 /* ---- Opening it ---- */
@@ -7058,7 +7058,7 @@ function roadSheet(){
     ${small ? `<button class="btn primary block" id="f-small">Start small: ${esc(small.name)}</button>` : ''}<button class="btn ${small?'':'primary'} block" id="f-cancel">Back to camp</button>
     <button class="linkbtn" data-act="goday" data-id="${addDays(R.today,-1)}" style="align-self:center">I finished some quests while I was away</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; const s = root.querySelector('#f-small');
-    if(s) s.onclick = ()=>{ closeSheet(); if(R.today!==todayKey()) return newDay(); mutate(()=>{ state.vows.days[R.today] = small.id; }); toast('Today’s vow', `${small.name}. Just that one.`, 'quill'); };
+    if(s) s.onclick = ()=>{ closeSheet(); if(R.today!==todayKey()) return newDay(); mutate(()=>{ state.vows.days[R.today] = small.id; }); toast('Today’s oath', `${small.name}. Just that one.`, 'quill'); };
   });
 }
 // Pays for the next lantern. Un-ticking later never takes it back.
@@ -7156,7 +7156,7 @@ function taleSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Build a habit in three weeks</h2>
     <p style="margin:0">Pick the one habit you most want to become second nature. A story opens as you keep it, and at the end you get a keepsake for your camp.</p>
     ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t count against you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
-    ${L ? `<div class="field"><span class="label">Which habit?</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
+    ${L ? `<div class="field"><span class="label">Your habit</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
     ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>pickTale(b.dataset.tq)); });
 }
@@ -7286,7 +7286,7 @@ const newPlaces = (news, kicker) => arrive([news[news.length-1]], { kicker, news
 // The road you chose.
 function explore(id){ let ok = false, news = []; mutate(()=>{ ok = findPlace(id); if(ok) news = findLast(); }); if(!ok) return false; newPlaces([...news, id], 'A new place'); if(toChoose()) afterCeleb.unshift(openFork); return true; }
 // The message that you may choose, and then the map. It comes once; after that the signs on the tent and the war table remind you.
-function forkNews(kicker){ const n = toChoose(); showCelebration({ kind:'trail', kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:'Which way now?', more:[n>1 ? `You can explore ${n} new places. The map shows where the roads lead.` : 'You can explore a new place. The map shows where the roads lead.'], run:el=>WAR.fork(el.querySelector('.arrival'), horizon()) }); afterCeleb.unshift(openFork); }
+function forkNews(kicker){ const n = toChoose(); showCelebration({ kind:'trail', kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:n>1 ? 'New roads are open' : 'A new road is open', more:[n>1 ? `You can explore ${n} new places. The map shows where the roads lead.` : 'You can explore a new place. The map shows where the roads lead.'], run:el=>WAR.fork(el.querySelector('.arrival'), horizon()) }); afterCeleb.unshift(openFork); }
 function openFork(){ if(toChoose() && !celebOpen && !$('#sheet')) trailSheet(); }
 
 /* ---- Which places have a boss ---- */
@@ -7817,6 +7817,7 @@ function fitNames(){
   document.querySelectorAll('.namerow h1').forEach(el=>{ let fs = 20; el.style.fontSize = ''; el.classList.remove('two'); while(el.scrollWidth > el.clientWidth && fs > 14){ fs -= .5; el.style.fontSize = fs+'px'; } if(el.scrollWidth > el.clientWidth){ el.classList.add('two'); while((el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight+1) && fs > 10){ fs -= .5; el.style.fontSize = fs+'px'; } } });   // a long name makes room for the signs beside it
   document.querySelectorAll('.skillname').forEach(el=>{ let fs = 15; el.style.fontSize = ''; while(el.scrollWidth > el.clientWidth + 0.5 && fs > 9){ fs -= 0.5; el.style.fontSize = fs + 'px'; } });
 }
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitNames);   // the lettering arrives just after the first picture, and is wider: measure again
 function settleBars(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.querySelectorAll('[data-bar]').forEach(el=>{ el.style.width = el.dataset.w + '%'; barMem[el.dataset.bar] = +el.dataset.w; });
@@ -7836,7 +7837,7 @@ function topbarHTML(camp){
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
-  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Every place in your camp can be visited</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 // Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
@@ -8218,7 +8219,7 @@ function tomeHTML(){
   for(const t of state.tasks){ const u = unitOf(t), q = qs[t.id]; if(u && q) units[u] = (units[u]||0) + q.amt; }
   const amtText = (u, n)=> u==='min' ? fmtMin(Math.round(n)) : fmtQ(n);
   const stat = (v, l)=>`<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`;
-  const shortDate = k => k ? `${MON[parseKey(k).getMonth()]} ${parseKey(k).getDate()}, ${parseKey(k).getFullYear()}` : '—';
+  const shortDate = k => k ? `${MON[parseKey(k).getMonth()]} ${parseKey(k).getDate()}, ${parseKey(k).getFullYear()}` : 'Not yet';
   const unitRows = Object.keys(units).sort((a,b)=>a==='min'?-1:b==='min'?1:0).map(u=>stat(amtText(u, units[u]), esc(unitTitle(u)))).join('');
   const skillBlock = s=>{
     const L = R.skills[s.id] || levelInfo(0), tasks = state.tasks.filter(t=>t.skill===s.id && !t.deleted);
@@ -8466,7 +8467,7 @@ const petOn = def => { const look = petLook(def); return { model:def.sprite, loo
 // fx: what drifts through the air. A page without anything to tell is left out.
 function yearPages(X){
   const name = (state.profile.name||'').trim(), P = [], add = (id, o) => P.push({ id, ...o }), team = () => X.pet ? [petOn(X.pet.def)] : [], line = t => `<p>${t}</p>`, ends = lastDay(X.p);
-  add('cover', { kick:'Hero’s Codex', word:X.p, what:name ? `The year of ${esc(name)}` : 'The story of your year', html:line('Tap to turn the page'), fx:'motes', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.3), y-4, s); C.forEach(p=>WAR.walker(g, p, Math.min(W*.66, -20+s*34), y+2, s, -20+s*34<W*.66)); } });
+  add('cover', { kick:'Hero’s Codex', word:X.p, what:name ? `The year of ${esc(name)}` : 'The story of your year', fx:'motes', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.3), y-4, s); C.forEach(p=>WAR.walker(g, p, Math.min(W*.66, -20+s*34), y+2, s, -20+s*34<W*.66)); } });
   add('days', { kick:'You showed up on', n:X.active, what:X.active===1 ? 'day' : 'days', html:yearGrid(X)+(X.run>2 ? line(`The longest run was <b>${X.run} days</b> in a row.`) : ''), fx:'motes' });
   add('quests', { kick:'You finished', n:X.quests, what:X.quests===1 ? 'quest' : 'quests', html:line(`Worth <b>${fmt(X.xp)} XP</b>.`)+(X.busy && X.busy.n>2 ? line(`<b>${X.busy.n}</b> of them on one day, ${dayMonth(X.busy.k)}.`) : ''), fx:'embers' });
   if(X.medals.gold+X.medals.silver+X.medals.bronze){ const top = ['gold','silver','bronze'].find(m=>X.medals[m]); add('medals', { kick:'You struck', n:X.medals[top], what:`${top} ${X.medals[top]===1 ? 'day' : 'days'}`, html:`<div class="ybcoins">${['gold','silver','bronze'].filter(m=>m!==top && X.medals[m]).map(m=>`<span><i class="coin ${m}"></i>${X.medals[m]} ${m}</span>`).join('')}</div>${X.perfect ? line(`${many(X.perfect,'day')} without a single quest left over.`) : ''}`, fx:'coins', tone:top }); }
@@ -8618,7 +8619,7 @@ function publicQuestsHTML(c, key){
 function publicQuestSheet(){
   const ids = new Set(state.profile.publicQuests || []), tasks = state.tasks.filter(t=>!t.deleted && !t.retired);
   openSheet(`<div class="label" style="color:var(--gold)">Friend card</div><h2>Public quests</h2>
-    <p class="hint" style="margin:0">Friends see these quests on your card, with when you last completed them, and can give you a thumbs up. Nothing else about your quests is shared. \u201cShow all\u201d leaves out quests that may be about your health: tap one to show it anyway.</p>
+    <p class="hint" style="margin:0">Friends see these quests on your card, with when you last completed them, and can give you a thumbs up. Nothing else about your quests is shared. \u201cShow all\u201d leaves out quests that may be about your health. You can still show one by itself.</p>
     <div class="pqlist">${tasks.map(t=>`<button type="button" class="pqrow ${ids.has(t.id)?'on':''}" data-pq="${esc(t.id)}" aria-pressed="${ids.has(t.id)}"><span class="sigil">${svg(skillById(t.skill).icon)}</span><b>${esc(t.name)}</b><span class="pqbox">${ids.has(t.id)?'Public':'Private'}</span></button>`).join('')}</div>
     <div class="btnrow"><button class="btn" id="f-pqall">Show all</button><button class="btn" id="f-pqnone">Hide all</button></div>
     <button class="btn primary block" id="f-cancel">Done</button>`, root=>{
@@ -10934,7 +10935,7 @@ function decorateSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Decorate your camp</h2><canvas class="campphoto" id="f-photo-camp" aria-hidden="true"></canvas>
     <div class="worth"><span class="label">In camp</span><b class="num">${out.length} of ${MAX_DECO}</b></div>
     ${out.length ? `<div class="finds">${out.map(f=>tile(f)).join('')}</div>` : ''}
-    <p class="hint" style="margin:0">${own.size ? 'Tap one to set it out or put it away. When the camp is full, the oldest one goes back to the tent.' : 'Companions bring decorations home from their trips, and every story you finish leaves a keepsake.'}</p>
+    <p class="hint" style="margin:0">${own.size ? 'When the camp is full, the oldest one goes back to the tent.' : 'Companions bring decorations home from their trips, and every story you finish leaves a keepsake.'}</p>
     ${G.map(([id,name,icon,how,L,from])=>{ const have = L.filter(f=>own.has(f.id)).length, rest = L.filter(f=>!out.includes(f)).sort((a,b)=>own.has(b.id)-own.has(a.id)); return `<details class="fold" data-fold="${id}" ${decoOpen.has(id)?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${have} of ${L.length}</span>${svg('right')}</summary><p class="hint">${how}</p>${rest.length ? `<div class="finds">${rest.map(f=>tile(f, from(f))).join('')}</div>` : '<p class="hint">All of them are in your camp.</p>'}</details>`; }).join('')}
     <button class="btn block" id="f-cancel">Done</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-fold]').forEach(d=>d.ontoggle = ()=>d.open ? decoOpen.add(d.dataset.fold) : decoOpen.delete(d.dataset.fold)); Camp.photo(root.querySelector('#f-photo-camp')); }, { same:'decorate' });
 }
@@ -11055,7 +11056,7 @@ const goWhen = () => 'as soon as you win, or when the seven days are over';
 function forkHTML(pick){
   const n = toChoose(), names = L => L.map(inText).join(L.length>2 ? ', ' : ' or ');
   return `<div class="cm"><small class="ptag">${n>1 ? `${n} new places to choose` : 'A new road is open'}</small><h2>Choose a road</h2></div><div class="ways">${horizon().map(p=>`<button type="button" data-way="${p.id}" aria-pressed="${p.id===pick}"><b>${p.name}?</b><span>${p.live}</span><small>By road from ${names(roadsTo(p.id))}</small></button>`).join('')}</div>
-    ${pick ? `<button class="btn primary block" id="f-way">Explore ${inText(pick)}</button>` : '<p class="hint" style="margin:0">Tap one. You can find the others later.</p>'}`; }
+    ${pick ? `<button class="btn primary block" id="f-way">Explore ${inText(pick)}</button>` : '<p class="hint" style="margin:0">You can find the others later.</p>'}`; }
 function stopInfoHTML(id){
   const T = state.trail, p = stopById(id), P = onRoad(), here = !P && T.at===id;
   if(toChoose() && (!p || onHorizon(id))) return forkHTML(id);
@@ -11197,7 +11198,7 @@ function logSheet(id, k){
   const u = unitOf(t) || '', cur = t.type==='tiers' ? (((state.log[k]||{})[id])||topTier(t)) : loggedAmt(k, id);
   const word = u==='min' ? 'minutes' : u;
   openSheet(`<h2>${esc(t.name)}</h2>
-    <div class="field"><label for="f-logamt">How many ${esc(word)}?</label><input id="f-logamt" type="number" inputmode="decimal" min="0" step="any" value="${cur||''}" placeholder="e.g. ${t.type==='tiers' ? topTier(t) : 3}"></div>
+    <div class="field"><label for="f-logamt">Number of ${esc(word)}</label><input id="f-logamt" type="number" inputmode="decimal" min="0" step="any" value="${cur||''}" placeholder="e.g. ${t.type==='tiers' ? topTier(t) : 3}"></div>
     <p class="hint" style="margin:0">${t.type==='tiers' ? `You get the full XP for this quest either way. The amount you enter goes in your Tome of Records.` : `Just for your Tome of Records. The XP stays the same.`}</p>
     <button class="btn primary block" id="f-logsave">Save</button>
     <button class="btn block" id="f-cancel">${cur && t.type!=='tiers' ? 'Cancel' : 'Skip'}</button>`, root=>{
@@ -11484,7 +11485,7 @@ function ideasFor(kind){
 function ideasSheet(kind){
   kind = kind || 'daily'; const picked = new Map();   // name and kind to quest, kept while switching between the three lists
   let open = '';   // the one skill that is unfolded, kept as well
-  openSheet(`<h2>Quest ideas</h2><p class="hint" style="margin:0">Tap a skill to see its ideas and tick the ones you like. Three or four is plenty to begin with, and you can add more any day.</p>
+  openSheet(`<h2>Quest ideas</h2><p class="hint" style="margin:0">Three or four is plenty to begin with, and you can add more any day.</p>
     <div class="seg seg3">${IDEA_KINDS.map(([k,l])=>`<button type="button" data-kind="${k}">${l}</button>`).join('')}</div>
     <div class="ideas" id="f-ideas"></div>
     <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Custom Quest</button></div>`, root=>{

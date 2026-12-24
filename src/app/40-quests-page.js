@@ -13,6 +13,7 @@ function fitNames(){
   document.querySelectorAll('.namerow h1').forEach(el=>{ let fs = 20; el.style.fontSize = ''; el.classList.remove('two'); while(el.scrollWidth > el.clientWidth && fs > 14){ fs -= .5; el.style.fontSize = fs+'px'; } if(el.scrollWidth > el.clientWidth){ el.classList.add('two'); while((el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight+1) && fs > 10){ fs -= .5; el.style.fontSize = fs+'px'; } } });   // a long name makes room for the signs beside it
   document.querySelectorAll('.skillname').forEach(el=>{ let fs = 15; el.style.fontSize = ''; while(el.scrollWidth > el.clientWidth + 0.5 && fs > 9){ fs -= 0.5; el.style.fontSize = fs + 'px'; } });
 }
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitNames);   // the lettering arrives just after the first picture, and is wider: measure again
 function settleBars(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.querySelectorAll('[data-bar]').forEach(el=>{ el.style.width = el.dataset.w + '%'; barMem[el.dataset.bar] = +el.dataset.w; });
@@ -32,7 +33,7 @@ function topbarHTML(camp){
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
-  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Every place in your camp can be visited</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 // Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;

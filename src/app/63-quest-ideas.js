@@ -57,7 +57,7 @@ function ideasFor(kind){
 function ideasSheet(kind){
   kind = kind || 'daily'; const picked = new Map();   // name and kind to quest, kept while switching between the three lists
   let open = '';   // the one skill that is unfolded, kept as well
-  openSheet(`<h2>Quest ideas</h2><p class="hint" style="margin:0">Tap a skill to see its ideas and tick the ones you like. Three or four is plenty to begin with, and you can add more any day.</p>
+  openSheet(`<h2>Quest ideas</h2><p class="hint" style="margin:0">Three or four is plenty to begin with, and you can add more any day.</p>
     <div class="seg seg3">${IDEA_KINDS.map(([k,l])=>`<button type="button" data-kind="${k}">${l}</button>`).join('')}</div>
     <div class="ideas" id="f-ideas"></div>
     <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Custom Quest</button></div>`, root=>{

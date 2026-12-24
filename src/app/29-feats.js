@@ -133,7 +133,7 @@ let falling = 0;   // chests that have been earned but not seen landing yet
 function claimFeats(){
   const N = FEATS.filter(f=>R.feats[f.id] && !state.feats.won[f.id]); if(!N.length) return false;
   for(const f of N) state.feats.won[f.id] = R.feats[f.id]; falling += N.length; storeQuietly(); if(view==='today' || view==='trophies') render(); else dropChests();
-  toast(N.length>1 ? `${N.length} chests have landed` : 'A chest has landed', N.length>1 ? 'Open them one by one in your camp.' : view==='today' ? 'Tap it in your camp to open it.' : 'It is waiting in your camp.', 'trophy'); return true; }
+  toast(N.length>1 ? `${N.length} chests have landed` : 'A chest has landed', N.length>1 ? 'They are waiting in your camp.' : 'It is waiting in your camp.', 'trophy'); return true; }
 function dropChests(){ if(!falling || view!=='today') return; if(celebOpen){ afterCeleb.push(dropChests); return; } falling = 0; Camp.drop(); }
 
 /* ---- Opening it ---- */

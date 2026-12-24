@@ -77,7 +77,7 @@ const newPlaces = (news, kicker) => arrive([news[news.length-1]], { kicker, news
 // The road you chose.
 function explore(id){ let ok = false, news = []; mutate(()=>{ ok = findPlace(id); if(ok) news = findLast(); }); if(!ok) return false; newPlaces([...news, id], 'A new place'); if(toChoose()) afterCeleb.unshift(openFork); return true; }
 // The message that you may choose, and then the map. It comes once; after that the signs on the tent and the war table remind you.
-function forkNews(kicker){ const n = toChoose(); showCelebration({ kind:'trail', kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:'Which way now?', more:[n>1 ? `You can explore ${n} new places. The map shows where the roads lead.` : 'You can explore a new place. The map shows where the roads lead.'], run:el=>WAR.fork(el.querySelector('.arrival'), horizon()) }); afterCeleb.unshift(openFork); }
+function forkNews(kicker){ const n = toChoose(); showCelebration({ kind:'trail', kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:n>1 ? 'New roads are open' : 'A new road is open', more:[n>1 ? `You can explore ${n} new places. The map shows where the roads lead.` : 'You can explore a new place. The map shows where the roads lead.'], run:el=>WAR.fork(el.querySelector('.arrival'), horizon()) }); afterCeleb.unshift(openFork); }
 function openFork(){ if(toChoose() && !celebOpen && !$('#sheet')) trailSheet(); }
 
 /* ---- Which places have a boss ---- */

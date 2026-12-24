@@ -94,7 +94,7 @@ function publicQuestsHTML(c, key){
 function publicQuestSheet(){
   const ids = new Set(state.profile.publicQuests || []), tasks = state.tasks.filter(t=>!t.deleted && !t.retired);
   openSheet(`<div class="label" style="color:var(--gold)">Friend card</div><h2>Public quests</h2>
-    <p class="hint" style="margin:0">Friends see these quests on your card, with when you last completed them, and can give you a thumbs up. Nothing else about your quests is shared. \u201cShow all\u201d leaves out quests that may be about your health: tap one to show it anyway.</p>
+    <p class="hint" style="margin:0">Friends see these quests on your card, with when you last completed them, and can give you a thumbs up. Nothing else about your quests is shared. \u201cShow all\u201d leaves out quests that may be about your health. You can still show one by itself.</p>
     <div class="pqlist">${tasks.map(t=>`<button type="button" class="pqrow ${ids.has(t.id)?'on':''}" data-pq="${esc(t.id)}" aria-pressed="${ids.has(t.id)}"><span class="sigil">${svg(skillById(t.skill).icon)}</span><b>${esc(t.name)}</b><span class="pqbox">${ids.has(t.id)?'Public':'Private'}</span></button>`).join('')}</div>
     <div class="btnrow"><button class="btn" id="f-pqall">Show all</button><button class="btn" id="f-pqnone">Hide all</button></div>
     <button class="btn primary block" id="f-cancel">Done</button>`, root=>{
