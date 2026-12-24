@@ -2,7 +2,7 @@
 
 What is live, what may come next, and what was decided. Kept here so any session, on any computer, can pick up from it. Update it when a feature goes live or the owner decides something. No personal details: this file is public.
 
-**Where this version stands:** nobody is using it yet, and it isn't on an iPhone yet (as of December 2026). Bold changes are fine and nobody's progress is at stake. Keep older saves opening anyway, since that is cheap. Test on a real iPhone before inviting people.
+**Where this version stands:** nobody is using it yet, and it isn't on an iPhone yet (as of December 2026). The owner starts using it in the new year, 2027: from then on there is real progress to protect. Bold changes are fine and nobody's progress is at stake. Keep older saves opening anyway, since that is cheap. Test on a real iPhone before inviting people.
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
@@ -42,7 +42,7 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
 
 ## Next (the owner picks; one feature at a time)
 1. **More feats of strength.** The first eight are live (see below). The others follow in batches from `FEATS.md`, picked with the owner. Titles that come with an item are still an idea.
-2. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
+2. **Recaps, monthly and yearly.** Asked for by the owner, for later: there is nothing to look back on until the app has been used for a while. The monthly one makes sense from the end of January 2027, the yearly one towards the end of 2027. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
 3. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
 4. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 5. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
