@@ -944,6 +944,14 @@ button.fighter:active{transform:translateY(2px)}
 .ybcard{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--gold);border:2px solid var(--gold);box-shadow:0 8px 0 rgba(0,0,0,.35)}.ybcard div{display:grid;gap:2px;padding:12px 8px;background:rgba(20,14,18,.94)}.ybcard b{font-family:var(--display);font-size:26px;color:var(--gold-hi)}.ybcard span{font-size:14px}.ybend{display:flex;gap:10px;text-shadow:none}
 @media (max-height:700px){.ybshade{background:linear-gradient(180deg,rgba(6,5,16,.76),rgba(6,5,16,.66) 70%,rgba(6,5,16,.1) 92%)}.yblist{gap:3px}.ybpage{padding-top:1vh;gap:8px;font-size:16px}.ybpage .rcskills{gap:9px;margin-top:4px}.ybhaul{gap:8px 26px}.ybcard div{padding:7px 8px}.ybsums{gap:12px}}
 @media (prefers-reduced-motion:reduce){.ybpage>*{opacity:1}.ybpage.in>*,.ybpage .rcskills .bar>i{animation:none}}
+
+/* A group that folds open: one line with an icon, a name and a count. */
+.fold{border:1px solid var(--line);background:var(--inset)}
+.fold>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;cursor:pointer;list-style:none;font-size:15px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary b{flex:1}.fold>summary span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
+.fold>summary svg:last-child{color:var(--muted);transition:transform .15s}.fold[open]>summary svg:last-child{transform:rotate(90deg)}
+.fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
 </style>
 
 <div id="app"></div>
@@ -965,7 +973,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0429';
+const APP_VERSION = '2026.12.24-0448';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -5394,6 +5402,43 @@ function eggPixels(warm, sprite){
   return px;
 }
 function eggArt(width, warm, sprite){ return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(eggPixels(warm, sprite))}</svg>`; }
+/* ============ More decorations: two from each place on the trail, three for each season, and six that move ============ */
+// Companions find them on any trip, next to the three that belong to it. place: only on trips sent while you camp there. season: only on trips sent in that season, every year. moves: how long one round of its movement takes, in ms.
+// at: where it likes to stand; when something is there already it takes the next free spot (decoSpots). tall: rather at the back. Drawn by its id in 55-items-places and 55-items-seasons.
+const MOVE_STEPS = 24, SEASONS = { winter:'Winter', spring:'Spring', summer:'Summer', autumn:'Autumn' };
+const seasonOf = m => m===11||m<2 ? 'winter' : m<5 ? 'spring' : m<8 ? 'summer' : 'autumn';   // m: 0 for January
+const BACK_SPOTS = [[.545,102],[.665,101],[.145,108],[.6,100],[.47,100],[.03,106]], FRONT_SPOTS = [[.42,129],[.69,129],[.82,127],[.36,129],[.76,128]];
+const MORE_FINDS = [
+  { id:'stumphouse', name:'Stump house', place:'wood', tall:1, at:[.665,101] }, { id:'glowcap', name:'Glowcap lamp', place:'wood', tall:1, at:[.545,102] },
+  { id:'shellarch', name:'Seashell arch', place:'shore', tall:1, at:[.6,100] }, { id:'anchor', name:'Old anchor', place:'shore', tall:1, at:[.665,101] },
+  { id:'cactus', name:'Flowering cactus', place:'dunes', tall:1, at:[.545,102] }, { id:'obelisk', name:'Little obelisk', place:'dunes', tall:1, at:[.665,101] },
+  { id:'brazier', name:'Ember brazier', place:'ember', tall:1, at:[.6,100] }, { id:'geode', name:'Fire geode', place:'ember', at:[.69,129] },
+  { id:'rod', name:'Lightning rod', place:'peaks', tall:1, at:[.545,102] }, { id:'eyrie', name:'Eagle’s nest', place:'peaks', tall:1, at:[.665,101] },
+  { id:'icelantern', name:'Ice lantern', place:'frost', at:[.82,127] }, { id:'runestone', name:'Frozen runestone', place:'frost', tall:1, at:[.6,100] },
+  { id:'jellylamp', name:'Jellyfish lamp', place:'deep', tall:1, at:[.545,102] }, { id:'stalagmites', name:'Singing stalagmites', place:'deep', tall:1, at:[.665,101] },
+  { id:'armour', name:'Empty armour', place:'keep', tall:1, at:[.665,101] }, { id:'candelabra', name:'Ghost candles', place:'keep', tall:1, at:[.545,102] },
+  { id:'clock', name:'Street clock', place:'city', tall:1, at:[.6,100] }, { id:'carousel', name:'Carousel horse', place:'city', tall:1, at:[.665,101] },
+  { id:'snowman', name:'Snowman', season:'winter', tall:1, at:[.665,101] }, { id:'lightfir', name:'Midwinter tree', season:'winter', tall:1, at:[.545,102] }, { id:'sled', name:'Sled of gifts', season:'winter', at:[.82,127] },
+  { id:'cherry', name:'Cherry sapling', season:'spring', tall:1, at:[.545,102] }, { id:'tulips', name:'Tub of tulips', season:'spring', at:[.69,129] }, { id:'ducks', name:'Puddle ducks', season:'spring', at:[.82,127] },
+  { id:'sunflowers', name:'Sunflowers', season:'summer', tall:1, at:[.545,102] }, { id:'parasol', name:'Beach parasol', season:'summer', tall:1, at:[.665,101] }, { id:'beehive', name:'Straw beehive', season:'summer', tall:1, at:[.6,100] },
+  { id:'jack', name:'Grinning pumpkins', season:'autumn', at:[.69,129] }, { id:'scarecrow', name:'Scarecrow', season:'autumn', tall:1, at:[.665,101] }, { id:'hedgehog', name:'Hedgehog in the leaves', season:'autumn', at:[.42,129] },
+  { id:'windchime', name:'Wind chime', moves:3600, tall:1, at:[.545,102] }, { id:'pond', name:'Fish pond', moves:7200, at:[.82,127] }, { id:'windmill', name:'Little windmill', moves:3600, tall:1, at:[.665,101] },
+  { id:'fireflies', name:'Jar of fireflies', moves:8000, at:[.69,129] }, { id:'orrery', name:'Brass planets', moves:9600, tall:1, at:[.6,100] }, { id:'birdbath', name:'Birdbath', moves:6400, tall:1, at:[.545,102] },
+];
+// What a trip can bring home now, each with its chance next to the others: the moving ones are rare.
+const canFind = id => FINDS.filter(f=>f.trip ? f.trip===id : f.place ? f.place===campAt() : f.season ? f.season===seasonOf(new Date().getMonth()) : true).filter(f=>!state.trips.finds[f.id] && !state.trips.out.some(o=>o.find===f.id)).map(f=>[f, f.moves ? .4 : 1]);
+function pickFind(L){ let r = Math.random()*L.reduce((n,x)=>n+x[1],0); for(const [f,w] of L) if((r -= w)<0) return f; return L[L.length-1][0]; }
+// Every kind of decoration found on trips, with what is needed to find the rest. A place that is not on your map yet stays a secret.
+function findKinds(){
+  const know = p => state.trail.found[p.id], kind = (id, name, icon, how, test, off) => { const all = FINDS.filter(test); return { id, name, icon, how, all, have:all.filter(f=>state.trips.finds[f.id]), off }; };
+  return [...TRIPS.map(t=>kind(t.id, t.name, t.icon, `Trips to the ${t.name}`, f=>f.trip===t.id)), ...STOPS.filter(know).map(p=>kind(p.id, p.name, 'globe', 'Any trip while you camp here', f=>f.place===p.id, campAt()!==p.id)),
+    ...Object.entries(SEASONS).map(([s,n])=>kind(s, n, 'leaf', `Any trip in ${n.toLowerCase()}, every year`, f=>f.season===s, seasonOf(new Date().getMonth())!==s)), kind('moves', 'Ones that move', 'star', 'Any trip, now and then', f=>!!f.moves)]; }
+// Where everything stands: those with a fixed place first, then each new one on the spot it likes, or else the one where it covers the least. W: the width of the camp. avoid: boxes to keep clear. Returns { f, x, y } for each.
+function decoSpots(shown, W, avoid=[]){
+  const at = (f, [ax,ay], keepIn) => { const s = thingSize(f.id), x = keepIn ? Math.max(1-s.x0, Math.min(W-1-s.x0-s.w, Math.round(W*ax))) : Math.round(W*ax); return { f, x, y:ay, box:[x+s.x0, ay+s.y1-s.h+1, x+s.x0+s.w, ay+s.y1+1] }; };
+  const over = (a, b) => Math.max(0, Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0, Math.min(a[3],b[3])-Math.max(a[1],b[1])), isNew = f => MORE_FINDS.includes(f), out = shown.filter(f=>!isNew(f)).map(f=>at(f, f.at)), taken = [...avoid, ...out.map(q=>q.box)];
+  for(const f of shown.filter(isNew)){ let best = null, low = 1e9; for(const p of [f.at, ...(f.tall ? [...BACK_SPOTS, ...FRONT_SPOTS] : [...FRONT_SPOTS, ...BACK_SPOTS])]){ const q = at(f, p, true), n = taken.reduce((m,b)=>m+over(b,q.box),0); if(n<low){ low = n; best = q; } if(!n) break; } taken.push(best.box); out.push(best); }
+  return out; }
 /* ============ Expeditions: companions away on trips, and what they bring back ============ */
 // Supplies come from medal days (1, 2 or 3). What a trip brings back is settled when it sets off, so reopening the app never rerolls it.
 const TRIPS = [
@@ -5401,7 +5446,7 @@ const TRIPS = [
   { id:'ruins', name:'Old Ruins',  icon:'home',     hours:12, cost:2, embers:20, find:.22, egg:.04 },
   { id:'peaks', name:'Far Peaks',  icon:'mountain', hours:48, cost:4, embers:46, find:.50, egg:.12 },
 ];
-const MAX_TRAIL_EGGS = 5, tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
+const MAX_TRAIL_EGGS = 5, tripIds = TRIPS.map(t=>t.id), tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
 // Decorations. at: how far across the camp (0 to 1), and the ground line. Each is drawn by its id in 55-items.
 const FINDS = [
   { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.42,129], front:1 },
@@ -5413,6 +5458,7 @@ const FINDS = [
   { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.68,128], front:1 },
   { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.82,127], front:1 },
   { id:'kite', name:'Wind kite', trip:'peaks', at:[.2,36] },
+  ...MORE_FINDS,   // from the trail, the seasons and the moving ones: 24-finds-more
 ];
 const findArt = (f, width) => artSVG(ITEMS(f), width);
 function artSVG(A, width){ const X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X)-x0+1, h = Math.max(...Y)-y0+1, n = Math.max(w,h); return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(A.px.map(([x,y,c])=>[x,y,Scenery.css(c)]))}</svg>`; }
@@ -5430,11 +5476,11 @@ function tripLeft(t){ const now = Date.now(), full = tripById(t.trip).hours*36e5
 const leftText = ms => { const m = Math.ceil(ms/6e4), h = Math.floor(m/60); return m<60 ? `${m} min` : h<24 ? `${h} h${h<10 && m%60 ? ` ${m%60} min` : ''}` : `${Math.floor(h/24)} day${h>=48?'s':''}${h%24 ? ` ${h%24} h` : ''}`; };
 function sendTrip(pet, id){
   const T = state.trips, t = tripById(id); if(!R.pets[pet] || tripFor(pet) || state.profile.pet===pet || T.out.length>=tripSlots() || supplies()<t.cost) return;
-  const left = FINDS.filter(f=>f.trip===id && !T.finds[f.id] && !T.out.some(o=>o.find===f.id)), lucky = left.length && Math.random() < t.find*(1+.5*(T.dry[id]||0));   // every empty trip makes the next find likelier
+  const left = canFind(id), lucky = left.length && Math.random() < t.find*(1+.5*(T.dry[id]||0));   // every empty trip makes the next find likelier
   if(left.length) T.dry[id] = lucky ? 0 : (T.dry[id]||0)+1;
   const egg = R.egg.hatched && T.eggs.length<MAX_TRAIL_EGGS && !T.out.some(o=>o.egg) && Math.random() < t.egg;
   T.used += t.cost;
-  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+tripMs(t), e:Math.round(t.embers*(.85+Math.random()*.3)*(1+.1*bondLevel(pet))), find: lucky ? left[Math.floor(Math.random()*left.length)].id : '', egg });
+  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+tripMs(t), e:Math.round(t.embers*(.85+Math.random()*.3)*(1+.1*bondLevel(pet))), find: lucky ? pickFind(left).id : '', egg });
   save(); R = compute(); dataDirty = false; sfx('check'); closeSheet(); render(); toast(`${shortName(pet)} sets off`, `To the ${t.name}, back in ${leftText(tripMs(t))}.`, 'paw');
 }
 function welcomeTrip(){
@@ -5460,7 +5506,8 @@ function tripSheet(){
     <div class="field"><label>Who goes?</label><div class="goers">${can.map(p=>`<button type="button" class="${p.id===tripPick?'sel':''}" data-goer="${p.id}" aria-pressed="${p.id===tripPick}">${petArt(p, 56)}<span>${esc(petNick(p)||p.name)}</span></button>`).join('')}</div>
       <span class="hint" id="f-bond"></span></div>
     <div class="field"><label>Where to?</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
-      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
+      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div>
+      <p class="hint" style="margin:0">Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}</p></div>`}
     ${found ? `<button class="btn gold block" data-act="decorate">Decorate your camp · ${found} of ${FINDS.length} found</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
@@ -6713,7 +6760,7 @@ function demoState(){
   s.egg = { sprite:'axolotl', from: addDays(t,-3) }; s.shields = { from: addDays(t,-8), seen: t };
   s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:1020, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
   s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
-  s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1) }, away:{}, eggs:[], dry:{}, done:5 };
+  s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1), shellarch:addDays(t,-1), windmill:t }, away:{}, eggs:[], dry:{}, done:5 };
   { const wk = weekStart(t), old = Object.fromEntries([[49,'bramble'],[42,'golem'],[35,'toad'],[28,'tower'],[21,'golem']].map(([n,id])=>[addDays(wk,-n), { id, at:addDays(wk,-n), hp:400, won:addDays(wk,3-n), e:80 }]));
     s.gear = { made:[{ id:'golem', l:1, k:addDays(t,-9), c:150, r:1 },{ id:'bramble', l:1, k:addDays(t,-5), c:150, r:1 }], away:false };
     s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, plan:1000, won:addDays(wk,-2), e:90 }, [wk]:{ id:'deep', at:wk, hp:670, plan:1120, board:['deep','crab','lure'], sure:true, place:'shore' } }, scene:'', frame:'briar', mount:'helm', next:{}, seen:wk, ally:addDays(wk,-14), band:addDays(wk,-14), want:[], party:[{ from:addDays(wk,-14), pets:['p_creativity_rare'] }], saw:{} }; }
@@ -6950,7 +6997,7 @@ function achDefs(){
     {id:'campall', name:'A Place to Belong',   desc:'Build every camp upgrade',          icon:'crown',  tier:'gold',   meta:true, test:m=>m.camp>=CAMP_TOTAL},
     {id:'trip1',   name:'Beyond the Firelight',desc:'Welcome a companion home from a trip', icon:'paw', tier:'bronze', meta:true, test:m=>m.trips>=1},
     {id:'trip25',  name:'Trailblazer',         desc:'Finish 25 expeditions',             icon:'mountain', tier:'silver', meta:true, test:m=>m.trips>=25},
-    {id:'findall', name:'Curator',             desc:'Find every camp decoration',        icon:'crown',  tier:'gold',   meta:true, test:m=>m.finds>=FINDS.length},
+    {id:'findall', name:'Curator',             desc:'Find all nine decorations of the woods, ruins and peaks', icon:'crown', tier:'gold', meta:true, test:m=>m.finds>=9},
     {id:'boss1',   name:'Giant Slayer',        desc:'Beat a weekly boss',                icon:'sword',  tier:'bronze', meta:true, test:m=>m.bosses>=1},
     {id:'boss10',  name:'Bane of Beasts',      desc:'Beat 10 weekly bosses',             icon:'skull',  tier:'silver', meta:true, test:m=>m.bosses>=10},
     {id:'bossall', name:'Trophy Hall',         desc:'Beat six different bosses',         icon:'crown',  tier:'gold',   meta:true, test:m=>m.bossKinds>=6},
@@ -7096,7 +7143,7 @@ function compute(){
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
-  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: Object.keys(state.trips.finds).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, gear: gearCount(), masters: GEAR.filter(g=>gearLv(g.id)===3).length, vows, sky: res.sky.n, tales: Object.keys(state.tales.done).length, roads: state.road.n, places: Object.keys(state.trail.found).length };
+  const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: FINDS.filter(f=>f.trip && state.trips.finds[f.id]).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, gear: gearCount(), masters: GEAR.filter(g=>gearLv(g.id)===3).length, vows, sky: res.sky.n, tales: Object.keys(state.tales.done).length, roads: state.road.n, places: Object.keys(state.trail.found).length };
   meta.titles = titleDefs(res).filter(t=>t.ok).length;
   state.achSeen = state.achSeen || {};
   for(const d of defs) if(d.meta && !ach[d.id] && d.test(meta)){ ach[d.id] = state.achSeen[d.id] || today; state.achSeen[d.id] = ach[d.id]; }
@@ -8730,9 +8777,304 @@ Object.assign(FEAT_ART, (()=>{
       S.part(()=>{ dots(S,'white',[[-2,-14,.99],[-1,-15,.95],[-2,-13,.9]],1); dots(S,'gold',[[0,-21,.99],[-8,-11,.95],[8,-11,.6],[0,-1,.6]]); both(s=>dots(S,'ice',[[s*5,-17,.9],[s*5,-5,.8]],2)); }, true); S.part(()=>S.box(-1,-24,3,3,'gold',(u,v)=>.96-u*.34-v*.2)); S.lamps.push([0,-11,17]); },
   };
 })());
+/* ============ Decorations found along the trail, in 16-bit: two for each of the nine places ============ */
+// DECO_ART[id](S, q) paints one decoration with the tools of 55-buildings, standing on y 0. ITEMS in 55-items asks for them. The seasons and the moving ones are in 55-items-seasons.js.
+// Up to 24 wide with their outline, so they fit in the camp. q: how far along its movement a moving one is, from 0 to 1.
+const DECO_KIT = {}, DECO_ART = (()=>{
+  const { rnd, pole } = BUILD, { grid, clamp } = FEAT_KIT;
+  // A round thing lit from the top left. fn(nx, ny, t, x, y) may return [colour, tone, light] for a detail, or null for a hole.
+  const blob = (S, cx, cy, rx, ry, m, fn, light) => { for(let y=Math.ceil(cy-ry);y<=cy+ry;y++) for(let x=Math.ceil(cx-rx);x<=cx+rx;x++){ const nx = (x-cx)/rx, ny = (y-cy)/ry, d = nx*nx+ny*ny; if(d>1) continue; const t = clamp(.62-nx*.3-ny*.32-(d>.8?.08:0)), q = fn && fn(nx,ny,t,x,y); if(q===null) continue; S.put(x,y,q ? q[0] : m, q ? clamp(q[1]) : t, q ? q[2] : light); } };
+  // A shape from half widths, row by row from y down, lit from the left. fn(u, j, t, i) may change the tone or return [colour, tone, light].
+  const stack = (S, x, y, widths, m, fn, light) => widths.forEach((w,j)=>{ for(let i=-w;i<=w;i++){ const u = (i+w)/(2*w||1), t = .86-u*.48, q = fn ? fn(u,j,t,i,w) : t; Array.isArray(q) ? S.put(x+i,y+j,q[0],clamp(q[1]),q[2]) : S.put(x+i,y+j,m,clamp(q),light); } });
+  const dots = (S, m, list, light) => list.forEach(([x,y,t])=>S.put(x,y,m,t,light));
+  const flame = (S, x, y, a='hot', b='sun') => { S.part(()=>{ dots(S,a,[[x-1,y,.62],[x,y,.8],[x+1,y,.5],[x-1,y-1,.7],[x+1,y-1,.56],[x,y-2,.8],[x,y-3,.66]],1); S.put(x,y-1,b,.98,1); }); S.lamps.push([x,y-1,10]); };
+  Object.assign(DECO_KIT, { rnd, pole, grid, clamp, blob, stack, dots, flame });
+
+  return {
+    /* ---- The Wildwood ---- */
+    stumphouse(S){
+      S.part(()=>{ S.box(4,-19,3,6,'stone',(u,v,i,j)=>.8-u*.36-(j%3===2?.16:0)); S.box(3,-20,5,1,'stone',.66); });
+      S.part(()=>{ stack(S,0,-12,[7,7,7,7,7,7,7,7,8,8,9,10,11],'wood',(u,j,t,i)=>t-.14-(((i+20)%4===0)?.2:0)-(rnd(i,j)>.86?.14:0)); });
+      S.part(()=>blob(S,0,-13,7.6,2.6,'straw',(nx,ny,t)=>{ const d = Math.hypot(nx,ny); return [d>.86?'wood':'straw', d>.86 ? .6-nx*.14 : (Math.floor(d*5.2)%2 ? .52 : .8)-nx*.1]; }));
+      S.part(()=>{ grid(S,-5,-8,['..b..','.bcb.','bcccd','bccgd','bcccd','bcccd','bcccd','bcccd'],{ b:['wood',.86], c:['red',.6], d:['red',.36], g:['gold',.95] }); });
+      S.part(()=>{ S.box(3,-8,3,3,'sun',(u,v)=>.98-u*.2-v*.16,2); }); S.lamps.push([4,-7,9]);
+      S.part(()=>{ dots(S,'moss',[[-7,-12,.8],[-6,-12,.7],[-7,-11,.6],[6,-12,.6],[7,-12,.5],[7,-11,.44],[7,-10,.4],[-10,0,.8],[-9,-1,.7],[9,-1,.5],[10,0,.44],[2,-12,.6]]); dots(S,'berry',[[-8,-1,.8],[8,-2,.7]]); }, true);
+    },
+    glowcap(S){
+      const cap = (x,y,r,h,m)=>{ S.part(()=>{ for(let j=0;j<h;j++){ const w = Math.round(r*Math.sqrt(1-((h-1-j)/h)**2)); for(let i=-w;i<=w;i++) S.put(x+i,y-h+j,m,.9-(i+w)/(2*w||1)*.42-(j/h)*.12,2); } }); S.part(()=>{ for(let i=-r+1;i<r;i++) S.put(x+i,y,'white',i%2?.5:.86,2); }); S.lamps.push([x,y-2,r*2+2]); };
+      S.part(()=>{ for(let y=-14;y<=0;y++){ const x = Math.round(Math.sin(y*.17)*2.2); S.box(x-1,y,3,1,'white',(u)=>.78-u*.4); } }); S.part(()=>S.box(-2,-9,4,1,'white',(u)=>.9-u*.3));
+      S.part(()=>{ S.box(-8,-6,2,7,'white',(u)=>.74-u*.34); }); S.part(()=>{ S.box(6,-4,2,5,'white',(u)=>.7-u*.34); });
+      cap(-1,-14,8,7,'teal'); cap(-7,-6,4,4,'sky'); cap(7,-4,3,3,'teal');
+      S.part(()=>dots(S,'white',[[-5,-18,.98],[-4,-18,.95],[-1,-20,.98],[2,-17,.9],[4,-18,.86],[-8,-9,.98],[7,-6,.95]],2), true);
+      S.part(()=>dots(S,'moss',[[-3,0,.7],[3,0,.6],[-10,0,.7],[-9,0,.6],[9,0,.5],[4,0,.4]]), true);
+    },
+    /* ---- The Long Shore ---- */
+    shellarch(S){
+      S.part(()=>{ stack(S,-8,-1,[3,4],'straw'); stack(S,8,-1,[3,4],'straw',(u,j,t)=>t-.14); });
+      const at = v => { const a = Math.PI*(1-v); return [Math.cos(a)*8.4, -7-Math.sin(a)*10]; }, list = [[-8,-2],[-8.6,-5],...[0,.14,.28,.42,.58,.72,.86,1].map(at),[8.6,-5],[8,-2]];
+      list.forEach(([x,y],k)=>{ const m = ['coral','cream','rose','white'][k%4]; S.part(()=>blob(S,Math.round(x),Math.round(y),2.6,2.2,m,(nx,ny,t,px)=>[m, t+.12-((px+20)%2?.26:0)])); });
+      S.part(()=>grid(S,-3,-21,['...a...','..aab..','aabbbbc','.abbbc.','.ab.bc.','.b...c.'],{ a:['sun',.95], b:['pump',.72], c:['pump',.44] }));
+      S.part(()=>dots(S,'white',[[-4,0,.9],[5,0,.8]]), true);
+    },
+    anchor(S){
+      S.part(()=>{ stack(S,0,-1,[8,10],'straw',(u,j,t,i)=>t-(rnd(i,j)>.7?.16:0)); });
+      S.part(()=>blob(S,0,-23,3.2,3.2,'iron',(nx,ny,t)=>Math.hypot(nx,ny)<.45 ? null : ['iron',t+.16]));
+      S.part(()=>{ S.box(-1,-20,3,17,'iron',(u,v,i,j)=>.95-u*.5-(rnd(i,j)>.84?.2:0)); for(let i=-8;i<=8;i++){ const y = -2-Math.round((i/8)**2*6), t = .9-(i+8)*.03; S.put(i,y-1,'iron',t); S.put(i,y,'iron',t-.14); S.put(i,y+1,'iron',t-.4); } for(const s of [-1,1]) for(const [a,b] of [[9,-12],[8,-11],[9,-11],[7,-10],[8,-10],[9,-10],[10,-10],[6,-9],[7,-9],[8,-9],[9,-9],[10,-9],[8,-8],[9,-8]]) S.put(s*a,b,'iron',s<0 ? .95-(a-6)*.08 : .62-(a-6)*.06); });
+      S.part(()=>{ S.box(-6,-18,13,2,'wood',(u,v)=>.86-u*.4-v*.2); });
+      S.part(()=>{ for(const y of [-15,-13,-11]){ S.box(-2,y,5,1,'cream',(u)=>.95-u*.4); } }); S.part(()=>dots(S,'cream',[[3,-11,.7],[4,-10,.8],[5,-9,.7],[5,-8,.6],[4,-7,.7],[4,-6,.6]]));
+      S.part(()=>grid(S,-5,-4,['..a..','aabbb','.abb.','.b.b.'],{ a:['coral',.95], b:['coral',.62] }));
+    },
+    /* ---- The Amber Dunes ---- */
+    cactus(S){
+      const green = (x,y,w,h)=>S.part(()=>{ for(let j=0;j<h;j++) for(let i=0;i<w;i++){ if(j===0&&(i===0||i===w-1)&&w>2) continue; S.put(x+i,y+j,'leaf',.9-i/(w-1||1)*.5-(i%2?.16:0)-(rnd(x+i,j)>.9?-.2:0)); } });
+      S.part(()=>stack(S,0,-1,[7,9],'straw',(u,j,t,i)=>t-(rnd(i,j)>.7?.16:0)));
+      green(-8,-14,3,7); S.part(()=>S.box(-8,-8,6,3,'leaf',(u,v)=>.76-v*.4)); green(6,-17,3,8); S.part(()=>S.box(3,-10,6,3,'leaf',(u,v)=>.6-v*.36)); green(-2,-21,6,20);
+      S.part(()=>dots(S,'white',[[-1,-17,.99],[1,-14,.95],[-1,-10,.99],[1,-6,.95],[-7,-11,.95],[7,-13,.8]]), true);
+      const bloom = (x,y)=>S.part(()=>{ dots(S,'rose',[[x-2,y-1,.95],[x-1,y,.86],[x+1,y,.6],[x+2,y-1,.66],[x-1,y-2,.95],[x+1,y-2,.8]]); dots(S,'sun',[[x,y-1,.95],[x,y,.8]]); }); bloom(1,-21); bloom(-7,-14); bloom(7,-17);
+    },
+    obelisk(S){
+      S.part(()=>stack(S,0,-2,[7,9,11],'straw',(u,j,t,i)=>t-(rnd(i,j)>.7?.16:0)));
+      S.part(()=>{ for(let y=-22;y<=-3;y++){ const w = 3+Math.floor((y+22)/8); for(let i=-w;i<=w;i++) S.put(i,y,'cream',(i<=w-3 ? .86-(i+w)*.02 : .36)-(rnd(i,y)>.92?.16:0)); } });
+      S.part(()=>{ for(let j=0;j<6;j++){ const w = Math.min(3,Math.ceil(j*.7)); for(let i=-w;i<=w;i++) S.put(i,-28+j,'gold',i<=w-2||j===0 ? .98-j*.05 : .46); } });
+      S.part(()=>{ grid(S,-3,-20,['.bbb.','b.s.b','.bbb.','.....','..b..','.bbb.','..b..','..b..','.....','bb.bb','..b..','bb.bb','.....','bbbbb','.b.b.'],{ b:['wood',.4], s:['sky',.95,2] }); }, true);
+      S.part(()=>stack(S,7,-3,[1,2,3],'straw',(u,j,t)=>t-.1)); S.part(()=>grid(S,-11,-4,['.aa.','akab','.ab.'],{ a:['bone',.95], b:['bone',.6], k:['dim',.1] }));
+    },
+    /* ---- The Cinderlands ---- */
+    brazier(S){
+      S.part(()=>{ for(let k=0;k<9;k++){ S.put(-4-k*.5,-8+k,'iron',.7); S.put(-3-k*.5,-8+k,'iron',.4); S.put(4+k*.5,-8+k,'iron',.5); S.put(5+k*.5,-8+k,'iron',.24); } S.box(0,-8,2,8,'iron',(u)=>.44-u*.2); S.box(-6,-3,13,1,'iron',(u)=>.7-u*.36); });
+      S.part(()=>{ for(let i=-7;i<=7;i++) for(let j=0;j<3;j++) if(Math.abs(i)<8-j*2+ (j?1:0)) S.put(i,-14-j,rnd(i,j)>.45?'hot':rnd(j,i)>.5?'sun':'dim',.6+rnd(i+3,j)*.36,1); });
+      S.part(()=>stack(S,0,-13,[8,8,7,6,4],'iron',(u,j,t)=>j===0 ? .96-u*.4 : t-.14)); S.part(()=>dots(S,'hot',[[-4,-11,.9],[-2,-10,.8],[-3,-11,.6],[0,-11,.9],[1,-10,.7],[3,-11,.8],[4,-11,.5]],1), true);
+      S.part(()=>{ grid(S,-4,-24,['...a.....','...ab....','..aab..a.','.aabb.ab.','.abcbaab.','abbccbbb.','abcccccb.','.bccccbb.'],{ a:['red',.76,1], b:['hot',.8,1], c:['sun',.95,1] }); });
+      S.lamps.push([0,-16,20]);
+    },
+    geode(S){
+      const shard = (x,h,w,s,t)=>S.part(()=>{ for(let j=0;j<h;j++){ const q = Math.min(w,Math.floor(j*.6)); for(let i=-q;i<=q;i++) S.put(x+i+Math.round((h-j)*s),-5-h+j,i<0||j===0?'sun':'hot',(i<0||j===0 ? .98 : .82-i*.2)-t-j/h*.16,1); } });
+      S.part(()=>blob(S,0,-7,9.4,4,'dim',()=>['red',.3]));
+      shard(-5,7,1,-.4,.1); shard(6,7,1,.4,.16); shard(-2,10,2,-.14,.04); shard(3,13,2,.08,0);
+      S.part(()=>{ for(let y=-8;y<=0;y++){ const w = [11,11,11,10,10,9,9,8,7][y+8]; for(let i=-w;i<=w;i++){ if(y<-5+Math.round(Math.sin(i*1.3)*.9) - (Math.abs(i)>7?3:0)) continue; S.put(i,y,'ash',.78-(i+w)/(2*w)*.42-(rnd(i>>1,y>>1)-.5)*.3); } } });
+      S.part(()=>dots(S,'hot',[[-4,-2,.9],[-3,-3,.8],[-5,-1,.7],[4,-1,.8],[5,-2,.7]],1), true); S.part(()=>dots(S,'hot',[[-11,0,.9],[10,0,.7]],1));
+      S.lamps.push([1,-9,18]);
+    },
+    /* ---- The Thunder Peaks ---- */
+    rod(S){
+      S.part(()=>stack(S,0,-3,[4,6,7,7],'stone',(u,j,t,i)=>t-(rnd(i,j)>.7?.18:0)));
+      S.part(()=>S.box(-1,-20,3,17,'pump',(u,v,i,j)=>.92-u*.5-(j%3===2?.24:0)));
+      S.part(()=>{ for(const y of [-8,-13]) S.box(-3,y,7,2,'white',(u,v)=>.95-u*.44-v*.2); });
+      S.part(()=>blob(S,0,-22,3.8,3.8,'ice',(nx,ny,t)=>Math.hypot(nx+.2,ny+.2)<.45 ? ['white',.98,2] : ['ice',t+.16,2])); S.lamps.push([0,-22,16]);
+      const bolt = (x,y,s)=>S.part(()=>dots(S,'sun',[[0,0,.98],[1,0,.95],[1,1,.95],[2,1,.9],[2,2,.95],[3,2,.8],[1,3,.98],[2,3,.9],[2,4,.95],[3,4,.8],[3,5,.95],[4,6,.9]].map(([a,b,t])=>[x+a*s,y+b,t]),2)); bolt(5,-28,1); bolt(-5,-23,-1);
+    },
+    eyrie(S){
+      S.part(()=>stack(S,0,-15,[3,3,4,4,4,5,5,5,6,6,7,7,8,8,9,9],'stone',(u,j,t,i)=>(u<.4?.8:u<.7?.56:.34)-(rnd(i>>1,j>>1)-.5)*.22));
+      S.part(()=>{ S.put(-7,-3,'white',.95); S.box(-6,-6,3,1,'white',.95); S.box(1,-8,4,1,'white',.84); S.box(-4,-10,2,1,'white',.95); S.box(3,-3,4,1,'white',.8); }, true);
+      S.part(()=>{ blob(S,-3,-20,2.3,2.8,'cream'); }); S.part(()=>blob(S,3,-20,2.3,2.8,'sky',(nx,ny,t,x,y)=>rnd(x,y)>.8?['blue',.5]:undefined)); S.part(()=>blob(S,0,-21,2.4,3,'white'));
+      S.part(()=>{ for(let i=-9;i<=9;i++){ const a = Math.abs(i); for(let j=(a>7?-20:a>5?-19:-18);j<=(a>7?-18:a>5?-16:-15);j++) S.put(i,j,'straw',.74-(i+9)*.018+(rnd((i+j*2)>>1,j)-.5)*.5); } dots(S,'straw',[[-10,-21,.8],[10,-20,.6],[-6,-14,.5],[5,-14,.4]]); });
+      S.part(()=>dots(S,'red',[[8,-22,.9],[8,-23,.95],[9,-24,.9],[9,-25,.8],[7,-21,.6]]));
+    },
+    /* ---- The Frostgate ---- */
+    icelantern(S){
+      S.part(()=>stack(S,0,-2,[8,10,10],'white',(u,j,t)=>t+.1-j*.1));
+      S.part(()=>{ for(let y=-17;y<=-3;y++){ const w = Math.round(7.4*Math.sqrt(1-Math.max(0,(-9-y)/9)**2)), r = Math.floor((y+17)/4); for(let i=-w;i<=w;i++){ const seam = (y+17)%4===3 || (i+(r&1)*3+24)%6===0; S.put(i,y,'ice',.95-(i+w)/(2*w||1)*.46-(seam?.24:0),2); } } });
+      S.part(()=>{ for(let y=-13;y<=-3;y++){ const w = y<-11 ? 2 : 3; for(let i=-w;i<=w;i++) S.put(i,y,'hot',.34+(y+13)*.03,1); } }); S.part(()=>grid(S,-2,-10,['..a..','..a..','.aba.','.abaa','abbba','abwba','.www.'],{ a:['hot',.95,1], b:['sun',.95,1], w:['white',.99,1] }), true);
+      S.part(()=>{ stack(S,0,-20,[2,4,6],'white',(u,j,t)=>t+.12); dots(S,'white',[[-6,-17,.95],[-6,-16,.9],[5,-17,.7]]); }); S.part(()=>dots(S,'white',[[-6,-12,.99],[-6,-11,.99],[-5,-13,.95]]), true); S.lamps.push([0,-8,20]);
+    },
+    runestone(S){
+      S.part(()=>stack(S,0,-1,[8,10],'white',(u,j,t)=>t+.1));
+      S.part(()=>stack(S,0,-22,[2,4,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7],'stone',(u,j,t,i)=>(u>.8?.3:.7-u*.24)-(rnd(i,j)>.86?.18:0)));
+      S.part(()=>grid(S,-3,-19,['b..b..b','.b.b.b.','..bbb..','...b...','...b...','...b...','.......','...b...','..b.b..','.b...b.','..b.b..','...b...','..b.b..','.b...b.'],{ b:['ice',.96,1] }), true); S.lamps.push([-1,-12,14]);
+      S.part(()=>{ S.box(-3,-24,7,1,'white',.98); S.box(-5,-23,11,1,'white',(u)=>.99-u*.2); S.box(-6,-22,4,1,'white',.9); S.box(3,-22,4,1,'white',.72); S.put(-6,-21,'white',.86); S.put(6,-21,'white',.64); });
+      S.part(()=>dots(S,'ice',[[-6,-20,.95],[-6,-19,.8],[6,-20,.7],[6,-19,.6],[6,-18,.5]]), true);
+    },
+    /* ---- The Glowing Deep ---- */
+    jellylamp(S){
+      S.part(()=>{ stack(S,0,-3,[6,7,8,8],'gold',(u,j,t)=>t-(j===1?.24:0)); });
+      S.part(()=>{ for(let y=-23;y<=-4;y++){ const w = y<-16 ? Math.round(7*Math.sqrt(1-((-16-y)/7.6)**2)) : 7; for(let i=-w;i<=w;i++){ const edge = Math.abs(i)===w || y===-23; S.put(i,y,edge?'ice':'navy',edge ? (i<0?.95:.62) : .34+(y+23)*.012,edge?0:2); } } });
+      S.part(()=>{ for(let j=0;j<5;j++){ const w = [2,4,4,5,5][j]; for(let i=-w;i<=w;i++) S.put(i,-19+j,'pink',.95-(i+w)/(2*w)*.4-j*.06,1); } for(const [x,p] of [[-5,0],[-2,1],[1,0],[4,1]]) for(let j=0;j<8-(Math.abs(x)>3?3:0);j++) S.put(x+(((j+p)>>1)&1),-14+j,'pink',.9-j*.09,1); });
+      S.part(()=>{ dots(S,'white',[[-2,-18,.99],[-3,-17,.95],[1,-17,.9]],1); dots(S,'teal',[[-5,-9,.9],[5,-13,.8],[4,-8,.9],[-5,-15,.8]],1); dots(S,'white',[[-5,-19,.99],[-6,-17,.99],[-6,-16,.95],[-6,-15,.9]]); }, true);
+      S.part(()=>{ S.box(-1,-25,3,2,'gold',(u)=>.95-u*.4); }); S.lamps.push([0,-15,18]);
+    },
+    stalagmites(S){
+      const spike = (x,h,w,t)=>S.part(()=>{ for(let j=0;j<h;j++){ const q = Math.max(0,(j/h)**1.25*w)+(j%4===3?.5:0); for(let i=-Math.round(q);i<=Math.round(q);i++) S.put(x+i,-h+1+j,j<h*.36?'teal':'violet',(j<h*.36 ? .98-(i+q)*.1 : t-(i+q)/(2*q||1)*.46)-(j%4===3?.14:0),j<h*.36?1:0); } });
+      spike(-6,14,3.4,.82); spike(6,17,3.6,.74); spike(0,25,4.6,.88); spike(-10,6,2,.7); spike(4,8,2.6,.8); spike(10,7,2,.6);
+      for(const [x,y,r] of [[0,-21,14],[-6,-11,9],[6,-14,9]]) S.lamps.push([x,y,r]);
+      S.part(()=>dots(S,'teal',[[-3,-1,.9],[8,0,.8],[-8,0,.9],[1,-1,.8]],1), true);
+    },
+    /* ---- The Hollow Keep ---- */
+    armour(S){
+      S.part(()=>S.box(-7,-2,15,3,'wood',(u,v,i)=>.72-u*.34-v*.2));
+      S.part(()=>{ S.box(9,-25,1,25,'wood',.6); }); S.part(()=>{ grid(S,6,-29,['...a..','..abb.','caabb.','ccab..','caabb.','...b..'],{ a:['steel',.95], b:['steel',.5], c:['steel',.8] }); });
+      for(const x of [-4,1]) S.part(()=>S.box(x,-9,4,7,'steel',(u,v,i,j)=>.86-u*.44-(j===2?.3:0)-(x>0?.12:0))); S.part(()=>{ S.box(-5,-3,5,2,'steel',(u)=>.8-u*.36); S.box(1,-3,5,2,'steel',(u)=>.66-u*.36); });
+      S.part(()=>stack(S,0,-19,[5,5,5,4,4,4,4,5,5,5],'steel',(u,j,t,i)=>j===6 ? ['wood',.6-u*.2] : t+.04-(i===0?.16:0)-(j>6&&i%2===0?.12:0)));
+      for(const s of [-1,1]) S.part(()=>{ blob(S,s*6,-18,2.6,2.4,'steel'); S.box(s*7-1,-16,3,7,'steel',(u,v,i,j)=>.76-u*.4-(s>0?.12:0)-(j===3?.2:0)); });
+      S.part(()=>{ stack(S,0,-27,[2,3,4,4,4,4,3,2],'steel',(u,j,t)=>t+.06); }); S.part(()=>{ S.box(-3,-25,7,2,'dim',.05); dots(S,'green',[[-2,-24,.98],[1,-24,.98]],1); dots(S,'dim',[[0,-22,.2],[-2,-22,.2],[2,-22,.2]]); }, true);
+      S.part(()=>dots(S,'violet',[[0,-28,.8],[1,-29,.9],[2,-30,.8],[2,-29,.7],[3,-29,.7],[4,-28,.6],[4,-27,.5],[3,-30,.8],[1,-28,.6]]));
+    },
+    candelabra(S){
+      S.part(()=>stack(S,0,-3,[2,4,6,7],'iron')); S.part(()=>S.box(-1,-19,2,16,'iron',(u,v,i,j)=>.86-u*.44-(j%5===4?.2:0))); S.part(()=>blob(S,0,-9,2.4,2,'iron'));
+      S.part(()=>{ for(let i=-8;i<=8;i++){ const y = -11-Math.round((i/8)**2*4); S.put(i,y,'iron',.86-(i+8)*.03); S.put(i,y+1,'iron',.44-(i+8)*.01); } });
+      for(const [x,y] of [[-8,-16],[0,-19],[8,-16]]){ S.part(()=>S.box(x-2,y,5,1,'iron',(u)=>.9-u*.4)); S.part(()=>{ S.box(x-1,y-4,3,4,'bone',(u,v)=>.95-u*.4-v*.1); S.put(x-2,y-2,'bone',.7); }); flame(S,x,y-6,'green','white'); }
+    },
+    /* ---- The Restless City ---- */
+    clock(S){
+      S.part(()=>stack(S,0,-4,[2,3,5,6,6],'iron')); S.part(()=>S.box(-1,-17,3,13,'iron',(u,v,i,j)=>.84-u*.5-(j===5?-.1:0))); S.part(()=>S.box(-2,-11,5,2,'gold',(u,v)=>.95-u*.4-v*.2));
+      S.part(()=>{ for(const s of [-1,1]) dots(S,'iron',[[s*3,-16,.7],[s*4,-17,.7],[s*2,-15,.6]]); });
+      S.part(()=>blob(S,0,-22,6.6,6.6,'gold')); S.part(()=>blob(S,0,-22,5.2,5.2,'white',(nx,ny)=>['cream',.98-Math.hypot(nx,ny)*.14,2]), true);
+      S.part(()=>{ dots(S,'dim',[[0,-22,.1],[0,-23,.1],[0,-24,.1],[0,-25,.1],[1,-21,.1],[2,-20,.1]]); dots(S,'wood',[[0,-26,.2],[0,-18,.2],[-4,-22,.2],[4,-22,.2]]); }, true);
+      S.part(()=>{ stack(S,0,-30,[0,1,2],'gold'); }); S.lamps.push([0,-22,17]);
+    },
+    carousel(S){
+      S.part(()=>stack(S,0,-2,[8,9,9],'red',(u,j,t,i)=>j===1 ? [i%3?'gold':'white',.92-u*.4] : t)); S.part(()=>S.box(0,-27,2,25,'gold',(u,v,i,j)=>((j+i)%4<2?.95:.6)-u*.2)); S.part(()=>blob(S,.5,-28,1.8,1.8,'red'));
+      S.part(()=>grid(S,-10,-23,[
+        '..c.c...............',
+        '..ccbm..............',
+        '.cckbmm.............',
+        'ccaabbmm............',
+        'caabbabmm...........',
+        '.cb.cabbmm..........',
+        '....caabbm......m...',
+        '....caaabrrrr..mmm..',
+        '....caaaarrrrsbbmmm.',
+        '....caaagrrrrgabbmm.',
+        '.....caaaggggaaab.m.',
+        '.ccc.caaaaaaaaaabb..',
+        'ca.ccaaabbbbbaaaabb.',
+        'b...caab.....caabbab',
+        '.....ca.......cab.ab',
+        '......ca.......ca.b.',
+        '......dd.......dd...'],{ a:['white',.86], b:['white',.6], c:['white',.99], k:['dim',.1], m:['sky',.72], r:['red',.72], s:['red',.46], g:['gold',.9], d:['gold',.56] }));
+    },
+  };
+})();
+/* ============ Decorations of the four seasons, and the ones that move, in 16-bit ============ */
+// The same tools and sizes as 55-items-places. A moving one is painted again for each step of its movement: q goes from 0 to 1 and round again, so it must end where it began.
+Object.assign(DECO_ART, (()=>{
+  const { rnd, pole, grid, clamp, blob, stack, dots, flame } = DECO_KIT, TAU = Math.PI*2;
+  const leaves = (S, list, m, alt) => list.forEach(([x,y,rx,ry,d=0])=>S.part(()=>blob(S,x,y,rx,ry,m,(nx,ny,t,px,py)=>{ const r = rnd(px,py); return [r>.86 && alt ? alt : m, t-d+(r-.5)*.3]; })));
+  return {
+    /* ---- Winter ---- */
+    snowman(S){
+      S.part(()=>blob(S,0,-5,7.4,5.8,'white',(nx,ny,t)=>['white',t+.2])); S.part(()=>{ for(const [a,b,c,d] of [[-6,-12,-10,-16],[6,-12,10,-15]]) S.line(a,b,c,d,'wood',.5); dots(S,'wood',[[-11,-15,.5],[-9,-17,.5],[11,-14,.4],[10,-17,.4]]); });
+      S.part(()=>blob(S,0,-12,5.6,4.6,'white',(nx,ny,t)=>['white',t+.2])); S.part(()=>blob(S,0,-19,4.6,4.4,'white',(nx,ny,t)=>['white',t+.2]));
+      S.part(()=>{ dots(S,'dim',[[-2,-20,.1],[1,-20,.1],[-3,-17,.2],[-2,-16,.2],[-1,-16,.2],[0,-16,.2],[1,-17,.2],[0,-11,.15],[0,-9,.15],[0,-5,.15]]); }, true); S.part(()=>dots(S,'pump',[[-1,-18,.95],[-2,-18,.8],[-3,-18,.7],[-4,-18,.6]]));
+      S.part(()=>{ for(let i=-5;i<=5;i++) S.box(i,-15+(Math.abs(i)<3?1:0),1,2,'red',(i+6)%3 ? .8-(i+5)*.04 : .4); S.box(3,-13,2,5,'red',(u,v,i,j)=>j%2?.7:.4); });
+      S.part(()=>{ S.box(-5,-23,11,1,'navy',(u)=>.7-u*.4); S.box(-3,-28,7,5,'navy',(u,v,i,j)=>j===3 ? .3 : .74-u*.44); }); S.part(()=>S.box(-3,-25,7,1,'red',(u)=>.9-u*.4), true);
+    },
+    lightfir(S){
+      S.part(()=>S.box(-1,-3,3,3,'wood',(u)=>.7-u*.4)); S.part(()=>stack(S,0,-1,[7,9],'white',(u,j,t)=>t+.1));
+      for(const [y,n,w] of [[-10,8,9],[-16,8,7],[-22,8,5]]) S.part(()=>{ for(let j=0;j<n;j++){ const q = Math.round((j+1)/n*w); for(let i=-q;i<=q;i++) S.put(i,y+j,'leaf',.66-(i+q)/(2*q||1)*.42-(j===n-1?.14:0)+(rnd(i,y+j)-.5)*.2); } for(let i=-w;i<=w;i++) if(rnd(i,y)>.5) S.put(i,y+n-1-(Math.abs(i)<w-1?rnd(y,i)>.5?1:0:0),'white',.95-(i+w)*.02); });
+      [[-3,-16,'sun'],[2,-18,'red'],[-5,-10,'sky'],[1,-11,'sun'],[5,-9,'rose'],[-7,-5,'red'],[-2,-5,'rose'],[4,-4,'sky'],[7,-5,'sun'],[0,-21,'sky']].forEach(([x,y,m])=>{ S.part(()=>S.put(x,y,m,.92,1)); S.lamps.push([x,y,4]); });
+      S.part(()=>grid(S,-2,-27,['..a..','.aab.','aabbb','.abb.','.b.b.'],{ a:['sun',.98,1], b:['gold',.8,1] })); S.lamps.push([0,-25,12]);
+    },
+    sled(S){
+      S.part(()=>stack(S,0,0,[11,10],'white',(u,j,t)=>t+.1-j*.1));
+      S.part(()=>{ for(let i=-9;i<=8;i++) S.put(i,-1,'gold',.8-(i+9)*.024); dots(S,'gold',[[-10,-2,.95],[-11,-3,.95],[-11,-4,.9],[-11,-5,.8],[-10,-6,.8],[-9,-6,.6]]); });
+      S.part(()=>{ for(const x of [-6,0,6]) S.box(x,-4,2,3,'wood',(u)=>.56-u*.24); }); S.part(()=>S.box(-9,-6,18,2,'red',(u,v,i)=>.9-u*.4-v*.24-(i%6===5?.16:0)));
+      const gift = (x,y,w,h,m,r)=>{ S.part(()=>{ S.box(x,y,w,h,m,(u,v)=>.86-u*.44-v*.12); const c = x+Math.floor(w/2); S.box(c,y,1,h,r,.86); S.box(x,y+Math.floor(h/2),w,1,r,.7); }); S.part(()=>{ const c = x+Math.floor(w/2); dots(S,r,[[c-1,y-1,.9],[c+1,y-1,.6],[c-2,y-2,.95],[c+2,y-2,.7],[c,y-1,.5]]); }); };
+      gift(-6,-13,7,7,'green','sun'); gift(2,-11,6,5,'sky','white'); gift(0,-17,5,4,'violet','rose');
+    },
+    /* ---- Spring ---- */
+    cherry(S){
+      S.part(()=>{ for(let y=-13;y<=0;y++){ const x = Math.round(Math.sin(y*.22)*1.6), w = y>-2 ? 2 : 1; for(let i=-w;i<=w;i++) S.put(x+i,y,'wood',.62-(i+w)*.18); } S.line(1,-10,6,-15,'wood',.4); S.line(-1,-9,-6,-14,'wood',.6); });
+      leaves(S,[[6,-15,5,4.2,.1],[-6,-15,5.4,4.4],[0,-19,6.8,5.4],[2,-14,4.4,3,.12]],'rose','white');
+      S.part(()=>dots(S,'white',[[-7,-17,.99],[-2,-21,.99],[3,-20,.95],[-4,-14,.95],[6,-16,.9],[1,-16,.9]]), true); S.part(()=>dots(S,'rose',[[-8,0,.9],[-5,1,.8],[5,0,.8],[8,1,.6],[-3,0,.7],[9,-6,.8],[-9,-7,.9]]), true);
+    },
+    tulips(S){
+      [[-7,-13,'red'],[-3,-17,'sun'],[2,-16,'rose'],[7,-14,'violet']].forEach(([x,y,m],k)=>{ S.part(()=>{ S.box(x,y+4,1,-y-10,'leaf',.66); const s = k%2 ? 1 : -1; dots(S,'leaf',[[x+s,-8,.6],[x+s*2,-9,.8],[x+s*2,-10,.9]]); }); S.part(()=>grid(S,x-2,y-1,['a.a.b','aaabb','aaabb','.abb.'],{ a:[m,.95], b:[m,.58] })); });
+      S.part(()=>{ stack(S,0,-7,[8,9,9,9,9,9,8,8],'wood',(u,j,t,i)=>j===1||j===5 ? ['iron',.8-u*.44] : t-((i+20)%4===0?.22:0)); }); S.part(()=>S.box(-7,-8,15,1,'soil',(u,v,i)=>i%2?.4:.6), true);
+    },
+    ducks(S){
+      S.part(()=>blob(S,0,0,11.4,3,'sky',(nx,ny,t,x,y)=>['sky',(x*2+y*5+40)%9<2 ? .95 : .62-ny*.16]));
+      S.part(()=>grid(S,-9,-12,[
+        '...ggg........','..ggggh.......','..gkggh.......','pppgghh.......','.ppggh........','...wwh.......b','...cbbb....bbd','..cabbbbbbbbbd','..caabbbbbbbd.','..caabddddbd..','...caabbbbbd..','....aabbbbd...'],{ g:['green',.8], h:['green',.44], k:['dim',.1], p:['pump',.85], w:['white',.98], a:['cream',.95], b:['wood',.82], c:['cream',.98], d:['wood',.5] }));
+      const duckling = (x,y)=>S.part(()=>grid(S,x,y,['.aab..','pakb..','.abb.b','.aabbb','..abb.'],{ a:['sun',.98], b:['sun',.7], k:['dim',.1], p:['pump',.7] })); duckling(4,-5); duckling(-3,-2);
+      S.part(()=>dots(S,'white',[[-9,0,.95],[-8,0,.9],[8,0,.9],[9,0,.85],[3,2,.9]]), true); S.part(()=>dots(S,'leaf',[[-11,-1,.7],[-11,-2,.8],[-12,-3,.8],[11,-1,.5],[11,-2,.6],[11,-3,.6]]));
+    },
+    /* ---- Summer ---- */
+    sunflowers(S){
+      const bloom = (x,y,r)=>S.part(()=>blob(S,x,y,r,r,'sun',(nx,ny,t,px,py)=>{ const d = Math.hypot(nx,ny); if(d>.84 && Math.floor(Math.atan2(ny,nx)*2.55+20)%2) return null; return d<.5 ? ['wood',.5-nx*.2-(px+py&1?.16:0)] : ['sun',t+.12]; }));
+      S.part(()=>{ for(const [x,y] of [[0,-20],[-7,-13],[7,-15]]) for(let j=y;j<=0;j++) S.put(Math.round(x*(1-(j-y)/-y*.6)),j,'leaf',.66); });
+      for(const [x,y,s] of [[-1,-8,-1],[1,-11,1],[4,-5,1],[-4,-5,-1]]) S.part(()=>dots(S,'leaf',[[x,y,.6],[x+s,y-1,.8],[x+s*2,y-1,.8],[x+s*3,y,.66],[x+s*2,y,.5],[x+s,y,.6],[x+s*4,y+1,.5]]));
+      bloom(-7,-14,4.6); bloom(7,-16,4.6); bloom(0,-22,5.8);
+      S.part(()=>{ stack(S,0,-1,[7,8],'soil',(u,j,t,i)=>t-(i%3?0:.2)); }); S.part(()=>dots(S,'coral',[[-3,-24,.9],[-4,-24,.6]]), true);
+    },
+    parasol(S){
+      S.part(()=>stack(S,0,-1,[9,11],'straw',(u,j,t,i)=>t-(rnd(i,j)>.7?.16:0))); S.part(()=>S.box(0,-21,1,20,'white',.8));
+      S.part(()=>{ for(let j=0;j<8;j++){ const w = Math.round(11*Math.sqrt(1-((7.4-j)/8)**2)); for(let i=-w;i<=w;i++){ const k = Math.floor((i/(w||1)+1)*3.49); S.put(i,-24+j,k%2?'white':'red',.95-(i+w)/(2*w||1)*.42-j*.02); } } for(let i=-11;i<=11;i++) if((i+22)%4<2) S.put(i,-16,Math.floor((i/11+1)*3.49)%2?'white':'red',.6-(i+11)*.012); }); S.part(()=>S.put(0,-25,'gold',.95));
+      S.part(()=>{ grid(S,-10,-7,['cs........','.cs.......','.ccs......','..ccs.....','...ccssscc','...w.cccw.','..w....w..'],{ c:['sky',.9], s:['white',.95], w:['wood',.6] }); });
+      S.part(()=>blob(S,6,-3,2.8,2.8,'white',(nx,ny,t)=>[['red','white','sky','sun'][Math.floor((Math.atan2(ny,nx)+3.15)/1.6)%4],t+.16]));
+    },
+    beehive(S){
+      S.part(()=>{ S.box(-8,-4,17,2,'wood',(u,v)=>.88-u*.4-v*.24); for(const x of [-6,5]) S.box(x,-2,2,3,'wood',(u)=>.56-u*.24); });
+      S.part(()=>{ const W = [2,4,4,5,6,6,7,7,7,7,8,8,7,7]; W.forEach((w,j)=>{ for(let i=-w;i<=w;i++) S.put(i,-18+j,'straw',.92-(i+w)/(2*w)*.46-(j%3===2?.24:0)-((i+j*2+40)%4===0?.1:0)); }); });
+      S.part(()=>blob(S,0,-7,2.3,2.3,'dim',()=>['dim',.14]), true); S.part(()=>S.box(-3,-5,7,1,'wood',(u)=>.8-u*.3)); S.part(()=>S.box(0,-20,1,2,'straw',.8));
+      const bee = (x,y)=>S.part(()=>{ dots(S,'sun',[[x,y,.95],[x+2,y,.8]]); dots(S,'dim',[[x+1,y,.12],[x+3,y,.12]]); dots(S,'white',[[x+1,y-1,.95],[x+2,y-1,.8]]); }); bee(-11,-13); bee(7,-19); bee(-4,-9);
+      S.part(()=>{ dots(S,'gold',[[4,-8,.95],[4,-7,.9],[4,-6,.8],[5,-6,.7],[4,-5,.7],[4,-3,.95],[4,-4,.9]]); }, true);
+    },
+    /* ---- Autumn ---- */
+    jack(S){
+      const pumpkin = (x,y,rx,ry,face)=>{ S.part(()=>blob(S,x,y,rx,ry,'pump',(nx,ny,t)=>['pump',t+.06-(Math.abs((nx*2.6+10)%1-.5)>.38?.22:0)])); S.part(()=>{ dots(S,'leaf',[[x,Math.round(y-ry-1),.6],[x+1,Math.round(y-ry-2),.7],[x,Math.round(y-ry),.4]]); }); if(face) S.part(()=>grid(S,x-5,y-3,['..a...a...','.aa...aa..','aaa...aaa.','..........','a...a...a.','aaaaaaaaa.','.bbb.bbb..'],{ a:['sun',.98,1], b:['hot',.9,1] })); };
+      pumpkin(8,-3,4.4,3.6); pumpkin(-8,-3,3.8,3.2); pumpkin(0,-7,8.4,7.2,true); S.lamps.push([0,-6,18]);
+      S.part(()=>{ dots(S,'leaf',[[2,-14,.7],[3,-15,.8],[4,-15,.7],[5,-14,.6],[4,-14,.5]]); }); S.part(()=>dots(S,'red',[[-11,0,.8],[-10,0,.6],[11,0,.7]]), true);
+    },
+    scarecrow(S){
+      S.part(()=>S.box(0,-10,1,11,'wood',.5)); S.part(()=>S.box(-10,-17,21,1,'wood',.6));
+      S.part(()=>{ S.box(-9,-18,19,4,'blue',(u,v,i)=>.84-u*.42-v*.2-(i%5===4?.12:0)); stack(S,0,-14,[4,4,4,4,5,5],'blue',(u,j,t,i)=>t-.06-(i===0?.2:0)); S.box(-3,-12,3,3,'red',(u,v,i,j)=>(i+j)%2?.8:.5); });
+      S.part(()=>{ dots(S,'straw',[[-10,-18,.95],[-11,-17,.9],[-10,-16,.8],[-11,-15,.8],[-10,-14,.7],[10,-18,.7],[11,-17,.66],[10,-16,.6],[11,-15,.6],[10,-14,.5]]); for(let i=-5;i<=5;i++) S.box(i,-8,1,1+(Math.abs(i*7)%3),'straw',.9-(i+5)*.05); });
+      S.part(()=>blob(S,0,-22,3.8,3.6,'cream',(nx,ny,t,x,y)=>y===-22&&(x===-2||x===1) ? ['dim',.1] : y===-20&&x>-3&&x<3 ? ['wood',x%2?.3:.5] : ['cream',t+.1])); S.part(()=>S.box(-3,-19,7,1,'red',(u)=>.9-u*.4));
+      S.part(()=>{ S.box(-6,-25,13,1,'straw',(u)=>.95-u*.46); stack(S,0,-29,[1,2,3,3],'straw',(u,j,t)=>j===3 ? ['red',.8-u*.4] : t); });
+      S.part(()=>grid(S,5,-23,['.kk..','ykkk.','.kkkk','..kkk','..k.k'],{ k:['navy',.3], y:['sun',.9] })); 
+    },
+    hedgehog(S){
+      const M = ['pump','red','gold','pump','wood']; S.part(()=>{ for(let y=-9;y<=0;y++){ const w = Math.round(11.4*Math.sqrt(1-((-y)/10)**2)); for(let i=-w;i<=w;i++) S.put(i,y,M[Math.floor(rnd((i+20)>>1,(y+20)>>1)*5)],.84-(i+w)/(2*w)*.3+(rnd(i,y)-.5)*.4); } });
+      S.part(()=>blob(S,2,-5,7,5.6,'wood',(nx,ny,t,x,y)=>['wood',(x+y*2+60)%3===0 ? t+.3 : t-.2]));
+      S.part(()=>{ grid(S,-9,-6,['...aab','..aaab','.akaab','naaabb','.aabb.'],{ a:['cream',.92], b:['cream',.62], k:['dim',.05], n:['dim',.1] }); }); S.part(()=>S.put(-4,-7,'cream',.7)); S.part(()=>dots(S,'cream',[[-4,0,.6],[-3,0,.5],[5,0,.5],[6,0,.4]]), true);
+      const leaf = (x,y,m)=>S.part(()=>grid(S,x,y,['.a.','abc','.c.'],{ a:[m,.95], b:[m,.7], c:[m,.45] })); leaf(2,-13,'red'); leaf(7,-9,'gold'); leaf(-10,-1,'red'); leaf(8,-2,'pump'); leaf(-1,-2,'gold');
+    },
+    /* ---- The ones that move ---- */
+    windchime(S, q=0){
+      S.part(()=>S.box(-8,-25,2,26,'wood',(u,v,i,j)=>.74-u*.36-(j%6===5?.12:0))); S.part(()=>{ S.box(-9,-26,19,2,'wood',(u,v)=>.9-u*.4-v*.24); S.line(-6,-19,-2,-23,'wood',.5); });
+      const sway = k => Math.sin(q*TAU+k*.7)*1.7; S.part(()=>S.box(2,-24,1,3,'cream',.7), true); S.part(()=>S.box(-3,-21,11,2,'wood',(u,v)=>.86-u*.4-v*.24));
+      [[-3,8],[0,11],[4,10],[7,7]].forEach(([x,h],k)=>{ const s = sway(k); S.part(()=>{ for(let j=0;j<h;j++){ const px = Math.round(x+s*(j+2)/h); S.put(px,-19+j,j<1?'cream':'steel',j<1?.6:.98); if(j>0) S.put(px+1,-19+j,'steel',.5); } }); });
+      const s = Math.round(sway(1.5)*1.2); S.part(()=>S.box(2+s,-10,1,3,'cream',.6), true); S.part(()=>grid(S,1+s,-7,['.a.','abc','abc','.c.'],{ a:['coral',.95], b:['coral',.7], c:['coral',.42] }));
+      S.part(()=>stack(S,-7,-1,[2,3],'stone'));
+    },
+    pond(S, q=0){
+      S.part(()=>blob(S,0,-2,11.6,5.2,'stone',(nx,ny,t,x,y)=>['stone',t+.04-(Math.floor(Math.atan2(ny,nx)*3.4+20)%2?.16:0)]));
+      S.part(()=>blob(S,0,-2,9.4,3.6,'sky',(nx,ny,t,x,y)=>['sky',((x+Math.round(Math.sin(q*TAU)*2))*2+y*5+60)%17<2 ? .86 : .46-ny*.12]), true);
+      const fish = (p, m, f)=>{ for(let k=4;k>=0;k--){ const a = (q*f+p)*TAU-k*.24*f, x = Math.round(Math.cos(a)*6.4), y = Math.round(-2+Math.sin(a)*2.1); S.put(x,y,k===4?'white':m,k===4 ? .95 : .98-k*.06); if(k>0&&k<4) S.put(x,y+1,m,.66); } }; S.part(()=>{ fish(0,'pump',1); fish(.52,'red',1); }, true);
+      S.part(()=>{ grid(S,3,-4,['.aab.','aab..','.abbb'],{ a:['leaf',.86], b:['leaf',.56] }); }); S.part(()=>dots(S,'rose',[[5,-5,.95],[4,-4,.9],[6,-4,.7],[5,-4,.99]]));
+      for(const [x,h] of [[-10,11],[-8,14],[-9,8]]) S.part(()=>{ const w = Math.round(Math.sin(q*TAU+x)*.9); for(let j=0;j<h;j++) S.put(x+(j>h*.5?w:0),-3-j,'leaf',.5+j*.03); if(h>9) S.box(x+w,-3-h,1,4,'wood',.62); });
+    },
+    windmill(S, q=0){
+      S.part(()=>stack(S,0,-14,[4,4,4,4,5,5,5,5,6,6,6,6,7,7,7],'white',(u,j,t,i)=>t+.06-(j%4===3?.16:0))); S.part(()=>stack(S,0,-19,[1,2,3,4,5],'red',(u,j,t)=>t-(j%2?.12:0)));
+      S.part(()=>{ S.box(-1,-5,3,6,'wood',(u)=>.66-u*.34); }); S.part(()=>S.box(-2,-10,2,2,'sun',.9,2)); S.lamps.push([-1,-9,8]);
+      for(let k=0;k<4;k++){ const a = (q+k)/4*TAU+.4, c = Math.cos(a), s = Math.sin(a); S.part(()=>{ for(let r=2;r<=10;r+=.5){ for(let w=0;w<=(r>3?2.4:0);w+=.5) S.put(c*r-s*w,-15+s*r+c*w,w<.5?'wood':'cream',w<.5 ? .5 : .95-w*.1-(Math.round(r)%3===0?.24:0)); } }); }
+      S.part(()=>blob(S,0,-15,1.5,1.5,'gold'));
+    },
+    fireflies(S, q=0){
+      S.part(()=>stack(S,0,-1,[7,7],'wood'));
+      S.part(()=>{ for(let y=-16;y<=-2;y++){ const w = y<-14 ? 5 : y<-13 ? 6 : 7; for(let i=-w;i<=w;i++){ const e = Math.abs(i)===w || y===-2; S.put(i,y,e?'ice':'navy',e ? (i<0?.95:.6) : .3+(y+16)*.014,e?0:2); } } });
+      S.part(()=>{ for(const [x,h] of [[-4,5],[-2,8],[1,6],[3,9],[5,4],[-5,3]]) for(let j=0;j<h;j++) S.put(x+(j>h*.6?(x>0?1:-1):0),-3-j,'leaf',.5+j*.05); }, true);
+      [[0,-9,4.6,3.6,1],[.3,-7,3.4,3,-1],[.55,-10,3.8,2.6,1],[.8,-8,4.4,3.8,-1]].forEach(([p,y,a,b,d],k)=>{ const x = Math.round(Math.cos((q*d+p)*TAU)*a), yy = Math.round(y+Math.sin((q*d+p)*2*TAU)*b*.6), on = .5+.5*Math.sin((q*2+p*3)*TAU); S.part(()=>{ if(on>.3) dots(S,'sun',[[x-1,yy,.5],[x+1,yy,.5],[x,yy-1,.5],[x,yy+1,.5]],1); S.put(x,yy,on>.3?'sun':'straw',on>.3?.99:.5,1); }, true); });
+      S.part(()=>dots(S,'white',[[-5,-13,.99],[-6,-12,.95],[-6,-11,.95],[-6,-10,.9]]), true); S.part(()=>{ S.box(-6,-19,13,3,'gold',(u,v)=>.95-u*.44-v*.2); }); S.part(()=>dots(S,'red',[[-7,-16,.7],[-8,-15,.8],[-8,-17,.8],[-9,-14,.6]])); S.lamps.push([0,-9,17]);
+    },
+    orrery(S, q=0){
+      S.part(()=>stack(S,0,-3,[3,5,7,7],'wood')); S.part(()=>S.box(0,-13,1,10,'gold',.86)); S.part(()=>stack(S,0,-6,[1,2,1],'gold'));
+      const P = [[6.4,3.4,2,'sky',1.7,0],[10.4,6.2,1,'coral',2.3,.35]].map(([a,b,f,m,r,p])=>{ const t = (q*f+p)*TAU; return { x:Math.cos(t)*a, y:-16+Math.sin(t)*b, z:Math.sin(t), m, r, a, b }; });
+      const ring = back => S.part(()=>{ for(const p of P) for(let x=-Math.floor(p.a);x<=p.a;x+=.5){ const y = Math.sqrt(1-(x/p.a)**2)*p.b; S.put(x,-16+(back?-y:y),'gold',back?.42:.9-(x+p.a)*.02); } }), planet = p => S.part(()=>{ const x = Math.round(p.x), y = Math.round(p.y); blob(S,x,y,p.r,p.r,p.m); if(p.m==='coral') dots(S,'cream',[[x-3,y+1,.95],[x-2,y,.9],[x+2,y,.7],[x+3,y-1,.8]]); });
+      ring(true); P.filter(p=>p.z<0).forEach(planet); S.part(()=>blob(S,0,-16,3,3,'sun',(nx,ny,t)=>['sun',t+.24,1])); ring(false); P.filter(p=>p.z>=0).forEach(planet); S.lamps.push([0,-16,16]);
+    },
+    birdbath(S, q=0){
+      S.part(()=>stack(S,0,-2,[4,5,6],'stone')); S.part(()=>S.box(-1,-9,3,7,'stone',(u,v,i,j)=>.82-u*.46-(j===3?.2:0))); S.part(()=>stack(S,0,-13,[9,8,6,3],'stone',(u,j,t)=>j===0 ? .95-u*.4 : t-.12));
+      S.part(()=>blob(S,0,-13.4,8,1.6,'sky',(nx,ny,t,x)=>['sky',(x+Math.floor(q*12)+20)%5===0 ? .98 : .66]), true); S.part(()=>dots(S,'moss',[[-4,0,.7],[-5,0,.6],[-7,-12,.7],[1,-6,.6],[5,-1,.4]]), true);
+      const splash = q>.25 && q<.75, dip = splash ? Math.round(Math.abs(Math.sin(q*TAU*4))) : 0, y = -20+dip;
+      S.part(()=>grid(S,-5,y,['..bbb....','.bkbbb...','ybbbbbb..','.rrbbbbb.','.rrrbbbbb','..rrrbb..'],{ b:['wood',.72], r:['pump',.9], k:['dim',.05], y:['sun',.8] }));
+      if(splash){ const w = Math.floor(q*24)%2; S.part(()=>dots(S,'wood',w ? [[1,y+1,.9],[2,y,.9],[3,y-1,.8],[2,y+1,.7]] : [[2,y+3,.9],[3,y+4,.8],[4,y+4,.6]])); S.part(()=>dots(S,'white',(w ? [[-7,-17,.99],[6,-18,.95],[4,-21,.9],[-8,-15,.9]] : [[-8,-19,.99],[7,-16,.95],[6,-21,.9],[-6,-22,.95]])), true); }
+    },
+  };
+})());
 /* ============ Small things in the camp, in 16-bit ============ */
 // Decorations, keepsakes, boss trophies, the hoard chest, the gear stand and the bounty board, painted with the tools of 55-buildings.
-// ITEMS({ id }) gives { px, lamps }, painted once. A new decoration (24), keepsake (29) or trophy (25-bounty) needs a drawing here under its id. findArt() in 24 shows one on a screen.
+// ITEMS({ id }) gives { px, lamps }, painted once. A new decoration (24), keepsake (29) or trophy (25-bounty) needs a drawing here under its id; the decorations from the trail, the seasons and the moving ones have theirs in 55-items-places and 55-items-seasons. findArt() in 24 shows one on a screen.
 const ITEMS = (()=>{
   const { sheet, brick, pole, rnd } = BUILD;
   // One picture from text rows: ch gives [colour, tone, light] for each letter.
@@ -8910,9 +9252,9 @@ const ITEMS = (()=>{
 draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i), top = a>8 ? -5 : a>6 ? -4 : -3, end = a>9 ? -2 : a>8 ? -1 : a>6 ? 0 : 1; for(let j=top;j<end;j++) S.put(i,j,'straw',.72-(i+10)*.012-(j-top)*.07+(rnd((i+j*2)>>1,j)-.5)*.5); } S.put(-11,-6,'straw',.8); S.put(11,-5,'straw',.6); S.put(-7,-5,'straw',.7); S.put(8,-5,'straw',.7); }); };
 
   const memo = {};
-  return ({ id }) => { if(memo[id]) return memo[id]; const S = sheet();
-    if(draw[id]) draw[id](S); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else if(id.startsWith('head-')){ const M = HEADS[id.slice(5)]; S.part(()=>grid(S,-6,-M.rows.length,M.rows,M.ch)); } else if(id.startsWith('tome-')) tome(S, id.slice(5)); else if(id.startsWith('feat-')) FEAT_ART[id.slice(5)](S); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
-    return memo[id] = S.done(); };
+  return ({ id }, step=0) => { const key = step ? id+'@'+step : id; if(memo[key]) return memo[key]; const S = sheet();   // step: for a decoration that moves, which of its MOVE_STEPS (24-finds-more)
+    if(draw[id]) draw[id](S); else if(DECO_ART[id]) DECO_ART[id](S, step/MOVE_STEPS); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else if(id.startsWith('head-')){ const M = HEADS[id.slice(5)]; S.part(()=>grid(S,-6,-M.rows.length,M.rows,M.ch)); } else if(id.startsWith('tome-')) tome(S, id.slice(5)); else if(id.startsWith('feat-')) FEAT_ART[id.slice(5)](S); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
+    return memo[key] = S.done(); };
 })();
 /* ============ Campfire scene ============ */
 // A small pixel-art canvas. One art pixel is Z screen pixels, a whole number of dots on the phone's screen. The fire grows with the
@@ -8944,14 +9286,13 @@ const Camp = (()=>{
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
-  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'), fireCv = document.createElement('canvas'), signC = pixelCanvas(SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x,y,SIGNC[ch]])).filter(p=>p[2]), 10); let theme = '', land = null, light = null, boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
+  const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'), fireCv = document.createElement('canvas'), signC = pixelCanvas(SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x,y,SIGNC[ch]])).filter(p=>p[2]), 10); let theme = '', land = null, light = null, movers = [], boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
   let W = 0, things = [], signs = [], poked = null, eggAt = -1e9, chestAt = -1e9, dropAt = -1e9, chestC = null, bossAt = -1e9, shC = null, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = [], stack = null, pit = null, running = false, seen = true;
   const { mix, css } = Scenery;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
   const dusk = c => mix(c.map(v=>v*(1-dark*.6)), [40,44,100], dark*.2);   // buildings keep a little more light, so their shapes show at night
   const seasonNow = () => season;
-  const seasonOf = m => m===11||m<2 ? 'winter' : m<5 ? 'spring' : m<8 ? 'summer' : 'autumn';
 
   // Paints a drawing from 55-buildings or 55-items: darker at night, warm where it faces the fire. at is where it really stands, when q is a canvas of its own.
   function stamp(B, x, y, q=bg.getContext('2d'), at){
@@ -8990,12 +9331,13 @@ const Camp = (()=>{
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
     bg.width = farCv.width = W; bg.height = farCv.height = H; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth());
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const place = front => { for(const f of shown) if(!!f.front===front) stamp(ITEMS(f), Math.round(W*f.at[0]), f.at[1]); };
+    const spots = decoSpots(shown, W, R.egg.hatched ? [] : [[eggX()-10, 105, eggX()+10, 124]]); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] }));
+    const place = front => { for(const { f, x, y } of spots) if((f.moves || MORE_FINDS.includes(f) ? y>104 : !!f.front)===front){ if(!f.moves) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
     if(R.boss.def || R.boss.quiet) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
@@ -9040,6 +9382,9 @@ const Camp = (()=>{
     if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0)), x = bossX()-BN/2-1+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8)-(moving && t-bossAt<420 ? Math.round(Math.sin((t-bossAt)/420*Math.PI)*4) : 0);   // it sinks behind the trees as it weakens
     g.drawImage(F.base,x,y); g.drawImage(F.shine,x,y); if(!moving || s%5.3>.16) g.drawImage(F.eyes,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(F.pale,x,y); g.globalAlpha = 1; }
   }
+  // Decorations that move. Each step is painted the first time it is needed, and again when the light changes.
+  function drawMovers(t, moving){
+    for(const { f, x, y, frames } of movers){ const i = moving ? Math.floor(t%f.moves/f.moves*MOVE_STEPS) : 0; if(!frames[i]){ const c = frames[i] = document.createElement('canvas'); c.width = 36; c.height = 40; stamp(ITEMS(f, i), 18, 34, c.getContext('2d'), x); } g.drawImage(frames[i], x-18, y-34); } }
   // Curtains of light, two pixels wide, fading upwards in steps.
   function aurora(s){
     const a = .1+.5*dark; for(const [y0,amp,sp,c1,c2,len] of [[26,7,.25,'#58f0a8','#3aa0d8',18],[38,6,-.18,'#8a7cff','#d070e8',14]]) for(let x=0;x<W;x+=2){ const y = Math.round(y0+amp*Math.sin(x*.045+s*sp)+2*Math.sin(x*.13-s*sp*1.7)), k = .4+.35*Math.sin(x*.21+s*.6)+.25*Math.sin(x*.53-s*.9), n = Math.round(len*(.6+.4*Math.sin(x*.33+s*.4)));
@@ -9069,7 +9414,7 @@ const Camp = (()=>{
       const full = p.lit===p.n, P = starPoints(p.id).map(([x,y])=>[Math.round(W*.3+x*.58), Math.round(y*.58)+22]);
       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
-    if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(bg,0,0);
+    if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(bg,0,0); drawMovers(t, moving);
     // what you just tapped stretches and shines for a moment
     if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ g.globalAlpha = q>.6 ? .5 : 1; g.drawImage(poked.c, 0, -Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4)); g.globalAlpha = 1; } }
     pole.forEach(([x,y,col],i)=>Scenery.flag(g, x, y, moving?s+i*1.7:0, col, 8));
@@ -9650,15 +9995,20 @@ function tidyCamp(keep){
 function putDecoration(id){
   const x = decoOwned().find(q=>q.f.id===id); if(!x) return; if(x.away[id]) delete x.away[id]; else x.away[id] = 1; tidyCamp(id);
   const at = $('#sheet .sheet'), top = at ? at.scrollTop : 0; save(); dataDirty = false; render(); sfx('tap'); decorateSheet(); $('#sheet .sheet').scrollTop = top; const b = $(`#sheet [data-id=${id}]`); if(b) b.focus({ preventScroll:true }); }
+// What is in the camp on top, and below it everything else in groups that fold open. decoOpen: which groups you left open.
+let decoOpen = null;
 function decorateSheet(){
-  const own = new Set(decoOwned().map(x=>x.f.id)), n = decoShown().length, tile = (f, from) => { if(!own.has(f.id)) return `<div><i>?</i><span>Not found</span><small>${from}</small></div>`;
-    const off = (state.trips.finds[f.id] ? state.trips : state.tales).away[f.id]; return `<button type="button" class="got ${off?'off':'on'}" data-act="put" data-id="${f.id}" aria-pressed="${!off}">${findArt(f, 44)}<span>${f.name}</span><small>${off?'In the tent':'In camp'}</small></button>`; };
+  const own = new Set(decoOwned().map(x=>x.f.id)), out = decoShown().map(x=>x.f), tile = (f, from) => { if(!own.has(f.id)) return `<div><i>?</i><span>Not found</span><small>${from}</small></div>`;
+    const on = out.includes(f); return `<button type="button" class="got ${on?'on':''}" data-act="put" data-id="${f.id}" aria-pressed="${on}">${findArt(f, 44)}<span>${f.name}</span><small>${on ? 'In camp' : f.moves ? 'It moves' : 'In the tent'}</small></button>`; };
+  const G = [['trips','Woods, ruins and peaks','paw','Each trip has three of its own.', FINDS.filter(f=>f.trip), f=>tripById(f.trip).name], ['places','Places on the trail','globe','Send a companion on any trip while you camp in a place. Each has two.', FINDS.filter(f=>f.place), f=>state.trail.found[f.place] ? stopById(f.place).name : 'Not on your map yet'],
+    ['seasons','The four seasons','leaf','Any trip can find these, each in its own season. They come back every year.', FINDS.filter(f=>f.season), f=>SEASONS[f.season]], ['moves','Ones that move','star','Rare. Any trip can find one.', FINDS.filter(f=>f.moves), ()=>'Any trip'], ['tales','From stories','quests','Every story you finish leaves a keepsake.', KEEPS, f=>TALES.find(t=>t.ends.includes(f)).name]];
+  if(!decoOpen){ const first = G.find(q=>q[4].some(f=>own.has(f.id) && !out.includes(f))); decoOpen = new Set(first ? [first[0]] : []); }
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Decorate your camp</h2><canvas class="campphoto" id="f-photo-camp" aria-hidden="true"></canvas>
-    <div class="worth"><span class="label">In camp</span><b class="num">${n} of ${MAX_DECO}</b></div>
+    <div class="worth"><span class="label">In camp</span><b class="num">${out.length} of ${MAX_DECO}</b></div>
+    ${out.length ? `<div class="finds">${out.map(f=>tile(f)).join('')}</div>` : ''}
     <p class="hint" style="margin:0">${own.size ? 'Tap one to set it out or put it away. When the camp is full, the oldest one goes back to the tent.' : 'Companions bring decorations home from their trips, and every story you finish leaves a keepsake.'}</p>
-    <div class="field"><label>From trips</label><div class="finds">${FINDS.map(f=>tile(f, tripById(f.trip).name)).join('')}</div></div>
-    <div class="field"><label>From stories</label><div class="finds">${KEEPS.map(k=>tile(k, TALES.find(t=>t.ends.includes(k)).name)).join('')}</div></div>
-    <button class="btn block" id="f-cancel">Done</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; Camp.photo(root.querySelector('#f-photo-camp')); });
+    ${G.map(([id,name,icon,how,L,from])=>{ const have = L.filter(f=>own.has(f.id)).length, rest = L.filter(f=>!out.includes(f)).sort((a,b)=>own.has(b.id)-own.has(a.id)); return `<details class="fold" data-fold="${id}" ${decoOpen.has(id)?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${have} of ${L.length}</span>${svg('right')}</summary><p class="hint">${how}</p>${rest.length ? `<div class="finds">${rest.map(f=>tile(f, from(f))).join('')}</div>` : '<p class="hint">All of them are in your camp.</p>'}</details>`; }).join('')}
+    <button class="btn block" id="f-cancel">Done</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-fold]').forEach(d=>d.ontoggle = ()=>d.open ? decoOpen.add(d.dataset.fold) : decoOpen.delete(d.dataset.fold)); Camp.photo(root.querySelector('#f-photo-camp')); });
 }
 
 /* ---- The tent: medals, trophies, companions and achievements. The page is viewTrophies() in 42, still called trophies in the code. ---- */
@@ -10510,6 +10860,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, Camp, Hearth, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
