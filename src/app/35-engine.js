@@ -1,4 +1,6 @@
 /* ============ Engine ============ */
+// What compute() has worked out already while it goes through the days: a quest as it was at the time, its XP, and each fight. Nothing in the save changes these during one run. Empty in between.
+let CALC = null;
 // Levels are measured in "full days": a day where every daily quest for that skill, ability or
 // character is done (weekly quests count as often as you plan to do them each week). Days per level: 4, 6, 10, 13, 16, 19, 21, 23, ...
 function daysForLevel(L){ return L<=1 ? 4 : L===2 ? 6 : L<=6 ? 10 + 3*(L-3) : 21 + 2*(L-7); }
@@ -8,11 +10,12 @@ function levelView(units, pot, total){ const L = levelFromDays(units); return { 
 // XP in one full day for the quests matching pred, as they stood on day k. Exercise counts once.
 // Quests on chosen days count as an average over the week, so light days don't level you faster than busy ones.
 // A quest done on one of its off days counts in full that day (not when plain, which is for showing levels).
+const countsOn = (t, k) => isActive(t,k) && !isSide(t) && !(t.created && t.created >= k && k !== state.created && t.created !== '2000-01-01');   // new quests count from the next day
+function countedOn(k){ if(!CALC) return state.tasks.filter(t=>countsOn(t,k)); if(CALC.day!==k){ CALC.day = k; CALC.counted = state.tasks.filter(t=>countsOn(t,k)); } return CALC.counted; }
 function fullDay(k, pred, plain){
-  let p = 0; const g = {}, e = state.log[k] || {}, wd = parseKey(k).getDay();
-  for(const t of state.tasks){
-    if(!isActive(t,k) || isSide(t) || !pred(t)) continue;
-    if(t.created && t.created >= k && k !== state.created && t.created !== '2000-01-01') continue;   // new quests count from the next day
+  let p = 0; const g = {}, e = state.log[k] || {}, wd = weekday(k);
+  for(const t of countedOn(k)){
+    if(!pred(t)) continue;
     const tc = cfgAt(t,k), v = possibleXP(tc);
     if(isWeekly(t)){ p += v*perWeek(tc)/7; continue; }
     const D = daysAt(t,k), all = !D || (!plain && e[t.id]>0 && !D.includes(wd));
@@ -26,7 +29,8 @@ function levelInfo(xp){ return levelView(xp / RULES.minFullDay, RULES.minFullDay
 function multFor(streak){ if(streak>=RULES.streakLong.days) return 1+RULES.streakLong.bonus; if(streak>=RULES.streakShort.days) return 1+RULES.streakShort.bonus; return 1; }
 function tierFor(t, val){ let hit = null; for(const tr of t.tiers) if(val >= tr.amt && (!hit || tr.amt > hit.amt)) hit = tr; return hit; }
 function baseXP(t, val){ if(!val) return 0; if(t.type==='once') return t.xp; if(t.type==='tiers'){ const tr = tierFor(t,val); return tr ? tr.xp : 0; } return Math.floor(val/t.unit)*t.xp; }
-function possibleXP(t){ if(t.type==='once') return t.xp; if(t.type==='tiers') return Math.max(0, ...t.tiers.map(x=>x.xp)); return Math.floor((t.target||t.unit)/t.unit)*t.xp; }
+function possibleXP(t){ if(!CALC) return possibleOf(t); let v = CALC.xp.get(t); if(v===undefined) CALC.xp.set(t, v = possibleOf(t)); return v; }
+function possibleOf(t){ if(t.type==='once') return t.xp; if(t.type==='tiers') return Math.max(0, ...t.tiers.map(x=>x.xp)); return Math.floor((t.target||t.unit)/t.unit)*t.xp; }
 function unitOf(t){ return t.type==='timed' ? 'min' : t.type==='tiers' ? t.unit : t.log && t.logUnit ? t.logUnit : null; }
 const fmtQ = n => (Math.round(n*10)/10).toLocaleString('en-US');
 const loggedAmt = (k, id) => ((state.amounts||{})[k]||{})[id] || 0;   // extra amount logged on a checkbox quest, for the Tome only
@@ -39,14 +43,14 @@ function qtyText(u, n){ return u==='min' ? fmtMin(Math.round(n)) : `${fmtQ(n)} $
 const UNIT_PRESETS = [['min','Minutes'],['pages','Pages'],['reps','Reps'],['miles','Miles'],['km','Kilometers'],['sets','Sets']];
 const unitTitle = u => u==='min' ? 'Time trained' : (UNIT_PRESETS.find(x=>x[0]===u)||[])[1] || (u.charAt(0).toUpperCase()+u.slice(1));
 const abilityOf = sid => (state.skills.find(s=>s.id===sid)||{}).ability || (state.goneSkills||{})[sid] || 'WIS';
-function cfgAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until) return Object.assign({}, t, h); return t; }
+function cfgAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until){ if(!CALC) return Object.assign({}, t, h); let v = CALC.was.get(h); if(!v) CALC.was.set(h, v = Object.assign({}, t, h)); return v; } return t; }
 function isActive(t, k){ return (t.created||'0000') <= k && (!t.retired || k < t.retired); }
 // The weekdays a daily quest runs on (0 is Sunday), as they stood on day k. Nothing means every day.
 function daysAt(t, k){ if(t.hist) for(const h of t.hist) if(k < h.until && h.days !== undefined) return h.days; return t.days; }
-const dueOn = (t, k) => { if(noMedal(t)) return true; const D = daysAt(t,k); return !D || D.includes(parseKey(k).getDay()); };
+const dueOn = (t, k) => { if(noMedal(t)) return true; const D = daysAt(t,k); return !D || D.includes(weekday(k)); };
 const WEEK = [1,2,3,4,5,6,0], DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const daysLabel = D => { const L = WEEK.filter(d=>D.includes(d)), j = L.join(''); return j==='12345' ? 'Weekdays' : j==='60' ? 'Weekends' : L.map(d=>L.length===1 ? DAY_NAMES[d]+'s' : DAY_NAMES[d].slice(0,3)).join(', '); };
-function nextDue(t, k){ for(let i=1;i<8;i++) if(dueOn(t, addDays(k,i))) return i===1 && k===R.today ? 'tomorrow' : DAY_NAMES[parseKey(addDays(k,i)).getDay()]; return ''; }
+function nextDue(t, k){ for(let i=1;i<8;i++) if(dueOn(t, addDays(k,i))) return i===1 && k===R.today ? 'tomorrow' : DAY_NAMES[weekday(addDays(k,i))]; return ''; }
 const isWeekly = t => t.cadence === 'weekly';
 const perWeek = t => Math.min(7, Math.max(1, Math.round(t.perWeek || 3)));   // how often you plan to do a weekly quest
 const isSide = t => t.cadence === 'side';
@@ -142,7 +146,8 @@ function achDefs(){
   return L;
 }
 
-function compute(){
+function compute(){ CALC = { day:'', counted:null, xp:new Map(), was:new Map(), hits:new Map() }; try{ return replay(); } finally{ CALC = null; } }
+function replay(){
   const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats();
   if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps();
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
@@ -151,7 +156,7 @@ function compute(){
   for(const k in state.log) if(k < start) start = k;
   for(const k in (state.journal||{})) if(k < start) start = k;      // days with a journal entry or conditions count as history too
   for(const k in (state.conditions||{})) if(k < start) start = k;
-  const tasks = state.tasks, defs = achDefs();
+  const tasks = state.tasks, defs = achDefs(); let open = defs.filter(d=>!d.meta);   // open: achievements still to earn
   const streak = {}, best = {}, prevStreak = {};
   tasks.forEach(t=>{ streak[t.id]=0; best[t.id]=0; });
   const skillXP = {}, skillQty = {}, skillCount = {}, skillBest = {}, skillStreak = {};
@@ -164,7 +169,7 @@ function compute(){
   let wkE=0, wkP=0; const weeks = {};
   const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
   for(let k = start; k <= today; k = addDays(k,1)){
-    if(parseKey(k).getDay()===1){ wkE=0; wkP=0; }
+    if(weekday(k)===1){ wkE=0; wkP=0; }
     if(k === today){
       // Progress earned before today never goes down, even if quests are edited later.
       const F = state.levelFloor || (state.levelFloor = { char:0, skills:{}, abilities:{} });
@@ -231,13 +236,13 @@ function compute(){
     if(ratio>=1) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
     wkE += earned; wkP += possible;
-    if(parseKey(k).getDay()===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
+    if(weekday(k)===0){ const wr = wkP? wkE/wkP:0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
     c.level = days[k].lv = levelFromDays(uChar).level; days[k].ups = ups; if(!featLv.char && c.level>=FEAT.level) featLv.char = k; if(!featLv.skill && state.skills.some(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.skill)) featLv.skill = k; if(!featLv.many && state.skills.filter(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.manyLv).length>=FEAT.many) featLv.many = k;
     c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
     c.maxLevelUps = Math.max(c.maxLevelUps, ups.length); c.maxWS = Math.max(c.maxWS, wsToday);
-    for(const d of defs) if(!d.meta && !ach[d.id] && d.test(c)) ach[d.id] = k;
+    let won = false; for(const d of open) if(!ach[d.id] && d.test(c)){ ach[d.id] = k; won = true; } if(won) open = open.filter(d=>!ach[d.id]);
   }
-  if(state.sky.keep != null){ state.sky.extra = state.sky.keep - goldDays.length; delete state.sky.keep; return compute(); }   // deleting a quest never puts out a star
+  if(state.sky.keep != null){ state.sky.extra = state.sky.keep - goldDays.length; delete state.sky.keep; return replay(); }   // deleting a quest never puts out a star
   // current streaks: alive if done today or yesterday
   const cur = {}, nextMult = {};
   const todayDone = id => (state.log[today]||{})[id] > 0;

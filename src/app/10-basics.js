@@ -22,9 +22,12 @@ const SKILL_ICONS = ['guitar','bolt','mountain','book','sword','flame','heart','
 const pad = n => String(n).padStart(2,'0');
 const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
-const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
+// The next day, the weekday (0 is Sunday) and the Monday of a day never change, so each is worked out once: the engine asks for them thousands of times.
+const nextOf = new Map(), dayNo = new Map(), mondayOf = new Map(), once = (M, k, f) => { let v = M.get(k); if(v===undefined) M.set(k, v = f(k)); return v; };
+const shiftDay = (k, n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
+const addDays = (k, n) => n===1 ? once(nextOf, k, x=>shiftDay(x, 1)) : shiftDay(k, n), weekday = k => once(dayNo, k, x=>parseKey(x).getDay());
 const todayKey = () => keyOf(new Date());
-const weekStart = k => { const d = parseKey(k); const off = (d.getDay()+6)%7; d.setDate(d.getDate()-off); return keyOf(d); }; // Monday
+const weekStart = k => once(mondayOf, k, x=>shiftDay(x, -((weekday(x)+6)%7))); // Monday
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function niceDate(k){ const d=parseKey(k); return `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; }
 

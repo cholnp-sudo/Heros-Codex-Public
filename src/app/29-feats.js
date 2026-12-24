@@ -101,7 +101,7 @@ function featDates(days, weeks, start, today, lv, sky){
     if(k.slice(5)==='01-01' && (did || k!==today)) newYears = did ? newYears+1 : 0; if(newYears>=FEAT.newYears) give('crown', k);
     if(d.ally && MEDAL_POINTS[d.medal] && k!==today){ bond[d.ally.id] = (bond[d.ally.id]||0)+MEDAL_POINTS[d.medal]; if(Object.values(bond).filter(n=>n>=LOYALTY[LOYALTY.length-1][0]).length>=FEAT.friends) give('duskhelm', k); }
     weekXP += d.xp;
-    if(parseKey(k).getDay()===0){ const ws = weekStart(k); if(back && ws>=weekStart(back) && (weeks[ws]||{}).medal==='gold') give('mask', k);
+    if(weekday(k)===0){ const ws = weekStart(k); if(back && ws>=weekStart(back) && (weeks[ws]||{}).medal==='gold') give('mask', k);
       const g = weekGoals(ws, days, today); stitches = g==='met' ? stitches+1 : g==='missed' ? 0 : stitches; if(stitches>=FEAT.weeks) give('needle', k);
       const m = (weeks[ws]||{}).medal; if(m==='gold'){ if(++goldWeeks>=FEAT.laurel) give('laurel', k); if(++goldRow>=FEAT.banners) give('banners', k); } else goldRow = 0; if(m==='gold' || m==='silver') goodWeeks++;
       if(usedWeeks>=FEAT.climbFrom && weekXP>topWeek){ if(++climb>=FEAT.climb) give('serpent', k); } else climb = 0; if(weekXP) usedWeeks++; topWeek = Math.max(topWeek, weekXP); weekXP = 0; }
