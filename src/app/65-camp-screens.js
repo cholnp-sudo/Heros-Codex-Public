@@ -120,9 +120,10 @@ function petSheet(id){
     if(inp) inp.onkeydown = e=>{ if(e.key==='Enter') setName(inp.value); };
     const un = root.querySelector('#f-unname'); if(un) un.onclick = ()=>setName('');
     const pet = root.querySelector('#f-petpet');
-    if(pet) pet.onclick = e=>{
+    const live = pet && petPortrait(pet, p, !tripFor(p.id));
+    if(pet) pet.onclick = e=>{ live.react();
       const b = document.createElement('span'); b.className = 'petbubble'; b.textContent = PET_SOUNDS[Math.floor(Math.random()*PET_SOUNDS.length)];
-      pet.appendChild(b); pet.classList.remove('wiggle'); void pet.offsetWidth; pet.classList.add('wiggle'); setTimeout(()=>b.remove(), 1100);
+      pet.appendChild(b); setTimeout(()=>b.remove(), 1100);
       const k = todayKey(); state.petPets = state.petPets || {};
       if(!state.petPets[k]){ mutate(()=>{ state.petPets[k] = true; }, e); }   // 1 XP for the first pet of the day, never more
     };

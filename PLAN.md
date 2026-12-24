@@ -84,6 +84,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **The check before New Year** (live since 2026-12-24).
   - **Quicker after years of use.** Ticking a quest takes about a third less work, with one year of history and with five. Checked with 171 made-up histories, old and new next to each other: every level, streak and medal is the same. Going further would mean storing earlier results, which was judged too risky.
   - **Shorter tent and Hero tab.** The tent went from about 14 phone screens to 5, the Hero tab from 5 to 2. The newest three companions and achievements stay in view, the rest folds into groups that say how many you have. The tent and the map keep their finished picture, so opening them again is nearly instant.
+  - **The feats still to earn are folded by rank** (owner's choice). The ones you have stay in sight.
   - **Achievements about a bond or a name stay yours** when you travel with another companion. Before, they could go again the next day.
   - **Small text buttons** ("Undo", "All skills") are easier to hit, and the warning before deleting a quest says that levels, companions and achievements can go down with it.
   - **How it was checked:** four pretend players over 13 months (time zones, summer time, New Year, a clock that jumps back), the saves of all 65 published versions, and every page and pop-up at 375, 390 and 440 wide with very long names.
@@ -92,12 +93,11 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **They follow the day.** Asleep from nine in the evening until six, awake for a while when you tap one or finish a quest, and a stretch the first time you look in the morning.
   - **Attacks by group.** On the Boss tab a companion takes turns: its own way of attacking first, then the one that belongs to its ability. 23 things to throw, from feathers and coins to fire and lightning. The same ones fly in the camp.
   - **Livelier bosses.** They breathe, sway or hover, rock back when hit, and look tired under a third of their health. Six kinds of attack, each with a moment of drawing back first. The party jumps clear. Nobody gets hurt, and nothing about damage has changed.
+  - **In the tent and on its own page too** (owner's choice). It says hello when you come in or open its page, moves now and then in the tent, answers a tap on its page, and sleeps at night in both.
   - **Still retro:** the drawings are the same. Movement slides, doubles or drops whole rows of pixels.
 
 ## Questions for the owner
-1. The feats still to earn take about two screens in the tent. Fold those too?
-2. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
-3. Should the companion also move like this in the tent and on its own page?
+1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
 - **The rest of the tune-up**: open from the saved copy instead of downloading the app each time. Needs extra care. The other parts are live.
