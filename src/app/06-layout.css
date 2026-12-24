@@ -237,3 +237,5 @@ button.fighter:active{transform:translateY(2px)}
 .fold>summary b{flex:1}.fold>summary span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
 .fold>summary svg:last-child{color:var(--muted);transition:transform .15s}.fold[open]>summary svg:last-child{transform:rotate(90deg)}
 .fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
+/* Small text buttons look small but are easy to hit: the area around them counts too. */
+button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after,button.back:not(.triptag)::after{content:'';position:absolute;inset:-12px -10px}
