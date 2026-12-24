@@ -33,7 +33,7 @@ function vowSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">The morning oath</div><h2>What will you finish today?</h2>
     <p style="margin:0">Pick the one quest that matters most. Keeping your word lands ${esc(fight ? vowPrize() : 'you '+vowPrize())}.</p>
     <div class="vowlist">${list.map(t=>{ const s = skillById(t.skill); return `<button type="button" class="${t.id===cur?'on':''}" data-vow="${esc(t.id)}" aria-pressed="${t.id===cur}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isWeekly(t)?' · Weekly':''}</small></span>${fight ? `<em class="num">${t.type==='tiers'?'up to ':''}+${fmt(worth(t))} damage</em>` : ''}</button>`; }).join('')}</div>
-    <p class="hint" style="margin:0">${fight ? `${gearLv('king') ? 'A critical hit deals double damage or more.' : 'A critical hit deals up to double damage.'} A kept oath also earns ${vowPay(R.today)} embers. ` : ''}You can change it until you finish your first quest of the day. If the day gets away from you, nothing is lost.</p>
+    ${how(fight ? `${gearLv('king') ? 'A critical hit deals double damage or more.' : 'A critical hit deals up to double damage.'} A kept oath also earns ${vowPay(R.today)} embers.` : '', 'You can change it until you finish your first quest of the day. If the day gets away from you, nothing is lost.')}
     ${cur && vowTask(k) ? '<button class="btn block" id="f-novow">No oath today</button>' : ''}<button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     const set = id => { closeSheet(); if(todayKey()!==k){ newDay(); return toast('A new day has begun', 'Swear your oath for today.', 'sun'); }

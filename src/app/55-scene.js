@@ -36,10 +36,10 @@ const Camp = (()=>{
   const dusk = c => mix(c.map(v=>v*(1-dark*.6)), [40,44,100], dark*.2);   // buildings keep a little more light, so their shapes show at night
   const seasonNow = () => season;
 
-  // Paints a drawing from 55-buildings or 55-items: darker at night, warm where it faces the fire. at is where it really stands, when q is a canvas of its own.
-  function stamp(B, x, y, q=bg.getContext('2d'), at){
+  // Paints a drawing from 55-buildings or 55-items: darker at night, warm where it faces the fire. at is where it really stands, when q is a canvas of its own. shine: how much brighter, while it answers a tap.
+  function stamp(B, x, y, q=bg.getContext('2d'), at, shine=0){
     const side = (at||x)<ax('fire') ? 1 : -1; if(!at && dark>=.4) for(const [dx,dy,r] of B.lamps) Scenery.glow(q, x+dx, y+dy, r, [255,170,80], .3*dark);
-    for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light; q.fillStyle = css(light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0)); q.fillRect(x+dx, y+dy, 1, 1); } }
+    for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light, col = light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0); q.fillStyle = css(shine ? mix(col, [255,236,170], shine) : col); q.fillRect(x+dx, y+dy, 1, 1); } }
 
   // The land without the camp: the sky and everything behind the boss go on b0, the rest on b. place is a stop on the trail, scene a scene won from a boss, which hides it.
   function paintLand(b0, b, w, place, scene, h, month){
@@ -83,12 +83,12 @@ const Camp = (()=>{
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
     if(R.boss.def || R.boss.quiet) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
-    const flags = [], raise = (B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col)]); };
-    if(LV.tower){ const x = ax('tower'), y = ay('tower'), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, y+1, 11); stand('tower', B, x, y); raise(B, x, y, [214,70,52]); }
+    const flags = [], raise = (id,B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col), id]); };
+    if(LV.tower){ const x = ax('tower'), y = ay('tower'), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, y+1, 11); stand('tower', B, x, y); raise('tower', B, x, y, [214,70,52]); }
     if(LV.garden){ stand('garden', BUILD('garden', LV.garden, 26), 2, ay('garden')); }
     pit = BUILD('fire', LV.fire); stamp(pit.back, ax('fire'), ay('fire'));
     stack = null; if(LV.forge){ const x = ax('forge'), y = ay('forge'), B = BUILD('forge', LV.forge); Scenery.shadow(b, x, y, 11); stand('forge', B, x, y); if(B.stack) stack = [x+B.stack[0], y+B.stack[1]]; }
-    const tx = ax('tent'), ty = ay('tent'), T = BUILD('tent', LV.tent); Scenery.shadow(b, tx+1, ty, 22+LV.tent); if(T.flag) box(tx+T.flag[0], ty+T.flag[1], 1, 7, WOOD2); stand('tent', T, tx, ty); raise(T, tx, ty, GOLD); pole = flags;
+    const tx = ax('tent'), ty = ay('tent'), T = BUILD('tent', LV.tent); Scenery.shadow(b, tx+1, ty, 22+LV.tent); if(T.flag) box(tx+T.flag[0], ty+T.flag[1], 1, 7, WOOD2); stand('tent', T, tx, ty); raise('tent', T, tx, ty, GOLD); pole = flags;
     // the front of the fire pit and the pot are drawn around the moving flames
     [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
     place(true);
@@ -157,9 +157,9 @@ const Camp = (()=>{
       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
     if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(bg,0,0); drawMovers(t, moving);
-    // what you just tapped stretches and shines for a moment
-    if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ g.globalAlpha = q>.6 ? .5 : 1; g.drawImage(poked.c, 0, -Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4)); g.globalAlpha = 1; } }
-    pole.forEach(([x,y,col],i)=>Scenery.flag(g, x, y, moving?s+i*1.7:0, col, 8));
+    // what you just tapped stretches and shines for a moment, with its light and its flag
+    let lift = 0; if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ lift = Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4); g.globalAlpha = q>.6 ? .5 : 1; const { c, top, foot } = poked; g.drawImage(c, 0, top, W, foot-top, 0, top-lift, W, foot-top+lift); g.drawImage(c, 0, foot, W, H-foot, 0, foot, W, H-foot); g.globalAlpha = 1; } }
+    pole.forEach(([x,y,col,id],i)=>Scenery.flag(g, x, y-(poked && poked.id===id ? lift : 0), moving?s+i*1.7:0, col, 8));
     if(stack && moving) Scenery.smoke(g, stack[0], stack[1], s, 6, 30, .5, dark);
     // firelight on the ground
     const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow));
@@ -186,7 +186,7 @@ const Camp = (()=>{
       const px = Math.round(x), py = Math.round(y), each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(px+i-2, py+j-2, ch); }));
       g.fillStyle = '#100a08'; each((a,b)=>{ g.fillRect(a-1,b,3,1); g.fillRect(a,b-1,1,3); }); each((a,b,ch)=>spot(a, b, ch==='o'?c2:c1)); }
     if(!shC){ shC = document.createElement('canvas'); shC.width = 11; shC.height = 12; const c = shC.getContext('2d'); for(const [x,y,col] of shieldPixels()){ c.fillStyle = col; c.fillRect(x,y,1,1); } }
-    for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = 103; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
+    for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = 97; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
     if(!R.egg.hatched){
       const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
@@ -269,7 +269,7 @@ const Camp = (()=>{
   // It answers: buildings stretch and shine, the boss and your companion hop, the egg rocks.
   function poke(id){
     const now = performance.now(), q = things.find(x=>x.id===id); if(id==='pet') hopAt = now; if(id==='egg') eggAt = now; if(id==='chest') chestAt = now; if(id==='boss') bossAt = now; if(!q) return;
-    const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = W; c.height = H; for(const [a,b,col] of q.B.px){ k.fillStyle = css(mix(col,[255,236,170],.34)); k.fillRect(q.x+a, q.y+b, 1, 1); } poked = { c, at:now }; }
+    const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = W; c.height = H; if(id==='tent' && q.B.flag){ k.fillStyle = css(shade([88,56,34])); k.fillRect(q.x+q.B.flag[0], q.y+q.B.flag[1], 1, 7); } stamp(q.B, q.x, q.y, k, undefined, .28); poked = { id, c, at:now, top:Math.max(4, q.top-8), foot:q.y+1 }; }
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }

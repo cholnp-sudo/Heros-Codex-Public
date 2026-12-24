@@ -101,10 +101,10 @@ function taleNowSheet(){
     ${taleReady() ? '<button class="btn primary block" data-act="tale-read">Read the new chapter</button>' : ''}
     <div class="field"><label>Read again</label><div class="vowlist">${Array.from({length:n.read+1},(_,i)=>`<button type="button" data-page="${i}">${sprSVG(talePage(i)[1],{width:36})}<span class="vm"><b>${talePage(i)[0]}</b><small>${i ? 'Chapter '+i : 'How it began'}</small></span>${svg('right')}</button>`).join('')}</div></div>
     ${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}
-    <button class="btn ${q?'':'primary'} block" id="f-quest">${q ? 'Use a different quest' : 'Choose a quest'}</button><button class="btn block" id="f-stop">Put this story away</button><button class="btn block" id="f-cancel">Close</button>`, root=>{
+    <div class="btnrow tight"><button class="btn ${q?'':'primary'}" id="f-quest">${q ? 'Change quest' : 'Choose a quest'}</button><button class="btn" id="f-stop">Put it away</button></div><button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars(); root.querySelector('#f-quest').onclick = ()=>pickTaleQuest(T.id);
     root.querySelectorAll('[data-page]').forEach(x=>x.onclick = ()=>readPage(+x.dataset.page, true));
-    const s = root.querySelector('#f-stop'); s.onclick = ()=>{ if(!s.dataset.sure){ s.dataset.sure = 1; s.textContent = 'Tap again to put it away'; return; } mutate(()=>{ state.tales.now = {}; }); closeSheet(); }; });
+    const s = root.querySelector('#f-stop'); s.onclick = ()=>{ if(!s.dataset.sure){ s.dataset.sure = 1; s.textContent = 'Tap again'; return; } mutate(()=>{ state.tales.now = {}; }); closeSheet(); }; });
 }
 function readPage(i, again){
   const T = tale(), p = talePage(i), fork = i===TALE.fork && !again, end = i===5;

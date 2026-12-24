@@ -138,8 +138,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .skyinfo p{margin:0;font-size:14px;line-height:1.4}
 .vow.skybanner{border:1px solid rgba(120,150,255,.4);background:linear-gradient(90deg,#141a3c,#0f1228)}
 .vow.gearbanner{border:1px solid rgba(217,130,70,.45);background:linear-gradient(90deg,rgba(236,106,34,.16),rgba(236,106,34,.03))}
-.gearstand{align-self:center;display:grid;place-items:center;width:210px;height:180px;background:radial-gradient(circle,rgba(236,106,34,.26),rgba(0,0,0,0) 68%)}
-.camprow.gearrow{grid-template-columns:56px minmax(0,1fr) auto}
+.gearstand{align-self:center;display:grid;place-items:center;width:200px;height:128px;background:radial-gradient(circle,rgba(236,106,34,.26),rgba(0,0,0,0) 68%)}
 .gearrow .need{display:flex;align-items:center;gap:8px}
 .gearrow .need svg{flex:none}
 .gearrow .need .num{display:block}

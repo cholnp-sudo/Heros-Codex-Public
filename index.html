@@ -160,8 +160,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .skyinfo p{margin:0;font-size:14px;line-height:1.4}
 .vow.skybanner{border:1px solid rgba(120,150,255,.4);background:linear-gradient(90deg,#141a3c,#0f1228)}
 .vow.gearbanner{border:1px solid rgba(217,130,70,.45);background:linear-gradient(90deg,rgba(236,106,34,.16),rgba(236,106,34,.03))}
-.gearstand{align-self:center;display:grid;place-items:center;width:210px;height:180px;background:radial-gradient(circle,rgba(236,106,34,.26),rgba(0,0,0,0) 68%)}
-.camprow.gearrow{grid-template-columns:56px minmax(0,1fr) auto}
+.gearstand{align-self:center;display:grid;place-items:center;width:200px;height:128px;background:radial-gradient(circle,rgba(236,106,34,.26),rgba(0,0,0,0) 68%)}
 .gearrow .need{display:flex;align-items:center;gap:8px}
 .gearrow .need svg{flex:none}
 .gearrow .need .num{display:block}
@@ -906,7 +905,7 @@ button.fighter:active{transform:translateY(2px)}
 @media (prefers-reduced-motion:reduce){.paper{transition:none}}
 .foe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foe span{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:1px solid var(--line-hi);border-left:4px solid rgb(var(--abr));background:var(--inset);font-size:14px;line-height:1.25;text-align:left}.foe small{color:var(--muted);font-size:12px}.foe .weak small{color:var(--gold)}
 .slots>button{cursor:pointer}.finds [disabled]{opacity:.45}
-.bookplace{display:grid;gap:8px;margin-top:4px}.bookplace+.bookplace{margin-top:16px}.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;justify-items:center;padding:8px 4px;border:1px solid var(--line);background:var(--inset)}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;justify-items:center;padding:8px 4px;border:1px solid var(--line);background:var(--inset)}
 /* Feats of strength: the chest landing, its opening, and the haul in the tent */
 @keyframes thump{20%{transform:translateY(4px)}45%{transform:translateY(-3px)}70%{transform:translateY(1px)}}.campcv.thump{animation:thump .32s ease-out}
 .celebrate.k-feat{background:radial-gradient(circle at 50% 42%,rgba(40,46,112,.96),rgba(5,4,12,.98) 72%)}
@@ -969,6 +968,98 @@ button.fighter:active{transform:translateY(2px)}
 .fold>summary b{flex:1}.fold>summary span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
 .fold>summary svg:last-child{color:var(--muted);transition:transform .15s}.fold[open]>summary svg:last-child{transform:rotate(90deg)}
 .fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
+
+/* ---- Pop-ups: the parts they share (61-sheets.js) ---- */
+.sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,rgba(24,19,17,.94) 48%,rgba(24,19,17,0) 70%)}
+.sheetx:active{color:var(--gold-hi)}
+.sheetx~h2,.sheetx~.label{padding-right:44px}
+.savebar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#151110;border-top:1px solid var(--line-hi)}
+.savebar .btn{flex:1;min-height:48px}.savebar .hint{flex:1 0 100%;margin:0;color:var(--err)}
+.worthy b{font-size:24px;color:var(--gold-hi);white-space:nowrap}.worthy small{font-size:13px;font-weight:700;color:var(--gold)}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lrow .num{font-size:13px;color:var(--gold);text-align:right}
+.field .bigname{min-height:50px;font-size:18px;font-weight:700}
+.field .bigname::placeholder{font-weight:400}
+.field select{appearance:none;-webkit-appearance:none;padding-right:36px;background:var(--inset) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23d9ad55' d='M0 0h2v1h1v1h1v1h1v-1h1v-1h1v-1h2v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E") no-repeat right 14px center/13.5px 7.5px}
+.dangerlink{align-self:center;min-height:44px;padding:0 12px;color:#ff8d7b}
+
+/* One line that folds open. */
+.unfold{border:1px solid var(--line-hi);background:var(--inset)}
+.unfold>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 12px;cursor:pointer;list-style:none;font-size:15px}
+.unfold>summary::-webkit-details-marker{display:none}
+.unfold>summary>b{flex:1;min-width:0;overflow-wrap:anywhere}.unfold>summary>span:not(.sigil){color:var(--muted);font-size:14px;text-align:right}
+.unfold>summary>svg{flex:none;color:var(--muted);transition:transform .15s}.unfold[open]>summary>svg{transform:rotate(90deg)}
+.unfold>summary .sigil{flex:none;margin-left:-6px}
+.unfold.chosen{border-color:rgba(var(--abr),.6)}
+.unfolded{padding:2px 10px 12px}.unfolded .hint{margin:0}
+.subform{display:flex;flex-direction:column;gap:14px}
+.skillpick+.subform:not([hidden]){margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.skillpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.skillpick button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 8px;border:1px solid var(--line);font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.skillpick small{font-size:12px;color:var(--muted)}
+.skillpick [aria-pressed="true"]{border-color:rgb(var(--abr));background:rgba(var(--abr),.16)}
+.sigil.plus{font-size:20px;font-weight:700;line-height:1;color:var(--gold)}.sigil.plus::before{z-index:-1}.sigil.plus{isolation:isolate}
+.abpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.abpick button{min-height:44px;border:1px solid var(--line);background:var(--inset);font-size:14px;font-weight:700;color:rgb(var(--abr))}
+.abpick [aria-pressed="true"]{border-color:rgb(var(--abr));background:rgba(var(--abr),.2);color:var(--fg)}
+.icons:not(.six){grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+
+/* A switch, drawn square like the rest. */
+.checkrow{justify-content:space-between;align-items:center;gap:16px;min-height:44px;cursor:pointer}
+.checkrow>span{min-width:0}.checkrow b,.checkrow .hint{display:block}.checkrow .hint{font-weight:400;line-height:1.35}
+.checkrow input{appearance:none;-webkit-appearance:none;position:relative;width:48px;height:26px;margin:0;border:2px solid var(--line-hi);background:var(--inset);cursor:pointer;transition:background .15s,border-color .15s}
+.checkrow input::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;background:var(--muted);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .15s}
+.checkrow input:checked{border-color:var(--red-hi);background:var(--red-deep)}
+.checkrow input:checked::after{background:var(--fg);transform:translateX(22px)}
+
+/* Bubbles, side by side as they stand on the quest. */
+.bubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bub{display:flex;flex-direction:column;border:1px solid var(--line-hi)}
+.bub input{width:100%;min-height:44px;padding:4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:center;font-size:18px;font-weight:700}
+.bub .f-tn{font-size:16px;font-weight:400}
+.bub output{min-height:30px;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--gold)}
+.bub output:not(:empty)::after{content:" XP"}.bub output:not(:empty){display:block;text-align:center;line-height:30px}
+
+/* How it works */
+.how>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:14px;font-weight:700;color:var(--gold)}
+.how>summary::-webkit-details-marker{display:none}
+.how>summary i{width:22px;height:22px;display:grid;place-items:center;border:1px solid rgba(217,173,85,.6);font-style:normal;font-size:14px}
+.how[open]>summary i{background:var(--gold);color:var(--bg)}
+.how p{margin:0;padding:0 0 10px 12px;border-left:2px solid rgba(217,173,85,.35);font-size:14px;line-height:1.4;color:var(--muted)}.how p:last-child{padding-bottom:0}
+@media (prefers-reduced-motion:reduce){.checkrow input,.checkrow input::after,.unfold>summary>svg{transition:none}}
+
+/* Camp, forge, book of bosses, companion */
+.btnrow.tight .btn{flex:1 1 0;padding:0 8px}
+.segs .newdot{width:8px;height:8px;background:var(--gold-hi);transform:rotate(45deg)}.segs .newdot span{position:absolute;opacity:0;font-size:1px}
+.segs .pxi{width:16px;height:16px}
+.doesnow{list-style:none;margin:0;display:grid;gap:10px;font-size:14px;line-height:1.35}.doesnow li{display:flex;gap:10px;align-items:center}.doesnow .pxi{color:var(--gold)}
+.gearlist{display:grid;gap:6px}
+.gearrow>summary{min-height:64px}.gearrow>summary>b{display:grid;gap:6px;font-size:16px}.gearrow>summary>svg:first-child{transform:none;color:inherit}.gearrow[open]>summary>svg:first-child{transform:none}
+.gearrow>summary>span:not(.sigil){font-size:13px;max-width:104px;line-height:1.25}.gearrow>summary>span.on{color:var(--gold)}
+.gearrow.ready{border-color:var(--gold)}
+.gearsay p{margin:0;font-size:15px;line-height:1.35}.gearsay b{color:var(--gold)}
+.gearrow .need{margin:0}
+.bookplace .shapes{border:0;padding:0}.bookplace .finds+.shapes{margin-top:10px}
+.swatches.dots{gap:10px}.swatches.dots .swatch{width:48px;height:48px;padding:0;justify-content:center}.swatches.dots .swatch span{width:26px;height:26px}
+@media (min-width:1024px){.savebar{bottom:-24px;margin:0 -26px -24px;padding:10px 26px 16px}}
+
+/* The welcome (67) and the first steps (66) */
+.sheet.welcome{padding-top:0;max-height:92vh}
+.welcomeland{display:block;flex:none;width:calc(100% + 32px);height:auto;margin:0 -16px;image-rendering:pixelated;border-bottom:1px solid var(--gold)}
+.welcomepage{display:flex;flex-direction:column;gap:12px;min-height:292px}.welcomepage p{margin:0;line-height:1.45}.welcomepage h2{font-size:24px}
+.welcomepage.in>*{animation:wpin .35s cubic-bezier(.2,.8,.2,1) both}.welcomepage.in>:nth-child(2){animation-delay:.05s}.welcomepage.in>:nth-child(3){animation-delay:.1s}.welcomepage.in>:nth-child(4){animation-delay:.15s}
+@keyframes wpin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.welcome #f-prev{flex:none;width:48px;padding:0}.welcome .guidepips{flex:1 0 100%;justify-content:center}
+.firstquests{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.firstquests button{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 8px 4px 4px;border:1px solid var(--line-hi);background:var(--inset);text-align:left;font-size:14px;line-height:1.2}
+.firstquests .sigil{flex:none}
+.firstquests [aria-pressed="true"]{border-color:rgb(var(--abr));background:rgba(var(--abr),.22)}
+.guidepips{display:flex;gap:8px}.guidepips i{width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--gold)}.guidepips .on{background:var(--gold)}.guidepips .now{background:var(--red-hi);border-color:var(--gold-hi)}
+.guide{display:flex;flex-direction:column;gap:8px;padding:8px 14px 14px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
+.guidetop{display:flex;align-items:center;gap:12px}.guidetop .label{color:var(--gold)}.guidetop .linkbtn{margin-left:auto;min-height:44px;padding-left:16px}
+.guide h3{margin:0;font-family:var(--display);font-size:18px}.guide p{margin:0;line-height:1.4}.guide .btn{margin-top:4px}
+@media (prefers-reduced-motion:reduce){.welcomepage.in>*{animation:none}}
+@media (min-width:1024px){.welcomeland{width:calc(100% + 52px);margin:0 -26px}}
+.bub input::-webkit-inner-spin-button,.bub input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bub input{appearance:textfield;-moz-appearance:textfield}
 </style>
 
 <div id="app"></div>
@@ -990,7 +1081,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0507';
+const APP_VERSION = '2026.12.24-0538';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -5517,14 +5608,13 @@ function tripSheet(){
   const found = FINDS.filter(f=>T.finds[f.id]).length;
   openSheet(`<div class="label" style="color:var(--gold)">Beyond the campfire</div><h2>Expeditions</h2>
     <div class="emberhead">${svg('briefcase','pack')}<b class="num">${n}</b><span>${n===1?'supply':'supplies'}</span></div>
-    <p class="hint" style="margin:0">Bronze, silver and gold days earn 1, 2 and 3 supplies.</p>
     ${T.out.map(o=>{ const t = tripById(o.trip), ms = tripLeft(o), def = petDefs().find(x=>x.id===o.pet); return `<div class="triprow">${def ? petArt(def, 52) : ''}<div class="cm"><b>${esc(shortName(o.pet))}</b><p>${ms ? `${t.name} · ${leftText(ms)} left` : `Back from the ${t.name}`}</p>${bar('tr-'+o.at, 100-ms/(t.hours*36e5)*100, 'goldfill')}</div>${ms ? '' : `<button class="btn primary" data-act="trip-back">Welcome</button>`}</div>`; }).join('')}
     ${!free ? `<p class="hint" style="margin:0">${tripSlots()===1 ? 'One companion can be out at a time. A level 2 tent makes room for two.' : 'Two companions can be out at a time.'}</p>` : !can.length ? `<p class="hint" style="margin:0">Nobody is free to go. The companion you travel with stays by the fire, so you need another one here.</p>` : `
     <div class="field"><label>Who goes?</label><div class="goers">${can.map(p=>`<button type="button" class="${p.id===tripPick?'sel':''}" data-goer="${p.id}" aria-pressed="${p.id===tripPick}">${petArt(p, 56)}<span>${esc(petNick(p)||p.name)}</span></button>`).join('')}</div>
       <span class="hint" id="f-bond"></span></div>
     <div class="field"><label>Where to?</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
-      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div>
-      <p class="hint" style="margin:0">Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}</p></div>`}
+      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
+    ${how('Bronze, silver and gold days earn 1, 2 and 3 supplies. A trip costs some, and brings back embers and now and then a decoration.', `Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}`)}
     ${found ? `<button class="btn gold block" data-act="decorate">Decorate your camp · ${found} of ${FINDS.length} found</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
@@ -5815,9 +5905,11 @@ function hoardHTML(){
   return `<div class="hoard">${findArt(hoardChest(), 72)}<div class="field"><div class="worth"><span class="label">The hoard</span><b class="num">+${X.hoard} of ${X.hoardMax}</b></div>${bar('hoard-'+X.wk, X.hoard/X.hoardMax*100)}
     <span class="hint">${full ? 'Every ember is yours. The days left are just for you.' : `Every ${BOSS.hoard} damage ${byDay(X.end)} adds 1 ember. Resting is fine too.`}</span></div></div>`;
 }
+// Without a daily or weekly quest there is nothing to fight with, so the boss of this place keeps waiting. lurking: who that is, or null.
+const lurking = () => R.boss.def || R.boss.quiet ? null : bossById(bossIn(state.trail.at)) || null, lurkText = 'Add a daily or weekly quest and the fight starts by itself. Every quest you finish is a hit. Side quests alone don’t wake a boss.';
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 function bossBarHTML(){
-  const X = R.boss; if(X.quiet) return `<button class="campbar bossbar can" data-act="trail" aria-label="${esc(restHint())}"><span class="di">${svg('mountain')}</span><b>${onRoad() ? 'On the road' : 'Quiet'}</b><em>${onRoad() ? 'Map' : 'Travel'}</em></button>`; if(!X.def) return '';
+  const X = R.boss; if(X.quiet) return `<button class="campbar bossbar can" data-act="trail" aria-label="${esc(restHint())}"><span class="di">${svg('mountain')}</span><b>${onRoad() ? 'On the road' : 'Quiet'}</b><em>${onRoad() ? 'Map' : 'Travel'}</em></button>`; const L = lurking(); if(L) return `<button class="campbar bossbar can" data-act="boss" aria-label="${esc(L.name)} is waiting. ${lurkText}"><span class="di">${svg('skull')}</span><b>Boss waiting</b><em>Add a quest</em></button>`; if(!X.def) return '';
   if(X.open && !X.sure) return `<button class="campbar bossbar can" data-act="board" aria-label="Choose the boss you fight next"><span class="di">${svg('skull')}</span><b>Bounties</b><em>Choose</em></button>`;
   return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>${X.hoardMax ? `Hoard +${X.hoard}` : 'Trophies'}</em></button>`
     : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
@@ -5862,17 +5954,17 @@ const beatenText = id => R.boss.wins[id]>1 ? `Beaten ${R.boss.wins[id]} times` :
 function bookHTML(X){
   const at = state.trail.at, known = STOPS.filter(p=>state.trail.found[p.id]).sort((a,b)=>(b.id===at)-(a.id===at)), far = BOSSES.filter(b=>!state.trail.found[b.place]);
   const tile = b => `<button type="button" class="got" data-page="${b.id}">${bossArt(b.id, 48)}<span>${b.name}</span><small>${beatenText(b.id)}</small></button>`;
-  const group = (name, L, shapes) => { const won = L.filter(b=>X.wins[b.id]), rest = L.filter(b=>!X.wins[b.id]); return `<div class="bookplace"><small class="ptag">${name} · ${won.length} of ${L.length} beaten</small>${won.length ? `<div class="finds">${won.map(tile).join('')}</div>` : ''}${shapes && rest.length ? `<div class="shapes" role="img" aria-label="${rest.length} not beaten yet">${rest.map(b=>bossArt(b.id, 48, true)).join('')}</div>` : ''}</div>`; };
-  return known.map(p=>group(p.name, BOSSES.filter(b=>b.place===p.id), true)).join('') + (far.length ? group('Further along the trail', far) : '');
+  const group = (name, L, shapes, open) => { const won = L.filter(b=>X.wins[b.id]), rest = L.filter(b=>!X.wins[b.id]); return `<details class="unfold bookplace" ${open?'open':''}><summary><b>${name}</b><span class="num">${won.length} of ${L.length}</span>${svg('right')}</summary><div class="unfolded">${won.length ? `<div class="finds">${won.map(tile).join('')}</div>` : ''}${shapes && rest.length ? `<div class="shapes" role="img" aria-label="${rest.length} not beaten yet">${rest.map(b=>bossArt(b.id, 48, true)).join('')}</div>` : ''}${won.length || shapes ? '' : '<p class="hint">None beaten yet.</p>'}</div></details>`; };
+  return known.map(p=>group(p.name, BOSSES.filter(b=>b.place===p.id), true, p.id===at && !bountyNow())).join('') + (far.length ? group('Further along the trail', far) : '');
 }
 function boardSheet(){
   const X = R.boss, c = bountyNow(), got = BOSSES.filter(b=>X.wins[b.id]).length;
   openSheet(`<div class="label" style="color:var(--gold)">${placeName()}</div><h2>${c ? c.next ? `Who comes ${whenDay(X.nextDay)}?` : 'Who will you fight next?' : onRoad() ? 'Nobody out here' : cleared(state.trail.at) ? 'Peace and quiet' : R.boss.quiet ? 'All quiet here' : 'New posters are on their way'}</h2>
-    <p class="hint" style="margin:0">${c ? `${c.board.length>1 ? 'Every boss here would have the same health, so pick one whose weakness suits your quests.' : 'This is the last one left in this place.'} ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : restHint() || 'They go up once this fight is over.'}</p>
-    <p class="hint" style="margin:0">${onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at)}</p>${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
+    <p class="hint" style="margin:0">${c ? c.board.length>1 ? 'Pick one whose weakness suits your quests.' : 'This is the last one left in this place.' : restHint() || 'They go up once this fight is over.'}</p>
+    ${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
-    <div class="field"><label>Book of bosses · ${got} of ${BOSSES.length}</label>${bookHTML(X)}
-      <span class="hint">${got ? 'Tap a boss to visit it.' : 'Every boss you beat gets a page here.'}</span></div>
+    <div class="field book120">${lrow('Book of bosses', '', `${got} of ${BOSSES.length} beaten`)}${bookHTML(X)}</div>
+    ${how(c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at), 'Every boss you beat gets a page in the book. Tap one there to visit it.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
     root.querySelectorAll('[data-fight]').forEach(el=>el.onclick = ()=>chooseBoss(el.dataset.fight));
@@ -6138,19 +6230,22 @@ function gearBannerHTML(){
 function whereOre(id){
   const at = state.trail.at, L = BOSSES.filter(b=>famOf(b)===id && !R.boss.wins[b.id]), near = foundStops().filter(p=>L.some(b=>b.place===p.id)).sort((a,b)=>(b.id===at)-(a.id===at)).slice(0,2).map(p=>inText(p.id));
   return near.length ? `Bosses in ${near.join(' and ')} leave it.` : 'Bosses further along the trail leave it.'; }
+let gearOpen = '';   // the piece you opened last
 function relicSheet(){
   const n = Math.max(0, embers()), forge = campLv('forge')>0, made = forged().length;
+  const first = readyToForge(), open = gearOpen || (first ? first.id : '');
   openSheet(`<div class="label" style="color:var(--gold)">At the forge</div><h2>Relic gear</h2>
-    <div class="gearstand">${findArt(gearStand(), 168)}</div>
-    <p class="hint" style="margin:0">Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.</p>
+    <div class="gearstand">${findArt(gearStand(), 120)}</div>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
     ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
-    <div class="camplist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
-      return `<div class="camprow gearrow ${l?'own':''}"><div>${gearArt(g.id, 56, l)}</div><div class="cm"><b>${g.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
-        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${whereOre(g.id)}</p>`}` : ''}</div>
-        ${need ? `<button class="btn ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'}<small><i class="ember"></i>${fmt(cost)}</small></button>` : `<span class="maxed">Masterwork</span>`}</div>`; }).join('')}</div>
-    ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button><p class="hint" style="margin:0;text-align:center">Your gear helps either way.</p>` : ''}
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{
+    <div class="gearlist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
+      return `<details class="unfold gearrow ${ok?'ready':''}" data-gear="${g.id}" ${g.id===open?'open':''}><summary>${gearArt(g.id, 48, l)}<b>${g.name}<i class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</i></b><span class="${ok || !need ? 'on' : ''}">${ok ? l ? 'Can improve' : 'Can be forged' : !need ? 'Masterwork' : have<need ? `${have} of ${need} ${g.ore.toLowerCase()}` : forge ? 'Needs embers' : 'Needs a forge'}</span>${svg('right')}</summary><div class="unfolded subform">
+        <div class="gearsay">${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p>` : ''}</div>
+        ${need ? `<p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b>${have>=need ? '' : `<br>${whereOre(g.id)}`}</span></p>
+        <button class="btn block ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'} <i class="ember"></i>${fmt(cost)}</button>` : ''}</div></details>`; }).join('')}</div>
+    ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', made ? 'The stand by the fire is only for show. Your gear helps either way.' : '')}
+    ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button>` : ''}
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));
     const s = root.querySelector('#f-stand'); if(s) s.onclick = ()=>{ const G = state.gear; G.away = !G.away; save(); dataDirty = false; render(); s.textContent = G.away ? 'Set the stand by the fire' : 'Put the stand away'; s.setAttribute('aria-pressed', !G.away); };
   });
@@ -6190,7 +6285,7 @@ function vowSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">The morning oath</div><h2>What will you finish today?</h2>
     <p style="margin:0">Pick the one quest that matters most. Keeping your word lands ${esc(fight ? vowPrize() : 'you '+vowPrize())}.</p>
     <div class="vowlist">${list.map(t=>{ const s = skillById(t.skill); return `<button type="button" class="${t.id===cur?'on':''}" data-vow="${esc(t.id)}" aria-pressed="${t.id===cur}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isWeekly(t)?' · Weekly':''}</small></span>${fight ? `<em class="num">${t.type==='tiers'?'up to ':''}+${fmt(worth(t))} damage</em>` : ''}</button>`; }).join('')}</div>
-    <p class="hint" style="margin:0">${fight ? `${gearLv('king') ? 'A critical hit deals double damage or more.' : 'A critical hit deals up to double damage.'} A kept oath also earns ${vowPay(R.today)} embers. ` : ''}You can change it until you finish your first quest of the day. If the day gets away from you, nothing is lost.</p>
+    ${how(fight ? `${gearLv('king') ? 'A critical hit deals double damage or more.' : 'A critical hit deals up to double damage.'} A kept oath also earns ${vowPay(R.today)} embers.` : '', 'You can change it until you finish your first quest of the day. If the day gets away from you, nothing is lost.')}
     ${cur && vowTask(k) ? '<button class="btn block" id="f-novow">No oath today</button>' : ''}<button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     const set = id => { closeSheet(); if(todayKey()!==k){ newDay(); return toast('A new day has begun', 'Swear your oath for today.', 'sun'); }
@@ -6255,9 +6350,10 @@ function skySheet(pick){
   const info = id => { const p = S.plan.find(x=>x.id===id), c = skyById(id), full = p.lit===p.n, canNext = !p.lit && S.plan.find(x=>!x.lit).id!==id, last = p.lit ? starDay(p.a+p.lit-1) : '';
     return `<b>${c.name}</b><span class="hint num">${full ? 'Complete' : `${p.lit} of ${p.n} stars`}${last ? ` · ${full?'finished':'last lit'} ${esc(niceDate(last))}` : ''}</span><p>${c.say}</p><p><b style="color:var(--gold)">${full?'Gift':'Gift when finished'}:</b> ${c.gift}${full && !skyOn(id, R.today) ? ' It begins tomorrow.' : ''}</p>${canNext ? `<button class="btn gold" data-next="${id}">Fill this one next</button>` : ''}`; };
   openSheet(`<div class="label" style="color:var(--gold)">Above the campfire</div><h2>The star map</h2>
-    <p class="hint" style="margin:0">Every gold day lights a star. Finish a constellation and it gives your camp a gift for good. ${S.lit ? `You have lit <b class="num" style="color:var(--gold)">${fmt(S.lit)}</b> star${S.lit===1?'':'s'} so far.` : 'Your first gold day lights the first one.'}</p>
+    <p class="hint" style="margin:0">Every gold day lights a star. ${S.lit ? `You have lit <b class="num" style="color:var(--gold)">${fmt(S.lit)}</b> so far.` : 'Your first one lights the first star.'}</p>
     <div class="skymap"><svg class="dust" viewBox="0 0 170 330" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">${dust}</svg>${S.plan.map(p=>`<button type="button" class="${p.id===first?'on':''}" data-star="${p.id}" aria-pressed="${p.id===first}" aria-label="${skyById(p.id).name}: ${p.lit} of ${p.n} stars">${skyArt(p.id, p.lit, 116)}<span>${skyById(p.id).name}</span><small class="num">${p.lit===p.n ? 'Complete' : `${p.lit}/${p.n}`}</small></button>`).join('')}</div>
     <div class="skyinfo" aria-live="polite">${info(first)}</div>
+    ${how('A finished constellation gives your camp a gift for good. Tap one you haven’t started to fill it next.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; const box = root.querySelector('.skyinfo');
     const wire = ()=>{ const b = box.querySelector('[data-next]'); if(b) b.onclick = ()=>{ const id = b.dataset.next, was = $('#sheet .sheet').scrollTop; mutate(()=>{ state.sky.order = [...S.plan.filter(p=>p.lit).map(p=>p.id), id]; }); skySheet(id); $('#sheet .sheet').scrollTop = was; }; }; wire();
@@ -6619,10 +6715,10 @@ function taleNowSheet(){
     ${taleReady() ? '<button class="btn primary block" data-act="tale-read">Read the new chapter</button>' : ''}
     <div class="field"><label>Read again</label><div class="vowlist">${Array.from({length:n.read+1},(_,i)=>`<button type="button" data-page="${i}">${sprSVG(talePage(i)[1],{width:36})}<span class="vm"><b>${talePage(i)[0]}</b><small>${i ? 'Chapter '+i : 'How it began'}</small></span>${svg('right')}</button>`).join('')}</div></div>
     ${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}
-    <button class="btn ${q?'':'primary'} block" id="f-quest">${q ? 'Use a different quest' : 'Choose a quest'}</button><button class="btn block" id="f-stop">Put this story away</button><button class="btn block" id="f-cancel">Close</button>`, root=>{
+    <div class="btnrow tight"><button class="btn ${q?'':'primary'}" id="f-quest">${q ? 'Change quest' : 'Choose a quest'}</button><button class="btn" id="f-stop">Put it away</button></div><button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars(); root.querySelector('#f-quest').onclick = ()=>pickTaleQuest(T.id);
     root.querySelectorAll('[data-page]').forEach(x=>x.onclick = ()=>readPage(+x.dataset.page, true));
-    const s = root.querySelector('#f-stop'); s.onclick = ()=>{ if(!s.dataset.sure){ s.dataset.sure = 1; s.textContent = 'Tap again to put it away'; return; } mutate(()=>{ state.tales.now = {}; }); closeSheet(); }; });
+    const s = root.querySelector('#f-stop'); s.onclick = ()=>{ if(!s.dataset.sure){ s.dataset.sure = 1; s.textContent = 'Tap again'; return; } mutate(()=>{ state.tales.now = {}; }); closeSheet(); }; });
 }
 function readPage(i, again){
   const T = tale(), p = talePage(i), fork = i===TALE.fork && !again, end = i===5;
@@ -6786,7 +6882,7 @@ function demoState(){
   s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{} };
   s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, on:'', next:'', trip:{}, seen:'' };
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
-  s.look = { day:'', seen:{}, stars:-1, tapped:false };
+  s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
   return s;
@@ -6837,8 +6933,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -7262,7 +7358,7 @@ function campHTML(){
 let lastEmbers = null;
 function campBarHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${relicBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
@@ -7324,13 +7420,13 @@ function viewToday(){
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
     </div>
   </div></section>
-  ${isToday ? roadHTML() + recapBannerHTML() + pair(taleReady() ? taleHTML() : '', vowHTML()) : ''}
+  ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : pair(taleReady() ? taleHTML() : '', vowHTML())) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span></div>
   ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
   <button class="btn ${rows||resting.length?'ghost':'primary'} block" data-act="new-daily">Add a daily quest</button>
-  ${rows||resting.length ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
-  ${isToday && !taleReady() ? taleHTML() : ''}
+  ${rows||resting.length || (isToday && guideStep()) ? '' : '<button class="btn gold block" data-act="ideas">Browse quest ideas</button>'}
+  ${isToday && !taleReady() && !firstHour() ? taleHTML() : ''}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
   <div class="qhead"><h2>Weekly quests</h2></div>
   ${abGroups('weekly', weekly, t=>questRow(t, k, d, {week:weekCount(t.id)}), k) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
@@ -7590,7 +7686,7 @@ function viewHero(){
 function viewSettings(){
   return `<div class="rule">Sound</div>
   <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div><button class="btn ${soundOn()?'gold':''}" data-act="sound" aria-pressed="${soundOn()}">${soundOn()?'On':'Off'}</button></div>
-    <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet tune on the Quests page' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
+    <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano on the Quests page' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
@@ -7623,7 +7719,7 @@ function fightRows(){
 function viewBoss(){
   const X = R.boss, b = X.def;
   if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${boardBannerHTML()}${prizesHTML()}${gearBannerHTML()}`;
-  if(!b) return `<div class="frame"><div class="in" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center"><h2>No boss yet</h2><p style="margin:0">Add your first quest and one will come to your camp. Every quest you finish is a hit.</p><button class="btn primary block" data-act="ideas">Pick a quest</button></div></div>${prizesHTML()}${gearBannerHTML()}`;
+  if(!b){ const L = lurking(); return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${placeName()}</span><h2>No boss yet</h2></div>${stopPic(campAt())}</div></section><div class="bosswords">${L ? `<p><b>${L.name}</b> is waiting nearby.</p>` : ''}<p>${lurkText}</p></div><button class="btn primary block" data-act="ideas">Pick a quest</button><button class="btn block" data-act="new-daily">Write your own</button>${prizesHTML()}${gearBannerHTML()}`; }
   Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
   return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
@@ -7652,9 +7748,10 @@ function pickFighter(id){
 function partySheet(){
   const lead = currentCompanion(); if(!lead) return; const mine = allyKind(lead.id), all = ownedPets().filter(p=>p.id!==lead.id), kinds = Object.keys(ALLY).filter(k=>k!==mine && all.some(p=>allyKind(p.id)===k)), kindName = k => ABILITY_NAME[k] || 'Starters and hatched';
   openSheet(`<div class="label" style="color:var(--gold)">Your party</div><h2>Who joins the fight?</h2>
-    <p class="hint" style="margin:0">${esc(fighterName(lead))} leads because you travel together. Two friends help at a third of their strength, each of a different kind, so just take the ones you like. The party you end a day with is the one that fought that day.</p>
+    <p class="hint" style="margin:0">${esc(fighterName(lead))} leads. Pick two friends to help.</p>
     ${kinds.length ? kinds.map(k=>`<div class="field"><label>${kindName(k)} · ${ALLY[k].name}</label><div class="goers">${all.filter(p=>allyKind(p.id)===k).map(p=>{ const out = tripFor(p.id); return `<button type="button" data-fighter="${p.id}" ${out ? 'disabled' : ''}>${petArt(p, 56)}<span>${esc(fighterName(p))}</span>${out ? '<small>On a trip</small>' : ''}</button>`; }).join('')}</div></div>`).join('') : '<p style="margin:0">Nobody else is here yet. New companions come with skill levels, and they join by themselves.</p>'}
-    ${kinds.length ? '<button class="btn block" id="f-auto">Let them decide</button>' : ''}<button class="btn primary block" id="f-cancel">Done</button>`, root=>{
+    ${how('The companion you travel with leads at full strength. The two others help at a third of theirs, each of a different kind, so just take the ones you like.', 'The party you end a day with is the one that fought that day.')}
+    <div class="btnrow tight">${kinds.length ? '<button class="btn" id="f-auto">Let them decide</button>' : ''}<button class="btn primary" id="f-cancel">Done</button></div>`, root=>{
     const mark = ()=>{ const on = helpersNow().map(p=>p.id); root.querySelectorAll('[data-fighter]').forEach(x=>{ x.classList.toggle('sel', on.includes(x.dataset.fighter)); x.setAttribute('aria-pressed', on.includes(x.dataset.fighter)); }); }; mark();
     root.querySelector('#f-cancel').onclick = closeSheet; const auto = root.querySelector('#f-auto'); if(auto) auto.onclick = ()=>{ state.boss.want = []; save(); R = compute(); dataDirty = false; render(); mark(); };
     root.querySelectorAll('[data-fighter]').forEach(x=>x.onclick = ()=>{ pickFighter(x.dataset.fighter); mark(); }); });
@@ -8075,7 +8172,7 @@ function render(){
   $('#app').innerHTML = `${cornersHTML()}<main class="wrap ${fresh?'enter':''}">${html}</main>`;
   Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
-  campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); } if(view==='trophies') Tent.mount(); if(view==='boss') Arena.mount(); else Arena.rest();
+  campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies') Tent.mount(); if(view==='boss') Arena.mount(); else Arena.rest();
   const cd = $('#conds'); if(cd) cd.addEventListener('toggle', ()=>{ condOpen = cd.open; });
   const jd = $('#journal'); if(jd) jd.addEventListener('toggle', ()=>{ journalOpen = jd.open; });
   const mc = $('#mycard'); if(mc) mc.addEventListener('toggle', ()=>{ myCardOpen = mc.open; });
@@ -9311,10 +9408,10 @@ const Camp = (()=>{
   const dusk = c => mix(c.map(v=>v*(1-dark*.6)), [40,44,100], dark*.2);   // buildings keep a little more light, so their shapes show at night
   const seasonNow = () => season;
 
-  // Paints a drawing from 55-buildings or 55-items: darker at night, warm where it faces the fire. at is where it really stands, when q is a canvas of its own.
-  function stamp(B, x, y, q=bg.getContext('2d'), at){
+  // Paints a drawing from 55-buildings or 55-items: darker at night, warm where it faces the fire. at is where it really stands, when q is a canvas of its own. shine: how much brighter, while it answers a tap.
+  function stamp(B, x, y, q=bg.getContext('2d'), at, shine=0){
     const side = (at||x)<ax('fire') ? 1 : -1; if(!at && dark>=.4) for(const [dx,dy,r] of B.lamps) Scenery.glow(q, x+dx, y+dy, r, [255,170,80], .3*dark);
-    for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light; q.fillStyle = css(light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0)); q.fillRect(x+dx, y+dy, 1, 1); } }
+    for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light, col = light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0); q.fillStyle = css(shine ? mix(col, [255,236,170], shine) : col); q.fillRect(x+dx, y+dy, 1, 1); } }
 
   // The land without the camp: the sky and everything behind the boss go on b0, the rest on b. place is a stop on the trail, scene a scene won from a boss, which hides it.
   function paintLand(b0, b, w, place, scene, h, month){
@@ -9358,12 +9455,12 @@ const Camp = (()=>{
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
     if(R.boss.def || R.boss.quiet) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
-    const flags = [], raise = (B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col)]); };
-    if(LV.tower){ const x = ax('tower'), y = ay('tower'), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, y+1, 11); stand('tower', B, x, y); raise(B, x, y, [214,70,52]); }
+    const flags = [], raise = (id,B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col), id]); };
+    if(LV.tower){ const x = ax('tower'), y = ay('tower'), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, y+1, 11); stand('tower', B, x, y); raise('tower', B, x, y, [214,70,52]); }
     if(LV.garden){ stand('garden', BUILD('garden', LV.garden, 26), 2, ay('garden')); }
     pit = BUILD('fire', LV.fire); stamp(pit.back, ax('fire'), ay('fire'));
     stack = null; if(LV.forge){ const x = ax('forge'), y = ay('forge'), B = BUILD('forge', LV.forge); Scenery.shadow(b, x, y, 11); stand('forge', B, x, y); if(B.stack) stack = [x+B.stack[0], y+B.stack[1]]; }
-    const tx = ax('tent'), ty = ay('tent'), T = BUILD('tent', LV.tent); Scenery.shadow(b, tx+1, ty, 22+LV.tent); if(T.flag) box(tx+T.flag[0], ty+T.flag[1], 1, 7, WOOD2); stand('tent', T, tx, ty); raise(T, tx, ty, GOLD); pole = flags;
+    const tx = ax('tent'), ty = ay('tent'), T = BUILD('tent', LV.tent); Scenery.shadow(b, tx+1, ty, 22+LV.tent); if(T.flag) box(tx+T.flag[0], ty+T.flag[1], 1, 7, WOOD2); stand('tent', T, tx, ty); raise('tent', T, tx, ty, GOLD); pole = flags;
     // the front of the fire pit and the pot are drawn around the moving flames
     [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
     place(true);
@@ -9432,9 +9529,9 @@ const Camp = (()=>{
       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
     if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(bg,0,0); drawMovers(t, moving);
-    // what you just tapped stretches and shines for a moment
-    if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ g.globalAlpha = q>.6 ? .5 : 1; g.drawImage(poked.c, 0, -Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4)); g.globalAlpha = 1; } }
-    pole.forEach(([x,y,col],i)=>Scenery.flag(g, x, y, moving?s+i*1.7:0, col, 8));
+    // what you just tapped stretches and shines for a moment, with its light and its flag
+    let lift = 0; if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ lift = Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4); g.globalAlpha = q>.6 ? .5 : 1; const { c, top, foot } = poked; g.drawImage(c, 0, top, W, foot-top, 0, top-lift, W, foot-top+lift); g.drawImage(c, 0, foot, W, H-foot, 0, foot, W, H-foot); g.globalAlpha = 1; } }
+    pole.forEach(([x,y,col,id],i)=>Scenery.flag(g, x, y-(poked && poked.id===id ? lift : 0), moving?s+i*1.7:0, col, 8));
     if(stack && moving) Scenery.smoke(g, stack[0], stack[1], s, 6, 30, .5, dark);
     // firelight on the ground
     const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow));
@@ -9461,7 +9558,7 @@ const Camp = (()=>{
       const px = Math.round(x), py = Math.round(y), each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(px+i-2, py+j-2, ch); }));
       g.fillStyle = '#100a08'; each((a,b)=>{ g.fillRect(a-1,b,3,1); g.fillRect(a,b-1,1,3); }); each((a,b,ch)=>spot(a, b, ch==='o'?c2:c1)); }
     if(!shC){ shC = document.createElement('canvas'); shC.width = 11; shC.height = 12; const c = shC.getContext('2d'); for(const [x,y,col] of shieldPixels()){ c.fillStyle = col; c.fillRect(x,y,1,1); } }
-    for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = 103; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
+    for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = 97; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
     if(!R.egg.hatched){
       const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
@@ -9544,7 +9641,7 @@ const Camp = (()=>{
   // It answers: buildings stretch and shine, the boss and your companion hop, the egg rocks.
   function poke(id){
     const now = performance.now(), q = things.find(x=>x.id===id); if(id==='pet') hopAt = now; if(id==='egg') eggAt = now; if(id==='chest') chestAt = now; if(id==='boss') bossAt = now; if(!q) return;
-    const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = W; c.height = H; for(const [a,b,col] of q.B.px){ k.fillStyle = css(mix(col,[255,236,170],.34)); k.fillRect(q.x+a, q.y+b, 1, 1); } poked = { c, at:now }; }
+    const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = W; c.height = H; if(id==='tent' && q.B.flag){ k.fillStyle = css(shade([88,56,34])); k.fillRect(q.x+q.B.flag[0], q.y+q.B.flag[1], 1, 7); } stamp(q.B, q.x, q.y, k, undefined, .28); poked = { id, c, at:now, top:Math.max(4, q.top-8), foot:q.y+1 }; }
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
@@ -9699,10 +9796,11 @@ function putOnShow(slot, id){
   save(); dataDirty = false; render(); sfx('tap'); displaySheet(slot); }
 function displaySheet(slot){
   const cur = SLOTS.find(q=>q.id===slot) || SLOTS[0], now = onDisplay(), all = displayThings(), kinds = [...new Set(all.map(t=>t.kind))], at = t => SLOTS.find(q=>now[q.id] && now[q.id].id===t.id), pic = (t, w) => artSVG(ITEMS({ id:t.id }), w);
+  const show = now[cur.id] ? now[cur.id].kind : (kinds.find(k=>all.some(t=>t.kind===k && !at(t) && fitsSlot(cur, t.id))) || kinds[0]);
   openSheet(`<div class="label" style="color:var(--gold)">In your tent</div><h2>On display</h2><p class="hint" style="margin:0">Pick a place, then what you want to see there.</p>
     <div class="finds slots">${SLOTS.map(q=>{ const t = now[q.id]; return `<button type="button" class="${q===cur?'on':''}" data-slot="${q.id}" aria-pressed="${q===cur}">${t ? pic(t, 48) : '<i>+</i>'}<span>${q.name}</span><small>${t ? t.name : 'Empty'}</small></button>`; }).join('')}</div>
-    ${kinds.map(k=>`<div class="field"><label>${k}</label><div class="finds">${all.filter(t=>t.kind===k).map(t=>{ const q = at(t), ok = fitsSlot(cur, t.id); return `<button type="button" class="got ${q===cur?'on':''}" data-show="${t.id}" ${ok?'':'disabled'} aria-pressed="${q===cur}">${pic(t, 44)}<span>${t.name}</span><small>${!ok ? 'Too big for this place' : q ? q.name : t.out ? 'In camp' : 'Put away'}</small></button>`; }).join('')}</div></div>`).join('') || '<p style="margin:0">Nothing to show yet. Beat a boss, finish a story or send a companion on a trip.</p>'}
-    ${now[cur.id] ? '<button class="btn block" id="f-empty">Leave this place empty</button>' : ''}<button class="btn primary block" id="f-cancel">Done</button>`, root=>{
+    ${kinds.map(k=>`<details class="unfold" data-kindfold ${k===show?'open':''}><summary><b>${k}</b><span class="num">${all.filter(t=>t.kind===k).length}</span>${svg('right')}</summary><div class="unfolded"><div class="finds">${all.filter(t=>t.kind===k).map(t=>{ const q = at(t), ok = fitsSlot(cur, t.id); return `<button type="button" class="got ${q===cur?'on':''}" data-show="${t.id}" ${ok?'':'disabled'} aria-pressed="${q===cur}">${pic(t, 44)}<span>${t.name}</span><small>${!ok ? 'Too big for this place' : q ? q.name : t.out ? 'In camp' : 'Put away'}</small></button>`; }).join('')}</div></div></details>`).join('') || '<p style="margin:0">Nothing to show yet. Beat a boss, finish a story or send a companion on a trip.</p>'}
+    <div class="btnrow tight">${now[cur.id] ? '<button class="btn" id="f-empty">Leave it empty</button>' : ''}<button class="btn primary" id="f-cancel">Done</button></div>`, root=>{ oneOpen(root, '[data-kindfold]');
     root.querySelector('#f-cancel').onclick = closeSheet; const e = root.querySelector('#f-empty'); if(e) e.onclick = ()=>putOnShow(cur.id, '-');
     root.querySelectorAll('[data-slot]').forEach(b=>b.onclick = ()=>displaySheet(b.dataset.slot)); root.querySelectorAll('[data-show]').forEach(b=>b.onclick = ()=>putOnShow(cur.id, b.dataset.show)); }); }
 /* ============ Inside the tent ============ */
@@ -9935,11 +10033,11 @@ function floatXP(x, y, n){
   document.body.appendChild(el); setTimeout(()=>el.remove(), 1200);
 }
 
-/* ============ The hearth: a crackling fire and a quiet tune on the Quests page ============ */
+/* ============ The hearth: a crackling fire and a quiet piano on the Quests page ============ */
 // Everything is made in code, like the other sounds: no recordings, so nothing to license or download, and it works offline.
 // It plays only while the Quests page is on screen, and only with sound on in Settings (it has a switch of its own there). A phone allows sound after the first tap, so it starts then.
-// The fire is worked out once as FIRE_S seconds that loop without a seam. The tune is made up as it goes: a slow low chord every BAR seconds with a few plucked notes, and room to breathe in between.
-const FIRE_S = 14, BAR = 7.2, HEARTH_VOL = .8;
+// The fire is worked out once as FIRE_S seconds that loop without a seam. The piano is our own and never plays the same thing twice: it wanders from chord to chord, a few notes at a time, with long rests where only the fire is left. After dark it plays slower and lower.
+const FIRE_S = 14, HEARTH_VOL = .8;
 const hearthOn = () => soundOn() && state.settings.hearth !== false;
 const Hearth = (()=>{
   // Low roar, soft hiss, and crackles: tiny bursts of noise, many small ones and now and then a loud snap with a few sparks after it.
@@ -9951,19 +10049,47 @@ const Hearth = (()=>{
     for(let t=1+rnd()*2;t<FIRE_S;t+=1.6+rnd()*3){ pop(t, .42+rnd()*.25, .02+rnd()*.035, .3+rnd()*.3); for(let i=0;i<2+rnd()*5;i++) pop(t+.03+rnd()*.3, .08+rnd()*.13, .006, .6); }
     const b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0); for(let i=0;i<n;i++) d[i] = i<over ? L[i]*Math.sqrt(i/over)+L[n+i]*Math.sqrt(1-i/over) : L[i];   // the end melts into the beginning
     return b; }
-  const CHORDS = [[38,45,54],[35,42,50],[43,50,59],[45,52,57]], NOTES = [62,64,66,69,71,74,76,78], hz = m => 440*2**((m-69)/12);
-  let bed = null, live = null, timer = 0, touched = false, bar = 0, step = 4;
-  function chord(ctx, out, t, c){ for(const [i,m] of c.entries()) for(const cents of [-4,4]){ const o = ctx.createOscillator(), v = ctx.createGain(); o.type = 'triangle'; o.frequency.value = hz(m); o.detune.value = cents; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(i ? .016 : .024, t+2.6); v.gain.linearRampToValueAtTime(0, t+BAR+1.6); o.connect(v).connect(out); o.start(t); o.stop(t+BAR+1.7); } }
-  function pluck(ctx, out, t, m, loud){ for(const [k,g,len] of [[1,1,2.6],[2,.28,1.1],[3,.08,.5]]){ const o = ctx.createOscillator(), v = ctx.createGain(); o.type = 'sine'; o.frequency.value = hz(m)*k; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(loud*g, t+.012); v.gain.exponentialRampToValueAtTime(.0001, t+len); o.connect(v).connect(out); o.start(t); o.stop(t+len+.05); } }
-  // One bar: a chord, and three to five notes that wander to a neighbour in the scale. Every fourth bar has no notes.
-  function phrase(ctx, out, t){ chord(ctx, out, t, CHORDS[bar%4]); if(bar%4<3){ const n = 3+Math.floor(Math.random()*3); let at = t+.5; for(let i=0;i<n;i++){ step = Math.max(0, Math.min(NOTES.length-1, step+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)])); pluck(ctx, out, at, NOTES[step], .042+Math.random()*.02); at += BAR/8*(1+Math.floor(Math.random()*2)); } } bar++; }
-  // Fire and tune meet here. The tune passes through a soft echo.
+  // Each chord: the low notes of the left hand, the notes the right hand may choose from, and where the piano may wander next.
+  const CHORDS = [
+    { low:[38,45,52], high:[66,69,73,74,76,81], to:[1,2,4] },   // home
+    { low:[35,42,49], high:[62,66,69,73,74,78], to:[2,3,5] },
+    { low:[31,43,50], high:[66,69,71,73,74,78], to:[0,3,4] },
+    { low:[40,47,54], high:[62,66,67,71,74,78], to:[2,4,5] },
+    { low:[33,45,52], high:[62,64,69,71,76,78], to:[0,1,2] },
+    { low:[42,49,57], high:[64,68,69,73,76,80], to:[1,2] } ], NOTE_S = 6, hz = m => 440*2**((m-69)/12), between = (a, b) => a+Math.random()*(b-a), any = L => L[Math.floor(Math.random()*L.length)];
+  // One piano note, worked out once and kept: overtones a little sharp, as on real strings, each fading at its own pace, and the soft knock of the hammer.
+  const strings = {};
+  function note(ctx, m){
+    if(strings[m]) return strings[m]; const sr = 24000, n = Math.round(sr*(m>74 ? 3.4 : NOTE_S)), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), f = hz(m), slow = 2**((60-m)/22);
+    for(let k=1;k<=9;k++){ const fk = f*k*Math.sqrt(1+.0004*k*k); if(fk>6500) break; const g = .5*Math.exp(-(k-1)*(.62+(m-40)*.008))*(k===2?1.25:1);
+      for(const [off, part] of [[-.35,.5],[.35,.5]]){ const w = 2*Math.PI*(fk+off*(k>1?1.3:1)*.6)/sr, c = 2*Math.cos(w); let y1 = -Math.sin(w), y2 = -Math.sin(2*w), e1 = 1, e2 = 1; const q1 = Math.exp(-1/(sr*.5*slow/Math.sqrt(k))), q2 = Math.exp(-1/(sr*2.1*slow/k));   // a quick fade, then a long one
+        for(let i=0;i<n;i++){ const y = c*y1-y2; y2 = y1; y1 = y; e1 *= q1; e2 *= q2; d[i] += y*g*part*(.55*e1+.45*e2); } } }
+    let knock = 0; for(let i=0;i<sr*.05;i++){ knock += ((Math.random()*2-1)-knock)*.07; d[i] += knock*.16*Math.exp(-i/(sr*.011)); }
+    for(let i=0;i<120;i++) d[i] *= i/120; for(let i=0;i<sr;i++) d[n-1-i] *= i/sr; return strings[m] = b; }
+  function play(ctx, out, t, m, loud){ const s = ctx.createBufferSource(), v = ctx.createGain(), soft = ctx.createBiquadFilter(); s.buffer = note(ctx, m); soft.type = 'lowpass'; soft.frequency.value = 900+loud*9000; v.gain.value = loud; let to = v; if(ctx.createStereoPanner){ to = ctx.createStereoPanner(); to.pan.value = Math.max(-.45, Math.min(.45, (m-62)/50)); v.connect(to); } s.connect(soft).connect(v); to.connect(out); s.start(t); }
+  let bed = null, live = null, timer = 0, touched = false, bar = 0, at = 0, hall = null;
+  // The next few notes, and how many seconds until the ones after them. Every fourth time the piano only leaves one low note behind and lets the fire speak.
+  function phrase(ctx, out, t, hour = new Date().getHours(), live){   // live: the notes are worked out one at a time, so the screen never stutters
+    let asked = 0;
+    const night = hour<7 || hour>=20, C = CHORDS[at], down = night ? 12 : 0, pace = night ? 1.3 : 1, hit = (when, m, loud) => { const go = ()=>play(ctx, out, t+when*pace, m, loud*between(.85,1.1)); live ? setTimeout(go, 60*asked++) : go(); }, pick = [...C.high].sort(()=>Math.random()-.5), low = m => m-(m-down>76 ? down : down && m>73 ? 12 : 0);
+    const quiet = bar%4===3, kind = quiet ? 'rest' : bar===0 ? 'open' : any(['open','open','run','pair','high']); bar++; at = any(C.to); let end = 0;
+    if(kind==='rest'){ hit(0, C.low[0], .16); hit(.9, C.low[1], .1); return between(8,11)*pace; }
+    // left hand: rolled slowly, one note after the other
+    C.low.slice(0, kind==='high' ? 1 : 3).forEach((m,i)=>hit(i*between(.32,.5), m, .2-.03*i));
+    if(kind==='open'){ const two = pick.slice(0,2).sort((a,b)=>a-b); hit(1.5, low(two[0]), .2); hit(2.1, low(two[1]), .23); end = 2.1; if(Math.random()<.6){ hit(4.1, low(pick[2]), .17); end = 4.1; } }
+    if(kind==='run'){ const up = [...C.high].slice(0, 3+Math.floor(Math.random()*3)); if(Math.random()<.35) up.reverse(); let w = 1.6; up.forEach((m,i)=>{ hit(w, low(m), .12+.03*i); end = w; w += i===up.length-2 ? .34 : between(.15,.21); }); hit(end+2.2, low(pick[0]), .14); end += 2.2; }   // a quick ripple that comes to rest
+    if(kind==='pair') for(const [w,l] of [[1.4,.21],[3.6,.14]]){ hit(w, low(pick[0]), l); hit(w+.42, low(pick[1]), l*.9); end = w+.42; }   // two notes, then the same two from further away
+    if(kind==='high'){ const top = Math.max(...C.high)+(night ? 0 : 12); hit(1.2, top, .1); hit(1.75, top-5>84 ? top-12 : pick[0], .09); hit(3.2, low(pick[1]), .16); end = 3.2; }
+    return (end+between(3,5.5))*pace; }
+  // The echo of a wide valley: noise that dies away over three seconds, a little different on each side.
+  function valley(ctx){ if(hall) return hall; const sr = ctx.sampleRate, n = Math.floor(sr*3.2), b = ctx.createBuffer(2, n, sr); for(let c=0;c<2;c++){ const d = b.getChannelData(c); let f = 0; for(let i=0;i<n;i++){ const q = i/n; f += ((Math.random()*2-1)-f)*(.5-.42*q); d[i] = f*Math.exp(-q*5.2)*Math.min(1,i/(sr*.03)); } } return hall = b; }
+  // Fire and piano meet here. The piano also goes out into the valley and comes back softly.
   function room(ctx, vol){
-    const main = ctx.createGain(), tune = ctx.createGain(), soft = ctx.createBiquadFilter(), echo = ctx.createDelay(1), back = ctx.createGain(), src = ctx.createBufferSource(); main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
-    soft.type = 'lowpass'; soft.frequency.value = 1900; echo.delayTime.value = .46; back.gain.value = .34; tune.connect(soft); soft.connect(main); soft.connect(echo); echo.connect(back); back.connect(echo); back.connect(main); bed = bed || fireBuffer(ctx); src.buffer = bed; src.loop = true; src.connect(main); src.start(ctx.currentTime, Math.random()*FIRE_S); main.connect(ctx.destination); return { main, tune, src }; }
+    const main = ctx.createGain(), tune = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(), fire = ctx.createGain(), src = ctx.createBufferSource(); main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
+    tune.gain.value = 1.9; fire.gain.value = .55; far.buffer = valley(ctx); back.gain.value = .55; tune.connect(main); tune.connect(far); far.connect(back); back.connect(main); bed = bed || fireBuffer(ctx); src.buffer = bed; src.loop = true; src.connect(fire); fire.connect(main); src.start(ctx.currentTime, Math.random()*FIRE_S); main.connect(ctx.destination); return { main, tune, src }; }
   function start(){
-    const ctx = soundRoom(); if(!ctx) return; live = room(ctx, HEARTH_VOL); const mine = live; let next = ctx.currentTime+1.5;
-    const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1){ next = Math.max(next, ctx.currentTime+.1); phrase(ctx, mine.tune, next); next += BAR; } timer = setTimeout(ahead, 700); }; ahead(); }
+    const ctx = soundRoom(); if(!ctx) return; live = room(ctx, HEARTH_VOL); const mine = live; let next = ctx.currentTime+2.5;
+    const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1.8){ next = Math.max(next, ctx.currentTime+.8); next += phrase(ctx, mine.tune, next, undefined, true); } timer = setTimeout(ahead, 700); }; ahead(); }
   function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : .9; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); }
   // Called on every redraw and tap: starts or stops when that is what should happen, and otherwise does nothing.
   function sync(){ const want = touched && view==='today' && document.visibilityState==='visible' && hearthOn(); try{ if(want && !live) start(); else if(!want && live) stop(document.visibilityState!=='visible'); else if(live && audio.state!=='running') audio.resume(); }catch(e){} }
@@ -9987,7 +10113,7 @@ function tapCamp(e){
 // The same places as large buttons on the Camp screen, for anyone who would rather not tap small things.
 function placesHTML(){
   const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
-  return `<div class="label">Places</div><div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
+  return `<div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
 
 /* ---- What you have not looked at yet ---- */
 function newLook(){ state.look = { day:'', seen:{}, stars:-1, tapped:false }; }
@@ -10111,7 +10237,7 @@ function stopInfoHTML(id){
   if(!T.found[id]){ const next = STOPS.find(q=>!T.found[q.id])===p; return `<div class="cm"><small class="ptag">${next ? 'Next on the trail' : 'Far away'}</small><h2>${next ? 'A shape on the horizon' : 'Nobody has drawn this yet'}</h2><p>${next ? `Travellers speak of ${p.live.toLowerCase()}.` : 'The map fills in one place at a time.'}</p></div>`; }
   const s = stopState(id), b = bossIn(id) && bossById(bossIn(id)), days = here || P ? 0 : tripDays(T.at, id);
   return `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">${here ? 'Your camp is here' : P && P.to===id ? `You get there ${whenArrive(P)}` : `${days || tripDays(T.at,id) || 1} ${(days || tripDays(T.at,id) || 1)===1 ? 'day' : 'days'} away`}</small><h2>${p.name}</h2><p>${p.say}</p>
-    <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? `is here, and the fight starts ${whenDay(R.boss.nextDay)}` : 'is waiting here'}. ${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : cleared(id) ? `All ${localsOf(id).length} bosses here are beaten. It is peaceful now.` : `Beaten. It is quiet here ${untilDay(R.boss.rests[id] || R.boss.nextDay)}.`}</span></p></div>
+    <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? `is here, and the fight starts ${whenDay(R.boss.nextDay)}` : 'is waiting here'}. ${here && lurking() ? `<br>${lurkText}` : ''}${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : cleared(id) ? `All ${localsOf(id).length} bosses here are beaten. It is peaceful now.` : `Beaten. It is quiet here ${untilDay(R.boss.rests[id] || R.boss.nextDay)}.`}</span></p></div>
     ${here ? '' : P ? P.to===id || T.at===id ? `<button class="btn block" id="f-back">Turn back to ${inText(T.at)}</button>` : '<p class="hint" style="margin:0">The camp is already on the road.</p>' : held() ? T.next===id ? `<p class="hint" style="margin:0">Planned. The camp sets out ${goWhen()}.</p><button class="btn block" id="f-unplan">Cancel the plan</button>` : `<p class="hint" style="margin:0">You stay in ${inText(T.at)} until ${R.boss.def.name.replace(/^The/,'the')} is beaten or its seven days are over. Plan ahead and the camp sets out ${goWhen()}.</p><button class="btn primary block" id="f-plan">Go to ${inText(id)} next</button>` : `<button class="btn primary block" id="f-go">Set out for ${inText(id)}</button>`}`; }
 function trailSheet(){
   const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = mapPick && stopById(mapPick) ? mapPick : onRoad() ? onRoad().to : T.at; if(onRoad()) mapPick = onRoad().to;
@@ -10198,14 +10324,33 @@ function setPortrait(file){
   img.src = url;
 }
 
-/* ============ Sheets ============ */
-function openSheet(html, onMount){
+/* ============ Pop-ups: the frame every screen opens in, and the parts they share ============ */
+// openSheet puts an X in the corner by itself, unless the screen brings its own (.mapx).
+// leave: what the X and a tap outside do instead of closing. stay: no X, and a tap outside does nothing (the welcome).
+function openSheet(html, onMount, { leave, stay } = {}){
   closeSheet();
-  const bd = document.createElement('div'); bd.className='backdrop'; bd.id='sheet';
-  bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
-  bd.addEventListener('click', e=>{ if(e.target===bd) closeSheet(); });
+  const bd = document.createElement('div'), out = leave || closeSheet; bd.className='backdrop'; bd.id='sheet';
+  bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
+  bd.addEventListener('click', e=>{ if(e.target===bd && !stay) out(); });
+  const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
   document.body.appendChild(bd); if(onMount) onMount(bd.firstChild);
 }
+function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
+
+// The rules of a screen, folded away until someone wants them. Each argument is one paragraph.
+const how = (...lines) => { const L = lines.filter(Boolean); return L.length ? `<details class="how"><summary><i>?</i>How it works</summary>${L.map(t=>`<p>${t}</p>`).join('')}</details>` : ''; };
+// A label with what is chosen on the right of it.
+const lrow = (label, id, value='') => `<div class="lrow"><span class="label">${label}</span><span class="num" ${id ? `id="${id}"` : ''}>${value}</span></div>`;
+// A switch with one line saying what it does.
+const switchRow = (id, on, name, hint, hintId) => `<label class="checkrow" id="${id}-wrap"><span><b>${name}</b><span class="hint" ${hintId ? `id="${hintId}"` : ''}>${hint}</span></span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
+// Only one of these folds is open at a time.
+function oneOpen(root, sel){ const L = [...root.querySelectorAll(sel)]; L.forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) L.forEach(x=>{ if(x!==d) x.open = false; }); })); }
+
+function iconPicker(sel){ return `<div class="icons" id="f-icons">${SKILL_ICONS.map(i=>`<button type="button" data-icon="${i}" aria-label="${i}" aria-pressed="${i===sel}">${svg(i)}</button>`).join('')}</div>`; }
+function wireIcons(root, cb){ root.querySelectorAll('[data-icon]').forEach(b=>b.addEventListener('click',()=>{ root.querySelectorAll('[data-icon]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); cb(b.dataset.icon); })); }
+const abilityPicker = sel => `<div class="abpick">${ABILITIES.map(([ab,n])=>`<button type="button" data-ab="${ab}" style="${abVar(ab)}" aria-pressed="${ab===sel}">${n}</button>`).join('')}</div>`;
+function wireAbility(root, cb){ const L = root.querySelectorAll('[data-ab]'); L.forEach(b=>b.onclick = ()=>{ L.forEach(x=>x.setAttribute('aria-pressed', x===b)); cb(b.dataset.ab); }); }
+/* ============ Quest and skill forms ============ */
 const topTier = t => Math.max(...t.tiers.map(x=>x.amt));
 function setAmount(k, id, n){ const A = state.amounts = state.amounts || {}; const e = A[k] = A[k] || {}; if(n > 0) e[id] = n; else delete e[id]; if(!Object.keys(e).length) delete A[k]; }
 function logSheet(id, k){
@@ -10228,10 +10373,6 @@ function logSheet(id, k){
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
   });
 }
-function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
-
-function iconPicker(sel){ return `<div class="icons" id="f-icons">${SKILL_ICONS.map(i=>`<button type="button" data-icon="${i}" aria-label="${i}" aria-pressed="${i===sel}">${svg(i)}</button>`).join('')}</div>`; }
-function wireIcons(root, cb){ root.querySelectorAll('[data-icon]').forEach(b=>b.addEventListener('click',()=>{ root.querySelectorAll('[data-icon]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); cb(b.dataset.icon); })); }
 
 // ---- Permanent deletion (asks first; removes the XP too) ----
 const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{}).xp||0), 0);
@@ -10266,52 +10407,50 @@ function confirmDelete(title, body, onYes){
     root.querySelector('#f-yes').onclick = ()=>{ closeSheet(); mutate(onYes); };
   });
 }
-function abilitySelect(id, sel){ return `<select id="${id}">${ABILITIES.map(([ab,n])=>`<option value="${ab}" ${ab===sel?'selected':''}>${n} (${ab})</option>`).join('')}</select>`; }
 function taskSheet(id, preset){
   const t = id ? state.tasks.find(x=>x.id===id) : {name:'', skill: state.skills[0] ? state.skills[0].id : '__new', type:'once', xp: preset==='side' ? 50 : 30, cadence: preset==='daily' ? undefined : preset};
   let size = t.size || '', type = t.type==='once' ? 'once' : 'tiers', icon = 'star', cadence = isSide(t) ? 'side' : isWeekly(t) ? 'weekly' : 'daily'; const on = new Set(t.days || WEEK);
   const tiers = t.type==='tiers' ? t.tiers.map(x=>({...x})) : TIME_TIERS();
   const unit = t.type==='tiers' ? t.unit : 'min';
-  const opts = state.skills.map(s=>`<option value="${s.id}" ${s.id===t.skill?'selected':''}>${esc(s.name)} · ${ABILITY_NAME[s.ability]}</option>`).join('') + `<option value="__new" ${!state.skills.length?'selected':''}>+ New skill…</option>`;
-  const custom = !UNIT_PRESETS.some(x=>x[0]===unit);
-  const tierRow = i => `<div class="tierrow"><span class="label f-tlab">Bubble ${i+1}</span><input class="f-tn" id="f-tn${i}" maxlength="24" value="${esc(tiers[i]&&tiers[i].name||'')}" aria-label="Bubble ${i+1} name" placeholder="Name">
-      <input id="f-amt${i}" type="number" inputmode="numeric" min="1" value="${tiers[i]?tiers[i].amt:''}" aria-label="Bubble ${i+1} amount" placeholder="Amount">
+  const custom = !UNIT_PRESETS.some(x=>x[0]===unit), side = preset==='side' || isSide(t), customLog = t.logUnit && !UNIT_PRESETS.some(x=>x[0]===t.logUnit);
+  let skill = id ? t.skill : state.skills.length ? '' : '__new', times = perWeek(t), newAb = 'DEX';   // a new quest asks for its skill, so it never trains the wrong one by accident
+  const bubble = i => `<div class="bub"><input class="f-tn" id="f-tn${i}" maxlength="24" value="${esc(tiers[i]&&tiers[i].name||'')}" aria-label="Bubble ${i+1} name" placeholder="Name">
+      <input id="f-amt${i}" type="number" inputmode="numeric" min="1" value="${tiers[i]?tiers[i].amt:''}" aria-label="Bubble ${i+1} amount" placeholder="${i===2?'None':'Amount'}">
       <output id="f-xp${i}" class="num" aria-label="Bubble ${i+1} XP"></output></div>`;
-  openSheet(`<h2>${id ? (isSide(t)?'Edit side quest':'Edit quest') : (preset==='side'?'New side quest':preset==='weekly'?'New weekly quest':preset==='daily'?'New daily quest':'New quest')}</h2>
-    <div class="field"><label for="f-tname">Quest</label><input id="f-tname" value="${esc(t.name)}" placeholder="${(preset==='side'||isSide(t)) ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" autocomplete="off">${id ? '' : `<button type="button" class="linkbtn ideaslink" data-act="ideas" data-id="${preset||'daily'}">Browse quest ideas</button>`}</div>
-    <div class="field"><label for="f-tskill">Skill it trains</label><select id="f-tskill">${opts}</select></div>
-    <div id="f-newskill-wrap" hidden style="display:flex;flex-direction:column;gap:10px">
-      <div class="field"><label for="f-newskill">New skill name</label><input id="f-newskill" placeholder="e.g. Yoga" autocomplete="off"></div>
-      <div class="field"><label for="f-newab">Ability</label>${abilitySelect('f-newab','DEX')}</div>
-      <div class="field"><label>Icon</label>${iconPicker(icon)}</div></div>
-    <div class="field"><label>How often</label><div class="seg seg3"><button type="button" id="f-daily">Daily</button><button type="button" id="f-weekly">Weekly</button><button type="button" id="f-side">Side quest</button></div>
+  openSheet(`<h2>${id ? (side?'Edit side quest':'Edit quest') : (side?'New side quest':preset==='weekly'?'New weekly quest':preset==='daily'?'New daily quest':'New quest')}</h2>
+    <div class="field"><input id="f-tname" class="bigname" value="${esc(t.name)}" placeholder="${side ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" aria-label="Name of the quest" autocomplete="off">${id ? '' : `<button type="button" class="linkbtn ideaslink" data-act="ideas" data-id="${preset||'daily'}">Or pick one from the ideas</button>`}</div>
+    <details class="unfold" id="f-skill"><summary></summary><div class="unfolded">
+      <div class="skillpick">${state.skills.map(s=>`<button type="button" data-skillpick="${esc(s.id)}" style="${abVar(s.ability)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(s.name)}</b><small>${ABILITY_NAME[s.ability]}</small></button>`).join('')}<button type="button" data-skillpick="__new" style="--abr:217,173,85"><span class="sigil plus">+</span><b>New skill</b></button></div>
+      <div id="f-newskill-wrap" class="subform" hidden>
+        <div class="field"><label for="f-newskill">Its name</label><input id="f-newskill" placeholder="e.g. Yoga" autocomplete="off"></div>
+        <div class="field"><label>Ability it builds</label>${abilityPicker(newAb)}</div>
+        <div class="field"><label>Icon</label>${iconPicker(icon)}</div></div></div></details>
+    <div class="field"><div class="seg seg3" role="group" aria-label="How often"><button type="button" id="f-daily">Daily</button><button type="button" id="f-weekly">Weekly</button><button type="button" id="f-side">Side quest</button></div>
       <span class="hint" id="f-cad-hint"></span></div>
-    <div class="field" id="f-days-wrap"><label>Which days</label><div class="seg seg7">${WEEK.map(d=>`<button type="button" data-wd="${d}" aria-label="${DAY_NAMES[d]}">${DAY_NAMES[d][0]}</button>`).join('')}</div>
-      <span class="hint" id="f-days-hint"></span></div>
-    <div class="field" id="f-pw-wrap"><label for="f-pw">Times per week</label><select id="f-pw">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===perWeek(t)?'selected':''}>${n} time${n>1?'s':''} a week</option>`).join('')}</select>
-      <span class="hint">How often you plan to do it. The app uses this to balance your leveling.</span></div>
-    <label class="checkrow" id="f-rep-wrap"><input type="checkbox" id="f-rep" ${t.repeat?'checked':''}> <span>Repeatable<br><span class="hint">Stays on your side quest board after you complete it, so you can do it again any day. There\u2019s still no schedule.</span></span></label>
-    <label class="checkrow" id="f-ex-wrap"><input type="checkbox" id="f-ex" ${t.oneOf==='exercise'?'checked':''}> <span>Counts as exercise<br><span class="hint">Only one exercise a day counts toward day medals. Extra ones still earn XP.</span></span></label>
-    <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once" aria-pressed="${type==='once'}">Checkbox</button><button type="button" id="f-tiers" aria-pressed="${type==='tiers'}">Bubbles</button></div></div>
-    <label class="checkrow" id="f-log-wrap"><input type="checkbox" id="f-log" ${t.log?'checked':''}> <span>Log how much you did<br><span class="hint" id="f-log-hint"></span></span></label>
-    <div id="f-log-unit-wrap"><div class="field"><label for="f-lunit">Log it in</label><select id="f-lunit">${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===(t.logUnit||'miles')?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${t.logUnit && !UNIT_PRESETS.some(x=>x[0]===t.logUnit)?'selected':''}>Custom…</option></select></div>
-      <div class="field" id="f-lcunit-wrap"><label for="f-lcunit">Custom unit</label><input id="f-lcunit" maxlength="20" value="${t.logUnit && !UNIT_PRESETS.some(x=>x[0]===t.logUnit)?esc(t.logUnit):''}" placeholder="e.g. laps, songs" autocomplete="off"></div></div>
-    <div id="f-tiers-wrap" style="display:flex;flex-direction:column;gap:10px">
-      <div class="field"><label for="f-unit">Measured in</label><select id="f-unit">
-        ${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===unit?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${custom?'selected':''}>Custom…</option></select></div>
-      <div class="field" id="f-cunit-wrap"><label for="f-cunit">Custom unit</label><input id="f-cunit" maxlength="20" value="${custom?esc(unit):''}" placeholder="e.g. brushes, glasses, chapters" autocomplete="off">
-        <span class="hint">Give each bubble a name if you like, such as Morning and Night. Tapping a bubble also counts the smaller ones before it.</span></div>
-      <div class="tierhead"><span class="label" id="f-tnhead"></span><span class="label">Amount</span><span class="label">XP</span></div>
-      ${[0,1,2].map(tierRow).join('')}
-      <span class="hint">Tap a bubble to log it, tap it again to clear it. The biggest bubble is the most XP the quest gives in a day. Leave bubble 3 empty if you only want two.</span>
-    </div>
-    <div class="field" id="f-size-wrap"><label>How big is it?</label><div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
-    <div class="worth"><span class="hint" id="f-worth-hint"></span><b class="num" id="f-worth"></b></div>
-    <p class="hint" id="f-err" style="color:var(--err)" hidden></p>
-    <button class="btn primary block" id="f-save">${id?'Save quest':'Add quest'}</button>
-    ${id ? `<button class="btn danger block" id="f-del">Delete ${isSide(t)?'side quest':'quest'}</button>` : ''}
-    ${id && (!isSide(t) || t.repeat) ? `<button class="btn ${t.retired?'gold':'danger'} block" id="f-retire">${t.retired?'Bring back this quest':'Retire this quest'}</button><p class="hint" style="margin:0">Retiring hides a quest from your daily list. The XP you already earned from it stays.</p>`:''}
-    <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
+    <div class="field" id="f-days-wrap">${lrow('Which days','f-days-note')}<div class="seg seg7">${WEEK.map(d=>`<button type="button" data-wd="${d}" aria-label="${DAY_NAMES[d]}">${DAY_NAMES[d][0]}</button>`).join('')}</div>
+      <span class="hint" id="f-days-hint">Resting on the other days never breaks a streak.</span></div>
+    <div class="field" id="f-pw-wrap">${lrow('Times a week','f-pw-note')}<div class="seg seg7">${[1,2,3,4,5,6,7].map(n=>`<button type="button" data-pw="${n}">${n}</button>`).join('')}</div></div>
+    ${switchRow('f-rep', t.repeat, 'Repeatable', 'It stays on your board, so you can do it again any day.')}
+    <div class="field" id="f-size-wrap">${lrow('How big is it?','f-size-note')}<div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
+    <details class="unfold" id="f-more" ${type==='tiers'?'open':''}><summary><b>More options</b><span id="f-more-note"></span>${svg('right')}</summary><div class="unfolded subform">
+      <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once">Checkbox</button><button type="button" id="f-tiers">Bubbles</button></div>
+        <span class="hint" id="f-type-hint"></span></div>
+      <div id="f-tiers-wrap" class="subform">
+        <div class="field"><label for="f-unit">Measured in</label><select id="f-unit">
+          ${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===unit?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${custom?'selected':''}>Custom…</option></select></div>
+        <div class="field" id="f-cunit-wrap"><input id="f-cunit" maxlength="20" value="${custom?esc(unit):''}" placeholder="e.g. brushes, glasses, chapters" aria-label="Custom unit" autocomplete="off">
+          <span class="hint">You can name each bubble, such as Morning and Night.</span></div>
+        <div class="bubs">${[0,1,2].map(bubble).join('')}</div>
+      </div>
+      ${switchRow('f-ex', t.oneOf==='exercise', 'Counts as exercise', 'One exercise a day counts toward your medals. Extra ones still earn XP.')}
+      ${switchRow('f-log', t.log, 'Log how much you did', '', 'f-log-hint')}
+      <div id="f-log-unit-wrap"><div class="field"><label for="f-lunit">Log it in</label><select id="f-lunit">${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===(t.logUnit||'miles')?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${customLog?'selected':''}>Custom…</option></select></div>
+        <div class="field" id="f-lcunit-wrap"><input id="f-lcunit" maxlength="20" value="${customLog?esc(t.logUnit):''}" placeholder="e.g. laps, songs" aria-label="Custom unit" autocomplete="off"></div></div>
+    </div></details>
+    ${id ? `<details class="unfold"><summary><b>${side && !t.repeat ? 'Delete' : t.retired ? 'Bring back or delete' : 'Retire or delete'}</b>${svg('right')}</summary><div class="unfolded subform">
+      ${!side || t.repeat ? `<p class="hint">${t.retired ? 'It is retired: hidden from your list, with its XP kept.' : 'Retiring hides a quest from your list and keeps the XP it earned. Deleting takes that XP away.'}</p>` : ''}
+      <div class="btnrow">${!side || t.repeat ? `<button class="btn gold" id="f-retire">${t.retired?'Bring back':'Retire'}</button>` : ''}<button class="btn danger" id="f-del">Delete</button></div></div></details>` : ''}
+    <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p><span class="worthy"><b class="num" id="f-worth"></b></span><button class="btn primary" id="f-save">${id?'Save quest':'Add quest'}</button></div>`, root=>{
     const q = x=>root.querySelector(x);
     // The quest as filled in so far, and what the app says it is worth.
     const unitNow = ()=> q('#f-unit').value==='__custom' ? q('#f-cunit').value.trim().replace(/\s+/g,' ').slice(0,20) : q('#f-unit').value;
@@ -10323,9 +10462,10 @@ function taskSheet(id, preset){
       if(type==='tiers'){ const A = amounts(); if(A.length) balancedTiers(Object.assign(d, {tiers:A})).forEach(x=>{ q('#f-xp'+x.i).textContent = x.xp; xp = Math.max(xp, x.xp); }); }
       else xp = balanced(d).xp;
       q('#f-size-wrap').hidden = timed;
+      q('#f-type-hint').textContent = type==='once' ? 'Done or not done.' : timed ? 'Each amount earns what its time is worth.' : 'More done, more XP. The biggest one is the most it gives in a day.';
       root.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.size===sz));
-      q('#f-worth').textContent = xp ? `${type==='tiers'?'Up to ':''}${xp} XP` : '';
-      q('#f-worth-hint').textContent = timed ? 'Worked out from how long each amount takes.' : (one ? SIDE_HINT : SIZE_HINT)[sz] + (size ? '' : ' The app picked this. Tap another if it’s off.');
+      q('#f-worth').innerHTML = xp ? `${type==='tiers'?'<small>up to</small> ':''}${xp} <small>XP</small>` : '';
+      q('#f-size-note').textContent = (one ? SIDE_HINT : SIZE_HINT)[sz].replace(/\.$/,'');
     };
     root.querySelectorAll('[data-size]').forEach(b=>b.onclick = ()=>{ size = b.dataset.size; worth(); });
     ['#f-tname','#f-cunit','#f-amt0','#f-amt1','#f-amt2'].forEach(x=>q(x).addEventListener('input', ()=>worth()));
@@ -10337,11 +10477,12 @@ function taskSheet(id, preset){
       q('#f-tiers-wrap').hidden = type!=='tiers';
       q('#f-log-unit-wrap').hidden = !(type==='once' && q('#f-log').checked);
       q('#f-lcunit-wrap').hidden = q('#f-lunit').value!=='__custom';
-      q('#f-log-hint').textContent = type==='once' ? 'When you check it off, a pop-up asks how much (like miles run). It goes in your Tome of Records; the XP stays the same.'
-        : 'When you tap the top bubble, a pop-up asks how much you really did (like 45 when the top bubble is 30). The XP stays capped at the top bubble.';
-      { const cu = q('#f-unit').value==='__custom'; q('#f-cunit-wrap').hidden = !cu; q('#f-tnhead').textContent = cu ? 'Name' : '';
-        root.querySelectorAll('.f-tn').forEach(x=>x.hidden=!cu); root.querySelectorAll('.f-tlab').forEach(x=>x.hidden=cu); }
-      q('#f-newskill-wrap').hidden = q('#f-tskill').value !== '__new';
+      q('#f-log-hint').textContent = type==='once' ? 'Asks for a number when you tick it, for your Tome of Records.' : 'Asks how much you really did when you tap the top bubble, for your Tome of Records.';
+      { const cu = q('#f-unit').value==='__custom'; q('#f-cunit-wrap').hidden = !cu; root.querySelectorAll('.f-tn').forEach(x=>x.hidden=!cu); }
+      { const s = state.skills.find(x=>x.id===skill), fresh = skill==='__new'; q('#f-newskill-wrap').hidden = !fresh;
+        root.querySelectorAll('[data-skillpick]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.skillpick===skill));
+        q('#f-skill').style.cssText = s ? abVar(s.ability) : fresh ? abVar(newAb) : '--abr:217,173,85'; q('#f-skill').classList.toggle('chosen', !!s);
+        q('#f-skill>summary').innerHTML = `<span class="sigil ${s||fresh?'':'plus'}">${s ? svg(s.icon) : fresh ? svg(icon) : '?'}</span><b>${s ? esc(s.name) : fresh ? 'New skill' : 'Choose a skill'}</b><span>${s ? ABILITY_NAME[s.ability] : fresh ? ABILITY_NAME[newAb] : 'What it trains'}</span>${svg('right')}`; }
       q('#f-daily').setAttribute('aria-pressed', cadence==='daily');
       q('#f-weekly').setAttribute('aria-pressed', cadence==='weekly');
       q('#f-side').setAttribute('aria-pressed', cadence==='side');
@@ -10350,11 +10491,13 @@ function taskSheet(id, preset){
       q('#f-pw-wrap').hidden = cadence!=='weekly';
       q('#f-days-wrap').hidden = cadence!=='daily';
       root.querySelectorAll('[data-wd]').forEach(b=>b.setAttribute('aria-pressed', on.has(+b.dataset.wd)));
-      q('#f-days-hint').textContent = on.size===7 ? 'Every day. Tap a day to turn it off.' : !on.size ? 'Pick at least one day.' : `${daysLabel([...on])}. It rests on the other days, and resting never breaks a streak. If the day doesn’t matter, use Weekly.`;
+      q('#f-days-note').textContent = on.size===7 ? 'Every day' : !on.size ? 'Pick at least one' : daysLabel([...on]);
+      q('#f-days-hint').hidden = on.size===7 || !on.size;
+      root.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.pw===times)); q('#f-pw-note').textContent = 'Roughly how often';
       if(cadence==='side' && type!=='once'){ type='once'; return sync(); }
       q('#f-type-wrap').hidden = cadence==='side';
-      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Shows every day under Weekly Quests. Earns XP once a day but never counts toward day medals.'
-        : cadence==='side' ? 'No schedule: complete it whenever you like for XP. It never counts toward day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. It earns XP, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-more-note').textContent = [type==='tiers' && 'Bubbles', cadence==='daily' && q('#f-ex').checked && 'Exercise', q('#f-log').checked && 'Logs'].filter(Boolean).join(' · ');
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };
     root.querySelectorAll('[data-wd]').forEach(b=>b.onclick = ()=>{ const d = +b.dataset.wd; on.has(d) ? on.delete(d) : on.add(d); sync(); });
@@ -10365,20 +10508,21 @@ function taskSheet(id, preset){
     q('#f-weekly').onclick = ()=>{ cadence='weekly'; sync(); };
     q('#f-once').onclick = ()=>{ type='once'; sync(); };
     q('#f-tiers').onclick = ()=>{ type='tiers'; sync(); };
-    q('#f-tskill').onchange = sync;
+    q('#f-ex').onchange = sync; root.querySelectorAll('[data-pw]').forEach(b=>b.onclick = ()=>{ times = +b.dataset.pw; sync(); });
+    root.querySelectorAll('[data-skillpick]').forEach(b=>b.onclick = ()=>{ skill = b.dataset.skillpick; q('#f-err').hidden = true; sync(); if(skill!=='__new') q('#f-skill').open = false; });
+    wireAbility(root, ab=>{ newAb = ab; sync(); });
     let touched = !!id; [0,1,2].forEach(i=>q('#f-amt'+i).addEventListener('input', ()=>{ touched = true; }));
     q('#f-unit').onchange = ()=>{ const u = q('#f-unit').value, def = unitMinutes('miles', q('#f-tname').value)===4 && { miles:[10,20,40], km:[15,30,60] }[u] || TIER_AMOUNTS[u]; if(def && !touched) def.forEach((n,i)=>q('#f-amt'+i).value = n); sync(); };
     q('#f-log').onchange = sync; q('#f-lunit').onchange = sync;
-    wireIcons(root, i=>icon=i);
-    q('#f-cancel').onclick = closeSheet;
+    wireIcons(root, i=>{ icon = i; sync(); });
     const ret = q('#f-retire');
     if(ret) ret.onclick = ()=>{ mutate(()=>{ t.retired = t.retired ? '' : todayKey(); if(!t.retired) delete t.retired; }); closeSheet(); };
     q('#f-save').onclick = ()=>{
       const err = q('#f-err'), fail = m=>{ err.textContent=m; err.hidden=false; };
       const name = q('#f-tname').value.trim();
-      let skill = q('#f-tskill').value;
       const newName = q('#f-newskill').value.trim();
       if(!name) return fail('Give the quest a name.');
+      if(!skill){ q('#f-skill').open = true; q('#f-skill').scrollIntoView({ block:'nearest' }); return fail('Choose the skill it trains.'); }
       if(cadence==='daily' && !on.size) return fail('Pick at least one day for this quest.');
       if(skill==='__new' && !newName) return fail('Name the new skill.');
       let fields;
@@ -10394,8 +10538,8 @@ function taskSheet(id, preset){
         fields = {type:'tiers', unit:unitV, tiers:list}; if(q('#f-log').checked) fields.log = true;
       }
       mutate(()=>{
-        if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:q('#f-newab').value, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
-        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: +q('#f-pw').value} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
+        if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:newAb, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
+        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
         Object.assign(fields, balanced(Object.assign({name}, fields)));
         if(id){ const snap = x=>JSON.stringify({type:x.type, xp:x.xp, unit:x.unit, tiers:x.tiers, target:x.target, perWeek:x.perWeek, days:x.days||null}); const before = snap(t), old = {type:t.type, xp:t.xp, unit:t.unit, tiers:t.tiers, target:t.target, perWeek:t.perWeek, days:t.days||null};
           ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
@@ -10412,27 +10556,24 @@ function skillSheet(id){
   const askDeleteSkill = ()=>{ const n = state.tasks.filter(x=>x.skill===id).length, xp = (R.skills[id]||{}).total||0;
     confirmDelete(`Delete ${s.name}?`, `This permanently deletes the skill, its <b>${n} quest${n===1?'':'s'}</b> and <b>all ${fmt(xp)} XP</b> they have earned, along with this skill\u2019s companions and achievements. Your ability and character levels may go down.`, ()=>purgeSkill(id)); };
   const s = id ? state.skills.find(x=>x.id===id) : {name:'', icon:'star', ability:'STR', titles:[]};
-  let icon = s.icon;
+  let icon = s.icon, ability = s.ability;
   const [a,b] = s.titles||[];
   openSheet(`<h2>${id?'Edit skill':'New skill'}</h2>
-    <div class="field"><label for="f-sname">Skill name</label><input id="f-sname" value="${esc(s.name)}" placeholder="e.g. Cooking" autocomplete="off"></div>
-    <div class="field"><label for="f-sab">Ability</label>${abilitySelect('f-sab', s.ability)}</div>
+    <div class="field"><input id="f-sname" class="bigname" value="${esc(s.name)}" placeholder="e.g. Cooking" aria-label="Name of the skill" autocomplete="off"></div>
+    <div class="field"><label>Ability it builds</label>${abilityPicker(ability)}</div>
     <div class="field"><label>Icon</label>${iconPicker(icon)}</div>
-    <div class="field"><label for="f-t5">Title at skill level 5</label><input id="f-t5" value="${esc(a||'')}" placeholder="e.g. Hearth Cook" autocomplete="off"></div>
-    <div class="field"><label for="f-t10">Title at skill level 10</label><input id="f-t10" value="${esc(b||'')}" placeholder="e.g. Master Chef" autocomplete="off"></div>
-    <p class="hint" id="f-err" style="color:var(--err)" hidden></p>
-    <button class="btn primary block" id="f-save">${id?'Save skill':'Add skill'}</button>
-    ${id ? `<button class="btn danger block" id="f-sdel">Delete skill</button>` : ''}
-    <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
-    wireIcons(root, i=>icon=i);
-    root.querySelector('#f-cancel').onclick = closeSheet;
+    <details class="unfold"><summary><b>Titles you earn</b><span>${esc([a,b].filter(Boolean).join(', ')) || 'Optional'}</span>${svg('right')}</summary><div class="unfolded subform">
+      <div class="field"><label for="f-t5">At skill level 5</label><input id="f-t5" value="${esc(a||'')}" placeholder="e.g. Hearth Cook" autocomplete="off"></div>
+      <div class="field"><label for="f-t10">At skill level 10</label><input id="f-t10" value="${esc(b||'')}" placeholder="e.g. Master Chef" autocomplete="off"></div></div></details>
+    ${id ? `<button type="button" class="linkbtn dangerlink" id="f-sdel">Delete this skill</button>` : ''}
+    <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p><button class="btn primary" id="f-save">${id?'Save skill':'Add skill'}</button></div>`, root=>{
+    wireIcons(root, i=>icon=i); wireAbility(root, x=>ability=x);
     const sdel = root.querySelector('#f-sdel');
     if(sdel) sdel.onclick = ()=>{ askDeleteSkill(); };
     root.querySelector('#f-save').onclick = ()=>{
       const name = root.querySelector('#f-sname').value.trim();
       if(!name){ const e=root.querySelector('#f-err'); e.textContent='Give the skill a name.'; e.hidden=false; return; }
       const titles = [root.querySelector('#f-t5').value.trim(), root.querySelector('#f-t10').value.trim()].filter(Boolean);
-      const ability = root.querySelector('#f-sab').value;
       mutate(()=>{
         if(id){ const renamed = name !== s.name; Object.assign(s,{name,icon,ability,titles});
           if(renamed && Array.isArray(s.pets)) s.pets.forEach((pt,i)=>{ if(pt.auto){ pt.name = petNameFor(pt.sprite, name, i); pt.desc = TIER_TEXT[i](CREATURES[pt.sprite]||'companion', name); } }); }
@@ -10559,25 +10700,27 @@ function loyaltyHTML(p){
   for(let i=0;i<LOYALTY.length;i++) if(pts >= LOYALTY[i][0]){ name = LOYALTY[i][1]; from = LOYALTY[i][0]; next = LOYALTY[i+1] || null; }
   const pct = next ? (pts-from)/(next[0]-from)*100 : 100;
   return `<div class="loyal"><div class="loyaltop"><span class="label">Loyalty</span><b>${name}</b></div>${bar('loy-'+p.id, pct, 'goldfill')}
-    <span class="hint">${pts} point${pts===1?'':'s'} \u00b7 ${next ? `${next[0]-pts} more to ${next[1]}` : 'As close as companions get'}</span>
-    <span class="hint">Your traveling companion earns 1, 2 or 3 points for each bronze, silver or gold day you finish together.</span></div>`;
+    <span class="hint">${pts} point${pts===1?'':'s'} \u00b7 ${next ? `${next[0]-pts} more to ${next[1]}` : 'As close as companions get'}</span></div>`;
 }
+let campTab = 'build';   // the half you looked at last
 function campSheet(go){
-  const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length;
-  openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Your camp</h2>
+  const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length, news = campSigns().length || trailNews(); if(go) campTab = 'build';
+  openSheet(`<h2>Your camp</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn gold" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
-    <div class="field"><div class="worth"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}
-      <span class="hint">${C.lit ? `Longer streaks burn hotter. Full heat takes two weeks without missing a daily quest.` : 'Finish any quest to light the fire.'} It holds ${hrs} hours of embers, then waits for you to gather them.</span></div>
-    <p class="hint" style="margin:0">Bigger quests earn more embers. Finishing them all brings in about 60 to 100 a day before bonuses. Missing a day never costs you any.</p>
-    ${placesHTML()}
-    <div class="label">Buildings</div>
-    <div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
+    <div class="field"><div class="lrow"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit yet'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}</div>
+    <div class="segs"><button type="button" data-camptab="build">${svg('home')}Build</button><button type="button" data-camptab="places">${svg('globe')}Places${news ? '<i class="newdot"><span>Something new</span></i>' : ''}</button></div>
+    <div data-half="build" class="subform"><div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
       return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
-        <p>${l ? b.eff(l) : 'Not built yet.'}</p>${c ? `<p class="nx"><b>Next:</b> ${b.eff(l+1)}</p>${ok ? '' : bar('cb-'+b.id, n/c*100, 'goldfill')}` : ''}</div>
+        <p>${b.eff(c ? l+1 : l)}</p>${c && !ok ? bar('cb-'+b.id, n/c*100, 'goldfill') : ''}</div>
         ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}</div>
-    <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built`}</p>
-    ${tripsOpen() ? '' : '<p class="hint" style="margin:0;text-align:center">Expeditions open when you have a second companion.</p>'}
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); }; const row = go && root.querySelector(`[data-row=${go}]`); if(row){ row.classList.add('here'); row.scrollIntoView({ block:'center' }); } });
+      <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built. Each line says what the next one gives.`}</p>
+      ${done ? `<details class="unfold"><summary><b>What your camp does now</b>${svg('right')}</summary><ul class="unfolded doesnow">${CAMP.filter(b=>campLv(b.id)).map(b=>`<li>${svg(b.icon)}<span>${b.eff(campLv(b.id))}</span></li>`).join('')}</ul></details>` : ''}</div>
+    <div data-half="places">${placesHTML()}${tripsOpen() ? '' : '<p class="hint" style="margin:14px 0 0;text-align:center">Expeditions open when you have a second companion.</p>'}</div>
+    ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 60 to 100 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. Longer streaks burn hotter, and full heat takes two weeks without missing a daily quest.`, 'Missing a day never costs you any.')}
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); };
+    const show = ()=>{ root.querySelectorAll('[data-camptab]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.camptab===campTab)); root.querySelectorAll('[data-half]').forEach(x=>x.hidden = x.dataset.half!==campTab); }; show();
+    root.querySelectorAll('[data-camptab]').forEach(b=>b.onclick = ()=>{ campTab = b.dataset.camptab; show(); });
+    const row = go && root.querySelector(`[data-row=${go}]`); if(row){ row.classList.add('here'); row.scrollIntoView({ block:'center' }); } });
 }
 function eggSheet(){
   const E = R.egg; if(E.hatched) return petSheet(E.id);
@@ -10586,8 +10729,8 @@ function eggSheet(){
     <div class="eggbig">${eggArt(112, E.warm)}</div>
     <div class="eggpips" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<i class="${i<E.warm?'on':''}"></i>`).join('')}</div>
     <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
-    <p class="hint" style="margin:0">Finish at least one quest in a day to keep it warm. The days don’t have to be in a row, and missing one never sets it back.</p>
-    <p class="hint" style="margin:0">${E.today ? 'Today is already warm.' : 'Today isn’t warm yet.'}</p>
+    <p class="hint" style="margin:0;text-align:center">${E.today ? 'Today is already warm.' : 'Finish any quest to keep it warm today.'}</p>
+    ${how('A day is warm once you finish at least one quest. The days don’t have to be in a row, and missing one never sets it back.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
 const SHIELD_PX = ['.ooooooooo.','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','.ogrrgrrgo.','.oggrgrggo.','..oggggg o.'.replace(' ',''),'...ogggo...','....ooo....'];
@@ -10599,9 +10742,9 @@ function shieldSheet(){
     <div class="eggbig" style="display:flex;justify-content:center;align-items:center;gap:${S.max>2?10:18}px;width:100%;height:120px">${Array.from({length:S.max},(_,i)=>shieldArtPx(S.max>2?62:77, i>=S.n)).join('')}</div>
     <p style="margin:0;text-align:center"><b>${S.n ? `You have ${S.n} shield${S.n===1?'':'s'}.` : 'No shields right now.'}</b> ${full ? 'That’s the most you can carry.' : `${S.every-S.pts} more medal day${S.every-S.pts===1?'':'s'} for the next one.`}</p>
     ${full ? '' : `<div class="eggpips" role="img" aria-label="${S.pts} of ${S.every} medal days">${Array.from({length:S.every},(_,i)=>`<i class="${i<S.pts?'on':''}"></i>`).join('')}</div>`}
-    <p class="hint" style="margin:0">If you miss a quest with a streak of ${H.guard} days or more, a shield is used by itself at the end of the day. It protects all your streaks that day. They don’t grow, but they don’t end.</p>
-    <p class="hint" style="margin:0">Every ${S.every} days with a bronze, silver or gold medal earn a new shield.</p>
+
     ${last.length ? `<div class="field"><label>Shields used</label><div class="list">${last.map(u=>`<div><span>${esc(niceDate(u.k))}</span><span class="muted" style="font-size:13px;text-align:right">${esc(u.saved.map(x=>x[0]).join(', '))}</span></div>`).join('')}</div></div>` : ''}
+    ${how(`If you miss a quest with a streak of ${H.guard} days or more, a shield is used by itself at the end of the day. It protects all your streaks that day. They don’t grow, but they don’t end.`, `Every ${S.every} days with a bronze, silver or gold medal earn a new shield.`)}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
 // The first time the app is opened after a shield was used, say what it saved.
@@ -10636,17 +10779,17 @@ function petSheet(id){
     ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
     ${got ? loyaltyHTML(p) + allyHTML(p) : ''}
     ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home from the Quests page.'}</p>` : ''}
-    ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span>${label}</button>`).join('')}</div></div>` : ''}
+    ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches dots">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}" aria-label="${label}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span></button>`).join('')}</div></div>` : ''}
     ${got ? `<div class="field" id="f-namebox" hidden><label for="f-petname">Name your ${esc(p.name)}</label><input id="f-petname" maxlength="20" value="${esc(petNick(p))}" placeholder="e.g. Whiskers" autocomplete="off"></div>
-      <div class="btnrow"><button class="btn gold" id="f-name">${petNick(p) ? 'Rename' : 'Name'}</button>${petNick(p) ? `<button class="btn" id="f-unname">Remove name</button>` : ''}</div>` : ''}
-    ${got && !tripFor(p.id) ? `<button class="btn ${isComp?'':'primary'} block" id="f-comp">${isComp ? 'Stop traveling together' : 'Travel together'}</button><p class="hint" style="margin:0">Your traveling companion rests by the campfire on your Quests page.</p>` : ''}
+      <div class="btnrow tight"><button class="btn gold" id="f-name">${petNick(p) ? 'Rename' : 'Name'}</button>${petNick(p) ? `<button class="btn" id="f-unname" hidden>Remove name</button>` : ''}${!tripFor(p.id) ? `<button class="btn ${isComp?'':'primary'}" id="f-comp">${isComp ? 'Stop traveling' : 'Travel together'}</button>` : ''}</div>` : ''}
+    ${got ? how('Your traveling companion rests by the campfire on your Quests page and leads your party against the boss.', 'It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together. More loyalty makes its boss skill stronger.') : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelectorAll('[data-color]').forEach(btn=>btn.onclick = ()=>{ const v = btn.dataset.color; if(v) state.profile.starterColor = v; else delete state.profile.starterColor; save(); R = compute(); render(); petSheet(p.id); });
     const c = root.querySelector('#f-comp'); if(c) c.onclick = ()=>{ setCompanion(isComp ? '' : p.id); save(); closeSheet(); render(); };
     const nb = root.querySelector('#f-name'), box = root.querySelector('#f-namebox'), inp = root.querySelector('#f-petname');
     const setName = v=>{ state.petNames = state.petNames || {}; v = (v||'').trim().slice(0,20); if(v) state.petNames[p.id] = v; else delete state.petNames[p.id]; save(); render(); petSheet(p.id); };
-    if(nb) nb.onclick = ()=>{ if(box.hidden){ box.hidden = false; nb.textContent = 'Save name'; inp.focus(); } else setName(inp.value); };
+    if(nb) nb.onclick = ()=>{ if(box.hidden){ box.hidden = false; nb.textContent = 'Save name'; if(c) c.hidden = true; const u = root.querySelector('#f-unname'); if(u) u.hidden = false; inp.focus(); } else setName(inp.value); };
     if(inp) inp.onkeydown = e=>{ if(e.key==='Enter') setName(inp.value); };
     const un = root.querySelector('#f-unname'); if(un) un.onclick = ()=>setName('');
     const pet = root.querySelector('#f-petpet');
@@ -10658,23 +10801,80 @@ function petSheet(id){
     };
   });
 }
+/* ============ First steps: a small card on the Quests page that shows a new hero around, one step at a time ============ */
+// Nothing is counted here: each step looks at what is already in the save. state.guide.off is the day it was finished or put away.
+function newGuide(){ state.guide = { off:'' }; }
+const GUIDE = [
+  { id:'pick',  done:()=>state.tasks.length>0,                             name:'Pick your first quests', say:'A quest is any habit you want to keep. Two or three is a good start.', act:['ideas','See the quest ideas'] },
+  { id:'tick',  done:()=>Object.keys(state.log).length>0,                  name:'Do one, then tick it',   say:'Ticking a quest earns XP and lights your campfire. Do it in real life first, of course.' },
+  { id:'build', done:()=>state.camp.built.length>0,                        name:'Build something',        say:'Quests earn embers, and embers build your camp. The fire pit is a good first one.', act:['camp','Open your camp'] },
+  { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:'Finish a quest on a second day to warm the egg again. Five warm days and it hatches. They don’t have to be in a row.', act:['egg','Look at the egg'] },
+];
+const guideStep = () => state.guide.off ? null : GUIDE.find(s=>!s.done()) || null;
+// On the very first day, until a first quest is ticked, the oath and the story wait: the quests should be the first thing to see.
+const firstHour = () => !!guideStep() && state.created===R.today && !Object.keys(state.log).length;
+function guideHTML(){
+  const s = guideStep(); if(!s) return ''; const i = GUIDE.indexOf(s), cost = CAMP[0].cost[0], n = Math.max(0, embers()), poor = s.id==='build' && n<cost;
+  return `<section class="guide" aria-label="First steps"><div class="guidetop"><span class="label">First steps</span><span class="guidepips" role="img" aria-label="Step ${i+1} of ${GUIDE.length}">${GUIDE.map((_,j)=>`<i class="${j<i?'on':j===i?'now':''}"></i>`).join('')}</span><button type="button" class="linkbtn" data-act="guide-off">Hide</button></div>
+    <h3>${s.name}</h3><p>${s.say}</p>${poor ? `<div class="lrow"><span class="hint">A few more quests to go</span><span class="num">${fmt(n)} of ${cost} embers</span></div>${bar('guide', n/cost*100, 'goldfill')}` : s.act ? `<button type="button" class="btn primary block" data-act="${s.act[0]}">${s.act[1]}</button>` : ''}</section>`;
+}
+// Once every step is done it stays away, whatever happens to the save later.
+function endGuide(){ if(!state.guide.off && !guideStep()){ state.guide.off = R.today; storeQuietly(); } }
+/* ============ The welcome: three short pages the first time the app is opened ============ */
+// A name, a companion, the first quests. Nothing is saved before the last button, so closing the app halfway starts over.
+const WELCOME_IDEAS = [['exercise','Go for a walk'],['health','Drink enough water'],['intellect','Read'],['pliability','Stretch'],['selfconcept','Journal or reflect'],['hygiene','Tidy up for 10 minutes'],['connection','Check in with someone'],['creativity','Creative practice']];   // all from IDEAS, one for each skill
+const welcomeQuests = () => WELCOME_IDEAS.map(([id,name])=>{ const s = state.skills.find(x=>x.id===id), x = s && IDEAS[id].daily.find(q=>q[0]===name); return x && { s, t:ideaQuest(id, 'daily', x) }; }).filter(Boolean);
+function welcomeSheet(){
+  let page = 0, pet = 'p_cat', name = ''; const L = welcomeQuests(), picked = new Set(), sprite = () => STARTERS.find(x=>x[0]===pet)[1];
+  const P = [
+    { kick:'Hero’s Codex', title:'A new story begins', html:()=>`<p>Do good things in real life and tick them off here. You grow stronger, and so does this little camp.</p>
+      <div class="field"><label for="f-wname">What is our hero called?</label><input id="f-wname" class="bigname" placeholder="Your name" maxlength="40" value="${esc(name)}" autocomplete="off"></div>`, next:'Next' },
+    { kick:'Your first companion', title:'Who travels with you?', html:()=>`<div class="starters">${STARTERS.map(([id,sp,n])=>`<button type="button" class="starter ${id===pet?'sel':''}" data-starter="${id}" aria-pressed="${id===pet}">${sprSVG(sp,{width:96})}<span>${n}</span></button>`).join('')}</div><p>Many more will find you on the way. One of them is still in that egg.</p>`, next:'Next' },
+    { kick:'Your first quests', title:'Where do you start?', html:()=>`<p>Tap two or three you would like to do every day. You can change them any time, and write your own.</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
+  ];
+  const begin = ()=>{
+    state.met = 1; state.profile.name = name.trim().slice(0,40); state.profile.starter = pet; setCompanion(pet);
+    [...picked].sort((a,b)=>a-b).forEach(i=>state.tasks.push(Object.assign({ id:uid('t'), created:todayKey() }, L[i].t)));
+    save(); R = compute(); dataDirty = false; closeSheet(); render(); window.scrollTo(0,0); sfx('level'); };
+  openSheet(`<canvas class="welcomeland" id="f-land" aria-hidden="true"></canvas><div class="welcomepage" id="f-page"></div>
+    <div class="savebar"><button type="button" class="btn" id="f-prev" aria-label="Back">${svg('left')}</button><button class="btn primary" id="f-next"></button><span class="guidepips" id="f-pips" role="img"></span></div>`, root=>{
+    root.classList.add('welcome'); const q = x=>root.querySelector(x), scene = welcomeScene(q('#f-land'), ()=>page>0 ? sprite() : '');
+    const label = ()=>{ q('#f-next').textContent = page<2 ? P[page].next : picked.size ? `Begin with ${picked.size} quest${picked.size===1?'':'s'}` : 'Begin'; };
+    const draw = ()=>{
+      const p = P[page]; q('#f-page').innerHTML = `<div class="label" style="color:var(--gold)">${p.kick}</div><h2>${p.title}</h2>${p.html()}`; q('#f-page').classList.remove('in'); void root.offsetWidth; q('#f-page').classList.add('in');
+      q('#f-prev').hidden = !page; q('#f-pips').innerHTML = P.map((_,i)=>`<i class="${i<page?'on':i===page?'now':''}"></i>`).join(''); q('#f-pips').setAttribute('aria-label', `Page ${page+1} of ${P.length}`); label(); root.scrollTop = 0;
+      const inp = q('#f-wname'); if(inp){ inp.oninput = ()=>{ name = inp.value; }; inp.onkeydown = e=>{ if(e.key==='Enter'){ inp.blur(); go(1); } }; }
+      root.querySelectorAll('[data-starter]').forEach(b=>b.onclick = ()=>{ pet = b.dataset.starter; sfx('tap'); scene.enter(); root.querySelectorAll('[data-starter]').forEach(x=>{ const on = x.dataset.starter===pet; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', on); }); });
+      root.querySelectorAll('[data-first]').forEach(b=>b.onclick = ()=>{ const i = +b.dataset.first; picked.has(i) ? picked.delete(i) : picked.add(i); b.setAttribute('aria-pressed', picked.has(i)); sfx('tap'); label(); }); };
+    const go = n => { if(page+n>2) return begin(); page += n; if(page===1 && n>0) scene.enter(); draw(); };
+    q('#f-next').onclick = ()=>go(1); q('#f-prev').onclick = ()=>go(-1); draw();
+  }, { stay:true });
+}
+// The camp at sunset with its tent and the egg. who() says which companion stands there; enter() lets it walk in.
+function welcomeScene(cv, who){
+  const W = 210, HI = 104, g = cv.getContext('2d'); cv.width = W; cv.height = HI; g.imageSmoothingEnabled = false;
+  const land = Camp.view('wood', W, 17.4, new Date().getMonth()), nest = ITEMS({ id:'nest' }).px, egg = eggPixels(0), born = performance.now(), walk = {}; let last = 0, from = -9;
+  const petFor = id => walk[id] = walk[id] || { model:id, look:petLook({ sprite:id, starter:true }), maxY:modelPixels(id, petLook({ sprite:id, starter:true }), 0).maxY };
+  const draw = t => { const s = (t-born)/1000, id = who(); g.drawImage(land, 0, HI-124); WAR.tentAt(g, 160, HI-16, s);
+    const wob = Math.sin(s*9)*(s%4<.5 ? 1 : 0); for(const [x,y,c] of nest){ g.fillStyle = `rgb(${c})`; g.fillRect(118+x, HI-7+y, 1, 1); } for(const [x,y,c] of egg){ g.fillStyle = c; g.fillRect(Math.round(111+x+wob*(17-y)/17), HI-24+y, 1, 1); }
+    if(id){ const q = STILL.matches ? 1 : Math.min(1, (s-from)/1.3), x = -20+92*q; WAR.walker(g, petFor(id), x, HI-6, s, q<1); } };
+  const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop);
+  return { enter(){ from = (performance.now()-born)/1000; if(STILL.matches) draw(performance.now()); } };
+}
 function condSheet(id){
   const c = id ? state.conditionDefs.find(x=>x.id===id) : {name:'', desc:'', icon:'drop', kind:'bad'};
   let icon = c.icon, kind = c.kind;
   openSheet(`<h2>${id?'Edit condition':'New condition'}</h2>
-    <div class="field"><label for="f-cname">Name</label><input id="f-cname" value="${esc(c.name)}" placeholder="e.g. Inspired" autocomplete="off"></div>
+    <div class="field"><input id="f-cname" class="bigname" value="${esc(c.name)}" placeholder="e.g. Inspired" aria-label="Name of the condition" autocomplete="off"></div>
     <div class="field"><label for="f-cdesc">What it means</label><input id="f-cdesc" value="${esc(c.desc)}" placeholder="e.g. Full of ideas" autocomplete="off"></div>
     <div class="field"><label>Type</label><div class="seg"><button type="button" id="f-bad" aria-pressed="${kind==='bad'}">Negative</button><button type="button" id="f-good" aria-pressed="${kind==='good'}">Positive</button></div></div>
-    <div class="field"><label>Icon</label><div class="icons">${COND_ICONS.map(i=>`<button type="button" data-icon="${i}" aria-label="${i}" aria-pressed="${i===icon}">${svg(i)}</button>`).join('')}</div></div>
-    <p class="hint" id="f-err" style="color:var(--err)" hidden></p>
-    <button class="btn primary block" id="f-save">${id?'Save condition':'Add condition'}</button>
-    ${id ? `<button class="btn danger block" id="f-del">Delete condition</button>` : ''}
-    <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
+    <div class="field"><label>Icon</label><div class="icons six">${COND_ICONS.map(i=>`<button type="button" data-icon="${i}" aria-label="${i}" aria-pressed="${i===icon}">${svg(i)}</button>`).join('')}</div></div>
+    ${id ? `<button type="button" class="linkbtn dangerlink" id="f-del">Delete this condition</button>` : ''}
+    <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p><button class="btn primary" id="f-save">${id?'Save condition':'Add condition'}</button></div>`, root=>{
     const q = x=>root.querySelector(x);
     const sync = ()=>{ q('#f-bad').setAttribute('aria-pressed', kind==='bad'); q('#f-good').setAttribute('aria-pressed', kind==='good'); };
     q('#f-bad').onclick = ()=>{ kind='bad'; sync(); }; q('#f-good').onclick = ()=>{ kind='good'; sync(); };
     wireIcons(root, i=>icon=i);
-    q('#f-cancel').onclick = closeSheet;
     const del = q('#f-del');
     if(del) del.onclick = ()=>{ state.conditionDefs = state.conditionDefs.filter(x=>x.id!==id); for(const k in state.conditions){ state.conditions[k] = state.conditions[k].filter(x=>x!==id); if(!state.conditions[k].length) delete state.conditions[k]; } save(); closeSheet(); render(); };
     q('#f-save').onclick = ()=>{
@@ -10692,14 +10892,14 @@ function exportSheet(){
   openSheet(`<h2>Save backup</h2>
     <p class="hint" style="margin:0">Save the file to the Files app or iCloud Drive, or copy the text and keep it in a note.</p>
     <div class="btnrow"><button class="btn primary" id="f-share">Save file</button><button class="btn gold" id="f-copy">Copy text</button></div>
-    <div class="field"><label for="f-data">Backup text</label><textarea id="f-data" readonly>${esc(data)}</textarea></div>
+    <details class="unfold"><summary><b>See the backup text</b>${svg('right')}</summary><div class="unfolded"><div class="field"><textarea id="f-data" aria-label="Backup text" readonly>${esc(data)}</textarea></div></div></details>
     <p class="hint" id="f-msg" hidden></p>
     <button class="btn block" id="f-cancel">Done</button>`, root=>{
     const msg = t=>{ const m=root.querySelector('#f-msg'); m.textContent=t; m.hidden=false; };
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelector('#f-copy').onclick = ()=>{
-      const ta = root.querySelector('#f-data');
-      (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(()=>msg('Copied. Paste it somewhere safe, like a note.')).catch(()=>{ ta.focus(); ta.select(); msg('Text selected. Use Copy from the menu.'); });
+      const ta = root.querySelector('#f-data'); root.querySelector('details').open = !navigator.clipboard;
+      (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(()=>msg('Copied. Paste it somewhere safe, like a note.')).catch(()=>{ root.querySelector('details').open = true; ta.focus(); ta.select(); msg('Text selected. Use Copy from the menu.'); });
     };
     root.querySelector('#f-share').onclick = async ()=>{
       try{
@@ -10715,12 +10915,13 @@ function importSheet(){
   openSheet(`<h2>Restore backup</h2>
     <p class="hint" style="margin:0">Restoring replaces everything currently in the app with the backup.</p>
     <label class="btn gold block" for="f-file">Choose backup file</label><input type="file" id="f-file" accept="application/json,.json,text/plain" hidden>
-    <div class="field"><label for="f-paste">Or paste backup text</label><textarea id="f-paste" placeholder="{&quot;v&quot;:1, ...}"></textarea></div>
+    <details class="unfold"><summary><b>Or paste backup text</b>${svg('right')}</summary><div class="unfolded"><div class="field"><textarea id="f-paste" aria-label="Backup text" placeholder="{&quot;v&quot;:1, ...}"></textarea></div></div></details>
+    <p class="hint" id="f-msg" style="margin:0;color:var(--gold)" hidden></p>
     <p class="hint" id="f-err" style="color:var(--err)" hidden></p>
     <button class="btn primary block" id="f-go">Restore</button>
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
-    root.querySelector('#f-file').onchange = e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ root.querySelector('#f-paste').value=t; }); };
+    root.querySelector('#f-file').onchange = e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ root.querySelector('#f-paste').value=t; const m = root.querySelector('#f-msg'); m.textContent = `${f.name} is ready. Tap Restore to use it.`; m.hidden = false; }); };
     root.querySelector('#f-go').onclick = ()=>{
       const err = root.querySelector('#f-err');
       try{
@@ -10735,7 +10936,7 @@ function importSheet(){
 }
 function copyDamaged(){ const t = damagedSave(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Copied','Paste it into a note to keep it.','shield')).catch(()=>toast('Not copied','This browser blocked copying.','shield')); }
 function loadIssueSheet(after){
-  const day = loadIssue.restored; loadIssue = null;
+  const day = loadIssue.restored, go = ()=>{ closeSheet(); if(after) after(); }; loadIssue = null;
   openSheet(`<div class="label" style="color:var(--gold)">Save problem</div><h2>${day ? 'Your codex was restored' : 'Your save couldn\u2019t be read'}</h2>
     <p style="margin:0">${day ? `The save on this device was damaged, so the app went back to its own copy from <b>${esc(niceDate(day))}</b>. Anything you logged after that copy may be missing.` : 'The save on this device was damaged and there was no earlier copy to use. If you have a backup, restore it now.'}</p>
     <p class="hint" style="margin:0">The damaged save hasn\u2019t been deleted. You can copy it here or later from Settings.</p>
@@ -10744,8 +10945,8 @@ function loadIssueSheet(after){
     <button class="btn block" id="f-cancel">Continue</button>`, root=>{
     root.querySelector('#f-copydmg').onclick = copyDamaged;
     const r = root.querySelector('#f-restore'); if(r) r.onclick = importSheet;
-    root.querySelector('#f-cancel').onclick = ()=>{ closeSheet(); if(after) after(); };
-  });
+    root.querySelector('#f-cancel').onclick = go;
+  }, { leave:go });
 }
 // The save is fine to read but this version can't use it. Nothing is overwritten, and a fixed version opens it again.
 function rescueScreen(){
@@ -10758,7 +10959,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newRecaps();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newRecaps(); newGuide();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
@@ -10770,19 +10971,6 @@ function resetSheet(){
     root.querySelector('#f-yes').onclick = ()=>{ resetProgress(); save(); R = compute(); dataDirty = false; viewDate = R.today; closeSheet(); render(); };
   });
 }
-function welcomeSheet(){
-  let pick = 'p_cat';
-  openSheet(`<div class="label" style="color:var(--gold)">A new codex opens</div><h2>Who is our hero?</h2>
-    <p class="hint" style="margin:0">Check off quests to earn XP. Every quest trains a skill, every skill builds an ability, and all of it levels up your character. There’s an egg by your campfire too. Keep it warm.</p>
-    <div class="field"><label for="f-wname">Your name</label><input id="f-wname" placeholder="Name" autocomplete="off"></div>
-    <div class="field"><label>Choose your first companion</label>
-      <div class="starters">${STARTERS.map(([id,sprite,name])=>`<button type="button" class="starter ${id===pick?'sel':''}" data-starter="${id}" aria-pressed="${id===pick}">${sprSVG(sprite,{width:80})}<span>${name}</span></button>`).join('')}</div></div>
-    <button class="btn primary block" id="f-begin">Begin</button>`, root=>{
-    root.querySelectorAll('[data-starter]').forEach(btn=>btn.onclick = ()=>{ pick = btn.dataset.starter; root.querySelectorAll('[data-starter]').forEach(x=>{ const on = x.dataset.starter===pick; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', on); }); });
-    root.querySelector('#f-begin').onclick = ()=>{ state.met = 1; state.profile.name = root.querySelector('#f-wname').value.trim().slice(0,40); state.profile.starter = pick; setCompanion(pick); save(); R = compute(); closeSheet(); render(); };
-  });
-}
-
 /* ============ Events ============ */
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
@@ -10803,6 +10991,7 @@ document.addEventListener('click', e=>{
   else if(a==='hearth'){ state.settings = Object.assign({}, state.settings, { hearth: !hearthOn() }); save(); render(); sfx('tap'); }
   else if(a==='log-amt'){ logSheet(id, viewDate); }
   else if(a==='cond'){ const on = state.conditions[viewDate] || []; const i = on.indexOf(id); if(i>=0) on.splice(i,1); else on.push(id); if(on.length) state.conditions[viewDate] = on; else delete state.conditions[viewDate]; condOpen = true; save(); render(); }
+  else if(a==='guide-off'){ state.guide.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='gather') gather();
   else if(a==='camp') campSheet();
   else if(a==='boss') openBoss();
@@ -10915,7 +11104,7 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
 

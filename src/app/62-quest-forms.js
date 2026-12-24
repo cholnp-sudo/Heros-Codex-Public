@@ -1,11 +1,4 @@
-/* ============ Sheets ============ */
-function openSheet(html, onMount){
-  closeSheet();
-  const bd = document.createElement('div'); bd.className='backdrop'; bd.id='sheet';
-  bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
-  bd.addEventListener('click', e=>{ if(e.target===bd) closeSheet(); });
-  document.body.appendChild(bd); if(onMount) onMount(bd.firstChild);
-}
+/* ============ Quest and skill forms ============ */
 const topTier = t => Math.max(...t.tiers.map(x=>x.amt));
 function setAmount(k, id, n){ const A = state.amounts = state.amounts || {}; const e = A[k] = A[k] || {}; if(n > 0) e[id] = n; else delete e[id]; if(!Object.keys(e).length) delete A[k]; }
 function logSheet(id, k){
@@ -28,10 +21,6 @@ function logSheet(id, k){
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
   });
 }
-function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
-
-function iconPicker(sel){ return `<div class="icons" id="f-icons">${SKILL_ICONS.map(i=>`<button type="button" data-icon="${i}" aria-label="${i}" aria-pressed="${i===sel}">${svg(i)}</button>`).join('')}</div>`; }
-function wireIcons(root, cb){ root.querySelectorAll('[data-icon]').forEach(b=>b.addEventListener('click',()=>{ root.querySelectorAll('[data-icon]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); cb(b.dataset.icon); })); }
 
 // ---- Permanent deletion (asks first; removes the XP too) ----
 const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{}).xp||0), 0);
@@ -66,52 +55,50 @@ function confirmDelete(title, body, onYes){
     root.querySelector('#f-yes').onclick = ()=>{ closeSheet(); mutate(onYes); };
   });
 }
-function abilitySelect(id, sel){ return `<select id="${id}">${ABILITIES.map(([ab,n])=>`<option value="${ab}" ${ab===sel?'selected':''}>${n} (${ab})</option>`).join('')}</select>`; }
 function taskSheet(id, preset){
   const t = id ? state.tasks.find(x=>x.id===id) : {name:'', skill: state.skills[0] ? state.skills[0].id : '__new', type:'once', xp: preset==='side' ? 50 : 30, cadence: preset==='daily' ? undefined : preset};
   let size = t.size || '', type = t.type==='once' ? 'once' : 'tiers', icon = 'star', cadence = isSide(t) ? 'side' : isWeekly(t) ? 'weekly' : 'daily'; const on = new Set(t.days || WEEK);
   const tiers = t.type==='tiers' ? t.tiers.map(x=>({...x})) : TIME_TIERS();
   const unit = t.type==='tiers' ? t.unit : 'min';
-  const opts = state.skills.map(s=>`<option value="${s.id}" ${s.id===t.skill?'selected':''}>${esc(s.name)} · ${ABILITY_NAME[s.ability]}</option>`).join('') + `<option value="__new" ${!state.skills.length?'selected':''}>+ New skill…</option>`;
-  const custom = !UNIT_PRESETS.some(x=>x[0]===unit);
-  const tierRow = i => `<div class="tierrow"><span class="label f-tlab">Bubble ${i+1}</span><input class="f-tn" id="f-tn${i}" maxlength="24" value="${esc(tiers[i]&&tiers[i].name||'')}" aria-label="Bubble ${i+1} name" placeholder="Name">
-      <input id="f-amt${i}" type="number" inputmode="numeric" min="1" value="${tiers[i]?tiers[i].amt:''}" aria-label="Bubble ${i+1} amount" placeholder="Amount">
+  const custom = !UNIT_PRESETS.some(x=>x[0]===unit), side = preset==='side' || isSide(t), customLog = t.logUnit && !UNIT_PRESETS.some(x=>x[0]===t.logUnit);
+  let skill = id ? t.skill : state.skills.length ? '' : '__new', times = perWeek(t), newAb = 'DEX';   // a new quest asks for its skill, so it never trains the wrong one by accident
+  const bubble = i => `<div class="bub"><input class="f-tn" id="f-tn${i}" maxlength="24" value="${esc(tiers[i]&&tiers[i].name||'')}" aria-label="Bubble ${i+1} name" placeholder="Name">
+      <input id="f-amt${i}" type="number" inputmode="numeric" min="1" value="${tiers[i]?tiers[i].amt:''}" aria-label="Bubble ${i+1} amount" placeholder="${i===2?'None':'Amount'}">
       <output id="f-xp${i}" class="num" aria-label="Bubble ${i+1} XP"></output></div>`;
-  openSheet(`<h2>${id ? (isSide(t)?'Edit side quest':'Edit quest') : (preset==='side'?'New side quest':preset==='weekly'?'New weekly quest':preset==='daily'?'New daily quest':'New quest')}</h2>
-    <div class="field"><label for="f-tname">Quest</label><input id="f-tname" value="${esc(t.name)}" placeholder="${(preset==='side'||isSide(t)) ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" autocomplete="off">${id ? '' : `<button type="button" class="linkbtn ideaslink" data-act="ideas" data-id="${preset||'daily'}">Browse quest ideas</button>`}</div>
-    <div class="field"><label for="f-tskill">Skill it trains</label><select id="f-tskill">${opts}</select></div>
-    <div id="f-newskill-wrap" hidden style="display:flex;flex-direction:column;gap:10px">
-      <div class="field"><label for="f-newskill">New skill name</label><input id="f-newskill" placeholder="e.g. Yoga" autocomplete="off"></div>
-      <div class="field"><label for="f-newab">Ability</label>${abilitySelect('f-newab','DEX')}</div>
-      <div class="field"><label>Icon</label>${iconPicker(icon)}</div></div>
-    <div class="field"><label>How often</label><div class="seg seg3"><button type="button" id="f-daily">Daily</button><button type="button" id="f-weekly">Weekly</button><button type="button" id="f-side">Side quest</button></div>
+  openSheet(`<h2>${id ? (side?'Edit side quest':'Edit quest') : (side?'New side quest':preset==='weekly'?'New weekly quest':preset==='daily'?'New daily quest':'New quest')}</h2>
+    <div class="field"><input id="f-tname" class="bigname" value="${esc(t.name)}" placeholder="${side ? 'e.g. Fix the leaky faucet' : 'e.g. Stretch'}" aria-label="Name of the quest" autocomplete="off">${id ? '' : `<button type="button" class="linkbtn ideaslink" data-act="ideas" data-id="${preset||'daily'}">Or pick one from the ideas</button>`}</div>
+    <details class="unfold" id="f-skill"><summary></summary><div class="unfolded">
+      <div class="skillpick">${state.skills.map(s=>`<button type="button" data-skillpick="${esc(s.id)}" style="${abVar(s.ability)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(s.name)}</b><small>${ABILITY_NAME[s.ability]}</small></button>`).join('')}<button type="button" data-skillpick="__new" style="--abr:217,173,85"><span class="sigil plus">+</span><b>New skill</b></button></div>
+      <div id="f-newskill-wrap" class="subform" hidden>
+        <div class="field"><label for="f-newskill">Its name</label><input id="f-newskill" placeholder="e.g. Yoga" autocomplete="off"></div>
+        <div class="field"><label>Ability it builds</label>${abilityPicker(newAb)}</div>
+        <div class="field"><label>Icon</label>${iconPicker(icon)}</div></div></div></details>
+    <div class="field"><div class="seg seg3" role="group" aria-label="How often"><button type="button" id="f-daily">Daily</button><button type="button" id="f-weekly">Weekly</button><button type="button" id="f-side">Side quest</button></div>
       <span class="hint" id="f-cad-hint"></span></div>
-    <div class="field" id="f-days-wrap"><label>Which days</label><div class="seg seg7">${WEEK.map(d=>`<button type="button" data-wd="${d}" aria-label="${DAY_NAMES[d]}">${DAY_NAMES[d][0]}</button>`).join('')}</div>
-      <span class="hint" id="f-days-hint"></span></div>
-    <div class="field" id="f-pw-wrap"><label for="f-pw">Times per week</label><select id="f-pw">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===perWeek(t)?'selected':''}>${n} time${n>1?'s':''} a week</option>`).join('')}</select>
-      <span class="hint">How often you plan to do it. The app uses this to balance your leveling.</span></div>
-    <label class="checkrow" id="f-rep-wrap"><input type="checkbox" id="f-rep" ${t.repeat?'checked':''}> <span>Repeatable<br><span class="hint">Stays on your side quest board after you complete it, so you can do it again any day. There\u2019s still no schedule.</span></span></label>
-    <label class="checkrow" id="f-ex-wrap"><input type="checkbox" id="f-ex" ${t.oneOf==='exercise'?'checked':''}> <span>Counts as exercise<br><span class="hint">Only one exercise a day counts toward day medals. Extra ones still earn XP.</span></span></label>
-    <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once" aria-pressed="${type==='once'}">Checkbox</button><button type="button" id="f-tiers" aria-pressed="${type==='tiers'}">Bubbles</button></div></div>
-    <label class="checkrow" id="f-log-wrap"><input type="checkbox" id="f-log" ${t.log?'checked':''}> <span>Log how much you did<br><span class="hint" id="f-log-hint"></span></span></label>
-    <div id="f-log-unit-wrap"><div class="field"><label for="f-lunit">Log it in</label><select id="f-lunit">${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===(t.logUnit||'miles')?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${t.logUnit && !UNIT_PRESETS.some(x=>x[0]===t.logUnit)?'selected':''}>Custom…</option></select></div>
-      <div class="field" id="f-lcunit-wrap"><label for="f-lcunit">Custom unit</label><input id="f-lcunit" maxlength="20" value="${t.logUnit && !UNIT_PRESETS.some(x=>x[0]===t.logUnit)?esc(t.logUnit):''}" placeholder="e.g. laps, songs" autocomplete="off"></div></div>
-    <div id="f-tiers-wrap" style="display:flex;flex-direction:column;gap:10px">
-      <div class="field"><label for="f-unit">Measured in</label><select id="f-unit">
-        ${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===unit?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${custom?'selected':''}>Custom…</option></select></div>
-      <div class="field" id="f-cunit-wrap"><label for="f-cunit">Custom unit</label><input id="f-cunit" maxlength="20" value="${custom?esc(unit):''}" placeholder="e.g. brushes, glasses, chapters" autocomplete="off">
-        <span class="hint">Give each bubble a name if you like, such as Morning and Night. Tapping a bubble also counts the smaller ones before it.</span></div>
-      <div class="tierhead"><span class="label" id="f-tnhead"></span><span class="label">Amount</span><span class="label">XP</span></div>
-      ${[0,1,2].map(tierRow).join('')}
-      <span class="hint">Tap a bubble to log it, tap it again to clear it. The biggest bubble is the most XP the quest gives in a day. Leave bubble 3 empty if you only want two.</span>
-    </div>
-    <div class="field" id="f-size-wrap"><label>How big is it?</label><div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
-    <div class="worth"><span class="hint" id="f-worth-hint"></span><b class="num" id="f-worth"></b></div>
-    <p class="hint" id="f-err" style="color:var(--err)" hidden></p>
-    <button class="btn primary block" id="f-save">${id?'Save quest':'Add quest'}</button>
-    ${id ? `<button class="btn danger block" id="f-del">Delete ${isSide(t)?'side quest':'quest'}</button>` : ''}
-    ${id && (!isSide(t) || t.repeat) ? `<button class="btn ${t.retired?'gold':'danger'} block" id="f-retire">${t.retired?'Bring back this quest':'Retire this quest'}</button><p class="hint" style="margin:0">Retiring hides a quest from your daily list. The XP you already earned from it stays.</p>`:''}
-    <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
+    <div class="field" id="f-days-wrap">${lrow('Which days','f-days-note')}<div class="seg seg7">${WEEK.map(d=>`<button type="button" data-wd="${d}" aria-label="${DAY_NAMES[d]}">${DAY_NAMES[d][0]}</button>`).join('')}</div>
+      <span class="hint" id="f-days-hint">Resting on the other days never breaks a streak.</span></div>
+    <div class="field" id="f-pw-wrap">${lrow('Times a week','f-pw-note')}<div class="seg seg7">${[1,2,3,4,5,6,7].map(n=>`<button type="button" data-pw="${n}">${n}</button>`).join('')}</div></div>
+    ${switchRow('f-rep', t.repeat, 'Repeatable', 'It stays on your board, so you can do it again any day.')}
+    <div class="field" id="f-size-wrap">${lrow('How big is it?','f-size-note')}<div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
+    <details class="unfold" id="f-more" ${type==='tiers'?'open':''}><summary><b>More options</b><span id="f-more-note"></span>${svg('right')}</summary><div class="unfolded subform">
+      <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once">Checkbox</button><button type="button" id="f-tiers">Bubbles</button></div>
+        <span class="hint" id="f-type-hint"></span></div>
+      <div id="f-tiers-wrap" class="subform">
+        <div class="field"><label for="f-unit">Measured in</label><select id="f-unit">
+          ${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===unit?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${custom?'selected':''}>Custom…</option></select></div>
+        <div class="field" id="f-cunit-wrap"><input id="f-cunit" maxlength="20" value="${custom?esc(unit):''}" placeholder="e.g. brushes, glasses, chapters" aria-label="Custom unit" autocomplete="off">
+          <span class="hint">You can name each bubble, such as Morning and Night.</span></div>
+        <div class="bubs">${[0,1,2].map(bubble).join('')}</div>
+      </div>
+      ${switchRow('f-ex', t.oneOf==='exercise', 'Counts as exercise', 'One exercise a day counts toward your medals. Extra ones still earn XP.')}
+      ${switchRow('f-log', t.log, 'Log how much you did', '', 'f-log-hint')}
+      <div id="f-log-unit-wrap"><div class="field"><label for="f-lunit">Log it in</label><select id="f-lunit">${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===(t.logUnit||'miles')?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${customLog?'selected':''}>Custom…</option></select></div>
+        <div class="field" id="f-lcunit-wrap"><input id="f-lcunit" maxlength="20" value="${customLog?esc(t.logUnit):''}" placeholder="e.g. laps, songs" aria-label="Custom unit" autocomplete="off"></div></div>
+    </div></details>
+    ${id ? `<details class="unfold"><summary><b>${side && !t.repeat ? 'Delete' : t.retired ? 'Bring back or delete' : 'Retire or delete'}</b>${svg('right')}</summary><div class="unfolded subform">
+      ${!side || t.repeat ? `<p class="hint">${t.retired ? 'It is retired: hidden from your list, with its XP kept.' : 'Retiring hides a quest from your list and keeps the XP it earned. Deleting takes that XP away.'}</p>` : ''}
+      <div class="btnrow">${!side || t.repeat ? `<button class="btn gold" id="f-retire">${t.retired?'Bring back':'Retire'}</button>` : ''}<button class="btn danger" id="f-del">Delete</button></div></div></details>` : ''}
+    <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p><span class="worthy"><b class="num" id="f-worth"></b></span><button class="btn primary" id="f-save">${id?'Save quest':'Add quest'}</button></div>`, root=>{
     const q = x=>root.querySelector(x);
     // The quest as filled in so far, and what the app says it is worth.
     const unitNow = ()=> q('#f-unit').value==='__custom' ? q('#f-cunit').value.trim().replace(/\s+/g,' ').slice(0,20) : q('#f-unit').value;
@@ -123,9 +110,10 @@ function taskSheet(id, preset){
       if(type==='tiers'){ const A = amounts(); if(A.length) balancedTiers(Object.assign(d, {tiers:A})).forEach(x=>{ q('#f-xp'+x.i).textContent = x.xp; xp = Math.max(xp, x.xp); }); }
       else xp = balanced(d).xp;
       q('#f-size-wrap').hidden = timed;
+      q('#f-type-hint').textContent = type==='once' ? 'Done or not done.' : timed ? 'Each amount earns what its time is worth.' : 'More done, more XP. The biggest one is the most it gives in a day.';
       root.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.size===sz));
-      q('#f-worth').textContent = xp ? `${type==='tiers'?'Up to ':''}${xp} XP` : '';
-      q('#f-worth-hint').textContent = timed ? 'Worked out from how long each amount takes.' : (one ? SIDE_HINT : SIZE_HINT)[sz] + (size ? '' : ' The app picked this. Tap another if it’s off.');
+      q('#f-worth').innerHTML = xp ? `${type==='tiers'?'<small>up to</small> ':''}${xp} <small>XP</small>` : '';
+      q('#f-size-note').textContent = (one ? SIDE_HINT : SIZE_HINT)[sz].replace(/\.$/,'');
     };
     root.querySelectorAll('[data-size]').forEach(b=>b.onclick = ()=>{ size = b.dataset.size; worth(); });
     ['#f-tname','#f-cunit','#f-amt0','#f-amt1','#f-amt2'].forEach(x=>q(x).addEventListener('input', ()=>worth()));
@@ -137,11 +125,12 @@ function taskSheet(id, preset){
       q('#f-tiers-wrap').hidden = type!=='tiers';
       q('#f-log-unit-wrap').hidden = !(type==='once' && q('#f-log').checked);
       q('#f-lcunit-wrap').hidden = q('#f-lunit').value!=='__custom';
-      q('#f-log-hint').textContent = type==='once' ? 'When you check it off, a pop-up asks how much (like miles run). It goes in your Tome of Records; the XP stays the same.'
-        : 'When you tap the top bubble, a pop-up asks how much you really did (like 45 when the top bubble is 30). The XP stays capped at the top bubble.';
-      { const cu = q('#f-unit').value==='__custom'; q('#f-cunit-wrap').hidden = !cu; q('#f-tnhead').textContent = cu ? 'Name' : '';
-        root.querySelectorAll('.f-tn').forEach(x=>x.hidden=!cu); root.querySelectorAll('.f-tlab').forEach(x=>x.hidden=cu); }
-      q('#f-newskill-wrap').hidden = q('#f-tskill').value !== '__new';
+      q('#f-log-hint').textContent = type==='once' ? 'Asks for a number when you tick it, for your Tome of Records.' : 'Asks how much you really did when you tap the top bubble, for your Tome of Records.';
+      { const cu = q('#f-unit').value==='__custom'; q('#f-cunit-wrap').hidden = !cu; root.querySelectorAll('.f-tn').forEach(x=>x.hidden=!cu); }
+      { const s = state.skills.find(x=>x.id===skill), fresh = skill==='__new'; q('#f-newskill-wrap').hidden = !fresh;
+        root.querySelectorAll('[data-skillpick]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.skillpick===skill));
+        q('#f-skill').style.cssText = s ? abVar(s.ability) : fresh ? abVar(newAb) : '--abr:217,173,85'; q('#f-skill').classList.toggle('chosen', !!s);
+        q('#f-skill>summary').innerHTML = `<span class="sigil ${s||fresh?'':'plus'}">${s ? svg(s.icon) : fresh ? svg(icon) : '?'}</span><b>${s ? esc(s.name) : fresh ? 'New skill' : 'Choose a skill'}</b><span>${s ? ABILITY_NAME[s.ability] : fresh ? ABILITY_NAME[newAb] : 'What it trains'}</span>${svg('right')}`; }
       q('#f-daily').setAttribute('aria-pressed', cadence==='daily');
       q('#f-weekly').setAttribute('aria-pressed', cadence==='weekly');
       q('#f-side').setAttribute('aria-pressed', cadence==='side');
@@ -150,11 +139,13 @@ function taskSheet(id, preset){
       q('#f-pw-wrap').hidden = cadence!=='weekly';
       q('#f-days-wrap').hidden = cadence!=='daily';
       root.querySelectorAll('[data-wd]').forEach(b=>b.setAttribute('aria-pressed', on.has(+b.dataset.wd)));
-      q('#f-days-hint').textContent = on.size===7 ? 'Every day. Tap a day to turn it off.' : !on.size ? 'Pick at least one day.' : `${daysLabel([...on])}. It rests on the other days, and resting never breaks a streak. If the day doesn’t matter, use Weekly.`;
+      q('#f-days-note').textContent = on.size===7 ? 'Every day' : !on.size ? 'Pick at least one' : daysLabel([...on]);
+      q('#f-days-hint').hidden = on.size===7 || !on.size;
+      root.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.pw===times)); q('#f-pw-note').textContent = 'Roughly how often';
       if(cadence==='side' && type!=='once'){ type='once'; return sync(); }
       q('#f-type-wrap').hidden = cadence==='side';
-      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Shows every day under Weekly Quests. Earns XP once a day but never counts toward day medals.'
-        : cadence==='side' ? 'No schedule: complete it whenever you like for XP. It never counts toward day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. It earns XP, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-more-note').textContent = [type==='tiers' && 'Bubbles', cadence==='daily' && q('#f-ex').checked && 'Exercise', q('#f-log').checked && 'Logs'].filter(Boolean).join(' · ');
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };
     root.querySelectorAll('[data-wd]').forEach(b=>b.onclick = ()=>{ const d = +b.dataset.wd; on.has(d) ? on.delete(d) : on.add(d); sync(); });
@@ -165,20 +156,21 @@ function taskSheet(id, preset){
     q('#f-weekly').onclick = ()=>{ cadence='weekly'; sync(); };
     q('#f-once').onclick = ()=>{ type='once'; sync(); };
     q('#f-tiers').onclick = ()=>{ type='tiers'; sync(); };
-    q('#f-tskill').onchange = sync;
+    q('#f-ex').onchange = sync; root.querySelectorAll('[data-pw]').forEach(b=>b.onclick = ()=>{ times = +b.dataset.pw; sync(); });
+    root.querySelectorAll('[data-skillpick]').forEach(b=>b.onclick = ()=>{ skill = b.dataset.skillpick; q('#f-err').hidden = true; sync(); if(skill!=='__new') q('#f-skill').open = false; });
+    wireAbility(root, ab=>{ newAb = ab; sync(); });
     let touched = !!id; [0,1,2].forEach(i=>q('#f-amt'+i).addEventListener('input', ()=>{ touched = true; }));
     q('#f-unit').onchange = ()=>{ const u = q('#f-unit').value, def = unitMinutes('miles', q('#f-tname').value)===4 && { miles:[10,20,40], km:[15,30,60] }[u] || TIER_AMOUNTS[u]; if(def && !touched) def.forEach((n,i)=>q('#f-amt'+i).value = n); sync(); };
     q('#f-log').onchange = sync; q('#f-lunit').onchange = sync;
-    wireIcons(root, i=>icon=i);
-    q('#f-cancel').onclick = closeSheet;
+    wireIcons(root, i=>{ icon = i; sync(); });
     const ret = q('#f-retire');
     if(ret) ret.onclick = ()=>{ mutate(()=>{ t.retired = t.retired ? '' : todayKey(); if(!t.retired) delete t.retired; }); closeSheet(); };
     q('#f-save').onclick = ()=>{
       const err = q('#f-err'), fail = m=>{ err.textContent=m; err.hidden=false; };
       const name = q('#f-tname').value.trim();
-      let skill = q('#f-tskill').value;
       const newName = q('#f-newskill').value.trim();
       if(!name) return fail('Give the quest a name.');
+      if(!skill){ q('#f-skill').open = true; q('#f-skill').scrollIntoView({ block:'nearest' }); return fail('Choose the skill it trains.'); }
       if(cadence==='daily' && !on.size) return fail('Pick at least one day for this quest.');
       if(skill==='__new' && !newName) return fail('Name the new skill.');
       let fields;
@@ -194,8 +186,8 @@ function taskSheet(id, preset){
         fields = {type:'tiers', unit:unitV, tiers:list}; if(q('#f-log').checked) fields.log = true;
       }
       mutate(()=>{
-        if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:q('#f-newab').value, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
-        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: +q('#f-pw').value} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
+        if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:newAb, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
+        Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {});
         Object.assign(fields, balanced(Object.assign({name}, fields)));
         if(id){ const snap = x=>JSON.stringify({type:x.type, xp:x.xp, unit:x.unit, tiers:x.tiers, target:x.target, perWeek:x.perWeek, days:x.days||null}); const before = snap(t), old = {type:t.type, xp:t.xp, unit:t.unit, tiers:t.tiers, target:t.target, perWeek:t.perWeek, days:t.days||null};
           ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
@@ -212,27 +204,24 @@ function skillSheet(id){
   const askDeleteSkill = ()=>{ const n = state.tasks.filter(x=>x.skill===id).length, xp = (R.skills[id]||{}).total||0;
     confirmDelete(`Delete ${s.name}?`, `This permanently deletes the skill, its <b>${n} quest${n===1?'':'s'}</b> and <b>all ${fmt(xp)} XP</b> they have earned, along with this skill\u2019s companions and achievements. Your ability and character levels may go down.`, ()=>purgeSkill(id)); };
   const s = id ? state.skills.find(x=>x.id===id) : {name:'', icon:'star', ability:'STR', titles:[]};
-  let icon = s.icon;
+  let icon = s.icon, ability = s.ability;
   const [a,b] = s.titles||[];
   openSheet(`<h2>${id?'Edit skill':'New skill'}</h2>
-    <div class="field"><label for="f-sname">Skill name</label><input id="f-sname" value="${esc(s.name)}" placeholder="e.g. Cooking" autocomplete="off"></div>
-    <div class="field"><label for="f-sab">Ability</label>${abilitySelect('f-sab', s.ability)}</div>
+    <div class="field"><input id="f-sname" class="bigname" value="${esc(s.name)}" placeholder="e.g. Cooking" aria-label="Name of the skill" autocomplete="off"></div>
+    <div class="field"><label>Ability it builds</label>${abilityPicker(ability)}</div>
     <div class="field"><label>Icon</label>${iconPicker(icon)}</div>
-    <div class="field"><label for="f-t5">Title at skill level 5</label><input id="f-t5" value="${esc(a||'')}" placeholder="e.g. Hearth Cook" autocomplete="off"></div>
-    <div class="field"><label for="f-t10">Title at skill level 10</label><input id="f-t10" value="${esc(b||'')}" placeholder="e.g. Master Chef" autocomplete="off"></div>
-    <p class="hint" id="f-err" style="color:var(--err)" hidden></p>
-    <button class="btn primary block" id="f-save">${id?'Save skill':'Add skill'}</button>
-    ${id ? `<button class="btn danger block" id="f-sdel">Delete skill</button>` : ''}
-    <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
-    wireIcons(root, i=>icon=i);
-    root.querySelector('#f-cancel').onclick = closeSheet;
+    <details class="unfold"><summary><b>Titles you earn</b><span>${esc([a,b].filter(Boolean).join(', ')) || 'Optional'}</span>${svg('right')}</summary><div class="unfolded subform">
+      <div class="field"><label for="f-t5">At skill level 5</label><input id="f-t5" value="${esc(a||'')}" placeholder="e.g. Hearth Cook" autocomplete="off"></div>
+      <div class="field"><label for="f-t10">At skill level 10</label><input id="f-t10" value="${esc(b||'')}" placeholder="e.g. Master Chef" autocomplete="off"></div></div></details>
+    ${id ? `<button type="button" class="linkbtn dangerlink" id="f-sdel">Delete this skill</button>` : ''}
+    <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p><button class="btn primary" id="f-save">${id?'Save skill':'Add skill'}</button></div>`, root=>{
+    wireIcons(root, i=>icon=i); wireAbility(root, x=>ability=x);
     const sdel = root.querySelector('#f-sdel');
     if(sdel) sdel.onclick = ()=>{ askDeleteSkill(); };
     root.querySelector('#f-save').onclick = ()=>{
       const name = root.querySelector('#f-sname').value.trim();
       if(!name){ const e=root.querySelector('#f-err'); e.textContent='Give the skill a name.'; e.hidden=false; return; }
       const titles = [root.querySelector('#f-t5').value.trim(), root.querySelector('#f-t10').value.trim()].filter(Boolean);
-      const ability = root.querySelector('#f-sab').value;
       mutate(()=>{
         if(id){ const renamed = name !== s.name; Object.assign(s,{name,icon,ability,titles});
           if(renamed && Array.isArray(s.pets)) s.pets.forEach((pt,i)=>{ if(pt.auto){ pt.name = petNameFor(pt.sprite, name, i); pt.desc = TIER_TEXT[i](CREATURES[pt.sprite]||'companion', name); } }); }

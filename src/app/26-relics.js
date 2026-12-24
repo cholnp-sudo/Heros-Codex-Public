@@ -120,19 +120,22 @@ function gearBannerHTML(){
 function whereOre(id){
   const at = state.trail.at, L = BOSSES.filter(b=>famOf(b)===id && !R.boss.wins[b.id]), near = foundStops().filter(p=>L.some(b=>b.place===p.id)).sort((a,b)=>(b.id===at)-(a.id===at)).slice(0,2).map(p=>inText(p.id));
   return near.length ? `Bosses in ${near.join(' and ')} leave it.` : 'Bosses further along the trail leave it.'; }
+let gearOpen = '';   // the piece you opened last
 function relicSheet(){
   const n = Math.max(0, embers()), forge = campLv('forge')>0, made = forged().length;
+  const first = readyToForge(), open = gearOpen || (first ? first.id : '');
   openSheet(`<div class="label" style="color:var(--gold)">At the forge</div><h2>Relic gear</h2>
-    <div class="gearstand">${findArt(gearStand(), 168)}</div>
-    <p class="hint" style="margin:0">Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.</p>
+    <div class="gearstand">${findArt(gearStand(), 120)}</div>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
     ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
-    <div class="camplist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
-      return `<div class="camprow gearrow ${l?'own':''}"><div>${gearArt(g.id, 56, l)}</div><div class="cm"><b>${g.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
-        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${whereOre(g.id)}</p>`}` : ''}</div>
-        ${need ? `<button class="btn ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'}<small><i class="ember"></i>${fmt(cost)}</small></button>` : `<span class="maxed">Masterwork</span>`}</div>`; }).join('')}</div>
-    ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button><p class="hint" style="margin:0;text-align:center">Your gear helps either way.</p>` : ''}
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{
+    <div class="gearlist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
+      return `<details class="unfold gearrow ${ok?'ready':''}" data-gear="${g.id}" ${g.id===open?'open':''}><summary>${gearArt(g.id, 48, l)}<b>${g.name}<i class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</i></b><span class="${ok || !need ? 'on' : ''}">${ok ? l ? 'Can improve' : 'Can be forged' : !need ? 'Masterwork' : have<need ? `${have} of ${need} ${g.ore.toLowerCase()}` : forge ? 'Needs embers' : 'Needs a forge'}</span>${svg('right')}</summary><div class="unfolded subform">
+        <div class="gearsay">${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p>` : ''}</div>
+        ${need ? `<p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b>${have>=need ? '' : `<br>${whereOre(g.id)}`}</span></p>
+        <button class="btn block ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'} <i class="ember"></i>${fmt(cost)}</button>` : ''}</div></details>`; }).join('')}</div>
+    ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', made ? 'The stand by the fire is only for show. Your gear helps either way.' : '')}
+    ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button>` : ''}
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));
     const s = root.querySelector('#f-stand'); if(s) s.onclick = ()=>{ const G = state.gear; G.away = !G.away; save(); dataDirty = false; render(); s.textContent = G.away ? 'Set the stand by the fire' : 'Put the stand away'; s.setAttribute('aria-pressed', !G.away); };
   });

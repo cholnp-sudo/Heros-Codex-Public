@@ -1,0 +1,26 @@
+/* ============ Pop-ups: the frame every screen opens in, and the parts they share ============ */
+// openSheet puts an X in the corner by itself, unless the screen brings its own (.mapx).
+// leave: what the X and a tap outside do instead of closing. stay: no X, and a tap outside does nothing (the welcome).
+function openSheet(html, onMount, { leave, stay } = {}){
+  closeSheet();
+  const bd = document.createElement('div'), out = leave || closeSheet; bd.className='backdrop'; bd.id='sheet';
+  bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
+  bd.addEventListener('click', e=>{ if(e.target===bd && !stay) out(); });
+  const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
+  document.body.appendChild(bd); if(onMount) onMount(bd.firstChild);
+}
+function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
+
+// The rules of a screen, folded away until someone wants them. Each argument is one paragraph.
+const how = (...lines) => { const L = lines.filter(Boolean); return L.length ? `<details class="how"><summary><i>?</i>How it works</summary>${L.map(t=>`<p>${t}</p>`).join('')}</details>` : ''; };
+// A label with what is chosen on the right of it.
+const lrow = (label, id, value='') => `<div class="lrow"><span class="label">${label}</span><span class="num" ${id ? `id="${id}"` : ''}>${value}</span></div>`;
+// A switch with one line saying what it does.
+const switchRow = (id, on, name, hint, hintId) => `<label class="checkrow" id="${id}-wrap"><span><b>${name}</b><span class="hint" ${hintId ? `id="${hintId}"` : ''}>${hint}</span></span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
+// Only one of these folds is open at a time.
+function oneOpen(root, sel){ const L = [...root.querySelectorAll(sel)]; L.forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) L.forEach(x=>{ if(x!==d) x.open = false; }); })); }
+
+function iconPicker(sel){ return `<div class="icons" id="f-icons">${SKILL_ICONS.map(i=>`<button type="button" data-icon="${i}" aria-label="${i}" aria-pressed="${i===sel}">${svg(i)}</button>`).join('')}</div>`; }
+function wireIcons(root, cb){ root.querySelectorAll('[data-icon]').forEach(b=>b.addEventListener('click',()=>{ root.querySelectorAll('[data-icon]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); cb(b.dataset.icon); })); }
+const abilityPicker = sel => `<div class="abpick">${ABILITIES.map(([ab,n])=>`<button type="button" data-ab="${ab}" style="${abVar(ab)}" aria-pressed="${ab===sel}">${n}</button>`).join('')}</div>`;
+function wireAbility(root, cb){ const L = root.querySelectorAll('[data-ab]'); L.forEach(b=>b.onclick = ()=>{ L.forEach(x=>x.setAttribute('aria-pressed', x===b)); cb(b.dataset.ab); }); }
