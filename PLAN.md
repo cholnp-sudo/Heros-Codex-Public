@@ -95,9 +95,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **Livelier bosses.** They breathe, sway or hover, rock back when hit, and look tired under a third of their health. Six kinds of attack, each with a moment of drawing back first. The party jumps clear. Nobody gets hurt, and nothing about damage has changed.
   - **In the tent and on its own page too** (owner's choice). It says hello when you come in or open its page, moves now and then in the tent, answers a tap on its page, and sleeps at night in both.
   - **Still retro:** the drawings are the same. Movement slides, doubles or drops whole rows of pixels.
-
-## Built, waiting for the owner to try it (not online yet)
-- **The app opens from the copy on the phone** (chosen by the owner, who asked for the safest way). It used to download itself, about half a megabyte, at every opening. On a test computer it now shows in under 0.2 seconds on any connection; before, it took 0.4 on good wifi, 5 on a weak signal, and stayed blank with a signal but no answer.
+- **The app opens from the copy on the phone** (live since 2026-12-24; chosen by the owner, who asked for the safest way). It used to download itself, about half a megabyte, at every opening. On a test computer it now shows in under 0.2 seconds on any connection; before, it took 0.4 on good wifi, 5 on a weak signal, and stayed blank with a signal but no answer.
   - **Any doubt, and it does what it always did: ask the site first.** The copy counts only if that version started properly on this phone the last time, and the site said within three days that there is nothing newer. It never waits longer than four seconds.
   - **A version that is incomplete or broken is refused**, and the one that works stays. One that crashes while starting is replaced the first time the app opens after the fix, as before.
   - **A new version takes over by itself only if nothing has been touched yet.** Otherwise it opens the next time, or on coming back after more than a minute.
