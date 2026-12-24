@@ -1,4 +1,4 @@
-/* ============ The Boss tab: the fight, your party, the boss trophies and the forge ============ */
+/* ============ The Boss tab: the fight, your party, and the way to the bounty board, the trophies and the forge ============ */
 // The moving battle is drawn in 56-arena.js.
 function openBoss(){ closeSheet(); view = 'boss'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
 // Who fights today: the companion you travel with first, then the two who joined.
@@ -12,35 +12,38 @@ function newHits(){
   partyNow().forEach((p,i)=>out.push({ who:i, n:more(X.pals[p.id]||0, pals[p.id]) }));
   state.boss.saw = now; storeQuietly(); return X.dead ? [] : out.filter(h=>h.n>0);
 }
-function fightRows(){
-  const X = R.boss, team = partyNow(), n = v => `<b class="num" aria-label="${fmt(v)} damage in this fight">${fmt(v)}</b>`, others = Object.keys(X.pals).filter(id=>!team.some(p=>p.id===id)).reduce((a,id)=>a+X.pals[id], 0);
-  return `<div class="fighters"><div class="fighter you"><span class="fsig">${svg('sword')}</span><span class="cm"><b>You</b><small>Every XP you earn is a hit. Weekly quests hit twice as hard.</small></span>${n(X.dmg-X.help-X.crit-X.flow)}</div>
-    ${X.flow ? `<div class="fighter you"><span class="fsig">${svg('flame')}</span><span class="cm"><b>Your streaks</b><small>Longer streaks hit harder, up to ${Math.round(BOSS.edgeMax*100)}% more</small></span>${n(X.flow)}</div>` : ''}
-    ${X.crit ? `<div class="fighter you"><span class="fsig">${svg('star')}</span><span class="cm"><b>Kept oaths</b><small>Critical hits</small></span>${n(X.crit)}</div>` : ''}
-    ${team.map((p,i)=>{ const k = allyKind(p.id); return `<button class="fighter" style="--c:${ALLY_SHOT[k][0]}" data-act="pet" data-id="${p.id}">${petArt(p, 48)}<span class="cm"><b>${esc(fighterName(p))}</b><small><i>${ALLY[k].name}</i>${i ? '' : ' · leads'}</small><small>${ALLY[k].plain}</small></span>${n(X.pals[p.id]||0)}</button>`; }).join('')}
-    ${others ? `<div class="fighter you"><span class="fsig">${svg('paw')}</span><span class="cm"><b>Others</b><small>Companions who fought earlier</small></span>${n(others)}</div>` : ''}</div>`;
-}
+// The party: one tile each, with what it did in this fight. How it fights is on its own page.
+function crewHTML(){
+  const X = R.boss, team = partyNow(); if(!team.length) return `<div class="qhead"><h2>Your party</h2></div><p class="hint" style="margin:0">Travel with a companion and it will help you fight, with two friends from camp. Pick one on the Hero tab.</p>`;
+  return `<div class="qhead"><h2>Your party</h2><button type="button" class="headbtn" data-act="party">Choose${svg('right')}</button></div><div class="crew">${team.map((p,i)=>{ const k = allyKind(p.id), n = X.pals[p.id]||0; return `<button type="button" class="mate" style="--c:${ALLY_SHOT[k][0]}" data-act="pet" data-id="${p.id}">${petArt(p, 48)}<b>${esc(fighterName(p))}</b><small>${ALLY[k].name}</small><span class="num" aria-label="${fmt(n)} damage in this fight">${fmt(n)}</span></button>`; }).join('')}</div>`; }
+// Where the damage came from, in a fold: these lines add up to all of it. Then the quests that hit hardest.
+function damageHTML(){
+  const X = R.boss, row = (name, n) => `<div><span>${name}</span><b class="num">${fmt(n)}</b></div>`, top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]); if(!X.dmg) return '';
+  return `<div class="folds">${foldHTML('fight-damage', 'sword', 'Damage in this fight', fmt(X.dmg), ()=>`<div class="list">${row('Your quests', X.dmg-X.help-X.crit-X.flow)}${X.flow ? row('Your streaks', X.flow) : ''}${X.crit ? row('Kept oaths', X.crit) : ''}${X.help ? row('Companions', X.help) : ''}</div>${top.length ? `<div class="label">Hardest hits</div><div class="list">${top.map(([t,n])=>row(esc(t.name), n)).join('')}</div>` : ''}`)}</div>`; }
+// What a win brings, in one row.
+const spoilsHTML = b => { const cell = (art, name, small) => `<span><span class="sp">${art}</span><b>${name}</b><small>${small}</small></span>`, g = gearById(famOf(b)); return `<div class="spoils" aria-label="Reward">${cell('<i class="ember"></i>', `${bossPay()} embers`, 'For a win')}${R.boss.wins[b.id] ? '' : cell(b.kind==='mount' ? findArt({ id:'head-'+b.gift }, 34) : svg('trophy'), b.prize, KIND[b.kind])}${cell(matArt(g.id, 34), g.ore, 'For your forge')}</div>`; };
+// The way to everything else that has to do with bosses. The trophies themselves are in the tent.
+function bossLinksHTML(board){
+  const won = BOSSES.filter(x=>R.boss.wins[x.id]), last = won.find(x=>bossUse(x.kind)===x.gift) || won[0];
+  return `<div class="bosslinks">${board ? boardBannerHTML() : ''}${last ? `<button class="vow" data-act="boss-trophies">${bossArt(last.id, 48)}<span class="vm"><b>Boss trophies</b><small>${won.length} of ${BOSSES.length}, in your tent</small></span><em>Open${svg('right')}</em></button>` : ''}${gearBannerHTML()}</div>`; }
+function openTrophies(){ openTent(); const el = $('#bosstrophies'); if(el) el.scrollIntoView({ block:'start' }); }
 function viewBoss(){
   const X = R.boss, b = X.def;
-  if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${boardBannerHTML()}${prizesHTML()}${gearBannerHTML()}`;
-  if(!b){ const L = lurking(); return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${placeName()}</span><h2>No boss yet</h2></div>${stopPic(campAt())}</div></section><div class="bosswords">${L ? `<p><b>${L.name}</b> is waiting nearby.</p>` : ''}<p>${lurkText}</p></div><button class="btn primary block" data-act="ideas">Pick a quest</button><button class="btn block" data-act="new-daily">Custom Quest</button>${prizesHTML()}${gearBannerHTML()}`; }
-  Arena.play(newHits()); const left = Arena.left(), team = partyNow(), prize = !X.wins[b.id], top = Object.entries(X.by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([id,n])=>[state.tasks.find(t=>t.id===id), n]).filter(x=>x[0]);
+  if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${bossLinksHTML(true)}`;
+  if(!b){ const L = lurking(); return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${placeName()}</span><h2>No boss yet</h2></div>${stopPic(campAt())}</div></section><div class="bosswords">${L ? `<p><b>${L.name}</b> is waiting nearby.</p>` : ''}<p>${lurkText}</p></div><button class="btn primary block" data-act="ideas">Pick a quest</button><button class="btn block" data-act="new-daily">Custom Quest</button>${bossLinksHTML()}`; }
+  Arena.play(newHits()); const left = Arena.left(), team = partyNow();
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
   return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
       ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
     <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
-  ${X.dead ? hoardHTML() : ''}
-  <div class="bosswords"><p>${b.say}</p>${X.dead ? '' : foeHTML(b, X)+`<p class="hint">${b.soft} ${b.hard}</p>`}${X.dead ? `<p class="hint">${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}` : `<p class="hint"><b>Reward:</b> ${bossPay()} embers${prize ? `, a ${KIND[b.kind].toLowerCase()} (${b.prize})` : ''} and 1 ${gearById(famOf(b)).ore} for your forge. If the seven days run out, it just leaves and you lose nothing.</p>`}</div>
-  ${boardBannerHTML()}
-  <div class="rule">Your party</div>
-  ${fightRows()}
-  ${team.length ? `<button class="btn block" data-act="party">Choose who joins</button>` : `<p class="hint" style="margin:0;text-align:center">Travel with a companion and it will help you fight, with two friends from camp. Pick one on the Hero tab.</p>`}
-  ${top.length ? `<div class="rule">Hardest hits in this fight</div><div class="list">${top.map(([t,n])=>`<div><span>${esc(t.name)}</span><b class="num" style="color:var(--red-hi)">${fmt(n)}</b></div>`).join('')}</div>` : ''}
-  ${prizesHTML()}${gearBannerHTML()}`;
+  ${X.dead ? `${hoardHTML()}<div class="bosswords"><p>${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}</div>`
+    : `<div class="bosswords"><p>${b.say}</p>${foeHTML(b, X)}${spoilsHTML(b)}</div>`}
+  ${crewHTML()}${damageHTML()}${bossLinksHTML(true)}
+  ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help. Each has its own way of fighting: tap one to read it.', X.dead ? '' : 'If the seven days run out, the boss just leaves and you lose nothing.')}`;
 }
 function prizesHTML(){
   const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]);
-  return `<div class="rule">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds">${won.map(x=>{ const on = bossUse(x.kind)===x.gift;
+  return `<div class="rule" id="bosstrophies">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds">${won.map(x=>{ const on = bossUse(x.kind)===x.gift;
     return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }).join('')}</div>` : ''}
     <p class="hint" style="margin:0;text-align:center">${won.length ? 'Tap one to use it or put it away. You can use one of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
 }
