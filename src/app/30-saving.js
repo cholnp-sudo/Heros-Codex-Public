@@ -66,7 +66,7 @@ function demoState(){
   s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.sky = { from:addDays(t,-12), order:[], extra:17, seen:t }; s.road = { at:'', paid:0, n:0 };
   s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{}, built:[{ name:'Brush and floss', day:addDays(t,-8), days:20, end:'stormlamp' }] };
-  s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, on:'', next:'', trip:{}, seen:'' };
+  s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, freed:{}, owed:{}, on:'', next:'', trip:{}, seen:'' };
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
