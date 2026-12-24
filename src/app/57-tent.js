@@ -94,7 +94,7 @@ const Tent = (()=>{
     pedestal(b); const gx = W-Math.max(20,Math.round(W*.075)); put(b, ITEMS(forged().length ? gearStand() : { id:'hoard1' }), gx, FLOOR+30); spots.push({ id:'gear', x0:gx-14, y0:FLOOR+4, x1:gx+14, y1:FLOOR+34 }); table(b);
   }
   function loadPal(){ const def = currentCompanion(), k = def ? def.id+(state.profile.starterColor||'') : ''; if(pal && pal.k===k) return; pal = { k }; if(def) Object.assign(pal, { sprite:def.sprite, look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelPixels(def.sprite, petLook(def), 0).maxY }); }
-  function frame(i){ if(pal.frames[i]) return pal.frames[i]; const P = modelPixels(pal.sprite, pal.look, i); return pal.frames[i] = pixelCanvas(P.out.concat(P.open), MOD_N); }
+  function frame(i, shut){ const k = i+(shut ? 'z' : ''); if(pal.frames[k]) return pal.frames[k]; const P = modelPixels(pal.sprite, pal.look, i); return pal.frames[k] = pixelCanvas(P.out.concat(shut ? P.shut : P.open), MOD_N); }
   const petAt = () => Math.max(20, Math.round(W*.13));
   function draw(t){
     const s = STILL.matches ? 0 : t/1000, cx = tableAt(); g.imageSmoothingEnabled = false; g.drawImage(bg,0,0);
@@ -104,7 +104,7 @@ const Tent = (()=>{
     const f = Math.sin(s*9)*.5+Math.sin(s*5.3)*.5; Scenery.glowing(g,cx+38,TABLE-10,30,[255,180,90],.24+.04*f); box(g,cx+38,TABLE-9,1,3,'#fffbe0'); box(g,cx+38+(f>.4?1:f<-.4?-1:0),TABLE-11,1,2,'#ffc04a'); box(g,cx+37,TABLE-8,3,2,'#ffb03a'); box(g,cx+38,TABLE-8,1,2,'#fffbe0');
     if(flag){ const [x,y] = flag, w = Math.sin(s*3)>0; box(g,x,y-11,1,11,INK); box(g,x+1,y-11,7,5,INK); box(g,x+1,y-10,6,1,'#f0604a'); box(g,x+1,y-9+(w?0:1),6,2,'#d2452f'); box(g,x+1,y-9+(w?1:0),2,1,'#f0604a'); box(g,x-1,y,3,1,'rgba(60,20,20,.5)'); }
     const sign = (x, y0) => { const y = y0+Math.round(Math.sin(s*3.2)*2); Camp.SIGN.forEach((r,j)=>[...r].forEach((ch,k)=>{ if(ch!=='.') box(g,x-4+k,y+j,1,1,Camp.SIGNC[ch]); })); }; if(trailNews()) sign(cx, TABLE-20); if(chapter) sign(chapter, 41);   // a chapter waits on the bookcase
-    if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
+    if(pal && pal.sprite){ const x = petAt()-24+4, y = H-7-pal.maxY; g.globalAlpha = .34; box(g,x+9,H-8,30,2,'#000'); box(g,x+13,H-9,22,4,'#000'); g.globalAlpha = 1; if(nightNow()){ drawPose(g, frame(0, true), x, y, pal.maxY, STILL.matches ? { grow:-6, wide:3 } : sleepPose(s)); drawZ((a,b,c,o=1,w=1,h=1)=>{ g.globalAlpha = Math.max(0,o); box(g,a,b,w,h,c); g.globalAlpha = 1; }, x+33, y+8, STILL.matches ? 1 : s); } else g.drawImage(frame(STILL.matches ? 0 : Math.floor(t%pal.ms/pal.ms*MOD_FRAMES)), x, y); }
     if(!STILL.matches) for(let i=0;i<9;i++){ const x = (rnd(i,1)*W+s*(1.5+rnd(i,2)*2))%W, y = 50+(rnd(i,4)*80+Math.sin(s*.4+i)*7); g.globalAlpha = .25+.2*Math.sin(s*.9+i*2); box(g,x,y,1,1,'#ffe9b8'); } g.globalAlpha = 1;   // dust in the lamplight
   }
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.

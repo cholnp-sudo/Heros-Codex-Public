@@ -94,9 +94,18 @@ Not online yet. Each part is a commit of its own, so one can be left out.
   2. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. Leave it?
   3. The feats still to earn take about two screens in the tent. Fold those too?
 
+## Waiting for the owner: movement, a first version (branch `claude/companion-movement`)
+Asked for by the owner. It stands on its own branch, on top of the one above, and is not online: the owner wants to see it first.
+- **Companions react in their own way** when you finish a quest or tap them. Eight ways: winged ones flutter up, small ones bounce twice, hunters leap, heavy ones land with a thump, ghosts fade and come back, casters float in a ring of sparks, sea creatures ride a wave, slimes and snakes squash and stretch. Bigger on a gold day, once the pop-up is closed.
+- **They follow the day.** Asleep from nine in the evening until six, awake for a while when you tap one or finish a quest, and a stretch the first time you look in the morning.
+- **Attacks by group.** On the Boss tab a companion takes turns: its own way of attacking first, then the one that belongs to its ability. 23 things to throw, from feathers and coins to fire and lightning. The same ones fly in the camp.
+- **Livelier bosses.** They breathe, sway or hover, rock back when hit, and look tired under a third of their health. Six kinds of attack, each with a moment of drawing back first. The party jumps clear. Nobody gets hurt, and nothing about damage has changed.
+- **Still retro:** the drawings are the same. Movement slides, doubles or drops whole rows of pixels.
+- **To decide:** the hours of sleep, whether anything moves too much, and whether the companion should also move like this in the tent and on its own page.
+
 ## Next (the owner picks; one feature at a time)
 - **The rest of the tune-up**: open from the saved copy instead of downloading the app each time. Needs extra care. The other parts wait on a branch, see below.
-1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far). Pixel icons and the pop-up screens are done.
+1. **Look and layout, round two.** More companion movement: the first version waits above. Pixel icons and the pop-up screens are done.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
 3. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
 
