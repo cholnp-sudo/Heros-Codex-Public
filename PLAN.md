@@ -123,7 +123,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
-- Measure first, change second, and compare pictures before and after.
+- Measure first, change second, and compare pictures before and after. Before it goes online (owner's wish: quality comes first): every page at the same frozen moment must be the same dot for dot as the live version, and every moving scene must show at least as many pictures a second. Anything that does look or move differently is named to the owner.
 - First look (sample save, cloud computer): working out the movement frames of companions and bosses (`modelFrame`, `modelPixels`, `hit` in 19-companion-models) costs the most, about a third of a second on opening the app and again in the tent and on the map. Painting a place takes about 50 ms.
 - Ideas: keep finished frames between screens (the camp, tent, map and arena each make their own), work frames out in quiet moments, stop every animation that is out of sight, drop pictures nobody has looked at for a while. The map already makes only one new frame at a time.
 - The tests take about 90 seconds, mostly for the same reason, so they gain too.
@@ -131,6 +131,7 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - **Second round done** (December 2026), after the recaps. Lamps, flames and the sign over a place are painted once and stamped, instead of dot by dot for every picture. The camp, arena and tent make at most one new frame of movement per picture. The camp stops moving behind the book of the year. The tent used about 35% of a slowed-down test computer and now about 6%, the map 56% and now 23%, and opening the app takes about an eighth less. Every picture people see is the same as before (compared one by one).
 - With it, the old 40-pixel companion drawings went. Friend cards show the 16-bit companions now, in the same card format, so friends on another version see them too.
 - **Third round done** (December 2026). On a slowed-down test computer the tent went from about 70% busy to 6%, the camp from 21% to 13%, the camp behind a tall pop-up from 22% to 4%. Most of it was one shadow that changed all the time (`glowpulse`): animate only `opacity` and `transform`.
+- **Fourth round done** (live since 2026-12-24), after the tabs, the web of roads and the new tent. Compared with the third round, nothing in the camp, on the Boss tab or in the tent had become heavier. Put right: the first visit to the Hero tab drew all the gear in one go (now 2.5 times faster), a place picture made the camp paint itself again, the map asked for a picture 60 times a second to show 12, and signs and glows kept moving out of sight. The glow around a waiting chapter swells in small steps now, a quarter less work in the tent. The gear, the places and the number of pictures a second are the same as before.
 - **Not to be done again** (owner's choice): a shorter echo for the piano, a scene that stops while part of it still shows beside a pop-up, a camp that moves in fewer steps when nobody touches it.
 
 ## Recaps in detail

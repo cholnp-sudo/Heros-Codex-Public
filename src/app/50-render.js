@@ -29,6 +29,9 @@ function cornersHTML(){
   const news = !!soc().unread, b = (id, icon, label, dot) => `<button class="corner" data-act="tab" data-id="${id}" aria-label="${view===id ? 'Back to quests' : label}" ${view===id ? 'aria-current="page"' : ''}>${svg(icon)}${dot ? '<i></i>' : ''}</button>`;
   return `<header class="corners">${b('friends','users', news ? 'Friends: new thumbs up' : 'Friends', news)}<span class="${view==='today'?'brand':''}">${PAGE_NAME[view]}</span>${b('settings','gear','Settings')}</header>`;
 }
+// Signs and glows that never stop rest while they are scrolled out of sight.
+const unseen = window.IntersectionObserver && new IntersectionObserver(L=>{ for(const x of L) x.target.classList.toggle('resting', !x.isIntersecting); }, { rootMargin:'60px' });
+function restSigns(){ if(!unseen) return; unseen.disconnect(); document.querySelectorAll('#app .mark, #app .tale.ready, #firepile').forEach(el=>unseen.observe(el)); }
 let lastPage = '';
 function render(){
   // Anything saved since the last draw (naming a companion, adding a friend...) can earn achievements too.
@@ -51,6 +54,6 @@ function render(){
       storeQuietly();
       const sv = $('#f-jsaved'); if(sv) sv.textContent = 'Saving\u2026'; clearTimeout(jtimer); jtimer = setTimeout(()=>{ const s2 = $('#f-jsaved'); if(s2) s2.textContent = 'Saved'; const pv = document.querySelector('#journal .jprev'); if(pv) pv.textContent = v.trim() ? v.replace(/\s+/g,' ').slice(0,60) + (v.length>60?'\u2026':'') : 'Add a note about the day'; }, 500); }); }
   document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
-  if(view==='hero') mountHeroPet();
+  if(view==='hero') mountHeroPet(); restSigns();
 }
 

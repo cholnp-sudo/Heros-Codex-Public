@@ -87,9 +87,9 @@ function monthSheet(p){
   sawRecap(p); }
 // The place you spent the month, at sunset, with the companion who was there most.
 function recapStrip(cv, X){
-  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, born = performance.now(); let last = 0;
+  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, born = performance.now();
   const draw = t => { const s = (t-born)/1000; g.drawImage(land,0,HI-126); WAR.tentAt(g, 74, HI-12, s); if(pet) WAR.walker(g, pet, 142, HI-9, s, false); };
-  const loop = t => { if(!cv.isConnected) return; if(t-last>70){ last = t; draw(t); } requestAnimationFrame(loop); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
+  const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 const petOn = def => { const look = petLook(def); return { model:def.sprite, look, maxY:modelPixels(def.sprite, look, 0).maxY }; };
 
 /* ---- The year: full-screen pages. It starts at dawn in January on the first page, and is a December night by the last ---- */
@@ -119,7 +119,7 @@ function yearGrid(X){
 
 function yearShow(p){
   if(celebOpen || !yearReady(p)) return; const X = recapOf(p); if(!X.active) return; closeSheet(); sawRecap(p); celebOpen = true;   // other big moments wait until the book is closed
-  const pages = yearPages(X), el = document.createElement('div'), still = STILL.matches, Z = devicePixelRatio>1 ? Math.round(devicePixelRatio*8/3)/devicePixelRatio : 8/3, lands = {}; let at = -1, turned = 0, last = 0, W = 0, H = 0, bits = [];
+  const pages = yearPages(X), el = document.createElement('div'), still = STILL.matches, Z = devicePixelRatio>1 ? Math.round(devicePixelRatio*8/3)/devicePixelRatio : 8/3, lands = {}; let at = -1, turned = 0, W = 0, H = 0, bits = [];
   el.className = 'yearbook'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `Your ${p}`); el.tabIndex = -1;
   el.innerHTML = `<div class="ybin"><canvas aria-hidden="true"></canvas><div class="ybshade"></div><div class="ybbars" aria-hidden="true">${pages.map(()=>'<i></i>').join('')}</div><button class="ybx" data-go="close" aria-label="Close">\u00d7</button><div class="ybpage" aria-live="polite"></div><div class="ybnav"><button data-go="back" aria-label="Previous page">${svg('left')}</button><span class="num"></span><button data-go="next" aria-label="Next page">${svg('right')}</button></div></div>`;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), box = el.querySelector('.ybpage'), LAND = 132;
@@ -128,7 +128,7 @@ function yearShow(p){
     return lands[key] = c; };
   const size = () => { const r = el.querySelector('.ybin').getBoundingClientRect(); W = Math.max(60, Math.ceil(r.width/Z)); H = Math.max(LAND, Math.ceil(r.height/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; cv.style.height = H*Z+'px'; g.imageSmoothingEnabled = false; };
   const draw = t => { const q = pages[at], s = (t-turned)/1000; g.drawImage(land(at), 0, 0); drift(g, W, H, still ? 1.4 : s, q, bits); if(q.paint) q.paint(g, W, H-30, still ? 9 : s, q.cast||[]); };
-  const loop = t => { if(!el.isConnected) return; if(t-last>50){ last = t; draw(t); } requestAnimationFrame(loop); };
+  const loop = t => { if(!el.isConnected) return; draw(t); nextPicture(loop, 20); };
   const count = t => { for(const b of box.querySelectorAll('[data-n]')){ const n = +b.dataset.n, k = Math.min(1, (t-turned-250)/900), e = k<=0 ? 0 : 1-(1-k)**3; b.textContent = fmt(k>=1 ? n : n*e); } if(el.isConnected && t-turned<1250) requestAnimationFrame(count); };
   const go = i => { if(i<0 || i>=pages.length || i===at) return; const back = i<at, q = pages[i]; at = i; turned = performance.now(); bits = Array.from({ length:46 }, (_,j)=>[(j*37%101)/101, (j*61%97)/97, .5+(j*29%53)/53, j]);
     const long = q.word ? q.word.replace(/&[^;]+;/g,'x').length : 0; box.className = 'ybpage p-'+q.id+(back ? ' back' : ''); box.innerHTML = `<div class="ybkick">${q.kick}</div>${q.n!=null ? `<div class="ybbig num" data-n="${q.n}">${fmt(q.n)}</div>` : ''}${q.word ? `<div class="ybword ${long>22 ? 'small' : long>11 ? 'mid' : ''}">${q.word}</div>` : ''}${q.what ? `<div class="ybwhat">${q.what}</div>` : ''}${q.html||''}`; void box.offsetWidth; box.classList.add('in'); box.scrollTop = 0;

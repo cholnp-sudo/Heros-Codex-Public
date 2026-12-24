@@ -159,6 +159,7 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .tentbanner>svg{flex:none}
 /* The war table and its map */
 .tentbox #tentslot{cursor:pointer}.vow.trailbar{border-width:1px 0 0;border-style:solid;border-color:rgba(217,173,85,.3)}.vow.trailbar>.pxi{width:32px;height:32px;color:var(--gold)}
+.resting,.resting::after,body:has(.mapsheet) #app .mark,body:has(.mapsheet) #app .tale.ready::after{animation-play-state:paused!important}
 .sheet.mapsheet{padding-top:14px;gap:12px}
 .mapx{position:sticky;top:0;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:0 -4px -56px 0;border:1px solid var(--gold);background:rgba(18,13,11,.92);color:var(--gold-hi);font-size:26px;line-height:1}.rolling .mapx{opacity:0}
 .scroll{position:relative;width:100%;max-width:440px;margin:0 auto;flex:none}
