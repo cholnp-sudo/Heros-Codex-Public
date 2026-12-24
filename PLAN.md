@@ -39,7 +39,7 @@ Owner's choices: every boss win leaves a relic, first wins included. The quest i
    - **Tougher and stronger**: each win in a place makes its next boss 5% tougher, up to 30%. From three days on, a streak adds 1.5% damage a day, up to 30%.
    - **Weak to and resists**: 20% more and 10% less damage, by attribute. All 120 bosses have theirs in `BOSSES.md`.
    - **On display**: two plaques, three cubbies in the bookcase and a pedestal. You choose from boss trophies, tomes and decorations. Artifacts will join them.
-2. **More new bosses.** The owner wants these before the artifacts. 17 more give every place three of its own; the Amber Dunes and the Restless City have none and borrow for now. Always our own version with its own name and look, from `BOSSES.md`; the owner picks which come next.
+2. **More new bosses.** Built on the same branch, waiting for the owner's yes: 17 more, so every place has three of its own (27 in all) and its posters only show who lives there. Each has a trophy, a relic and its own weakness. Always our own version with its own name and look, from `BOSSES.md`. More can follow in batches; the owner picks.
 3. **Feats of strength.** Magical artifacts for truly impressive feats, shown in the tent's display places. First decide with the owner what the feats are. The details are further down, and the items are in `FEATS.md`.
 4. **Recaps, monthly and yearly.** Asked for by the owner. The month on one page. And a yearly one in the style of Spotify Wrapped: a run of full-screen pages to swipe through, with your year's big numbers and best moments.
 5. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
@@ -52,6 +52,7 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - First look (sample save, cloud computer): working out the movement frames of companions and bosses (`modelFrame`, `modelPixels`, `hit` in 19-companion-models) costs the most, about a third of a second on opening the app and again in the tent and on the map. Painting a place takes about 50 ms.
 - Ideas: keep finished frames between screens (the camp, tent, map and arena each make their own), work frames out in quiet moments, stop every animation that is out of sight, drop pictures nobody has looked at for a while. The map already makes only one new frame at a time.
 - The tests take about 90 seconds, mostly for the same reason, so they gain too.
+- **First round done** with the new bosses: working out one frame costs about a third less, and all pictures are exactly the same as before.
 
 ## Feats of strength in detail (number 3 above; not started)
 One-of-a-kind items for doing something truly impressive, once. Each is a small 16-bit drawing in the same style as the companions, inspired by a game, book or film the owner loves. Together they fill a trophy haul in the tent that you can look through. These sit above achievements (many, some easy) and boss relics (earned again and again).

@@ -1,21 +1,16 @@
 /* ============ The bounty board: choose the boss you fight ============ */
 // Three posters each week. The top one is already waiting at the camp, and you can swap it for another until your first hit, so no damage is ever lost.
-// All three have the same health. Next week's posters go up as soon as this week's boss is beaten. A beaten boss can be called back from the book.
+// All three have the same health. Next week's posters go up as soon as this week's boss is beaten. A beaten boss can be called back from the book, where it lives.
 const KIND = { scene:'Camp scene', frame:'Portrait frame', mount:'Camp trophy' };
 const famOf = b => b.fam || b.id;   // whose relic it leaves: one of the six in GEAR (26)
 const famWins = id => BOSSES.reduce((a,b)=>a+(famOf(b)===id ? R.boss.wins[b.id]||0 : 0), 0);
-// The posters for a week, for where the camp is: those who live here first, then visitors from places you have found, then strangers from further along.
-// Nothing here is random, so they never change on their own. past: the weeks before it, oldest first.
+const livesAt = (board, at) => board.every(id=>bossById(id).place===at);
+// The posters for a week: three who live where the camp is, because bosses never leave their place. New ones first, then the ones you met longest ago, and never the same one twice in a row.
+// The one that got away last week gets a poster too. Nothing here is random, so they never change on their own. past: the weeks before it, oldest first.
 function makeBoard(past, beat, weeks, at = state.trail.at){
-  const met = {}, won = new Set(), T = state.trail; past.forEach((k,i)=>{ met[weeks[k].id] = i; if(beat(k)) won.add(weeks[k].id); });
-  const lastK = past[past.length-1], prev = lastK ? weeks[lastK].id : '', near = b => b.place===at ? 0 : T.found[b.place] ? 1 : 2, far = b => STOPS.findIndex(p=>p.id===b.place), age = b => b.id in met ? met[b.id] : -1;
-  // A place with nobody of its own drawn yet borrows someone who is not already waiting in another place.
-  const busy = new Set(); if(!localsOf(at).length) for(const p of foundStops()) if(p.id!==at && (localsOf(p.id).length || STOPS.indexOf(p)<STOPS.indexOf(stopById(at)))) busy.add(makeBoard(past, beat, weeks, p.id)[0]);
-  const all = BOSSES.slice().sort((a,b)=>near(a)-near(b) || busy.has(a.id)-busy.has(b.id) || age(a)-age(b) || (near(a)===2 ? far(a)-far(b) : 0)), left = all.filter(b=>!won.has(b.id)), old = all.filter(b=>won.has(b.id)), here = L => L.filter(b=>!near(b));
-  const fresh = L => L.find(b=>b.id!==prev), top = foundStops().length>1 && (fresh(here(left)) || fresh(here(old)) || busy.size && (fresh(left.filter(b=>!busy.has(b.id))) || fresh(old.filter(b=>!busy.has(b.id))))) || left.find(b=>b.id!==prev) || left[0] || here(old).find(b=>b.id!==prev) || old.find(b=>b.id!==prev), out = [top], add = b => { if(b && out.length<3 && !out.includes(b)) out.push(b); };
-  if(lastK && !won.has(prev)) add(bossById(prev));   // the one that got away last week wants another try
-  here(left).forEach(add); if(foundStops().length>1 && !out.some(b=>!near(b))) add(here(old)[0]); for(const L of [left, here(old), old]) while(out.length<3){ const rest = L.filter(b=>!out.includes(b)); if(!rest.length) break; add(rest.find(b=>near(b)===near(rest[0]) && !out.some(o=>famOf(o)===famOf(b))) || rest[0]); }
-  return [top, ...out.slice(1).sort((a,b)=>(a.id===prev)-(b.id===prev))].map(b=>b.id);
+  const met = {}, won = new Set(); past.forEach((k,i)=>{ met[weeks[k].id] = i; if(beat(k)) won.add(weeks[k].id); }); const age = b => b.id in met ? met[b.id] : -1, lastK = past[past.length-1], prev = lastK ? weeks[lastK].id : '';
+  const L = localsOf(at).sort((a,b)=>won.has(a.id)-won.has(b.id) || age(a)-age(b)), top = L.find(b=>b.id!==prev), again = !won.has(prev) && L.find(b=>b.id===prev);
+  const out = [top, ...(again ? [again] : []), ...L.filter(b=>b!==top && b!==again)].slice(0,3); return [top, ...out.slice(1).sort((a,b)=>(a.id===prev)-(b.id===prev))].map(b=>b.id);
 }
 const boardFor = (wk, days, at) => { const W = state.boss.weeks; return makeBoard(Object.keys(W).filter(k=>k<wk).sort(), k=>!!W[k].won || bossHits(k, W[k], days).sum >= W[k].hp, W, at); };
 // How tough a place has become, and what answers it.
@@ -26,7 +21,7 @@ function bountyNow(){
   const X = R.boss; if(!X.def) return null; if(X.open) return { board:X.board, id:X.sure ? X.def.id : '', next:false };
   const N = state.boss.next; return X.dead && boardOk(N.board) ? { board:N.board, id:N.id||'', next:true } : null;
 }
-const canChoose = id => { const c = bountyNow(); return !!c && (c.board.includes(id) || !!R.boss.wins[id]); };
+const canChoose = id => { const c = bountyNow(); return !!c && (c.board.includes(id) || !!R.boss.wins[id] && bossById(id).place===state.trail.at); };
 function chooseBoss(id){
   const c = bountyNow(); if(!c || !canChoose(id)) return; const b = bossById(id); closeSheet();
   mutate(()=>{ if(c.next) state.boss.next.id = id; else { const w = state.boss.weeks[R.boss.wk]; w.id = id; w.sure = true; } });
@@ -56,7 +51,7 @@ function bossPage(id){
   openSheet(`<div class="label" style="color:var(--gold)">Beaten ${n===1 ? 'once' : n+' times'}</div><h2>${b.name}</h2><div class="bossbig">${bossArt(id, 192)}</div>
     <p style="margin:0;text-align:center">${b.say}</p><p class="hint" style="margin:0;text-align:center">“${b.excuse}”</p>
     <p class="ploot" style="justify-content:center">${relicArt(famOf(b), 24)}<span>Leaves ${gearById(famOf(b)).relic}</span></p>
-    ${c && c.id!==id ? `<button class="btn primary block" id="f-again">${c.next ? 'Fight again on Monday' : 'Fight again this week'}</button>` : ''}
+    ${b.place!==state.trail.at ? `<p class="hint" style="margin:0;text-align:center">Lives in ${inText(b.place)}. Camp there to fight again.</p>` : c && c.id!==id ? `<button class="btn primary block" id="f-again">${c.next ? 'Fight again on Monday' : 'Fight again this week'}</button>` : ''}
     <button class="btn block" id="f-back">Back to the board</button>`, root=>{ bossAlive(root.querySelector('.bossbig'), id); root.querySelector('#f-back').onclick = boardSheet; const again = root.querySelector('#f-again'); if(again) again.onclick = ()=>chooseBoss(id); });
 }
 const boardPic = () => findArt({ id:'board' }, 56);

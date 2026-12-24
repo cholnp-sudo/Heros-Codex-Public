@@ -12,7 +12,7 @@ const MODKIT = (()=>{
     const P = [], n = 7, at = i => pts[Math.max(0,Math.min(pts.length-1,i))];
     for(let i=0;i<pts.length-1;i++) for(let j=0;j<n;j++){ const t = j/n, a = at(i-1), b = at(i), c = at(i+1), d = at(i+2); P.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t))); }
     P.push(at(pts.length-1)); const rr = o.r || (t=>r0+(r1-r0)*t), xs = P.map(p=>p[0]), ys = P.map(p=>p[1]); let R = 0; for(let i=0;i<=20;i++) R = Math.max(R, rr(i/20));
-    return { k:1, P, rr, R, z:o.z||0, m, tag:o.tag, top:(o.z||0)+R, box:[Math.min(...xs)-R,Math.min(...ys)-R,Math.max(...xs)+R,Math.max(...ys)+R] }; }
+    return { k:1, P, rr, R, R2:R*R*1.02, z:o.z||0, m, tag:o.tag, top:(o.z||0)+R, box:[Math.min(...xs)-R,Math.min(...ys)-R,Math.max(...xs)+R,Math.max(...ys)+R] }; }
   const F = (pts, z, m, o={}) => { const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]); return { k:2, pts, z, m, tag:o.tag, bev:o.bev||5, tilt:o.tilt||[0,0], top:z+2, box:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)] }; };
   // Eyes are placed by hand, pixel by pixel, because they carry the whole face. px is open, lid is closed.
   const eye = (x,y,b=[104,62,38]) => ({ x, y, col:{ k:[24,14,16], w:[255,255,255], b }, px:['.kk.','kwkk','kkbk','.kk.'], lid:['....','....','kkkk','....'] });
@@ -97,19 +97,19 @@ function modelFrame(name, i, n){   // n: pixels across, for the bosses, which ar
   const M = MODELS[name].f(i/MOD_FRAMES), fit = MODELS[name].fit||1, ox = 50-50*fit, oy = 96-96*fit, u = 100*fit/N, SS = 3, parts = M.parts.slice().sort((a,b)=>b.top-a.top), decals = M.decals||[], glow = M.glow||{}, buf = Array(N*N).fill(null);
   const h = { z:0, x:0, y:0, w:0, t:0 };   // the last thing hit(): height, the way it faces, and how far along a tube
   function hit(p, x, y, segs){
-    if(p.k===0){ const dx = x-p.x, dy = y-p.y, a = (dx*p.c+dy*p.s)/p.rx, b = (-dx*p.s+dy*p.c)/p.ry, q = 1-a*a-b*b; if(q<=0) return false; const w = Math.sqrt(q), nx = a/p.rx, ny = b/p.ry, nz = w/p.rz, L = Math.sqrt(nx*nx+ny*ny+nz*nz); h.z = p.z+p.rz*w; h.x = (nx*p.c-ny*p.s)/L; h.y = (nx*p.s+ny*p.c)/L; h.w = nz/L; h.t = 0; return true; }
-    if(p.k===1){ let bd = 1, br = 0; const n = p.P.length-1; for(const i of segs){ const A = p.P[i], B = p.P[i+1], vx = B[0]-A[0], vy = B[1]-A[1], q = Math.max(0,Math.min(1,((x-A[0])*vx+(y-A[1])*vy)/(vx*vx+vy*vy||1))), dx = x-A[0]-vx*q, dy = y-A[1]-vy*q, t = (i+q)/n, r = p.rr(t), d = Math.sqrt(dx*dx+dy*dy)/r; if(d<bd){ bd = d; br = r; h.x = dx/r; h.y = dy/r; h.t = t; } } if(!br) return false; h.w = Math.sqrt(1-bd*bd); h.z = p.z+br*h.w; return true; }
-    let inside = false, dm = 1e9, ex = 0, ey = 0; const Q = p.pts; for(let i=0,j=Q.length-1;i<Q.length;j=i++){ const ax = Q[j][0], ay = Q[j][1], bx = Q[i][0], by = Q[i][1], vx = bx-ax, vy = by-ay; if((ay>y)!==(by>y) && x<vx*(y-ay)/vy+ax) inside = !inside; const q = Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1))), dx = ax+vx*q-x, dy = ay+vy*q-y, d = Math.sqrt(dx*dx+dy*dy); if(d<dm){ dm = d; ex = dx/(d||1); ey = dy/(d||1); } }
-    if(!inside) return false; const b = Math.max(0,1-dm/p.bev)*.75; h.x = ex*b+p.tilt[0]; h.y = ey*b+p.tilt[1]; h.w = Math.sqrt(Math.max(.05,1-h.x*h.x-h.y*h.y)); h.z = p.z+(1-b)*2; h.t = 0; return true; }
-  for(let j=0;j<N;j++) for(let i=0;i<N;i++){
-    const x0 = i*u+ox, y0 = j*u+oy, near = []; for(const p of parts){ const B = p.box; if(B[0]>x0+u || B[1]>y0+u || B[2]<x0 || B[3]<y0) continue;
+    if(p.k===0){ const B = p.box; if(x<B[0] || x>B[2] || y<B[1] || y>B[3]) return false; const dx = x-p.x, dy = y-p.y, a = (dx*p.c+dy*p.s)/p.rx, b = (-dx*p.s+dy*p.c)/p.ry, q = 1-a*a-b*b; if(q<=0) return false; const w = Math.sqrt(q), nx = a/p.rx, ny = b/p.ry, nz = w/p.rz, L = Math.sqrt(nx*nx+ny*ny+nz*nz); h.z = p.z+p.rz*w; h.x = (nx*p.c-ny*p.s)/L; h.y = (nx*p.s+ny*p.c)/L; h.w = nz/L; h.t = 0; return true; }
+    if(p.k===1){ let bd = 1, br = 0; const n = p.P.length-1; for(const i of segs){ const A = p.P[i], B = p.P[i+1], vx = B[0]-A[0], vy = B[1]-A[1], k = ((x-A[0])*vx+(y-A[1])*vy)/(vx*vx+vy*vy||1), q = k<0 ? 0 : k>1 ? 1 : k, dx = x-A[0]-vx*q, dy = y-A[1]-vy*q, dd = dx*dx+dy*dy; if(dd>p.R2) continue; const t = (i+q)/n, r = p.rr(t), d = Math.sqrt(dd)/r; if(d<bd){ bd = d; br = r; h.x = dx/r; h.y = dy/r; h.t = t; } } if(!br) return false; h.w = Math.sqrt(1-bd*bd); h.z = p.z+br*h.w; return true; }
+    let inside = false, dm = 1e18, ex = 0, ey = 0; const Q = p.pts, n = Q.length; for(let i=0,j=n-1;i<n;j=i++){ const ay = Q[j][1], by = Q[i][1]; if((ay>y)!==(by>y) && x<(Q[i][0]-Q[j][0])*(y-ay)/(by-ay)+Q[j][0]) inside = !inside; } if(!inside) return false;
+    for(let i=0,j=n-1;i<n;j=i++){ const ax = Q[j][0], ay = Q[j][1], vx = Q[i][0]-ax, vy = Q[i][1]-ay; let q = ((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1); q = q<0 ? 0 : q>1 ? 1 : q; const dx = ax+vx*q-x, dy = ay+vy*q-y, d = dx*dx+dy*dy; if(d<dm){ dm = d; ex = dx; ey = dy; } } dm = Math.sqrt(dm); ex /= dm||1; ey /= dm||1; const b = Math.max(0,1-dm/p.bev)*.75; h.x = ex*b+p.tilt[0]; h.y = ey*b+p.tilt[1]; h.w = Math.sqrt(Math.max(.05,1-h.x*h.x-h.y*h.y)); h.z = p.z+(1-b)*2; h.t = 0; return true; }
+  for(let j=0;j<N;j++){ const y0 = j*u+oy, row = parts.filter(p=>p.box[1]<=y0+u && p.box[3]>=y0); if(!row.length) continue; for(let i=0;i<N;i++){
+    const x0 = i*u+ox, near = []; for(const p of row){ const B = p.box; if(B[0]>x0+u || B[2]<x0) continue;
       let segs = null; if(p.k===1){ segs = []; const cx = x0+u/2, cy = y0+u/2, R = p.R+u*.75; for(let s=0;s<p.P.length-1;s++){ const A = p.P[s], C = p.P[s+1]; if(Math.min(A[0],C[0])-R<cx && Math.max(A[0],C[0])+R>cx && Math.min(A[1],C[1])-R<cy && Math.max(A[1],C[1])+R>cy) segs.push(s); } if(!segs.length) continue; } near.push([p,segs]); }
     if(!near.length) continue; const sum = {}; let n = 0, zs = 0;
     for(let b=0;b<SS;b++) for(let a=0;a<SS;a++){ const x = (i+(a+.5)/SS)*u+ox, y = (j+(b+.5)/SS)*u+oy; let z = -1e9, hx = 0, hy = 0, hw = 0, ht = 0, tp = null;
       for(const [p,segs] of near){ if(p.top<=z) break; if(hit(p,x,y,segs) && h.z>z){ z = h.z; hx = h.x; hy = h.y; hw = h.w; ht = h.t; tp = p; } } if(!tp) continue;
-      let m = typeof tp.m==='function' ? tp.m(ht) : tp.m; for(const d of decals) if(d.on===tp.tag && d.test(x,y)) m = d.m;
+      let m = typeof tp.m==='function' ? tp.m(ht) : tp.m; if(tp.tag) for(const d of decals) if(d.on===tp.tag && d.test(x,y)) m = d.m;
       let l = .2+.72*Math.max(0,hx*MOD_LIGHT[0]+hy*MOD_LIGHT[1]+hw*MOD_LIGHT[2])-.07*hy; if(glow[m]) l = Math.max(l,glow[m]); const S = sum[m] = sum[m] || [0,0]; S[0]++; S[1] += l; n++; zs += z; }
-    if(n<5) continue; let m = ''; for(const k in sum) if(!m || sum[k][0]>sum[m][0]) m = k; buf[j*N+i] = { m, l:sum[m][1]/sum[m][0], z:zs/n }; }
+    if(n<5) continue; let m = ''; for(const k in sum) if(!m || sum[k][0]>sum[m][0]) m = k; buf[j*N+i] = { m, l:sum[m][1]/sum[m][0], z:zs/n }; } }
   const at = (x,y) => x<0||y<0||x>=N||y>=N ? null : buf[y*N+x], out = []; let minX = N, maxX = 0, maxY = 0;
   for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const b = at(x,y);
     if(!b){ const o = at(x+1,y)||at(x-1,y)||at(x,y+1)||at(x,y-1); if(o) out.push([x,y,o.m,-1]); continue; }

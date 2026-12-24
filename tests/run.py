@@ -36,9 +36,10 @@ def chrome():
 
 def main():
     args, shot, part = sys.argv[1:], '', {}
+    if args[:1] == ['--slow']: part, args = {'slow': 1}, args[1:]   # also name the slowest tests
     if args[:1] == ['--part']:
         if len(args) < 2: sys.exit(__doc__)
-        i, n = args[1].split('/'); part, args = {'part': int(i), 'parts': int(n)}, args[2:]
+        i, n = args[1].split('/'); part, args = {**part, 'part': int(i), 'parts': int(n)}, args[2:]
     if args[:1] == ['--shot']:
         if len(args) < 2: sys.exit(__doc__)
         shot = os.path.abspath(args[1]); taps.extend(args[2:])

@@ -46,7 +46,7 @@ function depart(id, day){ const T = state.trail; mutate(()=>{ leaveBoss(); T.tri
 function planTrip(id){ const T = state.trail; if(id && (!T.found[id] || id===T.at || onRoad())) return; T.next = id; save(); dataDirty = false; render(); }
 // The fight is over: off to the place you planned. After a win the camp leaves the same day, otherwise it left on Monday.
 function claimNext(){
-  const T = state.trail, id = T.next; if(!id || onRoad() || held()) return false; const X = R.boss; depart(id, X.def && X.open ? X.wk : R.today); if(!claimTrip()) toast('The camp sets out', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); return true; }
+  const T = state.trail, id = T.next; if(!id || onRoad() || held()) return false; const X = R.boss; depart(id, X.def && X.open ? X.wk : R.today); claimTrip(); if(onRoad()) toast('The camp sets out', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); return true; }   // a trip that began on Monday can be over already
 function turnBack(){ if(!onRoad()) return; mutate(()=>{ state.trail.trip = {}; state.trail.on = R.today; }); }   // you are back by the evening
 function claimTrip(){
   const P = onRoad(), T = state.trail; if(!P || R.today < arriveDay(P)) return false; const from = T.at;
