@@ -269,7 +269,7 @@ function replay(){
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
   const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, trips: state.trips.done, finds: FINDS.filter(f=>f.trip && state.trips.finds[f.id]).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, gear: gearCount(), masters: GEAR.filter(g=>gearLv(g.id)===3).length, vows, sky: res.sky.n, tales: Object.keys(state.tales.done).length, roads: state.road.n, places: Object.keys(state.trail.found).length };
-  meta.titles = titleDefs(res).filter(t=>t.ok).length;
+  meta.titles = titleDefs(res).filter(t=>t.ok && !t.feat).length;   // titles from feats don't count: those achievements stay as hard as they were
   state.achSeen = state.achSeen || {};
   // Once a day has passed it is yours for good, also when you travel with someone else or a friend leaves. On the day itself it goes again if you take back what earned it.
   for(const d of defs) if(d.meta && !ach[d.id]){ const since = state.achSeen[d.id]; if(d.test(meta) || since < today) state.achSeen[d.id] = ach[d.id] = since || today; else if(since===today) delete state.achSeen[d.id]; }
@@ -305,6 +305,7 @@ function titleDefs(R){
   T.push({id:'A_gold30', name:'the Gilded', how:'30 gold days', ok:!!R.ach.gold30});
   T.push({id:'A_perfect', name:'the Flawless', how:'A 100% day', ok:!!R.ach.perfect});
   T.push({id:'A_all', name:'of Many Talents', how:'5 skills in one day', ok:!!R.ach.allskills});
+  for(const f of FEATS) T.push({id:featTitle(f), name:f.title, how:f.feat, ok:!!(state.feats.won[f.id] && state.feats.open[f.id]), feat:f});   // a chest that is still closed keeps its title secret
   return T;
 }
 function currentTitle(R){

@@ -137,6 +137,7 @@ function tomeHTML(){
 }
 function viewHero(){
   const p = state.profile, T = titleDefs(R), cur = currentTitle(R);
+  const chip = t => `<button class="tchip got ${t.feat ? 'rar'+t.feat.rank : ''} ${t.name===cur?'sel':''}" data-act="title" data-id="${t.id}">${esc(t.name)}</button>`;
   const totalTime = Object.values(R.skills).reduce((a,s)=>a+s.minutes,0);
   const skillRows = state.skills.map(s=>`<div class="mrow" style="${abVar(s.ability)}"><div class="sigil">${svg(s.icon)}</div><div class="mm"><b>${esc(s.name)}</b><span>${esc(ABILITY_NAME[s.ability]||'')} · ${state.tasks.filter(t=>t.skill===s.id && !t.retired).length} active quest(s)</span></div><button class="btn" data-act="edit-skill" data-id="${s.id}">Edit</button></div>`).join('');
   const questRow = t => `<div class="mrow ${t.retired?'retired':''}" style="${abVar(abilityOf(t.skill))}"><div class="sigil">${svg(skillById(t.skill).icon)}</div><div class="mm"><b>${esc(t.name)}</b><span>${t.type==='once' ? `${t.xp} XP, once a day` : t.type==='tiers' ? t.tiers.map(x=>`${esc(tierLabel(t,x.amt))}: ${x.xp} XP`).join(' · ') : `${t.xp} XP per ${t.unit} min · goal ${fmtMin(t.target)}`}${isWeekly(t)?' · weekly, '+perWeek(t)+'× a week':''}${t.days && !noMedal(t)?' · '+daysLabel(t.days):''}${isSide(t)?' · side quest'+(R.sideDone[t.id]?' (done)':''):''}${t.oneOf?' · '+(GROUP_NAME[t.oneOf]||t.oneOf).toLowerCase():''}${t.retired?' · retired':''}</span></div><button class="btn" data-act="edit-task" data-id="${t.id}">Edit</button></div>`;
@@ -146,8 +147,8 @@ function viewHero(){
     <label class="btn gold" for="f-photo">Change portrait</label>
     <input type="file" id="f-photo" accept="image/*" hidden>
     <div class="field"><label for="f-heroname">Name</label><input id="f-heroname" value="${esc(p.name)}" placeholder="Your hero’s name" autocomplete="off"></div>
-    <div class="field"><label>Title</label><div class="titlechips">${T.filter(t=>t.ok).map(t=>`<button class="tchip got ${t.name===cur?'sel':''}" data-act="title" data-id="${t.id}">${esc(t.name)}</button>`).join('')}</div>
-      <span class="hint">${T.filter(t=>!t.ok).length} more titles to unlock through levels, skills and achievements.</span></div>
+    <div class="field"><label>Title</label><div class="titlechips">${T.filter(t=>t.ok && !t.feat).map(chip).join('')}</div>${T.some(t=>t.ok && t.feat) ? `<label>From feats of strength</label><div class="titlechips">${T.filter(t=>t.ok && t.feat).map(chip).join('')}</div>` : ''}
+      <span class="hint">${T.filter(t=>!t.ok).length} more titles to unlock through levels, skills, achievements and feats of strength.</span></div>
   </div></section>
   <div class="stats">
     <div class="stat"><b class="num">${R.char.level}</b><span>Level</span></div>
