@@ -53,10 +53,15 @@
 @media (max-width:1023px){.grid2:has(.skillcard){grid-template-columns:minmax(0,1fr)}}
 
 /* Quest ideas */
-.ideas{display:flex;flex-direction:column;gap:16px}
-.ideas section{display:flex;flex-direction:column;gap:6px}
-.ideas h3{display:flex;align-items:center;gap:8px;font-size:15px}
-.ideas h3 .sigil{width:30px;height:30px}.ideas h3 .sigil svg{width:15px;height:15px}
+.ideas{display:flex;flex-direction:column;gap:6px}
+.ideas details{border:1px solid var(--line);background:var(--inset)}
+.ideas details[open]{border-color:rgba(var(--abr),.6)}
+.ideas summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 12px 4px 8px;cursor:pointer;list-style:none;font-size:16px}
+.ideas summary::-webkit-details-marker{display:none}
+.ideas summary>b{flex:1;min-width:0;overflow-wrap:anywhere}
+.ideas summary>.num{color:var(--muted);font-size:14px}.ideas summary>.num.on{color:var(--gold)}
+.ideas summary>svg{color:var(--muted);transition:transform .15s}.ideas details[open]>summary>svg{transform:rotate(90deg)}
+.idealist{display:flex;flex-direction:column;gap:6px;padding:2px 8px 8px}
 .idea{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:46px;padding:8px 12px;border:1px solid var(--line);background:var(--inset);text-align:left;font-weight:700;line-height:1.25}
 .idea i{width:22px;height:22px;display:grid;place-items:center;border:2px solid var(--line-hi)}
 .idea i svg{width:14px;height:14px;opacity:0;color:#fff}
@@ -77,7 +82,7 @@
 /* Pixel icons (11-icons.js). Sizes are steps of 5.333px, so one art pixel is a whole number of screen pixels on an iPhone: 16, 21.333, 26.667, 32. */
 .pxi{display:block;flex:none;width:16px;height:16px}
 .campbar em .pxi,.camprow .btn small .pxi,.vow em .pxi,.eggchip .pxi,.streak .pxi,.cond .pxi,.back .pxi,.iconbtn .pxi,.tripbar>.pxi,.bossbar>.pxi,.shieldbar .pxi,.fqi .pxi,.fthumb .pxi,.pqbtn .pxi,.toast .badge .pxi,.fbadge.ach .badge .pxi,.vowlist button>.pxi:last-child{width:16px;height:16px}
-.mrow .sigil .pxi,.pqrow .sigil .pxi,.ideas h3 .sigil .pxi{width:16px;height:16px}
+.mrow .sigil .pxi,.pqrow .sigil .pxi{width:16px;height:16px}
 .sigil .pxi,.dock .di .pxi,.tab .pxi,.condopt .pxi,.ach .badge .pxi,.icons .pxi,.check .pxi{width:21.333px;height:21.333px}
 .detailhead .sigil .pxi{width:32px;height:32px}
 .ach.achbig .badge .pxi{width:42.667px;height:42.667px}

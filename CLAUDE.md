@@ -74,7 +74,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 59-camp-places.js | `PLACES`: what each place in the camp opens. `campSigns()` says which have something waiting. The Decorate screen: decorations can't be tapped in the scene, and at most `MAX_DECO` stand there. `state.look` keeps what was already seen |
 | 56-arena.js | `Arena`: the battle on the Boss tab. `LAND` holds each boss's scenery, `step()` how each kind moves in, `effect()` what it throws |
 | 60-changes.js | `mutate()`, ticking quests |
-| 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it. Ask the owner before changing the list |
+| 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it, folded by skill with one open at a time. Ask the owner before changing the list |
 | 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset, welcome |
 | 80-events.js | One click handler for every `data-act`, midnight, updates, start |
 

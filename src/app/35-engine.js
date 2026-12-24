@@ -33,7 +33,7 @@ const loggedAmt = (k, id) => ((state.amounts||{})[k]||{})[id] || 0;   // extra a
 function tierLabel(t, amt){
   const named = (t.tiers||[]).find(x=>x.amt===amt && x.name); if(named) return named.name;
   if(t.unit==='min'){ if(amt<60) return `${amt} min`; if(amt%30) return fmtMin(amt); const h = amt/60; return h===1 ? '1 hour' : Number.isInteger(h) ? `${h} hours` : `${Math.floor(h)}\u00bd hours`; }
-  return `${amt} ${t.unit}`;
+  return `${fmtQ(amt)} ${t.unit}`;
 }
 function qtyText(u, n){ return u==='min' ? fmtMin(Math.round(n)) : `${fmtQ(n)} ${esc(u)}`; }
 const UNIT_PRESETS = [['min','Minutes'],['pages','Pages'],['reps','Reps'],['miles','Miles'],['km','Kilometers'],['sets','Sets']];
