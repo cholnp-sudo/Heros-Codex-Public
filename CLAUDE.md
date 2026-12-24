@@ -79,11 +79,12 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 58-hearth.js | `Hearth`: the campfire crackle and piano, made in code, one piece through every page. `MOODS` is how each place sounds, `moodNow()` picks one, `battle()` lays out the drums and low strings of a boss fight. `PARTS` and `SONG` are the piece, bar by bar, and its end leads into its beginning; `note()` works out one string, `hold()` the soft chord underneath, `phrase()` plays one bar and says when the next one comes. `sync()` starts or stops it. Switch: `state.settings.hearth`, and sound must be on |
 | 56-living-pet.js | `livingPet()`: a companion that breathes, reacts, sleeps and stretches on any canvas; used in the tent and, through `petPortrait()`, on its own page |
 | 57-tent.js | `Tent`: the picture inside the tent. `whatAt()` says what a tap hit |
+| 59-tent-news.js | What is new in the tent: `markTent()` puts a small sign (`markHTML()`) on each new thing or the fold it is in, `tentNewsHTML()` lists them, `showInTent()` goes there. A thing counts as seen once it was on the screen; `tentNew` keeps the signs until you leave. A new kind of thing needs its letter in `TENT_PARTS` |
 | 59-camp-places.js | `PLACES`: what each place in the camp opens. `campSigns()` says which have something waiting. The Decorate screen: decorations can't be tapped in the scene, and at most `MAX_DECO` stand there. `state.look` keeps what was already seen |
 | 56-arena.js | `Arena`: the battle on the Boss tab. `LAND` holds each boss's scenery, `step()` how each kind moves in, `effect()` what it throws |
 | 60-changes.js | `mutate()`, ticking quests |
 | 63-quest-ideas.js | `IDEAS`: the approved quest list by skill, and the screen to pick from it, folded by skill with one open at a time. Ask the owner before changing the list |
-| 61-sheets.js | Parts of every pop-up: `openSheet()` (adds the X), `how()` for the rules, `lrow()`, `switchRow()`, `oneOpen()` for folds, icon and ability pickers. Use these for new screens |
+| 61-sheets.js | Parts of every pop-up: `openSheet()` (adds the X; give a screen that draws itself again after a tap a name with `same`, so it changes in place), `how()` for the rules, `lrow()`, `switchRow()`, `oneOpen()` for folds, icon and ability pickers. Use these for new screens |
 | 62, 65, 68 | Pop-up screens: quest and skill forms; day, camp, egg, shields, companion; conditions, backup, reset |
 | 66-first-steps.js | The First steps card: `GUIDE`, worked out from the save. `state.guide.off`: the day it was done or hidden |
 | 67-welcome.js | The welcome: name, companion, first quests (`WELCOME_IDEAS`, all from `IDEAS`) |

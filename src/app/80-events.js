@@ -40,6 +40,7 @@ document.addEventListener('click', e=>{
   else if(a==='pet'){ if(R.eggs.some(x=>x.id===id && !x.hatched)) eggSheet(); else petSheet(id); }
   else if(a==='scene') tapCamp(e);
   else if(a==='tent') openTent();
+  else if(a==='tent-show') showInTent(id);
   else if(a==='tentscene') tapTent(e);
   else if(a==='trail') trailSheet();
   else if(a==='displays') displaySheet();

@@ -259,7 +259,7 @@ const Camp = (()=>{
     seen = true; draw(performance.now()); morning(); start();
   }
   // A still of the camp for the Decorate screen.
-  function photo(c){ if(!W) return; bgKey = ''; draw(performance.now()); c.width = W; c.height = H; c.getContext('2d').drawImage(cv,0,0); }
+  function photo(c){ if(!W) return; paintBackdrop(); draw(performance.now()); c.width = W; c.height = H; c.getContext('2d').drawImage(cv,0,0); }
   function cheer(big){ if(STILL.matches || !W) return; hopAt = wokeAt = performance.now(); hopKind = ''; hopBig = big ? 1.6 : 1; parts = parts.filter(p=>!p.heart); const many = big ? 7 : 3; if(pet) for(let i=0;i<many;i++) parts.push({ heart:true, x:ax('pet')-4+(i-(many-1)/2)*(big ? 7 : 11), y:ay('pet')-42+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
   // Your quest lands: the boss flashes and shakes, and the damage floats up. A kept vow makes it a critical hit.
   function hit(n, crit){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); hitLen = crit ? 900 : 520; Fx.burst(at.x, at.y, crit ? ['#fff6b0','#f2cd78','#ff7a5c'] : ['#ff7a5c','#ffe9a0','#e5452e'], crit ? 40 : 14, crit ? 340 : 200); damage(at, n, crit ? 'crit' : ''); }

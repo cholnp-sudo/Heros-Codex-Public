@@ -5,7 +5,7 @@ const pageOpen = {}, foldBody = {};
 function foldHTML(id, icon, name, count, body, open=false){
   const on = id in pageOpen ? pageOpen[id] : open; foldBody[id] = body;
   return `<details class="fold pagefold" data-pagefold="${id}" ${on?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${count}</span>${svg('right')}</summary><div class="foldin">${on ? body() : ''}</div></details>`; }
-document.addEventListener('toggle', e=>{ const d = e.target, id = d.dataset && d.dataset.pagefold; if(!id) return; pageOpen[id] = d.open; const box = d.querySelector('.foldin'); if(d.open && !box.firstChild) box.innerHTML = foldBody[id](); }, true);
+document.addEventListener('toggle', e=>{ const d = e.target, id = d.dataset && d.dataset.pagefold; if(!id) return; pageOpen[id] = d.open; const box = d.querySelector('.foldin'); if(d.open && !box.firstChild){ box.innerHTML = foldBody[id](); markTent(); } }, true);
 
 /* ---- The tent: companions and achievements. What you got last stays in sight ---- */
 const petDay = p => R.pets[p.id]||'', latest = (L, day, n) => L.map((x,i)=>[x,i]).sort((a,b)=>day(b[0]).localeCompare(day(a[0])) || b[1]-a[1]).slice(0,n).map(x=>x[0]);

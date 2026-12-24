@@ -154,7 +154,11 @@ button.fighter:active{transform:translateY(2px)}
 .campphoto{display:block;width:100%;height:auto;border:1px solid rgba(217,173,85,.45);image-rendering:pixelated}
 /* The tent */
 #tentslot{overflow:hidden}.tentcv{image-rendering:pixelated}
-.tentnews{margin:0;padding:10px 14px;border-top:1px solid rgba(217,173,85,.3);font-size:14px;text-align:center}.tentnews b{color:var(--gold)}
+.tentnews{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px 12px;border-top:1px solid rgba(217,173,85,.3);background:rgba(217,173,85,.08);font-size:14px}.tentnews>b{flex:1 0 100%;color:var(--gold)}
+.tentnews button{display:flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 12px 4px 8px;border:1px solid rgba(217,173,85,.5);background:var(--inset);font-weight:700;text-align:left}.tentnews button:active{transform:translateY(2px)}
+/* The sign from the camp, small, on whatever is new */
+.mark{flex:none;display:block;width:18px;height:20px;animation:hover 1.6s steps(4) infinite}.mark svg{display:block}.marked{position:relative}.tentview{position:relative}.decobtn.marked{position:absolute}.decobtn.marked>.mark{right:auto;left:0;top:6px}.marked>.mark{position:absolute;right:2px;top:-6px;z-index:2}
+.fold>summary .mark svg:last-child,.fold[open]>summary .mark svg:last-child{transform:none}.lookhere{animation:lookhere .7s steps(6) .25s}@keyframes lookhere{40%{transform:scale(1.05)}}@media (prefers-reduced-motion:reduce){.mark,.lookhere{animation:none}}
 .tentbanner>svg{flex:none}
 /* The war table and its map */
 .tentbox #tentslot{cursor:pointer}.vow.trailbar{border-width:1px 0 0;border-style:solid;border-color:rgba(217,173,85,.3)}.vow.trailbar>.pxi{width:32px;height:32px;color:var(--gold)}
@@ -264,3 +268,5 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .skillcard{transition:opacity .2s}.skillcard.dim{opacity:.35}
 /* Weekly quests: a small gem for each time you planned to do it this week */
 .wkgems{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 2px}.wkgems i{width:8px;height:8px;transform:rotate(45deg);border:1px solid rgba(var(--abr),.7);background:var(--inset)}.wkgems i.on{background:rgb(var(--abr))}.wkgems.met i{background:var(--gold);border-color:var(--gold-hi)}.wkgems b{margin-left:2px;font-size:12px;color:var(--gold)}
+/* A pop-up that takes the place of another one doesn't darken the page again, and one that draws itself again stays still. */
+.backdrop.over,.backdrop.again>.sheet{animation:none}

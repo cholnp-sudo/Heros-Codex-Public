@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NDDsSAafxr9wtG+kUpE7vxCfpYWl+AEVmycBVHmmEpI=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qghqKvkVg9afzAzptn/nlWGxNgOfjAEmtICZ6yDqYpA=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -880,7 +880,11 @@ button.fighter:active{transform:translateY(2px)}
 .campphoto{display:block;width:100%;height:auto;border:1px solid rgba(217,173,85,.45);image-rendering:pixelated}
 /* The tent */
 #tentslot{overflow:hidden}.tentcv{image-rendering:pixelated}
-.tentnews{margin:0;padding:10px 14px;border-top:1px solid rgba(217,173,85,.3);font-size:14px;text-align:center}.tentnews b{color:var(--gold)}
+.tentnews{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px 12px;border-top:1px solid rgba(217,173,85,.3);background:rgba(217,173,85,.08);font-size:14px}.tentnews>b{flex:1 0 100%;color:var(--gold)}
+.tentnews button{display:flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 12px 4px 8px;border:1px solid rgba(217,173,85,.5);background:var(--inset);font-weight:700;text-align:left}.tentnews button:active{transform:translateY(2px)}
+/* The sign from the camp, small, on whatever is new */
+.mark{flex:none;display:block;width:18px;height:20px;animation:hover 1.6s steps(4) infinite}.mark svg{display:block}.marked{position:relative}.tentview{position:relative}.decobtn.marked{position:absolute}.decobtn.marked>.mark{right:auto;left:0;top:6px}.marked>.mark{position:absolute;right:2px;top:-6px;z-index:2}
+.fold>summary .mark svg:last-child,.fold[open]>summary .mark svg:last-child{transform:none}.lookhere{animation:lookhere .7s steps(6) .25s}@keyframes lookhere{40%{transform:scale(1.05)}}@media (prefers-reduced-motion:reduce){.mark,.lookhere{animation:none}}
 .tentbanner>svg{flex:none}
 /* The war table and its map */
 .tentbox #tentslot{cursor:pointer}.vow.trailbar{border-width:1px 0 0;border-style:solid;border-color:rgba(217,173,85,.3)}.vow.trailbar>.pxi{width:32px;height:32px;color:var(--gold)}
@@ -990,6 +994,8 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .skillcard{transition:opacity .2s}.skillcard.dim{opacity:.35}
 /* Weekly quests: a small gem for each time you planned to do it this week */
 .wkgems{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 2px}.wkgems i{width:8px;height:8px;transform:rotate(45deg);border:1px solid rgba(var(--abr),.7);background:var(--inset)}.wkgems i.on{background:rgb(var(--abr))}.wkgems.met i{background:var(--gold);border-color:var(--gold-hi)}.wkgems b{margin-left:2px;font-size:12px;color:var(--gold)}
+/* A pop-up that takes the place of another one doesn't darken the page again, and one that draws itself again stays still. */
+.backdrop.over,.backdrop.again>.sheet{animation:none}
 
 /* ---- Pop-ups: the parts they share (61-sheets.js) ---- */
 .sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,rgba(24,19,17,.94) 48%,rgba(24,19,17,0) 70%)}
@@ -1103,7 +1109,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1703';
+const APP_VERSION = '2026.12.24-1711';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7828,7 +7834,7 @@ const pageOpen = {}, foldBody = {};
 function foldHTML(id, icon, name, count, body, open=false){
   const on = id in pageOpen ? pageOpen[id] : open; foldBody[id] = body;
   return `<details class="fold pagefold" data-pagefold="${id}" ${on?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${count}</span>${svg('right')}</summary><div class="foldin">${on ? body() : ''}</div></details>`; }
-document.addEventListener('toggle', e=>{ const d = e.target, id = d.dataset && d.dataset.pagefold; if(!id) return; pageOpen[id] = d.open; const box = d.querySelector('.foldin'); if(d.open && !box.firstChild) box.innerHTML = foldBody[id](); }, true);
+document.addEventListener('toggle', e=>{ const d = e.target, id = d.dataset && d.dataset.pagefold; if(!id) return; pageOpen[id] = d.open; const box = d.querySelector('.foldin'); if(d.open && !box.firstChild){ box.innerHTML = foldBody[id](); markTent(); } }, true);
 
 /* ---- The tent: companions and achievements. What you got last stays in sight ---- */
 const petDay = p => R.pets[p.id]||'', latest = (L, day, n) => L.map((x,i)=>[x,i]).sort((a,b)=>day(b[0]).localeCompare(day(a[0])) || b[1]-a[1]).slice(0,n).map(x=>x[0]);
@@ -8580,7 +8586,7 @@ function render(){
   $('#app').innerHTML = `${cornersHTML()}<main class="wrap ${fresh?'enter':''}">${html}</main>`;
   Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
-  campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies') Tent.mount(); if(view==='boss') Arena.mount(); else Arena.rest();
+  campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
   const cd = $('#conds'); if(cd) cd.addEventListener('toggle', ()=>{ condOpen = cd.open; });
   const jd = $('#journal'); if(jd) jd.addEventListener('toggle', ()=>{ journalOpen = jd.open; });
   const mc = $('#mycard'); if(mc) mc.addEventListener('toggle', ()=>{ myCardOpen = mc.open; });
@@ -10036,7 +10042,7 @@ const Camp = (()=>{
     seen = true; draw(performance.now()); morning(); start();
   }
   // A still of the camp for the Decorate screen.
-  function photo(c){ if(!W) return; bgKey = ''; draw(performance.now()); c.width = W; c.height = H; c.getContext('2d').drawImage(cv,0,0); }
+  function photo(c){ if(!W) return; paintBackdrop(); draw(performance.now()); c.width = W; c.height = H; c.getContext('2d').drawImage(cv,0,0); }
   function cheer(big){ if(STILL.matches || !W) return; hopAt = wokeAt = performance.now(); hopKind = ''; hopBig = big ? 1.6 : 1; parts = parts.filter(p=>!p.heart); const many = big ? 7 : 3; if(pet) for(let i=0;i<many;i++) parts.push({ heart:true, x:ax('pet')-4+(i-(many-1)/2)*(big ? 7 : 11), y:ay('pet')-42+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
   // Your quest lands: the boss flashes and shakes, and the damage floats up. A kept vow makes it a critical hit.
   function hit(n, crit){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); hitLen = crit ? 900 : 520; Fx.burst(at.x, at.y, crit ? ['#fff6b0','#f2cd78','#ff7a5c'] : ['#ff7a5c','#ffe9a0','#e5452e'], crit ? 40 : 14, crit ? 340 : 200); damage(at, n, crit ? 'crit' : ''); }
@@ -10240,7 +10246,9 @@ function displayThings(){
   for(const t of TALES) if(t.ends.some(k=>state.tales.done[k.id])) L.push({ id:'tome-'+t.id, name:t.name, kind:'Tomes' });
   if(R.sky.n) L.push({ id:'tome-stars', name:'The star atlas', kind:'Tomes' });
   return [...L, ...decoOwned().map(q=>({ id:q.f.id, name:q.f.name, kind:'Decorations', out:!q.away[q.f.id] }))]; }
-const thingSize = id => { const A = ITEMS({ id }), X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y1 = Math.max(...Y); return { A, x0, w:Math.max(...X)-x0+1, y1, h:y1-Math.min(...Y)+1 }; };
+// Sizes and pictures never change, so they are worked out once.
+const sizeMemo = {}, picOnce = {}, thingPic = (id, w) => picOnce[id+' '+w] = picOnce[id+' '+w] || artSVG(ITEMS({ id }), w);
+const thingSize = id => { if(sizeMemo[id]) return sizeMemo[id]; const A = ITEMS({ id }), X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y1 = Math.max(...Y); return sizeMemo[id] = { A, x0, w:Math.max(...X)-x0+1, y1, h:y1-Math.min(...Y)+1 }; };
 const fitsSlot = (q, id) => { const s = thingSize(id); return s.w<=q.w && s.h<=q.h; };
 // What stands where right now: { slot id: thing }.
 function onDisplay(){
@@ -10251,16 +10259,16 @@ function onDisplay(){
 function putOnShow(slot, id){
   const now = onDisplay(), S = state.displays.slots, was = SLOTS.find(q=>now[q.id] && now[q.id].id===id); for(const q of SLOTS) S[q.id] = now[q.id] ? now[q.id].id : S[q.id]==='-' ? '-' : '';   // everything else stays where you see it
   if(id==='-') S[slot] = '-'; else { const old = now[slot]; if(was && was.id!==slot) S[was.id] = old && fitsSlot(was, old.id) ? old.id : '-'; S[slot] = id; const d = decoOwned().find(q=>q.f.id===id); if(d) d.away[id] = 1; }   // two things change places; a decoration comes in from the camp
-  save(); dataDirty = false; render(); sfx('tap'); displaySheet(slot); }
+  save(); dataDirty = false; sfx('tap'); displaySheet(slot); if(view==='trophies') setTimeout(()=>{ if(view==='trophies') Tent.mount(); }, 40); else render(); }   // the pop-up answers first, then the tent behind it
 function displaySheet(slot){
-  const cur = SLOTS.find(q=>q.id===slot) || SLOTS[0], now = onDisplay(), all = displayThings(), kinds = [...new Set(all.map(t=>t.kind))], at = t => SLOTS.find(q=>now[q.id] && now[q.id].id===t.id), pic = (t, w) => artSVG(ITEMS({ id:t.id }), w);
-  const show = now[cur.id] ? now[cur.id].kind : (kinds.find(k=>all.some(t=>t.kind===k && !at(t) && fitsSlot(cur, t.id))) || kinds[0]);
-  openSheet(`<div class="label" style="color:var(--gold)">In your tent</div><h2>On display</h2><p class="hint" style="margin:0">Pick a place, then what you want to see there.</p>
+  const cur = SLOTS.find(q=>q.id===slot) || SLOTS[0], now = onDisplay(), all = displayThings(), kinds = [...new Set(all.map(t=>t.kind))], at = t => SLOTS.find(q=>now[q.id] && now[q.id].id===t.id), pic = (t, w) => thingPic(t.id, w), was = document.querySelector('#sheet [data-kindfold][open]');
+  const show = was && all.some(t=>t.kind===was.dataset.kindfold && fitsSlot(cur, t.id)) ? was.dataset.kindfold : now[cur.id] ? now[cur.id].kind : (kinds.find(k=>all.some(t=>t.kind===k && !at(t) && fitsSlot(cur, t.id))) || kinds[0]);
+  openSheet(`<div class="label" style="color:var(--gold)">In your tent</div><h2>Decorate your tent</h2><p class="hint" style="margin:0">Pick a place, then what you want to see there.</p>
     <div class="finds slots">${SLOTS.map(q=>{ const t = now[q.id]; return `<button type="button" class="${q===cur?'on':''}" data-slot="${q.id}" aria-pressed="${q===cur}">${t ? pic(t, 48) : '<i>+</i>'}<span>${q.name}</span><small>${t ? t.name : 'Empty'}</small></button>`; }).join('')}</div>
-    ${kinds.map(k=>`<details class="unfold" data-kindfold ${k===show?'open':''}><summary><b>${k}</b><span class="num">${all.filter(t=>t.kind===k).length}</span>${svg('right')}</summary><div class="unfolded"><div class="finds">${all.filter(t=>t.kind===k).map(t=>{ const q = at(t), ok = fitsSlot(cur, t.id); return `<button type="button" class="got ${q===cur?'on':''}" data-show="${t.id}" ${ok?'':'disabled'} aria-pressed="${q===cur}">${pic(t, 44)}<span>${t.name}</span><small>${!ok ? 'Too big for this place' : q ? q.name : t.out ? 'In camp' : 'Put away'}</small></button>`; }).join('')}</div></div></details>`).join('') || '<p style="margin:0">Nothing to show yet. Beat a boss, finish a story or send a companion on a trip.</p>'}
+    ${kinds.map(k=>`<details class="unfold" data-kindfold="${k}" ${k===show?'open':''}><summary><b>${k}</b><span class="num">${all.filter(t=>t.kind===k).length}</span>${svg('right')}</summary><div class="unfolded"><div class="finds">${all.filter(t=>t.kind===k).map(t=>{ const q = at(t), ok = fitsSlot(cur, t.id); return `<button type="button" class="got ${q===cur?'on':''}" data-show="${t.id}" ${ok?'':'disabled'} aria-pressed="${q===cur}">${pic(t, 44)}<span>${t.name}</span><small>${!ok ? 'Too big for this place' : q ? q.name : t.out ? 'In camp' : 'Put away'}</small></button>`; }).join('')}</div></div></details>`).join('') || '<p style="margin:0">Nothing to show yet. Beat a boss, finish a story or send a companion on a trip.</p>'}
     <div class="btnrow tight">${now[cur.id] ? '<button class="btn" id="f-empty">Leave it empty</button>' : ''}<button class="btn primary" id="f-cancel">Done</button></div>`, root=>{ oneOpen(root, '[data-kindfold]');
     root.querySelector('#f-cancel').onclick = closeSheet; const e = root.querySelector('#f-empty'); if(e) e.onclick = ()=>putOnShow(cur.id, '-');
-    root.querySelectorAll('[data-slot]').forEach(b=>b.onclick = ()=>displaySheet(b.dataset.slot)); root.querySelectorAll('[data-show]').forEach(b=>b.onclick = ()=>putOnShow(cur.id, b.dataset.show)); }); }
+    root.querySelectorAll('[data-slot]').forEach(b=>b.onclick = ()=>displaySheet(b.dataset.slot)); root.querySelectorAll('[data-show]').forEach(b=>b.onclick = ()=>putOnShow(cur.id, b.dataset.show)); }, { same:'displays' }); }
 /* ============ Inside the tent ============ */
 // A canvas on top of the tent page, drawn at the size of the camp. A striped pavilion whose back flaps open onto the place where the camp stands (LANDS), two lanterns,
 // your medals and two plaques on the left wall, a bookcase with three cubbies on the right, a pedestal (57-displays decides what stands in them), your companion on the rug, and the war table in the middle: tap it to travel (59-war-table).
@@ -10311,11 +10319,10 @@ const Tent = (()=>{
       for(let j=0;j<10;j++){ box(b,x-2,y+j,2,1,U[4]); box(b,x,y+j,1,1,css(RED)); box(b,x+1,y+j,2,1,U[2]); } for(let j=-6;j<=6;j++) for(let k=-6;k<=6;k++){ const d = k*k+j*j; if(d<=40) box(b,x+k,y+15+j,1,1,d>30 ? INK : (Math.abs(k)+Math.abs(j)<3 ? M[5] : M[Math.max(0,Math.min(5,Math.floor(3.2-(k+j)*.26+(d>17?1:0))))])); } }); }
   // One thing in its place, standing on y. hang: centred on y instead.
   function show(b, slot, x, y, hang){ const t = shown[slot]; if(!t) return false; const s = thingSize(t.id); put(b, s.A, x-Math.round(s.w/2)-s.x0, hang ? y+Math.round(s.h/2)-s.y1 : y-s.y1); return true; }
-  const slotSpot = (id, x0, y0, x1, y1) => spots.push({ id:'slot:'+id, x0, y0, x1, y1 });
   function plaques(b){
     const T = ramp([112,70,44],.14), G = ramp(GOLD,.05), x0 = Math.round(W*.045)+13; [['wall1',x0],['wall2',x0+38]].forEach(([id,cx])=>{ const y0 = 84, h = 33, wide = j => j<4 ? 11+j*1.4 : j<20 ? 16 : 16-((j-20)/13)**1.7*13;
       for(let j=-1;j<=h;j++) for(let i=-18;i<=18;i++){ const w = wide(Math.max(0,Math.min(h-1,j))), d = w-Math.abs(i), rim = j<0||j>=h||d<0; if(d<-1 || (rim && d<-.9)) continue; box(b,cx+i,y0+j,1,1, rim ? INK : d<2||j<2||j>h-3 ? G[i<0||j<2?4:2] : tone(T, .62-(i+16)/32*.3+(rnd(i>>2,j)-.5)*.1-(d<3||j===2?.2:0), cx+i, y0+j)); }
-      box(b,cx,y0-4,1,3,INK); if(!show(b, id, cx, y0+15, true)){ box(b,cx-1,y0+13,3,3,G[2]); box(b,cx,y0+13,1,2,G[5]); } slotSpot(id, cx-18, y0-4, cx+18, y0+h+1); }); }
+      box(b,cx,y0-4,1,3,INK); if(!show(b, id, cx, y0+15, true)){ box(b,cx-1,y0+13,3,3,G[2]); box(b,cx,y0+13,1,2,G[5]); } }); }
   function books(b, from, to, y, n, seed){ for(let i=from,k=0;i<to-2 && k<n;k++){ const r = q => rnd(k*3+seed,q+seed), bw = 2+Math.floor(r(1)*3), h = 10+Math.floor(r(2)*7), T = ramp([[150,52,48],[62,84,140],[84,124,76],[186,142,68],[112,76,132],[60,110,116]][Math.floor(r(3)*6)],.12); if(i+bw>to) break; box(b,i,y-h-1,bw+1,h+1,INK); for(let j=0;j<h;j++) for(let u=0;u<bw;u++) box(b,i+u,y-h+j,1,1,T[j===0?5:u===0?4:u===bw-1?1:3]); if(bw>2){ box(b,i,y-h+3,bw,1,css(GOLD)); box(b,i,y-3,bw,1,css(GOLD)); } i += bw+1; } }
   function bookcase(b, l){
     const w = 66, x = W-Math.round(W*.03)-w, y0 = 58, rows = [83,106,FLOOR+1], D = ramp([62,36,34],.3), G = ramp(GOLD,.05);
@@ -10323,11 +10330,11 @@ const Tent = (()=>{
     timber(b,x,y0,3,FLOOR-y0+3); timber(b,x+w-3,y0,3,FLOOR-y0+3); timber(b,x-2,y0-4,w+4,4); box(b,x-2,y0-4,w+4,1,G[4]); timber(b,x-1,FLOOR+1,w+2,4);
     rows.forEach((y,k)=>{ const id = 'shelf'+(k+1), left = k!==1, sx = left ? x+4 : x+w-31, cw = 27, top = (k ? rows[k-1] : y0)+(k?3:0); Scenery.glow(b, sx+13, y-8, 15, [255,190,110], .34); if(k<2) timber(b,x+3,y,w-6,3);
       timber(b, left ? sx+cw : sx-2, top, 2, y-top); for(let i=0;i<cw;i++) if(i%2===0) box(b,sx+i,top,1,1,G[3]); if(!show(b, id, sx+13, y-1)){ box(b,sx+9,y-3,9,2,'#8c2c30'); box(b,sx+8,y-1,11,1,G[2]); }   // an empty cubby holds a little cushion
-      books(b, left ? sx+cw+3 : x+4, left ? x+w-4 : sx-3, y, 3+l*4, k*7+1); slotSpot(id, sx-1, top, sx+cw+1, y+1); }); chapter = taleReady() ? x+w/2 : 0; if(chapter) spots.push({ id:'tale', x0:x+w/2-9, y0:y0-20, x1:x+w/2+9, y1:y0-2 }); spots.push({ id:'shelf', x0:x-2, y0:y0-4, x1:x+w+2, y1:FLOOR+3 }); }
+      books(b, left ? sx+cw+3 : x+4, left ? x+w-4 : sx-3, y, 3+l*4, k*7+1); }); chapter = taleReady() ? x+w/2 : 0; if(chapter) spots.push({ id:'tale', x0:x-2, y0:y0-20, x1:x+w+2, y1:FLOOR+3 }); }   // the whole bookcase opens the chapter
   function pedestal(b){
     const cx = Math.round(W/2)+74, y = FLOOR+34, T = ramp([150,146,166],.14), V = ramp(RED,.08), G = ramp(GOLD,.05); box(b,cx-13,y,27,2,'rgba(10,4,12,.4)');
     for(let j=0;j<20;j++){ const w = j<4 ? 11 : j<6 ? 9 : j<16 ? 7 : j<18 ? 9 : 11; for(let i=-w-1;i<=w+1;i++) box(b,cx+i,y-20+j,1,1, Math.abs(i)>w ? INK : j<2 ? V[i<0?5:3] : j===2 ? G[i<0?5:3] : tone(T, .78-(i+w)/(2*w)*.5-(j===4||j===6||j===16?.2:0)+(w===7&&i%3===0?-.12:0), cx+i, y-20+j)); } box(b,cx-11,y-21,23,1,INK);
-    if(!show(b, 'stand', cx, y-20)){ box(b,cx-6,y-23,13,2,V[4]); box(b,cx-7,y-21,15,1,G[3]); } slotSpot('stand', cx-14, y-52, cx+14, y); }
+    if(!show(b, 'stand', cx, y-20)){ box(b,cx-6,y-23,13,2,V[4]); box(b,cx-7,y-21,15,1,G[3]); } }
   /* ---- The war table: thick oak, a map held down by a dagger, a compass and a candle, and a red flag where the camp is ---- */
   function table(b){
     const cx = tableAt(), y0 = TABLE, y1 = TABLE+24, half = y => 45+(y-y0)*.42, T = ramp([140,88,52],.1), G = ramp(GOLD,.05), PAPER = ramp([226,198,146],.02), SEA = ramp([112,150,160],.05);
@@ -10373,7 +10380,7 @@ const Tent = (()=>{
   }
   // What a tap hit. The companion stands in front of everything, and the table is the biggest target.
   function whatAt(e){ const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, inn = (q, m) => x>=q.x0-m && x<=q.x1+m && y>=q.y0-m && y<=q.y1+m, by = id => spots.find(q=>q.id===id);
-    if(chapter && inn(by('tale'),3)) return 'tale'; if(inn(by('table'),2)) return 'table'; if(pal && pal.draw && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; const s = spots.find(q=>q.id.startsWith('slot:') && inn(q,1)); if(s) return s.id; return ['gear','shelf','door'].find(id=>inn(by(id),2)) || ''; }
+    if(inn(by('table'),2)) return 'table'; if(chapter && inn(by('tale'),3)) return 'tale'; if(pal && pal.draw && Math.abs(x-petAt()-4)<22 && y>H-48) return 'pet'; return ['gear','door'].find(id=>inn(by(id),2)) || ''; }
   function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ on = false; return; } const fps = pal && pal.draw && pal.busy(t) ? 24 : FPS; if(t-last < 1000/fps-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, fps); }
   function start(){ if(!on && cv.isConnected && seen && !STILL.matches){ on = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);   // it rests once you scroll past it
@@ -10623,12 +10630,13 @@ function tidyCamp(keep){
   for(const x of on) if(n>0 && x.f.id!==keep){ x.away[x.f.id] = 1; n--; } storeQuietly(); }
 function putDecoration(id){
   const x = decoOwned().find(q=>q.f.id===id); if(!x) return; if(x.away[id]) delete x.away[id]; else x.away[id] = 1; tidyCamp(id);
-  const at = $('#sheet .sheet'), top = at ? at.scrollTop : 0; save(); dataDirty = false; render(); sfx('tap'); decorateSheet(); $('#sheet .sheet').scrollTop = top; const b = $(`#sheet [data-id=${id}]`); if(b) b.focus({ preventScroll:true }); }
+  save(); dataDirty = false; sfx('tap'); decorateSheet(); clearTimeout(decoTimer); decoTimer = setTimeout(render, 60);   // the pop-up answers first, then the page behind it
+  const b = $(`#sheet [data-id=${id}]`); if(b) b.focus({ preventScroll:true }); }
 // What is in the camp on top, and below it everything else in groups that fold open. decoOpen: which groups you left open.
-let decoOpen = null;
+let decoOpen = null, decoTimer = 0;
 function decorateSheet(){
   const own = new Set(decoOwned().map(x=>x.f.id)), out = decoShown().map(x=>x.f), tile = (f, from) => { if(!own.has(f.id)) return `<div><i>?</i><span>Not found</span><small>${from}</small></div>`;
-    const on = out.includes(f); return `<button type="button" class="got ${on?'on':''}" data-act="put" data-id="${f.id}" aria-pressed="${on}">${findArt(f, 44)}<span>${f.name}</span><small>${on ? 'In camp' : f.moves ? 'It moves' : 'In the tent'}</small></button>`; };
+    const on = out.includes(f); return `<button type="button" class="got ${on?'on':''}" data-act="put" data-id="${f.id}" aria-pressed="${on}">${thingPic(f.id, 44)}<span>${f.name}</span><small>${on ? 'In camp' : f.moves ? 'It moves' : 'In the tent'}</small></button>`; };
   const G = [['trips','Woods, ruins and peaks','paw','Each trip has three of its own.', FINDS.filter(f=>f.trip), f=>tripById(f.trip).name], ['places','Places on the trail','globe','Send a companion on any trip while you camp in a place. Each has two.', FINDS.filter(f=>f.place), f=>state.trail.found[f.place] ? stopById(f.place).name : 'Not on your map yet'],
     ['seasons','The four seasons','leaf','Any trip can find these, each in its own season. They come back every year.', FINDS.filter(f=>f.season), f=>SEASONS[f.season]], ['moves','Ones that move','star','Rare. Any trip can find one.', FINDS.filter(f=>f.moves), ()=>'Any trip'], ['tales','From stories','quests','Every story you finish leaves a keepsake.', KEEPS, f=>TALES.find(t=>t.ends.includes(f)).name]];
   if(!decoOpen){ const first = G.find(q=>q[4].some(f=>own.has(f.id) && !out.includes(f))); decoOpen = new Set(first ? [first[0]] : []); }
@@ -10637,17 +10645,45 @@ function decorateSheet(){
     ${out.length ? `<div class="finds">${out.map(f=>tile(f)).join('')}</div>` : ''}
     <p class="hint" style="margin:0">${own.size ? 'Tap one to set it out or put it away. When the camp is full, the oldest one goes back to the tent.' : 'Companions bring decorations home from their trips, and every story you finish leaves a keepsake.'}</p>
     ${G.map(([id,name,icon,how,L,from])=>{ const have = L.filter(f=>own.has(f.id)).length, rest = L.filter(f=>!out.includes(f)).sort((a,b)=>own.has(b.id)-own.has(a.id)); return `<details class="fold" data-fold="${id}" ${decoOpen.has(id)?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${have} of ${L.length}</span>${svg('right')}</summary><p class="hint">${how}</p>${rest.length ? `<div class="finds">${rest.map(f=>tile(f, from(f))).join('')}</div>` : '<p class="hint">All of them are in your camp.</p>'}</details>`; }).join('')}
-    <button class="btn block" id="f-cancel">Done</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-fold]').forEach(d=>d.ontoggle = ()=>d.open ? decoOpen.add(d.dataset.fold) : decoOpen.delete(d.dataset.fold)); Camp.photo(root.querySelector('#f-photo-camp')); });
+    <button class="btn block" id="f-cancel">Done</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-fold]').forEach(d=>d.ontoggle = ()=>d.open ? decoOpen.add(d.dataset.fold) : decoOpen.delete(d.dataset.fold)); Camp.photo(root.querySelector('#f-photo-camp')); }, { same:'decorate' });
 }
 
 /* ---- The tent: medals, trophies, companions and achievements. The page is viewTrophies() in 42, still called trophies in the code. ---- */
-let tentNew = [];
-function openTent(){ closeSheet(); tentNew = newInTent().map(x=>x[1]); seeTent(); storeQuietly(); view = 'trophies'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
-const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${taleReady() ? 'A new chapter is open' : newInTent().length ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
+function openTent(){ closeSheet(); tentNew = []; view = 'trophies'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
+const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${taleReady() ? 'A new chapter is open' : newInTent().length || recapNews() || trailNews() ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
 function tentTopHTML(){
-  const L = tentNew.slice(0,3).map(esc), more = tentNew.length-L.length;
   return `<button class="back" data-act="tab" data-id="today">${svg('left')}Back to camp</button>
-  <section class="frame gold tentbox"><div class="in"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div>${trailBarHTML()}${taleHTML()}<button class="vow trailbar" data-act="displays">${svg('trophy')}<span class="vm"><b>On display</b><small>Choose what hangs on the wall and stands on the shelves</small></span><em>Arrange${svg('right')}</em></button>${L.length ? `<p class="tentnews"><b>New:</b> ${L.join(', ')}${more>0 ? ` and ${more} more` : ''}</p>` : ''}</div></section>`; }
+  <section class="frame gold tentbox"><div class="in"><div class="tentview"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div><button class="decobtn" data-act="displays" aria-label="Decorate your tent"><span>${svg('brush')}</span></button></div>${tentNewsHTML()}${trailBarHTML()}${taleHTML()}</div></section>`; }
+/* ============ What is new in the tent: a small sign on each thing, and a list at the top that leads there ============ */
+// The sign over the tent in the camp stays until you have really seen what it stands for: a new thing counts as seen once it (or the group it is folded in) was on the screen.
+// The war table, a story and a recap have a memory of their own. ids are those of tentThings() in 59-camp-places: a letter for the kind, then the thing.
+const TENT_PARTS = { shelf:{ kinds:'fk', many:'things for your shelves' }, feats:{ kinds:'s', many:'feats of strength' }, boss:{ kinds:'b', many:'boss trophies' }, pets:{ kinds:'p', many:'companions' }, achs:{ kinds:'a', many:'achievements' } };
+let tentNew = [], tentWatch = null, tentTimer = 0; const partOf = id => Object.keys(TENT_PARTS).find(k=>TENT_PARTS[k].kinds.includes(id[0]));
+const markHTML = () => `<i class="mark" role="img" aria-label="New"><svg viewBox="0 0 9 10" width="18" height="20" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(Camp.SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x, y, Camp.SIGNC[ch]])).filter(p=>p[2]))}</svg></i>`;
+// Everything new since you came in stays marked until you leave.
+function keepNew(){ for(const x of newInTent()) if(!tentNew.some(y=>y[0]===x[0])) tentNew.push(x); return tentNew; }
+function tentNewsHTML(){
+  const N = keepNew(), p = recapNews(), chip = (to, text) => `<button type="button" data-act="tent-show" data-id="${to}">${markHTML()}<span>${text}</span></button>`, L = [];
+  if(p) L.push(chip('recap', isYear(p) ? `Your ${p}` : `${monthName(p)} is written`));
+  for(const k in TENT_PARTS){ const X = N.filter(x=>partOf(x[0])===k); if(X.length) L.push(chip(k, X.length>1 ? `${X.length} ${TENT_PARTS[k].many}` : esc(X[0][1]))); }
+  return L.length ? `<div class="tentnews"><b>New in here</b>${L.join('')}</div>` : ''; }
+// Where a new thing is on the page: its own tile, or the group it is folded in.
+function tentSpots(id){
+  const key = CSS.escape(id.slice(2)), k = partOf(id), all = s => [...document.querySelectorAll('main '+s)];
+  if(k==='shelf') return all('[data-act=displays]'); if(k==='feats') return all(`.haul [data-id="${key}"]`); if(k==='boss') return all(`[data-prize="${key}"]`);
+  const near = all(`.newest [data-id="${key}"]`); if(near.length) return near; const inside = all(`.pagefold[open] .${k==='pets' ? 'pet' : 'ach'}[data-id="${key}"]`);
+  const p = k==='pets' && petDefs().find(x=>x.id===id.slice(2)), d = k==='achs' && R.defs.find(x=>x.id===id.slice(2)), fold = p ? 'pets-'+(p.group==='egg' ? 'starter' : p.group) : d ? 'ach-'+achGroup(d) : ''; return [...all(`[data-pagefold="${fold}"]>summary`), ...inside]; }
+function markTent(){
+  if(view!=='trophies') return; const put = el => { if(!el || el.querySelector(':scope>.mark')) return; const at = el.matches('.vow') ? el.querySelector('em') : el.matches('summary') ? el.querySelector('.num') : null; if(at) at.insertAdjacentHTML('beforebegin', markHTML()); else { el.insertAdjacentHTML('beforeend', markHTML()); el.classList.add('marked'); } };
+  if(tentWatch) tentWatch.disconnect(); clearTimeout(tentTimer); const wait = new Map(), saw = ids => { let any = false; for(const id of ids) if(!state.look.seen[id]){ state.look.seen[id] = 1; any = true; } if(any) storeQuietly(); };
+  const main = document.querySelector('main'), one = s => main.querySelector(s); if(trailNews()) put(one('[data-act=trail]')); if(taleReady()) put(one('[data-act=tale-read]')); if(recapNews()) put(one('.rcshelf .new')); if(chestsWaiting().length) put(one('.chestbar')); if(R.sky.lit>state.look.stars) put(one('.skybanner'));
+  for(const [id] of tentNew){ const L = tentSpots(id); if(!L.length){ saw([id]); continue; } L.forEach(put); if(!state.look.seen[id]) wait.set(L[0], [...(wait.get(L[0])||[]), id]); }
+  if(!wait.size) return; if(!window.IntersectionObserver) return saw([...wait.values()].flat());
+  const now = new Set(); tentWatch = new IntersectionObserver(E=>{ for(const e of E) e.isIntersecting ? now.add(e.target) : now.delete(e.target); clearTimeout(tentTimer); if(now.size) tentTimer = setTimeout(()=>{ if(view==='trophies') saw([...now].flatMap(el=>wait.get(el)||[])); }, 500); }, { threshold:.6 }); for(const el of wait.keys()) tentWatch.observe(el); }
+// A tap in the list at the top: go to the thing, and open the group it is folded in.
+function showInTent(part){
+  let L = part==='recap' ? [...document.querySelectorAll('.rcshelf .new')] : tentNew.filter(x=>partOf(x[0])===part).flatMap(x=>tentSpots(x[0])); if(!L.length) return; let el = L[0];
+  if(el.matches('summary')){ el.parentNode.open = true; } el.scrollIntoView({ behavior:STILL.matches ? 'auto' : 'smooth', block:'center' }); L.forEach(x=>{ x.classList.remove('lookhere'); void x.offsetWidth; x.classList.add('lookhere'); }); }
 /* ============ The war table: the map of the trail, setting out and arriving ============ */
 // A tap on the table in the tent unrolls the map. The continent takes on colour as you find its places. Bosses who are awake stand in their places and move, and a dotted road joins them.
 // WAR draws: paper() the map, landmark() a place's picture on it, wagon() and tentAt() the camp on the road and at rest.
@@ -10714,9 +10750,9 @@ const WAR = (()=>{
 
 /* ---- The map screen ---- */
 let mapPick = '';
-const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
+const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : trailNews() ? state.trail.seen ? 'It is quiet here now. See where to go next' : 'Your map is ready. Have a look' : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
 function tapTent(e){
-  if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), slot = id.startsWith('slot:') ? id.slice(5) : '', c = currentCompanion(), go = { slot:()=>displaySheet(slot), table:()=>trailSheet(), pet:()=>c && petSheet(c.id), shelf:()=>displaySheet('shelf1'), tale:()=>readNext(), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[slot ? 'slot' : id];
+  if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), c = currentCompanion(), go = { table:()=>trailSheet(), pet:()=>c && petSheet(c.id), tale:()=>readNext(), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[id];
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
   if(!unfound()) return ''; const w = weekNow(), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
@@ -10818,13 +10854,14 @@ function setPortrait(file){
 /* ============ Pop-ups: the frame every screen opens in, and the parts they share ============ */
 // openSheet puts an X in the corner by itself, unless the screen brings its own (.mapx).
 // leave: what the X and a tap outside do instead of closing. stay: no X, and a tap outside does nothing (the welcome).
-function openSheet(html, onMount, { leave, stay } = {}){
-  closeSheet();
-  const bd = document.createElement('div'), out = leave || closeSheet; bd.className='backdrop'; bd.id='sheet';
+// same: a name for a screen that draws itself again after a tap. It then changes in place: no fading in, and it stays where you had scrolled to.
+function openSheet(html, onMount, { leave, stay, same } = {}){
+  const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; closeSheet();
+  const bd = document.createElement('div'), out = leave || closeSheet; bd.className = 'backdrop'+(old ? ' over' : '')+(again ? ' again' : ''); bd.id='sheet'; bd.dataset.same = same||'';
   bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
   bd.addEventListener('click', e=>{ if(e.target===bd && !stay) out(); });
   const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
-  document.body.appendChild(bd); if(onMount) onMount(bd.firstChild);
+  document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
 }
 function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
 
@@ -11547,6 +11584,7 @@ document.addEventListener('click', e=>{
   else if(a==='pet'){ if(R.eggs.some(x=>x.id===id && !x.hatched)) eggSheet(); else petSheet(id); }
   else if(a==='scene') tapCamp(e);
   else if(a==='tent') openTent();
+  else if(a==='tent-show') showInTent(id);
   else if(a==='tentscene') tapTent(e);
   else if(a==='trail') trailSheet();
   else if(a==='displays') displaySheet();
@@ -11620,6 +11658,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+window.__HL = { compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
 })();
 </script>
