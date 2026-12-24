@@ -14,7 +14,7 @@ function tapCamp(e){
 }
 // The same places as large buttons on the Camp screen, for anyone who would rather not tap small things.
 function placesHTML(){
-  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
+  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],...(R.egg.hatched ? [] : [['egg','egg']]),['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
   return `<div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
 
 /* ---- What you have not looked at yet ---- */

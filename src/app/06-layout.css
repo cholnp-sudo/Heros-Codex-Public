@@ -1,20 +1,27 @@
 
 /* ============ Layout: the camp dock, paired cards, skill rows and the pixel finish ============ */
-/* The dock under the campfire: one tile per place in camp. The label turns gold when something is waiting there. */
-.dock{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid rgba(217,173,85,.3)}
-.dock .campbar{position:relative;flex-direction:column;justify-content:center;gap:3px;min-height:72px;padding:8px 4px 7px;border-bottom:0;text-align:center}
-.dock .campbar+.campbar{border-left:1px solid rgba(217,173,85,.18)}
-.dock .di{height:24px;display:grid;place-items:center;overflow:visible}
-.dock .di svg{width:20px;height:20px}
-.dock .tripbar .di svg:not(.pxi){width:40px;height:40px;margin-top:-14px}
-.dock .bossbar .di{color:var(--red-hi)}.dock .tripbar .di{color:var(--gold)}
-.dock .ember{width:13px;height:13px}
-.dock .campbar b{display:block;max-width:100%;height:18px;overflow:hidden;font-size:15px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
-.dock .hpslot{width:100%;height:18px;display:grid;align-items:center;padding:0 10px}
-.dock .hpslot .bar{height:10px}
-.dock .campbar em{margin:0;font-size:12px;line-height:14px}
-.dock .can{background:linear-gradient(180deg,rgba(247,165,49,.2),rgba(247,165,49,.05))}
-.dock .can::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold)}
+/* Tags in the camp: embers on the left, the boss's health over the boss, whoever is back from a trip on the right. The button is larger than the tag, for your finger. */
+.embertag,.bosstag,.triptag{position:absolute;display:flex;min-width:44px;min-height:44px;z-index:1}
+.tag2{display:flex;align-items:center;gap:7px;height:28px;padding:0 9px;background:rgba(11,10,9,.86);border:1px solid rgba(217,173,85,.55);font-size:15px;font-weight:700;color:var(--fg);white-space:nowrap}
+.embertag{left:0;top:0;padding:8px}
+.embertag b{color:#ffe9a0}.embertag em{padding-left:8px;border-left:1px solid rgba(217,173,85,.4);font-style:normal;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.bosstag{left:62%;top:8px;transform:translateX(-50%);justify-content:center;padding:0 0 16px}
+.bosstag small{display:block;font-size:11px;line-height:12px;color:var(--gold)}.bosstag .tag2:has(small){height:36px;line-height:15px;text-align:left}
+.bosstag .pxi{color:var(--red-hi)}
+.bosstag .hpslot{width:54px;height:6px}.bosstag .bar{height:6px;background:#2a100c;border:1px solid #0d0807}.bosstag .bar::after{display:none}.bosstag .bar>i{background:linear-gradient(#ff8a6a 50%,#d8351f 50%)}
+@media (max-width:374px){.embertag em{display:none}.qhead h2{font-size:16px;white-space:nowrap}.qhead span{font-size:13px;white-space:nowrap}}
+.triptag{right:0;top:0;padding:8px;justify-content:flex-end}
+.triptag .tag2{position:relative;width:40px;height:40px;padding:0;justify-content:center;color:var(--muted)}
+.triptag.can .tag2{color:var(--gold)}.triptag:not(.back) .tag2{width:30px;height:30px}
+.triptag .tag2>svg:not(.pxi){width:36px;height:36px}
+.triptag i{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;padding:0 4px;background:var(--red);border:1px solid #ffb09a;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff}
+.badges{display:inline-flex}
+.badges button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;height:40px;margin:-11px 0;padding:0 6px;font-size:13px;color:var(--gold)}
+.topbar .sub .badges b{font-size:13px;letter-spacing:0}
+.eggsteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}
+.eggsteps span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px 0 5px;border:1px solid transparent;font-size:13px;color:var(--muted);opacity:.5}
+.eggsteps .on{opacity:.85}.eggsteps .now{opacity:1;border-color:var(--gold);background:rgba(247,165,49,.12);color:var(--gold)}
+.eggsteps .last b{font-size:11px}.eggsteps .last .pxi{width:26.667px;height:26.667px;margin-bottom:4px}
 .docknote{margin:0;padding:6px 14px;font-size:13px;line-height:18px;text-align:center;color:var(--gold);border-bottom:1px solid rgba(217,173,85,.3)}
 
 /* Skills: one row each. */
@@ -34,8 +41,7 @@
 .btn.primary{box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.32)}
 .btn:active,.vow:is(button):active,.roadcard:active,.skillcard:active,.iconbtn:active{transform:translateY(2px)}
 .btn.primary:active{box-shadow:inset 0 3px 0 rgba(0,0,0,.3)}
-.dock .campbar:active{background:rgba(247,165,49,.26)}
-.dock .campbar:active>*,.tab:active>*{transform:translateY(2px)}
+.embertag:active>*,.bosstag:active>*,.triptag:active>*,.badges button:active,.tab:active>*{transform:translateY(2px)}
 .check:active::before{transform:rotate(45deg) scale(.86)}
 .bubble:active{transform:scale(.95)}
 
@@ -73,9 +79,9 @@
 
 /* Pixel icons (11-icons.js). Sizes are steps of 5.333px, so one art pixel is a whole number of screen pixels on an iPhone: 16, 21.333, 26.667, 32. */
 .pxi{display:block;flex:none;width:16px;height:16px}
-.campbar em .pxi,.camprow .btn small .pxi,.vow em .pxi,.eggchip .pxi,.streak .pxi,.cond .pxi,.back .pxi,.iconbtn .pxi,.tripbar>.pxi,.bossbar>.pxi,.shieldbar .pxi,.fqi .pxi,.fthumb .pxi,.pqbtn .pxi,.toast .badge .pxi,.fbadge.ach .badge .pxi,.vowlist button>.pxi:last-child{width:16px;height:16px}
+.camprow .btn small .pxi,.vow em .pxi,.badges .pxi,.streak .pxi,.cond .pxi,.back .pxi,.iconbtn .pxi,.bosstag .pxi,.shieldbar .pxi,.fqi .pxi,.fthumb .pxi,.pqbtn .pxi,.toast .badge .pxi,.fbadge.ach .badge .pxi,.vowlist button>.pxi:last-child{width:16px;height:16px}
 .mrow .sigil .pxi,.pqrow .sigil .pxi{width:16px;height:16px}
-.sigil .pxi,.dock .di .pxi,.tab .pxi,.condopt .pxi,.ach .badge .pxi,.icons .pxi,.check .pxi{width:21.333px;height:21.333px}
+.sigil .pxi,.triptag .pxi,.tab .pxi,.condopt .pxi,.ach .badge .pxi,.icons .pxi,.check .pxi{width:21.333px;height:21.333px}
 .detailhead .sigil .pxi{width:32px;height:32px}
 .ach.achbig .badge .pxi{width:42.667px;height:42.667px}
 .coin.xl .pxi{width:64px;height:64px}.medaldrop .coin.xl .pxi{width:48px;height:48px}

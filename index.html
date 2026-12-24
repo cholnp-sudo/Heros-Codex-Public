@@ -87,13 +87,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .campcv{display:block;height:var(--camph,176px);image-rendering:pixelated}
 .campwrap{position:relative}
 .ember{display:inline-block;width:11px;height:11px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe9a0,#f7a531 50%,#c9501c);box-shadow:0 0 8px rgba(247,165,49,.55);flex:none}
-.campbar{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px;background:rgba(247,165,49,.06);border-bottom:1px solid rgba(217,173,85,.3);text-align:left}
-.campbar b{font-size:18px;color:var(--fg)}
-.campbar b.bump{animation:bump .5s ease-out}
+.embertag b.bump{animation:bump .5s ease-out}
 @keyframes bump{40%{transform:scale(1.3);color:#ffe9a0}}
-.campbar span{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.campbar em{margin-left:auto;display:flex;align-items:center;gap:4px;font-style:normal;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:none}
-.campbar.can em{color:var(--gold)}
 .emberhead .pack{width:28px;height:28px;color:var(--gold)}
 .camprow .btn small svg{width:14px;height:14px}
 .triprow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-hi);background:var(--inset)}
@@ -114,10 +109,10 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .loot>.big{flex-direction:column;gap:4px}
 .loot b{font-size:20px}
 .loot span{color:var(--muted)}
-.firebtn{position:absolute;left:50.5%;bottom:0;width:56px;height:76px;margin-left:-28px;display:flex;justify-content:center;align-items:flex-start}
+.firebtn{position:absolute;left:50.5%;bottom:0;width:56px;height:84px;margin-left:-28px;display:flex;justify-content:center;align-items:flex-start}
 .firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite}
 @keyframes hover{50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.firebtn span,.campbar b.bump{animation:none}}
+@media (prefers-reduced-motion:reduce){.firebtn span,.embertag b.bump{animation:none}}
 .emberhead{display:flex;align-items:center;gap:10px;min-height:48px}
 .emberhead .ember{width:16px;height:16px;margin:0 4px}
 .emberhead b{font-size:32px;line-height:1}
@@ -226,11 +221,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .shieldbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line-hi);font-size:14px;color:var(--muted)}
 .shieldbar svg{width:18px;height:18px;color:var(--gold);flex:none}
 .cal .d.shielded{outline:2px dashed var(--gold);outline-offset:1px}
-.chips{position:absolute;right:5px;top:0;display:flex}
-.eggchip{min-height:44px;min-width:44px;padding:8px 5px;display:flex;align-items:flex-start;justify-content:flex-end}
-.eggchip svg{width:14px;height:14px;margin-right:5px}
-.eggchip span{display:flex;align-items:center;gap:0;white-space:pre;padding:3px 9px;background:rgba(11,10,9,.62);font-size:13px;font-weight:700;color:var(--muted)}
-.eggchip.warm span,.eggchip.warm b{color:var(--gold)}
 .eggpips{display:flex;gap:10px;justify-content:center}
 .eggpips i{width:16px;height:16px;transform:rotate(45deg);border:1px solid var(--line-hi);background:var(--inset)}
 .eggpips i.on{background:linear-gradient(135deg,#ffe9a0,#f7a531 55%,#c9501c);border-color:#f7a531;box-shadow:0 0 10px rgba(247,165,49,.5)}
@@ -238,7 +228,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .worth{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .worth b{color:var(--gold);font-size:18px;white-space:nowrap}
 .tierrow output{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--gold);font-size:16px}
-.campname{position:absolute;left:10px;top:8px;padding:3px 9px;background:rgba(11,10,9,.62);font-size:13px;font-weight:700;color:var(--fg);max-width:calc(100% - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .camp.m-gold{border-color:var(--gold-hi);box-shadow:0 0 0 1px rgba(242,205,120,.35),0 0 26px rgba(240,194,76,.28)}
 .daybar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px 8px;padding:10px 12px 14px}
 .daybar .iconbtn{width:44px;height:44px;border-color:transparent;background:none}
@@ -745,21 +734,28 @@ button.ach.got:hover{border-color:var(--line-hi)}
 @media (max-width:360px){.aboxes{grid-template-columns:repeat(2,minmax(0,1fr))}.achs{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{gap:4px 8px}}
 
 /* ============ Layout: the camp dock, paired cards, skill rows and the pixel finish ============ */
-/* The dock under the campfire: one tile per place in camp. The label turns gold when something is waiting there. */
-.dock{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid rgba(217,173,85,.3)}
-.dock .campbar{position:relative;flex-direction:column;justify-content:center;gap:3px;min-height:72px;padding:8px 4px 7px;border-bottom:0;text-align:center}
-.dock .campbar+.campbar{border-left:1px solid rgba(217,173,85,.18)}
-.dock .di{height:24px;display:grid;place-items:center;overflow:visible}
-.dock .di svg{width:20px;height:20px}
-.dock .tripbar .di svg:not(.pxi){width:40px;height:40px;margin-top:-14px}
-.dock .bossbar .di{color:var(--red-hi)}.dock .tripbar .di{color:var(--gold)}
-.dock .ember{width:13px;height:13px}
-.dock .campbar b{display:block;max-width:100%;height:18px;overflow:hidden;font-size:15px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
-.dock .hpslot{width:100%;height:18px;display:grid;align-items:center;padding:0 10px}
-.dock .hpslot .bar{height:10px}
-.dock .campbar em{margin:0;font-size:12px;line-height:14px}
-.dock .can{background:linear-gradient(180deg,rgba(247,165,49,.2),rgba(247,165,49,.05))}
-.dock .can::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold)}
+/* Tags in the camp: embers on the left, the boss's health over the boss, whoever is back from a trip on the right. The button is larger than the tag, for your finger. */
+.embertag,.bosstag,.triptag{position:absolute;display:flex;min-width:44px;min-height:44px;z-index:1}
+.tag2{display:flex;align-items:center;gap:7px;height:28px;padding:0 9px;background:rgba(11,10,9,.86);border:1px solid rgba(217,173,85,.55);font-size:15px;font-weight:700;color:var(--fg);white-space:nowrap}
+.embertag{left:0;top:0;padding:8px}
+.embertag b{color:#ffe9a0}.embertag em{padding-left:8px;border-left:1px solid rgba(217,173,85,.4);font-style:normal;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.bosstag{left:62%;top:8px;transform:translateX(-50%);justify-content:center;padding:0 0 16px}
+.bosstag small{display:block;font-size:11px;line-height:12px;color:var(--gold)}.bosstag .tag2:has(small){height:36px;line-height:15px;text-align:left}
+.bosstag .pxi{color:var(--red-hi)}
+.bosstag .hpslot{width:54px;height:6px}.bosstag .bar{height:6px;background:#2a100c;border:1px solid #0d0807}.bosstag .bar::after{display:none}.bosstag .bar>i{background:linear-gradient(#ff8a6a 50%,#d8351f 50%)}
+@media (max-width:374px){.embertag em{display:none}.qhead h2{font-size:16px;white-space:nowrap}.qhead span{font-size:13px;white-space:nowrap}}
+.triptag{right:0;top:0;padding:8px;justify-content:flex-end}
+.triptag .tag2{position:relative;width:40px;height:40px;padding:0;justify-content:center;color:var(--muted)}
+.triptag.can .tag2{color:var(--gold)}.triptag:not(.back) .tag2{width:30px;height:30px}
+.triptag .tag2>svg:not(.pxi){width:36px;height:36px}
+.triptag i{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;padding:0 4px;background:var(--red);border:1px solid #ffb09a;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff}
+.badges{display:inline-flex}
+.badges button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;height:40px;margin:-11px 0;padding:0 6px;font-size:13px;color:var(--gold)}
+.topbar .sub .badges b{font-size:13px;letter-spacing:0}
+.eggsteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}
+.eggsteps span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px 0 5px;border:1px solid transparent;font-size:13px;color:var(--muted);opacity:.5}
+.eggsteps .on{opacity:.85}.eggsteps .now{opacity:1;border-color:var(--gold);background:rgba(247,165,49,.12);color:var(--gold)}
+.eggsteps .last b{font-size:11px}.eggsteps .last .pxi{width:26.667px;height:26.667px;margin-bottom:4px}
 .docknote{margin:0;padding:6px 14px;font-size:13px;line-height:18px;text-align:center;color:var(--gold);border-bottom:1px solid rgba(217,173,85,.3)}
 
 /* Skills: one row each. */
@@ -779,8 +775,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .btn.primary{box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.32)}
 .btn:active,.vow:is(button):active,.roadcard:active,.skillcard:active,.iconbtn:active{transform:translateY(2px)}
 .btn.primary:active{box-shadow:inset 0 3px 0 rgba(0,0,0,.3)}
-.dock .campbar:active{background:rgba(247,165,49,.26)}
-.dock .campbar:active>*,.tab:active>*{transform:translateY(2px)}
+.embertag:active>*,.bosstag:active>*,.triptag:active>*,.badges button:active,.tab:active>*{transform:translateY(2px)}
 .check:active::before{transform:rotate(45deg) scale(.86)}
 .bubble:active{transform:scale(.95)}
 
@@ -818,9 +813,9 @@ button.ach.got:hover{border-color:var(--line-hi)}
 
 /* Pixel icons (11-icons.js). Sizes are steps of 5.333px, so one art pixel is a whole number of screen pixels on an iPhone: 16, 21.333, 26.667, 32. */
 .pxi{display:block;flex:none;width:16px;height:16px}
-.campbar em .pxi,.camprow .btn small .pxi,.vow em .pxi,.eggchip .pxi,.streak .pxi,.cond .pxi,.back .pxi,.iconbtn .pxi,.tripbar>.pxi,.bossbar>.pxi,.shieldbar .pxi,.fqi .pxi,.fthumb .pxi,.pqbtn .pxi,.toast .badge .pxi,.fbadge.ach .badge .pxi,.vowlist button>.pxi:last-child{width:16px;height:16px}
+.camprow .btn small .pxi,.vow em .pxi,.badges .pxi,.streak .pxi,.cond .pxi,.back .pxi,.iconbtn .pxi,.bosstag .pxi,.shieldbar .pxi,.fqi .pxi,.fthumb .pxi,.pqbtn .pxi,.toast .badge .pxi,.fbadge.ach .badge .pxi,.vowlist button>.pxi:last-child{width:16px;height:16px}
 .mrow .sigil .pxi,.pqrow .sigil .pxi{width:16px;height:16px}
-.sigil .pxi,.dock .di .pxi,.tab .pxi,.condopt .pxi,.ach .badge .pxi,.icons .pxi,.check .pxi{width:21.333px;height:21.333px}
+.sigil .pxi,.triptag .pxi,.tab .pxi,.condopt .pxi,.ach .badge .pxi,.icons .pxi,.check .pxi{width:21.333px;height:21.333px}
 .detailhead .sigil .pxi{width:32px;height:32px}
 .ach.achbig .badge .pxi{width:42.667px;height:42.667px}
 .coin.xl .pxi{width:64px;height:64px}.medaldrop .coin.xl .pxi{width:48px;height:48px}
@@ -1089,7 +1084,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0559';
+const APP_VERSION = '2026.12.24-0614';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -5631,12 +5626,13 @@ function tripSheet(){
     root.querySelectorAll('[data-send]').forEach(b=>b.onclick = ()=>sendTrip(tripPick, b.dataset.send));
   });
 }
-function tripBarHTML(){
+// The corner of the camp: whoever is back from a trip, with a number when there are more. With nobody back it is the bag that opens the trips.
+function tripTagHTML(){
   if(!tripsOpen()) return '';
-  const T = state.trips, home = T.out.find(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = !home && T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id));
-  return `<button class="campbar tripbar ${home||go?'can':''}" id="tripbar" data-act="${home?'trip-back':'trips'}" aria-label="Trips: ${home ? `${esc(shortName(home.pet))} is back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="di">${home ? petArt(petDefs().find(p=>p.id===home.pet) || currentCompanion(), 40) : svg('briefcase')}</span><b class="num">${home ? esc(shortName(home.pet)) : next ? leftText(tripLeft(next)) : n}</b><em>${home?'Is back':go?'Send':'Trips'}</em></button>`;
+  const T = state.trips, back = T.out.filter(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id)), names = back.map(o=>esc(shortName(o.pet))).join(' and ');
+  return `<button class="triptag ${back.length?'back':go?'can':''}" id="triptag" data-act="${back.length?'trip-back':'trips'}" aria-label="Trips: ${back.length ? `${names} ${back.length>1?'are':'is'} back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="tag2">${back.length ? petArt(petDefs().find(p=>p.id===back[0].pet) || currentCompanion(), 40) : svg('briefcase')}${back.length>1 ? `<i class="num">${back.length}</i>` : ''}</span></button>`;
 }
-function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML(); }
+function showTrip(){ const el = $('#triptag'); if(el) el.outerHTML = tripTagHTML(); }
 /* ============ The weekly boss ============ */
 // A fight lasts seven days, from the day the boss and the camp meet. Every XP you earn is a point of damage, and weekly quests count double.
 // In the save each fight stands in boss.weeks under its first day (older ones under their Monday), and runs to fightEnd().
@@ -5916,11 +5912,14 @@ function hoardHTML(){
 // Without a daily or weekly quest there is nothing to fight with, so the boss of this place keeps waiting. lurking: who that is, or null.
 const lurking = () => R.boss.def || R.boss.quiet ? null : bossById(bossIn(state.trail.at)) || null, lurkText = 'Add a daily or weekly quest and the fight starts by itself. Every quest you finish is a hit. Side quests alone don’t wake a boss.';
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
-function bossBarHTML(){
-  const X = R.boss; if(X.quiet) return `<button class="campbar bossbar can" data-act="trail" aria-label="${esc(restHint())}"><span class="di">${svg('mountain')}</span><b>${onRoad() ? 'On the road' : 'Quiet'}</b><em>${onRoad() ? 'Map' : 'Travel'}</em></button>`; const L = lurking(); if(L) return `<button class="campbar bossbar can" data-act="boss" aria-label="${esc(L.name)} is waiting. ${lurkText}"><span class="di">${svg('skull')}</span><b>Boss waiting</b><em>Add a quest</em></button>`; if(!X.def) return '';
-  if(X.open && !X.sure) return `<button class="campbar bossbar can" data-act="board" aria-label="Choose the boss you fight next"><span class="di">${svg('skull')}</span><b>Bounties</b><em>Choose</em></button>`;
-  return X.dead ? `<button class="campbar bossbar" data-act="boss" aria-label="${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}"><span class="di">${svg('trophy')}</span><b>Beaten</b><em>${X.hoardMax ? `Hoard +${X.hoard}` : 'Trophies'}</em></button>`
-    : `<button class="campbar bossbar" data-act="boss" aria-label="Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left"><span class="di">${svg('skull')}</span><span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span><em class="num">${fmt(X.left)} HP</em></button>`;
+// The tag over the boss in the camp: a thin health bar during a fight (the owner's choice, no number), and otherwise what there is to do. 55-scene moves it to just over the boss's head (placeTag); data-over is how far above it the button starts.
+function bossTagHTML(){
+  const X = R.boss, tag = (act, label, inside, more='') => `<button class="bosstag" id="bosstag" data-act="${act}" aria-label="${label}" ${more}>${inside}</button>`, line = (icon, b, em='') => `<span class="tag2">${svg(icon)}<b>${b}${em ? `<small>${em}</small>` : ''}</b></span>`;
+  if(X.quiet) return tag('trail', esc(restHint()), onRoad() ? line('mountain', 'On the road') : line('mountain', 'Quiet', 'Travel'));
+  const L = lurking(); if(L) return tag('boss', `${esc(L.name)} is waiting. ${lurkText}`, line('skull', 'Boss waiting', 'Add a quest')); if(!X.def) return '';
+  if(X.open && !X.sure) return tag('board', 'Choose the boss you fight next', line('skull', 'Choose a boss'), 'data-over="34"');
+  if(X.dead) return tag('boss', `${esc(X.def.name)} is beaten. ${X.hoardMax ? `${X.hoard} of ${X.hoardMax} embers in its hoard` : 'See your trophies'}`, line('trophy', X.hoardMax ? `Hoard +${X.hoard}` : 'Beaten'));
+  return tag('boss', `Weekly boss: ${esc(X.def.name)}, ${fmt(X.left)} of ${fmt(X.hp)} health left`, `<span class="hpslot">${bar('boss-'+X.wk, X.left/X.hp*100, 'hpfill')}</span>`, 'data-over="9"');
 }
 /* ============ The bounty board: choose the boss you fight ============ */
 // Three posters for each fight. The top one is already waiting at the camp, and you can swap it for another until your first hit, so no damage is ever lost.
@@ -6458,7 +6457,6 @@ function skyArt(id, lit, width){
   P.forEach(([x,y],i)=>{ if(i<lit){ for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) px.push([x+a,y+b,full?'#ffe9a0':'#d9ad55']); px.push([x,y,'#ffffff']); } else for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) px.push([x+a,y+b,'#8296d8']); });
   return `<span class="skyart ${full?'full':''}" style="width:${width}px;height:${width}px"><svg viewBox="-1 -1 ${MOD_N+2} ${MOD_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${skyPaths(id)}</svg><svg viewBox="-1 -1 ${MOD_N+2} ${MOD_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg></span>`;
 }
-function skyChipHTML(){ const p = R.sky.cur; return `<button class="eggchip ${R.sky.lit?'warm':''}" data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}"><span>${svg('star')}<b class="num">${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></span></button>`; }
 function skyBannerHTML(){ const p = R.sky.cur || R.sky.plan[R.sky.plan.length-1]; return `<button class="vow skybanner" data-act="sky">${skyArt(p.id, p.lit, 52)}<span class="vm"><b>The star map</b><small>${R.sky.cur ? `${skyById(p.id).name}: ${p.lit} of ${p.n} stars` : 'Every constellation is finished'} · ${R.sky.n} of ${SKY.length} complete</small></span><em>Open${svg('right')}</em></button>`; }
 function skySheet(pick){
   sawStars();
@@ -7475,22 +7473,24 @@ function journalBar(k){
     <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
     <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : 'Saves as you type'}</span></details>`;
 }
-function topbarHTML(){
+function topbarHTML(camp){
   const ch = R.char;
   return `<div class="topbar"><button class="pbtn" data-act="tab" data-id="hero" aria-label="Open your hero page">${portraitHTML()}</button>
-    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b><span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span></div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
+    <div style="min-width:0"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? starsAndShieldsHTML() : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
-  const E = R.egg, egg = E.hatched ? '' : `<button class="eggchip ${E.today?'warm':''}" data-act="egg" aria-label="Mysterious egg: ${E.warm} of ${EGG_DAYS} warm days"><span>Egg <b class="num">${E.warm}/${EGG_DAYS}</b></span></button>`;
-  const n = R.shield.n;
-  return `<div class="campwrap">${sceneHTML()}<div class="chips">${skyChipHTML()}<button class="eggchip ${n?'warm':''}" data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}"><span>${svg('shield')}<b class="num">${n}</b></span></button>${egg}</div><button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${campBarHTML()}`;
+  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
+// Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
-function campBarHTML(){
+function emberTagHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<div class="dock"><button class="campbar ${can?'can':''}" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="di"><i class="ember" id="emberico"></i></span><b class="num ${up?'bump':''}">${fmt(n)}</b><em>${can?'Build':'Camp'}</em></button>${bossBarHTML()}${tripBarHTML()}</div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<button class="embertag" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="tag2"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b>${can?'<em>Build</em>':''}</span></button>`;
 }
+// Stars and shields, next to your title.
+function starsAndShieldsHTML(){
+  const p = R.sky.cur, n = R.shield.n; return `<span class="badges"><button data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}">${svg('star')}<b>${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></button><button data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}">${svg('shield')}<b>${n}</b></button></span>`; }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
 function gather(){
@@ -7507,7 +7507,7 @@ function buildCamp(id){
 }
 function sceneHTML(){
   const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';
-  return `<button class="camp-scene" data-act="scene" ${def ? `data-id="${def.id}"` : ''} aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}${def ? `<span class="campname">${esc(petNick(def) || def.name)}</span>` : ''}</button>`;
+  return `<button class="camp-scene" data-act="scene" ${def ? `data-id="${def.id}"` : ''} aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}</button>`;
 }
 
 /* ============ Views ============ */
@@ -7541,7 +7541,7 @@ function viewToday(){
   ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
   ${DEMO ? `<div class="banner"><span>You’re viewing <b>sample progress</b>.</span><button class="linkbtn" data-act="reset-ask">Start fresh</button></div>` : ''}
   <section class="frame gold hero camp ${d.medal ? 'm-'+d.medal : ''}"><div class="in">
-    ${topbarHTML()}
+    ${topbarHTML(true)}
     ${campHTML()}
     <div class="daybar">
       <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
@@ -9504,7 +9504,7 @@ draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i),
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
 const covered = () => !!document.querySelector('.yearbook');   // the book of the year fills the whole screen, so nothing behind it needs to move
 const Camp = (()=>{
-  const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, H = 132, HOR = 80, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
+  const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
   // hour, sky top, sky bottom, far hills, trees, darkness 0-1
   const SKY = [
     [0,   [10,14,34],   [28,31,68],    [24,27,56],    [12,15,34],  .92],
@@ -9522,10 +9522,12 @@ const Camp = (()=>{
   // Scenes won from bosses: what they do to the sky, hills, trees and ground.
   const THEMES = { caps:{ sky:[98,58,150], far:[78,58,124], near:[44,36,74], ground:[70,88,92], amt:.42 }, aurora:{ sky:[26,66,104], far:[70,100,140], near:[26,50,70], ground:[204,214,228], amt:.3, season:'winter' }, cinder:{ sky:[140,48,34], far:[74,44,48], near:[36,24,28], ground:[84,66,64], amt:.45 } };
   // Where everything stands: how far across, and the line it stands on. Two rows with open ground between them, and a clearing for the boss.
-  const AT = { tower:[.09,93], board:[.195,77], forge:[.385,94], boss:[.62,HOR], tent:[.865,98], garden:[0,128], pet:[.265,128], fire:[.505,122], egg:[.625,123], chest:[.75,130] };
+  const AT = { tower:[.09,110], board:[.195,90], forge:[.385,111], boss:[.62,94], tent:[.865,115], garden:[0,151], pet:[.265,151], fire:[.505,144], egg:[.625,145], chest:[.75,154] };
   const ax = id => Math.round(W*AT[id][0]), ay = id => AT[id][1];
   const SIGN = ['.ooooooo.','oyyyyyyyo','ogggkgggo','ogggkgggo','ogggkgggo','ogggggggo','odddkdddo','.ooodooo.','...odo...','....o....'], SIGNC = { o:'#100a08', y:'#ffe9a0', g:'#f2b63c', d:'#c9862a', k:'#3a1a10' };
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
+  let H = 158, HOR = 94;   // the picture's height and where the ground starts. view() paints other screens' pictures 132 high.
+  const down = y => Math.round(94+(y-80)*62/52);   // decorations are placed in the numbers of a camp 132 high
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
   const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'), fireCv = document.createElement('canvas'), signC = pixelCanvas(SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x,y,SIGNC[ch]])).filter(p=>p[2]), 10); let theme = '', land = null, light = null, movers = [], boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
@@ -9568,8 +9570,8 @@ const Camp = (()=>{
   }
   // A picture of a place for the map and the journey, w art pixels wide. h: the hour it shows, or now. month: 0 to 11, or this one.
   function view(place, w, h, month){
-    const now = new Date(), was = [dark, season], c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
-    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season] = was; bgKey = ''; return c; }   // the camp paints itself again after this
+    const now = new Date(), was = [dark, season, H, HOR]; H = 132; HOR = 80; const c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
+    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; bgKey = ''; return c; }   // the camp paints itself again after this
 
   function paintBackdrop(){
     const now = new Date(), h = now.getHours() + now.getMinutes()/60;
@@ -9578,8 +9580,8 @@ const Camp = (()=>{
     bg.width = farCv.width = W; bg.height = farCv.height = H; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth());
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const spots = decoSpots(shown, W, R.egg.hatched ? [] : [[eggX()-10, 105, eggX()+10, 124]]); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] }));
-    const place = front => { for(const { f, x, y } of spots) if((f.moves || MORE_FINDS.includes(f) ? y>104 : !!f.front)===front){ if(!f.moves) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
+    const spots = decoSpots(shown, W, R.egg.hatched ? [] : [[eggX()-10, 105, eggX()+10, 124]]).map(q=>({ ...q, y:down(q.y), front:q.f.moves || MORE_FINDS.includes(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] }));
+    const place = front => { for(const { f, x, y, front:near } of spots) if(near===front){ if(!f.moves) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
     if(R.boss.def || R.boss.quiet) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
@@ -9592,7 +9594,7 @@ const Camp = (()=>{
     // the front of the fire pit and the pot are drawn around the moving flames
     [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
     place(true);
-    stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*54), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
+    stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
   }
 
   // Working out a frame of movement takes a moment, so each picture makes at most one new one; until then the one before stays up. i: the frame it should be, m: who.
@@ -9612,7 +9614,7 @@ const Camp = (()=>{
   // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
   function loadBoss(){
     const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
-    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, frames:[] };
+    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, minY:Math.min(...modelPixels(model, { n:BN }, 0).out.map(p=>p[1])), frames:[] };
   }
   function bossStep(i){
     if(boss.frames[i]) return boss.frames[i]; const P = modelPixels(boss.model, { n:BN }, i), N = BN+2, layer = (px, one) => pixelCanvas(px, N, 1, one); let pale = null;
@@ -9620,8 +9622,11 @@ const Camp = (()=>{
     return boss.frames[i] = { base, shine:layer(P.out.filter(p=>P.glow[p[3]] && p[4]>=0)), eyes:layer(P.open), get pale(){ return pale = pale || layer(P.out, '#ffd9c8'); } };
   }
   const BN = 72, volcanoX = () => Math.round(W*.45), bossX = () => ax('boss');   // the boss is drawn with more pixels, so it still towers over the camp
+  const bossY = () => HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8), bossTop = () => Math.max(0, bossY()+boss.minY);   // it sinks behind the trees as it weakens
+  // The health tag floats just over its head.
+  function placeTag(){ const el = $('#bosstag'); if(el) el.style.top = (boss && el.dataset.over ? Math.max(8, Math.round(bossTop()*Z)-el.dataset.over) : 8)+'px'; }
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0)), x = bossX()-BN/2-1+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8)-(moving && t-bossAt<420 ? Math.round(Math.sin((t-bossAt)/420*Math.PI)*4) : 0);   // it sinks behind the trees as it weakens
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen, F = bossStep(ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0)), x = bossX()-BN/2-1+(hurt ? Math.round(Math.sin(dt/28)*(hitLen>520?4:2.4)*(1-dt/hitLen)) : 0), y = bossY()-(moving && t-bossAt<420 ? Math.round(Math.sin((t-bossAt)/420*Math.PI)*4) : 0);
     g.drawImage(F.base,x,y); g.drawImage(F.shine,x,y); if(!moving || s%5.3>.16) g.drawImage(F.eyes,x,y); if(hurt && dt<130){ g.globalAlpha = .8; g.drawImage(F.pale,x,y); g.globalAlpha = 1; }
   }
   // Decorations that move. Each step is painted the first time it is needed, and again when the light changes.
@@ -9686,7 +9691,7 @@ const Camp = (()=>{
       const px = Math.round(x), py = Math.round(y), each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(px+i-2, py+j-2, ch); }));
       g.fillStyle = '#100a08'; each((a,b)=>{ g.fillRect(a-1,b,3,1); g.fillRect(a,b-1,1,3); }); each((a,b,ch)=>spot(a, b, ch==='o'?c2:c1)); }
     if(!shC){ shC = document.createElement('canvas'); shC.width = 11; shC.height = 12; const c = shC.getContext('2d'); for(const [x,y,col] of shieldPixels()){ c.fillStyle = col; c.fillRect(x,y,1,1); } }
-    for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = 97; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
+    for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = ay('tent')-1; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(shC,x,y-12); if(dark){ g.globalAlpha = dark*.3; g.fillStyle = '#101234'; g.fillRect(x+1,y-11,9,7); g.globalAlpha = 1; } }
     // the egg, rocking more often the closer it is to hatching
     if(!R.egg.hatched){
       const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
@@ -9743,7 +9748,7 @@ const Camp = (()=>{
     const slot = $('#campslot'); if(!slot) return; if(cv.parentNode!==slot) slot.appendChild(cv);
     const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
     const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
-    paintBackdrop(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
+    paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
     seen = true; draw(performance.now()); start();
   }
   // A still of the camp for the Decorate screen.
@@ -9764,7 +9769,7 @@ const Camp = (()=>{
     const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, box = (x0,y0,x1,y1) => Math.max(x0-x, x-x1, y0-y, y-y1, 0), L = signs.map(q=>[q.id, box(q.x-5,q.y-1,q.x+5,q.y+10)]);
     if(!R.egg.hatched) L.push(['egg', box(eggX()-9, ay('egg')-16, eggX()+9, ay('egg'))]); if(pet) L.push(['pet', box(ax('pet')-15, ay('pet')-40, ax('pet')+15, ay('pet'))]); L.push(['fire', box(ax('fire')-12, ay('fire')-24, ax('fire')+12, ay('fire'))]);
     PILE.slice(0,chestN()).forEach(([dx,dy])=>L.push(['chest', box(ax('chest')+dx-10, ay('chest')+dy-15, ax('chest')+dx+10, ay('chest')+dy)]));
-    for(const q of things) L.push([q.id, q.B.px.reduce((m,[a,b])=>Math.min(m, Math.max(Math.abs(q.x+a-x), Math.abs(q.y+b-y))), 99)]); if(boss) L.push(['boss', box(bossX()-28, 14, bossX()+28, HOR)]);
+    for(const q of things) L.push([q.id, q.B.px.reduce((m,[a,b])=>Math.min(m, Math.max(Math.abs(q.x+a-x), Math.abs(q.y+b-y))), 99)]); if(boss) L.push(['boss', box(bossX()-28, bossTop(), bossX()+28, HOR)]);
     const best = L.reduce((a,b)=>b[1]<a[1] ? b : a, ['',99]); return best[1]<=9 ? best[0] : y<HOR-26 ? 'sky' : ''; }
   // It answers: buildings stretch and shine, the boss and your companion hop, the egg rocks.
   function poke(id){
@@ -10242,7 +10247,7 @@ function tapCamp(e){
 }
 // The same places as large buttons on the Camp screen, for anyone who would rather not tap small things.
 function placesHTML(){
-  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
+  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],...(R.egg.hatched ? [] : [['egg','egg']]),['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
   return `<div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
 
 /* ---- What you have not looked at yet ---- */
@@ -10857,7 +10862,8 @@ function eggSheet(){
   const left = EGG_DAYS - E.warm, mood = ['It is still and cool.','A faint warmth inside.','Something shifted.','You can hear scratching.','It could hatch any moment.'][E.warm];
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>${E.id==='p_egg' ? 'A mysterious egg' : 'An egg from the trail'}</h2>
     <div class="eggbig">${eggArt(112, E.warm)}</div>
-    <div class="eggpips" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<i class="${i<E.warm?'on':''}"></i>`).join('')}</div>
+    <div class="eggsteps" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<span class="${i===E.warm?'now':i<E.warm?'on':''}">${eggArt(28, i)}<b class="num">${i}</b></span>`).join('')}<span class="last">${svg('paw')}<b>Hatches</b></span></div>
+    <p style="margin:0;text-align:center"><b class="num" style="color:var(--gold)">${E.warm} of ${EGG_DAYS} warm days</b></p>
     <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
     <p class="hint" style="margin:0;text-align:center">${E.today ? 'Today is already warm.' : 'Finish any quest to keep it warm today.'}</p>
     ${how('A day is warm once you finish at least one quest. The days don’t have to be in a row, and missing one never sets it back.')}

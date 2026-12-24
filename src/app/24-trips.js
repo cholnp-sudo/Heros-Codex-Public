@@ -74,9 +74,10 @@ function tripSheet(){
     root.querySelectorAll('[data-send]').forEach(b=>b.onclick = ()=>sendTrip(tripPick, b.dataset.send));
   });
 }
-function tripBarHTML(){
+// The corner of the camp: whoever is back from a trip, with a number when there are more. With nobody back it is the bag that opens the trips.
+function tripTagHTML(){
   if(!tripsOpen()) return '';
-  const T = state.trips, home = T.out.find(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = !home && T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id));
-  return `<button class="campbar tripbar ${home||go?'can':''}" id="tripbar" data-act="${home?'trip-back':'trips'}" aria-label="Trips: ${home ? `${esc(shortName(home.pet))} is back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="di">${home ? petArt(petDefs().find(p=>p.id===home.pet) || currentCompanion(), 40) : svg('briefcase')}</span><b class="num">${home ? esc(shortName(home.pet)) : next ? leftText(tripLeft(next)) : n}</b><em>${home?'Is back':go?'Send':'Trips'}</em></button>`;
+  const T = state.trips, back = T.out.filter(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id)), names = back.map(o=>esc(shortName(o.pet))).join(' and ');
+  return `<button class="triptag ${back.length?'back':go?'can':''}" id="triptag" data-act="${back.length?'trip-back':'trips'}" aria-label="Trips: ${back.length ? `${names} ${back.length>1?'are':'is'} back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="tag2">${back.length ? petArt(petDefs().find(p=>p.id===back[0].pet) || currentCompanion(), 40) : svg('briefcase')}${back.length>1 ? `<i class="num">${back.length}</i>` : ''}</span></button>`;
 }
-function showTrip(){ const el = $('#tripbar'); if(el) el.outerHTML = tripBarHTML(); }
+function showTrip(){ const el = $('#triptag'); if(el) el.outerHTML = tripTagHTML(); }

@@ -21,7 +21,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | File | What's in it |
 |---|---|
 | 05-styles.css, 09-page.html | Styles and the empty page |
-| 06-layout.css | Camp dock, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
+| 06-layout.css | Tags in the camp, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
 | 07-sheets.css | Styles for the pop-ups: X, save bar, folds, switches, welcome, First steps |
 | 10-basics.js | `RULES`, dates, `esc`, `fmt` |
 | 11-icons.js | `ICONS`: every icon as a 16x16 grid with light and dark tones; `svg(name)` draws one in the text colour around it. Sizes are in 06, in steps of 5.333px |
@@ -70,7 +70,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 55-feat-items.js, 55-feat-more.js | `FEAT_ART`: the items for feats of strength and their chest. A new feat needs a line in `FEATS`, its day and how far along it is in `featDates()`, and a drawing here, at most 32x40 |
 | 55-items-places.js, 55-items-seasons.js | `DECO_ART`: drawings of `MORE_FINDS`, about 24 wide and at most 33 high. A moving one gets `q` from 0 to 1 and must end where it began; `drawMovers()` in 55-scene shows its `MOVE_STEPS` steps |
 | 55-items.js | `ITEMS({ id }, step)`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a line in 24 and a drawing here or in the two files above |
-| 50-render.js, 55-scene.js, 58-effects.js | `render()`, the top corners (`cornersHTML()`), the campfire canvas (`Camp`), sparks, sound, celebrations. In `Camp`, `AT` says where each place stands (132 art pixels high); `whatAt()` says what a tap hit, `poke()` makes it answer |
+| 50-render.js, 55-scene.js, 58-effects.js | `render()`, the top corners (`cornersHTML()`), the campfire canvas (`Camp`), sparks, sound, celebrations. In `Camp`, `AT` says where each place stands (158 art pixels high; `view()` still paints 132 for other screens), `placeTag()` hangs the boss's health over its head; `whatAt()` says what a tap hit, `poke()` makes it answer |
 | 58-hearth.js | `Hearth`: the campfire crackle and piano on the Quests page, made in code. `PARTS` and `SONG` are the piece, bar by bar, and its end leads into its beginning; `note()` works out one string, `hold()` the soft chord underneath, `phrase()` plays one bar and says when the next one comes. `sync()` starts or stops it. Switch: `state.settings.hearth`, and sound must be on |
 | 57-tent.js | `Tent`: the picture inside the tent. `whatAt()` says what a tap hit |
 | 59-camp-places.js | `PLACES`: what each place in the camp opens. `campSigns()` says which have something waiting. The Decorate screen: decorations can't be tapped in the scene, and at most `MAX_DECO` stand there. `state.look` keeps what was already seen |

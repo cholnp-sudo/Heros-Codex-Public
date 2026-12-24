@@ -44,7 +44,6 @@ function skyArt(id, lit, width){
   P.forEach(([x,y],i)=>{ if(i<lit){ for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) px.push([x+a,y+b,full?'#ffe9a0':'#d9ad55']); px.push([x,y,'#ffffff']); } else for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) px.push([x+a,y+b,'#8296d8']); });
   return `<span class="skyart ${full?'full':''}" style="width:${width}px;height:${width}px"><svg viewBox="-1 -1 ${MOD_N+2} ${MOD_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${skyPaths(id)}</svg><svg viewBox="-1 -1 ${MOD_N+2} ${MOD_N+2}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg></span>`;
 }
-function skyChipHTML(){ const p = R.sky.cur; return `<button class="eggchip ${R.sky.lit?'warm':''}" data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}"><span>${svg('star')}<b class="num">${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></span></button>`; }
 function skyBannerHTML(){ const p = R.sky.cur || R.sky.plan[R.sky.plan.length-1]; return `<button class="vow skybanner" data-act="sky">${skyArt(p.id, p.lit, 52)}<span class="vm"><b>The star map</b><small>${R.sky.cur ? `${skyById(p.id).name}: ${p.lit} of ${p.n} stars` : 'Every constellation is finished'} · ${R.sky.n} of ${SKY.length} complete</small></span><em>Open${svg('right')}</em></button>`; }
 function skySheet(pick){
   sawStars();

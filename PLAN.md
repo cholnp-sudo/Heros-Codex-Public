@@ -63,7 +63,8 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **Fixed:** a building you tap now stretches together with its light and its flag.
 - **Shields hang a little higher** in the camp, clear of the Decorate button (owner's choice of three).
 - **Less on the Quests page** (all asked for by the owner; on a branch until the owner puts it online):
-  - No Forge tile under the camp: a sign over the forge says when something can be made. A companion home from a trip shows its picture and "Is back".
+  - No Forge tile under the camp: a sign over the forge says when something can be made.
+  - A roomier camp (the owner picked mockup A): the picture is taller and the row of tiles under it is gone. Embers sit top left and open Build. The boss's health is a thin bar over its head, without a number (the owner's choice of four). Companions home from a trip wait top right as a picture, with a number when there are more; otherwise a small bag there opens the trips. Stars and shields are next to your title. The egg's count and stages are on the egg's own screen.
   - Stories moved into the tent and have a purpose now: "Build a habit in three weeks". You pick the habit first, then its story. The end counts as a habit built, with its days and keepsake. A sign over the tent and the bookcase says when a chapter is open.
   - A small plus next to the titles of daily, weekly and side quests instead of three wide buttons.
 - **Relic gear redrawn** in 64x64 with worked-out light, a look for each of the three levels, and a big picture on the forge screen (same branch).
@@ -71,8 +72,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 ## Next (the owner picks; one feature at a time)
 1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far). Pixel icons and the pop-up screens are done.
 2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
-3. **A roomier camp picture.** The owner's idea: egg count on the egg's own screen, no star and shield badges, the boss's health over the boss, embers top left, and a slightly taller picture. Mockups first; the owner picks. The tiles under the camp are part of the same question.
-4. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
+3. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
