@@ -164,6 +164,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .camprow.gearrow{grid-template-columns:56px minmax(0,1fr) auto}
 .gearrow .need{display:flex;align-items:center;gap:8px}
 .gearrow .need svg{flex:none}
+.gearrow .need .num{display:block}
 .gearrow .need.met span{color:var(--fg)}
 .gearrow .need.met b{color:var(--gold)}
 .vow.tale{border-style:solid;border-color:rgba(232,220,196,.28);background:rgba(232,220,196,.05)}
@@ -735,7 +736,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .dock .campbar+.campbar{border-left:1px solid rgba(217,173,85,.18)}
 .dock .di{height:24px;display:grid;place-items:center;overflow:visible}
 .dock .di svg{width:20px;height:20px}
-.dock .relicbar .di svg{width:24px;height:24px}
+.dock .relicbar .di svg{width:34px;height:34px;margin-top:-8px}
 .dock .bossbar .di{color:var(--red-hi)}.dock .tripbar .di{color:var(--gold)}
 .dock .ember{width:13px;height:13px}
 .dock .campbar b{display:block;max-width:100%;height:18px;overflow:hidden;font-size:15px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
@@ -976,7 +977,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-0422';
+const APP_VERSION = '2026.12.24-0429';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -5802,7 +5803,7 @@ function chooseBoss(id){
 function posterHTML(id, c){
   const b = bossById(id), was = Object.keys(state.boss.weeks).some(k=>k<R.boss.wk && state.boss.weeks[k].id===id), on = c.id===id;
   return `<div class="poster ${on?'on':''}"><div class="posterart" data-alive="${id}">${bossArt(id, 96)}</div><div class="cm"><small class="ptag">${was ? 'It got away' : 'New'} · Lives here</small><b>${b.name}</b><p>“${b.excuse}”</p>${foeHTML(b)}
-    <p class="ploot">${relicArt(famOf(b), 24)}<span>${gearById(famOf(b)).ore}<br>${KIND[b.kind]}: ${b.prize}</span></p></div><button class="btn block ${on?'gold':'primary'}" data-fight="${id}" ${on?'disabled':''} aria-label="${on ? `${b.name} is chosen` : `Fight ${b.name}`}">${on ? 'Chosen' : 'Fight this one'}</button></div>`;
+    <p class="ploot">${matArt(famOf(b), 51)}<span>${gearById(famOf(b)).ore}<br>${KIND[b.kind]}: ${b.prize}</span></p></div><button class="btn block ${on?'gold':'primary'}" data-fight="${id}" ${on?'disabled':''} aria-label="${on ? `${b.name} is chosen` : `Fight ${b.name}`}">${on ? 'Chosen' : 'Fight this one'}</button></div>`;
 }
 const beatenText = id => R.boss.wins[id]>1 ? `Beaten ${R.boss.wins[id]} times` : 'Beaten';   // more than once only in saves from when bosses came back
 // The book of bosses, place by place: the ones you beat, then the shapes of those still waiting. Places you have not found keep their secrets.
@@ -5830,7 +5831,7 @@ function bossPage(id){
   const b = bossById(id); if(!R.boss.wins[id]) return;
   openSheet(`<div class="label" style="color:var(--gold)">${beatenText(id)}</div><h2>${b.name}</h2><div class="bossbig">${bossArt(id, 192)}</div>
     <p style="margin:0;text-align:center">${b.say}</p><p class="hint" style="margin:0;text-align:center">“${b.excuse}”</p>
-    <p class="ploot" style="justify-content:center">${relicArt(famOf(b), 24)}<span>Left you ${gearById(famOf(b)).ore}</span></p>
+    <p class="ploot" style="justify-content:center">${matArt(famOf(b), 51)}<span>Left you ${gearById(famOf(b)).ore}</span></p>
     <p class="hint" style="margin:0;text-align:center">Lives in ${inText(b.place)}.</p>
     <button class="btn block" id="f-back">Back to the board</button>`, root=>{ bossAlive(root.querySelector('.bossbig'), id); root.querySelector('#f-back').onclick = boardSheet; });
 }
@@ -5896,6 +5897,73 @@ const ALLY_SHOT = {
   STR: ['#8a8a92','#c9c9d2',['.xxx.','xoxxx','xxxxx','xxxxx','.xxx.']], DEX: ['#68ba70','#d8ffd0',['x..x.','ox.ox','.ox.o','..x.x','...x.']], CON: ['#e49640','#ffe0b0',['xxxxx','xoxxx','xoxxx','.xxx.','..x..']],
   INT: ['#64a2e6','#e0f2ff',['..x..','..o..','xooox','..o..','..x..']], WIS: ['#ae86e6','#fff6b0',['x...x','.xox.','.ooo.','.xox.','x...x']], CHA: ['#e676a6','#ffd6e8',['.x.x.','xoxxx','xxxxx','.xxx.','..x..']], HEARTH: ['#f7a531','#ffe9a0',['x.x.x','.....','.xxx.','xooox','.xxx.']],
 };
+/* ============ Crafting materials, in 16-bit ============ */
+// matArt(id, width) draws what a boss leaves for the forge, on a grid of 32x32, lit from the upper left. The ids are those of GEAR in 26-relics.
+// Everything is made of flat faces (face) and round lumps (lump). A tone runs from 0 (dark) to 1 (light) and picks one of the seven colours in MAT_INK.
+const MAT_INK = {
+  stone:['#231e28','#37313c','#4d4650','#676067','#857d80','#a69e9b','#cbc3ba'],
+  adam: ['#0b2f34','#0f4f4b','#167561','#25a078','#52cb92','#9cf0b8','#f0fff2'],
+  gold: ['#4a2210','#7a3f14','#ac681d','#d9962e','#f5c04c','#ffe48c','#fffbe0'],
+  mith: ['#1c2a52','#2f4a80','#4b74b0','#74a2d8','#a4caf0','#d6ecff','#ffffff'],
+  orich:['#451528','#742637','#a63f42','#d3644f','#f08f6a','#ffc09a','#fff0de'],
+  silk: ['#2d2656','#4b4182','#6f66ac','#978fd0','#bfb8ea','#e2defc','#ffffff'],
+  hide: ['#331a16','#52291d','#774029','#9a5a38','#bb7a4e','#d99e6e','#f3c99b'],
+};
+const MAT_ART = (()=>{
+  const N = 32, clamp = v => Math.max(0, Math.min(.999, v)), OUT = '#120c12';
+  function sheet(){
+    const g = new Map(), key = (x,y)=>y*N+x;
+    const S = {
+      put(x,y,m,t){ if(x>=0 && y>=0 && x<N && y<N) g.set(key(x,y), MAT_INK[m][Math.floor(clamp(t)*7)]); },
+      // Paints a set of pixels. The sides towards the light get a bright edge, the others a dark one.
+      lay(P, m, tone, rim=.13){ for(const [x,y] of P.values()){ const no = (a,b)=>!P.has(key(x+a,y+b)); S.put(x, y, m, tone(x,y) + (no(-1,0)||no(0,-1) ? rim : no(1,0)||no(0,1) ? -rim*.8 : 0)); } },
+      // Whatever is painted in fn gets a dark line around it, so it stands free of what is behind it.
+      part(fn){ const old = new Map(g); g.clear(); fn(); const own = new Map(g); g.clear(); old.forEach((v,k)=>g.set(k,v)); for(const k of own.keys()) for(const d of [1,-1,N,-N]) if(!own.has(k+d) && g.has(k+d)) g.set(k+d, OUT); own.forEach((v,k)=>g.set(k,v)); },
+      inside(pts){ const P = new Map(); for(let y=0;y<N;y++) for(let x=0;x<N;x++){ let on = false; for(let i=0,j=pts.length-1;i<pts.length;j=i++){ const [ax,ay] = pts[i], [bx,by] = pts[j]; if((ay>y+.5)!==(by>y+.5) && x+.5<(bx-ax)*(y+.5-ay)/(by-ay)+ax) on = !on; } if(on) P.set(key(x,y), [x,y]); } return P; },
+      face(pts, m, t, fall=.012, rim){ const P = S.inside(pts), X = pts.map(p=>p[0]), Y = pts.map(p=>p[1]), cx = (Math.min(...X)+Math.max(...X))/2, cy = (Math.min(...Y)+Math.max(...Y))/2; S.lay(P, m, (x,y)=>t-(x-cx+y-cy)*fall, rim); },
+      // A lump of metal: a bright spot, a dark side and a little light coming back from below.
+      lump(cx, cy, rx, ry, m){ for(let y=Math.floor(cy-ry);y<=cy+ry;y++) for(let x=Math.floor(cx-rx);x<=cx+rx;x++){ const a = (x+.5-cx)/rx, b = (y+.5-cy)/ry, d = a*a+b*b; if(d>1) continue; const l = -(a*.6+b*.8); S.put(x, y, m, Math.hypot(a+.36,b+.42)<.24 ? .99 : .52+l*.5-(d>.72 && l<-.55 ? -.2 : 0)); } },
+      glint(x,y,m){ S.put(x,y,m,.99); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) S.put(x+a,y+b,m,.8); },
+      done(){ const px = [...g].map(([k,c])=>[k%N, Math.floor(k/N), c]); for(let y=-1;y<=N;y++) for(let x=-1;x<=N;x++){ const on = (a,b)=>a>=0 && b>=0 && a<N && b<N && g.has(key(a,b)); if(!on(x,y) && (on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1))) px.push([x,y,OUT]); } return px; } };
+    return S; }
+
+  // The broken stone an ore sits in: faces at different angles.
+  const rock = S => {
+    S.face([[2,21],[7,15],[12,18],[9,25]], 'stone', .72); S.face([[7,15],[16,13],[20,18],[12,18]], 'stone', .82); S.face([[16,13],[25,15],[28,20],[20,18]], 'stone', .6);
+    S.face([[12,18],[20,18],[19,28],[9,25]], 'stone', .5); S.face([[20,18],[28,20],[30,25],[25,29],[19,28]], 'stone', .3); S.face([[2,21],[9,25],[7,29],[3,27]], 'stone', .46); S.face([[9,25],[19,28],[17,31],[7,29]], 'stone', .26); S.face([[19,28],[25,29],[17,31]], 'stone', .14); };
+  // A pointed crystal from its foot (x, y) to its tip, w wide: a bright side, a front and a side in shadow.
+  const shard = (S, x, y, tx, ty, w, m, t=0) => S.part(()=>{ const s = .3, ax = x+(tx-x)*(1-s), ay = y+(ty-y)*(1-s), q = w*.36;
+    S.face([[x-w,y],[ax-w,ay],[tx,ty],[ax-q,ay+1.5],[x-q,y+1]], m, .74+t, .01); S.face([[x-q,y+1],[ax-q,ay+1.5],[tx,ty],[ax+q,ay+1.5],[x+q,y+1]], m, .56+t, .016); S.face([[x+q,y+1],[ax+q,ay+1.5],[tx,ty],[ax+w,ay],[x+w,y]], m, .27+t, .01); });
+  // An eight-sided crystal, seen from the front.
+  const gem = (S, x, y, w, h, m) => S.part(()=>{ const k = x-w*.18, j = y+h*.12;
+    S.face([[x-w,y],[x,y-h],[k,j]], m, .84); S.face([[x,y-h],[x+w,y],[k,j]], m, .58); S.face([[x-w,y],[k,j],[x,y+h]], m, .46); S.face([[k,j],[x+w,y],[x,y+h]], m, .2); });
+  // A cube seen from a corner: (x, y) is the corner nearest to you, on top.
+  const cube = (S, x, y, r, m) => S.part(()=>{ const h = r*.52, d = r*1.06;
+    S.face([[x,y],[x-r,y-h],[x-r,y-h+d],[x,y+d]], m, .54, .02); S.face([[x,y],[x+r,y-h],[x+r,y-h+d],[x,y+d]], m, .24, .02); S.face([[x,y],[x-r,y-h],[x,y-2*h],[x+r,y-h]], m, .82, .012); });
+
+  const draw = {
+    bramble(S){ shard(S,22,20,27,6,3,'adam',-.04); shard(S,9,20,5,8,2.8,'adam'); shard(S,15.5,20,16,1,4,'adam',.02); rock(S); shard(S,21,25,24,15,2.4,'adam',.04); shard(S,10,26,8,17,2.2,'adam',.06); S.glint(13,7,'adam'); },
+    king(S){ rock(S); S.part(()=>{ S.lump(18,8,5.5,5,'gold'); }); S.part(()=>{ S.lump(10,12,6,5.6,'gold'); }); S.part(()=>{ S.lump(20.5,15,6,5,'gold'); }); S.part(()=>S.lump(13,20,4.4,3.6,'gold')); S.part(()=>S.lump(25,24,2.8,2.6,'gold')); S.part(()=>S.lump(6,25,2.4,2,'gold')); S.part(()=>S.lump(17.5,26.5,2.2,1.8,'gold')); },
+    dragon(S){ rock(S); gem(S,23,12,5,7,'mith'); gem(S,8,15,5,6.4,'mith'); gem(S,15.5,11.5,6.6,10,'mith'); gem(S,22.5,23,4,4.6,'mith'); gem(S,11,25,3,3.6,'mith'); S.glint(12,7,'mith'); },
+    golem(S){ rock(S); cube(S,23,12,5,'orich'); cube(S,8,16,5,'orich'); cube(S,15.5,11,7,'orich'); cube(S,22,22,5,'orich'); cube(S,11,25,3.4,'orich'); },
+    // A wooden spool wound full of shimmering thread, with one end hanging loose.
+    yeti(S){
+      const disc = (cy, thick) => S.part(()=>{ for(let y=cy-4;y<=cy+4+thick;y++) for(let x=2;x<=27;x++){ const a = (x-14.5)/12.6, top = Math.hypot(a,(y-cy)/3.9)<=1, side = Math.abs(a)<=1 && y>cy && (y-thick-cy)<=Math.sqrt(1-a*a)*3.9; if(top) S.put(x,y,'hide',.8-a*.16-(y-cy)*.02-(Math.abs(Math.hypot(a,(y-cy)/3.9)-.62)<.08?.16:0)); else if(side) S.put(x,y,'hide',.5-a*.32); } });
+      disc(24,2);
+      S.part(()=>{ for(let y=6;y<=26;y++) for(let x=3;x<=26;x++){ const v = (y-15.5)/9, w = 9+Math.sqrt(Math.max(0,1-v*v))*2, a = (x-14.5)/w; if(Math.abs(a)>1 || y>22+Math.sqrt(1-a*a)*3) continue; const line = (y*2+Math.round(x*.5)-Math.round(Math.sqrt(1-a*a)*5)+40)%6; S.put(x,y,'silk', (a>-.62&&a<-.3 ? .9 : a<0 ? .7 : .7-a*.5)-(line<2?.15:0)-(a>.86?-.1:0)); } });
+      disc(6,2); S.part(()=>{ for(let y=5;y<=7;y++) for(let x=12;x<=17;x++) if(!((x===12||x===17)&&y!==6)) S.put(x,y,'hide',y===5?.02:.1); });
+      S.part(()=>{ for(const [x,y] of [[24,17],[25,17],[26,17],[27,18],[28,19],[28,20],[28,21],[27,22],[27,23],[27,24],[28,25],[29,26],[29,27],[29,28],[28,29],[27,30],[26,30]]){ S.put(x,y,'silk',.86); S.put(x+1,y,'silk',.5); } });
+      S.glint(9,14,'silk'); S.glint(18,20,'silk'); },
+    // A thick pelt, stretched flat.
+    toad(S){
+      const half = [[16,2],[13,2.5],[11,4.5],[7,1],[2,3],[2,7],[6,10],[5.5,15],[6,20],[2,24],[3,29],[7,30],[11,26],[14,27],[16,30.5]], P = S.inside([...half, ...half.slice(1,-1).reverse().map(([x,y])=>[32-x,y])]);
+      const deep = (x,y)=>{ for(let r=1;r<6;r++) for(let a=0;a<8;a++){ const X = Math.round(x+Math.cos(a*.785)*r), Y = Math.round(y+Math.sin(a*.785)*r); if(X<0||X>=N||Y<0||Y>=N||!P.has(Y*N+X)) return r; } return 6; };
+      S.lay(P,'hide',(x,y)=>{ const d = deep(x,y); return .26+d*.09-(x+y-32)*.009-(d===2?.12:0)+((x*7+y*13)%11===0?-.09:0); },.12);
+      for(let y=6;y<26;y++) S.put(15+(y%9===4?1:0),y,'hide',.4); for(const [x,y] of [[10,12],[11,13],[20,18],[21,19],[22,18],[10,20],[20,9]]) S.put(x,y,'hide',.34); },
+  };
+  const memo = {}; return id => { if(!memo[id]){ const S = sheet(); draw[id](S); memo[id] = pixelPaths(S.done()); } return memo[id]; };
+})();
+const matArt = (id, width, off) => `<svg class="mat" width="${width}" height="${width}" viewBox="-1 -1 34 34" shape-rendering="crispEdges" aria-hidden="true"${off ? ' opacity=".45"' : ''}>${MAT_ART(id)}</svg>`;
 /* ============ Relic gear: beat a boss, win crafting material, forge it into gear ============ */
 // Every win over a boss leaves one piece of material (ore) and its trophy (25). Material is counted from the wins, so only what you forged is saved.
 // In the code material is still called relics(). There are at least 12 bosses for each kind, and a piece of gear needs 4 for all its levels, so beating each boss once is plenty.
@@ -6002,25 +6070,6 @@ function gearSVG(id, { width, locked, pal:trim, aura }){
   const halo = aura ? 'la'+(++sprSVG.n) : '', glow = aura ? `<defs><radialGradient id="${halo}"><stop offset="0" stop-color="${aura}" stop-opacity=".42"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${16*k5}" cy="${17*k5}" rx="${16*k5}" ry="${15*k5}" fill="url(#${halo})"/>` : '';
   return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${glow}<ellipse cx="${(minX+maxX+1)/2}" cy="${maxY+1.8}" rx="${Math.max(5,(maxX-minX+1)*0.4)}" ry="1.5" fill="#000" opacity=".38"/>${pixelPaths(out)}</svg>`;
 }
-// Crafting materials: h is lit, g the middle tone, d the shadow, e shines. In ore, s, t and u are the stone around it, from light to dark.
-const STONE = ['#a39a94','#736a68','#48403f'], ORE = [
-  ['....sss.....','..ssshhgt...','..sthhggdt..','.sstheggdtt.','.stttggdttt.','sshhttttthgu','sheggttthggd','thggddtteggd','tuggdtuttgdu','.uttuuutttu.','..uuu.uuuu..'],
-  ['.....hh.....','..s.hhgg....','.sssheggd...','sstthgggdts.','sttttggdtttu','shhttttttttu','hheggttthhgu','hgggdtthhegd','tggdduttgggd','.uduuuutgdu.','...uu.uuuu..'],
-  ['...ssss.....','.sssttttss..','.sthhttttts.','sshhegttthhu','sthggggthegd','sttggddtgggd','ttttddtttddu','thhgttthgtuu','uheggtuggdu.','.uggduuuuu..','..uu..uu....'],
-  ['......ss....','...hhssst...','..hhegsttt..','.shgggdttts.','sstggddthhtu','sttttttheggu','shhtttuggggd','hheggtuuggdu','hgggduuttuu.','tggdduttuu..','.uuu..uuu...'],
-], ORE_PX = {
-  bramble:[['#a8f7c4','#3fbf86','#1f7458','#f2fff6', ...STONE], ORE[0]],
-  king:   [['#ffe28a','#e0a83c','#99682a','#fffbe0', ...STONE], ORE[1]],
-  dragon: [['#d4ecff','#86b6e8','#4a70ac','#ffffff', ...STONE], ORE[2]],
-  golem:  [['#ffc0a0','#e07a5c','#98443e','#fff1e2', ...STONE], ORE[3]],
-  yeti:   [['#f4f0ff','#c4b8ec','#8478b8','#ffffff','#c89058','#94603a','#5e3a28'], ['.ssst.......','stttuhhhhg..','.tuuhhhhhgg.','..ghhegggggd','..gheggggggd','..ghggggggdd','..gggggggddd','..gddddddddu','.stthgggddtu','stttugggd.u.','.uuu.ggd....','......d.....']],
-  toad:   [['#dca878','#ad744a','#744830','#f6d2a6','#c08c5e','#d0a274','#5e3a28'], ['.hh..gg..gd.','.hheghhgggd.','..hehgggdd..','..hggggggd..','..hgsssggd..','..hssttsgd..','..hssttsgd..','..hgsssggd..','..hggggggd..','.hhgggggddd.','.hgd.gd.gdd.','.gd..d...dd.']],
-};
-function relicArt(id, width, off){
-  const [pal, rows] = ORE_PX[id], at = (x,y)=>((rows[y]||'')[x]||'.')!=='.', px = [];
-  for(let y=-1;y<=12;y++) for(let x=-1;x<=12;x++) if(at(x,y)) px.push([x, y, pal['hgdestu'.indexOf(rows[y][x])]]); else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)) px.push([x, y, '#100a08']);
-  return `<svg width="${width}" height="${width}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"${off ? ' opacity=".4"' : ''}>${pixelPaths(px)}</svg>`;
-}
 // The stand by the fire, drawn in 55-items. It fills up piece by piece: gold trim at level 2, a glint at level 3.
 const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.72,98] });
 const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [];
@@ -6028,7 +6077,7 @@ const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [
 /* ---- Screens ---- */
 const gearCount = () => GEAR.filter(g=>gearLv(g.id)).length, readyToForge = () => GEAR.find(g=>canForge(g.id));
 // On the Quests tab, only while something can be forged.
-function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics" aria-label="${g.name} can be ${gearLv(g.id) ? 'improved' : 'forged'}"><span class="di">${relicArt(g.id, 24)}</span><b>${g.name}</b><em>Forge</em></button>` : ''; }
+function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics" aria-label="${g.name} can be ${gearLv(g.id) ? 'improved' : 'forged'}"><span class="di">${matArt(g.id, 34)}</span><b>${g.name}</b><em>Forge</em></button>` : ''; }
 function gearBannerHTML(){
   const n = gearCount(), have = GEAR.reduce((a,g)=>a+relics(g.id),0), g = readyToForge();
   return `<button class="vow gearbanner" data-act="relics">${findArt(gearStand(), 56)}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} material${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
@@ -6046,7 +6095,7 @@ function relicSheet(){
     ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
     <div class="camplist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
       return `<div class="camprow gearrow ${l?'own':''}"><div>${gearArt(g.id, 56, l)}</div><div class="cm"><b>${g.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
-        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${relicArt(g.id, 24, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${whereOre(g.id)}</p>`}` : ''}</div>
+        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${whereOre(g.id)}</p>`}` : ''}</div>
         ${need ? `<button class="btn ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'}<small><i class="ember"></i>${fmt(cost)}</small></button>` : `<span class="maxed">Masterwork</span>`}</div>`; }).join('')}</div>
     ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button><p class="hint" style="margin:0;text-align:center">Your gear helps either way.</p>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{

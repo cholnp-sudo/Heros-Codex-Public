@@ -104,25 +104,6 @@ function gearSVG(id, { width, locked, pal:trim, aura }){
   const halo = aura ? 'la'+(++sprSVG.n) : '', glow = aura ? `<defs><radialGradient id="${halo}"><stop offset="0" stop-color="${aura}" stop-opacity=".42"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${16*k5}" cy="${17*k5}" rx="${16*k5}" ry="${15*k5}" fill="url(#${halo})"/>` : '';
   return `<svg viewBox="0 0 ${N} ${N}" width="${width}" height="${width}" shape-rendering="crispEdges" aria-hidden="true">${glow}<ellipse cx="${(minX+maxX+1)/2}" cy="${maxY+1.8}" rx="${Math.max(5,(maxX-minX+1)*0.4)}" ry="1.5" fill="#000" opacity=".38"/>${pixelPaths(out)}</svg>`;
 }
-// Crafting materials: h is lit, g the middle tone, d the shadow, e shines. In ore, s, t and u are the stone around it, from light to dark.
-const STONE = ['#a39a94','#736a68','#48403f'], ORE = [
-  ['....sss.....','..ssshhgt...','..sthhggdt..','.sstheggdtt.','.stttggdttt.','sshhttttthgu','sheggttthggd','thggddtteggd','tuggdtuttgdu','.uttuuutttu.','..uuu.uuuu..'],
-  ['.....hh.....','..s.hhgg....','.sssheggd...','sstthgggdts.','sttttggdtttu','shhttttttttu','hheggttthhgu','hgggdtthhegd','tggdduttgggd','.uduuuutgdu.','...uu.uuuu..'],
-  ['...ssss.....','.sssttttss..','.sthhttttts.','sshhegttthhu','sthggggthegd','sttggddtgggd','ttttddtttddu','thhgttthgtuu','uheggtuggdu.','.uggduuuuu..','..uu..uu....'],
-  ['......ss....','...hhssst...','..hhegsttt..','.shgggdttts.','sstggddthhtu','sttttttheggu','shhtttuggggd','hheggtuuggdu','hgggduuttuu.','tggdduttuu..','.uuu..uuu...'],
-], ORE_PX = {
-  bramble:[['#a8f7c4','#3fbf86','#1f7458','#f2fff6', ...STONE], ORE[0]],
-  king:   [['#ffe28a','#e0a83c','#99682a','#fffbe0', ...STONE], ORE[1]],
-  dragon: [['#d4ecff','#86b6e8','#4a70ac','#ffffff', ...STONE], ORE[2]],
-  golem:  [['#ffc0a0','#e07a5c','#98443e','#fff1e2', ...STONE], ORE[3]],
-  yeti:   [['#f4f0ff','#c4b8ec','#8478b8','#ffffff','#c89058','#94603a','#5e3a28'], ['.ssst.......','stttuhhhhg..','.tuuhhhhhgg.','..ghhegggggd','..gheggggggd','..ghggggggdd','..gggggggddd','..gddddddddu','.stthgggddtu','stttugggd.u.','.uuu.ggd....','......d.....']],
-  toad:   [['#dca878','#ad744a','#744830','#f6d2a6','#c08c5e','#d0a274','#5e3a28'], ['.hh..gg..gd.','.hheghhgggd.','..hehgggdd..','..hggggggd..','..hgsssggd..','..hssttsgd..','..hssttsgd..','..hgsssggd..','..hggggggd..','.hhgggggddd.','.hgd.gd.gdd.','.gd..d...dd.']],
-};
-function relicArt(id, width, off){
-  const [pal, rows] = ORE_PX[id], at = (x,y)=>((rows[y]||'')[x]||'.')!=='.', px = [];
-  for(let y=-1;y<=12;y++) for(let x=-1;x<=12;x++) if(at(x,y)) px.push([x, y, pal['hgdestu'.indexOf(rows[y][x])]]); else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)) px.push([x, y, '#100a08']);
-  return `<svg width="${width}" height="${width}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"${off ? ' opacity=".4"' : ''}>${pixelPaths(px)}</svg>`;
-}
 // The stand by the fire, drawn in 55-items. It fills up piece by piece: gold trim at level 2, a glint at level 3.
 const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.72,98] });
 const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [];
@@ -130,7 +111,7 @@ const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [
 /* ---- Screens ---- */
 const gearCount = () => GEAR.filter(g=>gearLv(g.id)).length, readyToForge = () => GEAR.find(g=>canForge(g.id));
 // On the Quests tab, only while something can be forged.
-function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics" aria-label="${g.name} can be ${gearLv(g.id) ? 'improved' : 'forged'}"><span class="di">${relicArt(g.id, 24)}</span><b>${g.name}</b><em>Forge</em></button>` : ''; }
+function relicBarHTML(){ const g = readyToForge(); return g ? `<button class="campbar relicbar can" data-act="relics" aria-label="${g.name} can be ${gearLv(g.id) ? 'improved' : 'forged'}"><span class="di">${matArt(g.id, 34)}</span><b>${g.name}</b><em>Forge</em></button>` : ''; }
 function gearBannerHTML(){
   const n = gearCount(), have = GEAR.reduce((a,g)=>a+relics(g.id),0), g = readyToForge();
   return `<button class="vow gearbanner" data-act="relics">${findArt(gearStand(), 56)}<span class="vm"><b>Relic gear</b><small>${n} of ${GEAR.length} pieces forged${have ? ` · ${have} material${have===1?'':'s'} to use` : ''}</small></span><em>${g?'Forge':'Open'}${svg('right')}</em></button>`;
@@ -148,7 +129,7 @@ function relicSheet(){
     ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
     <div class="camplist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
       return `<div class="camprow gearrow ${l?'own':''}"><div>${gearArt(g.id, 56, l)}</div><div class="cm"><b>${g.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
-        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${relicArt(g.id, 24, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${whereOre(g.id)}</p>`}` : ''}</div>
+        ${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p class="nx"><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p><p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b></span></p>${have>=need ? '' : `<p>${whereOre(g.id)}</p>`}` : ''}</div>
         ${need ? `<button class="btn ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'}<small><i class="ember"></i>${fmt(cost)}</small></button>` : `<span class="maxed">Masterwork</span>`}</div>`; }).join('')}</div>
     ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button><p class="hint" style="margin:0;text-align:center">Your gear helps either way.</p>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{

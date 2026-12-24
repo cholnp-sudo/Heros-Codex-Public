@@ -31,7 +31,7 @@ function chooseBoss(id){
 function posterHTML(id, c){
   const b = bossById(id), was = Object.keys(state.boss.weeks).some(k=>k<R.boss.wk && state.boss.weeks[k].id===id), on = c.id===id;
   return `<div class="poster ${on?'on':''}"><div class="posterart" data-alive="${id}">${bossArt(id, 96)}</div><div class="cm"><small class="ptag">${was ? 'It got away' : 'New'} · Lives here</small><b>${b.name}</b><p>“${b.excuse}”</p>${foeHTML(b)}
-    <p class="ploot">${relicArt(famOf(b), 24)}<span>${gearById(famOf(b)).ore}<br>${KIND[b.kind]}: ${b.prize}</span></p></div><button class="btn block ${on?'gold':'primary'}" data-fight="${id}" ${on?'disabled':''} aria-label="${on ? `${b.name} is chosen` : `Fight ${b.name}`}">${on ? 'Chosen' : 'Fight this one'}</button></div>`;
+    <p class="ploot">${matArt(famOf(b), 51)}<span>${gearById(famOf(b)).ore}<br>${KIND[b.kind]}: ${b.prize}</span></p></div><button class="btn block ${on?'gold':'primary'}" data-fight="${id}" ${on?'disabled':''} aria-label="${on ? `${b.name} is chosen` : `Fight ${b.name}`}">${on ? 'Chosen' : 'Fight this one'}</button></div>`;
 }
 const beatenText = id => R.boss.wins[id]>1 ? `Beaten ${R.boss.wins[id]} times` : 'Beaten';   // more than once only in saves from when bosses came back
 // The book of bosses, place by place: the ones you beat, then the shapes of those still waiting. Places you have not found keep their secrets.
@@ -59,7 +59,7 @@ function bossPage(id){
   const b = bossById(id); if(!R.boss.wins[id]) return;
   openSheet(`<div class="label" style="color:var(--gold)">${beatenText(id)}</div><h2>${b.name}</h2><div class="bossbig">${bossArt(id, 192)}</div>
     <p style="margin:0;text-align:center">${b.say}</p><p class="hint" style="margin:0;text-align:center">“${b.excuse}”</p>
-    <p class="ploot" style="justify-content:center">${relicArt(famOf(b), 24)}<span>Left you ${gearById(famOf(b)).ore}</span></p>
+    <p class="ploot" style="justify-content:center">${matArt(famOf(b), 51)}<span>Left you ${gearById(famOf(b)).ore}</span></p>
     <p class="hint" style="margin:0;text-align:center">Lives in ${inText(b.place)}.</p>
     <button class="btn block" id="f-back">Back to the board</button>`, root=>{ bossAlive(root.querySelector('.bossbig'), id); root.querySelector('#f-back').onclick = boardSheet; });
 }
