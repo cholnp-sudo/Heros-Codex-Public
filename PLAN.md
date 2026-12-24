@@ -74,7 +74,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **The music follows you** (asked for by the owner): one piece through every page. The fire is muffled and the piano nearer in the tent, drums and low strings join in a boss fight until it is won, and it is softer on the other pages.
   - A plus opens Quest ideas on the right list, and "Write my own" is called "Custom Quest" (owner's choice).
   - Take medication is a Health idea again (owner's choice). Quests people already have stay in their skill.
-- **Safer friend cards and saves** (the security review, live since 2026-12-24). Still to try on a real iPhone: that the app opens with its new page policy.
+- **Safer friend cards and saves** (the security review, live since 2026-12-24). It opens fine on the owner’s iPhone.
   - **Friend cards say less.** A companion or title named after a skill you made yourself goes on the card without that name. "Show all" leaves out quests about health. The Friends page says everything a card shows.
   - **Taking a card down works.** "Stop sharing" keeps trying until the server has it. "Get a new code" shuts out everyone who has the old one.
   - **Saves.** Backups leave out friends’ cards, and restoring one asks before it shares a card. What you delete leaves the safety copy as well. A huge friend card can’t stop your progress from saving.
@@ -100,7 +100,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
   - **A version that is incomplete or broken is refused**, and the one that works stays. One that crashes while starting is replaced the first time the app opens after the fix, as before.
   - **A new version takes over by itself only if nothing has been touched yet.** Otherwise it opens the next time, or on coming back after more than a minute.
   - **The quests show first**, and the camp is drawn a moment later in its own space.
-  - Tried: 16 ways it can go wrong (`tests/updates.py`), moving from the version before, and going back to it. Still to try on a real iPhone.
+  - Tried: 16 ways it can go wrong (`tests/updates.py`), moving from the version before, and going back to it. The owner tried it on an iPhone and it works.
   - Left out: making the code smaller (saves about 12%), keeping the drawings in files of their own (they could go missing offline), and going back to an older version after a crash (it could drop things a newer one had added).
 
 ## Questions for the owner
