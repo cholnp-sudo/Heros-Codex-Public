@@ -13,10 +13,10 @@ function tentNewsHTML(){
   return L.length ? `<div class="tentnews"><b>New in here</b>${L.join('')}</div>` : ''; }
 // Where a new thing is on the page: its own tile, or the group it is folded in.
 function tentSpots(id){
-  const key = CSS.escape(id.slice(2)), k = partOf(id), all = s => [...document.querySelectorAll('main '+s)];
-  if(k==='shelf') return all('[data-act=displays]'); if(k==='feats') return all(`.haul [data-id="${key}"]`); if(k==='boss') return all(`[data-prize="${key}"]`);
-  const near = all(`.newest [data-id="${key}"]`); if(near.length) return near; const inside = all(`.pagefold[open] .${k==='pets' ? 'pet' : 'ach'}[data-id="${key}"]`);
-  const p = k==='pets' && petDefs().find(x=>x.id===id.slice(2)), d = k==='achs' && R.defs.find(x=>x.id===id.slice(2)), fold = p ? 'pets-'+(p.group==='egg' ? 'starter' : p.group) : d ? 'ach-'+achGroup(d) : ''; return [...all(`[data-pagefold="${fold}"]>summary`), ...inside]; }
+  const key = CSS.escape(id.slice(2)), k = partOf(id), all = s => [...document.querySelectorAll('main '+s)], list = { feats:'.haul', boss:'.trophies', pets:'.pets', achs:'.achs' }[k];
+  if(k==='shelf') return all('[data-act=displays]'); const near = all(`${list}.newest [data-id="${key}"]`); if(near.length) return near;
+  const p = k==='pets' && petDefs().find(x=>x.id===id.slice(2)), d = k==='achs' && R.defs.find(x=>x.id===id.slice(2)), fold = p ? 'pets-'+(p.group==='egg' ? 'starter' : p.group) : d ? 'ach-'+achGroup(d) : '';
+  return [...all(`[data-pagefold="all-${k}"]>summary`), ...all(`[data-pagefold="${fold}"]>summary`), ...all(`.pagefold[open] ${list} [data-id="${key}"]`)]; }
 function markTent(){
   if(view!=='trophies') return; const put = el => { if(!el || el.querySelector(':scope>.mark')) return; const at = el.matches('.vow') ? el.querySelector('em') : el.matches('summary') ? el.querySelector('.num') : null; if(at) at.insertAdjacentHTML('beforebegin', markHTML()); else { el.insertAdjacentHTML('beforeend', markHTML()); el.classList.add('marked'); } };
   if(tentWatch) tentWatch.disconnect(); clearTimeout(tentTimer); const wait = new Map(), saw = ids => { let any = false; for(const id of ids) if(!state.look.seen[id]){ state.look.seen[id] = 1; any = true; } if(any) storeQuietly(); };

@@ -61,7 +61,7 @@ function relicSheet(){
         <div class="gearsay">${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p>` : ''}</div>
         ${need ? `<p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b>${have>=need ? '' : `<br>${whereOre(g.id)}`}</span></p>
         <button class="btn block ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'} <i class="ember"></i>${fmt(cost)}</button>` : ''}</div></details>`; }).join('')}</div>
-    ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', made ? 'The stand by the fire is only for show. Your gear helps either way.' : '')}
+    ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', made ? 'The stand is only for show.' : '')}
     ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));

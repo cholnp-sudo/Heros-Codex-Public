@@ -39,7 +39,7 @@ function journalBar(k){
   const preview = text ? esc(text.replace(/\s+/g,' ').slice(0,60)) + (text.length>60 ? '\u2026' : '') : '<span class="muted">Add a note about the day</span>';
   return `<details class="conds journal" id="journal" ${journalOpen?'open':''}><summary><span class="label">Journal</span><span class="jprev">${preview}</span>${svg('chevron','chev')}</summary>
     <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
-    <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : 'Saves as you type'}</span></details>`;
+    <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : ''}</span></details>`;
 }
 function topbarHTML(camp){
   const ch = R.char;
@@ -121,7 +121,7 @@ function viewToday(){
   </div></section>
   ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span>${rows||resting.length ? plusHTML('daily') : ''}</div>
-  ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
+  ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
@@ -135,7 +135,7 @@ function viewToday(){
 // Weekly quests, ready to tick. One that has reached its number for the week folds away, but never on the day you tick it.
 function weeklyHTML(list, count, k, d){
   const e = state.log[k] || {}, L = ABILITIES.flatMap(([ab])=>list.filter(t=>abilityOf(t.skill)===ab)), rested = t => !e[t.id] && count(t.id)>=perWeek(t), met = L.filter(rested), open = L.filter(t=>!rested(t)), rows = X => `<div class="quests">${X.map(t=>questRow(t, k, d, {week:count(t.id)})).join('')}</div>`;
-  return (open.length ? rows(open) : '') + (met.length ? `<details class="abgroup" data-g="weekly-met" ${openGroups.has('weekly-met')?'open':''}><summary><span class="abname">Done for ${weekStart(k)===weekStart(R.today) ? 'this' : 'that'} week</span><span class="abcount">${met.length} quest${met.length>1?'s':''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">You can still do one again for more XP.</p>${rows(met)}</details>` : ''); }
+  return (open.length ? rows(open) : '') + (met.length ? `<details class="abgroup" data-g="weekly-met" ${openGroups.has('weekly-met')?'open':''}><summary><span class="abname">Done for ${weekStart(k)===weekStart(R.today) ? 'this' : 'that'} week</span><span class="abcount">${met.length} quest${met.length>1?'s':''}</span>${svg('chevron','chev')}</summary>${rows(met)}</details>` : ''); }
 // How often you did it this week: one small gem for each time you planned.
 const weekGems = (n, goal) => `<span class="wkgems ${n>=goal?'met':''}" role="img" aria-label="${n} of ${goal} this week">${Array.from({ length:goal }, (_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}${n>goal ? `<b class="num">+${n-goal}</b>` : ''}</span>`;
 const openGroups = new Set();   // folds that stay open when the page is drawn again

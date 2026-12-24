@@ -52,7 +52,7 @@ function recapShelfHTML(){
   const L = recapMonths(), news = recapNews(), out = []; let year = ''; if(!L.length) return '';
   for(const p of L){ const y = p.slice(0,4); if(y!==year){ year = y; if(recapOf(y).active>=RECAP.year) out.push(yearReady(y) ? `<button type="button" class="rcyear ${news===y?'new':''}" data-act="recap" data-id="${y}">${svg('crown')}<b>${y}</b><small>${news===y ? 'New' : 'Your year'}</small></button>` : `<div class="rcyear shut">${svg('crown')}<b>${y}</b><small>Opens December 26</small></div>`); }
     out.push(`<button type="button" class="${news===p?'new':''}" data-act="recap" data-id="${p}">${miniMonth(p)}<b>${monthName(p)}</b><small>${news===p ? 'New' : recapOf(p).over ? y : 'So far'}</small></button>`); }
-  return `<div class="rule">The chronicle</div><div class="rcshelf">${out.join('')}</div>`; }
+  return `<div class="rcshelf">${out.join('')}</div>`; }
 function openRecap(p){ if(!/^\d{4}(-\d\d)?$/.test(p||'')) return; if(isYear(p)) yearShow(p); else monthSheet(p); }
 
 /* ---- The month ---- */
@@ -65,7 +65,7 @@ function monthLine(X){
   if(X.bosses.length) return `${X.bosses[0].def.name} came to your camp and left without a trophy. You kept it.`;
   if(X.to>X.from) return `You began it at level ${X.from}. ${X.over ? `You left it at level ${X.to}.` : 'That is already behind you.'}`;
   if(X.active<8) return 'A quiet month. The fire was glad every time you came by.';
-  return 'Small things, done again and again. That is how camps like this get built.'; }
+  return 'Small things, done again and again.'; }
 const petTile = q => `<div class="got">${petArt(q, 56)}<span>${esc(petNick(q) || q.name)}</span><small>Companion</small></div>`;
 function recapHaul(X, max){
   const L = [...X.feats.map(f=>`<div class="got">${featArt(f.id, 56)}<span>${f.name}</span><small>Feat of strength</small></div>`), ...X.bosses.map(b=>`<div class="got">${sprSVG('boss_'+b.def.id, { width:56 })}<span>${b.def.name}</span><small>Beaten</small></div>`), ...X.pets.map(petTile), ...X.keeps.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>Story finished</small></div>`), ...X.finds.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>From a trip</small></div>`)];

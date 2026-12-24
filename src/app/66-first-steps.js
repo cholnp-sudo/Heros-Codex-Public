@@ -2,8 +2,8 @@
 // Nothing is counted here: each step looks at what is already in the save. state.guide.off is the day it was finished or put away.
 function newGuide(){ state.guide = { off:'' }; }
 const GUIDE = [
-  { id:'pick',  done:()=>state.tasks.length>0,                             name:'Pick your first quests', say:'A quest is any habit you want to keep. Two or three is a good start.', act:['ideas','See the quest ideas'] },
-  { id:'tick',  done:()=>Object.keys(state.log).length>0,                  name:'Do one, then tick it',   say:'Ticking a quest earns XP and lights your campfire. Do it in real life first, of course.' },
+  { id:'pick',  done:()=>state.tasks.length>0,                             name:'Pick your first quests', say:'Two or three is a good start.', act:['ideas','See the quest ideas'] },
+  { id:'tick',  done:()=>Object.keys(state.log).length>0,                  name:'Finish a quest',   say:'It earns XP and lights your campfire.' },
   { id:'build', done:()=>state.camp.built.length>0,                        name:'Build something',        say:'Quests earn embers, and embers build your camp. The fire pit is a good first one.', act:['camp','Open your camp'] },
   { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:'Finish a quest on a second day to warm the egg again. Five warm days and it hatches. They don’t have to be in a row.', act:['egg','Look at the egg'] },
 ];

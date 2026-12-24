@@ -198,7 +198,10 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .rar1{--rar:#86d070;--rag:134,208,112}.rar2{--rar:#72b4ff;--rag:114,180,255}.rar3{--rar:#c794ff;--rag:199,148,255}.rar4{--rar:#ffb545;--rag:255,181,69}.rar5{--rar:#ff7a66;--rag:255,122,102}
 .rarity{color:var(--rar)}.k-feat .rarity{font-weight:700;font-size:16px}.k-feat .what{color:var(--rar)}
 .haul .got{border-color:var(--rar);background:radial-gradient(circle at 50% 38%,rgba(var(--rag),.24),rgba(var(--rag),.03) 70%);cursor:pointer}.haul .got b{color:var(--rar)}.haul .got:active{transform:translateY(2px)}
-.toearn{margin:12px 0 8px;text-align:center}
+.haul.newest{grid-template-columns:repeat(3,minmax(0,1fr))}.haul.newest>*{padding:10px 4px;font-size:14px}
+.chron{display:flex;flex-direction:column;gap:10px}.medalcount b{font-family:var(--display);font-size:20px}.medalcount .coin{width:32px;height:32px}
+.pagefold .pagefold{background:var(--inset)}.foldin>.how{margin:4px 0}
+.toearn{margin:6px 0 0;text-align:center}
 .shades>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.shades button{position:relative;display:grid;place-items:center;padding:10px 0 13px;border:1px solid rgba(var(--rag),.34);background:var(--inset);cursor:pointer}.shades button:active{transform:translateY(2px)}
 .shades i{position:absolute;left:0;bottom:0;height:3px;width:var(--far);background:var(--rar)}.farbar .bar>*{background:var(--rar)}
 .vow.chestbar{border-color:#6f8ce0;background:linear-gradient(180deg,#232a5c,#171a3a)}.chestbar>svg{flex:none}

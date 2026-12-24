@@ -6,7 +6,7 @@ const DESK_SIDE = {
   skills:   (el, i, kids) => kids[1] && kids[1].matches('.detailhead') ? i <= 4 :   // one skill: header, stats and calendar beside the list
             el.matches('.aboxes'),
   boss:     el => el.matches('.arenabox, .hoard, .bosswords'),
-  trophies: el => el.matches('.back, .tentbox, .medalcount, .frame.week, .skybanner') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.medalcount')),
+  trophies: el => el.matches('.back, .tentbox, .chron'),
   hero:     el => el.matches('.profile, .tentbanner'),
 };
 function deskLayout(){

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FZDvZrgzN+mWaWvx7pMAK70WzbcWDjxsJ4xFAoj95rI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z90dKVht2kwEoBdxlfzkw32SEyz24FrZ8N+OaJIpLoQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -570,9 +570,6 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .tchip.sel{background:var(--red-deep);border-color:var(--red);color:var(--fg)}
 
 /* Trophies */
-.medalcount{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mc .in{padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.mc b{font-family:var(--display);font-size:26px}
 .coin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:13px;color:#1b130b;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35)}
 .coin.bronze{background:radial-gradient(circle at 35% 30%,#e3a273,var(--bronze) 55%,#7a4524)}
 .coin.silver{background:radial-gradient(circle at 35% 30%,#f2f5f7,var(--silver) 55%,#7c848b)}
@@ -590,7 +587,7 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .cal .w{display:grid;place-items:center}
 .cal .w .coin{width:22px;height:22px;font-size:9px}
 .cal .w .none{width:22px;height:22px;border-radius:50%;border:1px dashed var(--line)}
-.week .in{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.week{padding:6px 8px 4px;display:flex;flex-direction:column;gap:10px}
 .achs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ach{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 6px;border:1px solid var(--line);background:var(--panel);width:100%}
 .ach .badge{width:52px;height:58px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line);position:relative}
@@ -936,7 +933,10 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .rar1{--rar:#86d070;--rag:134,208,112}.rar2{--rar:#72b4ff;--rag:114,180,255}.rar3{--rar:#c794ff;--rag:199,148,255}.rar4{--rar:#ffb545;--rag:255,181,69}.rar5{--rar:#ff7a66;--rag:255,122,102}
 .rarity{color:var(--rar)}.k-feat .rarity{font-weight:700;font-size:16px}.k-feat .what{color:var(--rar)}
 .haul .got{border-color:var(--rar);background:radial-gradient(circle at 50% 38%,rgba(var(--rag),.24),rgba(var(--rag),.03) 70%);cursor:pointer}.haul .got b{color:var(--rar)}.haul .got:active{transform:translateY(2px)}
-.toearn{margin:12px 0 8px;text-align:center}
+.haul.newest{grid-template-columns:repeat(3,minmax(0,1fr))}.haul.newest>*{padding:10px 4px;font-size:14px}
+.chron{display:flex;flex-direction:column;gap:10px}.medalcount b{font-family:var(--display);font-size:20px}.medalcount .coin{width:32px;height:32px}
+.pagefold .pagefold{background:var(--inset)}.foldin>.how{margin:4px 0}
+.toearn{margin:6px 0 0;text-align:center}
 .shades>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.shades button{position:relative;display:grid;place-items:center;padding:10px 0 13px;border:1px solid rgba(var(--rag),.34);background:var(--inset);cursor:pointer}.shades button:active{transform:translateY(2px)}
 .shades i{position:absolute;left:0;bottom:0;height:3px;width:var(--far);background:var(--rar)}.farbar .bar>*{background:var(--rar)}
 .vow.chestbar{border-color:#6f8ce0;background:linear-gradient(180deg,#232a5c,#171a3a)}.chestbar>svg{flex:none}
@@ -1119,7 +1119,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.24-1732';
+const APP_VERSION = '2026.12.24-1751';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -1960,6 +1960,40 @@ dddddddllddddddd
 ...#llllllll#...
 ..############..
 ..############..`,
+  calendar:`
+................
+...##.....##....
+...##.....##....
+.#############..
+.#############..
+.#############..
+.#kkkkkkkkkkk#..
+.#k##k##k##kk#..
+.#k##k##k##kk#..
+.#kkkkkkkkkkk#..
+.#k##k##kmmkk#..
+.#k##k##kmmkk#..
+.#kkkkkkkkkkk#..
+.#############..
+................
+................`,
+  medal:`
+..##........##..
+..###......###..
+...###....###...
+...####..####...
+....###..###....
+.....######.....
+......####......
+.....######.....
+....########....
+...###llll###...
+...##llmmll##...
+...##lmmmml##...
+...##llmmll##...
+...###llll###...
+....########....
+.....######.....`,
 };
 const ICON_MEMO = {};
 function iconPaths(name){
@@ -5949,7 +5983,7 @@ const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
 function hoardHTML(){
   const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;
   return `<div class="hoard">${findArt(hoardChest(), 72)}<div class="field"><div class="worth"><span class="label">The hoard</span><b class="num">+${X.hoard} of ${X.hoardMax}</b></div>${bar('hoard-'+X.wk, X.hoard/X.hoardMax*100)}
-    <span class="hint">${full ? 'Every ember is yours. The days left are just for you.' : `Every ${BOSS.hoard} damage ${byDay(X.end)} adds 1 ember. Resting is fine too.`}</span></div></div>`;
+    <span class="hint">${full ? 'Every ember is yours. The days left are just for you.' : `Every ${BOSS.hoard} damage ${byDay(X.end)} adds 1 ember.`}</span></div></div>`;
 }
 // Without a daily or weekly quest there is nothing to fight with, so the boss of this place keeps waiting. lurking: who that is, or null.
 const lurking = () => R.boss.def || R.boss.quiet ? null : bossById(bossIn(state.trail.at)) || null, lurkText = 'Add a daily or weekly quest and the fight starts by itself. Every quest you finish is a hit. Side quests alone don’t wake a boss.';
@@ -6013,7 +6047,7 @@ function boardSheet(){
     ${restHint() ? '<button class="btn primary block" data-act="trail">Open the war table</button>' : ''}
     ${c ? `<div class="posters">${c.board.map(id=>posterHTML(id,c)).join('')}</div>` : ''}
     <div class="field book120">${lrow('Book of bosses', '', `${got} of ${BOSSES.length} beaten`)}${bookHTML(X)}</div>
-    ${how(c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at), 'Every boss you beat gets a page in the book. Tap one there to visit it.')}
+    ${how(c ? `Every boss on the board would have the same health. ${c.next ? 'If you don’t choose, the top one comes by itself.' : 'You can change your mind until your first hit. If you finish a quest without choosing, the top one steps up.'}` : '', onRoad() || cleared(state.trail.at) ? '' : toughText(state.trail.at))}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-alive]').forEach(el=>bossAlive(el, el.dataset.alive));
     root.querySelectorAll('[data-fight]').forEach(el=>el.onclick = ()=>chooseBoss(el.dataset.fight));
@@ -6031,7 +6065,7 @@ function bossPage(id){
 const boardPic = () => findArt({ id:'board' }, 56);
 function boardBannerHTML(){
   const c = bountyNow(), N = c && c.id && bossById(c.id);
-  return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? onRoad() ? 'The camp is on the road' : cleared(state.trail.at) ? 'Everyone here is beaten' : R.boss.quiet || R.boss.restNext===state.trail.at ? 'This place is resting' : 'The posters, and your book of bosses' : c.next ? N ? `${N.name} comes ${whenDay(R.boss.nextDay)}` : 'The next posters are up' : N ? 'You can still change your mind' : 'Choose who you fight next'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
+  return `<button class="vow boardbanner" data-act="board">${boardPic()}<span class="vm"><b>Bounty board</b><small>${!c ? onRoad() ? 'The camp is on the road' : cleared(state.trail.at) ? 'Everyone here is beaten' : R.boss.quiet || R.boss.restNext===state.trail.at ? 'This place is resting' : 'Posters and the book of bosses' : c.next ? N ? `${N.name} comes ${whenDay(R.boss.nextDay)}` : 'The next posters are up' : N ? 'You can still change your mind' : 'Choose who you fight next'}</small></span><em>${c && !c.id ? 'Choose' : 'Open'}${svg('right')}</em></button>`;
 }
 /* ---- Trophies on a pole beside the tent, drawn in 55-items ---- */
 const mountPole = gift => ({ id:'mount-'+gift, at:[.965,92] });
@@ -6401,7 +6435,7 @@ function relicSheet(){
         <div class="gearsay">${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p>` : ''}</div>
         ${need ? `<p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b>${have>=need ? '' : `<br>${whereOre(g.id)}`}</span></p>
         <button class="btn block ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'} <i class="ember"></i>${fmt(cost)}</button>` : ''}</div></details>`; }).join('')}</div>
-    ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', made ? 'The stand by the fire is only for show. Your gear helps either way.' : '')}
+    ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', made ? 'The stand is only for show.' : '')}
     ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));
@@ -6571,7 +6605,7 @@ function vowSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">The morning oath</div><h2>What will you finish today?</h2>
     <p style="margin:0">Pick the one quest that matters most. Keeping your word lands ${esc(fight ? vowPrize() : 'you '+vowPrize())}.</p>
     <div class="vowlist">${list.map(t=>{ const s = skillById(t.skill); return `<button type="button" class="${t.id===cur?'on':''}" data-vow="${esc(t.id)}" aria-pressed="${t.id===cur}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isWeekly(t)?' · Weekly':''}</small></span>${fight ? `<em class="num">${t.type==='tiers'?'up to ':''}+${fmt(worth(t))} damage</em>` : ''}</button>`; }).join('')}</div>
-    ${how(fight ? `${gearLv('king') ? 'A critical hit deals double damage or more.' : 'A critical hit deals up to double damage.'} A kept oath also earns ${vowPay(R.today)} embers.` : '', 'You can change it until you finish your first quest of the day. If the day gets away from you, nothing is lost.')}
+    ${how(fight ? `${gearLv('king') ? 'A critical hit deals double damage or more.' : 'A critical hit deals up to double damage.'} A kept oath also earns ${vowPay(R.today)} embers.` : '', 'You can change it until you finish your first quest of the day.')}
     ${cur && vowTask(k) ? '<button class="btn block" id="f-novow">No oath today</button>' : ''}<button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     const set = id => { closeSheet(); if(todayKey()!==k){ newDay(); return toast('A new day has begun', 'Swear your oath for today.', 'sun'); }
@@ -6675,17 +6709,17 @@ const FEATS = [
   { id:'hook', rank:1, name:'The Grappling Hook', title:'First Over the Wall', feat:`Beat a boss within ${FEAT.fast} days`, how:`Beat a boss by the third day of its fight.`, story:'One throw and it holds. The boss was still unpacking when you came over the wall.' },
   { id:'roast', rank:1, name:'The Perfect Roast', title:'Roast Master', feat:`${FEAT.perfect} perfect days in a row`, how:`Have ${FEAT.perfect} perfect days in a row. A perfect day is every daily quest finished.`, story:'Turned by hand over a low fire, night after night, and lifted off at exactly the right moment. Nobody has ever managed it by accident.' },
   { id:'mask', rank:1, name:'The Stormwalker’s Mask', title:'Stormwalker', feat:'Came back after a week away, then earned a gold week', how:`Come back after ${FEAT.away} days or more away, then earn a gold week.`, story:'The one who wore it left by the front gate and came home over the mountain, in the rain, by a way nobody else knew.' },
-  { id:'banners', rank:1, name:'The Three Banners', title:'Head of All Houses', feat:`${FEAT.banners} gold weeks in a row`, how:`Earn ${FEAT.banners} gold weeks in a row.`, story:'Three houses that never agreed on anything. They agreed on you.' },
+  { id:'banners', rank:1, name:'The Three Banners', title:'Head of All Houses', feat:`${FEAT.banners} gold weeks in a row`, how:`Earn ${FEAT.banners} gold weeks in a row.`, story:'Three houses that never agreed on anything. They still argue about whose banner hangs in the middle.' },
   { id:'flamingo', rank:1, name:'The Pink Flamingo', title:'Sunchaser', feat:`${FEAT.summer} gold days between June and August`, how:`Earn ${FEAT.summer} gold days in one summer, between June and August.`, story:'It was standing by the fire one hot morning, on one leg, as if it had always lived here. Nobody has had the heart to ask.' },
 
   { id:'armband', rank:2, name:'The Painter’s Armband', title:'First on the Road', feat:`${FEAT.gold} gold days`, how:`Earn ${FEAT.gold} gold days. They don’t have to be in a row.`, story:'A strip of dark cloth that everyone who set out before you wore. They knew the road was long, and they left it easier to follow.' },
   { id:'katana', rank:2, name:'The Patient Blade', title:'the Patient', feat:`One quest on a ${FEAT.streak}-day streak`, how:`Keep any one quest on a streak for ${FEAT.streak} days.`, story:'It leaves its sheath without a sound, and only when the moment is exactly right. It waited sixty days for this one.' },
-  { id:'candle', rank:2, name:'The Stubborn Flame', title:'the Rekindled', feat:`Came back after two weeks away, then a quest ${FEAT.back} days in a row`, how:`Come back after two weeks or more away, then finish a quest ${FEAT.back} days in a row.`, story:'Blow it out and it comes back. Blow it out again and it comes back brighter. It learned that from you.' },
+  { id:'candle', rank:2, name:'The Stubborn Flame', title:'the Rekindled', feat:`Came back after two weeks away, then a quest ${FEAT.back} days in a row`, how:`Come back after two weeks or more away, then finish a quest ${FEAT.back} days in a row.`, story:'Blow it out and it comes back. Blow it out again and it comes back brighter.' },
   { id:'serpent', rank:2, name:'The Coiled Ring', title:'Ever Upward', feat:`Beat your best week ever, ${FEAT.climb} weeks in a row`, how:`Beat your best week ever by XP, ${FEAT.climb} weeks in a row. It counts once you have ${FEAT.climbFrom} weeks behind you.`, story:'A small green snake with a high opinion of itself. Every week you outgrew the last one, it grew along with you.' },
   { id:'horns', rank:2, name:'The Horned Helm', title:'Voice of the Peaks', feat:`Beat ${FEAT.peaks} bosses of the Thunder Peaks`, how:`Beat ${FEAT.peaks} bosses in the Thunder Peaks.`, story:'Iron, ram’s horn, and a dent from something very large. Up in the peaks, the storms now knock before they come in.' },
   { id:'duskhelm', rank:2, name:'The Helm of Dusk', title:'Leader of the Pack', feat:`${FEAT.friends} companions with the highest loyalty`, how:`Have ${FEAT.friends} companions at the highest loyalty. They grow loyal by traveling with you on medal days.`, story:'Cracked stone, older than the camp, with one bright eye. It only ever fits someone who is never alone.' },
   { id:'bread', rank:2, name:'The Battle Bread', title:'Breadwinner', feat:`${FEAT.cook} quests in the kitchen`, how:`Finish ${FEAT.cook} quests about cooking or meals.`, story:'Crisp, golden and alarmingly well balanced. In the right hands it is lunch.' },
-  { id:'key', rank:2, name:'The Key to Everywhere', title:'Walker of Nine Lands', feat:'Found all nine places on the trail', how:`Find all nine places on the trail. Every silver or gold week lets you choose a new one, and so does beating every boss in a place.`, story:'Nobody has ever found the door it belongs to. After nine places, you begin to think it was never about the door.' },
+  { id:'key', rank:2, name:'The Key to Everywhere', title:'Walker of Nine Lands', feat:'Found all nine places on the trail', how:`Find all nine places on the trail. Every silver or gold week lets you choose a new one, and so does beating every boss in a place.`, story:'Nobody has ever found the door it belongs to. You have tried it on everything, including a cow.' },
   { id:'teacup', rank:2, name:'The Good Teacup', title:'Keeper of the Kettle', feat:`${FEAT.kin} quests for friends or family`, how:`Finish ${FEAT.kin} quests with friends or family, or any quest in your Connection skill.`, story:'It only comes out for company. Fifty times somebody sat down across from you, and the tea went cold because you were talking.' },
   { id:'prism', rank:2, name:'The Riddle Stone', title:'Teller of Tales', feat:'Finished every story', how:`Finish every story, with either ending.`, story:'It has more sides than you can count, and it whispers when you aren’t listening. You carried it through every story before it let you in.' },
 
@@ -6694,16 +6728,16 @@ const FEATS = [
   { id:'staff', rank:3, name:'The Moonlit Staff', title:'Moonsworn', feat:`Kept ${FEAT.oaths} morning oaths`, how:`Keep ${FEAT.oaths} morning oaths.`, story:'An old branch with a crescent of silver at the tip. It only lights for people who do what they said they would.' },
   { id:'laurel', rank:3, name:'The Victor’s Laurel', title:'the Laureled', feat:`${FEAT.laurel} gold weeks`, how:`Earn ${FEAT.laurel} gold weeks. They don’t have to be in a row.`, story:'Gold leaves on a red ribbon, still warm from the arena. After the tenth week they stopped looking for anyone else to give it to.' },
   { id:'starcore', rank:3, name:'The Star in the Cage', title:'Lighter of Stars', feat:'Finished every constellation', how:`Finish every constellation on the star map. Every gold day lights a star.`, story:'A very small star in a cage of brass. Hold it to your ear and you can hear something enormous, about to begin.' },
-  { id:'guitar', rank:3, name:'The Old Guitar', title:'Maker by Heart', feat:`${FEAT.craft} creative quests`, how:`Finish ${FEAT.craft} creative quests: music, drawing, writing, or any quest in your Creativity skill.`, story:'Scratched, retuned a thousand times, with a swallow carved on the neck. It doesn’t sound perfect. It sounds like you.' },
+  { id:'guitar', rank:3, name:'The Old Guitar', title:'Maker by Heart', feat:`${FEAT.craft} creative quests`, how:`Finish ${FEAT.craft} creative quests: music, drawing, writing, or any quest in your Creativity skill.`, story:'Scratched, retuned a thousand times, with a swallow carved on the neck. One string is always slightly flat.' },
   { id:'scroll', rank:3, name:'The Unreadable Scroll', title:'the Well-Read', feat:`${FEAT.learn} quests about reading or learning`, how:`Finish ${FEAT.learn} quests about reading, studying or learning.`, story:'Everyone who opens it sees something different, and most of them have to sit down afterwards. You read it in one go.' },
   { id:'jar', rank:3, name:'The Jar of Glowflies', title:'Expedition Captain', feat:`${FEAT.trips} expeditions brought home`, how:`Bring companions home from ${FEAT.trips} expeditions.`, story:'They lean against the glass towards wherever your companions have gone. Fifty trips, and they haven’t been wrong once.' },
   { id:'axe', rank:3, name:'The Axe That Comes Back', title:'the Comeback', feat:`Lost a streak of ${FEAT.lost} days or more, then beat it`, how:`Lose a streak of ${FEAT.lost} days or more, then build a longer one on the same quest.`, story:'Throw it as far as you like. Then hold out your hand, wait a moment, and stand well clear.' },
-  { id:'hourglass', rank:3, name:'The Sunken Hourglass', title:'Timekeeper', feat:`${FEAT.hours} hours on quests counted in minutes`, how:`Spend ${FEAT.hours} hours on quests that are counted in minutes.`, story:'Found at the bottom of the sea, still running. The sand is yours. You put it in one minute at a time.' },
+  { id:'hourglass', rank:3, name:'The Sunken Hourglass', title:'Timekeeper', feat:`${FEAT.hours} hours on quests counted in minutes`, how:`Spend ${FEAT.hours} hours on quests that are counted in minutes.`, story:'Found at the bottom of the sea, still running. The sand is still damp.' },
 
   { id:'journal', rank:4, name:'The Traveler’s Journal', title:'Old Hand', feat:`A quest on ${FEAT.active} different days`, how:`Finish at least one quest on ${FEAT.active} different days. They don’t have to be in a row.`, story:'A pressed flower, half a map, a drawing of a horse that looks more like a dog. Two hundred days, and each one left a mark.' },
   { id:'seed', rank:4, name:'The Thousandth Seed', title:'Finder of Small Things', feat:`${fmt(FEAT.quests)} quests done`, how:`Finish ${fmt(FEAT.quests)} quests. Every tick counts.`, story:'It is tiny, and it smells a bit odd. You found it under a thousand little things you could easily have walked past.' },
   { id:'slate', rank:4, name:'The Old Slate', title:'Raiser of Roofs', feat:'Built everything there is to build in the camp', how:`Build every upgrade in the camp.`, story:'Cold stone until you touch it, then a map of pale blue light. Every roof on it is one you put there.' },
-  { id:'blade', rank:4, name:'The First Blade', title:'the Self-Made', feat:`Took one skill from level 1 to ${FEAT.skill}`, how:`Take any one skill to level ${FEAT.skill}.`, story:'Plain, notched and far too heavy on the first day. You never swapped it for a better one. You made it the better one.' },
+  { id:'blade', rank:4, name:'The First Blade', title:'the Self-Made', feat:`Took one skill from level 1 to ${FEAT.skill}`, how:`Take any one skill to level ${FEAT.skill}.`, story:'Plain, notched and far too heavy on the first day. The notches are still there. The weight seems to have gone.' },
   { id:'manyblades', rank:4, name:'The Blade of Many Blades', title:'Blade of All Trades', feat:`${FEAT.many} skills at level ${FEAT.manyLv}`, how:`Take ${FEAT.many} different skills to level ${FEAT.manyLv}.`, story:'Five good swords went into the fire and one came out. Swing it, and you can see every one of them go past.' },
   { id:'medallion', rank:4, name:'The Humming Medallion', title:'What Monsters Fear', feat:`Beat ${FEAT.bosses} bosses`, how:`Beat ${FEAT.bosses} bosses in total.`, story:'It trembles when something large is near. After twenty-five of them it only hums, quietly, like an old friend.' },
   { id:'needle', rank:4, name:'Needle and Silver Thread', title:'Weaver of Weeks', feat:`Met every goal for ${FEAT.weeks} weeks straight`, how:`Meet every goal, daily and weekly, for ${FEAT.weeks} weeks in a row.`, story:'As long as a sword and twice as sharp. The thread was spun one day at a time, and there is not a knot in it.' },
@@ -6838,9 +6872,10 @@ const inDark = k => { const g = k[0]*.3+k[1]*.59+k[2]*.11; return k.slice(0,3).m
 const featPics = {}, featArt = (id, width, dark) => { const key = id+width+(dark?'d':''); if(featPics[key]) return featPics[key]; const A = ITEMS({ id:'feat-'+id }); return featPics[key] = artSVG(dark ? { px:A.px.map(([x,y,k])=>[x,y,inDark(k)]) } : A, width); };
 function featsHTML(){
   const own = new Set(featsOwned().map(f=>f.id)), n = chestsWaiting().length, got = FEATS.filter(f=>own.has(f.id)).sort((a,b)=>state.feats.won[b.id].localeCompare(state.feats.won[a.id]));
-  return `<div class="rule">Feats of strength · ${own.size}/${FEATS.length}</div>${n ? `<button class="vow chestbar" data-act="feat-open">${findArt({ id:'feat-chest' }, 44)}<span class="vm"><b>${n>1 ? n+' chests are' : 'A chest is'} waiting</b><small>Something you did has earned this</small></span><em>Open${svg('right')}</em></button>` : ''}
-  ${got.length ? `<div class="haul">${got.map(f=>`<button type="button" class="got rar${f.rank}" data-act="feat" data-id="${f.id}">${featArt(f.id, 88)}<b>${f.name}</b><small>${RANKS[f.rank]} · ${featShort(f.id)}</small></button>`).join('')}</div>` : ''}
-  ${got.length<FEATS.length ? `<p class="hint toearn">Still to earn. Tap one to see what it takes.</p><div class="folds">${RANKS.map((name,k)=>{ const L = FEATS.filter(f=>f.rank===k), left = L.filter(f=>!own.has(f.id)); return left.length ? foldHTML('feat-'+k, 'trophy', `<span class="rarity rar${k}">${name}</span>`, `${L.length-left.length} of ${L.length}`, ()=>`<div class="shades"><div class="rar${k}">${left.map(f=>`<button type="button" data-act="feat" data-id="${f.id}" aria-label="${f.name}, ${name}, not earned yet">${featArt(f.id, 56, true)}<i style="--far:${Math.round(farOf(f.id).part*100)}%"></i></button>`).join('')}</div></div>`) : ''; }).join('')}</div>` : ''}`; }
+  return `<div class="rule">Feats of strength · ${own.size}/${FEATS.length}</div>${n ? `<button class="vow chestbar" data-act="feat-open">${findArt({ id:'feat-chest' }, 44)}<span class="vm"><b>${n>1 ? n+' chests are' : 'A chest is'} waiting</b><small>From ${n>1 ? 'your feats' : 'a feat'} of strength</small></span><em>Open${svg('right')}</em></button>` : ''}
+  ${got.length ? `<div class="haul newest">${got.slice(0,3).map(f=>`<button type="button" class="got rar${f.rank}" data-act="feat" data-id="${f.id}">${featArt(f.id, 88)}<b>${f.name}</b><small>${RANKS[f.rank]}</small></button>`).join('')}</div>` : ''}
+  <div class="folds">${foldHTML('all-feats', 'trophy', 'All feats', '', ()=>`${got.length>3 ? `<div class="haul">${got.map(f=>`<button type="button" class="got rar${f.rank}" data-act="feat" data-id="${f.id}">${featArt(f.id, 88)}<b>${f.name}</b><small>${RANKS[f.rank]} · ${featShort(f.id)}</small></button>`).join('')}</div>` : ''}
+  ${got.length<FEATS.length ? `<p class="hint toearn">Still to earn</p>${RANKS.map((name,k)=>{ const L = FEATS.filter(f=>f.rank===k), left = L.filter(f=>!own.has(f.id)); return left.length ? foldHTML('feat-'+k, 'trophy', `<span class="rarity rar${k}">${name}</span>`, `${L.length-left.length} of ${L.length}`, ()=>`<div class="shades"><div class="rar${k}">${left.map(f=>`<button type="button" data-act="feat" data-id="${f.id}" aria-label="${f.name}, ${name}, not earned yet">${featArt(f.id, 56, true)}<i style="--far:${Math.round(farOf(f.id).part*100)}%"></i></button>`).join('')}</div></div>`) : ''; }).join('')}` : ''}`)}</div>`; }
 // How far along a feat is, for its bar: part from 0 to 1, and the words. No words means there is nothing to count yet.
 function farOf(id){
   if(state.feats.won[id]) return { part:1, text:'Done' };
@@ -6921,7 +6956,7 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
         ['Into the Wind','yeti','The wind takes your matches, then your hat. Halfway up, something huge and white is sitting beside a dead lamp. It has been trying to light it with two stones and has got very good at being patient. You show it how. It carries the ladder the rest of the way.'],
         ['The Light on the Pass','wisp','On the last night you light the last lamp, right at the top. Far below, a line of travelers stops, turns, and starts walking toward it. The wisp settles into the glass and stays there. It leaves you a lamp of your own, the kind no storm can put out.'] ] },
       { id:'paperlights', pick:'Down to the village', name:'Paper lanterns', at:[.77,128], pages:[
-        ['Closed Doors','sheep','The first night, one curtain moves. The second night, somebody has left a jar of oil on a step. By the end of the week an old sheep is knitting under the lamp by the well, because, she says, the light is better out here. It isn’t the light. It’s that other people are there.'],
+        ['Closed Doors','sheep','The first night, one curtain moves. The second night, somebody has left a jar of oil on a step. By the end of the week an old sheep is knitting under the lamp by the well, because, she says, the light is better out here. She has an excellent lamp at home.'],
         ['Every Window','gnome','You light the last lamp and turn around, and there is a candle in every window behind you. Somebody has brought a table out. Somebody has brought a drum. The children have made paper lanterns, far too many, so you take a string of them home. The wisp is in the red one.'] ] } ] },
   { id:'giant', name:'The Sleeping Giant', art:'rockgolem', tint:'104,186,112', blurb:'The river has stopped. Something very large is lying in it.',
     pages:[
@@ -6990,14 +7025,14 @@ function taleSheet(){
   if(tale()) return taleNowSheet(); const L = taleQuestList();
   openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Build a habit in three weeks</h2>
     <p style="margin:0">Pick the one habit you most want to become second nature. A story opens as you keep it, and at the end you get a keepsake for your camp.</p>
-    ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t set you back. The story waits for you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
+    ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t count against you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
     ${L ? `<div class="field"><span class="label">Which habit?</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
     ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>pickTale(b.dataset.tq)); });
 }
 function pickTale(quest){
   const t = state.tasks.find(x=>x.id===quest), D = state.tales.done;
-  openSheet(`<div class="label" style="color:var(--gold)">${esc(t.name)}</div><h2>Which story goes with it?</h2>
+  openSheet(`<div class="label" style="color:var(--gold)">${esc(t.name)}</div><h2>Choose a story</h2>
     ${TALES.map(T=>{ const e = T.ends.filter(x=>D[x.id]).length; return `<button type="button" class="book" data-tale="${T.id}" style="--tint:${T.tint}">${sprSVG(T.art,{width:72})}<span class="vm"><b>${T.name}</b><small>${T.blurb}</small><small style="color:var(--gold)">${e ? `${e} of 2 endings found` : 'Two endings'}</small></span></button>`; }).join('')}
     <button class="btn block" id="f-cancel">Back</button>`, root=>{
     root.querySelector('#f-cancel').onclick = taleSheet;
@@ -7008,7 +7043,7 @@ const builtHTML = () => state.tales.built.length ? `<div class="field"><span cla
 const keepsHTML = got => got ? `<button class="btn gold block" data-act="decorate">Keepsakes from stories · ${got} of ${KEEPS.length}</button>` : `<p class="hint" style="margin:0;text-align:center">Every ending leaves a keepsake for your camp.</p>`;
 // Another quest carries the tale on, when the first one is gone or no longer fits.
 function pickTaleQuest(){
-  openSheet(`<div class="label" style="color:var(--gold)">${tale().name}</div><h2>Which habit carries it on?</h2><p style="margin:0">The chapters you have read and the days so far stay.</p>
+  openSheet(`<div class="label" style="color:var(--gold)">${tale().name}</div><h2>Choose a quest</h2><p style="margin:0">The chapters you have read and the days so far stay.</p>
     <div class="vowlist">${taleQuestList()}</div><button class="btn block" id="f-cancel">Back</button>`, root=>{
     root.querySelector('#f-cancel').onclick = taleSheet;
     root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>{ mutate(()=>{ if(state.tales.now.quest!==b.dataset.tq){ taleLetGo(); state.tales.now.quest = b.dataset.tq; } }); closeSheet(); });
@@ -7131,7 +7166,7 @@ const stopState = id => { const X = R.boss; return X.def && X.place===id ? X.dea
 // Who you would meet in a place now, or '' while it rests. The same poster hangs on top when you get there.
 const bossIn = id => { const s = stopState(id); return s==='here' ? R.boss.def.id : s==='awake' ? boardFor(R.boss.dead ? addDays(R.today,1) : R.boss.wk, R.days, id).find(b=>!R.boss.def || R.boss.dead || b!==R.boss.def.id) || '' : ''; };
 // Everyone here is beaten: what now?
-const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = R.boss, id = state.trail.at; return `You have beaten all ${localsOf(id).length} bosses of ${inText(id)}. ${L.some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : toChoose() ? 'A new road is open. Choose where it leads at the war table.' : L.length ? 'The other places you have found are resting.' : unfound() ? 'Nobody is left to fight in the places you have found.' : 'Nobody is left to fight, anywhere. The whole trail is at peace.'}`; };
+const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = R.boss, id = state.trail.at; return `You have beaten all ${localsOf(id).length} bosses of ${inText(id)}. ${L.some(p=>!X.rests[p.id]) ? 'Bosses are awake in other places you have found.' : toChoose() ? 'A new road is open at the war table.' : L.length ? 'The other places you have found are resting.' : unfound() ? 'Nobody is left to fight in the places you have found.' : 'Nobody is left to fight, anywhere. The whole trail is at peace.'}`; };
 const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${cleared(P.to) ? 'Everyone there is beaten, so it is peaceful.' : X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : cleared(state.trail.at) && (X.quiet || X.dead) ? clearText() : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id] && !cleared(p.id)) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
 const trailNews = () => toChoose()>0 || !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.
@@ -7674,7 +7709,7 @@ function journalBar(k){
   const preview = text ? esc(text.replace(/\s+/g,' ').slice(0,60)) + (text.length>60 ? '\u2026' : '') : '<span class="muted">Add a note about the day</span>';
   return `<details class="conds journal" id="journal" ${journalOpen?'open':''}><summary><span class="label">Journal</span><span class="jprev">${preview}</span>${svg('chevron','chev')}</summary>
     <textarea id="f-journal" maxlength="1000" placeholder="How did the day go? Thoughts, wins, things to remember\u2026">${esc(text)}</textarea>
-    <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : 'Saves as you type'}</span></details>`;
+    <span class="hint jsaved" id="f-jsaved">${text ? 'Saved' : ''}</span></details>`;
 }
 function topbarHTML(camp){
   const ch = R.char;
@@ -7756,7 +7791,7 @@ function viewToday(){
   </div></section>
   ${isToday ? guideHTML() + roadHTML() + recapBannerHTML() + (firstHour() ? '' : vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? ` \u00b7 <b>+${fmt(d.xp)} XP</b>` : ''}</span>${rows||resting.length ? plusHTML('daily') : ''}</div>
-  ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}. Your streaks are safe.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
+  ${rows ? `<div class="quests">${rows}</div>` : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:true})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <section class="frame notes"><div class="in">${condBar(k)}${journalBar(k)}</div></section>
@@ -7770,7 +7805,7 @@ function viewToday(){
 // Weekly quests, ready to tick. One that has reached its number for the week folds away, but never on the day you tick it.
 function weeklyHTML(list, count, k, d){
   const e = state.log[k] || {}, L = ABILITIES.flatMap(([ab])=>list.filter(t=>abilityOf(t.skill)===ab)), rested = t => !e[t.id] && count(t.id)>=perWeek(t), met = L.filter(rested), open = L.filter(t=>!rested(t)), rows = X => `<div class="quests">${X.map(t=>questRow(t, k, d, {week:count(t.id)})).join('')}</div>`;
-  return (open.length ? rows(open) : '') + (met.length ? `<details class="abgroup" data-g="weekly-met" ${openGroups.has('weekly-met')?'open':''}><summary><span class="abname">Done for ${weekStart(k)===weekStart(R.today) ? 'this' : 'that'} week</span><span class="abcount">${met.length} quest${met.length>1?'s':''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">You can still do one again for more XP.</p>${rows(met)}</details>` : ''); }
+  return (open.length ? rows(open) : '') + (met.length ? `<details class="abgroup" data-g="weekly-met" ${openGroups.has('weekly-met')?'open':''}><summary><span class="abname">Done for ${weekStart(k)===weekStart(R.today) ? 'this' : 'that'} week</span><span class="abcount">${met.length} quest${met.length>1?'s':''}</span>${svg('chevron','chev')}</summary>${rows(met)}</details>` : ''); }
 // How often you did it this week: one small gem for each time you planned.
 const weekGems = (n, goal) => `<span class="wkgems ${n>=goal?'met':''}" role="img" aria-label="${n} of ${goal} this week">${Array.from({ length:goal }, (_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}${n>goal ? `<b class="num">+${n-goal}</b>` : ''}</span>`;
 const openGroups = new Set();   // folds that stay open when the page is drawn again
@@ -7862,7 +7897,7 @@ function foldHTML(id, icon, name, count, body, open=false){
   return `<details class="fold pagefold" data-pagefold="${id}" ${on?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${count}</span>${svg('right')}</summary><div class="foldin">${on ? body() : ''}</div></details>`; }
 document.addEventListener('toggle', e=>{ const d = e.target, id = d.dataset && d.dataset.pagefold; if(!id) return; pageOpen[id] = d.open; const box = d.querySelector('.foldin'); if(d.open && !box.firstChild){ box.innerHTML = foldBody[id](); markTent(); } }, true);
 
-/* ---- The tent: companions and achievements. What you got last stays in sight ---- */
+/* ---- The tent: companions and achievements. What you got last stays in sight, everything else is one fold (all-...) with the groups inside ---- */
 const petDay = p => R.pets[p.id]||'', latest = (L, day, n) => L.map((x,i)=>[x,i]).sort((a,b)=>day(b[0]).localeCompare(day(a[0])) || b[1]-a[1]).slice(0,n).map(x=>x[0]);
 function petsHTML(){
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]), own = pets.filter(p=>R.pets[p.id]);   // ability shinies stay hidden until their normal form is found
@@ -7871,8 +7906,7 @@ function petsHTML(){
   const group = (g, icon, name, four) => { const L = pets.filter(p=>(p.group==='egg' ? 'starter' : p.group)===g); return foldHTML('pets-'+g, icon, name, `${L.filter(p=>R.pets[p.id]).length} of ${L.length}`, ()=>`<div class="pets ${four?'pets4':''}">${L.map(card).join('')}</div>`); };
   return `<div class="rule">Companions · ${own.length}/${pets.length}</div>
   <div class="pets newest">${latest(own, petDay, 3).map(card).join('')}</div>
-  <div class="folds">${group('starter','paw','Starter and eggs')}${group('skill','skills','From your skills',1)}${group('ability','star','From your abilities')}</div>
-  ${how('Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests.', 'Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.')}`; }
+  <div class="folds">${foldHTML('all-pets', 'paw', 'All companions', '', ()=>`${group('starter','paw','Starter and eggs')}${group('skill','skills','From your skills',1)}${group('ability','star','From your abilities')}${how('Each skill has companions at levels 5, 10 and 15, plus an elusive shiny that may appear when you complete its quests.', 'Each ability has its own companions at levels 5, 10 and 15, and some say rarer things follow once you find them.')}`)}</div>`; }
 const ACH_GROUPS = [
   ['days','flame','Streaks and days', d=>/^(streak|days)\d/.test(d.id)], ['skill','skills','Skills', d=>d.id.startsWith('q_')], ['side','quests','Weekly and side quests', d=>/^(side|ws)\d/.test(d.id)],
   ['camp','home','Camp, bosses and companions', d=>d.meta], ['medal','shield','Medals and levels', ()=>true] ];   // the last one takes everything else
@@ -7881,7 +7915,7 @@ function achsHTML(){
   const defs = R.defs, got = defs.filter(d=>R.ach[d.id]), tile = d => { const inner = `<div class="badge">${svg(d.icon)}</div><div class="an">${esc(d.name)}</div><div class="ad">${esc(d.desc)}</div>`;
     return R.ach[d.id] ? `<button type="button" class="ach t-${d.tier} got" data-act="ach-info" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: earned">${inner}</button>` : `<div class="ach t-${d.tier}">${inner}</div>`; };
   return `<div class="rule">Achievements · ${got.length}/${defs.length}</div>${got.length ? `<div class="achs newest">${latest(got, d=>R.ach[d.id], 3).map(tile).join('')}</div>` : ''}
-  <div class="folds">${['days','medal','skill','side','camp'].map(id=>{ const [,icon,name] = ACH_GROUPS.find(g=>g[0]===id), L = defs.filter(d=>achGroup(d)===id); return foldHTML('ach-'+id, icon, name, `${L.filter(d=>R.ach[d.id]).length} of ${L.length}`, ()=>`<div class="achs">${L.map(tile).join('')}</div>`); }).join('')}</div>`; }
+  <div class="folds">${foldHTML('all-achs', 'medal', 'All achievements', '', ()=>['days','medal','skill','side','camp'].map(id=>{ const [,icon,name] = ACH_GROUPS.find(g=>g[0]===id), L = defs.filter(d=>achGroup(d)===id); return foldHTML('ach-'+id, icon, name, `${L.filter(d=>R.ach[d.id]).length} of ${L.length}`, ()=>`<div class="achs">${L.map(tile).join('')}</div>`); }).join(''))}</div>`; }
 function viewSkills(){
   if(skillView) return viewSkill(skillView);
   const card = s=>{
@@ -7958,21 +7992,18 @@ function viewTrophies(){
     const W = R.weeks[wk];
     cal += `<span class="w">${W && W.medal ? `<span class="coin ${W.medal}" title="${W.medal} week">W</span>` : `<span class="none" title="${W?'No medal':'In progress'}"></span>`}</span>`;
   }
-  return `${tentTopHTML()}${recapShelfHTML()}${featsHTML()}<div class="rule">Medals</div>
-  <div class="medalcount">
-    ${['bronze','silver','gold'].map(m=>`<div class="frame mc"><div class="in"><span class="coin ${m}">${m[0].toUpperCase()}</span><b class="num">${c.medals[m]}</b><span class="label">${m} days</span></div></div>`).join('')}
-  </div>
-  ${skyBannerHTML()}
-  <section class="frame week"><div class="in">
+  const calendar = () => `<div class="week">
     <div class="medal-line"><span><span class="label">This week</span><br><b class="num">${fmt(e)}</b> <span class="muted">of ${fmt(p)} XP possible</span></span>${wm?`<span class="chip ${wm}"><span class="dot"></span>${wm} pace</span>`:`<span class="chip"><span class="dot"></span>${Math.round(wr*100)}%</span>`}</div>
     ${bar('week', wr*100, 'goldfill')}
     <div class="calnav"><button class="iconbtn" data-act="calpage" data-n="1" aria-label="Earlier weeks" ${addDays(calStart,-1) < R.start ? 'disabled' : ''}>${svg('left')}</button>
       <span class="label">${esc(MON[parseKey(calStart).getMonth()]+' '+parseKey(calStart).getDate())} \u2013 ${esc(MON[parseKey(addDays(calStart,34)).getMonth()]+' '+parseKey(addDays(calStart,34)).getDate())}</span>
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
-    <p class="hint" style="margin:0;text-align:center">Tap a day to see how it went.</p>
-    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}
-  </div></section>
+    ${how('Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Weeks are rated the same way, Monday to Sunday.', 'A dashed gold ring means a shield protected your streaks.')}</div>`;
+  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}
+    <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
+    ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
+  ${featsHTML()}
   ${prizesHTML()}
   ${petsHTML()}
   ${achsHTML()}`;
@@ -8012,7 +8043,6 @@ function tomeHTML(){
     ${unitRows ? `<div class="label sub">Totals</div><div class="stats">${unitRows}</div>` : ''}
     <div class="label sub">Skills</div>
     <div>${state.skills.map(skillBlock).join('') || '<p class="hint">No skills yet.</p>'}</div>
-    <p class="hint" style="margin:0;text-align:center">Tap a skill to see each of its quests.</p>
   </div></details>`;
 }
 function viewHero(){
@@ -8027,7 +8057,7 @@ function viewHero(){
   ${foldHTML('skills','skills','Skills', state.skills.length, ()=>`<div class="mlist">${skillRows}</div><button class="btn block" data-act="new-skill">Add a skill</button>`)}</div>
   <button class="btn primary block" data-act="ideas">Add a quest</button>
   <div class="rule">Companion, card and conditions</div>
-  <div class="folds">${foldHTML('companion','paw','Who travels with you', esc(currentCompanion() ? shortName(currentCompanion().id) : 'Nobody'), ()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
+  <div class="folds">${foldHTML('companion','paw','Traveling companion', esc(currentCompanion() ? shortName(currentCompanion().id) : 'Nobody'), ()=>{ const owned = ownedPets().filter(x=>!tripFor(x.id));
     if(!owned.length) return `<p class="hint" style="margin:0;text-align:center">No companions yet. Your next arrives when a skill or ability reaches level 5, or by a lucky shiny drop on any quest. Once you have one, choose it here to show it on your Quests page.</p>`;
     return `<div class="pickpets"><button class="pick ${!state.profile.pet?'sel':''}" data-act="pick-pet" data-id=""><span class="pickart muted">None</span><span>No companion</span></button>${owned.map(x=>`<button class="pick ${state.profile.pet===x.id?'sel':''}" data-act="pick-pet" data-id="${x.id}"><span class="pickart">${petArt(x, 72)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`; })}
   ${foldHTML('badges','star','Friend card badges', `${(state.profile.showcase||[]).filter(id=>R.ach[id]).length} of 3`, ()=>{ const earned = R.defs.filter(d=>R.ach[d.id]), sel = (state.profile.showcase||[]).filter(id=>R.ach[id]);
@@ -8077,10 +8107,10 @@ const spoilsHTML = b => { const cell = (art, name, small) => `<span><span class=
 function bossLinksHTML(board){
   const won = BOSSES.filter(x=>R.boss.wins[x.id]), last = won.find(x=>bossUse(x.kind)===x.gift) || won[0];
   return `<div class="bosslinks">${board ? boardBannerHTML() : ''}${last ? `<button class="vow" data-act="boss-trophies">${bossArt(last.id, 48)}<span class="vm"><b>Boss trophies</b><small>${won.length} of ${BOSSES.length}, in your tent</small></span><em>Open${svg('right')}</em></button>` : ''}${gearBannerHTML()}</div>`; }
-function openTrophies(){ openTent(); const el = $('#bosstrophies'); if(el) el.scrollIntoView({ block:'start' }); }
+function openTrophies(){ pageOpen['all-boss'] = true; openTent(); const el = $('#bosstrophies'); if(el) el.scrollIntoView({ block:'start' }); }
 function viewBoss(){
   const X = R.boss, b = X.def;
-  if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Resting is fine too. Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${bossLinksHTML(true)}`;
+  if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${bossLinksHTML(true)}`;
   if(!b){ const L = lurking(); return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${placeName()}</span><h2>No boss yet</h2></div>${stopPic(campAt())}</div></section><div class="bosswords">${L ? `<p><b>${L.name}</b> is waiting nearby.</p>` : ''}<p>${lurkText}</p></div><button class="btn primary block" data-act="ideas">Pick a quest</button><button class="btn block" data-act="new-daily">Custom Quest</button>${bossLinksHTML()}`; }
   Arena.play(newHits()); const left = Arena.left(), team = partyNow();
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;
@@ -8090,13 +8120,14 @@ function viewBoss(){
   ${X.dead ? `${hoardHTML()}<div class="bosswords"><p>${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}</div>`
     : `<div class="bosswords"><p>${b.say}</p>${foeHTML(b, X)}${spoilsHTML(b)}</div>`}
   ${crewHTML()}${damageHTML()}${bossLinksHTML(true)}
-  ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help. Each has its own way of fighting: tap one to read it.', X.dead ? '' : 'If the seven days run out, the boss just leaves and you lose nothing.')}`;
+  ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help.', X.dead ? '' : 'After seven days the boss leaves.')}`;
 }
+// In the tent: the newest three, and all of them by kind in a fold.
 function prizesHTML(){
-  const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]);
-  return `<div class="rule" id="bosstrophies">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds">${won.map(x=>{ const on = bossUse(x.kind)===x.gift;
-    return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }).join('')}</div>` : ''}
-    <p class="hint" style="margin:0;text-align:center">${won.length ? 'Tap one to use it or put it away. You can use one of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
+  const X = R.boss, won = BOSSES.filter(x=>X.wins[x.id]), day = {}; for(const w of Object.values(state.boss.weeks)) if(w.won && !(day[w.id]>w.won)) day[w.id] = w.won;
+  const tile = x => { const on = bossUse(x.kind)===x.gift; return `<button type="button" class="got ${on?'on':''}" data-act="prize" data-id="${x.id}" data-prize="${x.id}" aria-pressed="${!!on}">${bossArt(x.id, 48)}<span>${x.prize}</span><small>${on ? 'In use' : KIND[x.kind]}</small></button>`; }, hint = `<p class="hint" style="margin:0;text-align:center">${won.length ? 'One of each kind at a time.' : 'Beat a boss to win its trophy.'} The bosses still waiting are in the book, on the bounty board.</p>`;
+  return `<div class="rule" id="bosstrophies">Boss trophies · ${won.length}/${BOSSES.length}</div>${won.length ? `<div class="finds trophies newest">${latest(won, x=>day[x.id]||'', 3).map(tile).join('')}</div>` : ''}
+    ${won.length>3 ? `<div class="folds">${foldHTML('all-boss', 'skull', 'All boss trophies', '', ()=>`${hint}${Object.keys(KIND).map(k=>{ const L = won.filter(x=>x.kind===k); return L.length ? `<div class="label">${(KIND[k]+'s').replace('ys','ies')} · ${L.length}</div><div class="finds trophies">${L.map(tile).join('')}</div>` : ''; }).join('')}`)}</div>` : hint}`;
 }
 function usePrize(id){ const x = bossById(id), B = state.boss; if(!x || !R.boss.wins[id]) return; B[x.kind] = B[x.kind]===x.gift ? '' : x.gift; save(); dataDirty = false; render(); }
 /* ---- Choose the two who join. All three are of different kinds, so a pick takes the place of one of its own kind first. ---- */
@@ -8105,10 +8136,10 @@ function pickFighter(id){
   if(same>=0) cur[same] = id; else { if(cur.length>1) cur.shift(); cur.push(id); } state.boss.want = cur; save(); R = compute(); dataDirty = false; render(); }
 function partySheet(){
   const lead = currentCompanion(); if(!lead) return; const mine = allyKind(lead.id), all = ownedPets().filter(p=>p.id!==lead.id), kinds = Object.keys(ALLY).filter(k=>k!==mine && all.some(p=>allyKind(p.id)===k)), kindName = k => ABILITY_NAME[k] || 'Starters and hatched';
-  openSheet(`<div class="label" style="color:var(--gold)">Your party</div><h2>Who joins the fight?</h2>
-    <p class="hint" style="margin:0">${esc(fighterName(lead))} leads. Pick two friends to help.</p>
+  openSheet(`<div class="label" style="color:var(--gold)">Your party</div><h2>Choose two friends</h2>
+    <p class="hint" style="margin:0">${esc(fighterName(lead))} leads.</p>
     ${kinds.length ? kinds.map(k=>`<div class="field"><label>${kindName(k)} · ${ALLY[k].name}</label><div class="goers">${all.filter(p=>allyKind(p.id)===k).map(p=>{ const out = tripFor(p.id); return `<button type="button" data-fighter="${p.id}" ${out ? 'disabled' : ''}>${petArt(p, 56)}<span>${esc(fighterName(p))}</span>${out ? '<small>On a trip</small>' : ''}</button>`; }).join('')}</div></div>`).join('') : '<p style="margin:0">Nobody else is here yet. New companions come with skill levels, and they join by themselves.</p>'}
-    ${how('The companion you travel with leads at full strength. The two others help at a third of theirs, each of a different kind, so just take the ones you like.', 'The party you end a day with is the one that fought that day.')}
+    ${how('The companion you travel with leads at full strength. The two others help at a third of theirs, each of a different kind.', 'The party you end a day with is the one that fought that day.')}
     <div class="btnrow tight">${kinds.length ? '<button class="btn" id="f-auto">Let them decide</button>' : ''}<button class="btn primary" id="f-cancel">Done</button></div>`, root=>{
     const mark = ()=>{ const on = helpersNow().map(p=>p.id); root.querySelectorAll('[data-fighter]').forEach(x=>{ x.classList.toggle('sel', on.includes(x.dataset.fighter)); x.setAttribute('aria-pressed', on.includes(x.dataset.fighter)); }); }; mark();
     root.querySelector('#f-cancel').onclick = closeSheet; const auto = root.querySelector('#f-auto'); if(auto) auto.onclick = ()=>{ state.boss.want = []; save(); R = compute(); dataDirty = false; render(); mark(); };
@@ -8168,7 +8199,7 @@ function recapShelfHTML(){
   const L = recapMonths(), news = recapNews(), out = []; let year = ''; if(!L.length) return '';
   for(const p of L){ const y = p.slice(0,4); if(y!==year){ year = y; if(recapOf(y).active>=RECAP.year) out.push(yearReady(y) ? `<button type="button" class="rcyear ${news===y?'new':''}" data-act="recap" data-id="${y}">${svg('crown')}<b>${y}</b><small>${news===y ? 'New' : 'Your year'}</small></button>` : `<div class="rcyear shut">${svg('crown')}<b>${y}</b><small>Opens December 26</small></div>`); }
     out.push(`<button type="button" class="${news===p?'new':''}" data-act="recap" data-id="${p}">${miniMonth(p)}<b>${monthName(p)}</b><small>${news===p ? 'New' : recapOf(p).over ? y : 'So far'}</small></button>`); }
-  return `<div class="rule">The chronicle</div><div class="rcshelf">${out.join('')}</div>`; }
+  return `<div class="rcshelf">${out.join('')}</div>`; }
 function openRecap(p){ if(!/^\d{4}(-\d\d)?$/.test(p||'')) return; if(isYear(p)) yearShow(p); else monthSheet(p); }
 
 /* ---- The month ---- */
@@ -8181,7 +8212,7 @@ function monthLine(X){
   if(X.bosses.length) return `${X.bosses[0].def.name} came to your camp and left without a trophy. You kept it.`;
   if(X.to>X.from) return `You began it at level ${X.from}. ${X.over ? `You left it at level ${X.to}.` : 'That is already behind you.'}`;
   if(X.active<8) return 'A quiet month. The fire was glad every time you came by.';
-  return 'Small things, done again and again. That is how camps like this get built.'; }
+  return 'Small things, done again and again.'; }
 const petTile = q => `<div class="got">${petArt(q, 56)}<span>${esc(petNick(q) || q.name)}</span><small>Companion</small></div>`;
 function recapHaul(X, max){
   const L = [...X.feats.map(f=>`<div class="got">${featArt(f.id, 56)}<span>${f.name}</span><small>Feat of strength</small></div>`), ...X.bosses.map(b=>`<div class="got">${sprSVG('boss_'+b.def.id, { width:56 })}<span>${b.def.name}</span><small>Beaten</small></div>`), ...X.pets.map(petTile), ...X.keeps.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>Story finished</small></div>`), ...X.finds.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>From a trip</small></div>`)];
@@ -8582,7 +8613,7 @@ const DESK_SIDE = {
   skills:   (el, i, kids) => kids[1] && kids[1].matches('.detailhead') ? i <= 4 :   // one skill: header, stats and calendar beside the list
             el.matches('.aboxes'),
   boss:     el => el.matches('.arenabox, .hoard, .bosswords'),
-  trophies: el => el.matches('.back, .tentbox, .medalcount, .frame.week, .skybanner') || (el.matches('.rule') && !!el.nextElementSibling && el.nextElementSibling.matches('.medalcount')),
+  trophies: el => el.matches('.back, .tentbox, .chron'),
   hero:     el => el.matches('.profile, .tentbanner'),
 };
 function deskLayout(){
@@ -10292,7 +10323,7 @@ function putOnShow(slot, id){
 function displaySheet(slot){
   const cur = SLOTS.find(q=>q.id===slot) || SLOTS[0], now = onDisplay(), all = displayThings(), kinds = [...new Set(all.map(t=>t.kind))], at = t => SLOTS.find(q=>now[q.id] && now[q.id].id===t.id), pic = (t, w) => thingPic(t.id, w), was = document.querySelector('#sheet [data-kindfold][open]');
   const show = was && all.some(t=>t.kind===was.dataset.kindfold && fitsSlot(cur, t.id)) ? was.dataset.kindfold : now[cur.id] ? now[cur.id].kind : (kinds.find(k=>all.some(t=>t.kind===k && !at(t) && fitsSlot(cur, t.id))) || kinds[0]);
-  openSheet(`<div class="label" style="color:var(--gold)">In your tent</div><h2>Decorate your tent</h2><p class="hint" style="margin:0">Pick a place, then what you want to see there.</p>
+  openSheet(`<div class="label" style="color:var(--gold)">In your tent</div><h2>Decorate your tent</h2>
     <div class="finds slots">${SLOTS.map(q=>{ const t = now[q.id]; return `<button type="button" class="${q===cur?'on':''}" data-slot="${q.id}" aria-pressed="${q===cur}">${t ? pic(t, 48) : '<i>+</i>'}<span>${q.name}</span><small>${t ? t.name : 'Empty'}</small></button>`; }).join('')}</div>
     ${kinds.map(k=>`<details class="unfold" data-kindfold="${k}" ${k===show?'open':''}><summary><b>${k}</b><span class="num">${all.filter(t=>t.kind===k).length}</span>${svg('right')}</summary><div class="unfolded"><div class="finds">${all.filter(t=>t.kind===k).map(t=>{ const q = at(t), ok = fitsSlot(cur, t.id); return `<button type="button" class="got ${q===cur?'on':''}" data-show="${t.id}" ${ok?'':'disabled'} aria-pressed="${q===cur}">${pic(t, 44)}<span>${t.name}</span><small>${!ok ? 'Too big for this place' : q ? q.name : t.out ? 'In camp' : 'Put away'}</small></button>`; }).join('')}</div></div></details>`).join('') || '<p style="margin:0">Nothing to show yet. Beat a boss, finish a story or send a companion on a trip.</p>'}
     <div class="btnrow tight">${now[cur.id] ? '<button class="btn" id="f-empty">Leave it empty</button>' : ''}<button class="btn primary" id="f-cancel">Done</button></div>`, root=>{ oneOpen(root, '[data-kindfold]');
@@ -10698,10 +10729,10 @@ function tentNewsHTML(){
   return L.length ? `<div class="tentnews"><b>New in here</b>${L.join('')}</div>` : ''; }
 // Where a new thing is on the page: its own tile, or the group it is folded in.
 function tentSpots(id){
-  const key = CSS.escape(id.slice(2)), k = partOf(id), all = s => [...document.querySelectorAll('main '+s)];
-  if(k==='shelf') return all('[data-act=displays]'); if(k==='feats') return all(`.haul [data-id="${key}"]`); if(k==='boss') return all(`[data-prize="${key}"]`);
-  const near = all(`.newest [data-id="${key}"]`); if(near.length) return near; const inside = all(`.pagefold[open] .${k==='pets' ? 'pet' : 'ach'}[data-id="${key}"]`);
-  const p = k==='pets' && petDefs().find(x=>x.id===id.slice(2)), d = k==='achs' && R.defs.find(x=>x.id===id.slice(2)), fold = p ? 'pets-'+(p.group==='egg' ? 'starter' : p.group) : d ? 'ach-'+achGroup(d) : ''; return [...all(`[data-pagefold="${fold}"]>summary`), ...inside]; }
+  const key = CSS.escape(id.slice(2)), k = partOf(id), all = s => [...document.querySelectorAll('main '+s)], list = { feats:'.haul', boss:'.trophies', pets:'.pets', achs:'.achs' }[k];
+  if(k==='shelf') return all('[data-act=displays]'); const near = all(`${list}.newest [data-id="${key}"]`); if(near.length) return near;
+  const p = k==='pets' && petDefs().find(x=>x.id===id.slice(2)), d = k==='achs' && R.defs.find(x=>x.id===id.slice(2)), fold = p ? 'pets-'+(p.group==='egg' ? 'starter' : p.group) : d ? 'ach-'+achGroup(d) : '';
+  return [...all(`[data-pagefold="all-${k}"]>summary`), ...all(`[data-pagefold="${fold}"]>summary`), ...all(`.pagefold[open] ${list} [data-id="${key}"]`)]; }
 function markTent(){
   if(view!=='trophies') return; const put = el => { if(!el || el.querySelector(':scope>.mark')) return; const at = el.matches('.vow') ? el.querySelector('em') : el.matches('summary') ? el.querySelector('.num') : null; if(at) at.insertAdjacentHTML('beforebegin', markHTML()); else { el.insertAdjacentHTML('beforeend', markHTML()); el.classList.add('marked'); } };
   if(tentWatch) tentWatch.disconnect(); clearTimeout(tentTimer); const wait = new Map(), saw = ids => { let any = false; for(const id of ids) if(!state.look.seen[id]){ state.look.seen[id] = 1; any = true; } if(any) storeQuietly(); };
@@ -10781,7 +10812,7 @@ const WAR = (()=>{
 
 /* ---- The map screen ---- */
 let mapPick = '';
-const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : toChoose() ? 'A new road is open. Choose where it leads' : trailNews() ? state.trail.seen ? 'It is quiet here now. See where to go next' : 'Your map is ready. Have a look' : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
+const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : toChoose() ? 'A new road is open' : trailNews() ? state.trail.seen ? 'Quiet here now' : 'Your map is ready' : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
 function tapTent(e){
   if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), c = currentCompanion(), go = { table:()=>trailSheet(), pet:()=>c && petSheet(c.id), tale:()=>readNext(), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[id];
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
@@ -10792,7 +10823,7 @@ const goWhen = () => 'as soon as you win, or when the seven days are over';
 // Which place to find next. pick: the one tapped, on the map or in the list.
 function forkHTML(pick){
   const n = toChoose(), names = L => L.map(inText).join(L.length>2 ? ', ' : ' or ');
-  return `<div class="cm"><small class="ptag">${n>1 ? `${n} new places to choose` : 'A new road is open'}</small><h2>Which way will you explore?</h2></div><div class="ways">${horizon().map(p=>`<button type="button" data-way="${p.id}" aria-pressed="${p.id===pick}"><b>${p.name}?</b><span>${p.live}</span><small>By road from ${names(roadsTo(p.id))}</small></button>`).join('')}</div>
+  return `<div class="cm"><small class="ptag">${n>1 ? `${n} new places to choose` : 'A new road is open'}</small><h2>Choose a road</h2></div><div class="ways">${horizon().map(p=>`<button type="button" data-way="${p.id}" aria-pressed="${p.id===pick}"><b>${p.name}?</b><span>${p.live}</span><small>By road from ${names(roadsTo(p.id))}</small></button>`).join('')}</div>
     ${pick ? `<button class="btn primary block" id="f-way">Explore ${inText(pick)}</button>` : '<p class="hint" style="margin:0">Tap one. You can find the others later.</p>'}`; }
 function stopInfoHTML(id){
   const T = state.trail, p = stopById(id), P = onRoad(), here = !P && T.at===id;
@@ -10995,10 +11026,10 @@ function taskSheet(id, preset){
     <div class="field"><div class="seg seg3" role="group" aria-label="How often"><button type="button" id="f-daily">Daily</button><button type="button" id="f-weekly">Weekly</button><button type="button" id="f-side">Side quest</button></div>
       <span class="hint" id="f-cad-hint"></span></div>
     <div class="field" id="f-days-wrap">${lrow('Which days','f-days-note')}<div class="seg seg7">${WEEK.map(d=>`<button type="button" data-wd="${d}" aria-label="${DAY_NAMES[d]}">${DAY_NAMES[d][0]}</button>`).join('')}</div>
-      <span class="hint" id="f-days-hint">Resting on the other days never breaks a streak.</span></div>
+      <span class="hint" id="f-days-hint">Days off don’t break a streak.</span></div>
     <div class="field" id="f-pw-wrap">${lrow('Times a week','f-pw-note')}<div class="seg seg7">${[1,2,3,4,5,6,7].map(n=>`<button type="button" data-pw="${n}">${n}</button>`).join('')}</div></div>
     ${switchRow('f-rep', t.repeat, 'Repeatable', 'It stays on your board, so you can do it again any day.')}
-    <div class="field" id="f-size-wrap">${lrow('How big is it?','f-size-note')}<div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
+    <div class="field" id="f-size-wrap">${lrow('Size','f-size-note')}<div class="seg seg3">${SIZES.map(([v,l])=>`<button type="button" data-size="${v}">${l}</button>`).join('')}</div></div>
     <details class="unfold" id="f-more" ${type==='tiers'?'open':''}><summary><b>More options</b><span id="f-more-note"></span>${svg('right')}</summary><div class="unfolded subform">
       <div class="field" id="f-type-wrap"><label>How it counts</label><div class="seg"><button type="button" id="f-once">Checkbox</button><button type="button" id="f-tiers">Bubbles</button></div>
         <span class="hint" id="f-type-hint"></span></div>
@@ -11029,7 +11060,7 @@ function taskSheet(id, preset){
       if(type==='tiers'){ const A = amounts(); if(A.length) balancedTiers(Object.assign(d, {tiers:A})).forEach(x=>{ q('#f-xp'+x.i).textContent = x.xp; xp = Math.max(xp, x.xp); }); }
       else xp = balanced(d).xp;
       q('#f-size-wrap').hidden = timed;
-      q('#f-type-hint').textContent = type==='once' ? 'Done or not done.' : timed ? 'Each amount earns what its time is worth.' : 'More done, more XP. The biggest one is the most it gives in a day.';
+      q('#f-type-hint').hidden = type==='once'; q('#f-type-hint').textContent = type==='once' ? '' : timed ? 'Each amount earns what its time is worth.' : 'More done, more XP. The biggest one is the most it gives in a day.';
       root.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.size===sz));
       q('#f-worth').innerHTML = xp ? `${type==='tiers'?'<small>up to</small> ':''}${xp} <small>XP</small>` : '';
       q('#f-size-note').textContent = (one ? SIDE_HINT : SIZE_HINT)[sz].replace(/\.$/,'');
@@ -11280,10 +11311,10 @@ function campSheet(go){
       return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
         <p>${b.eff(c ? l+1 : l)}</p>${c && !ok ? bar('cb-'+b.id, n/c*100, 'goldfill') : ''}</div>
         ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}</div>
-      <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built. Each line says what the next one gives.`}</p>
-      ${done ? `<details class="unfold"><summary><b>What your camp does now</b>${svg('right')}</summary><ul class="unfolded doesnow">${CAMP.filter(b=>campLv(b.id)).map(b=>`<li>${svg(b.icon)}<span>${b.eff(campLv(b.id))}</span></li>`).join('')}</ul></details>` : ''}</div>
+      <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built.`}</p>
+      ${done ? `<details class="unfold"><summary><b>Active bonuses</b>${svg('right')}</summary><ul class="unfolded doesnow">${CAMP.filter(b=>campLv(b.id)).map(b=>`<li>${svg(b.icon)}<span>${b.eff(campLv(b.id))}</span></li>`).join('')}</ul></details>` : ''}</div>
     <div data-half="places">${placesHTML()}${tripsOpen() ? '' : '<p class="hint" style="margin:14px 0 0;text-align:center">Expeditions open when you have a second companion.</p>'}</div>
-    ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 60 to 100 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. Longer streaks burn hotter, and full heat takes two weeks without missing a daily quest.`, 'Missing a day never costs you any.')}
+    ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 60 to 100 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. Longer streaks burn hotter, and full heat takes two weeks without missing a daily quest.`)}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); };
     const show = ()=>{ root.querySelectorAll('[data-camptab]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.camptab===campTab)); root.querySelectorAll('[data-half]').forEach(x=>x.hidden = x.dataset.half!==campTab); }; show();
     root.querySelectorAll('[data-camptab]').forEach(b=>b.onclick = ()=>{ campTab = b.dataset.camptab; show(); });
@@ -11298,7 +11329,7 @@ function eggSheet(){
     <p style="margin:0;text-align:center"><b class="num" style="color:var(--gold)">${E.warm} of ${EGG_DAYS} warm days</b></p>
     <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
     <p class="hint" style="margin:0;text-align:center">${E.today ? 'Today is already warm.' : 'Finish any quest to keep it warm today.'}</p>
-    ${how('A day is warm once you finish at least one quest. The days don’t have to be in a row, and missing one never sets it back.')}
+    ${how('A day is warm once you finish at least one quest. They don’t have to be in a row.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
 const SHIELD_PX = ['.ooooooooo.','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','.ogrrgrrgo.','.oggrgrggo.','..oggggg o.'.replace(' ',''),'...ogggo...','....ooo....'];
@@ -11374,8 +11405,8 @@ function petSheet(id){
 // Nothing is counted here: each step looks at what is already in the save. state.guide.off is the day it was finished or put away.
 function newGuide(){ state.guide = { off:'' }; }
 const GUIDE = [
-  { id:'pick',  done:()=>state.tasks.length>0,                             name:'Pick your first quests', say:'A quest is any habit you want to keep. Two or three is a good start.', act:['ideas','See the quest ideas'] },
-  { id:'tick',  done:()=>Object.keys(state.log).length>0,                  name:'Do one, then tick it',   say:'Ticking a quest earns XP and lights your campfire. Do it in real life first, of course.' },
+  { id:'pick',  done:()=>state.tasks.length>0,                             name:'Pick your first quests', say:'Two or three is a good start.', act:['ideas','See the quest ideas'] },
+  { id:'tick',  done:()=>Object.keys(state.log).length>0,                  name:'Finish a quest',   say:'It earns XP and lights your campfire.' },
   { id:'build', done:()=>state.camp.built.length>0,                        name:'Build something',        say:'Quests earn embers, and embers build your camp. The fire pit is a good first one.', act:['camp','Open your camp'] },
   { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:'Finish a quest on a second day to warm the egg again. Five warm days and it hatches. They don’t have to be in a row.', act:['egg','Look at the egg'] },
 ];
@@ -11396,10 +11427,10 @@ const welcomeQuests = () => WELCOME_IDEAS.map(([id,name])=>{ const s = state.ski
 function welcomeSheet(){
   let page = 0, pet = 'p_cat', name = ''; const L = welcomeQuests(), picked = new Set(), sprite = () => STARTERS.find(x=>x[0]===pet)[1];
   const P = [
-    { kick:'Hero’s Codex', title:'A new story begins', html:()=>`<p>Do good things in real life and tick them off here. You grow stronger, and so does this little camp.</p>
-      <div class="field"><label for="f-wname">What is our hero called?</label><input id="f-wname" class="bigname" placeholder="Your name" maxlength="40" value="${esc(name)}" autocomplete="off"></div>`, next:'Next' },
-    { kick:'Your first companion', title:'Who travels with you?', html:()=>`<div class="starters">${STARTERS.map(([id,sp,n])=>`<button type="button" class="starter ${id===pet?'sel':''}" data-starter="${id}" aria-pressed="${id===pet}">${sprSVG(sp,{width:96})}<span>${n}</span></button>`).join('')}</div><p>Many more will find you on the way. One of them is still in that egg.</p>`, next:'Next' },
-    { kick:'Your first quests', title:'Where do you start?', html:()=>`<p>Tap two or three you would like to do every day. You can change them any time, and write your own.</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
+    { kick:'Hero’s Codex', title:'A new story begins', html:()=>`<p>Do good things in real life. Your hero and your camp grow with you.</p>
+      <div class="field"><label for="f-wname">Name your hero</label><input id="f-wname" class="bigname" placeholder="Your name" maxlength="40" value="${esc(name)}" autocomplete="off"></div>`, next:'Next' },
+    { kick:'Hero’s Codex', title:'Choose a companion', html:()=>`<div class="starters">${STARTERS.map(([id,sp,n])=>`<button type="button" class="starter ${id===pet?'sel':''}" data-starter="${id}" aria-pressed="${id===pet}">${sprSVG(sp,{width:96})}<span>${n}</span></button>`).join('')}</div><p>Many more will find you on the way. One of them is still in that egg.</p>`, next:'Next' },
+    { kick:'Hero’s Codex', title:'Your first quests', html:()=>`<p>Pick two or three for every day. You can change them later.</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
   ];
   const begin = ()=>{
     state.met = 1; state.profile.name = name.trim().slice(0,40); state.profile.starter = pet; setCompanion(pet);

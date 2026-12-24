@@ -66,7 +66,7 @@ const WAR = (()=>{
 
 /* ---- The map screen ---- */
 let mapPick = '';
-const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : toChoose() ? 'A new road is open. Choose where it leads' : trailNews() ? state.trail.seen ? 'It is quiet here now. See where to go next' : 'Your map is ready. Have a look' : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
+const trailBarHTML = () => { const P = onRoad(); return `<button class="vow trailbar" data-act="trail">${svg('globe')}<span class="vm"><b>War table</b><small>${P ? `On the road to ${inText(P.to)}, there ${whenArrive(P)}` : toChoose() ? 'A new road is open' : trailNews() ? state.trail.seen ? 'Quiet here now' : 'Your map is ready' : `Your camp: ${stopById(state.trail.at).name}${state.trail.next ? `. Next: ${inText(state.trail.next)}` : ''}`}</small></span><em>Map${svg('right')}</em></button>`; };
 function tapTent(e){
   if(!e || !e.clientX) return trailSheet(); const id = Tent.whatAt(e), c = currentCompanion(), go = { table:()=>trailSheet(), pet:()=>c && petSheet(c.id), tale:()=>readNext(), gear:()=>relicSheet(), door:()=>{ view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }[id];
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
@@ -77,7 +77,7 @@ const goWhen = () => 'as soon as you win, or when the seven days are over';
 // Which place to find next. pick: the one tapped, on the map or in the list.
 function forkHTML(pick){
   const n = toChoose(), names = L => L.map(inText).join(L.length>2 ? ', ' : ' or ');
-  return `<div class="cm"><small class="ptag">${n>1 ? `${n} new places to choose` : 'A new road is open'}</small><h2>Which way will you explore?</h2></div><div class="ways">${horizon().map(p=>`<button type="button" data-way="${p.id}" aria-pressed="${p.id===pick}"><b>${p.name}?</b><span>${p.live}</span><small>By road from ${names(roadsTo(p.id))}</small></button>`).join('')}</div>
+  return `<div class="cm"><small class="ptag">${n>1 ? `${n} new places to choose` : 'A new road is open'}</small><h2>Choose a road</h2></div><div class="ways">${horizon().map(p=>`<button type="button" data-way="${p.id}" aria-pressed="${p.id===pick}"><b>${p.name}?</b><span>${p.live}</span><small>By road from ${names(roadsTo(p.id))}</small></button>`).join('')}</div>
     ${pick ? `<button class="btn primary block" id="f-way">Explore ${inText(pick)}</button>` : '<p class="hint" style="margin:0">Tap one. You can find the others later.</p>'}`; }
 function stopInfoHTML(id){
   const T = state.trail, p = stopById(id), P = onRoad(), here = !P && T.at===id;
