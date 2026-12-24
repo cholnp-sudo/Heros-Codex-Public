@@ -5,7 +5,7 @@ const TRIPS = [
   { id:'ruins', name:'Old Ruins',  icon:'home',     hours:12, cost:2, embers:20, find:.22, egg:.04 },
   { id:'peaks', name:'Far Peaks',  icon:'mountain', hours:48, cost:4, embers:46, find:.50, egg:.12 },
 ];
-const MAX_TRAIL_EGGS = 5, tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
+const MAX_TRAIL_EGGS = 5, tripIds = TRIPS.map(t=>t.id), tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
 // Decorations. at: how far across the camp (0 to 1), and the ground line. Each is drawn by its id in 55-items.
 const FINDS = [
   { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.42,129], front:1 },
@@ -17,6 +17,7 @@ const FINDS = [
   { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.68,128], front:1 },
   { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.82,127], front:1 },
   { id:'kite', name:'Wind kite', trip:'peaks', at:[.2,36] },
+  ...MORE_FINDS,   // from the trail, the seasons and the moving ones: 24-finds-more
 ];
 const findArt = (f, width) => artSVG(ITEMS(f), width);
 function artSVG(A, width){ const X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X)-x0+1, h = Math.max(...Y)-y0+1, n = Math.max(w,h); return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(A.px.map(([x,y,c])=>[x,y,Scenery.css(c)]))}</svg>`; }
@@ -34,11 +35,11 @@ function tripLeft(t){ const now = Date.now(), full = tripById(t.trip).hours*36e5
 const leftText = ms => { const m = Math.ceil(ms/6e4), h = Math.floor(m/60); return m<60 ? `${m} min` : h<24 ? `${h} h${h<10 && m%60 ? ` ${m%60} min` : ''}` : `${Math.floor(h/24)} day${h>=48?'s':''}${h%24 ? ` ${h%24} h` : ''}`; };
 function sendTrip(pet, id){
   const T = state.trips, t = tripById(id); if(!R.pets[pet] || tripFor(pet) || state.profile.pet===pet || T.out.length>=tripSlots() || supplies()<t.cost) return;
-  const left = FINDS.filter(f=>f.trip===id && !T.finds[f.id] && !T.out.some(o=>o.find===f.id)), lucky = left.length && Math.random() < t.find*(1+.5*(T.dry[id]||0));   // every empty trip makes the next find likelier
+  const left = canFind(id), lucky = left.length && Math.random() < t.find*(1+.5*(T.dry[id]||0));   // every empty trip makes the next find likelier
   if(left.length) T.dry[id] = lucky ? 0 : (T.dry[id]||0)+1;
   const egg = R.egg.hatched && T.eggs.length<MAX_TRAIL_EGGS && !T.out.some(o=>o.egg) && Math.random() < t.egg;
   T.used += t.cost;
-  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+tripMs(t), e:Math.round(t.embers*(.85+Math.random()*.3)*(1+.1*bondLevel(pet))), find: lucky ? left[Math.floor(Math.random()*left.length)].id : '', egg });
+  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+tripMs(t), e:Math.round(t.embers*(.85+Math.random()*.3)*(1+.1*bondLevel(pet))), find: lucky ? pickFind(left).id : '', egg });
   save(); R = compute(); dataDirty = false; sfx('check'); closeSheet(); render(); toast(`${shortName(pet)} sets off`, `To the ${t.name}, back in ${leftText(tripMs(t))}.`, 'paw');
 }
 function welcomeTrip(){
@@ -64,7 +65,8 @@ function tripSheet(){
     <div class="field"><label>Who goes?</label><div class="goers">${can.map(p=>`<button type="button" class="${p.id===tripPick?'sel':''}" data-goer="${p.id}" aria-pressed="${p.id===tripPick}">${petArt(p, 56)}<span>${esc(petNick(p)||p.name)}</span></button>`).join('')}</div>
       <span class="hint" id="f-bond"></span></div>
     <div class="field"><label>Where to?</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
-      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
+      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div>
+      <p class="hint" style="margin:0">Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}</p></div>`}
     ${found ? `<button class="btn gold block" data-act="decorate">Decorate your camp · ${found} of ${FINDS.length} found</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars();

@@ -42,17 +42,22 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **All 120 bosses.** Every boss of `BOSSES.md` is drawn, 13 or 14 in each place, always our own version with its own name and look. Each has a trophy, a crafting material and its own weakness, and the posters only show who lives there. The book of bosses goes place by place, yours first; places not found yet keep theirs secret. The owner found some of them a little rough: twelve were redrawn bigger and clearer (one big shape, a big face, few thin pieces). More on request.
 - **Feats of strength, all 40.** Done. A chest falls into the camp when you do something truly impressive, and the item inside joins the trophy haul in the tent. An item for every game and film on the owner's list, in five rarities, each with its goal and progress. Details further down.
 - **Recaps, monthly and yearly**. Details further down.
+- **36 more decorations** (51 with the 9 first ones and the 6 keepsakes). The owner chose all three ideas:
+  - Two for each of the nine places, found on any trip sent while you camp there. Three for each season, found in that season, every year. Six that move, found on any trip but rarer.
+  - The chance that a trip finds something has not changed, there is only more to find. Still six at a time in the camp. A new one stands where it likes, or on a free spot if that one is taken.
+  - The Decorate screen shows what is in the camp on top and folds the rest into five groups. Curator asks for the first nine, so nobody loses it.
 - **Smaller things with it:** Friends or Settings tapped again leads back to the quests; the map has an X at the top as well as the button below; the constellations use the 16-bit animals; the bar of the day shows little medals instead of B, S and G; campfire music on the Quests page (fire and tune made in code, so nothing to license), with its own switch in Settings.
 
 ## Next (the owner picks; one feature at a time)
 1. **Look and layout, round two.** More companion movement (they move at the camp and on the Boss tab so far) and the pop-up screens. Pixel icons are done.
-2. **More decorations.** Asked for by the owner. There are 15 now: 9 from trips (3 for each of the three trips) and 6 keepsakes from stories.
-   - Ideas to choose from, not agreed yet: a set for each of the nine places on the trail, found by trips sent while you camp there; a few for each season; bigger or moving ones, such as a wind chime or a small pond.
-   - Six at a time stays (owner's choice), so the camp keeps its open ground. More to choose from, not more on screen.
-   - Keep the Curator achievement for anyone who has it: today it asks for every decoration there is, so adding one would take it away. Let it ask for the first nine.
-3. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
-4. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
-5. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
+2. **Apple Health.** Low priority (owner's choice). Web apps can't read it directly. Idea: run an iPhone Shortcut, then tap "Paste from Health" in the app. A Shortcut's links tend to open the website instead of the installed app, so it probably can't tick quests by itself. Try something tiny on a real phone first.
+3. **The four tiles under the camp** (Build, boss, forge, trips). Low priority (owner's choice): decide whether they are still needed now that the camp itself can be tapped. Removing them would bring the quests higher up the screen. They stay for now.
+4. **New quest ideas.** Asked for by the owner. More to pick from in the approved list (`IDEAS` in 63-quest-ideas), by skill. Draft the list first: the owner approves it before any go in.
+5. **Clean up the older, crowded screens.** Asked for by the owner: older screens and pop-ups that are very busy. First example: "Write your own quest" (62-quest-forms). Look through the others as well, and show before and after pictures.
+   - Ready-made quests: nest them under their category, so you open one category at a time (owner's idea).
+   - "Skill it trains" on the new daily quest screen: nest the skills the same way, each with its own icon (owner's idea). Nesting is welcome on other long lists too.
+   - Check that every icon on these screens is drawn at its right size, in steps of 5.333px (see 11-icons and 06-layout), so the pixels stay sharp.
+6. **Titles that come with a feat.** Only an idea so far, with drafts in `FEATS.md`.
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.

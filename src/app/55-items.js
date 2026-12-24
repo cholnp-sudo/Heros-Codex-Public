@@ -1,6 +1,6 @@
 /* ============ Small things in the camp, in 16-bit ============ */
 // Decorations, keepsakes, boss trophies, the hoard chest, the gear stand and the bounty board, painted with the tools of 55-buildings.
-// ITEMS({ id }) gives { px, lamps }, painted once. A new decoration (24), keepsake (29) or trophy (25-bounty) needs a drawing here under its id. findArt() in 24 shows one on a screen.
+// ITEMS({ id }) gives { px, lamps }, painted once. A new decoration (24), keepsake (29) or trophy (25-bounty) needs a drawing here under its id; the decorations from the trail, the seasons and the moving ones have theirs in 55-items-places and 55-items-seasons. findArt() in 24 shows one on a screen.
 const ITEMS = (()=>{
   const { sheet, brick, pole, rnd } = BUILD;
   // One picture from text rows: ch gives [colour, tone, light] for each letter.
@@ -178,7 +178,7 @@ const ITEMS = (()=>{
 draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i), top = a>8 ? -5 : a>6 ? -4 : -3, end = a>9 ? -2 : a>8 ? -1 : a>6 ? 0 : 1; for(let j=top;j<end;j++) S.put(i,j,'straw',.72-(i+10)*.012-(j-top)*.07+(rnd((i+j*2)>>1,j)-.5)*.5); } S.put(-11,-6,'straw',.8); S.put(11,-5,'straw',.6); S.put(-7,-5,'straw',.7); S.put(8,-5,'straw',.7); }); };
 
   const memo = {};
-  return ({ id }) => { if(memo[id]) return memo[id]; const S = sheet();
-    if(draw[id]) draw[id](S); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else if(id.startsWith('head-')){ const M = HEADS[id.slice(5)]; S.part(()=>grid(S,-6,-M.rows.length,M.rows,M.ch)); } else if(id.startsWith('tome-')) tome(S, id.slice(5)); else if(id.startsWith('feat-')) FEAT_ART[id.slice(5)](S); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
-    return memo[id] = S.done(); };
+  return ({ id }, step=0) => { const key = step ? id+'@'+step : id; if(memo[key]) return memo[key]; const S = sheet();   // step: for a decoration that moves, which of its MOVE_STEPS (24-finds-more)
+    if(draw[id]) draw[id](S); else if(DECO_ART[id]) DECO_ART[id](S, step/MOVE_STEPS); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else if(id.startsWith('head-')){ const M = HEADS[id.slice(5)]; S.part(()=>grid(S,-6,-M.rows.length,M.rows,M.ch)); } else if(id.startsWith('tome-')) tome(S, id.slice(5)); else if(id.startsWith('feat-')) FEAT_ART[id.slice(5)](S); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
+    return memo[key] = S.done(); };
 })();

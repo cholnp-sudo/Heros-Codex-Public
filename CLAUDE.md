@@ -7,6 +7,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 ## Rules
 - Edit only `src/`. `index.html`, `preview.html`, `sw.js` and `version.json` are built: run `./build.sh` (Git Bash).
 - Every push to `main` goes live within minutes. Commit and push only when the owner says to put that version online.
+- Design for iPhones of the last three to four years (375 to 440 points wide). Older and narrower phones should still work, but don't shape the design around them (owner's choice).
 - No em dashes in app text. Keep the pixel-art style and the spirit of the original.
 - The Friends tab writes to a database run by the original author. Never press "Create my friend card" in a test. Keep the friend card format (`v:1`) and the levelling curve as they are, so cards still compare.
 - Progress already earned never goes down because of an update.
@@ -40,7 +41,8 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 19-models-boss-*.js | The other 94, one file for each place (peaks, ember, dunes, keep, wood, shore, frost, deep, city), made from those parts. A new boss is one function here plus a line in the return; `fit` and `sink` keep it inside its picture |
 | 20-balance.js | What a quest is worth, from its name and size |
 | 22-camp.js | Egg, embers, `CAMP` buildings, fire |
-| 24-trips.js | Expeditions, supplies, `FINDS` decorations |
+| 24-trips.js | Expeditions, supplies, `FINDS` decorations (all of them) |
+| 24-finds-more.js | `MORE_FINDS`: the decorations by place, season and the moving ones. `canFind()` says what a trip can bring home now, `decoSpots()` where each stands in the camp, `seasonOf(month)` |
 | 25-boss.js | Weekly boss: `BOSS` numbers, `BOSSES`, `bossState()`, `bonusQuests()`, the hoard, trophies (scenes are drawn in 55, `THEMES`) |
 | 25-bounty.js | The bounty board, and `bookHTML()`, the book of bosses by place: `makeBoard()` picks up to three posters a week from the bosses who live where the camp is and are not beaten yet (each is beaten once; `R.boss.cleared` lists the places where all are) (saved with the fight, or in `state.boss.next`), the book of bosses, trophies on a pole. A new boss needs a line in `BOSSES` (with its `place`, `weak` and `firm`) and `MOTES` (25), colours in 16, a model, and a trophy (`HEADS` in 55-items); `fam` says whose material it leaves. It fights in front of its own place unless it has scenery in `LAND` (56) |
 | 26-companion-skills.js | `ALLY`: how each kind of companion helps against the boss, by loyalty, kept between the limits in `ALLY_FAIR`. Added up in `bossHits()` (25). `setParty()` works out inside `compute()` which two join the leader; `state.boss.party` keeps it by day |
@@ -64,7 +66,8 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 57-displays.js | `SLOTS`: what is on show in the tent. `displayThings()` lists what can be: add new kinds there |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
 | 55-feat-items.js, 55-feat-more.js | `FEAT_ART`: the items for feats of strength and their chest. A new feat needs a line in `FEATS`, its day and how far along it is in `featDates()`, and a drawing here, at most 32x40 |
-| 55-items.js | `ITEMS({ id })`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a drawing here |
+| 55-items-places.js, 55-items-seasons.js | `DECO_ART`: drawings of `MORE_FINDS`, about 24 wide and at most 33 high. A moving one gets `q` from 0 to 1 and must end where it began; `drawMovers()` in 55-scene shows its `MOVE_STEPS` steps |
+| 55-items.js | `ITEMS({ id }, step)`: decorations, keepsakes, trophies, hoard chest, gear stand, bounty board and nest in 16-bit, painted with the tools of 55-buildings. `findArt()` (24) shows one on a screen. A new decoration needs a line in 24 and a drawing here or in the two files above |
 | 50-render.js, 55-scene.js, 58-effects.js | `render()`, the top corners (`cornersHTML()`), the campfire canvas (`Camp`), sparks, sound, celebrations. In `Camp`, `AT` says where each place stands (132 art pixels high); `whatAt()` says what a tap hit, `poke()` makes it answer |
 | 58-hearth.js | `Hearth`: the campfire crackle and tune on the Quests page, made in code. `sync()` starts or stops it. Switch: `state.settings.hearth`, and sound must be on |
 | 57-tent.js | `Tent`: the picture inside the tent. `whatAt()` says what a tap hit |

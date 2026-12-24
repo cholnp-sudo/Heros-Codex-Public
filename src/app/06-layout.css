@@ -226,3 +226,11 @@ button.fighter:active{transform:translateY(2px)}
 .ybcard{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--gold);border:2px solid var(--gold);box-shadow:0 8px 0 rgba(0,0,0,.35)}.ybcard div{display:grid;gap:2px;padding:12px 8px;background:rgba(20,14,18,.94)}.ybcard b{font-family:var(--display);font-size:26px;color:var(--gold-hi)}.ybcard span{font-size:14px}.ybend{display:flex;gap:10px;text-shadow:none}
 @media (max-height:700px){.ybshade{background:linear-gradient(180deg,rgba(6,5,16,.76),rgba(6,5,16,.66) 70%,rgba(6,5,16,.1) 92%)}.yblist{gap:3px}.ybpage{padding-top:1vh;gap:8px;font-size:16px}.ybpage .rcskills{gap:9px;margin-top:4px}.ybhaul{gap:8px 26px}.ybcard div{padding:7px 8px}.ybsums{gap:12px}}
 @media (prefers-reduced-motion:reduce){.ybpage>*{opacity:1}.ybpage.in>*,.ybpage .rcskills .bar>i{animation:none}}
+
+/* A group that folds open: one line with an icon, a name and a count. */
+.fold{border:1px solid var(--line);background:var(--inset)}
+.fold>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;cursor:pointer;list-style:none;font-size:15px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary b{flex:1}.fold>summary span{color:var(--muted);font-size:14px}.fold>summary svg:first-child{color:var(--gold)}
+.fold>summary svg:last-child{color:var(--muted);transition:transform .15s}.fold[open]>summary svg:last-child{transform:rotate(90deg)}
+.fold>.hint{margin:0;padding:0 12px 10px}.fold>.finds{padding:0 8px 8px}
