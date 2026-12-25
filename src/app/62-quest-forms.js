@@ -6,7 +6,7 @@ function logSheet(id, k){
   const u = unitOf(t) || '', cur = t.type==='tiers' ? (((state.log[k]||{})[id])||topTier(t)) : loggedAmt(k, id);
   const word = u==='min' ? 'minutes' : u;
   openSheet(`<h2>${esc(t.name)}</h2>
-    <div class="field"><label for="f-logamt">How many ${esc(word)}?</label><input id="f-logamt" type="number" inputmode="decimal" min="0" step="any" value="${cur||''}" placeholder="e.g. ${t.type==='tiers' ? topTier(t) : 3}"></div>
+    <div class="field"><label for="f-logamt">Number of ${esc(word)}</label><input id="f-logamt" type="number" inputmode="decimal" min="0" step="any" value="${cur||''}" placeholder="e.g. ${t.type==='tiers' ? topTier(t) : 3}"></div>
     <p class="hint" style="margin:0">${t.type==='tiers' ? `You get the full XP for this quest either way. The amount you enter goes in your Tome of Records.` : `Just for your Tome of Records. The XP stays the same.`}</p>
     <button class="btn primary block" id="f-logsave">Save</button>
     <button class="btn block" id="f-cancel">${cur && t.type!=='tiers' ? 'Cancel' : 'Skip'}</button>`, root=>{
@@ -145,7 +145,7 @@ function taskSheet(id, preset){
       root.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.pw===times)); q('#f-pw-note').textContent = 'Roughly how often';
       if(cadence==='side' && type!=='once'){ type='once'; return sync(); }
       q('#f-type-wrap').hidden = cadence==='side';
-      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. It earns XP, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. Each time earns a supply and loyalty, up to your goal, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
       q('#f-more-note').textContent = [type==='tiers' && 'Bubbles', cadence==='daily' && q('#f-ex').checked && 'Exercise', q('#f-log').checked && 'Logs'].filter(Boolean).join(' · ');
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };

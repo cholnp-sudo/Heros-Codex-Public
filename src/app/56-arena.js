@@ -31,7 +31,7 @@ const Arena = (()=>{
   const layer = (n, px, one) => pixelCanvas(px, n, 1, one);
   let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
   function loadTeam(){
-    team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||''); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
+    team = partyNow().map(def=>{ const key = def.id+(state.profile.starterColor||'')+shines(def.id); return pals[key] = pals[key] || { id:def.id, kind:allyKind(def.id), sprite:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look:petLook(def), ms:MODELS[def.sprite].ms, frames:[], maxY:modelFrame(def.sprite, 0, PAL).maxY }; });
   }
   function palFrame(p, i){ if(p.frames[i]) return p.frames[i]; const P = modelPixels(p.sprite, { ...p.look, n:PAL }, i); return p.frames[i] = { open:layer(PN, P.out.concat(P.open)), shut:layer(PN, P.out.concat(P.shut)) }; }
   // The boss is drawn at twice the size it has in the camp, with the same proportions: its eyes are placed by hand, so they are doubled too.

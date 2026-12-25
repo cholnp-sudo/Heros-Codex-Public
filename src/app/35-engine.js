@@ -62,6 +62,9 @@ function dayPossible(k, skip){
   for(const t of state.tasks){ if(!isActive(t,k) || noMedal(t) || !dueOn(t,k) || skip && skip.has(t)) continue; if(t.oneOf) g[t.oneOf] = Math.max(g[t.oneOf]||0, possibleXP(cfgAt(t,k))); else p += possibleXP(cfgAt(t,k)); }
   return p + Object.values(g).reduce((a,b)=>a+b,0);
 }
+// What a day asks for at most (RULES.dayCap), from the day this rule came. fair: that day, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
+function newFair(){ state.fair = { from:todayKey() }; }
+const askOf = (k, p) => k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}) }; };
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
 const skillById = id => state.skills.find(s=>s.id===id) || {id, name:'Unknown', icon:'star', titles:[]};
 
@@ -148,7 +151,7 @@ function achDefs(){
 
 function compute(){ CALC = { day:'', counted:null, xp:new Map(), was:new Map(), hits:new Map() }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway();
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(state.fair.from > today) state.fair.from = today;
   if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps();
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
   const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
@@ -166,10 +169,10 @@ function replay(){
   const days = {}, ach = {}, petDates = {}, sideDone = {};
   let uChar = 0; const uSkill = {}, uAb = {}, featLv = {};   // progress in full days, earned day by day
   const c = { quests:0, bestStreak:0, medals:{bronze:0,silver:0,gold:0}, weekMedals:{bronze:0,silver:0,gold:0}, perfect:0, sideDone:0, dayRun:0, bestDayRun:0, maxLevelUps:0, maxWS:0, allSkillsDay:false, level:1, total:0, skillQty, skillCount };
-  let wkL = []; const weeks = {};
+  let wkL = []; const weeks = {}, WB = weekBook(), light = k => { goldDays.push(k); const p = skyP.find(p=>p.b===goldDays.length+state.sky.extra); if(p) skyDone[p.id] = k; };
   const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
   for(let k = start; k <= today; k = addDays(k,1)){
-    if(weekday(k)===1) wkL = [];
+    if(weekday(k)===1){ wkL = []; WB.monday(k); }
     if(k === today){
       // Progress earned before today never goes down, even if quests are edited later.
       const F = state.levelFloor || (state.levelFloor = { char:0, skills:{}, abilities:{} });
@@ -187,14 +190,15 @@ function replay(){
     }
     if(vowKept(k, e)){ vows++; if(k >= state.camp.from) earnedE += vowPay(k); }
     const daily = sched ? tasks.filter(t=>!noMedal(t) && isActive(t,k)) : [], rest = daily.length > 0 && !daily.some(t=>dueOn(t,k));   // nothing due all day
-    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0; const ups = [];
+    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, dayX = {}, sideX = {}; let wsToday = 0, wkPts = 0; const ups = [];
     for(const t of tasks){
       const val = e[t.id] || 0, active = isActive(t,k), due = dueOn(t,k), counts = active && due && !noMedal(t), tc = cfgAt(t,k);
       if(counts && t.oneOf) gCap[t.oneOf] = Math.max(gCap[t.oneOf]||0, possibleXP(tc));
       prevStreak[t.id] = streak[t.id];
       streak[t.id] = val>0 ? streak[t.id]+1 : shielded || off || (active && !due) ? streak[t.id] : 0;   // a rest day neither grows nor breaks a streak
       best[t.id] = Math.max(best[t.id], streak[t.id]);
-      const b = baseXP(tc,val), m = val>0 ? multFor(streak[t.id]) : 1, x = Math.round(b*m);
+      const W = val>0 && isWeekly(t) ? WB.done(t,k) : null; if(W && W.counts) wkPts++;
+      const b = baseXP(tc,val), m = val>0 ? Math.max(multFor(streak[t.id]), W ? W.mult : 1) : 1, x = Math.round(b*m);
       items[t.id] = {val, base:b, xp:x, streak:streak[t.id], mult:m, qty: t.type==='once' ? loggedAmt(k, t.id) : val};
       if(val>0){
         if(counts){ const got = Math.min(b, possibleXP(tc)); if(t.oneOf) gEarn[t.oneOf] = Math.max(gEarn[t.oneOf]||0, got); else earned += got; }
@@ -208,12 +212,14 @@ function replay(){
       }
     }
     for(const g in gEarn) earned += Math.min(gEarn[g], gCap[g]||0);
+    const all = earned, plan = possible, full = plan>0 && all>=plan; possible = askOf(k, plan); earned = Math.min(all, possible);   // full: every daily quest done, also those past the limit
     if(state.petPets && state.petPets[k]){ xp += 1; c.total += 1; }   // daily pet: 1 XP to your character
     // Each day's XP becomes progress measured against that day's own quests, so earned levels never drop.
+    let fuel = 0;   // how much of a full day was done, 1 at most: what the fire burns on
     if(xp > 0){
       const grow = (x, side, pot) => (x-side)/pot + Math.min(side/pot, RULES.sideCapDays), abS = {};
-      const gain = grow(xp, Object.values(sideX).reduce((a,b)=>a+b,0), fullDay(k, ()=>true)); uChar += gain;
-      if(k >= state.camp.from) earnedE += Math.round(EMBERS.fullDay * Math.min(EMBERS.dayCap, gain) * (1+.1*campLv('garden',k)+(skyOn('elk',k) ? .1 : 0)));
+      const gain = grow(xp, Object.values(sideX).reduce((a,b)=>a+b,0), fullDay(k, ()=>true)); uChar += gain; fuel = Math.min(1, gain);
+      if(k >= state.camp.from) earnedE += Math.round((k >= state.fair.from ? EMBERS.fullDay : EMBERS.oldDay) * Math.min(EMBERS.dayCap, gain) * (1+.1*campLv('garden',k)+(skyOn('elk',k) ? .1 : 0)));
       const abX = {};
       for(const sid in dayX){ const lvBefore = levelFromDays(uSkill[sid]||0).level; uSkill[sid] = (uSkill[sid]||0) + grow(dayX[sid], sideX[sid]||0, fullDay(k, t=>t.skill===sid)); { const lv = levelFromDays(uSkill[sid]).level; if(lv > lvBefore) ups.push([sid, lv]); } const ab = abilityOf(sid); abX[ab] = (abX[ab]||0) + dayX[sid]; abS[ab] = (abS[ab]||0) + (sideX[sid]||0); }
       for(const ab in abX) uAb[ab] = (uAb[ab]||0) + grow(abX[ab], abS[ab]||0, fullDay(k, t=>abilityOf(t.skill)===ab));
@@ -227,16 +233,17 @@ function replay(){
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, daily, k) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
     let ratio = possible ? earned/possible : 0; const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off}; if(off) days[k].away = true; if(idle) days[k].asked = asked;
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(plan>asked) days[k].raw = [all, plan]; if(off) days[k].away = true; if(idle) days[k].asked = asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
-    if(medal && k >= state.trips.from) packs += MEDAL_POINTS[medal];
-    if(medal==='gold'){ goldDays.push(k); const p = skyP.find(p=>p.b===goldDays.length+state.sky.extra); if(p) skyDone[p.id] = k; }
-    if(ratio>=1) c.perfect++;
+    const pts = days[k].pts = k >= state.fair.from ? Math.min(WEEKLY.most, (MEDAL_POINTS[medal]||0) + wkPts) : MEDAL_POINTS[medal]||0;   // supplies and loyalty of the day
+    if(k >= state.trips.from) packs += pts;
+    if(medal==='gold') light(k); if(wsToday && WB.star(k)) light(k);
+    if(days[k].full) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
     wkL.push(days[k]);
-    if(weekday(k)===0){ const W = weekOf(wkL), wr = W.p ? W.e/W.p : 0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
+    if(weekday(k)===0){ const W = weekBest(weekOf(wkL), k), wr = W.p ? W.e/W.p : 0, wm = medalFor(wr); weeks[weekStart(k)] = {ratio:wr, medal:wm}; if(wm) c.weekMedals[wm]++; }
     c.level = days[k].lv = levelFromDays(uChar).level; days[k].ups = ups; if(!featLv.char && c.level>=FEAT.level) featLv.char = k; if(!featLv.skill && state.skills.some(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.skill)) featLv.skill = k; if(!featLv.many && state.skills.filter(s=>levelFromDays(uSkill[s.id]||0).level>=FEAT.manyLv).length>=FEAT.many) featLv.many = k;
     c.dayRun = xp > 0 ? c.dayRun + 1 : (k === today || shielded || rest || off ? c.dayRun : 0); c.bestDayRun = Math.max(c.bestDayRun, c.dayRun);
     c.maxLevelUps = Math.max(c.maxLevelUps, ups.length); c.maxWS = Math.max(c.maxWS, wsToday);
@@ -244,12 +251,12 @@ function replay(){
   }
   if(state.sky.keep != null){ state.sky.extra = state.sky.keep - goldDays.length; delete state.sky.keep; return replay(); }   // deleting a quest never puts out a star
   // current streaks: alive if done today or yesterday
-  const cur = {}, nextMult = {};
+  const cur = {}, nextMult = {}, weekly = WB.result(today);
   const todayDone = id => (state.log[today]||{})[id] > 0;
   for(const t of tasks){
-    const s = todayDone(t.id) ? streak[t.id] : prevStreak[t.id] || 0;
+    const wk = weekly[t.id], s = todayDone(t.id) ? streak[t.id] : prevStreak[t.id] || 0;
     cur[t.id] = s;
-    nextMult[t.id] = todayDone(t.id) ? days[today].items[t.id].mult : multFor((prevStreak[t.id]||0)+1);
+    nextMult[t.id] = todayDone(t.id) ? days[today].items[t.id].mult : Math.max(multFor((prevStreak[t.id]||0)+1), wk ? wk.next : 1);
   }
   const skills = {};
   for(const s of state.skills) skills[s.id] = Object.assign(levelView(uSkill[s.id]||0, fullDay(today, t=>t.skill===s.id, true), skillXP[s.id]||0), {qty:skillQty[s.id]||{}, minutes:(skillQty[s.id]||{}).min||0, count:skillCount[s.id]||0, best:skillBest[s.id]||0, streak:skillStreak[s.id]||0});
@@ -261,9 +268,9 @@ function replay(){
   const loyalty = {}, TL = state.travelLog;
   for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(k===today) setParty(petDates[who] ? who : '', petDates, loyalty, today); if(!who) continue;
     if(petDates[who]){ const as = id => ({ id, lv:loyaltyLevel(loyalty[id]||0) }); days[k].ally = as(who); days[k].pals = partyOn(k).filter(id=>id!==who && petDates[id]).map(as); }   // who fought beside you, as loyal as they were that morning
-    const pts = MEDAL_POINTS[days[k].medal]; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
-  res.boss = bossState(days, today); { const F = featDates(days, weeks, start, today, Object.assign(featLv, { hero:uChar, skills:state.skills.map(s=>uSkill[s.id]||0), stars:res.sky.lit }), res.sky.n===SKY.length ? Object.values(skyDone).sort().pop().replace(SKY_OLD, today) : ''); res.feats = F.dates; res.far = F.far; res.backFrom = F.back; } res.camp = campState(days, cur, earnedE + res.boss.hoards, today);
+    const pts = days[k].pts; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
+  const res = { loyalty, weekly, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+  res.boss = bossState(days, today); { const F = featDates(days, weeks, start, today, Object.assign(featLv, { hero:uChar, skills:state.skills.map(s=>uSkill[s.id]||0), stars:res.sky.lit }), res.sky.n===SKY.length ? Object.values(skyDone).sort().pop().replace(SKY_OLD, today) : ''); res.feats = F.dates; res.far = F.far; res.backFrom = F.back; } res.camp = campState(days, earnedE + res.boss.hoards, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
   if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
@@ -276,11 +283,10 @@ function replay(){
   return res;
 }
 
-// How hot the fire burns: the average streak of your daily quests, full at 14 days.
-function campState(days, cur, earned, today){
-  const slots = {}; for(const t of state.tasks) if(isActive(t,today) && !noMedal(t)){ const g = t.oneOf || t.id; slots[g] = Math.max(slots[g]||0, (cur[t.id]||0) * (t.days ? 7/t.days.length : 1)); }   // two full weeks is full heat, however many days a quest runs
-  const L = Object.values(slots), heat = L.length ? L.reduce((a,n)=>a+Math.min(1, n/EMBERS.heatDays),0)/L.length : 0;
+// How hot the fire burns: how much of a full day you did today or yesterday, whichever is more. Days off and days a shield covered are passed over.
+function campState(days, earned, today){
   const did = k => days[k] && (days[k].shielded || Object.values(days[k].items).some(i=>i.val>0)), last = ()=>{ let k = addDays(today,-1); while(days[k] && days[k].rest && !did(k)) k = addDays(k,-1); return k; }, lit = !!(did(today) || did(last()));
+  let y = addDays(today,-1); while(days[y] && !days[y].fuel && (days[y].rest || days[y].shielded)) y = addDays(y,-1); const heat = Math.max((days[today]||{}).fuel||0, (days[y]||{}).fuel||0);
   const c = state.camp; if(c.keep != null){ c.got += c.keep - (earned + c.got - emberSpent()); delete c.keep; }   // deleting a quest never takes embers away
   return { earned, heat, lit, rate: lit ? (EMBERS.base + EMBERS.heat*heat) * (1+.5*campLv('fire')) * (skyOn('cat',today) ? 1.1 : 1) * (1+.1*gearLv('dragon')) : 0 };
 }

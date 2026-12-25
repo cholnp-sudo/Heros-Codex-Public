@@ -19,7 +19,7 @@ function recapOf(p){
     for(const id in d.items){ const it = d.items[id], t = task[id]; if(!(it.val>0) || !t) continue; n++; X.quests++;
       const s = skills[t.skill] = skills[t.skill] || { id:t.skill, xp:0, n:0 }, q = tasks[id] = tasks[id] || { t, n:0, xp:0, streak:0 }; s.xp += it.xp; s.n++; q.n++; q.xp += it.xp; q.streak = Math.max(q.streak, it.streak);
       const u = unitOf(t); if(u && it.qty) X.units[u] = (X.units[u]||0) + it.qty; }
-    X.xp += d.xp; X.to = d.lv; X.ups += d.ups.length; if(d.medal) X.medals[d.medal]++; if(d.ratio>=1) X.perfect++; if(vowKept(k, state.log[k])) X.oaths++;
+    X.xp += d.xp; X.to = d.lv; X.ups += d.ups.length; if(d.medal) X.medals[d.medal]++; if(d.full) X.perfect++; if(vowKept(k, state.log[k])) X.oaths++;
     if(n){ X.active++; run++; X.run = Math.max(X.run, run); if(!X.best || d.xp>X.best.xp) X.best = { k, xp:d.xp, n }; if(!X.busy || n>X.busy.n) X.busy = { k, n };
       const m = months[monthOf(k)] = months[monthOf(k)] || { p:monthOf(k), xp:0, n:0 }; m.xp += d.xp; m.n += n; const w = wd[parseKey(k).getDay()]; w[0] += d.xp; w[1]++; if(d.ally) allies[d.ally.id] = (allies[d.ally.id]||0)+1; }
     else if(!d.shielded && !d.rest && k!==R.today) run = 0; }   // shields and rest days make a run wait, as everywhere
@@ -97,7 +97,7 @@ const petOn = def => { const look = petLook(def); return { model:def.sprite, loo
 // fx: what drifts through the air. A page without anything to tell is left out.
 function yearPages(X){
   const name = (state.profile.name||'').trim(), P = [], add = (id, o) => P.push({ id, ...o }), team = () => X.pet ? [petOn(X.pet.def)] : [], line = t => `<p>${t}</p>`, ends = lastDay(X.p);
-  add('cover', { kick:'Hero’s Codex', word:X.p, what:name ? `The year of ${esc(name)}` : 'The story of your year', html:line('Tap to turn the page'), fx:'motes', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.3), y-4, s); C.forEach(p=>WAR.walker(g, p, Math.min(W*.66, -20+s*34), y+2, s, -20+s*34<W*.66)); } });
+  add('cover', { kick:'Hero’s Codex', word:X.p, what:name ? `The year of ${esc(name)}` : 'The story of your year', fx:'motes', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.3), y-4, s); C.forEach(p=>WAR.walker(g, p, Math.min(W*.66, -20+s*34), y+2, s, -20+s*34<W*.66)); } });
   add('days', { kick:'You showed up on', n:X.active, what:X.active===1 ? 'day' : 'days', html:yearGrid(X)+(X.run>2 ? line(`The longest run was <b>${X.run} days</b> in a row.`) : ''), fx:'motes' });
   add('quests', { kick:'You finished', n:X.quests, what:X.quests===1 ? 'quest' : 'quests', html:line(`Worth <b>${fmt(X.xp)} XP</b>.`)+(X.busy && X.busy.n>2 ? line(`<b>${X.busy.n}</b> of them on one day, ${dayMonth(X.busy.k)}.`) : ''), fx:'embers' });
   if(X.medals.gold+X.medals.silver+X.medals.bronze){ const top = ['gold','silver','bronze'].find(m=>X.medals[m]); add('medals', { kick:'You struck', n:X.medals[top], what:`${top} ${X.medals[top]===1 ? 'day' : 'days'}`, html:`<div class="ybcoins">${['gold','silver','bronze'].filter(m=>m!==top && X.medals[m]).map(m=>`<span><i class="coin ${m}"></i>${X.medals[m]} ${m}</span>`).join('')}</div>${X.perfect ? line(`${many(X.perfect,'day')} without a single quest left over.`) : ''}`, fx:'coins', tone:top }); }

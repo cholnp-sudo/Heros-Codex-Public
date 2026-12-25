@@ -43,7 +43,7 @@ const whenArrive = P => whenDay(arriveDay(P));
 // How far along the road the camp is, from 0 to 1, by the clock.
 const tripShare = P => { const end = parseKey(arriveDay(P)).getTime(), t0 = Math.min(+P.t||0, Date.now()); return Math.max(.08, Math.min(.92, (Date.now()-t0)/Math.max(1, end-t0))); };
 // This week so far, rated the way a week is.
-function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:dayPossible(k) } : { earned:0, possible:dayPossible(k) }); } const { e, p } = weekOf(L), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
+function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:askOf(k, dayPossible(k)) } : { earned:0, ...goalOf(k) }); } const { e, p } = weekBest(weekOf(L), R.today), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
 
 // The fight that keeps you where you are.
 const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || state.trail.on>=X.wk); };
@@ -77,7 +77,7 @@ const newPlaces = (news, kicker) => arrive([news[news.length-1]], { kicker, news
 // The road you chose.
 function explore(id){ let ok = false, news = []; mutate(()=>{ ok = findPlace(id); if(ok) news = findLast(); }); if(!ok) return false; newPlaces([...news, id], 'A new place'); if(toChoose()) afterCeleb.unshift(openFork); return true; }
 // The message that you may choose, and then the map. It comes once; after that the signs on the tent and the war table remind you.
-function forkNews(kicker){ const n = toChoose(); showCelebration({ kind:'trail', kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:'Which way now?', more:[n>1 ? `You can explore ${n} new places. The map shows where the roads lead.` : 'You can explore a new place. The map shows where the roads lead.'], run:el=>WAR.fork(el.querySelector('.arrival'), horizon()) }); afterCeleb.unshift(openFork); }
+function forkNews(kicker){ const n = toChoose(); showCelebration({ kind:'trail', kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:n>1 ? 'New roads are open' : 'A new road is open', more:[n>1 ? `You can explore ${n} new places. The map shows where the roads lead.` : 'You can explore a new place. The map shows where the roads lead.'], run:el=>WAR.fork(el.querySelector('.arrival'), horizon()) }); afterCeleb.unshift(openFork); }
 function openFork(){ if(toChoose() && !celebOpen && !$('#sheet')) trailSheet(); }
 
 /* ---- Which places have a boss ---- */

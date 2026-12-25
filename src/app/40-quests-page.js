@@ -13,6 +13,7 @@ function fitNames(){
   document.querySelectorAll('.namerow h1').forEach(el=>{ let fs = 20; el.style.fontSize = ''; el.classList.remove('two'); while(el.scrollWidth > el.clientWidth && fs > 14){ fs -= .5; el.style.fontSize = fs+'px'; } if(el.scrollWidth > el.clientWidth){ el.classList.add('two'); while((el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight+1) && fs > 10){ fs -= .5; el.style.fontSize = fs+'px'; } } });   // a long name makes room for the signs beside it
   document.querySelectorAll('.skillname').forEach(el=>{ let fs = 15; el.style.fontSize = ''; while(el.scrollWidth > el.clientWidth + 0.5 && fs > 9){ fs -= 0.5; el.style.fontSize = fs + 'px'; } });
 }
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitNames);   // the lettering arrives just after the first picture, and is wider: measure again
 function settleBars(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.querySelectorAll('[data-bar]').forEach(el=>{ el.style.width = el.dataset.w + '%'; barMem[el.dataset.bar] = +el.dataset.w; });
@@ -32,7 +33,7 @@ function topbarHTML(camp){
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
-  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Tap a place in your camp to visit it</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Every place in your camp can be visited</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 // Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
@@ -73,7 +74,7 @@ function viewToday(){
   const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
   const m = RULES.medals;
   const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
-  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.ratio>=1 ? 'Flawless day' : 'Gold secured';
+  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.full ? 'Flawless day' : 'Gold secured';
   const all = state.tasks.filter(t=>isActive(t,k));
   const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(isWeekly);
   const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
@@ -105,7 +106,7 @@ function viewToday(){
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <div class="qhead"><h2>Weekly quests</h2>${weekly.length ? `<span class="num">${weekly.filter(t=>weekCount(t.id)>=perWeek(t)).length} of ${weekly.length} done</span>` : ''}${plusHTML('weekly')}</div>
-  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP but don\u2019t count toward day medals.</p>`}
+  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, supplies and loyalty, but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${sidesHTML(sides, k, d) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
   ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
@@ -131,7 +132,8 @@ function questRow(t, k, d, opt){
   const streakN = isToday ? R.cur[t.id] : it.streak;
   const mult = isToday ? (done ? it.mult : R.nextMult[t.id]) : it.mult;
   const bonusPct = Math.round((mult-1)*100);
-  const streakHTML = streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
+  const run = isWeekly(t) ? (weekStart(k)===weekStart(R.today) ? (R.weekly[t.id]||{}).run||0 : 0) : -1;   // weekly quests count in weeks
+  const streakHTML = run>=0 ? (run ? `<span class="streak ${run>=7?'hot':''}">${svg('flame')}<span class="num">${run}-week</span></span>` : '') : streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
   const bonusHTML = bonusPct && (done || isToday) ? `<span class="bonus">+${bonusPct}%</span>` : '';
   const shownXP = done ? it.xp : Math.round((t.type==='once'?t.xp:t.xp)*mult);
   let ctrl;

@@ -87,7 +87,7 @@ function featDates(days, weeks, start, today, lv, sky){
   const kinds = Object.fromEntries(state.tasks.map(t=>[t.id, kindsOf(t)])), byKind = { craft:0, learn:0, kin:0, cook:0 }, count = {}, hot = {}, lost = {}, bond = {};
   for(let k = start; k <= today; k = addDays(k,1)){
     const d = days[k]; if(!d) continue; const did = Object.values(d.items).some(i=>i.val>0), waits = d.shielded || d.rest || k===today;
-    perfect = d.ratio>=1 ? perfect+1 : waits ? perfect : 0; if(perfect>=FEAT.perfect) give('roast', k);
+    perfect = d.full ? perfect+1 : waits ? perfect : 0; if(perfect>=FEAT.perfect) give('roast', k);
     run = did ? run+1 : waits ? run : 0; if(run>=FEAT.days) give('marshmallow', k);
     if(active>=FEAT.known && best>=RULES.minFullDay && d.xp>=best*FEAT.best) give('card', k); if(k!==today) best0 = best = Math.max(best, d.xp); else best = Math.max(best, d.xp);
     const next = did && active && gone>=FEAT.gone; if(did){ if(active && gone>=FEAT.away && !back) back = k; gone = 0; active++; first = first || k; } else if(d.possible>0 || d.away) gone++;
@@ -100,10 +100,10 @@ function featDates(days, weeks, start, today, lv, sky){
     if(vowKept(k, state.log[k]) && ++oaths>=FEAT.oaths) give('staff', k);
     if(d.medal==='gold' && ++golds>=FEAT.gold) give('armband', k); if(!'678'.includes(+k.slice(5,7))) summer = 0; else if(d.medal==='gold' && ++summer>=FEAT.summer) give('flamingo', k);
     // Coming back: a day with something due and nothing done, then what follows it. Two weeks away, then a run of days.
-    if(!did && !waits && d.possible>0 && active) after = 0; else if(d.ratio>=1){ if(after>=0 && ++after>=FEAT.after) give('giraffe', k); } else if(!waits) after = -1;
+    if(!did && !waits && d.possible>0 && active) after = 0; else if(d.full){ if(after>=0 && ++after>=FEAT.after) give('giraffe', k); } else if(!waits) after = -1;
     if(next){ home = true; homeRun = 0; } if(home){ homeRun = did ? homeRun+1 : waits ? homeRun : 0; if(homeRun>=FEAT.back) give('candle', k); }
     if(k.slice(5)==='01-01' && (did || k!==today)) newYears = did ? newYears+1 : 0; if(newYears>=FEAT.newYears) give('crown', k);
-    if(d.ally && MEDAL_POINTS[d.medal] && k!==today){ bond[d.ally.id] = (bond[d.ally.id]||0)+MEDAL_POINTS[d.medal]; if(Object.values(bond).filter(n=>n>=LOYALTY[LOYALTY.length-1][0]).length>=FEAT.friends) give('duskhelm', k); }
+    if(d.ally && d.pts && k!==today){ bond[d.ally.id] = (bond[d.ally.id]||0)+d.pts; if(Object.values(bond).filter(n=>n>=LOYALTY[LOYALTY.length-1][0]).length>=FEAT.friends) give('duskhelm', k); }
     weekXP += d.xp;
     if(weekday(k)===0){ const ws = weekStart(k); if(back && ws>=weekStart(back) && (weeks[ws]||{}).medal==='gold') give('mask', k);
       const g = weekGoals(ws, days, today); stitches = g==='met' ? stitches+1 : g==='missed' ? 0 : stitches; if(stitches>=FEAT.weeks) give('needle', k);
@@ -133,7 +133,7 @@ let falling = 0;   // chests that have been earned but not seen landing yet
 function claimFeats(){
   const N = FEATS.filter(f=>R.feats[f.id] && !state.feats.won[f.id]); if(!N.length) return false;
   for(const f of N) state.feats.won[f.id] = R.feats[f.id]; falling += N.length; storeQuietly(); if(view==='today' || view==='trophies') render(); else dropChests();
-  toast(N.length>1 ? `${N.length} chests have landed` : 'A chest has landed', N.length>1 ? 'Open them one by one in your camp.' : view==='today' ? 'Tap it in your camp to open it.' : 'It is waiting in your camp.', 'trophy'); return true; }
+  toast(N.length>1 ? `${N.length} chests have landed` : 'A chest has landed', N.length>1 ? 'They are waiting in your camp.' : 'It is waiting in your camp.', 'trophy'); return true; }
 function dropChests(){ if(!falling || view!=='today') return; if(celebOpen){ afterCeleb.push(dropChests); return; } falling = 0; Camp.drop(); }
 
 /* ---- Opening it ---- */

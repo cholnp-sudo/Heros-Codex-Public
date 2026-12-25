@@ -52,7 +52,7 @@ function decorateSheet(){
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Decorate your camp</h2><canvas class="campphoto" id="f-photo-camp" aria-hidden="true"></canvas>
     <div class="worth"><span class="label">In camp</span><b class="num">${out.length} of ${MAX_DECO}</b></div>
     ${out.length ? `<div class="finds">${out.map(f=>tile(f)).join('')}</div>` : ''}
-    <p class="hint" style="margin:0">${own.size ? 'Tap one to set it out or put it away. When the camp is full, the oldest one goes back to the tent.' : 'Companions bring decorations home from their trips, and every story you finish leaves a keepsake.'}</p>
+    <p class="hint" style="margin:0">${own.size ? 'When the camp is full, the oldest one goes back to the tent.' : 'Companions bring decorations home from their trips, and every story you finish leaves a keepsake.'}</p>
     ${G.map(([id,name,icon,how,L,from])=>{ const have = L.filter(f=>own.has(f.id)).length, rest = L.filter(f=>!out.includes(f)).sort((a,b)=>own.has(b.id)-own.has(a.id)); return `<details class="fold" data-fold="${id}" ${decoOpen.has(id)?'open':''}><summary>${svg(icon)}<b>${name}</b><span class="num">${have} of ${L.length}</span>${svg('right')}</summary><p class="hint">${how}</p>${rest.length ? `<div class="finds">${rest.map(f=>tile(f, from(f))).join('')}</div>` : '<p class="hint">All of them are in your camp.</p>'}</details>`; }).join('')}
     <button class="btn block" id="f-cancel">Done</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-fold]').forEach(d=>d.ontoggle = ()=>d.open ? decoOpen.add(d.dataset.fold) : decoOpen.delete(d.dataset.fold)); Camp.photo(root.querySelector('#f-photo-camp')); }, { same:'decorate' });
 }

@@ -30,7 +30,7 @@ function vowHTML(){
 function vowSheet(){
   const k = R.today, list = canVow(k), cur = state.vows.days[k], X = R.boss, fight = X.def && !X.dead; if(!vowOpen(k) || !list.length) return;
   const worth = t => { const xp = Math.round(possibleXP(t)*(R.nextMult[t.id]||1)); return vowCrit(isWeekly(t) ? xp*BOSS.weekly : xp, X.hp, k); };
-  openSheet(`<div class="label" style="color:var(--gold)">The morning oath</div><h2>What will you finish today?</h2>
+  openSheet(`<h2>The morning oath</h2>
     <p style="margin:0">Pick the one quest that matters most. Keeping your word lands ${esc(fight ? vowPrize() : 'you '+vowPrize())}.</p>
     <div class="vowlist">${list.map(t=>{ const s = skillById(t.skill); return `<button type="button" class="${t.id===cur?'on':''}" data-vow="${esc(t.id)}" aria-pressed="${t.id===cur}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isWeekly(t)?' · Weekly':''}</small></span>${fight ? `<em class="num">${t.type==='tiers'?'up to ':''}+${fmt(worth(t))} damage</em>` : ''}</button>`; }).join('')}</div>
     ${how(fight ? `${gearLv('king') ? 'A critical hit deals double damage or more.' : 'A critical hit deals up to double damage.'} A kept oath also earns ${vowPay(R.today)} embers.` : '', 'You can change it until you finish your first quest of the day.')}

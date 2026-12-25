@@ -78,7 +78,7 @@ const goWhen = () => 'as soon as you win, or when the seven days are over';
 function forkHTML(pick){
   const n = toChoose(), names = L => L.map(inText).join(L.length>2 ? ', ' : ' or ');
   return `<div class="cm"><small class="ptag">${n>1 ? `${n} new places to choose` : 'A new road is open'}</small><h2>Choose a road</h2></div><div class="ways">${horizon().map(p=>`<button type="button" data-way="${p.id}" aria-pressed="${p.id===pick}"><b>${p.name}?</b><span>${p.live}</span><small>By road from ${names(roadsTo(p.id))}</small></button>`).join('')}</div>
-    ${pick ? `<button class="btn primary block" id="f-way">Explore ${inText(pick)}</button>` : '<p class="hint" style="margin:0">Tap one. You can find the others later.</p>'}`; }
+    ${pick ? `<button class="btn primary block" id="f-way">Explore ${inText(pick)}</button>` : '<p class="hint" style="margin:0">You can find the others later.</p>'}`; }
 function stopInfoHTML(id){
   const T = state.trail, p = stopById(id), P = onRoad(), here = !P && T.at===id;
   if(toChoose() && (!p || onHorizon(id))) return forkHTML(id);
