@@ -23,7 +23,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **Backup reminder**: two weeks after the start, then once a month. Settings names the last backup.
 - **107 more quest ideas** (233 in all), asked for by the owner, who approved the list.
 
-## Built after the audit of 2026-12-24 (not live until the owner says so)
+## Live since 2026-12-25, after an audit of every feature
 - **The hero's name** fits as soon as the app opens, and headings are no longer questions.
 - **A day never asks for more than 160 XP** (owner's choice, out of two ideas). Medals count from the day this came; days before it keep theirs. A perfect day is still every daily quest. A week counts the better way of the two.
 - **A boss to match.** After two fights with a hit in them, the next boss has 75% of what the last three showed, if that is less than the usual share. Never under 20% of a normal week, never more than before. In a pretend year someone who does a third wins about two fights in three, up from one in four.
