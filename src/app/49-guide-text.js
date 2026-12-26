@@ -153,7 +153,10 @@ const BOOK = [
       gbTable(TRIPS.map(t=>[t.name, `${t.hours} hours`, `${t.cost} ${t.cost===1 ? 'supply' : 'supplies'}, about ${t.embers} embers`, svg(t.icon)])),
       'Any trip may bring a decoration, and the longer ones sometimes an egg. After a trip without a find, the next one to the same destination is more likely to have one.'], see:['decorations','supplies'] },
     { id:'shiny-colors', name:'Shiny colors', find:'buy color recolor shiny price', say:()=>[
-      `A companion with the highest loyalty can get the colors of a shiny one for ${fmt(SHINE.cost)} embers, for good. It stays the same companion, with its name, loyalty and boss skill, and you can switch the colors off.`], see:['loyalty','embers'] } ] },
+      `A companion with the highest loyalty can get the colors of a shiny one for ${fmt(SHINE.cost)} embers, for good. It stays the same companion, with its name, loyalty and boss skill, and you can switch the colors off.`], see:['loyalty','embers'] },
+    { id:'figures', name:'3D figures', find:'figure statue model turn rotate camera room table augmented reality ar', say:()=>[
+      'The page of a companion you have found has a 3D figure of it, made of its own pixels. A finger turns it, and two fingers bring it closer.',
+      `On an iPhone that can do it, On your table hands the figure to the phone’s own viewer, which asks before it opens. The camera then shows it in front of you, about ${nw(Math.round(FIGFILE.TALL*39.37))} inches tall. Hero’s Codex never sees the camera’s picture.`], see:['finding','shiny-colors'] } ] },
 
   { id:'boss', name:'The boss', about:'Hits, party, bounties, gear', pic:()=>gearArt('bramble', 64, 2), topics:[
     { id:'boss-time', name:'A fight of seven days', find:'enemy monster win lose reward time week', say:()=>[

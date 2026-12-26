@@ -55,6 +55,7 @@ document.addEventListener('click', e=>{
   else if(a==='displays') displaySheet();
   else if(a==='recap') openRecap(id);
   else if(a==='film') filmShow(id);
+  else if(a==='figure') figureShow(id);
   else if(a==='feat') featSheet(id);
   else if(a==='feat-open') openChest();
   else if(a==='decorate') decorateSheet();

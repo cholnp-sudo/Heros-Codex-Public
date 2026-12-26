@@ -14,7 +14,7 @@ function mayReload(v){
 }
 let touched = false, ready = '', leftAt = 0;   // ready: a newer version that is on this phone and opens next
 if(SITE) for(const ev of ['pointerdown','keydown','wheel']) addEventListener(ev, ()=>{ touched = true; }, { capture:true, passive:true });
-const idle = () => !typing() && !$('.yearbook');
+const idle = () => !typing() && !$('.yearbook') && !$('.figure');
 // Brings a newer version to this phone in the background. True once it is here and sw.js has accepted it.
 async function fetchUpdate(v){
   const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if(!r) return true;   // nothing saved on this device: reloading asks the site anyway

@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oZPz1JwDrc2u6TJnKVEkozqTGedXfzqjnMbxTxo06Bc=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zrXIvTSxaEMJjWKJQAphnUMhvR1jtKyQyh06Nm7LUrM=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1160,6 +1160,13 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 /* Shiny colours for embers (22-shine.js), and the star on a shiny one found by luck */
 .shinebox{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);background:var(--panel)}.shinebox .cm{display:flex;flex-direction:column;gap:5px;min-width:0}.shinebox p{margin:0;font-size:14px;line-height:1.35;color:var(--muted)}.shinebox .btn{flex-direction:column;gap:3px;min-width:88px;padding:6px 12px}.shinebox small{display:flex;align-items:center;gap:7px;font-size:14px}.shinebox small .ember{width:8px;height:8px}.shinebox .btn:disabled{opacity:.55}.shinebox.dim>svg{opacity:.55}
 .pet{position:relative}.pet .luck{position:absolute;top:6px;right:6px;color:var(--gold-hi)}.pet .luck .pxi{width:16px;height:16px;display:block}
+/* A companion as a figure (48-figure-show.js): the whole screen, with light falling on the middle of a dark room */
+.film.figure{background:radial-gradient(ellipse 75% 52% at 46% 46%,#5a4335 0,#3a2a22 42%,#1d1310 78%,#150d0b 100%)}
+.figstage{position:absolute;inset:0;touch-action:none;cursor:grab}.figstage:active{cursor:grabbing}
+.figstage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease}.figure.on .figstage canvas{opacity:1}
+.figname{position:absolute;left:calc(env(safe-area-inset-left,0px) + 56px);right:calc(env(safe-area-inset-right,0px) + 56px);top:calc(env(safe-area-inset-top,0px) + 16px);margin:0;font-size:20px;line-height:1.15;text-align:center;text-wrap:balance;text-shadow:0 2px 0 #150d0b;pointer-events:none}
+@media (orientation:landscape) and (max-height:560px){.figname{right:auto;max-width:28vw;left:calc(env(safe-area-inset-left,0px) + 18px);text-align:left}}
+@media (prefers-reduced-motion:reduce){.figstage canvas{transition:none}}
 /* The month as a short film (48-film-show.js): over the whole screen, with a band of dark wood below the roll for the buttons */
 .film{position:fixed;inset:0;z-index:64;background:#150d0b;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);animation:fade .4s ease}
 body:has(>.film)>:is(#app,#tabs,#sheet,#toasts){visibility:hidden}
@@ -1270,7 +1277,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.26-2035';
+const APP_VERSION = '2026.12.26-2306';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -1312,6 +1319,23 @@ const SCHEMA = 2;
 // Each icon is 16 by 16. It has no colour of its own: it takes the text colour around it, so ability colours, medal tiers and faded states all work.
 // l light, m plain, d dark, k almost black, # plain but shaded by itself (light where it faces up or left, dark where it faces down or right).
 const ICONS = {
+  cube:`
+................
+.......ll.......
+.....llllll.....
+...llllllllll...
+.llllllllllllll.
+.mllllllllllllk.
+.mmmllllllllkkk.
+.mmmmmllllkkkkk.
+.mmmmmmmkkkkkkk.
+.mmmmmmmkkkkkkk.
+.mmmmmmmkkkkkkk.
+.mmmmmmmkkkkkkk.
+..mmmmmmkkkkkk..
+....mmmmkkkk....
+......mmkk......
+................`,
   play:`
 ................
 ...##...........
@@ -9630,6 +9654,339 @@ function backedUp(){ state.backup.at = todayKey(); storeQuietly(); const el = $(
 const DISK_PX = ['oooooooooooo.','obbwwwwwwbbbo','obbwwwkkwbbbo','obbwwwkkwbbbo','obbwwwwwwbbbo','obbbbbbbbbbbo','obbbbbbbbbbbo','obppppppppppo'.slice(0,12)+'o','obpqqqqqqqpbo','obpppppppppbo','obpqqqqqqqpbo','obpppppppppbo','ooooooooooooo'];
 function chestIcon(width){ const C = { o:'#0c1230', b:'#4a68c8', w:'#d8e0f0', k:'#28345e', p:'#f2ead6', q:'#a89a78' }, px = []; DISK_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y,C[ch]]); })); return `<svg width="${width}" height="${width}" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`; }
 function backupNoteHTML(){ return !backupDue() || awayAt(R.today) ? '' : `<div class="awaycard backupcard">${chestIcon(36)}<span class="vm"><b>${realDay(state.backup.at) ? 'A month since your last backup' : 'Your first backup'}</b><small>All your progress is on this phone only.</small></span><button type="button" class="btn gold" data-act="export">Save</button><button type="button" class="notex" data-act="backup-off" aria-label="Hide for a month">\u00d7</button></div>`; }
+/* ============ A figure as a file for the iPhone's own 3D viewer ============ */
+// FIGFILE.make(V, tall, stop) turns a figure (48-figure.js) into a USDZ file: a zip without packing in which every file starts at a multiple of 64 bytes, with the shape written as text and its colours as a small picture. It is made on the phone, and the same companion always gives the same file. tall: its height in meters, TALL unless you say otherwise. It stands with its feet at 0, on a table of its own: the viewer adds the light, the shadow and the camera.
+// FIGFILE.can(): this phone opens such a file from a link. The way it is opened is in 48-figure-show.js.
+const FIGFILE = (()=>{
+  const TALL = .12, CELL = 4, enc = s => new TextEncoder().encode(s), le = (v,n) => Array.from({ length:n }, (_,i)=>(v>>>(8*i))&255), be = v => le(v,4).reverse();
+  const TABLE = new Uint32Array(256).map((_,n)=>{ for(let k=0;k<8;k++) n = n&1 ? 0xedb88320^(n>>>1) : n>>>1; return n; }), crc = b => { let c = 0xffffffff; for(let i=0;i<b.length;i++) c = TABLE[(c^b[i])&255]^(c>>>8); return (c^0xffffffff)>>>0; };
+  const join = L => { const all = new Uint8Array(L.reduce((n,b)=>n+b.length,0)); let at = 0; for(const b of L){ all.set(b, at); at += b.length; } return all; };
+  // A picture in which every colour is a small square, side squares in a row. Written by hand, not by a canvas: some phones blur what a canvas gives back.
+  function png(colors, side, on){
+    const W = side*CELL, row = W*3+1, raw = new Uint8Array(row*W); for(let y=0;y<W;y++) for(let x=0;x<W;x++){ const i = Math.floor(y/CELL)*side+Math.floor(x/CELL), n = colors[i] && on(i) ? parseInt(colors[i].slice(1),16) : 0; raw.set([n>>16, n>>8&255, n&255], y*row+1+x*3); }
+    let a = 1, b = 0; for(const v of raw){ a = (a+v)%65521; b = (b+a)%65521; } const body = [new Uint8Array([0x78,1])]; for(let i=0;i<raw.length;i+=65535){ const part = raw.subarray(i,i+65535); body.push(new Uint8Array([i+65535>=raw.length ? 1 : 0, ...le(part.length,2), ...le(~part.length&65535,2)]), part); } body.push(new Uint8Array([...le(b,2).reverse(), ...le(a,2).reverse()]));
+    const piece = (name, data) => { const x = join([enc(name), data]); return join([new Uint8Array(be(data.length)), x, new Uint8Array(be(crc(x)))]); };
+    return join([new Uint8Array([137,80,78,71,13,10,26,10]), piece('IHDR', new Uint8Array([...be(W),...be(W),8,2,0,0,0])), piece('IDAT', join(body)), piece('IEND', new Uint8Array(0))]); }
+  function zip(files){
+    const body = [], dir = []; let at = 0;
+    for(const [name, data] of files){ const nm = enc(name), pad = (64-(at+30+nm.length+4)%64)%64, extra = [...le(0x1986,2),...le(pad,2),...Array(pad).fill(0)], core = [...le(10,2),0,0,0,0,0,0,...le(0x21,2),...le(crc(data),4),...le(data.length,4),...le(data.length,4),...le(nm.length,2)];
+      dir.push([80,75,1,2,...le(10,2),...core,0,0,0,0,0,0,0,0,0,0,0,0,...le(at,4),...nm]); const head = [80,75,3,4,...core,...le(extra.length,2),...nm,...extra]; body.push(new Uint8Array(head), data); at += head.length+data.length; }
+    const list = dir.flat(); return join([...body, new Uint8Array([...list, 80,75,5,6,0,0,0,0,...le(files.length,2),...le(files.length,2),...le(list.length,4),...le(at,4),0,0])]); }
+  function* text(V, tall){
+    const { quads, lo, hi } = yield* FIG3D.skin(V, true), side = V.colors.length>256 ? 32 : 16, foot = hi[1], n = v => String(+v.toFixed(4)), X = n(-V.cx), Z = n(-V.cz), size = +(tall/(foot-lo[1])).toFixed(7), at = [], to = [], uv = [], ids = []; let i = 0;
+    // Corners are whole blocks; the two steps above the shape put it in the middle and make it as tall as asked.
+    for(const q of quads){ const C = FIG3D.corners(q); if(q.s>0) C.reverse(); const d = [0,0,0]; d[q.a] = q.a===1 ? -q.s : q.s; const N = `(${d})`, U = `(${n((q.v%side+.5)/side)},${n(1-(Math.floor(q.v/side)+.5)/side)})`; for(const [x,y,z] of C){ at.push(`(${x},${foot-y},${z})`); to.push(N); uv.push(U); ids.push(i++); } if(!(i%2000)) yield; }
+    const picture = name => `            def Shader "${name}"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/${name.toLowerCase()}.png@
+                float4 inputs:fallback = (0, 0, 0, 1)
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Figure/Look/Paint/Place.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+`, lit = V.lit.size>0;
+    return { side, faces:quads.length, text:`#usda 1.0
+(
+    defaultPrim = "Figure"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "Figure" (
+    assetInfo = {
+        string name = "Figure"
+    }
+    kind = "component"
+)
+{
+    def Xform "Stand"
+    {
+        float3 xformOp:scale = (${size}, ${size}, ${size})
+        float3 xformOp:translate = (${X}, 0, ${Z})
+        uniform token[] xformOpOrder = ["xformOp:scale", "xformOp:translate"]
+
+        def Mesh "Body" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(${lo[0]}, 0, ${lo[2]}), (${hi[0]}, ${foot-lo[1]}, ${hi[2]})]
+            int[] faceVertexCounts = [${quads.map(()=>4)}]
+            int[] faceVertexIndices = [${ids}]
+            rel material:binding = </Figure/Look/Paint>
+            normal3f[] normals = [${to}] (
+                interpolation = "vertex"
+            )
+            point3f[] points = [${at}]
+            texCoord2f[] primvars:st = [${uv}] (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Scope "Look"
+    {
+        def Material "Paint"
+        {
+            token outputs:surface.connect = </Figure/Look/Paint/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Figure/Look/Paint/Colors.outputs:rgb>${lit ? `
+                color3f inputs:emissiveColor.connect = </Figure/Look/Paint/Glow.outputs:rgb>` : ''}
+                float inputs:metallic = 0
+                float inputs:roughness = 0.9
+                token outputs:surface
+            }
+
+            def Shader "Place"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+
+${picture('Colors')}${lit ? '\n'+picture('Glow') : ''}        }
+    }
+}
+` }; }
+  async function make(V, tall=TALL, stop){ const T = await FIG3D.inPauses(text(V, tall), stop); if(!T) return null; const files = [['figure.usda', enc(T.text)], ['textures/colors.png', png(V.colors, T.side, ()=>true)]]; if(V.lit.size) files.push(['textures/glow.png', png(V.colors, T.side, i=>V.lit.has(i))]); return { bytes:zip(files), faces:T.faces }; }
+  const can = () => { try{ return document.createElement('a').relList.supports('ar'); }catch(e){ return false; } };
+  return { make, can, TALL, TYPE:'model/vnd.usdz+zip' };
+})();
+/* ============ Figures: what a picture from the front never had to say ============ */
+// A companion is drawn to be seen from the front, so a crown may float before its head, a ring stop where the arm hides it, and hair end at the ears. figureShapes(name, parts) gives its shapes as a figure needs them; whoever isn't listed is fine as it is. The front never changes by this: its blocks always take the colors of the picture (48-figure.js).
+// For figures only, a shape can also have: Z, how far towards you each point of a tube is, so it can run round something. hoop [middle, half its width, half its depth]: a flat shape bent into a ring that is hollow inside, such as a crown. deep and edge: a flat shape this thick, rounded over its last bit. only: what is painted on it ends this far before its middle.
+const figureShapes = (()=>{
+  const { E, T, F, TAU, sin, cos } = MODKIT, all = o => L => L.map(p=>({ ...p, ...o(p) })), some = (when, o) => all(p => when(p) ? (typeof o==='function' ? o(p) : o) : {});
+  // What is only painted on (a shine, a mouth, cheeks) goes: its color stays on the front, flush with the body.
+  const paint = letters => L => L.filter(p=>typeof p.m!=='string' || !letters.includes(p.m));
+  const plain = some(p=>p.tag==='goo', { only:.6 });   // the light in a slime belongs to its front
+  const round = (pts, Z, r0, r1, m, o) => ({ ...T(pts, r0, r1, m, o), Z:T(Z.map(z=>[z,0]), 1, 1, m).P.map(p=>p[0]) });
+  const on = (p, cx, cz, rx, rz) => ({ ...p, z:cz+rz*Math.sqrt(Math.max(0, 1-((p.x-cx)/rx)**2)) }), behind = (p, cz) => ({ ...p, z:2*cz-p.z });
+  // A crown cut from one flat shape, bent round a head that is cz deep in the room. jewels: which shapes sit on it.
+  const crown = (flat, jewels, rx, rz, cz) => L => L.flatMap(p => p.k===2 && flat(p) ? [{ ...p, z:cz, hoop:[50,rx,rz] }] : jewels(p) ? (Math.abs(p.x-50)>rx*.88 ? [{ ...p, z:cz }] : [on(p,50,cz,rx,rz), behind(on(p,50,cz,rx,rz),cz)]) : [p]);
+  const add = (...more) => L => [...L, ...more], both = (...steps) => L => steps.reduce((l,f)=>f(l), L);
+  const locks = (n, r, l, z, m, w) => Array.from({ length:n }, (_,i)=>{ const a = (i+.5)/n*TAU, at = q => [50+cos(a)*q, 41+sin(a)*q]; return T([at(Math.max(1,r-5)),at(r+l*.4),at(r+l)], 0, 0, m, { z, r:t=>1+w*sin(Math.min(1,t*.8+.2)*Math.PI) }); });
+  let known = null; const list = () => ({   // made when the first figure is, not when the app opens
+    lion: add(E(50,40,2,17,16.5,12,'n'), ...locks(13,11,9,-6,'x',4.6), ...locks(9,5,8,-9,'n',4.2), ...locks(5,1,5,-11.5,'x',3.6)),
+    fairy: add(E(50,30,13,17.2,16.2,11,'y')), tengu: add(E(50,31,11,17.4,17.4,12,'w')), oni: add(E(50,33,9,18.6,17,15.6,'d')), mermaid: add(E(50,28,9,17.8,17,14,'x')), centaur: add(E(57,29,14,14.6,14.6,10,'x')),
+    slime: both(paint('hkt'), plain), mandrake: paint('kpt'), axolotl: L => L.filter(p=>p.m!=='k' && !(p.m==='x' && p.z===28)),
+    kingslime: both(paint('hkpt'), plain, crown(()=>true, p=>'zx'.includes(p.m), 24, 17, 0), some(p=>p.m==='y' && p.k===0, { z:0, rz:15 })),
+    emperorslime: both(paint('hkp'), plain, some(p=>p.m==='w' && p.z===46, { z:27 }), L => L.flatMap(p=>{ if(p.box[3]>48 || p.z<18) return [p]; if(p.tag==='band' || p.k===1 && p.z===34) return []; if(p.k===1 && p.z===32 || p.k===0 && p.m==='x' && p.rx>9 || p.z>=36 && p.box[3]<24) return [{ ...p, z:0 }]; return p.k===0 && p.z===38 ? [on(p,50,0,18,19), behind(on(p,50,0,18,19),0)] : [p]; }),
+      add(...[1,-1].flatMap(s=>[round([[33.6,37.4],[41,39.6],[50,s>0 ? 40.8 : 39.6],[59,39.6],[66.4,37.4]], [0,12.6*s,17*s,12.6*s,0], 3.8, 3.8, 'y', { tag:'band' }), round([[50,37],[50,25],[50,17.6]], [16*s,14.6*s,0], 2.4, 2.1, 'y')]))),
+    kingape: both(crown(p=>p.tag==='crown', p=>p.k===0 && p.box[3]<24 && p.z>28, 19.4, 15, 8), some(p=>p.m==='y' && p.k===0 && p.z===17, { z:8, rz:14 })),
+    lich: crown(p=>p.m==='y', p=>p.k===0 && p.box[3]<22 && p.z>28, 19.6, 15.6, 13), chefrat: some(p=>p.m==='w' && p.box[3]<40, p=>({ z:p.z-13 })),
+    mimic: L => L.map(p => p.tag==='box' ? { ...p, z:0, deep:15, edge:4 } : p.tag==='lid' ? { ...p, z:0, deep:15.4, edge:11 } : p.m==='d' && p.k===2 ? { ...p, z:-1, deep:12, edge:1 } : p.m==='n' && p.k===0 ? { ...p, rz:14, z:0 } : p),
+    hermitcrab: L => L.map(p => p.tag==='wall' ? { ...p, z:-12, deep:11, edge:2 } : p.tag==='roof' ? { ...p, z:-12, deep:16, edge:2 } : p.k===2 && p.box[3]<32 && p.z<0 ? { ...p, z:-14, deep:p.m==='c' ? 6.4 : 5, edge:1 } : p),
+    hippo: L => [...L.filter(p=>typeof p.m!=='function'), ...[1,-1].map(s=>round(s>0 ? [[14,68],[22,76],[36,80.6],[50,82],[64,80.6],[78,76],[86,68]] : [[15,68],[22,61],[36,57],[50,56],[64,57],[78,61],[85,68]], [2,2+14*s,2+22*s,2+25*s,2+22*s,2+14*s,2], 6.6, 6.6, t=>(t*6.01%1)<.5?'r':'w'))],
+    vampire: add(F([[41,46],[59,46],[63,92],[37,92]],-14,'x',{ bev:5, tag:'lining' })),
+    rubberduck: L => [...L.filter(p=>!(p.k===2 && p.m==='c') && p.m!=='h'), E(50,91,2,47,6.6,31,'c',{ tag:'sea' })]
+  });
+  return (name, parts) => { known = known||list(); return known[name] ? known[name](parts) : parts; };
+})();
+/* ============ Looking at a companion as a figure, from every side ============ */
+// figureShow(id) fills the screen: the figure on a stand of wood. It turns by itself until it is touched, a finger turns it, two fingers bring it closer. Nothing is drawn while nothing moves.
+// On your table: what is certain and what isn't. An iPhone opens a USDZ file in its own viewer when a link with rel="ar" whose first child is a picture is pressed, also when the app presses it, and also when the file is a blob made on the phone, as long as its type is FIGFILE.TYPE (WebKit's source: HTMLAnchorElement::handleClick and SystemPreviewController). It asks first ("View in AR?"), and nobody tells the page whether it opened. relList.supports('ar') is true only where the app around the page has switched this on. So the page never waits for an answer: it stays as it is, and the button can be pressed again. The name in download is for a browser that takes the link for a file: it then saves it instead of leaving the app.
+// figureView(cv, V, plain) draws a figure on a canvas: with the graphics chip (WebGL), or block by block with plain means where there is none. at({ turn, tilt, near }) draws one picture, free() lets everything go.
+// FIGSHOW.now: the figure that is on, for the tests.
+const FIGSHOW = { now:null, turn:18000, light:[-.46,.7,.55], fov:.5 };   // turn: milliseconds for one round by itself. light: where it comes from, however the figure is turned
+const canFigure = def => !!(def && MODELS[def.sprite]);
+const figureButton = def => canFigure(def) ? `<button type="button" class="btn block" data-act="figure" data-id="${esc(def.id)}">${svg('cube')}3D figure</button>` : '';
+
+// The stand: a round of wood under the feet, darker where little light comes between them. Made of the same blocks as the figure.
+function* figureStand(V){
+  const { N, D, col, hi, cx, cz } = V, foot = hi[1]; let r = 0;
+  for(let z=0;z<D;z++) for(let y=max0(foot-7);y<foot;y++) for(let x=0;x<N;x++) if(col[(z*N+y)*N+x]) r = Math.max(r, Math.hypot(x+.5-cx, z+.5-cz));
+  const R = Math.max(11, Math.min(23, Math.ceil(r)+2)), n = R*2+2, H = 4, S = { N:n, D:n, col:new Uint16Array(n*n*n), colors:[''], lit:new Set() }, put = c => { let i = S.colors.indexOf(c); return i>0 ? i : S.colors.push(c)-1; }, WOOD = ['#a8713f','#9a6538','#8c5a31','#7a4c29','#66401f','#4d2f18','#38210f'];
+  yield;
+  for(let z=0;z<n;z++) for(let x=0;x<n;x++){ const dx = x+.5-n/2, dz = z+.5-n/2, d = Math.hypot(dx,dz); if(d>R) continue; let shade = 0;
+    for(let j=-3;j<=3;j++) for(let i=-3;i<=3;i++){ const X = Math.floor(cx+dx+i), Z = Math.floor(cz+dz+j), q = Math.hypot(i,j); if(q>3.3 || X<0 || Z<0 || X>=N || Z>=D) continue; for(let y=1;y<=4;y++) if(foot-y>=0 && col[(Z*N+foot-y)*N+X]){ shade += (4-q)/(y*24); break; } }
+    const ring = Math.abs(Math.hypot(dx*.82+R*.24, dz)%4.2-2.1), grain = (ring<.6 ? 1 : 0)+((x*7+z*13)%11===0 ? 1 : 0), rim = d>R-1.2;
+    for(let y=0;y<H;y++) if(y!==1 || d<=R-1) S.col[(z*n+y)*n+x] = put(WOOD[Math.min(6, y===0 ? (rim ? 0 : 1+grain)+Math.min(4,Math.round(shade*3.2)) : y===1 ? 5 : 2+((x*5+z*3)%7===0 ? 1 : 0)+(y===H-1 ? 1 : 0))]); }
+  const all = yield* FIG3D.skin(S); return { ...S, ...all, R, H };
+}
+const max0 = v => v>0 ? v : 0;
+
+// Figure and stand as one list of faces, and the same laid out for the graphics chip: place, direction and shade, color and glow of every corner.
+function* figureParts(V){
+  const { hi, stand, cx, cz } = V, sc = stand.N/2, P = [], top = hi[1];
+  // Everything in blocks: 0 is the middle of the top of the stand, y goes up.
+  const rgb = c => { const n = parseInt(c.slice(1),16); return [n>>16, n>>8&255, n&255]; }, take = function*(W, mx, my, mz, figure){ const C = W.colors.map(c=>c ? rgb(c) : null); for(const q of W.quads){ const n = [0,0,0]; n[q.a] = q.a===1 ? -q.s : q.s; P.push({ p:FIG3D.corners(q).map(([x,y,z])=>[x-mx, my-y, z-mz]), n, c:C[q.v], w:1-q.w*.075, g:W.lit.has(q.v) ? 1 : 0, figure }); if(!(P.length%500)) yield; } };
+  yield* take(stand, sc, 0, sc, false); const from = P.length; yield* take(V, cx, top, cz, true);
+  let wide = stand.R; for(const q of P) if(q.figure) for(const p of q.p) wide = Math.max(wide, Math.hypot(p[0],p[2]));
+  yield; const n = P.length, pos = new Float32Array(n*18), nor = new Int8Array(n*24), co = new Uint8Array(n*24); let i = 0;
+  for(const q of P){ for(const k of [0,1,2,0,2,3]){ pos.set(q.p[k], i*3); nor[i*4] = q.n[0]*127; nor[i*4+1] = q.n[1]*127; nor[i*4+2] = q.n[2]*127; nor[i*4+3] = q.w*127; co.set(q.c, i*4); co[i*4+3] = q.g*255; i++; } if(!(i%3000)) yield; }
+  return { P, from, wide, pos, nor, co };
+}
+function figureView(cv, V, plain){
+  const { lo, hi, stand } = V, tall = hi[1]-lo[1]; if(!V.parts){ const G = figureParts(V); let r; do r = G.next(); while(!r.done); V.parts = r.value; } const { P, from, wide, pos, nor, co } = V.parts;
+  const F = 1/Math.tan(FIGSHOW.fov/2), mid = (tall-stand.H)/2, half = (tall+stand.H)/2, L = FIGSHOW.light;
+  // How far the eye is, so that at no turn anything leaves the picture.
+  const see = ({ turn, tilt, near=1, x=0, y=0, room=[1,0] }) => { const a = cv.width/cv.height, need = Math.max((half*1.08+wide*.2)*F, wide*1.06*F*room[0]/a)+wide*.75; return { ct:Math.cos(turn), st:Math.sin(turn), cp:Math.cos(tilt), sp:Math.sin(tilt), far:need, a, f:F*near*room[0], x, y:y+room[1] }; };   // room: how much of the height is free, and how far its middle is from the middle of the canvas
+  let gl = null; if(!plain) try{ gl = cv.getContext('webgl', { antialias:true, alpha:true, stencil:true, premultipliedAlpha:true, powerPreference:'low-power' }); }catch(e){}
+  if(!gl) return plainView();
+  let prog = null, U = {}, ok = false; const count = P.length*6;
+  function build(){
+    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }; prog = gl.createProgram();
+    gl.attachShader(prog, make(gl.VERTEX_SHADER, `attribute vec3 p; attribute vec4 n; attribute vec4 c; uniform vec4 r; uniform vec4 e; uniform vec3 l; uniform vec2 h; uniform float s; varying vec4 v; varying vec2 g;
+      void main(){ vec3 q = vec3(p.x*r.x+p.z*r.y, p.y, -p.x*r.y+p.z*r.x); vec3 m = vec3(n.x*r.x+n.z*r.y, n.y, -n.x*r.y+n.z*r.x); if(s>.5) q = vec3(q.x-l.x/l.y*q.y, .06, q.z-l.z/l.y*q.y); g = q.xz;
+      float a = c.a>.5 ? 1. : (.6+.72*max(0.,dot(m,l)))*n.w; v = s>.5 ? vec4(0.,0.,0.,.34) : vec4(min(c.rgb*a,1.),1.);
+      q.y -= e.w; vec3 t = vec3(q.x, q.y*r.z-q.z*r.w, q.y*r.w+q.z*r.z); float d = e.z-t.z; gl_Position = vec4(t.x*e.x+h.x*d, t.y*e.y+h.y*d, 1.353*d-.706*e.z, d); }`));
+    gl.attachShader(prog, make(gl.FRAGMENT_SHADER, 'precision highp float; varying vec4 v; varying vec2 g; uniform float s, k; void main(){ if(s>.5 && dot(g,g)>k*k) discard; gl_FragColor = vec4(v.rgb*v.a, v.a); }'));
+    gl.linkProgram(prog); if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false; gl.useProgram(prog);
+    [['p',pos,3,gl.FLOAT,false],['n',nor,4,gl.BYTE,true],['c',co,4,gl.UNSIGNED_BYTE,true]].forEach(([name,data,n,type,norm])=>{ const b = gl.createBuffer(), a = gl.getAttribLocation(prog,name); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,n,type,norm,0,0); });
+    for(const k of ['r','e','l','h','s','k']) U[k] = gl.getUniformLocation(prog,k); gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true; }
+  ok = build(); if(!ok) return null; let last = null; const lost = e => { e.preventDefault(); ok = false; }, back = () => { ok = build(); if(last) at(last); }; cv.addEventListener('webglcontextlost', lost); cv.addEventListener('webglcontextrestored', back);
+  function at(o){ last = o; if(!ok) return; const E = see(o); gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0,0,0,0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+    gl.uniform4f(U.r, E.ct,E.st,E.cp,E.sp); gl.uniform4f(U.e, E.f/E.a,E.f,E.far,mid); gl.uniform2f(U.h, E.x/E.a, E.y); gl.uniform3fv(U.l, L); gl.uniform1f(U.k, stand.R-.4);
+    gl.uniform1f(U.s, 0); gl.disable(gl.BLEND); gl.disable(gl.STENCIL_TEST); gl.drawArrays(gl.TRIANGLES, 0, count);
+    gl.uniform1f(U.s, 1); gl.enable(gl.BLEND); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, from*6, count-from*6); }   // the shadow: the figure once more, laid flat away from the light. The stencil lets every spot darken only once
+  return { kind:'webgl', faces:P.length, at, get lost(){ return !ok; }, free(){ cv.removeEventListener('webglcontextlost', lost); cv.removeEventListener('webglcontextrestored', back); const x = gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); ok = false; last = null; } };
+
+  // Without a graphics chip: every face laid out by hand, the nearest one wins.
+  function plainView(){
+    const g = cv.getContext('2d'); let img = null, deep = null, dots = null, dark = null;
+    const lay = (pts, colour, shadow) => { let y0 = 1e9, y1 = -1e9; for(const p of pts){ y0 = Math.min(y0,p[1]); y1 = Math.max(y1,p[1]); } const W = cv.width;
+      for(let y=Math.max(0,Math.ceil(y0-.5)); y<=Math.min(cv.height-1,Math.floor(y1-.5)); y++){ let xa = 1e9, xb = -1e9, za = 0, zb = 0; for(let i=0,j=3;i<4;j=i++){ const A = pts[j], B = pts[i]; if((A[1]>y+.5)===(B[1]>y+.5)) continue; const t = (y+.5-A[1])/(B[1]-A[1]), x = A[0]+(B[0]-A[0])*t, z = A[2]+(B[2]-A[2])*t; if(x<xa){ xa = x; za = z; } if(x>xb){ xb = x; zb = z; } }
+        for(let x=Math.max(0,Math.ceil(xa-.5)); x<=Math.min(W-1,Math.floor(xb-.5)); x++){ const z = za+(zb-za)*(xb>xa ? (x+.5-xa)/(xb-xa) : 0), i = y*W+x; if(z<=deep[i]) continue; if(!shadow){ dots[i] = colour; deep[i] = z; } else if(!dark[i]){ const c = dots[i]; dark[i] = 1; dots[i] = 0xff000000|(c>>16&255)*.66<<16|(c>>8&255)*.66<<8|(c&255)*.66; } } } };
+    return { kind:'plain', faces:P.length, free(){ img = deep = dots = dark = null; }, at(o){ const W = cv.width, H = cv.height, E = see(o); if(!img || img.width!==W || img.height!==H){ img = g.createImageData(W,H); deep = new Float32Array(W*H); dots = new Uint32Array(img.data.buffer); dark = new Uint8Array(W*H); } dark.fill(0); deep.fill(0); dots.fill(0);
+      const seen = ([X,Y,Z], flat) => { let x = X*E.ct+Z*E.st, z = -X*E.st+Z*E.ct, y = Y; if(flat){ x -= L[0]/L[1]*y; z -= L[2]/L[1]*y; y = .06; } const r = x*x+z*z; y -= mid; const d = E.far-(y*E.sp+z*E.cp); return [W/2+(x*E.f/d+E.x)*H/2, H/2-((y*E.cp-z*E.sp)*E.f/d+E.y)*H/2, 1/d, r]; };
+      for(const q of P){ const n = [q.n[0]*E.ct+q.n[2]*E.st, q.n[1], -q.n[0]*E.st+q.n[2]*E.ct], a = q.g ? 1 : (.6+.72*Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]))*q.w, c = q.c.map(v=>Math.min(255,v*a)|0); lay(q.p.map(p=>seen(p)), 0xff000000|c[2]<<16|c[1]<<8|c[0]); }
+      for(let i=from;i<P.length;i++){ const s = P[i].p.map(p=>seen(p,true)); if(s.every(p=>p[3]<(stand.R-.4)**2)) lay(s, 0, true); }
+      g.putImageData(img,0,0); } }; }
+}
+
+const letGoLater = file => { setTimeout(()=>URL.revokeObjectURL(file), 60000); };   // on its own, so the wait holds on to nothing but the address
+const figureOf = id => { const p = petDefs().find(x=>x.id===id); return p && R.pets[id] && canFigure(p) ? { name:petTitle(p), sprite:p.sprite, look:petLook(p) } : null; };
+function figureShow(id){
+  const who = figureOf(id); if(!who || celebOpen || document.querySelector('.film')) return; celebOpen = true;   // other big moments wait until it is put away
+  const el = document.createElement('div'), was = document.activeElement, still = STILL.matches, table = FIGFILE.can(); el.className = 'film figure'; el.tabIndex = -1; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `${who.name}, 3D figure`);   // film: it covers everything the way the film of a month does
+  el.innerHTML = `<div class="figstage"><canvas aria-hidden="true"></canvas></div><h2 class="figname">${esc(who.name)}</h2>${table ? '<div class="filmbox"><button type="button" class="btn gold block" data-fig="table">On your table</button></div>' : ''}<button type="button" class="filmx" aria-label="Close">\u00d7</button>`;
+  document.body.appendChild(el); holdPage(el); el.focus({ preventScroll:true });
+  let cv = el.querySelector('canvas'), V = null, view = null, gone = false, frame = 0, last = 0, turn = still ? -.5 : -.7, tilt = .2, near = 1, x = 0, y = 0, spin = 0, self = !still, file = null, link = null, wants = false; const hands = new Map(), bound = (v,a,b) => Math.max(a, Math.min(b, v));
+
+  /* ---- Drawing ---- */
+  const edge = side => parseFloat(getComputedStyle(el)[side])||0, room = () => { const H = el.clientHeight||1, flat = innerWidth>innerHeight, a = edge('paddingTop')+(flat ? 14 : 64), b = edge('paddingBottom')+(flat ? 14 : table ? 84 : 40); return [(H-a-b)/H, (b-a)/H]; };
+  let free = [1,0]; function fit(){ if(!view) return; const w = el.clientWidth, h = el.clientHeight, d = view.kind==='plain' ? 1 : Math.min(3, window.devicePixelRatio||1, Math.sqrt(36e5/(w*h||1))); cv.width = Math.max(1,Math.round(w*d)); cv.height = Math.max(1,Math.round(h*d)); free = room(); wake(); }
+  function plainly(){ const c = document.createElement('canvas'); c.setAttribute('aria-hidden','true'); cv.replaceWith(c); cv = c; view = figureView(cv, V, true); }   // no graphics chip, or it was taken away and doesn't come back
+  const draw = () => view.at({ turn, tilt, near, x, y, room:free });
+  function step(t){ frame = 0; if(gone || !view) return; const ms = Math.min(50, t-last); last = t; if(self) turn += ms/FIGSHOW.turn*Math.PI*2; else if(!hands.size && spin){ turn += spin*ms; spin *= Math.exp(-ms/260); if(Math.abs(spin)<.00004) spin = 0; } draw(); if(self || spin && !hands.size) frame = requestAnimationFrame(step); }
+  function wake(){ if(!frame && !gone && view){ last = performance.now(); frame = requestAnimationFrame(step); } }
+
+  /* ---- Hands ---- */
+  const closer = by => { near = bound(near*by, 1, 3.2); const m = (near-1)*.45; x = bound(x, -m, m); y = bound(y, -m, m); }, mid = () => { const L = [...hands.values()]; return { x:L.reduce((n,p)=>n+p.x,0)/L.length, y:L.reduce((n,p)=>n+p.y,0)/L.length, d:L.length>1 ? Math.hypot(L[0].x-L[1].x, L[0].y-L[1].y) : 0 }; };
+  let from = null; const stage = el.querySelector('.figstage');
+  stage.addEventListener('pointerdown', e=>{ if(hands.size>1 || e.button) return; self = false; spin = 0; hands.set(e.pointerId, { x:e.clientX, y:e.clientY }); try{ stage.setPointerCapture(e.pointerId); }catch(_){} from = { ...mid(), t:performance.now() }; });
+  stage.addEventListener('pointermove', e=>{ const p = hands.get(e.pointerId); if(!p) return; p.x = e.clientX; p.y = e.clientY; const m = mid(), dx = m.x-from.x, dy = m.y-from.y, t = performance.now(), size = Math.min(innerWidth, innerHeight), H = innerHeight/2;
+    if(hands.size>1){ x += dx/H; y -= dy/H; closer(from.d ? m.d/from.d : 1); } else { turn += dx/size*3.6; tilt = bound(tilt+dy/size*1.9, -.12, 1.25); const v = dx/size*3.6/Math.max(8, t-from.t); spin = still ? 0 : spin*.6+v*.4; } from = { ...m, t }; wake(); });
+  const off = e => { if(!hands.delete(e.pointerId)) return; if(hands.size) from = { ...mid(), t:performance.now() }; else if(performance.now()-from.t>80) spin = 0; wake(); }; for(const k of ['pointerup','pointercancel']) stage.addEventListener(k, off);
+  stage.addEventListener('wheel', e=>{ self = false; closer(Math.exp(-e.deltaY*.002)); wake(); }, { passive:true });
+  el.addEventListener('keydown', e=>{ const k = { ArrowLeft:[-.2,0], ArrowRight:[.2,0], ArrowUp:[0,-.12], ArrowDown:[0,.12] }[e.key]; if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(k){ e.preventDefault(); self = false; spin = 0; turn += k[0]; tilt = bound(tilt+k[1], -.12, 1.25); wake(); } else if(e.key==='+' || e.key==='-'){ self = false; closer(e.key==='+' ? 1.2 : 1/1.2); wake(); } });
+
+  /* ---- The table ---- */
+  const put = () => { if(!file){ wants = true; const b = el.querySelector('[data-fig]'); if(b){ b.disabled = true; b.textContent = 'One moment'; } return; } link.click(); };
+  function ready(bytes){ file = URL.createObjectURL(new Blob([bytes], { type:FIGFILE.TYPE })); link = document.createElement('a'); link.rel = 'ar'; link.href = file; link.download = 'companion.usdz'; link.hidden = true; link.appendChild(new Image()); el.appendChild(link); const b = el.querySelector('[data-fig]'); b.disabled = false; b.textContent = 'On your table'; if(wants) put(); }
+
+  function close(){ if(gone) return; gone = true; cancelAnimationFrame(frame); removeEventListener('resize', fit); if(view) view.free(); if(file) letGoLater(file); el.remove(); cv.width = cv.height = 1; view = V = null; hands.clear(); FIGSHOW.now = null; if(was && was.isConnected) was.focus({ preventScroll:true }); nextCelebration(); }   // the file stays a minute longer, in case the viewer is still reading it
+  el.addEventListener('click', e=>{ if(e.target.closest('.filmx')) close(); else if(e.target.closest('[data-fig]')) put(); }); addEventListener('resize', fit);
+  FIGSHOW.now = { el, close, get view(){ return view; }, get frame(){ return frame; }, get gone(){ return gone; }, get at(){ return { turn, tilt, near, x, y, self, spin }; }, get link(){ return link; }, get file(){ return file; } };
+  (async()=>{ const over = () => gone; try{ V = await FIG3D.make(who.sprite, who.look, over); if(!V) return; const S = await FIG3D.inPauses(figureStand(V), over); if(!S) return; V.stand = S; if(!(V.parts = await FIG3D.inPauses(figureParts(V), over))) return; view = figureView(cv, V); if(!view) plainly(); else cv.addEventListener('webglcontextlost', ()=>setTimeout(()=>{ if(!gone && view && view.lost){ view.free(); plainly(); fit(); } }, 1500)); fit(); el.classList.add('on');
+      if(table){ const F = await FIGFILE.make(V, FIGFILE.TALL, over); if(F && !gone) ready(F.bytes); } }catch(e){ if(!gone && !view) close(); else if(!gone && table && !file){ const b = el.querySelector('.filmbox'); if(b) b.remove(); } console.error(e); } })();
+}
+/* ============ Figures: a companion as a real thing with a front, sides and a back ============ */
+// A companion is drawn from shapes that have a depth (19-companion-models). Here those shapes are filled with small blocks, one for each pixel and just as deep, so the figure seen from the front is the picture in the app, pixel for pixel.
+// FIG3D.make(name, look, stop) works one out in short pauses and gives { N, D, col, colors, lit, quads, lo, hi }: the blocks (0 is air), the colour of each, which colours glow, and the outside as flat faces. stop() true: nobody waits for it any more.
+// x runs to the right, y down and z towards you, all in blocks. The viewer is in 48-figure-show.js, the file for the iPhone in 48-figure-file.js.
+const FIG3D = (()=>{
+  const REST = 8;   // milliseconds of work before the page gets its turn
+  const { max, min, abs, sqrt, floor, ceil, round, hypot } = Math, clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+  const BEND = x => { const d = max(0, abs(x-50)-10); return d*d*.011+d*.1; };   // wings and tails behind the body sweep back instead of standing flat like a fan
+
+  // A colour as the app writes it, hsl(h s% l%), as #rrggbb.
+  const hex = c => { if(c[0]==='#') return c; const [h,s,l] = c.match(/[\d.]+/g).map(Number), a = s/100*min(l,100-l)/100; return '#'+[0,8,4].map(n=>{ const k = (n+h/30)%12; return round(255*(l/100-a*max(-1,min(k-3,9-k,1)))).toString(16).padStart(2,'0'); }).join(''); };
+
+  // Which part of the companion each block belongs to, and which way it faces there.
+  function* blocks(name, look){
+    const F = modelFrame(name, 0), M = MODELS[name].f(0), N = F.N, NN = N*N, fit = MODELS[name].fit||1, ox = 50-50*fit, oy = 96-96*fit, u = 100*fit/N, parts = figureShapes(name, M.parts), marks = M.decals||[], glow = M.glow||{}, ink = modelInk(name, look, F);
+    // The part an eye sits on is a face: what is painted on it stays in front.
+    const eyes = M.eyes||[], aside = eyes.length===1 && abs(eyes[0].x-50)>8, face = new Set(); if(!aside) for(const e of eyes) for(const p of parts) if(p.tag && p.k===0 && ((e.x-p.x)/p.rx)**2+((e.y-p.y)/p.ry)**2<1.8) face.add(p.tag);   // aside: it stands sideways, with an eye on each side of its head
+    // Some are built of flat shapes only (the stone golem, the one of books). Those get a body.
+    let flats = 0, rounds = 0; for(const p of parts){ const a = (p.box[2]-p.box[0])*(p.box[3]-p.box[1]); if(p.k===2) flats += p.z<-3 ? 0 : a*.7; else rounds += a*(p.k===1 ? .3 : .78); } const stout = flats>rounds*2, wide = p => p.k===2 && p.z>-4 && p.box[0]<44 && p.box[2]>56 && p.box[3]-p.box[1]>12;   // wide: a robe, a crown
+    let z0 = 1e9, z1 = -1e9; for(const p of parts){ const r = p.k===0 ? p.rz : p.k===1 ? p.R+(p.Z ? 8 : 0) : p.deep || (p.hoop ? p.hoop[2]+2 : 11), b = p.z<2 && !p.Z ? max(BEND(p.box[0]), BEND(p.box[2])) : 0; z0 = min(z0, (p.Z ? min(...p.Z) : p.z)-b-r-u); z1 = max(z1, (p.Z ? max(...p.Z) : p.z)+r+u); }
+    const D = ceil((z1-z0)/u)+1, S = NN*D, near = new Float32Array(S).fill(9), who = new Uint8Array(S), nx = new Int8Array(S), ny = new Int8Array(S), nz = new Int8Array(S), mats = [''], letter = m => { let k = mats.indexOf(m); if(k<0) k = mats.push(m)-1; return k; };
+    yield;
+    for(const p of parts){ const B = p.box, i0 = max(0,floor((B[0]-ox)/u)), i1 = min(N-1,ceil((B[2]-ox)/u)), j0 = max(0,floor((B[1]-oy)/u)), j1 = min(N-1,ceil((B[3]-oy)/u)), here = p.tag ? marks.filter(d=>d.on===p.tag) : [];
+      for(let j=j0;j<=j1;j++){ for(let i=i0;i<=i1;i++){ const x = (i+.5)*u+ox, y = (j+.5)*u+oy; let half = 0, flat = 0, hx = 0, hy = 0, t = 0, mid = p.z, bore = 0;   // half: how deep the shape is here, on both sides of mid, and bore how much of that is hollow. flat: how far out from its middle, 0 to 1
+        if(p.k===0){ const dx = x-p.x, dy = y-p.y, a = (dx*p.c+dy*p.s)/p.rx, b = (-dx*p.s+dy*p.c)/p.ry, q = a*a+b*b; if(q>=1) continue; flat = q; half = p.rz*sqrt(1-q); hx = a/p.rx*p.c-b/p.ry*p.s; hy = a/p.rx*p.s+b/p.ry*p.c; }
+        else if(p.k===1){ let best = 1; const L = p.P.length-1; for(let s=0;s<L;s++){ const A = p.P[s], C = p.P[s+1], vx = C[0]-A[0], vy = C[1]-A[1], g = clamp(((x-A[0])*vx+(y-A[1])*vy)/(vx*vx+vy*vy||1),0,1), dx = x-A[0]-vx*g, dy = y-A[1]-vy*g, dd = dx*dx+dy*dy; if(dd>p.R2+u*u) continue; const e = (s+g)/L, r = max(p.rr(e), u*.55), d = sqrt(dd)/r; if(d<best){ best = d; t = e; hx = dx/r; hy = dy/r; half = r; if(p.Z){ mid = p.Z[s]+(p.Z[s+1]-p.Z[s])*g; bore = min(8, abs(p.Z[s+1]-p.Z[s])/(hypot(vx,vy)||1)*u*.6); } } } if(!half) continue; flat = best*best; half = half*sqrt(1-flat)+bore; bore = 0; }
+        else { const Q = p.pts, n = Q.length; let inside = false, dm = 1e9, ex = 0, ey = 0; for(let a=0,b=n-1;a<n;b=a++) if((Q[b][1]>y)!==(Q[a][1]>y) && x<(Q[a][0]-Q[b][0])*(y-Q[b][1])/(Q[a][1]-Q[b][1])+Q[b][0]) inside = !inside; if(!inside) continue;
+          for(let a=0,b=n-1;a<n;b=a++){ const vx = Q[a][0]-Q[b][0], vy = Q[a][1]-Q[b][1], g = clamp(((x-Q[b][0])*vx+(y-Q[b][1])*vy)/(vx*vx+vy*vy||1),0,1), dx = Q[b][0]+vx*g-x, dy = Q[b][1]+vy*g-y, d = hypot(dx,dy); if(d<dm){ dm = d; ex = dx; ey = dy; } } const b = max(0,1-dm/p.bev); half = u*(.6+(1-b)*.9); if(stout && p.z>=-3 || wide(p)) half = max(half, 10*sqrt(1-(1-min(dm/10,1))**2)); if(p.deep) half = p.deep*(1-.45*max(0,1-dm/p.edge)**2); if(p.hoop){ const [cx,rx,rz] = p.hoop; half = max(u*1.2, rz*sqrt(max(0,1-((x-cx)/rx)**2))); bore = half-u*2.4; } hx = ex/(dm||1)*b*.75+p.tilt[0]; hy = ey/(dm||1)*b*.75+p.tilt[1]; flat = b*b*.5; }
+        half = max(half, u*.51); const zc = mid-(p.z<2 && !wide(p) && !p.Z && !p.deep && !p.hoop ? BEND(x) : 0), base = typeof p.m==='function' ? p.m(t) : p.m; let worn = base; for(const d of here) if(d.test(x,y)) worn = d.m; const front = letter(worn), back = stout || p.only || face.has(p.tag) ? letter(base) : front;
+        for(let k=max(0,floor((zc-half-z0)/u)); k<=min(D-1,floor((zc+half-z0)/u)); k++){ const dz = (k+.5)*u+z0-zc; if(abs(dz)>half || abs(dz)<bore) continue; const a = k*NN+j*N+i, out = flat+(1-flat)*(dz/half)**2; if(near[a]<=8 && near[a]>out) continue;
+          near[a] = out; who[a] = dz<half*(p.only||-.3) ? back : front; const w = p.k===0 ? dz/(p.rz*p.rz) : p.k===1 ? dz/half*sqrt(1-flat) : dz<0 ? -.7 : .7, L = 100/(hypot(hx,hy,w)||1); nx[a] = hx*L; ny[a] = hy*L; nz[a] = w*L; } }
+        yield; } }
+    // The picture in the app has the last word on the outline: no block outside it, and none missing inside.
+    const pix = new Array(NN).fill(null); for(const [i,j,m,t] of F.out) if(t>=0) pix[j*N+i] = [m,t]; const front = new Int16Array(NN).fill(-1);
+    for(let c=0;c<NN;c++) if(!pix[c]) for(let k=0;k<D;k++) near[k*NN+c] = 9;
+    yield* settle(near, [who,nx,ny,nz], N, D);
+    for(let c=0;c<NN;c++){ if(!pix[c]) continue; let last = -1; for(let k=0;k<D;k++) if(near[k*NN+c]<=8){ if(last>=0 && k-last>1 && k-last<7) for(let q=last+1;q<k;q++){ const a = q*NN+c, b = (q-last<k-q ? last : k)*NN+c; near[a] = near[b]; who[a] = who[b]; nx[a] = nx[b]; ny[a] = ny[b]; nz[a] = nz[b]; } last = k; } front[c] = last; }   // what floats just before the body is joined to it
+    yield;
+    for(let c=0;c<NN;c++) if(pix[c] && front[c]<0){ const i = c%N, L = []; for(const [x,y] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){ const d = c+y*N+x; if(i+x>=0 && i+x<N && d>=0 && d<NN && front[d]>=0) L.push(front[d]); } const k = L.length ? L[0] : clamp(round(F.relief.map[c]-z0/u),0,D-1), a = k*NN+c; near[a] = 1; who[a] = letter(pix[c][0]); nz[a] = 100; front[c] = k; }
+    // Colours: the front is the picture itself. The rest is shaded the same way, as if you had walked round it with the light.
+    const colors = [''], ids = {}, lit = new Set(), colour = (c, shine) => { const key = c+(shine ? '*' : ''); if(!ids[key]){ ids[key] = colors.push(hex(c))-1; if(shine) lit.add(ids[key]); } return ids[key]; }, col = new Uint16Array(S);
+    for(let k=0;k<D;k++){ for(let c=0;c<NN;c++){ const a = k*NN+c; if(near[a]>8) continue; const m = mats[who[a]], X = nx[a]/100, Y = ny[a]/100, Z = nz[a]/100; let l = .2+.72*max(0, X*MOD_LIGHT[0]*clamp(Z*3,-1,1)+Y*MOD_LIGHT[1]+abs(Z)*MOD_LIGHT[2])-.07*Y; if(glow[m]) l = max(l, glow[m]);
+        col[a] = colour(ink(m, clamp(floor(l*MOD_TONES), 0, MOD_TONES-1)), glow[m]); } yield; }
+    for(let c=0;c<NN;c++) if(pix[c]) col[front[c]*NN+c] = colour(ink(pix[c][0], pix[c][1]), glow[pix[c][0]]);
+    const under = new Map(), open = F.open.filter(([i,j])=>i>=0 && j>=0 && i<N && j<N && front[j*N+i]>=0), eyeOn = (a, c) => { if(aside) under.set(a, col[a]); col[a] = colour(c); }; for(const [i,j,c] of open) eyeOn(front[j*N+i]*NN+j*N+i, c);
+    // Whoever stands sideways has the same eye on the other side: on the head itself, not on a wing or a mane that hangs before it, and up to two blocks nearer to the nose, or it would peep out as a black edge from behind. solid: for a head without a round shape to go by, where the whole column has to be one piece. The hedgehog's other eye would sit on its spines.
+    if(aside && name!=='hedgehog') for(const [near,solid] of [[2,0],[1,0],[0,0],[1,1],[0,1]]){ const far = []; for(const [i0,j,c] of open){ const i = i0+(eyes[0].x>50 ? near : -near), x = (i+.5)*u+ox, y = (j+.5)*u+oy; if(i<0 || i>=N || !pix[j*N+i]) continue; let back = 1e9;
+        for(const p of parts) if(p.k===0 && p.rx*p.ry>30){ const dx = x-p.x, dy = y-p.y, q = ((dx*p.c+dy*p.s)/p.rx)**2+((-dx*p.s+dy*p.c)/p.ry)**2; if(q<1 && ((eyes[0].x-p.x)/p.rx)**2+((eyes[0].y-p.y)/p.ry)**2<1) back = min(back, p.z-(p.z<2 ? BEND(x) : 0)-p.rz*sqrt(1-q)); }
+        if(back>1e8 && !solid) continue; let k = solid ? front[j*N+i] : clamp(floor((back-z0)/u)+1, 0, D-1); while(k && col[((k-1)*N+j)*N+i]) k--; const a = (k*N+j)*N+i; if(col[a] && (solid || k*u+z0>back-4*u)) far.push([a,c]); }
+      if(far.length<open.length*(near ? .97 : .5)) continue; for(const [a,c] of far) if(a!==front[a%NN]*NN+a%NN) eyeOn(a, c); break; }
+    return { N, D, col, colors, lit, under, away:aside && eyes[0].x>50 ? -1 : 1 };   // under: what is under an eye on the side of a head. Its blocks have that color on the side that looks away from the nose, or the eye would show as a black edge from behind
+  }
+
+  // On the screen a mouth or a shine can float far before the body: nobody sees it from the front. Here it goes back to where it belongs: small things lie down on what is behind them, big ones move until they touch.
+  function* settle(near, along, N, D){
+    const NN = N*N, S = near.length, id = new Uint16Array(S), sets = []; let work = 0;
+    for(let a=0;a<S;a++) if(near[a]<=8 && !id[a]){ const L = [a], n = sets.length+1; id[a] = n; for(let q=0;q<L.length;q++){ const b = L[q], x = b%N, y = floor(b/N)%N, z = floor(b/NN); for(let k=max(0,z-1);k<=min(D-1,z+1);k++) for(let j=max(0,y-1);j<=min(N-1,y+1);j++) for(let i=max(0,x-1);i<=min(N-1,x+1);i++){ const d = k*NN+j*N+i; if(near[d]<=8 && !id[d]){ id[d] = n; L.push(d); } } if(!(++work%3000)) yield; } sets.push(L); }
+    if(sets.length<2) return; sets.sort((a,b)=>b.length-a.length); const body = new Uint8Array(S), main = sets[0]; let lo = D, hi = 0; for(const a of main){ body[a] = 1; lo = min(lo,floor(a/NN)); hi = max(hi,floor(a/NN)); }
+    for(const L of sets.slice(1)){ const cols = new Map(); for(const a of L){ const c = a%NN, k = floor(a/NN), q = cols.get(c); if(!q) cols.set(c,[k,k]); else { q[0] = min(q[0],k); q[1] = max(q[1],k); } }
+      const move = new Map(); let least = 1e9, sum = 0; cols.forEach(([a,b],c)=>{ let best = 1e9; for(let k=0;k<D;k++) if(body[k*NN+c]){ const d = k<a ? k+1-a : k>b ? k-1-b : 0; if(abs(d)<abs(best)) best = d; } if(best<1e9){ move.set(c,best); sum += best; if(abs(best)<abs(least)) least = best; } });
+      const small = cols.size<56, mid = round((lo+hi)/2), k0 = floor(L.reduce((v,a)=>v+floor(a/NN),0)/L.length), all = move.size ? (small ? round(sum/move.size) : least) : small ? clamp(k0, floor((lo+mid)/2), ceil((hi+mid)/2))-k0 : 0;
+      const by = c => small && move.has(c) ? move.get(c) : all, put = [];
+      for(const a of L){ const k = clamp(floor(a/NN)+by(a%NN),0,D-1), t = k*NN+a%NN, v = [near[a],...along.map(A=>A[a])]; near[a] = 9; put.push([t,v]); }
+      for(const [t,v] of put){ if(near[t]<=8 && body[t]) continue; near[t] = v[0]; along.forEach((A,i)=>{ A[t] = v[i+1]; }); body[t] = 1; } yield; } }
+
+  // The outside: every face of a block that air from outside can reach. few: neighbours of one colour become one face, for the file. On the screen every block keeps its own, because where a long side meets two short ones a hair of light can shine through.
+  // A face is o (its corner), du and dv (its two sides), a and s (the axis it looks along, and which way), v (its colour) and w (0 to 4: how much stands around it, for the shade in corners).
+  function* skin(V, few){
+    const { N, D, col } = V, NN = N*N, S = [N,N,D], step = [1,N,NN], air = new Uint8Array(col.length), at = (x,y,z) => x>=0 && y>=0 && z>=0 && x<N && y<N && z<D ? z*NN+y*N+x : -1, todo = [];
+    for(let z=0;z<D;z++) for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(!x || !y || !z || x===N-1 || y===N-1 || z===D-1){ const a = at(x,y,z); if(!col[a]){ air[a] = 1; todo.push(a); } }
+    let n = 0; while(todo.length){ const a = todo.pop(), x = a%N, y = floor(a/N)%N, z = floor(a/NN); for(const b of [x ? a-1 : -1, x<N-1 ? a+1 : -1, y ? a-N : -1, y<N-1 ? a+N : -1, z ? a-NN : -1, z<D-1 ? a+NN : -1]) if(b>=0 && !air[b] && !col[b]){ air[b] = 1; todo.push(b); } if(!(++n%6000)) yield; }
+    const quads = [], lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9], mask = new Uint32Array(max(N,D)*max(N,D));
+    for(let a=0;a<3;a++) for(const s of [-1,1]){ const b = (a+1)%3, c = (a+2)%3, W = S[b], H = S[c];
+      for(let q=0;q<S[a];q++){ let any = false; const p = [0,0,0]; p[a] = q;
+        for(let y=0;y<H;y++) for(let x=0;x<W;x++){ p[b] = x; p[c] = y; const here = at(p[0],p[1],p[2]), v = a===0 && s===V.away && V.under.get(here) || col[here]; let m = 0; const edge = q+s<0 || q+s>=S[a], out = here+s*step[a]; if(v && (edge || air[out])){ let w = 0; if(!few && !edge) for(let d=-1;d<=1;d++) for(let e=-1;e<=1;e++) if((d||e) && x+d>=0 && x+d<W && y+e>=0 && y+e<H && col[out+d*step[b]+e*step[c]]) w++; m = v*8+min(4,ceil(w/2)); any = true; } mask[y*W+x] = m; }
+        if(any) for(let y=0;y<H;y++) for(let x=0;x<W;){ const v = mask[y*W+x]; if(!v){ x++; continue; } let w = 1, h = 1; while(few && x+w<W && mask[y*W+x+w]===v) w++; grow: while(few && y+h<H){ for(let i=0;i<w;i++) if(mask[(y+h)*W+x+i]!==v) break grow; h++; }
+          for(let j=0;j<h;j++) mask.fill(0, (y+j)*W+x, (y+j)*W+x+w); const o = [0,0,0], du = [0,0,0], dv = [0,0,0]; o[a] = q+(s>0 ? 1 : 0); o[b] = x; o[c] = y; du[b] = w; dv[c] = h; quads.push({ o, du, dv, a, s, v:v>>3, w:v&7 }); for(let i=0;i<3;i++){ lo[i] = min(lo[i],o[i]); hi[i] = max(hi[i],o[i]+du[i]+dv[i]); } x += w; }
+        if(q%4===3) yield; } }
+    return { quads, lo, hi };
+  }
+  const corners = q => [[0,0],[1,0],[1,1],[0,1]].map(([i,j])=>q.o.map((v,a)=>v+q.du[a]*i+q.dv[a]*j));   // in turn, against the clock as seen from outside once y points up
+
+  async function inPauses(work, stop){ for(;;){ const t = performance.now(); let r; do{ r = work.next(); if(r.done) return r.value; } while(performance.now()-t<REST); await new Promise(f=>setTimeout(f)); if(stop && stop()) return null; } }
+  function* whole(name, look){ const V = yield* blocks(name, look), all = yield* skin(V), { N, D, col } = V, { lo, hi } = all, L = [1e9,1e9], H = [-1e9,-1e9];
+    for(let z=0;z<D;z++) for(let y=max(0,hi[1]-6);y<hi[1];y++) for(let x=0;x<N;x++) if(col[(z*N+y)*N+x]){ L[0] = min(L[0],x); H[0] = max(H[0],x+1); L[1] = min(L[1],z); H[1] = max(H[1],z+1); }
+    const mid = i => { const m = (lo[i]+hi[i])/2; return clamp((L[i>>1]+H[i>>1])/2, m-5, m+5); }; return { ...V, ...all, cx:mid(0), cz:mid(2) }; }   // cx, cz: between its feet, what it turns round
+  return { inPauses, skin, corners, make: (name, look, stop) => inPauses(whole(name, look||{}), stop) };
+})();
 /* ============ Watching the film of a month, and saving it as a video ============ */
 // filmShow(p) fills the screen. The title comes first, while the camp is painted in small steps and the holes are punched into the roll. As soon as the rest can be painted while it plays (inTime()), it begins, by the clock of the sound, or without sound by the clock of the phone.
 // Saving plays it once more, this time in the size of the video, and records picture and tune. The tune goes into the video even when the sound of the app is off: then only the phone stays silent.
@@ -10260,7 +10617,10 @@ const BOOK = [
       gbTable(TRIPS.map(t=>[t.name, `${t.hours} hours`, `${t.cost} ${t.cost===1 ? 'supply' : 'supplies'}, about ${t.embers} embers`, svg(t.icon)])),
       'Any trip may bring a decoration, and the longer ones sometimes an egg. After a trip without a find, the next one to the same destination is more likely to have one.'], see:['decorations','supplies'] },
     { id:'shiny-colors', name:'Shiny colors', find:'buy color recolor shiny price', say:()=>[
-      `A companion with the highest loyalty can get the colors of a shiny one for ${fmt(SHINE.cost)} embers, for good. It stays the same companion, with its name, loyalty and boss skill, and you can switch the colors off.`], see:['loyalty','embers'] } ] },
+      `A companion with the highest loyalty can get the colors of a shiny one for ${fmt(SHINE.cost)} embers, for good. It stays the same companion, with its name, loyalty and boss skill, and you can switch the colors off.`], see:['loyalty','embers'] },
+    { id:'figures', name:'3D figures', find:'figure statue model turn rotate camera room table augmented reality ar', say:()=>[
+      'The page of a companion you have found has a 3D figure of it, made of its own pixels. A finger turns it, and two fingers bring it closer.',
+      `On an iPhone that can do it, On your table hands the figure to the phone’s own viewer, which asks before it opens. The camera then shows it in front of you, about ${nw(Math.round(FIGFILE.TALL*39.37))} inches tall. Hero’s Codex never sees the camera’s picture.`], see:['finding','shiny-colors'] } ] },
 
   { id:'boss', name:'The boss', about:'Hits, party, bounties, gear', pic:()=>gearArt('bramble', 64, 2), topics:[
     { id:'boss-time', name:'A fight of seven days', find:'enemy monster win lose reward time week', say:()=>[
@@ -13849,7 +14209,7 @@ function petSheet(id){
   const got = R.pets[p.id], isComp = state.profile.pet===p.id;
   openSheet(`<div class="label" style="color:var(--gold)">${got ? (p.rare?'Shiny companion, found by luck':'Companion') : 'Not yet found'}</div><h2>${got ? esc(petTitle(p)) : '???'}</h2>
     ${got ? `<button type="button" class="petbig petpet ${p.form}" id="f-petpet" aria-label="${esc(petTitle(p))}" style="align-self:center">${petArt(p, 200)}</button>` : `<div class="petbig ${p.form}" style="align-self:center">${petArt(p, 200, true)}</div>`}
-    ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
+    ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>${figureButton(p)}` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
     ${got ? loyaltyHTML(p) + allyHTML(p) + shineHTML(p) : ''}
     ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home from the Quests page.'}</p>` : ''}
     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches dots">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}" aria-label="${label}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span></button>`).join('')}</div></div>` : ''}
@@ -14065,7 +14425,7 @@ function mayReload(v){
 }
 let touched = false, ready = '', leftAt = 0;   // ready: a newer version that is on this phone and opens next
 if(SITE) for(const ev of ['pointerdown','keydown','wheel']) addEventListener(ev, ()=>{ touched = true; }, { capture:true, passive:true });
-const idle = () => !typing() && !$('.yearbook');
+const idle = () => !typing() && !$('.yearbook') && !$('.figure');
 // Brings a newer version to this phone in the background. True once it is here and sw.js has accepted it.
 async function fetchUpdate(v){
   const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if(!r) return true;   // nothing saved on this device: reloading asks the site anyway
@@ -14147,6 +14507,7 @@ document.addEventListener('click', e=>{
   else if(a==='displays') displaySheet();
   else if(a==='recap') openRecap(id);
   else if(a==='film') filmShow(id);
+  else if(a==='figure') figureShow(id);
   else if(a==='feat') featSheet(id);
   else if(a==='feat-open') openChest();
   else if(a==='decorate') decorateSheet();
@@ -14224,6 +14585,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+window.__HL = { FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
 })();
 </script>

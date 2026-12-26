@@ -1,0 +1,7 @@
+/* A companion as a figure (48-figure-show.js): the whole screen, with light falling on the middle of a dark room */
+.film.figure{background:radial-gradient(ellipse 75% 52% at 46% 46%,#5a4335 0,#3a2a22 42%,#1d1310 78%,#150d0b 100%)}
+.figstage{position:absolute;inset:0;touch-action:none;cursor:grab}.figstage:active{cursor:grabbing}
+.figstage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease}.figure.on .figstage canvas{opacity:1}
+.figname{position:absolute;left:calc(env(safe-area-inset-left,0px) + 56px);right:calc(env(safe-area-inset-right,0px) + 56px);top:calc(env(safe-area-inset-top,0px) + 16px);margin:0;font-size:20px;line-height:1.15;text-align:center;text-wrap:balance;text-shadow:0 2px 0 #150d0b;pointer-events:none}
+@media (orientation:landscape) and (max-height:560px){.figname{right:auto;max-width:28vw;left:calc(env(safe-area-inset-left,0px) + 18px);text-align:left}}
+@media (prefers-reduced-motion:reduce){.figstage canvas{transition:none}}
