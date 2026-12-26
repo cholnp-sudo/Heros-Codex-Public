@@ -41,14 +41,14 @@ const Camp = (()=>{
   // owner: the line on which the thing at this pixel of the backdrop stands (0: open ground). turned: which way it faces. feet: what throws a shadow. oldPics: shown until the new ones are painted.
   const FIRELIGHT = [255,146,58], MOONLIGHT = [132,166,255], NIGHT = [14,17,54], NIGHTFALL = [30,36,80], TONE = Array.from({ length:9 }, (_,i)=>1.02*(i/8)**1.15); let owner = null, turned = null, feet = [], litPics = [], oldPics = [], litKey = '', fireLv = 1, flareAt = -1e9, moonAt = null, litMemo = {};
   // It comes up softly at dusk: power() starts at nothing, and soft() is how far it has taken the place of the evening look (0 to 1).
-  const lit = () => dark>.2 && R.camp.lit, soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.6))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
+  const lit = () => dark>.2 && R.camp.lit, soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
   function claim(B, x, y){
     if(!B.turn){ const lo = {}, hi = {}; for(const [dx,dy] of B.px){ lo[dy] = Math.min(dx, lo[dy]==null ? 99 : lo[dy]); hi[dy] = Math.max(dx, hi[dy]==null ? -99 : hi[dy]); } B.turn = B.px.map(([dx,dy])=>hi[dy]>lo[dy] ? Math.round(((dx-lo[dy])/(hi[dy]-lo[dy])*2-1)*90) : 0); }
     B.px.forEach(([dx,dy],i)=>{ const X = x+dx, Y = y+dy; if(X>=0 && X<W && Y>=0 && Y<H){ owner[Y*W+X] = y; turned[Y*W+X] = B.turn[i]; } }); if(Math.abs(x-ax('fire'))>6) footOf(B, x, y); }
   function footOf(B, x, y){ if(!B.foot){ const xs = B.px.map(p=>p[0]), ys = B.px.map(p=>p[1]); B.foot = { l:Math.min(...xs), r:Math.max(...xs), h:-Math.min(...ys) }; } feet.push({ x:x+(B.foot.l+B.foot.r)/2, y:y-1, hw:(B.foot.r-B.foot.l)/2*.82, h:B.foot.h }); }
   // The flame at strength k: side() is what reaches a point of something standing (nx: which way it faces, foot: its line), warm() paints that much light on a pixel, in eight dithered steps.
   function flame(k){
-    const fx = fireX(k), fy = ay('fire'), h = fireH(k), P = power()*SWELL[k]*1.26, R2 = (46+68*ratio)**2, n1 = 1-.7*dark, n2 = .22*dark, D = Light.DITH;
+    const fx = fireX(k), fy = ay('fire'), h = fireH(k), P = power()*SWELL[k]*1.12, R2 = (44+26*ratio)**2, n1 = 1-.7*dark, n2 = .22*dark, D = Light.DITH;
     return { fx, fy, h, P, R2, side(x, y, nx, foot){ const dx = fx-x, dy = fy-h-y, dz = (fy-foot)*2.1+7, d2 = dx*dx+dy*dy+dz*dz; return Math.max(0,(nx*dx-.1*dy+Math.sqrt(1-nx*nx)*dz)/Math.sqrt(d2))*P/(1+d2/R2); },
       warm(A, a, v, x, y){ const s = Math.min(8, Math.floor(v*8+.5+D[(y&3)*4+(x&3)]*.44)); if(s<1) return; const G = TONE[s]/255; for(let j=0;j<3;j++) A[a+j] = Math.min(255, A[a+j]+Math.max(0,Math.min(255,(A[a+j]-NIGHTFALL[j]*n2)/(1-n2)/n1))*G*FIRELIGHT[j]); } }; }
   // The backdrop in firelight, in five strengths, each painted once: the flicker only picks one. The flame stands a little differently in each, so the shadows sway.
@@ -57,7 +57,7 @@ const Camp = (()=>{
     const all = feet.concat({ x:ax('you'), y:ay('you')-1, hw:10, h:44 }, pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
     for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const p = y*W+x, a = p*4; if(A[a+3]<120) continue; const foot = owner[p]; let v;
       if(foot) v = F.side(x, y, turned[p]/100, foot); else if(y<back) v = F.side(x, y, 0, back)*1.15;
-      else { const dx = fx-x, dz = (fy-y)*2.1, g2 = dx*dx+dz*dz, up = h+12; v = (up*up/(g2+up*up))**.36*P/(1+g2/R2); if(g2>60) for(const f of all){ const cx = f.x-x, cz = (f.y-y)*2.1, u = (cx*dx+cz*dz)/g2; if(u<=.03 || u>=.97) continue; const side = Math.abs(cx*dz-cz*dx)/Math.sqrt(g2); if(side<f.hw && h*u<f.h*(1-(side/f.hw)**2*.6)){ v *= .12; break; } } }
+      else { const dx = fx-x, dz = (fy-y)*2.1, g2 = dx*dx+dz*dz, up = h+12; v = (up*up/(g2+up*up))**.55*P/(1+g2/R2); if(g2>60) for(const f of all){ const cx = f.x-x, cz = (f.y-y)*2.1, u = (cx*dx+cz*dz)/g2; if(u<=.03 || u>=.97) continue; const side = Math.abs(cx*dz-cz*dx)/Math.sqrt(g2); if(side<f.hw && h*u<f.h*(1-(side/f.hw)**2*.6)){ v *= .12; break; } } }
       F.warm(A, a, v, x, y); }
     q.putImageData(I,0,0); litPics[k] = c; return c; }
   // When the fire grows or something new throws a shadow, the pictures are painted again, one at a time.
@@ -175,7 +175,7 @@ const Camp = (()=>{
   function drawBoss(t, s, moving){
     if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, fi = ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0), F = bossStep(fi), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
     const o = moving ? addPose(bossIdle(boss.move, s, R.boss.left<R.boss.hp*.3, true), tap, hurt ? hurtPose(dt, hitLen>520) : {}) : {}, put = img => drawPose(g, img, x, y, boss.maxY+1, o);
-    if(lit()){ const L = lightsFor(x+1+(o.x||0), y+1-(o.y||0), 40, 112+50*ratio, 1.85); if(hurt) L.push({ x:BN*.42, y:BN*.42, z:34, r:60, c:[255,226,176], s:(hitLen>520 ? 3.2 : 2.2)*Math.exp(-dt/130) }); put(Light.paint(boss.lit, fi, L, Math.round((.08+veil(.3,.16))*50)/50, NIGHT)); } else { put(F.base); put(F.shine); } if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130 && !lit()){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
+    if(lit()){ const L = lightsFor(x+1+(o.x||0), y+1-(o.y||0), 40, 104+20*ratio, 1.6); if(hurt) L.push({ x:BN*.42, y:BN*.42, z:34, r:60, c:[255,226,176], s:(hitLen>520 ? 3.2 : 2.2)*Math.exp(-dt/130) }); put(Light.paint(boss.lit, fi, L, Math.round((.08+veil(.3,.16))*50)/50, NIGHT)); } else { put(F.base); put(F.shine); } if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130 && !lit()){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
   }
   // Decorations that move. Each step is painted the first time it is needed, and again when the light changes.
   function drawMovers(t, moving){
@@ -230,13 +230,13 @@ const Camp = (()=>{
       if(o.alpha!==0) oval(mid, ground, 16-Math.max(0,up)*.4, 2.2, '#000', .32);
       if(pet.glow) [18,13,8].forEach(r=>oval(mid, y1-up+half+1, r, r*.9, pet.glow, .1*(o.alpha==null ? 1 : o.alpha)));
       const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = asleep || o.shut || moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
-      const pi = ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0), P = petFrame(pi), put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()) put(Light.paint(pet.lit, pi, lightsFor(px0+1+(o.x||0), y1+1-up, 15, 70+50*ratio, 2), veil(.34,.2), NIGHT)); else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
+      const pi = ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0), P = petFrame(pi), put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()) put(Light.paint(pet.lit, pi, lightsFor(px0+1+(o.x||0), y1+1-up, 15, 64+26*ratio, 1.8), veil(.34,.2), NIGHT)); else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
       const dab = (x,y,c,a=1,w=1,h=1) => { if(a<=0) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),w,h); g.globalAlpha = 1; }; if(q<1) reactBits(dab, mood, q, hopBig, px0+half, ground, ALLY_SHOT[allyKind(state.profile.pet||'')]); else if(asleep) drawZ(dab, px0+half+9, y1+8, moving ? s : 1);
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1+(o.x||0),y1+y+1-up,'#fff6b0',a); });
     }
     // you
     { const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0), F = youFrame(yi), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
-      oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()) put(Light.paint(you.lit, yi, lightsFor(X-n/2+1, Y-you.maxY-1-(hop.y||0), 15, 70+50*ratio, 2), veil(.34,.2), NIGHT)); else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
+      oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()) put(Light.paint(you.lit, yi, lightsFor(X-n/2+1, Y-you.maxY-1-(hop.y||0), 15, 64+26*ratio, 1.8), veil(.34,.2), NIGHT)); else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
     // the companion's attack, on its way to the boss
     shots = shots.filter(o=>t < o.at+SHOT);
     for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const x0 = ax('pet')+10+petOff, y0 = ay('pet')-26-petUp, at = v => [x0+(bossX()-x0)*v, y0+(HOR-32-y0)*v];
