@@ -273,3 +273,10 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .wkgems{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 2px}.wkgems i{width:8px;height:8px;transform:rotate(45deg);border:1px solid rgba(var(--abr),.7);background:var(--inset)}.wkgems i.on{background:rgb(var(--abr))}.wkgems.met i{background:var(--gold);border-color:var(--gold-hi)}.wkgems b{margin-left:2px;font-size:12px;color:var(--gold)}
 /* A pop-up that takes the place of another one doesn't darken the page again, and one that draws itself again stays still. */
 .backdrop.over,.backdrop.again>.sheet{animation:none}
+/* The left part of a quest's row opens its page: a button over the icon and the words. Its place in the grid is what it is measured from. */
+.qopen{position:absolute;grid-area:1/1/2/3;inset:-8px -6px -8px -12px;z-index:1;border-radius:2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.qopen:active{background:rgba(var(--abr),.1)}.quest .tiered>.qopen{bottom:-4px}.quest .logtag{position:relative;z-index:2}
+.toast>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.toast .linkbtn{pointer-events:auto;min-width:44px;min-height:44px}
+.removes small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}.removes .sigil{--abr:217,173,85}#f-del b,#f-del .sigil{color:#ff8d7b}.removes .vm{flex:1;min-width:0}
+.sheet .qwhat{margin:-6px 0 0}.sheet>.qgrid{flex:none}.pageturn.fresh{justify-content:center}.pageturn.fresh .iconbtn{display:none}
+/* A name without a single space stays inside its row and its pop-up */
+.quest .qname,.sheet>h2{overflow-wrap:anywhere}

@@ -25,21 +25,34 @@ function toNextStep(t, k){ const have = minutesOf(t, k); if(t.type==='timed') re
 // How long a quest takes, if its name says so: "10 minutes", "for an hour", "ten minutes".
 const NUMBER_WORDS = { a:1, an:1, one:1, two:2, three:3, four:4, five:5, ten:10, fifteen:15, twenty:20, thirty:30, forty:40 };
 function namedMinutes(name){ const m = /(\d+|\b(?:an?|one|two|three|four|five|ten|fifteen|twenty|thirty|forty))[\s-]*(min(?:ute)?s?|hours?)\b/i.exec(name||''); if(!m) return 0; const n = (+m[1] || NUMBER_WORDS[m[1].toLowerCase()] || 0)*(/^h/i.test(m[2]) ? 60 : 1)/(/half an hour/i.test(name) ? 2 : 1); return n<=SIT.most ? n : 0; }
-// The length to start with: what is missing to the next step, or what the name says. A shorter one you took last time comes first, and for a quest without minutes any you took.
-function sitLength(t, k){ const last = t ? state.sit.last[t.id] : 0, need = t && inMinutes(t) ? toNextStep(t, k) : 0; return Math.min(SIT.most, Math.ceil(need ? Math.min(need, last||need) : last || (t && namedMinutes(t.name)) || SIT.usual)); }
-// Today's quests that aren't finished: those in minutes first, then daily, weekly and side quests.
+// The length to start with. In minutes: what is missing to the next step, or the shorter one you took last time. Any other quest: what its name says, then the one you took last, then what its kind usually takes.
+function sitLength(t, k){ const last = t ? state.sit.last[t.id] : 0, need = t && inMinutes(t) ? toNextStep(t, k) : 0; return Math.min(SIT.most, Math.ceil(need ? Math.min(need, last||need) : t && namedMinutes(t.name) || last || t && (stillKind(t)||[])[0] || SIT.usual)); }
+// Today's quests that aren't finished: those in minutes first, then those with the flame, then the rest; in each daily, weekly and side quests.
 function canSit(t, k){ const n = (state.log[k]||{})[t.id] || 0; return !t.deleted && isActive(t,k) && n<(t.type==='once' ? 1 : t.type==='timed' ? t.target||t.unit : topTier(t)) && !!(isSide(t) ? !t.retired && (t.repeat || !R.sideDone[t.id]) : isWeekly(t) ? n || weekTimes(t,k)<perWeek(t) : dueOn(t,k)); }
 function sitQuests(k){
   const rank = t => isSide(t) ? 2 : isWeekly(t) ? 1 : 0, L = state.tasks.map(t=>shownAt(t,k)).filter(t=>canSit(t,k));
-  return L.map((t,i)=>[t, (inMinutes(t) ? 0 : 10)+rank(t), i]).sort((a,b)=>a[1]-b[1] || a[2]-b[2]).map(x=>x[0]); }
+  return L.map((t,i)=>[t, (inMinutes(t) ? 0 : byFire(t) ? 10 : 20)+rank(t), i]).sort((a,b)=>a[1]-b[1] || a[2]-b[2]).map(x=>x[0]); }
 // The quest you sit with, as it was that day. Nothing when there is none, or when it was deleted, retired or finished for good meanwhile.
 function sitQuest(){ const S = state.sit, k = sitDay(), t = S.id && state.tasks.find(x=>x.id===S.id); if(!t || t.deleted || !isActive(t,k) || isSide(t) && !t.repeat && R.sideDone[t.id] && R.sideDone[t.id]!==k) return null; return cfgAt(t,k); }
 // Whether the minutes themselves go into it, so that getting up early keeps them too.
 const takesMinutes = t => !!t && (inMinutes(t) || t.type==='once' && unitOf(t)==='min' && (state.log[sitDay()]||{})[t.id]>0);
 
+/* ---- Which quests get the flame ---- */
+// Those counted in minutes, and those done sitting still, told by their name: [the length to start with, the words]. The first line that fits counts. fire on a quest is the switch in its form, true or false once someone used it. It says nothing about past days, so it isn't in PAST (34).
+const STILL_KINDS = [
+  [10, /\bmeditat(e|es|ing|ions?)\b|\bbreath(e|ing|work)\b|\bmindfulness\b|\b(in|of) silence\b|\bsit (still|quietly)\b|\bpray(er|ers|ing)?\b|\brosary\b|\bdevotions?\b/i],
+  [10, /\bjournal(ing|s)?\b|\bdiary\b|\breflect(ion|ing)?\b|\blook back on (the|my|your) (day|week|month|year)\b|\bgo over (the|my|your) notes\b|\bquiz (myself|yourself)\b|\bflash ?cards?\b|\bduolingo\b|\bmorning pages\b|\bpoems?\b/i],
+  [25, /\bstud(y|ying)\b|\bhomework\b|\brevis(e|ion)\b|\bessay\b|\bthesis\b|\bdeep work\b|\bwork on\b|\bcod(e|ing) (for|practice)\b|\bcoding\b/i],
+  [15, /\bread(ing)?\b|\bbible\b|\bwrit(e|ing)\b|\bedit(ing)?\b|\bpractic(e|ing)\b|\bpractise\b|\blanguages?\b|\blessons?\b|\b(online|a) course\b|\btutorial\b|\bpuzzles?\b|\bcrosswords?\b|\bsudoku\b|\bplan (the|my|your) (day|week|month)\b|\bplan the next\b/i],
+  [15, /\bdraw(ing)?\b|\bsketch(ing)?\b|\bdoodl(e|ing)\b|\bcalligraphy\b|\bcolou?ring\b|\bpaint(ing)?\b|\bknit(ting)?\b|\bcrochet(ing)?\b|\bsew(ing)?\b|\bembroider(y|ing)?\b|\bwith (your|my) hands\b|\binstrument\b|\b(piano|guitar|violin|cello|flute|ukulele)\b|\bwind down\b/i]];
+// Never by its name: what takes a moment, what is done on the move or away from the phone, and what one sitting can't finish.
+const NOT_STILL = /\bwrite down\b|\bwrite off\b|\b(a|the|my) che(ck|que)s?\b|\blist\b|\bphrase\b|\bwatch\b|\b(walk|run|running|hik|hike|rid|ride|swim|swimming|workout|sport|danc|dance|driv|drive|park|jog|jogging|climb|serv|serve|shoot|stretch|squat|kick|throw|skat|skate|ski|skii|surf|clean)(s|es|ed|ing)?\b|\b(gym|balance|soccer|football|basketball|baseball|softball|volleyball|hockey|tennis|golf|yoga|karate|judo|boxing|(skate|snow|surf)board(ing)?|(hand|head)stands?|(pull|push|sit|chin)[ -]?ups?|abs|posture|planks?|drills?|cpr|blood pressure|labels)\b|\b(paint|draw|read|work on|edit|sew) ((the|a|an|my|our|your) )?(wall|fence|house|room|door|car|garden|yard|shed|deck|porch|garage|kitchen|bath|bathroom|bedroom|hall|ceiling|curtain|nail|meter|bike|boat|truck|lawn|roof)s?\b|\b(finish|fill)\b|\bby heart\b/i;
+function stillKind(t){ const n = String(t.name||''); return t.oneOf==='exercise' || NOT_STILL.test(n) || isSide(t) && !t.repeat && sizeOf(t)==='big' ? null : STILL_KINDS.find(x=>x[1].test(n)) || null; }
+const byFire = t => typeof t.fire==='boolean' ? t.fire : unitOf(t)==='min' || !!stillKind(t);
+
 /* ---- Choosing ---- */
-// The flame on the row of a quest in minutes, today and until it is finished.
-const sitButton = (t, k) => k===todayKey() && k===R.today && unitOf(t)==='min' && canSit(t,k) ? `<button class="iconbtn sitbtn" data-act="sit" data-id="${esc(t.id)}" aria-label="${esc(t.name)}: sit by the fire">${svg('flame')}</button>` : '';
+// The campfire (its own icon, so nobody takes it for the flame of a streak) on the row of a quest, today and until it is finished.
+const sitButton = (t, k) => k===todayKey() && k===R.today && byFire(t) && canSit(t,k) ? `<button class="iconbtn sitbtn" data-act="sit" data-id="${esc(t.id)}" aria-label="${esc(t.name)}: sit by the fire">${svg('campfire')}</button>` : '';
 // Minutes that wait for the first step of a quest.
 const keptTag = (t, k) => { const n = inMinutes(t) ? keptMin(t.id,k) : 0, first = n && stepsOf(t)[0]; return n ? `<span class="tag">${n<first ? `${n} of ${first} min` : fmtMin(n)+' so far'}</span>` : ''; };
 const lengthChips = (min, set=SIT.lengths) => [...new Set([...set, min])].sort((a,b)=>a-b).map(n=>`<button type="button" data-min="${n}" aria-pressed="${n===min}">${n}</button>`).join('');
@@ -93,7 +106,7 @@ function openSit(){
   el.innerHTML = '<div class="sitscene"></div><div class="sithead"><b></b><span class="num"></span></div><div class="sitfoot"></div>'; holdPage(el); document.body.appendChild(el);
   for(const ev of ['pointerdown','keydown','focusin']) el.addEventListener(ev, wakeSit); el.addEventListener('click', e=>{ if(performance.now()-wokeUp<450){ e.stopPropagation(); e.preventDefault(); } }, true);   // the touch that brings the buttons back presses none of them
   tellSit(true); wakeSit(); Camp.sitBy(SITTING); el.focus({ preventScroll:true }); stayAwake(); sitTimer = setInterval(tellSit, 1000); }
-function closeSit(){ clearInterval(sitTimer); sitEl.remove(); sitEl = null; letSleep(); SITTING.memo = null; Camp.sitBy(); }
+function closeSit(){ rowsRest(); clearInterval(sitTimer); sitEl.remove(); sitEl = null; letSleep(); SITTING.memo = null; Camp.sitBy(); }
 // The words and buttons. They are only written anew when something in them changed.
 let sitSaid = '', sitLit = -1;
 function tellSit(first){

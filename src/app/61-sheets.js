@@ -14,11 +14,13 @@ function holdPage(el){
   el.addEventListener('touchmove', e=>{ const p = e.touches[0]; if(from && e.touches.length===1) hold(e, p.clientX-from.clientX, p.clientY-from.clientY); }, { passive:false });
   el.addEventListener('wheel', e=>{ if(!e.ctrlKey) hold(e, e.deltaX, e.deltaY); }, { passive:false });
 }
-function openSheet(html, onMount, { leave, stay, same } = {}){
+// calm: for a moment it takes no taps, so the second tap of a double tap never presses what has just appeared under the finger (keys and tests, which have no detail, do).
+function openSheet(html, onMount, { leave, stay, same, calm } = {}){
   const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; closeSheet();
   const bd = document.createElement('div'), out = leave || closeSheet; bd.className = 'backdrop'+(old ? ' over' : '')+(again ? ' again' : ''); bd.id='sheet'; bd.dataset.same = same||'';
   bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
   bd.addEventListener('click', e=>{ const sh = bd.firstChild; if(e.target!==bd || stay || sh.dataset.busy) return; if(unkept(sh)) glide(sh, 'translateY(12px)', ''); else out(); });
+  if(calm && !again){ const born = performance.now(); bd.addEventListener('click', e=>{ if(e.detail && performance.now()-born<500){ e.stopPropagation(); e.preventDefault(); } }, true); }
   const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
   if(!stay) pullDown(bd, out); holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
 }

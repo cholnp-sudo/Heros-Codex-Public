@@ -11,10 +11,10 @@ body:has(>.sitby)>:is(#app,#tabs){visibility:hidden}
 .sitby.calm :is(.sithead,.sitfoot){opacity:0;pointer-events:none;transition-duration:1.6s;transition-timing-function:steps(12)}
 .sitmins{display:flex;gap:6px;width:100%}.sitmins button{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--inset);font-weight:700;color:var(--muted)}
 .sitmins button[aria-pressed=true]{border-color:var(--gold);background:#2c2316;color:var(--gold-hi)}.sitamts{display:flex;gap:8px;width:100%;max-width:380px}.sitamts .btn{flex:1 1 0;min-width:0;padding:0 6px;letter-spacing:.06em}
-/* The flame on the row of a quest in minutes: 44 to touch, 30 to see, in line with the ticks of the other rows */
-.sitbtn{position:relative;width:44px;height:44px;border:0;background:none}.sitbtn::before{content:"";position:absolute;inset:7px;border:1px solid var(--line-hi);background:var(--inset);border-radius:2px}.sitbtn>*{position:relative}
-.quest .in.tiered.withsit{grid-template-columns:auto minmax(0,1fr) auto}.quest .withsit>.sitbtn{align-self:start;margin:-2px 2px 0 -4px}.quest .bubbles{min-width:0}
-.ctrlcol.withsit{flex-direction:row;align-items:center;gap:0}.ctrlcol.withsit>.sitbtn{align-self:center;margin:0}
+/* The flame on the row of a quest: 44 to touch, but only the small flame to see, dim, so that a list with many of them stays calm. The tick keeps its place and size */
+.sitbtn{position:relative;width:44px;height:44px;border:0;background:none;color:#ab8a5c}.sitbtn:active{color:var(--gold-hi)}
+.quest .in.tiered.withsit{grid-template-columns:auto minmax(0,1fr) auto}.quest .withsit>.sitbtn{align-self:start;margin:-4px 2px 0 -12px}.quest .bubbles{min-width:0}
+.ctrlcol.withsit{flex-direction:row;align-items:center;gap:0;margin-left:-12px}.ctrlcol.withsit>.sitbtn{align-self:center;margin:0}.quest .withsit>.qopen{right:0}
 .sitlist .unfold summary span{margin-left:auto}
 @media (max-height:500px) and (orientation:landscape){.sithead{align-items:flex-start;text-align:left;left:calc(env(safe-area-inset-left,0px) + 20px);right:50%;top:14px}.sitfoot{left:auto;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:46%}.sitfoot>.btn{min-width:180px}.sitfoot .linkbtn{min-width:180px;background:rgba(10,9,14,.74)}}
 @media (prefers-reduced-motion:reduce){.sitby{animation:none}.sithead,.sitfoot{transition:none}}
