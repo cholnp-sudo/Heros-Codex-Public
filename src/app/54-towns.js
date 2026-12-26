@@ -35,7 +35,7 @@ const TOWNART = (()=>{
       const F = ramp(E.shade(S.flag),E.dark); for(let i=-2;i<=2;i++) dot(q,x+i,base-12,F[i<0?4:3],1,i%2 ? 6 : Math.abs(i)===2 ? 7 : 5); dot(q,x-1,base-10,F[5],3,1); for(const d of [-8,7]) light(q,E,x+d,base-10,S.win,2,3,9); }); };
   // The fifth step: something nobody else has.
   const TOP = {
-    wood(b,E,x,y,S){ const { ball } = LANDKIT, snow = E.season==='winter' && [226,234,246], T = ramp(mix(E.near,{ spring:[132,192,92], summer:[98,164,78], autumn:[226,136,54], winter:[116,140,112] }[E.season],.78-E.dark*.3),E.dark), B = ramp(E.shade([124,86,60]),E.dark), L = lit(E,x), leaves = (q,A) => A.forEach(([i,j,r])=>ball(q,E,x+i,y+j,r,T,snow));
+    wood(b,E,x,y,S){ const { ball } = LANDKIT, snow = E.season==='winter' && E.shade([226,234,246]), T = ramp(mix(E.near,{ spring:[132,192,92], summer:[98,164,78], autumn:[226,136,54], winter:[116,140,112] }[E.season],.78-E.dark*.3),E.dark), B = ramp(E.shade([124,86,60]),E.dark), L = lit(E,x), leaves = (q,A) => A.forEach(([i,j,r])=>ball(q,E,x+i,y+j,r,T,snow));
       part(b,E,q=>leaves(q,[[-13,-31,7],[13,-32,7],[-8,-39,8],[9,-40,8],[0,-45,8],[0,-35,9]]));
       part(b,E,q=>{ for(let j=-32;j<=1;j++){ const h = 4+(j>-8 ? (j+8)**2*.07 : 0); for(let i=-Math.round(h);i<=h;i++) dot(q,x+i,y+j,B[step(.5+i/h*L*.3+(Math.sin(i*1.9+j*.17)>.62?-.2:0),6,x+i,y+j,.35)]); }
         for(const d of [-1,1]) for(let i=0;i<7;i++) dot(q,x+d*(11-i),y-13+i,B[d*L>0?4:2],2,1); wall(q,E,x-13,y-15,27,2,[156,112,74],'board'); for(const i of [-13,-10,10,13]) dot(q,x+i,y-18,B[4],1,3); for(const i of [-13,10]) dot(q,x+i,y-18,B[4],4,1);
