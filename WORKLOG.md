@@ -38,3 +38,5 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
 - 05:20 Four redesigns of the hero compared. Chosen: the head of the first on the body of the third.
 - 05:23 Smile redrawn: small, centred, soft corners. Even light on the face, no red in the shade of the skin. Saved as `47e763d`.
 - 05:25 All seven parts started.
+- 05:28 Work so far saved:
+  - head: 0 saves, last "Work in progress: the hero's face", 22 lines new
