@@ -73,7 +73,8 @@ function importSheet(){
 }
 function copyDamaged(){ const t = damagedSave(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Copied','Paste it into a note to keep it.','shield')).catch(()=>toast('Not copied','This browser blocked copying.','shield')); }
 function loadIssueSheet(after){
-  const day = loadIssue.restored, go = ()=>{ closeSheet(); if(after) after(); }; loadIssue = null;
+  const day = loadIssue.restored, gone = loadIssue.missing, go = ()=>{ closeSheet(); if(after) after(); }; loadIssue = null;
+  if(gone) return openSheet(`<h2>Safety copy opened</h2><p style="margin:0">The save on this device was missing, so this is the app’s own copy from <b>${esc(niceDate(day))}</b>.</p><button class="btn primary block" id="f-cancel">Continue</button>`, root=>{ root.querySelector('#f-cancel').onclick = go; }, { leave:go });
   openSheet(`<div class="label" style="color:var(--gold)">Save problem</div><h2>${day ? 'Your codex was restored' : 'Your save couldn\u2019t be read'}</h2>
     <p style="margin:0">${day ? `The save on this device was damaged, so the app went back to its own copy from <b>${esc(niceDate(day))}</b>. Anything you logged after that copy may be missing.` : 'The save on this device was damaged and there was no earlier copy to use. If you have a backup, restore it now.'}</p>
     <p class="hint" style="margin:0">The damaged save hasn\u2019t been deleted. You can copy it here or later from Settings.</p>
@@ -94,14 +95,14 @@ function rescueScreen(){
 }
 // Everything earned goes. Quests, skills, profile, friends and the journal stay.
 function resetProgress(){
-  state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
-  state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine();
+  state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.petNames = {}; state.achSeen = {}; state.rolled = {};
+  state.levelFloor = null; state.created = state.since = todayKey(); state.tasks.forEach(t=>{ t.created = '2000-01-01'; delete t.hist; delete t.paused; }); state.skills.forEach(s=>{ delete s.hist; });   // since: the history starts here, whatever the journal says
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newEdits();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
   openSheet(`<h2>${DEMO?'Start fresh?':'Reset all progress?'}</h2>
-    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear and found companions. Your quests, skills, profile, friends and journal stay. This can’t be undone unless you saved a backup.'}</p>
+    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear and found companions with their names. Your quests, skills, profile, friends and journal stay. This can’t be undone unless you saved a backup.'}</p>
     <button class="btn danger block" id="f-yes">${DEMO?'Clear sample data':'Erase progress'}</button>
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;

@@ -10,7 +10,7 @@ document.addEventListener('click', e=>{
     mutate(()=>{ setVal(id, cur?0:1); if(cur) setAmount(k, id, 0); }, pt);
     if(cur) sfx('undo'); else questWin(pt, id);
     if(!cur && t && t.log && t.logUnit) logSheet(id, k); }
-  else if(a==='tier'){ const t = state.tasks.find(x=>x.id===id), amt = +b.dataset.amt, cur = ((state.log[viewDate]||{})[id])||0, sel = tierFor(t, cur), off = sel && sel.amt===amt, pt = winPoint(b, e);
+  else if(a==='tier'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate), amt = +b.dataset.amt, cur = ((state.log[viewDate]||{})[id])||0, sel = tierFor(t, cur), off = sel && sel.amt===amt, pt = winPoint(b, e);
     if(!off) justDone = id;
     mutate(()=>setVal(id, off ? 0 : amt), pt);
     if(off) sfx('undo'); else if(amt > cur) questWin(pt, id);
@@ -75,7 +75,7 @@ document.addEventListener('click', e=>{
   else if(a==='edit-cond') condSheet(id);
   else if(a==='new-cond') condSheet(null);
   else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
-  else if(a==='step'){ const t = state.tasks.find(x=>x.id===id); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
+  else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
   else if(a==='day'){ const n = addDays(viewDate, +b.dataset.n); if(n<=R.today){ viewDate = n; render(); } }
   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
   else if(a==='calday') daySheet(id);

@@ -38,6 +38,7 @@ function purgeQuest(id){
 }
 function purgeSkill(id){
   state.tasks.filter(x=>x.skill===id).forEach(x=>purgeQuest(x.id));
+  for(const t of state.tasks) for(const h of t.hist||[]) if(h.skill===id) h.skill = t.skill;   // a quest that moved away before takes its past along
   state.skills = state.skills.filter(x=>x.id!==id);
   if(state.goneSkills) delete state.goneSkills[id];
   const mine = k => k.startsWith('p_'+id+'_');
@@ -165,7 +166,7 @@ function taskSheet(id, preset){
     q('#f-log').onchange = sync; q('#f-lunit').onchange = sync;
     wireIcons(root, i=>{ icon = i; sync(); });
     const ret = q('#f-retire');
-    if(ret) ret.onclick = ()=>{ mutate(()=>{ t.retired = t.retired ? '' : todayKey(); if(!t.retired) delete t.retired; }); closeSheet(); };
+    if(ret) ret.onclick = ()=>{ mutate(()=>t.retired ? bringBack(t) : retireQuest(t)); closeSheet(); };
     q('#f-save').onclick = ()=>{
       const err = q('#f-err'), fail = m=>{ err.textContent=m; err.hidden=false; };
       const name = q('#f-tname').value.trim();
@@ -191,9 +192,7 @@ function taskSheet(id, preset){
         if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:newAb, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
         Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {}, when ? {when} : {});
         Object.assign(fields, balanced(Object.assign({name}, fields)));
-        if(id){ const snap = x=>JSON.stringify({type:x.type, xp:x.xp, unit:x.unit, tiers:x.tiers, target:x.target, perWeek:x.perWeek, days:x.days||null}); const before = snap(t), old = {type:t.type, xp:t.xp, unit:t.unit, tiers:t.tiers, target:t.target, perWeek:t.perWeek, days:t.days||null};
-          ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days','when'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields);
-          if(snap(t) !== before) (t.hist = t.hist || []).push(Object.assign({ until: todayKey() }, old)); }
+        if(id) changeQuest(t, ()=>{ ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days','when'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields); });
         else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey()}, fields));
       });
       closeSheet();
@@ -203,7 +202,7 @@ function taskSheet(id, preset){
 }
 function companionsToast(s){ setTimeout(()=>toast('New companions await', s.pets.map(p=>p.name).join(' \u00b7 '), 'paw'), 400); }
 function skillSheet(id){
-  const askDeleteSkill = ()=>{ const n = state.tasks.filter(x=>x.skill===id).length, xp = (R.skills[id]||{}).total||0;
+  const askDeleteSkill = ()=>{ const L = state.tasks.filter(x=>x.skill===id), n = L.length, xp = L.reduce((a,x)=>a+questXP(x.id),0);
     confirmDelete(`Delete ${s.name}?`, `This permanently deletes the skill, its <b>${n} quest${n===1?'':'s'}</b> and <b>all ${fmt(xp)} XP</b> they have earned, along with this skill\u2019s companions and achievements. Your ability and character levels may go down.`, ()=>purgeSkill(id)); };
   const s = id ? state.skills.find(x=>x.id===id) : {name:'', icon:'star', ability:'STR', titles:[]};
   let icon = s.icon, ability = s.ability;
@@ -225,7 +224,7 @@ function skillSheet(id){
       if(!name){ const e=root.querySelector('#f-err'); e.textContent='Give the skill a name.'; e.hidden=false; return; }
       const titles = [root.querySelector('#f-t5').value.trim(), root.querySelector('#f-t10').value.trim()].filter(Boolean);
       mutate(()=>{
-        if(id){ const renamed = name !== s.name; Object.assign(s,{name,icon,ability,titles});
+        if(id){ const renamed = name !== s.name; changeSkill(s, ()=>Object.assign(s,{name,icon,ability,titles}));
           if(renamed && Array.isArray(s.pets)) s.pets.forEach((pt,i)=>{ if(pt.auto){ pt.name = petNameFor(pt.sprite, name, i); pt.desc = TIER_TEXT[i](CREATURES[pt.sprite]||'companion', name); } }); }
         else { const ns = {id:uid('s'), name, icon, ability, titles}; ns.pets = generatePets(ns); state.skills.push(ns); companionsToast(ns); } });
       closeSheet();

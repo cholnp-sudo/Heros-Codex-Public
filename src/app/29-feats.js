@@ -65,12 +65,12 @@ const chestsWaiting = () => FEATS.filter(f=>state.feats.won[f.id] && !state.feat
 // A goal is a quest done, a timed quest up to its target, or any step of a quest with steps.
 const goalMet = (t, k) => { const v = (state.log[k]||{})[t.id]||0, c = cfgAt(t,k); return c.type==='timed' ? v >= (c.target||c.unit) : baseXP(c,v) > 0; };
 // Every daily quest due that day, one of each group. A quest asks nothing yet on the day it is made.
-function goalsOf(k){ const G = {}; for(const t of state.tasks) if(isActive(t,k) && t.created!==k && !noMedal(t) && dueOn(t,k)) (G[t.oneOf||t.id] = G[t.oneOf||t.id]||[]).push(t); return Object.values(G); }
+function goalsOf(k){ const G = {}, Q = questsOn(k); for(let i=0;i<Q.cfg.length;i++){ const t = state.tasks[i], c = Q.cfg[i], g = c.oneOf||t.id; if(!Q.on[i] || t.created===k) continue; if(noMedal(c) || !dueBy(c,weekday(k)) || isEdit(k) && !asksOn(thatMorning(t,k), k)) continue; (G[g] = G[g]||[]).push(t); } return Object.values(G); }
 // 'met', 'missed', or 'wait' when a shield covered a miss. A week counts when it is over, or on its Sunday once everything is done.
 function weekGoals(ws, days, today){
   const L = Array.from({ length:7 }, (_,i)=>addDays(ws,i)); if(L[6]>today || !days[ws]) return ''; let any = false, wait = false;
   for(const k of L) for(const g of goalsOf(k)){ if(g.some(t=>goalMet(t,k))) any = true; else if(days[k].shielded || days[k].away) wait = true; else return k===today || L[6]===today ? '' : 'missed'; }
-  for(const t of state.tasks) if(isWeekly(t) && isActive(t,ws) && t.created!==ws && isActive(t,L[6])){ any = true; if(L.filter(k=>goalMet(t,k)).length < perWeek(cfgAt(t,L[6]))){ if(L.some(k=>days[k].away)) wait = true; else return L[6]===today ? '' : 'missed'; } }
+  for(const t of state.tasks) if(isWeekly(t,ws) && isWeekly(t,L[6]) && isActive(t,ws) && t.created!==ws && isActive(t,L[6])){ any = true; if(L.filter(k=>goalMet(t,k)).length < perWeek(cfgAt(t,L[6]))){ if(L.some(k=>days[k].away)) wait = true; else return L[6]===today ? '' : 'missed'; } }
   return wait ? 'wait' : any ? 'met' : 'missed'; }
 // Quests that belong together, told by their name and the name of their skill.
 const FEAT_KINDS = {
@@ -78,13 +78,13 @@ const FEAT_KINDS = {
   learn: /\b(read|reading|books?|pages?|stud(y|ying)|learn|learning|languages?|lessons?|courses?|lectures?|homework|intellect\w*|duolingo|spanish|french|german|italian|japanese|chinese|korean|latin)\b/,
   kin: /\b(friends?|friendship|family|connection|mom|mum|dad|parents?|grand(ma|pa|parents?)|brother|sister|partner|wife|husband|girlfriend|boyfriend|kids?|children|son|daughter|date night)\b/,
   cook: /\b(cook|cooking|bak(e|ing)|meals?|recipes?|kitchen|dinner)\b/ };
-const kindsOf = t => { const n = `${t.name||''} ${skillById(t.skill).name}`.toLowerCase(); return Object.keys(FEAT_KINDS).filter(k=>FEAT_KINDS[k].test(n)); };
+const kindsOf = (c, k) => { const s = skillById(c.skill), n = `${c.name||''} ${((s.hist||[]).find(h=>k < h.until)||s).name}`.toLowerCase(); return Object.keys(FEAT_KINDS).filter(k=>FEAT_KINDS[k].test(n)); };
 // lv: the first day a skill reached its level, five of them theirs, and your hero theirs, noted by compute(). sky: the day the last constellation was finished.
 // Returns the days (days) and how far along each one is (far): [now, goal, what is counted, or the words to show instead].
 function featDates(days, weeks, start, today, lv, sky){
   const D = {}, give = (id, k) => { if(k && !D[id]) D[id] = k; }; let perfect = 0, run = 0, best = 0, best0 = 0, active = 0, gone = 0, back = '', stitches = 0;
   let quests = 0, minutes = 0, golds = 0, summer = 0, oaths = state.vows.old, first = '', after = -1, home = false, homeRun = 0, goldWeeks = 0, goldRow = 0, goodWeeks = 0, weekXP = 0, topWeek = 0, usedWeeks = 0, climb = 0, newYears = 0;
-  const kinds = Object.fromEntries(state.tasks.map(t=>[t.id, kindsOf(t)])), byKind = { craft:0, learn:0, kin:0, cook:0 }, count = {}, hot = {}, lost = {}, bond = {};
+  const T = state.tasks, byKind = { craft:0, learn:0, kin:0, cook:0 }, count = {}, hot = {}, lost = {}, bond = {};
   for(let k = start; k <= today; k = addDays(k,1)){
     const d = days[k]; if(!d) continue; const did = Object.values(d.items).some(i=>i.val>0), waits = d.shielded || d.rest || k===today;
     perfect = d.full ? perfect+1 : waits ? perfect : 0; if(perfect>=FEAT.perfect) give('roast', k);
@@ -92,8 +92,8 @@ function featDates(days, weeks, start, today, lv, sky){
     if(active>=FEAT.known && best>=RULES.minFullDay && d.xp>=best*FEAT.best) give('card', k); if(k!==today) best0 = best = Math.max(best, d.xp); else best = Math.max(best, d.xp);
     const next = did && active && gone>=FEAT.gone; if(did){ if(active && gone>=FEAT.away && !back) back = k; gone = 0; active++; first = first || k; } else if(d.possible>0 || d.away) gone++;
     // One day.
-    let done = 0; for(const t of state.tasks){ const i = d.items[t.id]; if(!i) continue; if(!(i.val>0)){ if(k!==today && !i.streak){ if(hot[t.id]>=FEAT.lost) lost[t.id] = Math.max(lost[t.id]||0, hot[t.id]); hot[t.id] = 0; } continue; }
-      done++; quests++; count[t.id] = (count[t.id]||0)+1; if(count[t.id]>=FEAT.same) give('spear', k); if(quests>=FEAT.quests) give('seed', k); if(unitOf(t)==='min') minutes += i.qty; for(const x of kinds[t.id]) byKind[x]++;
+    let done = 0; const Q = questsOn(k), kinds = Q.kinds = Q.kinds || Q.cfg.map(c=>kindsOf(c,k)); for(let j=0;j<T.length;j++){ const t = T[j], i = d.items[t.id]; if(!i) continue; if(!(i.val>0)){ if(k!==today && !i.streak){ if(hot[t.id]>=FEAT.lost) lost[t.id] = Math.max(lost[t.id]||0, hot[t.id]); hot[t.id] = 0; } continue; }
+      done++; quests++; count[t.id] = (count[t.id]||0)+1; if(count[t.id]>=FEAT.same) give('spear', k); if(quests>=FEAT.quests) give('seed', k); if(unitAt(Q.cfg[j])==='min') minutes += i.qty; for(const x of kinds[j]) byKind[x]++;
       hot[t.id] = i.streak; if(i.streak>=FEAT.streak) give('katana', k); if(lost[t.id] && i.streak>lost[t.id]) give('axe', k); }
     if(done>=FEAT.busy) give('goggles', k); if(minutes>=FEAT.hours*60) give('hourglass', k); if(active>=FEAT.active) give('journal', k); if(run>=FEAT.year) give('ring', k);
     if(byKind.craft>=FEAT.craft) give('guitar', k); if(byKind.learn>=FEAT.learn) give('scroll', k); if(byKind.kin>=FEAT.kin) give('teacup', k); if(byKind.cook>=FEAT.cook) give('bread', k);
