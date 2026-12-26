@@ -81,7 +81,7 @@ function creator(root, { pet, keep }){
   const changed = () => { mark(); you.show(); pics(); keep(); };
   const open = id => { part = LOOK_PARTS.find(p=>p.id===id); all('[data-lookpart]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lookpart===id));
     q('#f-lookpart').innerHTML = part.groups.map(([kind,k,name])=>`${name ? `<div class="label">${name}</div>` : ''}${kind==='pics' ? picks(k, name) : dots(k, name)}`).join('')+(id==='clothes' && helmed ? switchRow('f-lookhelm', state.hero.helm, 'Wear the helm', '') : '');
-    all('.mkpics canvas').forEach(cv=>{ const c = lookCut(cv.parentNode.dataset.look); cv.width = c[2]; cv.height = c[3]; }); mark(); pics(); root.scrollTop = 0;
+    all('.mkpics canvas').forEach(cv=>{ const c = lookCut(cv.parentNode.dataset.look); cv.width = c[2]; cv.height = c[3]; cv.style.cssText = `--w:${c[2]};--h:${c[3]}`; }); mark(); pics(); root.scrollTop = 0;
     all('[data-look]').forEach(b=>b.onclick = ()=>{ const H = state.hero, k = b.dataset.look, v = b.dataset.v; if(k==='extra') H.extra = C.extra.map(x=>x[0]).filter(x=>(x===v)!==H.extra.includes(x)); else H[k] = Number.isInteger(H[k]) ? +v : v; changed(); sfx('tap'); });
     const helm = q('#f-lookhelm'); if(helm) helm.onchange = ()=>{ state.hero.helm = helm.checked; changed(); }; };
   all('[data-lookpart]').forEach(b=>b.onclick = ()=>{ if(b.dataset.lookpart===part.id) return; open(b.dataset.lookpart); you.show(); sfx('tap'); }); open(part.id);

@@ -10,24 +10,25 @@
 .mkpet{position:absolute;left:calc(77% - 85px);bottom:-10px;width:170px;height:200px}.mkpet .petcv{bottom:0}
 .mkbar{position:sticky;top:var(--show);z-index:3;margin:0 calc(-1*var(--side));padding:8px var(--side);background:#1f1815}.mktabs{grid-template-columns:repeat(4,1fr)}.mktabs button{letter-spacing:.08em}
 .mkpart{display:grid;gap:6px;align-content:start;padding:2px 0 12px}.mkpart .label{margin-top:4px}.mkpart .checkrow,.mkpics+.mkdots{margin-top:6px}
-/* Small pictures of your own hero. The chosen one has a gold frame and a gold corner. */
+/* Small pictures of your own hero, w by h of its pixels and each z wide. The chosen one has a gold frame and a gold corner. */
 .mkpics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mkpics.beard{grid-template-columns:repeat(5,minmax(0,1fr))}.mkpics.build{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mkpics button{position:relative;display:grid;justify-items:center;align-content:end;min-height:76px;padding:2px 0 0;overflow:hidden;border:1px solid var(--line-hi);background:var(--inset);font-size:13px;line-height:1.2;color:#cfc3b0}
-.mkpics canvas{width:69.333px;height:69.333px;margin:0 -8px -14px;image-rendering:pixelated}.mkpics span{position:relative;width:100%;padding:3px 0 4px;text-align:center;background:linear-gradient(rgba(12,8,14,0),rgba(12,8,14,.9) 34%)}.mkpics.outfit canvas,.mkpics.build canvas{margin-bottom:-4px}.mkpics.outfit canvas{width:84px;height:110px}.mkpics.build canvas{width:126px;height:165px}
+.mkpics canvas{--z:2.6667px;width:calc(var(--w)*var(--z));height:calc(var(--h)*var(--z));margin:0 -8px -14px;image-rendering:pixelated}.mkpics span{position:relative;width:100%;padding:3px 0 4px;text-align:center;background:linear-gradient(rgba(12,8,14,0),rgba(12,8,14,.9) 34%)}.mkpics.outfit canvas,.mkpics.build canvas{--z:2px;margin-bottom:-4px}.mkpics.build canvas{--z:3px}
 .mkpics [aria-pressed=true]{border-color:var(--gold);background:rgba(217,173,85,.16);box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold-hi);font-weight:700}
 .mkpics [aria-pressed=true]::after{content:"";position:absolute;right:0;top:0;border:6px solid;border-color:var(--gold) var(--gold) transparent transparent}
 .mkdots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0 -4px}.mkdots button{height:46px;padding:4px}
 .mkdots i{display:block;height:100%;border:2px solid #0c080e;outline:1px solid var(--line-hi)}.mkdots [aria-pressed=true] i{border-width:3px;outline:3px solid var(--gold-hi)}
 @media (max-width:372px){.mkdots{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.creator .mkpet{display:none}.mkyou{left:calc(50% - 132px)}.mktabs button{letter-spacing:.03em}.creator #f-lucky .pxi{display:none}}
 @media (min-width:390px){.sheet.creator{--side:16px}}
-@media (min-width:428px) and (min-height:900px){.mkpics.hair canvas,.mkpics.extra canvas{width:86.667px;height:86.667px;margin-bottom:-17px}.mkpics.beard canvas{width:78px;height:78px}}
+@media (min-width:428px) and (min-height:900px){.mkpics.hair canvas,.mkpics.extra canvas{--z:3.3333px;margin-bottom:-17px}.mkpics.beard canvas{--z:3px}}
 @media (max-height:700px){.sheet.creator{--show:204px}}
+@media (max-height:480px){.mkshow,.mkbar{position:relative;top:0}}
 @media (min-width:1024px){.sheet.creator{--side:26px;height:min(84vh,820px)}.creator .savebar{margin-bottom:-24px}}
 /* The welcome shows the same creator, with a heading. */
-.welcomepage.look{gap:0}.welcomepage.look h2{margin:0;padding:12px 0 2px;font-size:20px}.welcome.creator{--show:212px}.welcome.creator .guidepips{margin-top:2px}
+.welcomepage.look{gap:0}.welcomepage.look h2{margin:0;padding:12px 0 2px;font-size:20px}.sheet.welcome.creator{--show:212px}.welcome.creator .btn{letter-spacing:.04em}.welcome.creator #f-lucky{padding:0 4px;gap:6px}.welcome.creator .guidepips{margin-top:2px}
 /* The card on the Quests page, once, for people who already play. */
 .lookcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:12px 14px 8px 12px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
 .lookcard h3{margin:0;font-family:var(--display);font-size:18px}.lookcard p{margin:3px 0 0;line-height:1.35;color:var(--muted)}.lookhead{grid-row:1/3;width:106px;height:106px;border:1px solid var(--line-hi);background:var(--inset)}.lookcard .btnrow{align-items:center;gap:6px;margin-top:6px}.lookcard .btn{min-height:44px}.lookcard .linkbtn{min-height:44px;padding:0 10px}
 /* Your hero on the Hero tab, and its head in the ring beside the name. */
-.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:8px;bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
+.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:clamp(4px,calc(50% - 150px),22px);bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
 .herotext{grid-template-columns:auto minmax(0,1fr) auto}.herotext .portrait{width:68px;height:68px}.herotext h1{font-size:22px}.herotext h1.long{font-size:18px}.heroring{border-radius:50%}.herochange>div{display:grid;gap:8px}.heroname{cursor:pointer}.heroname .pxi{display:inline-block;width:16px;height:16px;margin-left:8px;color:var(--muted);vertical-align:-2px}
