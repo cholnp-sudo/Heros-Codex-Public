@@ -13,3 +13,4 @@
 .towns9 b{font-size:13px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .towns9 .lvpips{gap:3px}.towns9 .lvpips i{width:12px}
 .townwin{display:block;width:min(340px,86vw);border:2px solid var(--gold);image-rendering:pixelated}
+.node.built span{margin-bottom:-6px}   /* below the small houses on the map */
