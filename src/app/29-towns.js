@@ -25,7 +25,7 @@ function cleanTowns(T){ const seen = {}, A = state.trail; T.built = T.built.filt
 const townSteps = () => (state && state.towns || {}).built || [], townLv = id => townSteps().reduce((n,b)=>b.place===id ? Math.max(n,b.l) : n, 0), townSpent = () => townSteps().reduce((a,b)=>a+b.c, 0);
 const townsOpen = () => townSteps().length>0 || CAMP.every(b=>campLv(b.id)>0), townDone = id => townLv(id)===TOWN.cost.length;
 const townBill = id => TOWN.cost[townLv(id)], canBuildTown = id => townsOpen() && !!state.trail.found[id] && !townDone(id) && embers()>=townBill(id);
-const gateNext = id => townLv(id)+1===TOWN.gate && toChoose()<STOPS.length-foundStops().length;   // whether the next step brings a choice: not when every place left can be chosen already
+const gateNext = id => townLv(id)+1===TOWN.gate && !state.trail.went['town-'+id] && toChoose()<STOPS.length-foundStops().length;   // whether the next step brings a choice: not when every place left can be chosen already
 const townStep = (id, l) => l<TOWN_STEP.length ? TOWN_STEP[l] : TOWNS[id].top, townTitle = id => 'Founder of '+TOWNS[id].name.replace(/^The/,'the');
 // The next step, and what comes with it. False when it can't be built.
 function buildTown(id){

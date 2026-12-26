@@ -77,7 +77,7 @@ function tapTent(e){
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
   if(!unfound() || toChoose()) return ''; const w = weekNow(), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
-  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: on Monday you choose a new place to explore' : 'A silver or gold week, Monday to Sunday, lets you choose a new place. So does beating every boss in a place'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
+  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: on Monday you choose a new place to explore' : 'A silver or gold week, Monday to Sunday, lets you choose a new place. So does beating every boss in a place'+(townsOpen() ? ' or building the gate of a town' : '')}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
 const goWhen = () => 'as soon as you win, or when the seven days are over';
 // Which place to find next. pick: the one tapped, on the map or in the list.
 function forkHTML(pick){
