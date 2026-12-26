@@ -33,3 +33,5 @@
 /* Your hero on the Hero tab, and its head in the ring beside the name. */
 .herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:clamp(4px,calc(50% - 150px),22px);bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
 .herotext{grid-template-columns:auto minmax(0,1fr) auto}.herotext .portrait{width:68px;height:68px}.herotext h1{font-size:22px}.herotext h1.long{font-size:18px}.heroring{border-radius:50%}.herochange>div{display:grid;gap:8px}.heroname{cursor:pointer}.heroname .pxi{display:inline-block;width:16px;height:16px;margin-left:8px;color:var(--muted);vertical-align:-2px}
+/* On a narrow phone the picture is lower: everyone in it is smaller, so a helm stays below its edge. */
+@media (max-width:372px){.heroyou .petcv,.heropet .petcv{transform-origin:50% 100%;transform:scale(.75)}.heropet .petcv{transform:translateX(-50%) scale(.75)}}
