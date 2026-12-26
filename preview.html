@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sJk1pJGWP0DQges7h5ZGiCXMdqWVMbsejT4K+9LqnTE=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sBNWLsdAhu/RcqDI2gzSq9yrTJrbKMVGi0zt17pMG+M=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1137,7 +1137,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.26-0134';
+const APP_VERSION = '2026.12.26-0521';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -2733,10 +2733,11 @@ sprSVG.n = 0; sprSVG.memo = {};
 const modelTwinkles = P => { const has = new Set(P.out.map(p=>p[0]+','+p[1])); return [[2,6],[43,10],[5,31],[44,32],[36,1]].map(p=>p.map(v=>Math.round(v*P.N/MOD_N))).filter(([x,y])=>!has.has(x+','+y)).map(([x,y])=>[x,y,'#fff6b0']); };
 /* ============ Your hero in 16-bit ============ */
 // A person made of the same lit shapes as the companions (19-companion-models). HERO.model(look, gear, pose) gives a model name that modelPixels() and sprSVG() can draw.
-// look: what CHOICES offers: skin, hair (style), tint (its colour), eyes, beard, extra (a list), build, outfit, cloth, and helm (false: carried, not worn). gear: the level (0 to 3) of each piece, by its id in GEAR (26-relics). pose: idle, swing or guard. '<' at the end looks left.
+// look: what CHOICES offers: skin, hair (style), tint (its colour), eyes, beard, extra (a list), build, outfit, cloth, and helm (false: carried, not worn). gear: the level (0 to 3) of each piece, by its id in GEAR (26-relics). pose: idle, swing, rest or guard. '<' at the end looks left.
 // Space is 100x100 with the ground near 95, as for the companions. The drawing area is a third bigger all round (HERO.N), so a blade or a cloak can reach out.
+// The head is drawn in whole pixels of that area (0 to 64) and only moves by whole pixels, so its outline and its face are the same in every pose. A new hair style is one function in HAIRS.
 const HERO = (()=>{
-  const { TAU, sin, cos, rad, lerp, E:e0, T:t0, F:f0 } = MODKIT, { max, min, abs, hypot, PI } = Math;
+  const { TAU, sin, cos, rad, lerp, E:e0, T:t0, F:f0 } = MODKIT, { max, min, abs, hypot, sqrt, PI } = Math;
   const SKIN = [[27,52,86],[27,46,79],[28,44,70],[31,38,60],[28,42,50],[25,42,40],[22,38,31],[18,30,23]];
   const TINT = [[252,16,19],[20,40,20],[19,54,31],[17,78,45],[44,74,62],[46,20,86],[220,8,62],[338,58,58],[268,42,46],[204,62,44],[168,52,38]];
   const EYES = [[96,58,34],[46,112,190],[44,132,78],[128,96,44],[96,104,118],[132,76,170]];
@@ -2746,52 +2747,58 @@ const HERO = (()=>{
     skin:SKIN, hair:[['short','Short'],['swept','Swept'],['bob','Bob'],['long','Long'],['tail','Ponytail'],['bun','Bun'],['braid','Braid'],['curls','Curls'],['locs','Locs'],['crest','Mohawk'],['shaved','Shaved'],['scarf','Headscarf']], tint:TINT, eyes:EYES,
     beard:[['none','None'],['stubble','Stubble'],['moustache','Moustache'],['short','Short'],['full','Full']], extra:[['specs','Glasses'],['freckles','Freckles'],['scar','Scar'],['earring','Earring']],
     build:[['slim','Slim'],['medium','Medium'],['broad','Broad']], outfit:[['tunic','Tunic'],['vest','Vest'],['robe','Robe'],['dress','Dress']], cloth:CLOTH };
-  const HAIR = CHOICES.hair.map(h=>h[0]), HEAD = [18,16,28];   // HEAD: where the head is on the drawing area, for a picture of it alone: x, y, size
+  const HAIR = CHOICES.hair.map(h=>h[0]), HEAD = [20,10,26];   // HEAD: the square the head with its hair fits in, for a picture of it alone: x, y, size
+  const N = 64, U = 400/3/N, OX = 50-200/3, OY = 96-128, CX = 33, CY = 22, AY = CY*U+OY;   // N: pixels across. U: one pixel in the units of the space. The middle of the skull is at pixel CX, CY.
   const rgb = ([h,s,l]) => { s /= 100; l /= 100; const a = s*min(l,1-l), k = n => (n+h/30)%12, q = n => Math.round(255*(l-a*max(-1,min(k(n)-3,9-k(n),1)))); return [q(0),q(8),q(4)]; };
-  const lock = r => t => t<.4 ? r*(.8+t*.5) : max(.45, r*(1-(t-.4)/.63)), wide = r => t => r*(.75+.5*sin(t*PI*.9+.3));
+
   // Where the hand, the blade and the body are at each moment of a swing: when, hand x, hand y, angle (0 right, -90 up), lean, bend.
-  const SWING = [[0,25,69,-98,0,0],[.2,30,49,-138,-4,1],[.34,33,42,-166,-6,2],[.42,73,39,-58,4,0],[.5,69,56,19,8,3],[.6,71,64,36,9,4],[.76,67,71,24,5,2],[1,25,69,-98,0,0]];
+  const SWING = [[0,26.6,58,-98,0,0],[.2,28,33,-138,-4,1],[.34,32,25,-166,-6,2],[.42,72,24,-58,4,0],[.5,69,43,19,8,3],[.6,70,54,36,9,4],[.76,65,61,24,5,2],[1,26.6,58,-98,0,0]];
   const along = (K, f) => { let i = 0; while(i<K.length-2 && f>K[i+1][0]) i++; const A = K[i], B = K[i+1], t = max(0,min(1,(f-A[0])/(B[0]-A[0]))); return A.map((v,j)=>lerp(v,B[j],t)); };
 
   function draw(f, look, G, pose, left){
     const L = { ...look, beard:look.beard==='full' || look.beard==='short', specs:(look.extra||[]).includes('specs') };
-    const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', K = swing ? along(SWING,f) : pose==='rest' ? [0,23.4,55,89,0,0] : [0,25,69+w*.5,-98+w*1.2,0,0], [,hx,hy,ang,lean,bend] = K, b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
-    const dx = y => lean*max(0,(86-y))/52, X = (x,y) => { x += dx(y); return left ? 100-x : x; }, dy = y => y<76 ? b-3 : y<86 ? (b-3)*(86-y)/10 : 0;   // the upper body breathes and leans, the feet stay
+    const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', K = swing ? along(SWING,f) : pose==='rest' ? [0,25,60,89,0,0] : [0,26.6,58+w*.5,-98+w*1.2,0,0], [,hx,hy,ang,lean,bend] = K, b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
+    const dx = y => lean*max(0,86-y)/56, X = (x,y) => { x += dx(y); return left ? 100-x : x; }, dy = y => y<70 ? b : y<82 ? b*(82-y)/12 : 0;   // the upper body breathes and leans, the feet stay
     const E = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(X(x,y),y+dy(y),z,rx,ry,rz,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
     const T = (pts,r0,r1,m,o={}) => { P.push(t0(pts.map(([x,y])=>[X(x,y),y+dy(y)]),r0,r1,m,o)); };
     const F = (pts,z,m,o={}) => { const t = o.tilt||[0,0]; P.push(f0(pts.map(([x,y])=>[X(x,y),y+dy(y)]),z,m,{ bev:3, ...o, tilt:left ? [-t[0],t[1]] : t })); };
     const mark = (on,m,test) => decals.push({ on, m, test:(x,y)=>{ if(left) x = 100-x; return test(x-dx(y),y-dy(y)); } });
-    const sw = G.bramble|0, he = G.king|0, cl = G.yeti|0, ga = G.dragon|0, sh = G.golem|0, bo = G.toad|0, trim = l => l>1 ? 'y' : 'i', H = he ? 'none' : L.hair;
+    const sw = G.bramble|0, he = G.king|0, cl = G.yeti|0, ga = G.dragon|0, sh = G.golem|0, bo = G.toad|0, trim = l => l>1 ? 'y' : 'i';
 
     /* ---- The cloak, behind everything ---- */
     if(cl){ const k = sin(f*TAU-.7)*2.2-wind, q = sin(f*TAU-1.5)*2.6-wind*1.4;
-      F([[36,53],[52,50],[67,53],[73,68],[76+k*.4,82],[74+k*.5,90],[66,88.4],[58,91],[48,89],[38,92],[29+q*.6,89.6],[19+q,91],[21+q*.8,80],[28+k*.6,66]],-16,'V',{ bev:3 });
-      F([[38,52],[48,51],[47,72],[43+k*.3,91],[35+k*.6,89],[27+q*.7,92],[17+q,89.4],[20+q*.8,78],[27+k*.6,64]],-12,'v',{ bev:5, tilt:[-.16,-.06], tag:'silk' }); F([[64,52],[69,56],[74,68],[78+k*.4,82],[76+k*.5,90.6],[69,89],[67,72]],-12,'v',{ bev:4, tilt:[.16,.04], tag:'silk' });
-      const hem = [[17+q,89.4],[27+q*.7,92],[35+k*.6,89.4],[43+k*.3,91]]; T(hem,1.7,1.7,cl>1 ? 'y' : 'i',{ z:-8 }); T([[69,89],[76+k*.5,90.6]],1.7,1.7,cl>1 ? 'y' : 'i',{ z:-8 }); if(cl>1) for(const [x,y] of [...hem.map(([x,y])=>[x,y+2.4]),[22+q*.8,93],[31+q*.6,92.6],[39+k*.4,92.6],[71,91.6],[77+k*.5,93]]) E(x,y,-6,3,2.4,2.4,'f');
-      const fold = (x,y) => { const t = (y-50)/41, u = x<54 ? (x-47)/(5+t*25) : (x-64)/(4+t*10); return u; }; mark('silk',cl>1 ? 'f' : 'z',(x,y)=>[[25.4+k*.6,72],[35+k*.4,79],[73.4+k*.4,77]].some(([a,c])=>abs(x-a)<1.1&&abs(y-c)<(cl>1?3.3:1.1) || cl>1&&abs(y-c)<1.1&&abs(x-a)<3.3)); if(cl>2) mark('silk','w',(x,y)=>[[31,62],[23,79],[29.6,87],[39,70],[70.4,66],[75,85]].some(([a,c],i)=>abs(x-a)<1.05&&abs(y-c)<1.05&&sin(f*TAU+i*1.9)>-.55)); mark('silk','u2',(x,y)=>{ const u = fold(x,y); return abs(u+.36)<.05 || abs(u+.72)<.05 || abs(u-.55)<.09; }); }
+      F([[37,38],[51,35],[66,38],[71,56],[73.4+k*.4,74],[72+k*.5,87.4],[65,85.6],[57,88.4],[48,86],[38,89.4],[29+q*.6,87],[19.6+q,88.6],[21.6+q*.8,74],[28.4+k*.6,54]],-16,'V',{ bev:3 });
+      F([[39,37],[48,36],[46,62],[42.6+k*.3,88.4],[35+k*.6,86.4],[27+q*.7,89.4],[17.6+q,86.8],[20.6+q*.8,71],[28+k*.6,51]],-12,'v',{ bev:5, tilt:[-.16,-.06], tag:'silk' }); F([[62,37],[67,40],[71.8,56],[75.4+k*.4,73],[73.8+k*.5,87.8],[67,86],[65,62]],-12,'v',{ bev:4, tilt:[.16,.04], tag:'silk' });
+      const hem = [[17.6+q,86.8],[27+q*.7,89.4],[35+k*.6,86.8],[42.6+k*.3,88.4]]; T(hem,1.7,1.7,cl>1 ? 'y' : 'i',{ z:-8 }); T([[67,86.4],[73.8+k*.5,88]],1.7,1.7,cl>1 ? 'y' : 'i',{ z:-8 }); if(cl>1) for(const [x,y] of [...hem.map(([x,y])=>[x,y+2.4]),[22+q*.8,90.4],[31+q*.6,90.4],[39+k*.4,90],[69,89],[74.6+k*.5,90.4]]) E(x,y,-6,3,2.4,2.4,'f');
+      const fold = (x,y) => { const t = (y-36)/52, u = x<54 ? (x-47)/(5+t*25) : (x-63)/(4+t*10); return u; }; mark('silk',cl>1 ? 'f' : 'z',(x,y)=>[[25.4+k*.6,66],[35+k*.4,75],[72+k*.4,72]].some(([a,c])=>abs(x-a)<1.1&&abs(y-c)<(cl>1?3.3:1.1) || cl>1&&abs(y-c)<1.1&&abs(x-a)<3.3)); if(cl>2) mark('silk','w',(x,y)=>[[31,54],[23,74],[29.6,82],[39,64],[69.6,60],[74,80]].some(([a,c],i)=>abs(x-a)<1.05&&abs(y-c)<1.05&&sin(f*TAU+i*1.9)>-.55)); mark('silk','u2',(x,y)=>{ const u = fold(x,y); return abs(u+.36)<.05 || abs(u+.72)<.05 || abs(u-.55)<.09; }); }
 
     /* ---- Legs and feet ---- */
-    const step = swing ? max(0,lean)*.55 : 0, back = swing ? -max(0,-lean)*.3 : 0;
-    for(const [x,fx,z] of [[45,43.4-step*.6,0],[57.4,59+step+back,2]]){ T([[x,74],[(x+fx)/2,81],[fx,89]],6.2,5.2,'t',{ z });
-      if(bo){ T([[fx,85],[fx,91]],6,6.2,'n',{ z:z+4 }); E(fx+3.4,92.4,z+7,8.4,4.2,8,'n'); E(fx+8.6,92.6,z+10,4.2,3.8,6,trim(bo)); T([[fx-5.4,83.4],[fx+.2,84.6],[fx+6,83.4]],1.9,1.9,'u',{ z:z+8 }); if(bo>1) T([[fx-5.6,86.8],[fx+.2,88],[fx+6.2,86.8]],1,1,'y',{ z:z+10 }); }
-      else { T([[fx,88.4],[fx,91.4]],5.4,5.8,'d',{ z:z+3 }); E(fx+3,92.8,z+6,7.6,3.6,7,'d'); } }
+    const step = swing ? max(0,lean)*.7 : 0, back = swing ? -max(0,-lean)*.3 : 0;
+    for(const [x,fx,z] of [[45.4,42.8-step*.7,0],[56.8,59.6+step+back,2]]){ T([[x,66],[(x+fx)/2+.6,77],[fx,88]],5.7,4.4,'t',{ z });
+      if(bo){ T([[fx,81],[fx,90.6]],5.4,5.6,'n',{ z:z+4 }); E(fx+3,92.2,z+7,7.8,4,8,'n'); E(fx+7.8,92.6,z+10,4,3.6,6,trim(bo)); T([[fx-5,79.6],[fx+.2,80.8],[fx+5.6,79.6]],1.8,1.8,'u',{ z:z+8 }); if(bo>1) T([[fx-5.2,83.4],[fx+.2,84.6],[fx+5.8,83.4]],1,1,'y',{ z:z+10 }); }
+      else { T([[fx,83],[fx,91]],4.8,5.2,'d',{ z:z+3 }); T([[fx-4.6,82.2],[fx,83.2],[fx+4.8,82.2]],1.5,1.5,'d2',{ z:z+7 }); E(fx+2.8,92.8,z+6,7,3.4,7,'d'); } }
 
     /* ---- Body ---- */
-    F([[38.6,68],[64.4,68],[66.6+w*.4,78],[60,79.6],[52,78.6],[44,79.8],[36.8+w*.4,78.2]],6,'a',{ bev:6, tilt:[0,.1], tag:'skirt' }); T([[37.4+w*.4,77.6],[44,79],[52,77.8],[60,78.8],[66+w*.4,77.2]],1.1,1.1,'a2',{ z:10 });
-    E(51,63,4,14.6,15,11,'a',{ tag:'tunic' }); F([[47,51],[59,51],[56,61],[53.4,64],[50.6,61]],15.4,'s',{ bev:2 }); T([[46.6,50.6],[50.4,58],[53.6,64]],1.2,1.2,'q',{ z:16 }); T([[59.4,50.6],[56.6,58],[53.6,64]],1.2,1.2,'q',{ z:16 });
-    T([[37,71],[51,74],[65,71]],2.5,2.5,'d',{ z:10 }); E(54,73.8,15,3,2.8,2.4,'y'); E(54,73.8,17,1.3,1.2,1,'d'); if(!cl) T([[40,53],[50,64],[62,72]],1.5,1.5,'d',{ z:14 });
+    F([[42.4,57],[60.4,57],[63.6+w*.3,68.4],[58.6,70.6],[51.4,69],[44.4,70.8],[38.8+w*.3,68.6]],6,'a',{ bev:6, tilt:[0,.1], tag:'skirt' }); T([[39.4+w*.3,68.2],[44.4,70],[51.4,68.2],[58.6,69.8],[63.2+w*.3,67.8]],1.1,1.1,'a2',{ z:10 });
+    E(51.2,47,4,12.6,14.2,10,'a',{ tag:'tunic' }); F([[47.4,33.6],[58,33.6],[55.6,42],[53.4,45.6],[50.8,42]],14.4,'s',{ bev:2 }); T([[46.6,34.6],[50.2,41.4],[53.4,46]],1.1,1.1,'q',{ z:15 }); T([[58.6,34.6],[56.2,41.4],[53.4,46]],1.1,1.1,'q',{ z:15 });
+    T([[41.6,57],[51,59.8],[61,57]],2.3,2.3,'d',{ z:10 }); E(53.4,59.4,14,2.8,2.6,2.4,'y'); E(53.4,59.4,16,1.2,1.1,1,'d'); if(!cl) T([[42,37],[51,48],[60.6,56]],1.3,1.3,'d',{ z:13 });
+
+    // An arm bends in the elbow: both halves keep their length. side: which way the elbow points.
+    const bendAt = (a, c, len, side) => { const x = c[0]-a[0], y = c[1]-a[1], d = hypot(x,y)||1, h = sqrt(max(0,len*len-d*d/4)); return [(a[0]+c[0])/2-y/d*h*side, (a[1]+c[1])/2+x/d*h*side]; };
+    // Shoulder in the colour of the tunic, a linen sleeve rolled up at the elbow, a bare forearm.
+    const arm = (s, e, h, z) => { E(s[0],s[1],z+3,5.4,5,5.4,'a'); T([s,[lerp(s[0],e[0],.5),lerp(s[1],e[1],.5)],e],4.4,3.9,'s',{ z }); T([e,[lerp(e[0],h[0],.5),lerp(e[1],h[1],.5)],h],3.2,2.9,'l',{ z:z+1 }); const n = hypot(h[0]-e[0],h[1]-e[1])||1, u = [-(h[1]-e[1])/n,(h[0]-e[0])/n], c = [lerp(e[0],h[0],.12),lerp(e[1],h[1],.12)]; T([[c[0]+u[0]*2.8,c[1]+u[1]*2.8],[c[0]-u[0]*2.8,c[1]-u[1]*2.8]],1.7,1.7,'s',{ z:z+3 });
+      if(ga){ T([[lerp(e[0],h[0],.2),lerp(e[1],h[1],.2)],h],4.4,4.2,'R',{ z:z+3 }); T([[c[0]+u[0]*4.2,c[1]+u[1]*4.2],[c[0]-u[0]*4.2,c[1]-u[1]*4.2]],1.8,1.8,trim(ga),{ z:z+7 }); if(ga>2){ const q = [lerp(e[0],h[0],.6),lerp(e[1],h[1],.6)]; T([[q[0]+u[0]*3.4,q[1]+u[1]*3.4],[q[0]-u[0]*3.4,q[1]-u[1]*3.4]],1,1,'O',{ z:z+7 }); } }
+      E(h[0],h[1],z+7,4,3.8,4,ga ? 'm' : 'l'); };
 
     /* ---- The arm with the shield ---- */
-    const sx = swing ? 73-max(0,-lean)*.4+lean*.1 : 75, sy = swing ? 67-lean*.3 : 68;
-    T([[63,55.6],[70.4,60],[sx-1,sy-2]],5.6,5,'s',{ z:3 }); if(ga){ T([[70.6,61.6],[sx,sy]],5.2,5.2,'R',{ z:7 }); T([[67.2,63.4],[73.4,59]],2,2,trim(ga),{ z:12 }); if(ga>2) T([[69.8,66.4],[76,62]],1.1,1.1,'O',{ z:13 }); } E(sx,sy,10,4.6,4.4,4.6,ga ? 'm' : 'l');
-    if(sh){ const cx = sx+3.6, cy = sy+1, S = (k,o=0) => [[0,-17],[7,-15],[12.4,-14.6],[12.6,-3],[9.4,8],[4,15],[0,17.6],[-4,15],[-9.4,8],[-12.6,-3],[-12.4,-14.6],[-7,-15]].map(([x,y])=>[cx+x*k+o,cy+y*k]);
+    const S1 = [62.8+min(0,lean)*.2,39.4], hip = !sh && !swing && pose!=='guard', sx = hip ? 64.6 : swing ? 71-max(0,-lean)*.4+lean*.1 : 72, sy = hip ? 57.6 : swing ? 57-lean*.3 : 59;
+    arm(S1, bendAt(S1,[sx,sy],hip ? 11.8 : 11.6,hip ? -1 : -1), [sx,sy], 3);
+    if(sh){ const cx = sx+4, cy = sy+1, S = (k,o=0) => [[0,-17],[7,-15],[12.4,-14.6],[12.6,-3],[9.4,8],[4,15],[0,17.6],[-4,15],[-9.4,8],[-12.6,-3],[-12.4,-14.6],[-7,-15]].map(([x,y])=>[cx+x*k+o,cy+y*k]);
       const bar = sh>1 ? 'y' : 'o'; F(S(1),18,'o',{ bev:3, tilt:[-.06,-.05] }); F(S(.76),20.5,sh>2 ? 'j' : 'S',{ bev:2, tilt:[-.02,-.04], tag:'stone' }); T([[cx,cy-12.6],[cx,cy+13]],1.4,1.4,bar,{ z:21.4 }); T([[cx-9.6,cy-2.4],[cx+9.6,cy-2.4]],1.4,1.4,bar,{ z:21.4 }); E(cx,cy-2.4,22,5,5,3.6,sh>1 ? 'y' : 'i'); E(cx,cy-2.4,25,2.7,2.7,2,sh>1 ? 'j2' : 'S'); if(sh>1) E(cx,cy-16.4,24,2.4,2.8,2,'y');
       if(sh===2) mark('stone','j',(x,y)=>[[-5,-8.6],[5.4,-8.6],[-4.6,4.4],[5,4.4]].some(([a,c])=>abs(x-cx-a)<1.05&&abs(y-cy-c)<2.1)); if(sh>2) mark('stone','j2',(x,y)=>[[-5,-8.6],[5.4,-8.6],[-4.6,4.4],[5,4.4]].some(([a,c])=>abs(x-cx-a)<1.05&&abs(y-cy-c)<3.1)); }
 
     /* ---- The arm with the sword ---- */
-    const S0 = [39.6,56], ex = (S0[0]+hx)/2-(hy>52 ? 4.4 : 1), ey = (S0[1]+hy)/2+(hy>55 ? 1 : pose==='rest' ? 7 : 4), front = swing && f>.36 && f<.9; const zz = front ? 30 : 13; T([S0,[ex,ey],[lerp(ex,hx,.6),lerp(ey,hy,.6)]],6,5.2,'s',{ z:zz }); T([[lerp(ex,hx,.4),lerp(ey,hy,.4)],[hx,hy]],4.2,4,'l',{ z:zz-1 });
-    const az = zz+5; if(ga){ T([[lerp(ex,hx,.15),lerp(ey,hy,.15)],[hx,hy]],5.6,5,'R',{ z:zz+2 }); const c = [lerp(ex,hx,.05),lerp(ey,hy,.05)], n = hypot(hx-ex,hy-ey)||1, u = [-(hy-ey)/n,(hx-ex)/n]; T([[c[0]+u[0]*5,c[1]+u[1]*5],[c[0]-u[0]*5,c[1]-u[1]*5]],2,2,trim(ga),{ z:zz+7 }); if(ga>2){ const e = [lerp(ex,hx,.5),lerp(ey,hy,.5)]; T([[e[0]+u[0]*4,e[1]+u[1]*4],[e[0]-u[0]*4,e[1]-u[1]*4]],1.1,1.1,'O',{ z:zz+7 }); } }
-    E(hx,hy,az,4.8,4.6,4.8,ga ? 'm' : 'l');
+    const S0 = [39.8+max(0,lean)*.8,39.4], front = swing && f>.36 && f<.9, zz = front ? 30 : 12; arm(S0, bendAt(S0,[hx,hy],12.6,1), [hx,hy], zz);
     blade(hx,hy,ang,sw);
     function blade(x,y,a,l){
       const C = cos(rad(a)), D = sin(rad(a)), at = (u,v) => [x+u*C-v*D, y+u*D+v*C], z = front ? 31 : 14, n = l ? 46 : 36;
@@ -2806,62 +2813,79 @@ const HERO = (()=>{
     function star(x,y,r,z,m){ F([[x,y-r],[x+r*.3,y-r*.3],[x+r,y],[x+r*.3,y+r*.3],[x,y+r],[x-r*.3,y+r*.3],[x-r,y],[x-r*.3,y-r*.3]],z,m,{ bev:1 }); }
 
     /* ---- Head ---- */
-    const c = 52, y0 = 33, far = 68.6, near = 35.4;
-    E(52,50,8,7,6,6,'l2');
-    if(H==='scarf'){ E(50.4,29,8,20.6,20,15,'q2',{ tag:'wrap' }); T([[36,40],[42,50],[54,53.4],[66,49],[69,40]],5,4.4,'q2',{ z:18, tag:'wrap' }); T([[42,51],[36,57],[34+w,66]],5.4,2.4,'q2',{ z:20, tag:'wrap' }); T([[45,50],[38,42],[37.4,29],[43.6,20],[54,17],[64.4,20.6],[69,30],[67.6,42],[61,49.6]],4.2,3.4,'q2',{ z:30, tag:'wrap' }); mark('wrap','h3',(x,y)=>abs(((x-52)*.7+y+200)%7-3.5)<.6); }
-    E(c,y0,26,17,16,7,'fc',{ tag:'face' }); E(c+2,y0+8,25.4,13,8.4,7,'fc');
-    if(H!=='scarf' && !he){ E(near+.8,y0+4,21,3.6,4.6,4,'l'); E(near+1,y0+4.4,24,1.8,2.6,2,'l2'); }
-    E(44.6,y0+9,30.4,3.4,2,2,'B'); E(66,y0+8.6,29.4,2.4,1.8,2,'B'); E(60.2,y0+6.6,33,1.6,1.3,2,'fn');
-    if(L.beard){ T([[36.4,y0+3],[39,y0+12],[47,y0+18.6],[57,y0+19],[65.6,y0+12.6],[68,y0+3]],4,3.6,'h',{ z:24, tag:'beard' }); E(53,y0+16,25,11,7.4,8,'h',{ tag:'beard' }); T([[50.4,y0+10.8],[55,y0+8.6],[58.6,y0+9.6],[62.4,y0+8.4],[66,y0+10.4]],2,1.8,'h',{ z:33 }); T([[55,y0+12.4],[58.4,y0+13],[61.6,y0+12.2]],1,1,'M',{ z:36 }); }
-    
-    hair(H);
-    if(he) helm(he);
-    function hair(k){
-      if(k==='none'){ if(L.hair==='long') curtain(1); if(L.hair==='tail') tail(4); if(L.hair==='braid') braid(); if(L.hair==='curls'){ for(const [x,y,r] of [[36,42,5.4],[34,48,5],[69,42,4.4],[39,50,4.4]]) E(x,y,16,r,r,r,'h'); } if(L.hair==='swept' || L.hair==='short') T([[38,30],[35.6,38],[37.6,45]],4,2,'h',{ z:22 }); if(L.hair==='scarf'){ T([[36,40],[42,50],[54,53.4],[66,49],[69,40]],5,4.4,'q2',{ z:18 }); T([[42,51],[36,57],[34+w,66]],5.4,2.4,'q2',{ z:20 }); } return; }
-      if(k==='scarf') return;
-      if(k==='shaved'){ mark('face','h2',(x,y)=>y<21.6-abs(x-55)*.12+max(0,(44-x))*1.1); return; }
-      if(k==='curls'){ for(const [x,y,r,z] of [[36,38,6,12],[33.6,29,6.6,12],[36,19.6,7,13],[43,12.6,7.2,13],[52,9.8,7.4,13],[61,12.4,7,13],[68,19.4,6.6,13],[71,28,5.6,12],[70.4,36,4.6,10],[40.6,22.4,6.6,21],[48,17.4,6.8,22],[56.4,17,6.6,22],[64,21,5.8,21],[38,30.6,5,21],[52,13,8,17]]) E(x,y+w*.2,z,r,r,r,'h',{ tag:'curl' }); mark('curl','h3',(x,y)=>((x*1.3+y*.8+200)%9)<2&&((y-x*.4+200)%7)<3); return; }
-      // the cap, then the fringe
-      E(49.4,27,9,20,18.4,15,'h',{ tag:'cap' });
-      if(k==='short'){ for(const [p,r,z] of [[[[56,13],[63,16],[69.6,27]],5,25],[[[54,12],[57,20],[62.6,28.4]],5,28],[[[52,12],[50,20],[53,29]],5.2,29],[[[50,12],[43,19],[44.4,29.4]],5.2,28],[[[48,13],[37,20],[37.6,33]],5.4,26],[[[44,14],[33,20],[31,34]],5,16],[[[40,16],[31,17],[25.4,24]],4.6,14],[[[42,13],[34,10],[28.6,13]],4.4,14],[[[48,12],[43,6],[37,5]],4.4,15],[[[54,12],[54,6],[50,2.4]],4.2,15],[[[34,32],[31.6,38],[34,45]],4.6,12]]) T(p.map(([x,y])=>[x+(y<14&&y<x*.2?w*.3:0),y]),0,0,'h',{ z, r:lock(r) }); }
-      if(k==='swept'){ for(const [p,r,z] of [[[[42,14],[57,10.6],[70,17],[70.6,28]],6,27],[[[42,15],[55,16],[64,22],[67,29]],5.6,29],[[[41,16],[50,20],[56,27]],5,29],[[[40,17],[36,26],[37,36]],5,25],[[[40,14],[33,21],[31.6,35]],5.4,15],[[[34,30],[32,40],[35,47]],4.6,12]]) T(p,0,0,'h',{ z, r:lock(r) });  }
-      if(k==='long' || k==='tail' || k==='braid'){ T([[55,12],[45,16],[38,24],[36.6,34]],5.4,2.4,'h',{ z:26 }); T([[55,12],[63,15],[69,23],[69.6,33]],5,2.2,'h',{ z:26 }); T([[54,13],[49,19],[42,24.6]],4.6,1.4,'h',{ z:28 }); T([[56,13],[61,19],[66.6,24]],4.4,1.4,'h',{ z:28 }); T([[46,14],[42,18],[39,24]],1.4,.8,'h3',{ z:33 }); }
-      if(k==='long') curtain(0); if(k==='tail') tail(0); if(k==='braid') braid();
-    }
-    function curtain(low){ const q = sin(f*TAU-.8)*1.1-wind*.5; T([[44,24],[33,34],[30+q*.3,50],[29+q,64],[33+q*1.4,71]],0,0,'h',{ z:2, r:t=>t<.75 ? 6.4+t*3.4 : max(.8,9*(1-(t-.75)/.27)) }); T([[38,28],[34.4,40],[35.4,53],[33+q,63]],0,0,'h',{ z:20, r:t=>4+sin(t*PI)*1.4-t*2.2 }); T([[67,26],[70.4,38],[70,50],[72+q*.6,58]],0,0,'h',{ z:2, r:t=>4.6+sin(t*PI)*1.6-t*2.6 }); T([[33.4,34],[31.6,48],[31+q,60]],1,.7,'h3',{ z:28 }); }
-    function tail(d){ const q = sin(f*TAU-.9)*2.4-wind*.8; if(d) return void T([[39,46],[31,50],[26+q*.4,58],[25+q,68]],0,0,'h',{ z:10, r:t=>t<.5 ? 4.4+t*4 : max(.6,6.4*(1-(t-.5)/.52)) }); T([[37,20+d*2],[27,17+d*2],[20+q*.3,27+d],[20+q*.7,40],[14+q*1.4,51]],0,0,'h',{ z:6, r:t=>t<.55 ? 4+t*6 : max(.6,7.4*(1-(t-.55)/.47)) }); T([[27,19+d*2],[22+q*.4,30],[21+q*.8,41]],1.1,.7,'h3',{ z:14 }); T([[35,15.6+d*2],[32,20.4+d*2],[33.4,25+d*2]],2.2,2.2,'a',{ z:13 }); }
-    function braid(){ const q = sin(f*TAU-.8)*.9-wind*.4; for(let i=0;i<6;i++) E(36.4-(i<3?i*1.2:2.4-(i-3)*.5)+q*i*.2,41+i*5.2,25-i*.4,5-i*.42,3.9-i*.2,4.4,'h',{ rot:i%2?-24:24 }); E(33.6+q,71,24,2.4,2,2.2,'a'); T([[33.6+q,72],[33.4+q*1.3,78]],2.2,.6,'h',{ z:22 }); }
+    // It is drawn in its own pixels: (0,0) is the middle of the skull, x grows to where the hero looks, y down, and radii are pixels too. It only moves by whole pixels, so it is the same crisp head in every frame.
+    const ix = Math.round(dx(24)/U), iy = Math.round((swing ? b : b-.5)/U), ax = 100/2+U+ix*U, ay = AY+iy*U, hX = x => left ? 100-ax-x*U : ax+x*U;
+    const hE = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(hX(x),ay+y*U,z,rx*U,ry*U,rz*U,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
+    const hT = (pts,r0,r1,m,o={}) => { const r = o.r; P.push(t0(pts.map(([x,y])=>[hX(x),ay+y*U]),r0*U,r1*U,m,r ? { ...o, r:t=>r(t)*U } : o)); };
+    const hF = (pts,z,m,o={}) => { const t = o.tilt||[0,0]; P.push(f0(pts.map(([x,y])=>[hX(x),ay+y*U]),z,m,{ ...o, bev:(o.bev||1.4)*U, tilt:left ? [-t[0],t[1]] : t })); };
+    const hM = (on,m,test) => decals.push({ on, m, test:(x,y)=>test((left ? 100-x-ax : x-ax)/U,(y-ay)/U) });
+    const sway = k => sin(f*TAU-k)*.5-wind*.22;
+    // The skull under every hair: a face that is flat like the fairy's, so its light is even.
+    hF([[-2,5],[3,5],[3.2,9],[4.4,11.6],[-3.2,11.6],[-2.2,9]],1,'n1',{ tilt:[-.06,-.1], bev:1 });
+    hE(.4,-.8,20,7.3,7.1,1.7,'l',{ tag:'face' }); hE(.5,1.3,21,6.9,6.6,1.7,'l',{ tag:'face' });
+    // One small function for each style. cap() is the hair round the skull, whose edge is one smooth arc: locks stay inside it, unless one should stand out.
+    const HAIRS = {
+      none(){},
+      short(){ cap(); ears(); shine(); strand([[-2.4,-6.1],[1.8,-6.5],[5.4,-4.4],[6.7,-.8],[7,2]],2.1,29); strand([[-2.4,-6.1],[-5.2,-4.7],[-6.6,-1.6],[-6.9,1.8]],2,30); strand([[-2.6,-5.9],[.6,-5.1],[3,-3.6],[4.2,-1.2]],2,32); strand([[-2.8,-5.8],[-3.4,-4.2],[-2.4,-2]],1.7,33); },
+      swept(){ cap(8.5,8.4,-1.1); ears(); shine(); strand([[4.6,-6],[6.5,-4],[7,-.6],[7.1,1.6]],1.8,28); strand([[4.6,-5.4],[1.4,-5.2],[-2.6,-4.2],[-5.4,-1.4]],1.6,32); strand([[4.8,-6.8],[.4,-7.1],[-4,-5.8],[-6.6,-2.6],[-7,1.6]],2.2,31); },
+      long(){ cap(8.7,8.6,-.4); hT([[0,-2],[-.4,6],[-.2,10]],7,6.4,'hd',{ z:-6 }); shine();
+        strand([[1,-7],[-4,-6],[-6.9,-1.4],[-7.2,4],[-7+sway(.6),9],[-6+sway(1),13.4]],2.5,29); strand([[.6,-7],[4.6,-6],[7.1,-1.4],[7.4,4],[7.2+sway(.6),8.6],[6.4+sway(1),12.4]],2.3,28); },
+      tail(){ cap(); ears(); shine();
+        hT([[-5,-3],[-9.4,-3.4],[-11.2+sway(.4)*.5,.6],[-10.6+sway(.7),5.4],[-12+sway(1.1)*1.5,10.4]],0,0,'h',{ z:2, tag:'tail', r:t=>t<.45 ? 1.4+t*2.4 : max(.4,2.5*(1-(t-.45)/.57)) }); hT([[-8.6,-4.6],[-9,-3],[-8.6,-1.4]],.8,.8,'a',{ z:12 });
+        strand([[2,-6.4],[-2.6,-6.3],[-6,-4],[-7.6,-1.4]],2.1,30); strand([[1.6,-6.4],[5.2,-5],[6.9,-1.8],[7.1,1.8],[6.8,3.6]],1.9,29); strand([[1.8,-5.6],[-1.6,-5.1],[-5,-2.8]],1.4,31); },
+      curls(){ cap(9.5,9.3,-.9); for(const [x,y,r] of [[-6.6,-4.6,2.4],[-3.2,-6,2.5],[.6,-6.4,2.5],[4.2,-5.6,2.4],[7,-3.6,2.2],[-7.7,-.8,2.2],[7.9,.2,2],[-7.6,2.6,1.8],[7.7,3.2,1.6]]) hE(x,y,26-abs(y-1)*.4,r,r,r,'h',{ tag:'hair' }); shine(); },
+      shaved(){ ears(); hM('face','h2',(x,y)=>y<-4.6-abs(x-.4)*.06+max(0,abs(x-.4)-5.4)*2.4); }
+    };
+    // lock: a flat one with edges and a point. strand: a round one that falls. shine: one band of light over all of them.
+    function lock(pts, z, tilt){ hF(pts,z,'h',{ bev:1.5, tilt, tag:'hair' }); }
+    function strand(pts, r, z){ hT(pts,0,0,'h',{ z, tag:'hair', r:t=>t<.6 ? r*(.84+t*.3) : max(.4, r*1.02*(1-((t-.6)/.44)**2)) }); }
+    function cap(rx=8.5, ry=7.9, y=-1.1){ hE(0,y,8,rx,ry,6.6,'h',{ tag:'hair' }); }
+    function ears(){ hE(-7.6,2,20,1.3,1.9,.6,'l'); hE(-7.3,2.2,22.2,.6,.9,.2,'l2'); hE(8,2,19,.9,1.7,.5,'ls'); }
+    function shine(){ hM('hair','h3',(x,y)=>{ const d = hypot(x*.96+.4,y); return d>5.9&&d<7.1&&y<-3.6&&x<3.4&&x>-6; }); }
+    (HAIRS[he ? 'none' : L.hair] || HAIRS.short)();
+    if(he){ under(L.hair); helm(he); }
+    // What shows below a helm: the ends of the hair, in its own colour.
+    function under(k){ if(k==='shaved') return; const side = r => { strand([[-6,-3],[-7.6,1],[-8.2,5],[-7.2,7.8]],r,14); strand([[7,-3],[8.2,1],[8.6,5],[7.6,7.6]],r-.2,12); };
+      if(k==='long'){ hT([[0,-2],[-.4,6],[-.2,10]],7,6.4,'hd',{ z:-6 }); strand([[-6,0],[-8,4],[-7.8+sway(.6),9],[-6.4+sway(1),13.4]],2.4,16); strand([[7,0],[8.4,4],[8+sway(.6),8.6],[6.8+sway(1),12.4]],2.2,15); }
+      else if(k==='tail') hT([[-6,3],[-9.6,3.6],[-10.8+sway(.6)*.6,7.4],[-12+sway(1.1)*1.5,11.6]],0,0,'h',{ z:2, tag:'tail', r:t=>t<.45 ? 1.5+t*2 : max(.4,2.4*(1-(t-.45)/.57)) });
+      else if(k==='curls') for(const [x,y,r] of [[-8.4,3.6,1.9],[-8.2,6.6,2],[-6,8.4,1.8],[9,3.6,1.7],[8.8,6.4,1.8],[7,8.2,1.6]]) hE(x,y,14,r,r,r,'h',{ tag:'hair' });
+      else side(1.8); }
+    // The golden helm of the forge, open at the front: crown, gem, crest, cheek plates with holes to breathe, and wings on a masterwork.
     function helm(l){
-      const p = sin(f*TAU-.6)*1.6-wind*.6, C = trim(l);
-      [[19,29,3.6],[15.6,19,4.2],[18,9.4,4.6],[25.4,2.4,4.6],[35,-.6,4.2]].forEach(([x,y,r],i)=>{ const q = p*(1-i*.17); T([[50,15],[lerp(50,x,.55)+i*.6,y*.5+3-i*.9],[x+q,y+q*.4]],0,0,i%2 ? 'P2' : 'P',{ z:6+i, r:lock(r) }); });
-      if(l>2) for(const s of [-1,1]) for(let i=0;i<3;i++){ const x0 = s<0 ? 36.4 : 68.6, a = [[-9,-29],[-15.6,-21],[-18.4,-11.4]][i], k = s<0 ? 1 : -.86; T([[x0+(s<0?1.6:-1.6),32-i*.8],[x0+a[0]*k*.72,29.4+a[1]*.34],[x0+a[0]*k,31+a[1]]],0,0,i%2 ? 'y3' : 'y2',{ z:(s<0?30:14)+i*2.2, r:t=>t<.55 ? 3.5+t*1.1 : max(.45,4.1*(1-(t-.55)/.47)) }); }
-      E(52,24.4,22,19,13.4,15,l>1 ? 'Y' : 'Y1',{ tag:'bowl' });
-      F([[34.6,27],[40.2,27.6],[41.2,38],[43.6,45],[44,49.4],[39,46.6],[35.4,39.6]],34,'Y',{ bev:2.2, tilt:[-.14,-.05] }); F([[69.6,27],[66.4,27.6],[66.8,37],[65.6,44],[64.4,48.4],[68.4,45.4],[70.4,38]],33,'Y',{ bev:2, tilt:[.2,.02] });
-      const top = [[32.6,12.4],[42.4,13.6],[53,5.4],[63.4,13.6],[71.4,12.4]], at = [[36,4.2],[44,4.4],[53,4.8],[62,4.4],[68.4,3.8]];
-      top.forEach(([x,y],i)=>{ const [c0,h] = at[i]; F([[c0-h,27.6],[x-.9,y],[x+.9,y],[c0+h,27.6]],i===2 ? 39 : 38,C,{ bev:1.6, tilt:[-.1,-.1] }); }); T([[33.6,28.4],[42,27],[53,26.4],[63,27],[70.6,28.4]],2.5,2.4,C,{ z:39 });
-      if(l>1) for(const [x,y] of top) E(x,y,42,1.9,1.9,1.8,'r'); E(53,21.6,42,2.5,2.9,1.8,l>1 ? 'r' : 'P2'); if(l>1) for(const x of [43,63]) E(x,24.6,42,1.4,1.4,1.2,'b');
+      const C = trim(l), p = sin(f*TAU-.6)*.5-wind*.2;
+      [[-9,-9.4,1.7],[-9.4,-13,1.9],[-6.6,-16.4,2],[-2,-17.4,1.9]].forEach(([x,y,r],i)=>{ const q = p*(1-i*.2); hT([[.4,-7],[lerp(.4,x,.5)+i*.5,y*.66-2.4],[x+q,y+q*.5]],0,0,i%2 ? 'P2' : 'P',{ z:4+i, r:t=>t<.55 ? r*(.6+t*.75) : max(.4,r*1.02*(1-((t-.55)/.48)**2)) }); });
+      if(l>2) for(const e of [-1,1]) [[14.2,-13],[16,-9],[15.6,-4.8]].forEach(([x,y],i)=>hT([[.4+e*7.6,-1.4+i*1.1],[.4+e*(x-3.4),y*.45-.6+i*.8],[.4+e*x,y]],0,0,i%2 ? 'y3' : 'y2',{ z:(e<0 ? 24 : 12)+i*2, r:t=>t<.5 ? 1.5+t*.6 : max(.35,1.85*(1-((t-.5)/.53)**1.6)) }));
+      hE(.2,-1,8,9.4,9,6,'Y',{ tag:'bowl' });
+      hF([[-9.2,-3.4],[-6,-3.2],[-5.5,-.4],[-5.7,3],[-4.2,5.8],[-2.6,8.6],[-5,8],[-7.6,5.6],[-9.1,1.8]],27,'Y',{ bev:1.3, tilt:[-.12,-.06], tag:'plate' }); hF([[9.6,-3.4],[6.8,-3.2],[6.3,-.4],[6.5,3],[5,5.8],[3.4,8.6],[5.8,8],[8.2,5.6],[9.5,1.8]],26,'Y',{ bev:1.3, tilt:[.16,.02], tag:'plate' });
+      hM('plate','k2',(x,y)=>[[-7.5,1.5],[-7.5,3.5],[-6.5,5.5],[7.5,1.5],[7.5,3.5],[6.5,5.5]].some(([a,c])=>abs(x-a)<.5&&abs(y-c)<.5));
+      hF([[-9.4,-4],[-9.8,-10.4],[-7,-7.4],[-5,-11.6],[-2.4,-7.8],[.4,-13.4],[3.2,-7.8],[5.8,-11.6],[7.8,-7.4],[10.4,-10.4],[10,-4],[5.6,-2.8],[.4,-2.4],[-4.8,-2.8]],31,C,{ bev:1.1, tilt:[-.08,-.08], tag:'crown' });
+      hT([[-9.4,-3.8],[-4.6,-2.9],[.4,-2.6],[5.4,-2.9],[10,-3.8]],.8,.8,C,{ z:33 }); hF([[-.6,-2.6],[1.4,-2.6],[.9,-.6],[-.1,-.6]],34,C,{ bev:.8 });
+      for(const [x,y] of [[-9.8,-10.6],[-5,-11.8],[.4,-13.6],[5.8,-11.8],[10.4,-10.6]]) hE(x,y,35,.95,.95,.9,l>1 ? 'r' : C);
+      hE(.4,-6,35,1.9,2.2,.8,'y'); hE(.4,-6,37,1.2,1.5,.8,l>1 ? 'r' : 'P2'); if(l>1) for(const x of [-4.6,5.4]) hE(x,-5.4,36,.95,.95,.8,'b');
     }
     /* ---- The collar of the cloak ---- */
-    if(cl){ for(const [x,y,r,z] of [[34.4,57,4.6,18],[38,53.6,5,17],[44,54.8,4.8,19],[50,57.4,4.6,20],[56.6,57.2,4.6,20],[62.6,54.8,4.8,18],[67.6,56,4.6,14]]) E(x,y,z,r,r*.92,r,'f',{ tag:'fur' }); mark('fur','f2',(x,y)=>((x*1.7+y+200)%5)<1.2&&((y*1.3+x*.3)%4)<2); E(53.4,60.4,24,2.8,3,2,cl>1 ? 'b' : 'P2'); }
+    if(cl){ for(const [x,y,r,z] of [[36,40.4,4.2,18],[40,37.4,4.6,17],[45.6,38.6,4.4,19],[51.4,41.2,4.2,20],[57.4,40.4,4.2,20],[62.4,38,4.4,18],[66.2,40,4,14]]) E(x,y,z,r,r*.92,r,'f',{ tag:'fur' }); mark('fur','f2',(x,y)=>((x*1.7+y+200)%5)<1.2&&((y*1.3+x*.3)%4)<2); E(54,44,24,2.6,2.8,2,cl>1 ? 'b' : 'P2'); }
     /* ---- Lights of a masterwork ---- */
     if(ga>2) for(let i=0;i<3;i++){ const q = (f+i/3)%1; E(hx-4+i*4+sin(i*3+q*5),hy-3-q*13,30,1.2*(1-q)+.5,1.2*(1-q)+.6,1,'O'); }
-    if(bo>2) for(const [x,y,k] of [[33,88,.1],[72,90,.55],[51,93,.8]]){ const q = (f+k)%1; if(q<.7) E(x+sin(q*6)*2,y-q*7,26,1.4,1.4,1.2,'J'); }
-    if(cl>2) for(const [x,y,k] of [[17,66,.2],[23,60,.65],[80,74,.9]]){ const q = (f+k)%1; if(q<.6) star(x-q*3,y+q*8,2.4*sin(q/.6*PI)+.4,-2,'w'); }
+    if(bo>2) for(const [x,y,t] of [[33,88,.1],[72,90,.55],[51,93,.8]]){ const q = (f+t)%1; if(q<.7) E(x+sin(q*6)*2,y-q*7,26,1.4,1.4,1.2,'J'); }
+    if(cl>2) for(const [x,y,t] of [[17,60,.2],[23,54,.65],[79,68,.9]]){ const q = (f+t)%1; if(q<.6) star(x-q*3,y+q*8,2.4*sin(q/.6*PI)+.4,-2,'w'); }
 
-    /* ---- Eyes, pixel by pixel ---- */
-    const ink = [30,16,22], iris = EYES[L.eyes%EYES.length], light = iris.map(v=>Math.round(v+(255-v)*.45)), hc = (L.hair==='shaved' || L.hair==='scarf') && !L.beard ? [20,30,16] : TINT[L.tint], brow = rgb([hc[0],min(60,hc[1]),max(12,min(56,hc[2]*.72))]), sk = SKIN[L.skin%SKIN.length], col = { k:ink, w:[255,255,255], b:iris, c:light, h:brow, M:rgb([sk[0]-14,46,max(15,sk[2]*.42)]), r:[214,84,78] };
-    const rev = r => r.map(q=>[...q].reverse().join('')), put = (x,y,px,lid) => eyes.push({ x:X(x,y), y:y+dy(y), col, px:left ? rev(px) : px, lid:left ? rev(lid) : lid });
-    const fierce = swing && f>.2 && f<.75, V = 2, up = fierce ? ['h....','.hhh.'] : ['.hhh.','.....'], uf = fierce ? ['...h','.hh.'] : ['.hh.','....'];
-    const N = [['.kkkk','.kwbk','.kbbk','..cc.'],['kkkkk','wwkwk','wwkbk','.wcc.'],['.kkkk','wkwkk','wkkbk','wkbck','..cc.']][V], O = [['kkk.','wbk.','bbk.','cc..'],['kkkk','wkwk','wkbk','.cc.'],['kkk.','kwk.','kbk.','kck.','.c..']][V], shut = (n,r,k) => Array.from({ length:r }, (_,i)=>i===r-2 ? k : '.'.repeat(k.length));
-    put(50,y0+2, [...up,...N], [...up,...shut(0,N.length,'.kkkk')]); put(64.4,y0+2, [...uf,...O], [...uf,...shut(0,O.length,'kkk.')]);
-    const m = fierce ? ['.MMM','MrrM','.MM.'] : L.beard ? ['MMM'] : ['M...M','.MMM.']; put(fierce ? 58.4 : 57.8, y0+(L.beard ? 12.6 : 11.6), m, m);
-    if(L.specs) for(const [x,px] of [[50.4,['.ggggg','g....g','g....g','g....g','.gggg.']],[64.6,['gggg.','g...g','g...g','g...g','.ggg.']]]) eyes.push({ x:X(x,y0+4), y:y0+4.4+dy(y0), col:{ g:[58,44,58] }, px:left ? rev(px) : px, lid:left ? rev(px) : px });
-    return { parts:P, eyes, decals, glow:Object.assign({ fc:.56, J:.95, O:.95, w:.9 }, sw>2 ? { G:.98, g:.66, Q:.7 } : { G:.6 }, sh>1 ? { j:sh>2 ? .62 : .8, j2:.98 } : {}) };
+    /* ---- The face, pixel by pixel ---- */
+    const ink = [34,18,24], iris = EYES[L.eyes%EYES.length], light = iris.map(v=>Math.round(v+(255-v)*.45)), fierce = swing && f>.2 && f<.75;
+    const dot = (x,y,px,lid,col) => { const n = px[0].length, c0 = left ? N-(CX+ix+x+n) : CX+ix+x, flip = r => left ? r.map(q=>[...q].reverse().join('')) : r; eyes.push({ x:(c0+n/2)*U+OX, y:(CY+iy+y+px.length/2)*U+OY, col, px:flip(px), lid:flip(lid) }); };
+    const ec = { k:ink, w:[255,255,255], b:iris, c:light };
+    dot(-4,0,['kkk','kwb','kbb','.cb'],['...','...','kkk','...'],ec); dot(2,0,['kkk','kwb','kbb','.cb'],['...','...','kkk','...'],ec);
+    hM('face','hb',(x,y)=>y>-2&&y<-1&&(x>-4.4&&x<-1.4 || x>2&&x<5)); hM('face','fn',(x,y)=>y>3&&y<4&&x>0&&x<2);
+    hM('face','M',(x,y)=>y>5&&y<6&&x>-1&&x<1 || y>4&&y<6&&x>1&&x<2&&y<5); hM('face','B',(x,y)=>y>4&&y<5&&(x>-6&&x<-4||x>4&&x<6)); hM('face','ls',(x,y)=>y>6.4 || hypot((x-.2)/7.3,y/8)>.86&&x+y>1);
+    return { parts:P, eyes, decals, glow:Object.assign({ J:.95, O:.95, w:.9 }, sw>2 ? { G:.98, g:.66, Q:.7 } : { G:.6 }, sh>1 ? { j:sh>2 ? .62 : .8, j2:.98 } : {}) };
   }
+  // The colours of the head: skin (l and its shades), mouth, cheek, hair and brows, the golden helm.
+  const headMats = (L, s, h) => ({ ls:[s[0]+11,s[1]*.92,s[2]*.95], l2:[s[0]+7,s[1]*.9,s[2]*.74], fn:[s[0]-2,s[1]+2,s[2]*.86], B:[s[0]-9,min(76,s[1]+12),s[2]*.96], M:[s[0]-8,s[1]*.9,s[2]*.52], h2:[s[0]-4,s[1]*.7,s[2]*.72], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
+    hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16] });
   const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length], c2 = CLOTH[(L.cloth+3)%CLOTH.length]; return {
-    l:s, fc:s, fn:[s[0]-3,s[1]+4,s[2]*.9], l2:[s[0]-6,s[1]+2,s[2]*.84], B:[s[0]-14,min(80,s[1]+18),s[2]*.93], M:[s[0]-12,48,max(14,s[2]*.42)], a2:[a[0],a[1],a[2]*.62], h, h2:[s[0]-4,s[1]*.7,s[2]*.72], h3:[h[0]+4,h[1],min(92,h[2]*1.3+5)], a, q:[44,62,62], q2:h, s:[40,30,82], t:[226,16,30], d:[22,44,27],
-    W:[32,48,52], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], Y1:[30,56,34], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], x:[100,38,32], r:[354,72,46], p2:[8,86,72], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
-    v:[248,38,52], V:[238,46,24], z:[246,46,74], u2:[248,40,42], f:[214,34,90], f2:[222,30,76], R:[8,72,40], D:[4,70,28], m:[210,42,70], o:[14,56,50], S:[246,6,42], j:[166,62,44], j2:[160,76,80], J:[86,90,72], O:[34,96,62], k:[250,14,14], w:[48,60,95] }; };
+    l:s, fc:s, fn:[s[0]-2,s[1]+2,s[2]*.88], n1:[s[0]+4,s[1]*.9,s[2]*.86], l2:[s[0]+4,s[1]*.9,s[2]*.84], B:[s[0]-10,min(80,s[1]+14),s[2]*.95], a2:[a[0],a[1],a[2]*.62], h, st:[s[0]+4,s[1]*.55,s[2]*.7], hd:[h[0],h[1],h[2]*.66], hl:[h[0]+4,h[1],min(92,h[2]*1.3+5)], a, q:[44,62,62], s:[38,28,78], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
+    W:[32,48,52], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
+    v:[248,38,52], V:[238,46,24], z:[246,46,74], u2:[248,40,42], f:[214,34,90], f2:[222,30,76], R:[8,72,40], m:[210,42,70], o:[14,56,50], S:[246,6,42], j:[166,62,44], j2:[160,76,80], J:[86,90,72], O:[34,96,62], k:[250,14,14], w:[48,60,95], ...headMats(L, s, h) }; };
   const names = {}, key = (L, G, pose) => 'hero_'+[L.skin,L.hair,L.tint,L.eyes,L.cloth,L.beard||'none',(L.extra||[]).join('+'),L.build||'medium',L.outfit||'tunic',['bramble','king','yeti','dragon','golem','toad'].map(k=>G[k]|0).join(''),pose].join('_');
   // The name of a model for this look and gear. Each one is made once.
   function model(L, G={}, pose='idle'){ if(L.helm===false) G = { ...G, king:0 }; const k = key(L, G, pose); if(!names[k]){ names[k] = 1; const left = pose.endsWith('<'), p = left ? pose.slice(0,-1) : pose, col = mats(L)(); MODELS[k] = { f:f=>({ ...draw(f, L, G, p, left), mats:mats(L) }), ms:p==='swing' ? 1050 : 2800, n:64, fit:4/3 }; SPR[k] = { pal:{ a:col.a } }; } return k; }
