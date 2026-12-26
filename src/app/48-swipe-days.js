@@ -1,6 +1,6 @@
 /* ============ Swipe between days ============ */
 // On a phone the lists of the Quests page follow a finger that moves clearly sideways, with the day before or after beside them. The camp stays where it is.
-const SWIPE = { slop:8, far:.3, flick:.4, gap:32 };
+const SWIPE = { slop:10, far:.3, flick:.4, gap:32 };
 // Another day. The page keeps its place, also when that day has less to show than you had scrolled.
 function goDay(n){
   const k = addDays(viewDate, n), y = scrollY; if(k>R.today) return; viewDate = k; render();
