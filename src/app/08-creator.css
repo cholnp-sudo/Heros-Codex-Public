@@ -20,6 +20,8 @@
 .mkdots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0 -4px}.mkdots button{height:46px;padding:4px}
 .mkdots i{display:block;height:100%;border:2px solid #0c080e;outline:1px solid var(--line-hi)}.mkdots [aria-pressed=true] i{border-width:3px;outline:3px solid var(--gold-hi)}
 @media (max-width:372px){.mkdots{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.creator .mkpet{display:none}.mkyou{left:calc(50% - 132px)}.mktabs button{letter-spacing:.03em}.creator #f-lucky .pxi{display:none}}
+/* Undo stands beside the X, where no helm reaches. */
+@media (min-width:373px){.creator:not(.welcome) #f-lookback{left:auto;right:48px;top:4px}}
 @media (min-width:390px){.sheet.creator{--side:16px}}
 @media (min-width:428px) and (min-height:900px){.mkpics.hair canvas{--z:3.3333px;margin-bottom:-17px}.mkpics.extra canvas{--z:4px}}
 @media (max-height:700px){.sheet.creator,.sheet.welcome.creator{--show:212px}.mkyou .petcv{transform:scale(.875);transform-origin:50% 100%}}
@@ -31,7 +33,7 @@
 .lookcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:12px 14px 8px 12px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
 .lookcard h3{margin:0;font-family:var(--display);font-size:18px}.lookcard p{margin:3px 0 0;line-height:1.35;color:var(--muted)}.lookhead{grid-row:1/3;width:114px;height:114px;border:1px solid var(--line-hi);background:var(--inset)}.lookcard .btnrow{flex-wrap:nowrap;align-items:center;gap:6px;margin-top:6px}.lookcard .btn{min-width:0;min-height:44px;padding:0 6px;white-space:nowrap}.lookcard .linkbtn{min-height:44px;padding:0 10px}
 /* Your hero on the Hero tab, and its head in the ring beside the name. */
-.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:clamp(4px,calc(50% - 150px),22px);bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
+.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:clamp(22px,calc(50% - 138px),36px);bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
 .herotext{grid-template-columns:auto minmax(0,1fr) auto}.herotext .portrait{width:68px;height:68px}.herotext h1{font-size:22px}.herotext h1.long{font-size:18px}.heroring{border-radius:50%}.herochange>div{display:grid;gap:8px}.heroname{cursor:pointer}.heroname .pxi{display:inline-block;width:16px;height:16px;margin-left:8px;color:var(--muted);vertical-align:-2px}
 /* On a narrow phone the picture is lower: everyone in it is smaller, so a helm stays below its edge. */
 @media (max-width:372px){.heroyou .petcv,.heropet .petcv{transform-origin:50% 100%;transform:scale(.75)}.heropet .petcv{transform:translateX(-50%) scale(.75)}.lookhead{width:86px;height:86px}}

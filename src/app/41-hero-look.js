@@ -2,12 +2,13 @@
 // state.hero holds only what was chosen. What your hero wears is worked out from the gear you forged (26-relics), so the save never says it twice.
 // set: the day you chose a look yourself. off: the day the card on the Quests page was put away. Everyone starts with a random look, which then stays.
 function newHero(){ state.hero = { ...luckyLook(), helm:true, set:'', off:'' }; }
-// A pleasant one: hair in a color that grows on people more often than not, and no beard on every second face. was: the look to get away from.
+// A pleasant one: hair in a color that grows on people most of the time. Dyed hair gets clothes in a cool color, and neither dyed hair nor a dress comes with a beard. In the creator everything goes together. was: the look to get away from.
 const LUCK = { hair:{ crest:.3, shaved:.5, scarf:.5 }, extra:{ specs:.16, freckles:.2, scar:.06, earring:.16 } };
 function luckyLook(was={}){
   const C = HERO.CHOICES, one = (k, w=()=>1) => { const W = C[k].map(w); let r = Math.random()*W.reduce((a,b)=>a+b,0); return Math.max(0, W.findIndex(v=>(r -= v)<0)); }, id = (k, w) => C[k][one(k, w)][0];
-  return { skin:one('skin'), hair:id('hair', ([x])=>x===was.hair ? 0 : LUCK.hair[x]||1), tint:one('tint', ([h,s,l])=>s>=25 && h>=60 ? .2 : s<25 && l>55 ? .4 : 1), eyes:one('eyes'), beard:id('beard', ([x])=>x==='none' ? 16 : 1),
-    extra:C.extra.map(x=>x[0]).filter(x=>Math.random()<(LUCK.extra[x]||.1)), build:id('build'), outfit:id('outfit'), cloth:one('cloth') }; }
+  const strong = ([h,s])=>s>=25 && h>=60, tint = one('tint', c=>strong(c) ? .15 : c[1]<25 && c[2]>55 ? .4 : 1), dyed = strong(C.tint[tint]), outfit = id('outfit');
+  return { skin:one('skin'), hair:id('hair', ([x])=>x===was.hair ? 0 : LUCK.hair[x]||1), tint, eyes:one('eyes', ([r,g,b])=>r>g && b>r ? .3 : 1), beard:dyed || outfit==='dress' ? 'none' : id('beard', ([x])=>x==='none' ? 10 : 1),
+    extra:C.extra.map(x=>x[0]).filter(x=>Math.random()<(LUCK.extra[x]||.1)), build:id('build'), outfit, cloth:one('cloth', ([h])=>dyed && (h<60 || h>300) ? 0 : 1) }; }
 // Anything a save says that can't be chosen gets the first choice instead.
 function cleanHero(H){ const C = HERO.CHOICES, ids = k => C[k].map(x=>x[0]);
   for(const k of ['skin','tint','eyes','cloth']) if(!(Number.isInteger(H[k]) && C[k][H[k]])) H[k] = k==='tint' ? 1 : 0; for(const k of ['hair','beard','build','outfit']) if(!ids(k).includes(H[k])) H[k] = ids(k)[0];
@@ -61,7 +62,7 @@ const LOOK_PARTS = [
   { id:'face', name:'Face', groups:[['dots','skin','Skin'],['dots','eyes','Eyes'],['pics','beard','Beard'],['pics','extra','Extras']] },
   { id:'body', name:'Body', groups:[['pics','build']] },
   { id:'clothes', name:'Clothes', groups:[['pics','outfit'],['dots','cloth']] } ];
-const FIGURE = [12,9,42,55], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
+const FIGURE = [12,8,42,56], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
 // The piece of your hero that shows a choice best: all of it, its head, or for beards and extras only its face, close up.
 function lookCut(k){ const [x,y,n] = HERO.HEAD, face = (up, h) => [x+(n>>1)-11, y+n-up, 22, h]; return k==='build' || k==='outfit' ? FIGURE : k==='beard' ? face(16,16) : k==='extra' ? face(18,15) : [x,y,n,n]; }
 // A color in words, for screen readers.
