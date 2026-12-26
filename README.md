@@ -81,6 +81,8 @@ A boss stands behind your camp, and you have seven days to beat it. Every XP you
 
 Your camp stands in one of nine places, each with its own land and bosses. A silver or gold week, or beating every boss in a place, lets you choose a new place on the map. You decide when to pack up and travel there.
 
+**Towns:** once every building of the camp stands, embers build a town in each place you have found. Each has five steps, from 500 to 10,000 embers, and someone moves in with every one. The third step is a gate and lets you choose a new place. The fifth is different everywhere and brings a title. After dark the windows light up behind your camp.
+
 ## The star map, stories and the road back
 
 **The star map:** every gold day lights a star, and reaching 90% of your weekly goals lights one a week, including gold days from before the map was added. There are eight constellations with 57 stars. A finished one gives your camp a small gift for good, starting the next day: more embers from the fire or from quests, faster expeditions, double embers for kept oaths, better shiny odds, one more streak shield, bigger boss rewards or more boss damage. You can choose which one to fill next. At night the one you're filling shines above your camp.
