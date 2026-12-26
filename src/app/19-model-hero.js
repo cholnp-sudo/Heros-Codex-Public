@@ -96,7 +96,6 @@ const HERO = (()=>{
     hE(.4,-.8,20,7.3,7.1,.75,'l',{ tag:'face' }); hE(.5,1.3,20.6,6.9,6.6,.75,'l',{ tag:'face' });
     // One small function for each style. cap() is the hair round the skull, whose edge is one smooth arc: locks stay inside it, unless one should stand out.
     const HAIRS = {
-      none(){},
       short(){ cap(); ears(); shine(); strand([[-2.4,-6.1],[1.8,-6.5],[5.4,-4.4],[6.7,-.8],[7,2]],2.1,29); strand([[-2.4,-6.1],[-5.2,-4.7],[-6.6,-1.6],[-6.9,1.8]],2,30); strand([[-2.6,-5.9],[.6,-5.1],[3,-3.6],[4.2,-1.2]],2,32); strand([[-2.8,-5.8],[-3.4,-4.2],[-2.4,-2]],1.7,33); },
       swept(){ cap(8.5,8.4,-1.1); ears(); shine(); strand([[4.6,-6],[6.5,-4],[7,-.6],[7.1,1.6]],1.8,28); strand([[4.6,-5.4],[1.4,-5.2],[-2.6,-4.2],[-5.4,-1.4]],1.6,32); strand([[4.8,-6.8],[.4,-7.1],[-4,-5.8],[-6.6,-2.6],[-7,1.6]],2.2,31); },
       // To the jaw, curving in, with a straight fringe.
@@ -107,35 +106,33 @@ const HERO = (()=>{
       tail(){ cap(); ears(); shine(); tail(-5,-2.8);
         strand([[2,-6.4],[-2.6,-6.3],[-6,-4],[-7.6,-1.4]],2.1,30); strand([[1.6,-6.4],[5.2,-5],[6.9,-1.8],[7.1,1.8],[6.8,3.6]],1.9,29); strand([[1.8,-5.6],[-1.6,-5.1],[-5,-2.8]],1.4,31); },
       // Drawn up from all sides into a knot.
-      bun(){ hE(-1.4,-10.5,3,4.1,3,3.4,'h',{ tag:'bun' }); hM('bun','hd',(x,y)=>{ const d = hypot((x+1)*.9,y+10.2); return d>1.7&&d<2.5&&x-y*.6>4.2; }); hM('bun','h3',(x,y)=>hypot(x+3,y+11.7)<1.1); cap(); ears(); shine(); hT([[-3.2,-8.5],[-1.4,-8.8],[.5,-8.6]],.75,.75,'a',{ z:36 });
-        strand([[-1.4,-7.2],[-4.6,-5.8],[-6.6,-2.8],[-7,.6]],2,30); strand([[-1.4,-7.2],[3.4,-6.4],[6.3,-3.2],[7,.4]],2,29); },
+      bun(){ hE(-1.4,-10.5,3,4.1,3,3.4,'h',{ tag:'bun' }); hM('bun','hd',(x,y)=>{ const d = hypot((x+1)*.9,y+10.2); return d>1.7&&d<2.5&&x-y*.6>4.2; }); hM('bun','h3',(x,y)=>hypot(x+3,y+11.7)<1.1); up(); hT([[-3.2,-8.5],[-1.4,-8.8],[.5,-8.6]],.75,.75,'a',{ z:36 }); },
       braid(){ cap(); ears(); shine(); strand([[2.2,-6.6],[-2.4,-6.2],[-5.8,-4],[-7.3,-.6],[-7.5,3.6]],2.2,30); strand([[1.8,-6.6],[5.2,-5],[6.9,-1.8],[7.1,1.6]],1.9,29); plait(-7.3,4.4); },
-      curls(){ cap(8.4,8,-.9); curls([[.3,-8.5,2.4],[-3.3,-8,2.4],[3.9,-8,2.4],[-6.6,-5.8,2.4],[7.1,-5.8,2.4],[-8.6,-2.7,2.3],[9,-2.7,2.2],[-8.8,.9,2.2],[9.1,.9,2.1],[-7.9,4.2,2],[8.2,4.1,1.9]],[[.2,-5.2,2.1],[-3.7,-4.5,2.1],[4.1,-4.5,2.1],[-6.4,-1.7,1.7],[7,-1.7,1.6]]); },
-      locs(){ hE(0,-1,8,8.6,8.2,6.6,'hd',{ tag:'hair' }); hF([[-5.6,-3.6],[-4,-6.6],[.4,-7.6],[4.8,-6.4],[6.6,-3.4],[4.6,-3.8],[2.6,-5],[1,-4],[-1.4,-3.4],[-3.6,-3]],24,'hd');
+      curls(){ cap(8.4,8,-.9); curls([[.35,-7.8,3],[-3.3,-7.3,2.4],[4,-7.3,2.4],[-6.2,-5.5,2.4],[6.9,-5.5,2.4],[-8.3,-2.7,2.4],[9,-2.7,2.3],[-8.9,.7,2.2],[9.4,.7,2.1],[-8,4,2],[8.5,3.9,1.9]],[[.3,-4.9,2.1],[-3.6,-4.3,2.1],[4.2,-4.3,2.1],[-6.4,-1.7,1.7],[7,-1.7,1.6]]); },
+      locs(){ hE(0,-1,8,8.6,8.2,6.6,'hd',{ tag:'hair' }); hF([[-6,-3],[-4.6,-6.6],[.4,-7.6],[5,-6.4],[6.8,-2.8],[5,-3.6],[3,-4.4],[1,-3.6],[-1.4,-3.2],[-3.6,-2.8]],24,'hd',{ bev:.4 });
         locs([[[-1.6,-7.6],[-5.8,-5.8],[-8.5,-1.6],[-9,4],[-8.6+sway(.8)*.6,8.4]],[[-1,-7],[-4.6,-5],[-6.6,-1],[-6.8,4],[-6.5+sway(.6)*.6,10]],[[1.2,-7.8],[6,-5.8],[8.8,-1.6],[9.3,4],[8.9+sway(.8)*.6,8]],[[1,-7],[4.8,-5],[7,-1],[7.2,4],[7+sway(.6)*.6,9.6]],[[2,-7.6],[-1.8,-6.4],[-4.4,-3.6]],[[2.4,-7.2],[.6,-5.8],[-1.8,-3.4]],[[2.6,-7.2],[1.8,-5.4],[.8,-3.8]]]); },
       // Shaved at the sides, and a crest from the forehead to the back.
       crest(){ ears(); hM('face','h2',(x,y)=>y<-3.4-abs(x-.4)*.1+max(0,abs(x-.4)-5)*1.6); [[-5.2,-9.2],[5.8,-9.2],[-3.9,-11],[4.5,-11],[-1.9,-12.2],[2.5,-12.2],[.3,-12.7]].forEach(([x,y],i)=>strand([[x*.42+.2,-5.6],[x*.8,y*.72],[x,y]],2-i*.05,20+i*1.6)); strand([[-1,-7.6],[.6,-6.6],[1.4,-5],[1.2,-3]],1.9,34); },
       shaved(){ ears(); hM('face','h2',(x,y)=>y<-4.6-abs(x-.4)*.06+max(0,abs(x-.4)-5.4)*2.4); },
       scarf(){ hE(0,-1.1,8,8.6,8,6.6,'K',{ tag:'cloth' }); hE(.2,-5.8,20,7.2,3.4,3,'K',{ tag:'cloth' }); hM('cloth','K2',(x,y)=>{ const i = Math.floor(x+40), j = Math.floor(y+40); return j%3===2&&(i+(j%2)*2)%4===0; }); knot(-8.6,2.4); hT([[-7.8,.4],[-6.8,-2.4],[-3.6,-4.3],[.4,-4.7],[4.4,-4.3],[7.4,-2.4],[8.2,.2]],1.1,1.1,'K3',{ z:30, tag:'rim' }); ears(); }
     };
-    // lock: a flat one with edges and a point. strand: a round one that falls. shine: one band of light over all of them.
-    function lock(pts, z, tilt){ hF(pts,z,'h',{ bev:1.5, tilt, tag:'hair' }); }
+    // strand: a round one that falls and ends in a point. shine: one band of light over all of them.
     function strand(pts, r, z){ hT(pts,0,0,'h',{ z, tag:'hair', r:t=>t<.6 ? r*(.84+t*.3) : max(.4, r*1.02*(1-((t-.6)/.44)**2)) }); }
     function cap(rx=8.5, ry=7.9, y=-1.1){ hE(0,y,8,rx,ry,6.6,'h',{ tag:'hair' }); }
     function ears(){ hE(-7.6,2,20,1.3,1.9,.6,'l'); hE(-7.3,2.2,22.2,.6,.9,.2,'l2'); hE(8,2,19,.9,1.7,.5,'ls'); }
     function shine(){ hM('hair','h3',(x,y)=>{ const d = hypot(x*.96+.4,y); return d>5.9&&d<7.1&&y<-3.6&&x<3.4&&x>-6; }); }
+    function up(){ cap(); ears(); shine(); strand([[-1.4,-7.2],[-4.6,-5.8],[-6.6,-2.8],[-7,.6]],2,30); strand([[-1.4,-7.2],[3.4,-6.4],[6.3,-3.2],[7,.4]],2,29); }   // combed back from all sides
     // A tail tied at x, y with a band. A plait hangs over the shoulder, and a knot has two ends of cloth.
-    function tail(x, y){ hT([[x,y],[x-3.4,y-1.3],[x-5.4+sway(.4)*.4,y+2.4],[x-5.2+sway(.7)*.8,y+7.6],[x-5.8+sway(1.1)*1.2,y+13]],0,0,'h',{ z:4, tag:'tail', r:t=>t<.6 ? 1.3+t*2.6 : max(.5,2.9*(1-((t-.6)/.42)**1.6)) }); hT([[x-2.7,y-2.6],[x-3.3,y-.8],[x-2.9,y+1.2]],.95,.95,'a',{ z:14 }); }
+    function tail(x, y){ hT([[x,y],[x-3.4,y-1.3],[x-5.4+sway(.4)*.4,y+2.4],[x-5.2+sway(.7)*.8,y+7.6],[x-5.8+sway(1.1)*1.2,y+13]],0,0,'h',{ z:4, tag:'tail', r:t=>t<.6 ? 1.3+t*2.6 : max(.5,2.9*(1-((t-.6)/.42)**1.6)) }); hT([[x-3.3,y-1.6],[x-3.6,y],[x-3.2,y+1.7]],1.15,1.15,'a',{ z:14 }); }
     function plait(x, y){ const q = sway(.4)*.5; for(let i=0;i<5;i++) hE(x+(i%2 ? .95 : -.95)+q*i*.2,y+i*1.8,33-i*1.1,2.1,1.5,1.5,'h',{ rot:i%2 ? -30 : 30, tag:'plait' }); hM('plait','h3',(a,c)=>{ const i = Math.round((c-y+.5)/1.8); return i>=0&&i<5&&hypot(a-x-(i%2 ? .5 : -1.4),c-y-i*1.8+.6)<.6; }); hT([[x-1.2+q,y+9],[x+1.2+q,y+9]],.8,.8,'K',{ z:35 }); strand([[x+q,y+9.2],[x+q,y+10.4],[x-.2+q*1.3,y+12]],1.6,26); }
     // Curls: one row round the outside and one along the forehead, each a small ball with its own light and its own dark edge.
     function curls(A, B){ A.forEach(([x,y,r],i)=>hE(x,y,20+(i>>1)*.8,r,r,r,'h',{ tag:'curl' })); B.forEach(([x,y,r])=>hE(x,y,28,r,r,r,'h',{ tag:'curl' })); const at = (x,y) => { let m = null, d = 9; for(const c of B.concat(A)){ const q = hypot(x-c[0],y-c[1])/c[2]; if(q<1){ m = c; d = q; break; } } return m&&[x-m[0],y-m[1],d]; };
       hM('curl','hd',(x,y)=>{ const c = at(x,y); return c&&c[2]>.62&&c[0]+c[1]>.6; }); hM('curl','h3',(x,y)=>{ const c = at(x,y); return c&&hypot(c[0]+.8,c[1]+.8)<.75; }); }
     function locs(C){ C.forEach((p,i)=>hT(p,1.25,1.1,'h',{ z:24+(i%2)*4, tag:'loc' })); hM('loc','hd',(x,y)=>(y+abs(x)*.4+40)%2.6<.8); for(const [i,k] of [[1,.62],[2,.7]]){ const p = C[i], a = p[3], b = p[4]; hE(lerp(a[0],b[0],k),lerp(a[1],b[1],k),34,1.5,.85,1,'y'); } }
     function knot(x, y){ hT([[x,y],[x-1.6,y+3.4],[x-2.6+sway(.6),y+8]],1.3,1.5,'K',{ z:2, tag:'cloth' }); hT([[x+.8,y],[x+.8,y+4],[x+.4+sway(.9),y+9.6]],1.3,1.5,'K3',{ z:0 }); hE(x-.3,y,16,1.7,1.7,1.6,'K'); }
-    (HAIRS[he ? 'none' : L.hair] || HAIRS.short)();
-    if(he){ under(L.hair); helm(he); }
+    if(he){ under(L.hair); helm(he); } else (HAIRS[L.hair] || HAIRS.short)();
     // Under a helm: the same hair, without what stands above the head.
-    function under(k){ if(k==='bun'){ cap(); ears(); strand([[-1.4,-7.2],[-4.6,-5.8],[-6.6,-2.8],[-7,.6]],2,30); strand([[-1.4,-7.2],[3.4,-6.4],[6.3,-3.2],[7,.4]],2,29); } else if(k==='crest') HAIRS.shaved(); else (HAIRS[k] || HAIRS.short)(); }
+    function under(k){ if(k==='bun') up(); else if(k==='crest') HAIRS.shaved(); else (HAIRS[k] || HAIRS.short)(); }
     // The helm of the forge, its golden face plate pushed up so the face is free: the opening in the shape of a T, small holes to breathe, a crown with a plume behind it, and wings on a masterwork.
     function helm(l){
       const C = trim(l), p = sin(f*TAU-.6)*.5-wind*.2;
