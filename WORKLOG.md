@@ -30,3 +30,4 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - s-main: 9 saves, last "Sitting: a rocky edge in the cave, readable buttons sideways, the path ends in a point, the pop-up says where ", 312 lines new
   - go: 3 saves, last "Notes and tests for travelling to any place", 134 lines new
   - guide: 9 saves, last "Guide: the screen, its row in Settings and links under How it works", 716 lines new
+- 19:25 The month as a short film is planned (`mine/film.js`) and starts as soon as one of the three builders is done. It needs its own yes before it goes online.
