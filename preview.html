@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HzMEtWTmjqn1XPMhgAlHXxuQKuoIdzzav5fiXGgXyfc=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iye7cNtnYd7jk0+VSRcGAQ0jnZaxssNTQqRr/5fA240=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1137,7 +1137,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.26-0547';
+const APP_VERSION = '2026.12.26-0548';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -10425,7 +10425,7 @@ const Camp = (()=>{
   const { mix, css } = Scenery;
   /* ---- Real light (54-light): the fire and the moon fall on whatever stands around them ---- */
   // owner: the line on which the thing at this pixel of the backdrop stands (0: open ground). turned: which way it faces. feet: what throws a shadow. oldPics: shown until the new ones are painted.
-  const FIRELIGHT = [255,146,58], MOONLIGHT = [132,166,255], NIGHT = [14,17,54], NIGHTFALL = [30,36,80], TONE = Array.from({ length:9 }, (_,i)=>1.02*(i/8)**1.15); let owner = null, turned = null, feet = [], litPics = [], oldPics = [], litKey = '', fireLv = 1, flareAt = -1e9, moonAt = null, litMemo = {};
+  const FIRELIGHT = [255,146,58], MOONLIGHT = [132,166,255], NIGHT = [14,17,54], NIGHTFALL = [30,36,80], TONE = Array.from({ length:9 }, (_,i)=>1.02*(i/8)**1.15); let owner = null, turned = null, feet = [], litPics = [], oldPics = [], litKey = '', fireLv = 1, flareAt = -1e9, moonAt = null, litMemo = {}, bgData = null;
   // Every picture of the camp makes at most one new thing, so none takes long. Without movement there is only one picture, so nothing waits.
   let made = false; const busy = () => made && !STILL.matches;
   // It comes up softly at dusk: power() starts at nothing, and soft() is how far it has taken the place of the evening look (0 to 1).
@@ -10434,14 +10434,16 @@ const Camp = (()=>{
     if(!B.turn){ const lo = {}, hi = {}; for(const [dx,dy] of B.px){ lo[dy] = Math.min(dx, lo[dy]==null ? 99 : lo[dy]); hi[dy] = Math.max(dx, hi[dy]==null ? -99 : hi[dy]); } B.turn = B.px.map(([dx,dy])=>hi[dy]>lo[dy] ? Math.round(((dx-lo[dy])/(hi[dy]-lo[dy])*2-1)*90) : 0); }
     B.px.forEach(([dx,dy],i)=>{ const X = x+dx, Y = y+dy; if(X>=0 && X<W && Y>=0 && Y<H){ owner[Y*W+X] = y; turned[Y*W+X] = B.turn[i]; } }); if(Math.abs(x-ax('fire'))>6) footOf(B, x, y); }
   function footOf(B, x, y){ if(!B.foot){ const xs = B.px.map(p=>p[0]), ys = B.px.map(p=>p[1]); B.foot = { l:Math.min(...xs), r:Math.max(...xs), h:-Math.min(...ys) }; } feet.push({ x:x+(B.foot.l+B.foot.r)/2, y:y-1, hw:(B.foot.r-B.foot.l)/2*.82, h:B.foot.h }); }
-  // The flame at strength k: side() is what reaches a point of something standing (nx: which way it faces, foot: its line), warm() paints that much light on a pixel, in eight dithered steps.
+  // The flame at strength k: side() is what reaches a point of something standing (nx: which way it faces, from -100 to 100, foot: its line), warm() paints that much light on a pixel, in eight dithered steps.
+  const FACING = Array.from({ length:201 }, (_,i)=>Math.sqrt(1-((i-100)/100)**2)); let warmth = [], warmAt = -1;   // warmth: for each step and each of the three colours, what every value from 0 to 255 turns into
   function flame(k){
-    const fx = fireX(k), fy = ay('fire'), h = fireH(k), P = power()*SWELL[k]*1.12, R2 = (44+26*ratio)**2, n1 = 1-.7*dark, n2 = .22*dark, D = Light.DITH;
-    return { fx, fy, h, P, R2, side(x, y, nx, foot){ const dx = fx-x, dy = fy-h-y, dz = (fy-foot)*2.1+7, d2 = dx*dx+dy*dy+dz*dz; return Math.max(0,(nx*dx-.1*dy+Math.sqrt(1-nx*nx)*dz)/Math.sqrt(d2))*P/(1+d2/R2); },
-      warm(A, a, v, x, y){ const s = Math.min(8, Math.floor(v*8+.5+D[(y&3)*4+(x&3)]*.44)); if(s<1) return; const G = TONE[s]/255; for(let j=0;j<3;j++) A[a+j] = Math.min(255, A[a+j]+Math.max(0,Math.min(255,(A[a+j]-NIGHTFALL[j]*n2)/(1-n2)/n1))*G*FIRELIGHT[j]); } }; }
+    if(warmAt!==dark){ warmAt = dark; const n1 = 1-.7*dark, n2 = .22*dark; warmth = TONE.flatMap(G=>[0,1,2].map(j=>Uint8ClampedArray.from({ length:256 }, (_,v)=>v+Math.max(0,Math.min(255,(v-NIGHTFALL[j]*n2)/(1-n2)/n1))*G*FIRELIGHT[j]/255))); }
+    const fx = fireX(k), fy = ay('fire'), h = fireH(k), P = power()*SWELL[k]*1.12, R2 = (44+26*ratio)**2, D = Light.DITH;
+    return { fx, fy, h, P, R2, side(x, y, nx, foot){ const dx = fx-x, dy = fy-h-y, dz = (fy-foot)*2.1+7, d2 = dx*dx+dy*dy+dz*dz, v = nx/100*dx-.1*dy+FACING[nx+100]*dz; return v>0 ? v/Math.sqrt(d2)*P/(1+d2/R2) : 0; },
+      warm(A, a, v, x, y){ const s = Math.min(8, v*8+.5+D[(y&3)*4+(x&3)]*.44|0)*3; if(s<3) return; A[a] = warmth[s][A[a]]; A[a+1] = warmth[s+1][A[a+1]]; A[a+2] = warmth[s+2][A[a+2]]; } }; }
   // The backdrop in firelight, in five strengths, each painted once: the flicker only picks one. The flame stands a little differently in each, so the shadows sway.
   function firelit(k){
-    if(litPics[k]) return litPics[k]; const was = litPics.find(Boolean) || oldPics.find(Boolean); if(busy() && was) return was; made = true; const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = bg.getContext('2d').getImageData(0,0,W,H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
+    if(litPics[k]) return litPics[k]; const was = litPics.find(Boolean) || oldPics.find(Boolean); if(busy() && was) return was; made = true; const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = new ImageData(new Uint8ClampedArray(bgData = bgData || bg.getContext('2d').getImageData(0,0,W,H).data), W, H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
     const all = feet.concat({ x:ax('you'), y:ay('you')-1, hw:10, h:44 }, pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
     // How much reaches the open ground, by distance, and which of it lies in a shadow: from the foot of each thing a wedge runs away from the fire, so only that is looked at.
     const up = (h+12)**2, reach = [], shadow = new Uint8Array(W*H); for(let d=16;d<W*W+(H*2.1)**2+32;d+=32) reach.push((up/(d+up))**.55*P/(1+d/R2));
@@ -10449,7 +10451,7 @@ const Camp = (()=>{
       for(let y=back;y<H;y++){ const z = (y-fy)*2.1||.1, m = z>0 ? mid<-1.6 ? mid+6.2832 : mid : mid>1.6 ? mid-6.2832 : mid, lo = Math.max(m-half, z>0 ? .001 : -3.1406), hi = Math.min(m+half, z>0 ? 3.1406 : -.001); if(lo>=hi) continue;
         const x1 = Math.max(0, Math.ceil(fx+z/Math.tan(z>0 ? hi : lo))), x2 = Math.min(W-1, Math.floor(fx+z/Math.tan(z>0 ? lo : hi))); for(let x=x1;x<=x2;x++){ const dx = x-fx, g2 = dx*dx+z*z, u = (cx*dx+cz*z)/g2; if(g2>60 && u>.03 && u<.97 && h*u<f.h*(1-(cx*z-cz*dx)**2/g2/f.hw**2*.6)) shadow[y*W+x] = 1; } } }
     for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const p = y*W+x, a = p*4; if(A[a+3]<120) continue; const foot = owner[p];
-      F.warm(A, a, foot ? F.side(x, y, turned[p]/100, foot) : y<back ? F.side(x, y, 0, back)*1.15 : reach[((x-fx)**2+((y-fy)*2.1)**2)>>5]*(shadow[p] ? .12 : 1), x, y); }
+      F.warm(A, a, foot ? F.side(x, y, turned[p], foot) : y<back ? F.side(x, y, 0, back)*1.15 : reach[((x-fx)**2+((y-fy)*2.1)**2)>>5]*(shadow[p] ? .12 : 1), x, y); }
     q.putImageData(I,0,0); litPics[k] = c; return c; }
   // When the fire grows or something new throws a shadow, the pictures are painted again, one at a time.
   function freshLight(){ const key = [Math.round(ratio*20), campLv('fire'), !!pet, !!R.egg.hatched, chestN()].join('|'); if(key===litKey) return; litKey = key; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; }
@@ -10457,7 +10459,7 @@ const Camp = (()=>{
   const once = (name, f, k=fireLv) => { const L = litMemo[name] = litMemo[name] || []; if(L[k]) return L[k]; const other = L.find(Boolean); if(busy() && other) return other; made = true; return L[k] = f(); };
   const litThing = (name, c, x0, y0, foot, k=fireLv) => !lit() ? c : once(name, ()=>{
     const w = c.width, h = c.height, out = document.createElement('canvas'), { A, nx } = c.round = c.round || Light.rounded(c), F = flame(k); out.width = w; out.height = h; const q = out.getContext('2d'), I = q.createImageData(w,h); I.data.set(A);
-    for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++) if(A[i*4+3]>120) F.warm(I.data, i*4, F.side(x+x0, y+y0, nx[i], foot), x+x0, y+y0); q.putImageData(I,0,0); return out; }, k);
+    for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++) if(A[i*4+3]>120) F.warm(I.data, i*4, F.side(x+x0, y+y0, Math.round(nx[i]*100), foot), x+x0, y+y0); q.putImageData(I,0,0); return out; }, k);
   // Round things: the egg, its nest, the chests. near: how far the fire is in front of them.
   const roundLit = (name, c, x, y, near=6) => !lit() ? c : once(name, ()=>Light.round(c, [{ x:fireX(fireLv)-x, y:ay('fire')-fireH(fireLv)-y, z:near, r:44+40*ratio, c:FIRELIGHT, s:1.2*power()*SWELL[fireLv] }]));
   // The fire and the moon as seen by a creature whose picture starts at x0, y0.
@@ -10513,7 +10515,7 @@ const Camp = (()=>{
     const now = new Date(), h = awayAt(R.today) ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
     const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
-    bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; if(oldPics.length && oldPics.find(Boolean).width!==W) oldPics = []; litPics = []; litMemo = {}; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
+    bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; if(oldPics.length && oldPics.find(Boolean).width!==W) oldPics = []; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
     const spots = decoSpots(shown, W, R.egg.hatched ? [] : [[eggX()-10, 105, eggX()+10, 124]]).map(q=>({ ...q, y:down(q.y), front:q.f.moves || MORE_FINDS.includes(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
