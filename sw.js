@@ -1,6 +1,6 @@
 // Opens the app from the copy on this phone, but only when nothing is in doubt. In any doubt it asks the site first, as it always did.
 // VERSION is stamped by build.sh on every build. Beside the copy the page keeps two notes (79-updates.js): 'opened', it started properly here, and 'newest', when the site last said there is nothing newer.
-const PREFIX = 'hcp-', VERSION = PREFIX + '2026.12.26-1209';   // only touch this app's caches
+const PREFIX = 'hcp-', VERSION = PREFIX + '2026.12.26-1213';   // only touch this app's caches
 const TRUST = 3*864e5;      // how long the site's word that this is the newest version counts
 const PATIENCE = 4000;      // how long to wait for the site before the copy opens anyway
 const GIVE_UP = 60000;      // a download that stalls stops here, so it can't stand in the way of the next one
@@ -11,7 +11,7 @@ const limit = (p, ms) => new Promise((yes, no) => { const t = setTimeout(() => n
 // A new version is only kept when it came whole, is the one this file belongs to, fits its fingerprint and can be read as a script. Otherwise the phone keeps the version it has and tries again later.
 async function sound(html){
   const text = html.replace(/\r\n?/g, '\n'), from = text.indexOf('\n<script>') + 9, code = text.slice(from, text.indexOf('</script>', from));
-  if(from < 9 || !code.includes("APP_VERSION = '2026.12.26-1209'") || !text.trimEnd().endsWith('</html>')) return false;
+  if(from < 9 || !code.includes("APP_VERSION = '2026.12.26-1213'") || !text.trimEnd().endsWith('</html>')) return false;
   const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code)));
   if(!text.includes("script-src 'sha256-" + btoa(String.fromCharCode(...sum)) + "'")) return false;
   try{ new Function(code); }catch(e){ if(e instanceof SyntaxError) return false; }   // only reads it, runs nothing
