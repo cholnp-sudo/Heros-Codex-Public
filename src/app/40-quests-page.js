@@ -137,20 +137,20 @@ function questRow(t, k, d, opt){
   const streakHTML = run>=0 ? (run ? `<span class="streak ${run>=7?'hot':''}">${svg('flame')}<span class="num">${run}-week</span></span>` : '') : streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
   const bonusHTML = bonusPct && (done || isToday) ? `<span class="bonus">+${bonusPct}%</span>` : '';
   const shownXP = done ? it.xp : Math.round((t.type==='once'?t.xp:t.xp)*mult);
-  let ctrl;
+  let ctrl; const sit = sitButton(t, k);
   if(t.type==='tiers'){
     const sel = tierFor(t, it.val);
-    ctrl = `<div class="bubbles" style="grid-template-columns:repeat(${t.tiers.length},minmax(0,1fr))">${t.tiers.map(tr=>{
+    ctrl = sit + `<div class="bubbles" style="grid-template-columns:repeat(${t.tiers.length},minmax(0,1fr))">${t.tiers.map(tr=>{
       const on = sel && sel.amt===tr.amt, under = sel && tr.amt < sel.amt;
       return `<button class="bubble ${on?'on':''} ${under?'under':''}" data-act="tier" data-id="${t.id}" data-amt="${tr.amt}" aria-pressed="${!!on}"><span>${esc(tierLabel(t,tr.amt))}</span><small class="num">${fmt(Math.round(tr.xp*mult))} XP</small></button>`;
     }).join('')}</div>`;
   } else if(t.type==='once'){
-    ctrl = `<div class="ctrlcol"><button class="check" data-act="toggle" data-id="${t.id}" aria-pressed="${done}" aria-label="${esc(t.name)}: ${done?'done':'not done'}">${svg('check')}</button></div>`;
+    ctrl = `<div class="ctrlcol${sit ? ' withsit' : ''}">${sit}<button class="check" data-act="toggle" data-id="${t.id}" aria-pressed="${done}" aria-label="${esc(t.name)}: ${done?'done':'not done'}">${svg('check')}</button></div>`;
   } else {
     ctrl = `<div class="ctrlcol"><div class="stepper">
       <button data-act="step" data-id="${t.id}" data-n="-1" aria-label="Less time" ${it.val?'':'disabled'}>−</button>
       <output class="num">${fmtMin(it.val)}</output>
-      <button data-act="step" data-id="${t.id}" data-n="1" aria-label="More time">+</button></div></div>`;
+      <button data-act="step" data-id="${t.id}" data-n="1" aria-label="More time">+</button></div>${sit}</div>`;
   }
   const meta = t.type==='tiers'
     ? `<span class="xpchip num">${done ? fmt(it.xp) : 'up to '+fmt(Math.round(possibleXP(t)*mult))}<small> XP</small></span>`
@@ -163,10 +163,10 @@ function questRow(t, k, d, opt){
     const amt = t.type==='once' ? loggedAmt(k, t.id) : (t.type==='tiers' && it.val >= topTier(t) ? it.val : 0);
     if(t.type==='once' || amt) logTag = `<button class="tag logtag" data-act="log-amt" data-id="${t.id}">${amt ? 'Logged '+qtyText(unitOf(t), amt) : 'Log '+(unitOf(t)==='min'?'minutes':esc(unitOf(t)))}</button>`;
   }
-  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
+  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''} ${sit && t.type==='tiers'?'withsit':''}">
     <div class="sigil">${svg(s.icon)}</div>
     <div class="qmain"><div class="qname">${esc(t.name)}</div>
-      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
+      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${keptTag(t,k)}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
     ${ctrl}</div></article>`;
 }
 
