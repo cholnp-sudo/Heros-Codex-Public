@@ -87,3 +87,7 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - fixes: 10 saves, last "Test: random changes, also on a slow computer", 245 lines new
   - camp: 11 saves, last "Camp: no old arrangement at night, and tests for it", 162 lines new
   - fight: 3 saves, last "A flash is worked out once and fades; tests for the battle", 177 lines new
+- 06:18 Work so far saved:
+  - creator: 13 saves, last "Tests for the way back, the close pictures, an older backup and the room beside your hero", 218 lines new
+  - fight: 3 saves, last "A flash is worked out once and fades; tests for the battle", 180 lines new
+  - touch: 10 saves, last "The page keeps its place after a tick on a short day; a zoomed page and a pinch are left to the fingers", 111 lines new

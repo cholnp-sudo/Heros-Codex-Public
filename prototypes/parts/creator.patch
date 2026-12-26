@@ -13,7 +13,7 @@ index d73b221..92fc7e1 100644
  .herotitle{display:block;margin-top:4px;color:var(--rar,var(--gold));font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 diff --git a/src/app/08-creator.css b/src/app/08-creator.css
 new file mode 100644
-index 0000000..414b019
+index 0000000..a8a78a8
 --- /dev/null
 +++ b/src/app/08-creator.css
 @@ -0,0 +1,37 @@
@@ -48,12 +48,12 @@ index 0000000..414b019
 +.welcomepage.look{gap:0}.welcome.creator .mkyou{left:calc(33% - 132px)}.mkshow h2{position:absolute;right:12px;top:14px;max-width:calc(50% - 12px);margin:0;padding:7px 12px;border:1px solid var(--line-hi);background:rgba(12,8,14,.82);font-size:18px;line-height:1.2;text-align:center}.welcome.creator .btn{letter-spacing:.04em}.welcome.creator #f-lucky{padding:0 4px;gap:6px}.welcome.creator .guidepips{margin-top:2px}
 +/* The card on the Quests page, once, for people who already play. */
 +.lookcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:12px 14px 8px 12px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
-+.lookcard h3{margin:0;font-family:var(--display);font-size:18px}.lookcard p{margin:3px 0 0;line-height:1.35;color:var(--muted)}.lookhead{grid-row:1/3;width:106px;height:106px;border:1px solid var(--line-hi);background:var(--inset)}.lookcard .btnrow{align-items:center;gap:6px;margin-top:6px}.lookcard .btn{min-height:44px}.lookcard .linkbtn{min-height:44px;padding:0 10px}
++.lookcard h3{margin:0;font-family:var(--display);font-size:18px}.lookcard p{margin:3px 0 0;line-height:1.35;color:var(--muted)}.lookhead{grid-row:1/3;width:114px;height:114px;border:1px solid var(--line-hi);background:var(--inset)}.lookcard .btnrow{flex-wrap:nowrap;align-items:center;gap:6px;margin-top:6px}.lookcard .btn{min-width:0;min-height:44px;padding:0 6px;white-space:nowrap}.lookcard .linkbtn{min-height:44px;padding:0 10px}
 +/* Your hero on the Hero tab, and its head in the ring beside the name. */
 +.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:clamp(4px,calc(50% - 150px),22px);bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
 +.herotext{grid-template-columns:auto minmax(0,1fr) auto}.herotext .portrait{width:68px;height:68px}.herotext h1{font-size:22px}.herotext h1.long{font-size:18px}.heroring{border-radius:50%}.herochange>div{display:grid;gap:8px}.heroname{cursor:pointer}.heroname .pxi{display:inline-block;width:16px;height:16px;margin-left:8px;color:var(--muted);vertical-align:-2px}
 +/* On a narrow phone the picture is lower: everyone in it is smaller, so a helm stays below its edge. */
-+@media (max-width:372px){.heroyou .petcv,.heropet .petcv{transform-origin:50% 100%;transform:scale(.75)}.heropet .petcv{transform:translateX(-50%) scale(.75)}}
++@media (max-width:372px){.heroyou .petcv,.heropet .petcv{transform-origin:50% 100%;transform:scale(.75)}.heropet .petcv{transform:translateX(-50%) scale(.75)}.lookhead{width:86px;height:86px}}
 diff --git a/src/app/11-icons.js b/src/app/11-icons.js
 index 11dbab5..1911ab2 100644
 --- a/src/app/11-icons.js
@@ -379,7 +379,7 @@ index fd95b70..1c6f79c 100644
    else if(a==='new-daily') taskSheet(null, 'daily');
    else if(a==='ideas') ideasSheet(id);
 diff --git a/tests/tests.js b/tests/tests.js
-index c7c491c..5707772 100644
+index c7c491c..c62b49c 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
 @@ -30,7 +30,7 @@ async function app(save, { page='index.html', width=390 } = {}){
@@ -405,7 +405,7 @@ index c7c491c..5707772 100644
  test('First steps go one at a time, stay away once done, and can be hidden', async () => { const step = a => { const s = a.H.guideStep(); return s && s.id; }, fresh = (T, log, x) => save(T, log, { created:K(0), ...x }); let a = await app(fresh([{id:'a'}], {})); eq([step(a), !!a.q('.guide'), a.q('[data-act=vow]'), a.q('.docknote')], ['tick', true, null, null]); await a.tap('[data-act=toggle]'); eq(step(a), 'build'); { const b = await app(fresh([{id:'a'},{id:'b'}], {})); eq(b.q('.vow'), null); await b.tap('[data-act=toggle]'); ok(b.q('.vow'), 'the oath stays hidden'); }
    a = await app(save([{id:'a', size:'big', xp:30}], {[K(-1)]:{a:1}})); await a.tap('.guide [data-act=camp]'); await a.tap('[data-act=build][data-id=fire]'); eq(step(a), 'egg'); await a.tap('[data-act=toggle]'); eq([step(a), a.q('.guide'), saved().guide.off], [null, null, K(0)]); a = await app({ ...saved(), tasks:[] }); eq(a.q('.guide'), null, 'it came back:');
    a = await app(save([{id:'a'}], {})); await a.tap('[data-act=guide-off]'); eq([a.q('.guide'), saved().guide.off], [null, K(0)]); eq((await app(sample())).q('.guide'), null, 'in the sample:'); eq(a.errors, []); });
-@@ -630,6 +630,34 @@ test('The bar of the day shows medals, bright once earned', async () => { const
+@@ -630,6 +630,41 @@ test('The bar of the day shows medals, bright once earned', async () => { const
  test('The map closes with the X at the top and with the button below', async () => { const a = await app(sample()); for(const b of ['#f-x','#f-cancel']){ a.H.trailSheet(); await wait(80); await a.tap(b); await wait(900); eq(a.q('#sheet'), null, b); } eq(a.errors, []); });
  test('Constellations use the 16-bit animals, and their stars sit on them', async () => { const a = await app(save([{id:'a'}], {})); for(const c of a.H.SKY){ const F = a.H.modelFrame(c.sprite||c.id, 0), on = new Set(F.out.map(p=>p[0]+','+p[1])); ok(a.H.MODELS[c.sprite||c.id], c.id); ok(a.H.starPoints(c.id).every(p=>on.has(p.join(','))), c.id+': a star beside the animal'); } });
  
@@ -436,6 +436,13 @@ index c7c491c..5707772 100644
 +  for(const width of [320,375,440]){ const a = await app(null, { width }), S = a.q('.sheet'); await a.tap('#f-next'); for(const part of ['hair','face','body','clothes']){ await a.tap(`[data-lookpart=${part}]`); ok(S.scrollWidth<=S.clientWidth, `the welcome, ${width}: ${part} is too wide`); } } });
 +test('The helm: a switch only when you have one, off while you choose hair, and in the ring', async () => { let a = await app(sample()); await creatorOf(a); await a.tap('[data-lookpart=clothes]'); eq(a.q('#f-lookhelm'), null, 'without a helm:'); const s = sample(); s.gear.made = [{ id:'king', l:1, k:K(-3), c:0, r:0 }]; a = await app(s); const ring = () => a.q('.heroring .herohead').innerHTML, on = (await a.tab('hero'), ring()), crown = () => { const c = a.q('#f-lookyou canvas'), D = c.getContext('2d').getImageData(0,0,64,20).data; let n = 0; for(let i=3;i<D.length;i+=4) if(D[i]>120) n++; return n; }; await a.tap('#f-heroyou'); const hair = crown(); await a.tap('[data-lookpart=clothes]'); ok(crown()>hair+20, 'the helm does not come back'); ok(a.q('#f-lookhelm').checked); a.q('#f-lookhelm').click(); eq(saved().hero.helm, false); ok(crown()<hair+20, 'still on'); await a.tap('#f-cancel'); ok(ring()!==on, 'the ring still wears it'); eq(a.errors, []); });
 +test('A photo keeps its place in the ring, and without it your drawn hero comes back', async () => { const s = sample(); s.profile.portrait = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='; const a = await app(s); ok(a.q('.topbar .portrait [role=img]'), 'not on the Quests page'); await a.tab('hero'); ok(a.q('.heroring [role=img]') && a.q('#f-heroyou canvas'), 'not on the Hero tab'); await a.tap('.heroname'); ok(a.q('#f-heroname') && a.q('[data-act=title]') && a.q('#f-photo') && !a.q('#f-nophoto').hidden, 'name, title or photo is missing'); await a.tap('#f-nophoto'); eq([saved().profile.portrait, a.q('#f-nophoto').hidden], ['', true]); ok(a.q('#f-face .herohead')); await a.tap('#sheet [data-act=your-look]'); ok(a.q('.creator')); await a.tap('#f-cancel'); ok(a.q('.heroring .herohead')); eq(a.errors, []); });
++test('In the creator every change can be taken back, down to the look you came with', async () => { const a = await app(sample()), mine = saved().hero, look = () => { const { set, ...L } = saved().hero; return L; }, back = () => a.q('#f-lookback'); await creatorOf(a); eq(back().hidden, true, 'nothing to undo yet:'); await a.tap('[data-look=hair][aria-pressed=true]'); eq(back().hidden, true, 'the style you have already is no change:');
++  const was = [look()]; for(const b of ['[data-look=hair][data-v=curls]','#f-lucky','#f-lucky']){ await a.tap(b); was.push(look()); } eq(back().hidden, false); const pic = pictureOf(a); was.pop(); while(was.length){ await a.tap('#f-lookback'); eq(look(), was.pop()); } ok(pictureOf(a)!==pic, 'the picture did not go back'); eq(back().hidden, true); await a.tap('#f-cancel'); await app(); eq({ ...saved().hero, set:mine.set }, mine, 'after opening again:'); eq(a.errors, []); });
++test('A small picture of a beard or an extra shows what it changes', async () => { const a = await app(sample()), L = saved().hero; await creatorOf(a); await a.tap('[data-lookpart=face]'); const all = () => [...a.d.querySelectorAll('.mkpics canvas')]; for(let i=0;i<60 && all().some(c=>!c.dataset.is);i++) await wait(50); const pic = (k, v) => a.q(`[data-look=${k}][data-v=${v}] canvas`).toDataURL(), art = x => artOf(a, { ...L, ...x }), C = a.H.HERO.CHOICES;
++  for(const [v] of C.beard.slice(1)) if(art({ beard:v })!==art({})) ok(pic('beard', v)!==pic('beard', 'none'), 'beard '+v); const E = C.extra.map(x=>x[0]); for(const v of E) for(const w of E) if(v<w && art({ extra:[v] })!==art({ extra:[w] })) ok(pic('extra', v)!==pic('extra', w), v+' looks like '+w); eq(a.errors, []); });
++test('A backup from before your hero had a look keeps the one you have, and one with a look brings it back', async () => { const mine = { ...sample().hero, hair:'curls', skin:4 }, load = async (a, hero) => { const b = sample(); if(hero) b.hero = hero; else delete b.hero; await restore(a, JSON.stringify(b)); eq(a.q('#f-go'), null, 'not restored:'); return saved().hero; }; let a = await app({ ...sample(), hero:mine }); eq(await load(a), mine, 'an older backup:'); eq((await load(a, { ...mine, hair:'long' })).hair, 'long'); eq(a.errors, []); });
++test('In the creator the companion is seen in full and the heading stands clear of your hero', async () => { for(const width of [375,390,440]){ const a = await app(sample(), { width }); await creatorOf(a); const c = a.q('#f-lookpet canvas').getBoundingClientRect(), z = c.width/72; ok(c.left+12*z>=0 && c.right-12*z<=width, `${width}: cut off at ${Math.round(c.left+12*z)} or ${Math.round(c.right-12*z)}`); }
++  for(const width of [320,375,440]){ const a = await app(null, { width }); await a.tap('#f-next'); const c = a.q('#f-lookyou canvas').getBoundingClientRect(), [x,,n] = a.H.HERO.HEAD, h = a.q('.mkshow h2').getBoundingClientRect(); ok(h.left>=c.left+(x+n)*c.width/a.H.HERO.N-3 && h.right<=width, `${width}: the heading covers the head`); eq(a.errors, []); } });
 +
  (async () => {
    const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
