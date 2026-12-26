@@ -1,5 +1,5 @@
 diff --git a/src/app/06-layout.css b/src/app/06-layout.css
-index 160f29e..fc5f3c1 100644
+index 160f29e..fc4ae91 100644
 --- a/src/app/06-layout.css
 +++ b/src/app/06-layout.css
 @@ -275,3 +275,8 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
@@ -10,7 +10,7 @@ index 160f29e..fc5f3c1 100644
 +.qopen{position:absolute;grid-area:1/1/2/3;inset:-8px -6px -8px -12px;z-index:1;border-radius:2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.qopen:active{background:rgba(var(--abr),.1)}.quest .tiered>.qopen{bottom:-4px}.quest .logtag{position:relative;z-index:2}
 +.toast>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.toast .linkbtn{pointer-events:auto;min-width:44px;min-height:44px}
 +.removes small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}.removes .sigil{--abr:217,173,85}#f-del b,#f-del .sigil{color:#ff8d7b}.removes .vm{flex:1;min-width:0}
-+.sheet .qwhat{margin:-6px 0 0}.pageturn.fresh{justify-content:center}.pageturn.fresh .iconbtn{display:none}
++.sheet .qwhat{margin:-6px 0 0}.sheet>.qgrid{flex:none}.pageturn.fresh{justify-content:center}.pageturn.fresh .iconbtn{display:none}
 diff --git a/src/app/08-guide.css b/src/app/08-guide.css
 new file mode 100644
 index 0000000..a3316d8
@@ -543,7 +543,7 @@ index 95eecab..e296fb9 100644
      const mark = ()=>{ const on = helpersNow().map(p=>p.id); root.querySelectorAll('[data-fighter]').forEach(x=>{ x.classList.toggle('sel', on.includes(x.dataset.fighter)); x.setAttribute('aria-pressed', on.includes(x.dataset.fighter)); }); }; mark();
      root.querySelector('#f-cancel').onclick = closeSheet; const auto = root.querySelector('#f-auto'); if(auto) auto.onclick = ()=>{ state.boss.want = []; save(); R = compute(); dataDirty = false; render(); mark(); };
 diff --git a/src/app/44-quest-page.js b/src/app/44-quest-page.js
-index c31f6de..bf9b513 100644
+index c31f6de..e96b5b2 100644
 --- a/src/app/44-quest-page.js
 +++ b/src/app/44-quest-page.js
 @@ -7,16 +7,18 @@ function questGrid(t, y){
@@ -566,7 +566,7 @@ index c31f6de..bf9b513 100644
 -    <div class="btnrow"><button class="btn gold" data-act="edit-task" data-id="${esc(id)}">Edit quest</button><button class="btn" id="f-cancel">Close</button></div>`, root=>{
 +    ${L.length ? `<div class="stats">${facts.slice(0, facts.length-facts.length%2).join('')}</div>` : ''}
 +    ${isWeekly(t) ? how(weeklyHow(), 'A good week of weekly goals opens a new place on the map and lights a star.', 'A week that is at least half done keeps the streak waiting.', { guide:'weekly-streaks' }) : ''}
-+    <div class="btnrow"><button class="btn gold" data-act="edit-task" data-id="${esc(id)}">Edit</button><button class="btn danger" data-act="remove" data-id="${esc(id)}">Remove</button></div><button class="btn block" id="f-cancel">Close</button>`, root=>{
++    <div class="btnrow"><button class="btn gold" data-act="edit-task" data-id="${esc(id)}">Edit</button><button class="btn ${t.retired ? '' : 'danger'}" data-act="remove" data-id="${esc(id)}">${t.retired ? removeWord(t) : 'Remove'}</button></div><button class="btn block" id="f-cancel">Close</button>`, root=>{
      root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-prev').onclick = ()=>questSheet(id, String(y-1)); root.querySelector('#f-next').onclick = ()=>questSheet(id, String(+y+1));
    }, { same:'quest|'+id });
  }
@@ -1480,7 +1480,7 @@ index d2260f5..63cfd05 100644
  const lrow = (label, id, value='') => `<div class="lrow"><span class="label">${label}</span><span class="num" ${id ? `id="${id}"` : ''}>${value}</span></div>`;
  // A switch with one line saying what it does.
 diff --git a/src/app/62-quest-forms.js b/src/app/62-quest-forms.js
-index 5f57d3f..2b8afdf 100644
+index 5f57d3f..171562f 100644
 --- a/src/app/62-quest-forms.js
 +++ b/src/app/62-quest-forms.js
 @@ -9,7 +9,8 @@ function logSheet(id, k){
@@ -1562,12 +1562,13 @@ index 5f57d3f..2b8afdf 100644
      q('#f-save').onclick = ()=>{
        const err = q('#f-err'), fail = m=>{ err.textContent=m; err.hidden=false; };
        const name = q('#f-tname').value.trim();
-@@ -193,7 +202,8 @@ function taskSheet(id, preset){
+@@ -192,8 +201,9 @@ function taskSheet(id, preset){
+         if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:newAb, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
          Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {}, when ? {when} : {});
          Object.assign(fields, balanced(Object.assign({name}, fields)));
++        if(id && typeof fire==='boolean') t.fire = fire;
          if(id) changeQuest(t, ()=>{ ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days','when'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields); });
 -        else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey(), ...isLate()}, fields));
-+        if(id && typeof fire==='boolean') t.fire = fire;
 +        else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey(), ...isLate(), ...(typeof fire==='boolean' ? {fire} : {})}, fields));
        });
        closeSheet();
@@ -1704,7 +1705,7 @@ index 05782a5..70ce19b 100644
  })();
  </script>
 diff --git a/tests/tests.js b/tests/tests.js
-index 89be0f0..50d13de 100644
+index 89be0f0..c461c81 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
 @@ -125,7 +125,7 @@ test('The Decorate screen folds, remembers what is open, and keeps unknown place
@@ -1775,15 +1776,17 @@ index 89be0f0..50d13de 100644
    localStorage[KEY+'-damaged'] = '{old'; await a.tab('settings'); await a.tap('[data-act=drop-damaged]'); await a.tap('#f-yes'); eq([localStorage[KEY+'-damaged'], a.q('[data-act=copy-damaged]')], [undefined, null]); });
  test('A save from before keeps its card, and an old "stop sharing" is asked for once more', async () => { const old = shy(); let a = await app(old); online(a, ()=>true); a.H.change(()=>{}); eq([saved().social.on, saved().social.code, saved().social.gone], [true, 'TEST-0000', []]); a = await app(shy({ on:false })); const sent = online(a, ()=>true); await a.H.hideCards(); eq(sent.map(x=>x[1].p_card.hidden), [true]); await a.H.hideCards(); eq(sent.length, 1, 'asked again:'); a = await app(shy({ on:false, code:'', secret:'' })); eq(a.H.soc().gone, []); });
  test('The page runs only its own script and asks no other site for anything', async () => { const a = await app(sample()), html = await (await fetch(APP+'index.html')).text(); ok(!/fonts\.g|<link[^>]+https?:/.test(html), 'another site'); ok(/script-src 'sha256-[^']+';/.test(html), 'no policy'); const b = a.d.createElement('div'); a.w.ran = 0; b.innerHTML = '<img src="x" onerror="window.ran=1">'; const j = a.d.createElement('script'); j.textContent = 'window.ran=2'; a.d.body.append(b, j); await wait(200); eq(a.w.ran, 0); await a.d.fonts.load('700 20px Cinzel'); ok([...a.d.fonts].some(f=>f.family.includes('Cinzel') && f.status==='loaded'), 'no lettering'); });
-@@ -707,7 +707,7 @@ test('A daily quest added in the evening counts toward the medal from the next d
+@@ -707,8 +707,8 @@ test('A daily quest added in the evening counts toward the medal from the next d
    by.days = 1; a.H.change(()=>{}); eq([day().possible, a.R().days[K(0)].medal], [80+saved().tasks[3].xp, 'gold'], 'the next day:'); eq(a.errors, []);
    const b = await app(save([], {}, { created:K(0) })); b.H.change(s=>s.tasks.push({ id:'x', name:'X', skill:'exercise', type:'once', xp:20, created:K(0) }, { id:'y', name:'Y', skill:'exercise', type:'once', xp:20, created:K(0) })); b.H.change(s=>{ s.log[K(0)] = { x:1 }; }); eq([b.R().days[K(0)].possible, b.R().days[K(0)].medal], [40, 'bronze'], 'on the first day they count at once:'); });
  test('The time a quest was retired stays out of the count, each time', async () => { const T = [...TRIO(30), { id:'d', name:'Stretch', skill:'pliability', created:K(-30), retired:K(-25) }], a = await app(save(T, everyDay(30, T.slice(0,3)), since(30))), by = shift(a), was = earned(a), then = judged(a);
 -  const press = async () => { await openForm(a, 'd'); await a.tap('#f-retire'); }, day = n => { by.days = n; a.H.change(s=>{ s.log[K(n)] = { a:1, b:1, c:1 }; }); }; await press(); eq(saved().tasks[3].paused, [[K(-25), K(0)]]); eq(lost(was, earned(a)), []); eq(judged(a)===then, true, 'a day before changed:'); eq(a.R().days[K(0)].medal, 'gold', 'the day it came back:');
+-  day(1); eq(a.R().days[K(1)].possible, 100, 'asked again the day after:'); const mid = earned(a); await press(); eq(lost(mid, earned(a)), [], 'retired again:'); for(const n of [2,3,4]) day(n); const end = earned(a); await press(); eq(saved().tasks[3].paused, [[K(-25), K(0)], [K(1), K(4)]]); eq(lost(end, earned(a)), [], 'back again:'); eq(a.R().days[K(3)].medal, 'gold'); eq(a.errors, []); });
 +  const press = async () => { await openForm(a, 'd'); await a.tap('#f-remove'); await a.tap('#f-retire'); }, day = n => { by.days = n; a.H.change(s=>{ s.log[K(n)] = { a:1, b:1, c:1 }; }); }; await press(); eq(saved().tasks[3].paused, [[K(-25), K(0)]]); eq(lost(was, earned(a)), []); eq(judged(a)===then, true, 'a day before changed:'); eq(a.R().days[K(0)].medal, 'gold', 'the day it came back:');
-   day(1); eq(a.R().days[K(1)].possible, 100, 'asked again the day after:'); const mid = earned(a); await press(); eq(lost(mid, earned(a)), [], 'retired again:'); for(const n of [2,3,4]) day(n); const end = earned(a); await press(); eq(saved().tasks[3].paused, [[K(-25), K(0)], [K(1), K(4)]]); eq(lost(end, earned(a)), [], 'back again:'); eq(a.R().days[K(3)].medal, 'gold'); eq(a.errors, []); });
++  day(1); eq(a.R().days[K(1)].possible, 100, 'asked again the day after:'); const mid = earned(a); a.H.change(s=>{ s.tasks[3].retired = K(1); }); eq(lost(mid, earned(a)), [], 'retired again:'); for(const n of [2,3,4]) day(n); const end = earned(a); await press(); eq(saved().tasks[3].paused, [[K(-25), K(0)], [K(1), K(4)]]); eq(lost(end, earned(a)), [], 'back again:'); eq(a.R().days[K(3)].medal, 'gold'); eq(a.errors, []); });
  test('A quest that moves to another skill leaves behind what the old one earned', async () => { const T = TRIO(36), a = await app(save(T, everyDay(36, T), since(36))), by = shift(a), was = earned(a), count = a.R().skills.intellect.count; ok(a.R().pets.p_intellect_5, 'the test needs a companion'); await openForm(a, 'b'); await a.tap('[data-skillpick=culture]'); await a.tap('#f-save'); eq(lost(was, earned(a)), []); eq([a.R().skills.intellect.count, a.R().skills.culture.count], [count, 0], 'done today already, so it stays there today:');
    by.days = 1; a.H.change(s=>{ s.log[K(1)] = { a:1, b:1, c:1 }; }); eq(lost(was, earned(a)), [], 'the next day:'); eq([a.R().skills.intellect.count, a.R().skills.culture.count, !!a.R().pets.p_culture_5], [count, 1, false]); const xp = a.R().skills.intellect.total; a.H.change(s=>a.H.changeSkill(s.skills.find(x=>x.id==='intellect'), k=>{ k.ability = 'STR'; })); eq(lost(was, earned(a)), [], 'the skill moved to another ability:'); eq(a.R().skills.intellect.total, xp); eq(a.errors, []); });
+ test('What was done today keeps its worth when the quest is changed later, and un-ticking it lets the change count at once', async () => { const T = TRIO(5), a = await app(save(T, everyDay(5, T), since(5))), was = earned(a); await openForm(a, 'a'); await a.tap('[data-size=quick]'); await a.tap('#f-save'); eq(lost(was, earned(a)), []); eq(a.R().days[K(0)].items.a.base, 30); await a.tap('[data-act=toggle][data-id=a]'); await a.tap('[data-act=toggle][data-id=a]'); eq(a.R().days[K(0)].items.a.base, 10, 'done again:'); eq([a.R().days[K(0)].medal, a.R().days[K(-1)].items.a.base], ['gold', 30]); });
 @@ -851,8 +851,8 @@ test('On a first day what you add after the first tick is a bonus: a medal, a st
    a.H.change(s=>{ s.log[K(0)][id] = 1; }); eq(lost(was, earned(a)), [], 'once it is done:'); const night = earned(a); by.days = 1; a.H.change(()=>{}); eq(lost(night, earned(a)), [], 'the next morning:'); eq(a.R().days[K(1)].possible, 60, 'the second day asks for all of them:'); eq(a.errors, []);
    const b = await app(save([{ id:'fxa', name:'Pushups', created:K(0) }], {}, { ...since(0), created:K(0), edits:{ from:K(0), gaps:[] } })); await custom(b); b.q('#f-tname').value = 'Read'; await b.tap('[data-skillpick=intellect]'); await b.tap('#f-save'); eq([b.R().days[K(0)].possible, b.R().days[K(0)].fresh], [40, undefined], 'before the first tick all of them count:'); eq(b.errors, []); });
@@ -1795,7 +1798,7 @@ index 89be0f0..50d13de 100644
  test('A backup cannot run code through a look or an old name, nor reach into every list', async () => { const x = '"><img src=x onerror="parent.hacked=1">', s = sample(); s.hero = { skin:x, hair:x, tint:x, eyes:x, beard:x, extra:[x], build:x, outfit:x, cloth:x, helm:x, set:x, off:x }; s.skills[0].hist = [{ until:K(-3), ability:x, name:x }];
    for(const t of s.tasks) t.hist = [{ until:K(-3), name:x, skill:x, oneOf:x, unit:x, u:x, type:t.type, xp:t.xp, tiers:t.tiers, target:t.target, cadence:t.cadence, days:null }]; s.tasks[2].skill = s.tasks[3].skill = '__proto__'; window.hacked = 0; const a = await app(sample()); await restore(a, JSON.stringify(s)); eq([saved().hero.hair, saved().hero.set, saved().tasks[2].skill], ['short', '', ''], 'opened:');
    await a.tab('today'); for(let i=0;i<5;i++){ await a.tap('[data-act=day][data-n="-1"]'); eq(a.d.querySelectorAll('img[src=x]').length, 0, 'injected pictures'); } for(const t of ['today','skills','boss','hero','trophies']){ await a.tab(t); eq(a.d.querySelectorAll('img[src=x]').length, 0, t+': injected pictures'); } await wait(200); const leak = []; for(const k in new a.w.Object()) leak.push(k); eq([window.hacked, leak, a.errors], [0, [], []]); });
-@@ -937,3 +937,115 @@ test('The Hero tab, the tent and the fight show a new step of the town at once,
+@@ -937,3 +937,116 @@ test('The Hero tab, the tent and the fight show a new step of the town at once,
    for(const id of ['hero','trophies','boss']){ await a.tab(id); await wait(400); if(id==='boss') eq(a.R().boss.def.id, 'crab'); n = 0; a.H.change(()=>{}); await wait(300); eq(n, 0, `${id} painted the same place again:`); l++; a.H.change(s=>{ s.towns.built = builtTo(l); }); a.d.querySelectorAll('.celebrate').forEach(x=>x.click()); await wait(400); ok(n>0, `${id} still shows the town without its step ${l}`); } eq(a.errors, []); });
  test('The sign with the waiting embers hangs between the houses of the town and the pot over the fire', async () => { for(const width of [320,390,440]){ const s = townSave(0, { towns:{ built:builtTo(1) } }); s.camp.pile = 138; const a = await app(s, { width }); for(let i=0;i<40 && !a.q('.campslot canvas');i++) await wait(100); await wait(100); const cv = a.q('.campslot canvas').getBoundingClientRect(), sign = a.q('#firepile'), top = a.q('.firebtn').getBoundingClientRect().top-cv.top, row = px => px/cv.height*158;
      ok(!sign.hidden && sign.offsetHeight>10, 'no sign at '+width); ok(row(top-3)>=97, `at ${width} it covers ${(97-row(top-3)).toFixed(1)} rows of the houses`); ok(row(top+sign.offsetHeight)<=122, `at ${width} it hangs in the pot, down to row ${row(top+sign.offsetHeight).toFixed(1)}`); eq(a.errors, []); a.f.remove(); } });
@@ -1803,7 +1806,7 @@ index 89be0f0..50d13de 100644
 +const SITS = [{ id:'p', name:'Practice', type:'tiers', unit:'min', tiers:[{amt:15,xp:5},{amt:30,xp:10}] }, { id:'m', name:'Sit in silence for ten minutes' }, { id:'r', name:'Read', type:'tiers', unit:'pages', tiers:[{amt:10,xp:5},{amt:20,xp:10}] }, { id:'w', name:'Call home', cadence:'weekly', perWeek:2 }, { id:'s', name:'Fix the shelf', cadence:'side' }];
 +const sitApp = async (log, extra, opt) => { const a = await app(save(SITS, log||{}, extra), opt), by = shift(a); a.later = async min => { by.days += min/1440; await wait(1100); }; a.words = () => a.q('.sitfoot').textContent; return a; }, logged = (k=K(0)) => saved().log[k]||{};
 +test('Sitting: the pop-up lists what is open, minutes first, and starts with the length that fits', async () => { const a = await sitApp({ [K(0)]:{ p:15 } }), H = a.H, L = id => H.sitLength(SITS.find(t=>t.id===id), K(0)); await a.tap('[data-act=camp]'); await a.tap('#f-sitby'); eq([...a.d.querySelectorAll('[data-sit]')].map(b=>b.dataset.sit).sort(), ['','m','p','r','s','w']); eq(H.sitQuests(K(0)).map(t=>t.id), ['p','m','r','w','s']); eq([L('p'),L('m'),L('r')], [15,10,15]);
-+  await a.tap('[data-sit=m]'); eq(a.q('.sitmins [aria-pressed=true]').textContent, '10'); await a.tap('.sitmins [data-min="25"]'); await a.tap('#f-sit'); ok(a.q('.sitby'), 'no screen'); eq([saved().sit.id, saved().sit.k, saved().sit.min], ['m',K(0),25]); eq(L('m'), 25, 'the length was forgotten:');
++  await a.tap('[data-sit=m]'); eq(a.q('.sitmins [aria-pressed=true]').textContent, '10'); await a.tap('.sitmins [data-min="25"]'); await a.tap('#f-sit'); ok(a.q('.sitby'), 'no screen'); eq([saved().sit.id, saved().sit.k, saved().sit.min], ['m',K(0),25]); eq([L('m'), saved().sit.last.m], [10,25], 'the name says how long, and the length is remembered:');
 +  for(const [name,n] of [['Doodle for ten minutes',10],['Practice for an hour',60],['Half an hour of piano',30],['Spend two hours in nature',120],['Rest your eyes every hour',0],['Read',0],['Plank 3 min',3],['Walk 10 miles',0]]) eq(H.namedMinutes(name), n, name); eq(a.errors, []); });
 +test('Getting up early keeps whole minutes, and too few for the first step wait for the next sitting', async () => { const a = await sitApp(); a.H.sitDown('p', 25); ok(!a.words().includes('keep'), 'nothing to keep yet'); await a.later(7.5); ok(a.words().includes('Get up, keep 7 min'), a.words()); await a.tap('#sit-up'); ok(!a.q('.sitby'), 'still there'); eq(logged(), {}, '7 minutes count as a quest done:'); eq(saved().sit.kept, { p:[K(0),7] }); ok(a.q('#app').textContent.includes('7 of 15 min'), 'nowhere to be seen');
 +  a.H.sitDown('p', 10); await a.later(8.2); await a.tap('#sit-up'); eq(logged(), { p:15 }); eq(saved().sit.kept, {}); a.H.sitDown('p', 10); await a.later(3); await a.tap('#sit-leave'); eq(logged(), { p:15 }, 'left without adding:'); a.H.sitDown('p', 10); await a.tap('#sit-up'); eq(logged(), { p:15 }, 'under a minute:');
@@ -1906,8 +1909,9 @@ index 89be0f0..50d13de 100644
 +  ok(!on('Practice', { oneOf:'exercise' }), 'exercise'); ok(!on('Read a classic', { cadence:'side', size:'big' }), 'a whole book'); ok(on('Anything', { type:'timed', unit:15 }), 'minutes'); eq([on('Meditate', { fire:false }), on('Walk', { fire:true }), on('Meditate', { fire:'<b>' })], [false, true, true], 'the switch:'); });
 +test('The first length: what the name says, then the last one, then what fits the kind; and Meditate is ticked at the end', async () => { const T = [{id:'m', name:'Meditate'},{id:'f', name:'Five minutes of slow breathing'},{id:'x', name:'Shelves', fire:true}], a = await app(save(T, {})), by = shift(a), L = i => a.H.sitLength(T[i], K(0)); eq([L(0), L(1), L(2)], [10, 5, 15]); a.H.change(s=>{ s.sit.last = { m:25, f:25, x:45 }; }); eq([L(0), L(1), L(2)], [25, 5, 45]); a.H.change(s=>{ s.sit.last = {}; });
 +  await a.tap('.sitbtn[data-id=m]'); eq(a.q('.sitmins [aria-pressed=true]').textContent, '10'); await a.tap('#f-sit'); by.days += 11/1440; await wait(1100); await a.tap('#sit-up'); eq(saved().log[K(0)], { m:1 }); eq(a.q('.sitbtn[data-id=m]'), null, 'the flame of a finished quest:'); eq(a.errors, []); });
-+test('The switch in the form follows the name until it is used, and is no change to past days', async () => { const a = await app(save([{id:'a', name:'Meditate'}], days(3, ()=>({a:1})))), form = () => openForm(a, 'a'), type = n => { a.q('#f-tname').value = n; a.q('#f-tname').dispatchEvent(new a.w.Event('input')); return a.q('#f-fire').checked; }; await form(); eq([a.q('#f-fire').checked, type('Walk'), type('Read')], [true, false, true]); type('Meditate'); await a.tap('#f-save'); eq('fire' in saved().tasks[0], false, 'kept without being used:');
++test('The switch in the form follows the name until it is used, and is no change to past days', async () => { const a = await app(save([{id:'a', name:'Meditate'}], days(3, ()=>({a:1})))), form = () => openForm(a, 'a'), type = n => { a.q('#f-tname').value = n; a.q('#f-tname').dispatchEvent(new a.w.Event('input')); return a.q('#f-fire').checked; }; await form(); eq([a.q('#f-fire').checked, type('Walk'), type('Read')], [true, false, true]); type('Meditate'); await a.tap('#f-save'); eq('fire' in saved().tasks[0], false, 'kept without being used:'); eq(saved().tasks.length, 1, 'quests after saving one:');
 +  await form(); a.q('#f-fire').click(); eq(type('Read'), false, 'the name wins over the switch:'); type('Meditate'); await a.tap('#f-save'); eq([saved().tasks[0].fire, saved().tasks[0].hist], [false, undefined]); eq(a.q('.sitbtn'), null); await form(); eq(a.q('#f-fire').checked, false); await a.tap('#f-save'); eq(saved().tasks[0].fire, false, 'forgotten:');
 +  await custom(a); type('Shelves'); await a.tap('[data-skillpick=intellect]'); a.q('#f-fire').click(); await a.tap('#f-save'); const t = saved().tasks[1]; eq(t.fire, true); ok(a.q(`.sitbtn[data-id=${t.id}]`), 'no flame'); eq(a.errors, []); });
 +test('Many flames in a list leave the names room and the ticks where they are', async () => { const T = ['Meditate','Journal or reflect','Practice a language','Read the news for ten minutes','Write 200 words','Sit in silence for five minutes','Drink enough water'].map((name,i)=>({ id:'q'+i, name })); for(const width of [320,375,390]){ const a = await app(save(T, {}), { width }); eq(a.d.querySelectorAll('.sitbtn').length, 6); ok(a.d.documentElement.scrollWidth<=width, 'too wide'); eq(new Set([...a.d.querySelectorAll('.quest .check')].map(c=>Math.round(c.getBoundingClientRect().left)+'|'+Math.round(c.getBoundingClientRect().width))).size, 1, 'ticks out of line:');
 +  for(const b of a.d.querySelectorAll('.sitbtn')){ const r = b.getBoundingClientRect(), n = b.closest('.quest').querySelector('.qname').getBoundingClientRect(); ok(r.width>=44 && r.height>=44, 'small'); ok(n.width>=width-226, `${Math.round(n.width)} for a name at ${width}`); } a.f.remove(); } });
++test('The year on the page of a quest is never squeezed on a small phone', async () => { const a = await app(save([{id:'b', name:'Walk'}], { [K(-1)]:{b:1} }), { width:320 }); a.f.style.height = '560px'; await wait(60); await a.tap('.qopen[data-id=b]'); const r = a.q('.qgrid').getBoundingClientRect(); ok(r.width>250 && r.height>r.width*.6, `${r.width} x ${r.height}`); const S = a.q('.sheet'); await wait(500); S.scrollTop = 9999; const low = a.q('#f-cancel').getBoundingClientRect().bottom; ok(low<=560, 'Close ends at '+low); });
