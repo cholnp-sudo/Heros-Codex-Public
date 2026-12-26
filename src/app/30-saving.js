@@ -58,7 +58,7 @@ function demoState(){
   s.log[t] = { q_create: 30 };
   s.egg = { sprite:'axolotl', from: addDays(t,-3) }; s.shields = { from: addDays(t,-8), seen: t };
   s.fair = { from:s.created };
-  s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:1020, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
+  s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:4520, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
   s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
   s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1), shellarch:addDays(t,-1), windmill:t }, away:{}, eggs:[], dry:{}, done:5 };
   { const wk = weekStart(t), old = Object.fromEntries([[49,'bramble'],[42,'golem'],[35,'toad'],[28,'tower'],[21,'golem']].map(([n,id])=>[addDays(wk,-n), { id, at:addDays(wk,-n), hp:400, won:addDays(wk,3-n), e:80 }]));
@@ -67,6 +67,7 @@ function demoState(){
   s.vows = { days:Object.fromEntries([[-6,'q_read'],[-4,'q_create'],[-3,'q_create'],[-1,'q_create'],[0,'q_read']].map(([n,id])=>[addDays(t,n), id])), old:0 };
   s.sky = { from:addDays(t,-12), order:[], extra:17, seen:t }; s.road = { at:'', paid:0, n:0 };
   s.tales = { now:{ id:'book', quest:'q_create', from:addDays(t,-5), base:0, read:1, pick:'', need:[2,3,4,5,6] }, done:{ stormlamp:addDays(t,-8) }, away:{}, built:[{ name:'Brush and floss', day:addDays(t,-8), days:20, end:'stormlamp' }] };
+  s.towns = { built:[['shore',1,500],['shore',2,1500],['wood',1,500]].map(([place,l,c],i)=>({ place, l, c, k:addDays(t,i-6) })) };
   s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, freed:{}, owed:{}, on:'', next:'', trip:{}, seen:'' };
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
@@ -124,8 +125,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['hero',newHero],['edits',newEdits],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -137,7 +138,7 @@ function fillGaps(){
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
     if(key==='away') cleanAway(had);
-    if(key==='shine') cleanShine(had);
+    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
@@ -176,7 +177,7 @@ var dataDirty = false;
 let lastRaw = '';   // the save as this window last wrote or read it
 function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
 const storeOrMakeRoom = () => { try{ store(); }catch(e){ if(!makeRoom()) throw e; store(); } };   // friends' cards never stand in the way of progress
-const storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
+let storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
 function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ storeOrMakeRoom(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
 // The app is open in another window too: take over what was saved there instead of overwriting it.
 function adoptOtherWindow(){

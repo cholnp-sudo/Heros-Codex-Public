@@ -6,6 +6,15 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Built, not live yet: towns
+The fourth of the seven ideas. The owner hasn't seen it yet, so it waits on the work branch.
+- **Embers build a town in each of the nine places.** Five steps each: the first house, neighbors, a gate, lamps in every street, and one thing nobody else has, such as a harbor or a great wheel. The town stands at the foot of the hills behind the camp and lights up after dark. Small houses show it on the map.
+- **Someone moves in with every step.** 45 people, each with one dry line, drawn as companions.
+- **It begins once every building of the camp stands**, so the first weeks stay as simple as they are. After that it can be reached from the Camp screen, the map and the houses themselves. You can build in any place you have found, wherever the camp is.
+- **The gate lets you choose a new place** on the map, once for each town. That is a third way to find one, besides a good week and beating everyone in a place. A finished town brings a title, such as Founder of Hollowroot.
+- **Prices:** 500, 1,500, 3,500, 6,500 and 10,000 embers. In pretend years someone who does half of their quests built three towns, someone who does three in four built six, and someone who does nearly all of them built all nine. Without towns the camp was finished after 5 to 11 weeks.
+- Nothing in a town burns down, shrinks or waits. Three achievements: Someone Moved In, On the Map, Nine Lights.
+
 ## Live since 2026-12-26: your hero, firelight and pop-ups you can pull
 The first three of seven ideas the owner was shown. The owner looked at the characters and is happy with them.
 - **Your hero is drawn**, in 16-bit like the companions but bigger (64x64). It stands by the fire, stands in front in the fight with a strike of its own, and opens the Hero tab.
@@ -173,8 +182,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **The other four of the seven ideas**, in this order unless the owner says otherwise. Rough versions of all four ran in December 2026.
-   - **A town in each of the nine places, built with embers.** In a pretend year the camp was finished after 5 to 11 weeks, and after that embers bought little but shiny colors.
+1. **The other three of the seven ideas**, in this order unless the owner says otherwise. Rough versions of all three ran in December 2026.
    - **Companions on your table:** they stand in your room through the iPhone's camera.
    - **Sit by the fire:** the camp fills the screen during a quest that takes time, and stars light up as the minutes pass.
    - **Your month as a short film**, with a tune of its own.

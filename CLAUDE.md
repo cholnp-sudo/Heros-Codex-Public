@@ -26,7 +26,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 06-layout.css | Tags in the camp, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
 | 07-sheets.css | Styles for the pop-ups: X, save bar, folds, switches, welcome, First steps |
 | 08-days.css | Styles for status and journal, time away, the order of the day, a quest’s year, the backup card |
-| 08-creator.css, 08-touch.css | Styles for the character creator; for pulling pop-ups and swiping days |
+| 08-creator.css, 08-touch.css, 08-towns.css | Styles for the character creator; for pulling pop-ups and swiping days; for the screen of a town |
 | 10-basics.js | `RULES`, dates, `esc`, `fmt` |
 | 11-icons.js | `ICONS`: every icon as a 16x16 grid with light and dark tones; `svg(name)` draws one in the text colour around it. Sizes are in 06, in steps of 5.333px |
 | 15-companion-colours.js, 16-boss-art.js | `SPR`: the colours of every companion and boss, and how a shiny one changes; portrait frames |
@@ -83,8 +83,11 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 54-light.js | `Light`: lights a finished picture again, pixel by pixel, from its shapes. `body()` prepares a creature, `paint()` lights it, `keep()` and `kept()` hold on to pictures that come back, `round()` lights flat drawings such as the egg and the chests as if they were round. A light is where it is, how far it reaches, its colour and strength |
 | 29-weekly.js | What weekly quests bring: `WEEKLY` numbers, `weekGoal()` a goal as far as the week allowed it, `weekBest()` the week’s medal with the goals in it, `weekBook()` the streaks in weeks and the star, used by `compute()`. `R.weekly[id]`: `n`, `goal`, `run`, `best`. A day’s `pts` are its supplies and loyalty |
 | 29-trail.js | The trail: `STOPS` (nine places), `LINKS` (the roads between them), `horizon()` what can be found next, `toChoose()` how many of those you may choose now (kept in `state.trail.owed`), `explore(id)` choosing one, `campAt()` ('road' while travelling), `setOut()`, `claimTrail()`, `stopState()` and `bossIn()` say who is where. A beaten place rests for seven days. `whenDay()`, `untilDay()` and `byDay()` put a day into words |
+| 29-towns.js | Towns, built with embers in every place found: `TOWN` costs, `TOWNS` names, colours of the houses and the five people of each, `townLv(id)`, `buildTown(id)`, `townsOpen()` (once every building of the camp stands). The third step is a gate, which owes you a new place on the map (`state.trail.owed['town-…']`), the fifth brings a title. `state.towns.built`: every step with its day and price |
 | 54-trail-lands.js, 54-trail-lands2.js | `LANDS`: the nine places painted behind the camp. `paintLand()` in 55 picks one, and `Camp.view(place, width, hour, month)` gives a picture of it |
+| 54-towns.js | `TOWNART.town()` paints a town at the foot of the hills. `PLAN` says where each house stands, `THING` the small things of each place, `TOP` the fifth step. Called by `paintLand()` in 55 |
 | 59-war-table.js | `WAR` draws the map, wagon and small tent. `trailSheet()` is the map screen, `breakCamp()` setting out, `arrive()` arriving |
+| 59-town-sheet.js | `townSheet(id)`: the screen of a town, opened from the Camp screen (`townRow()`), the map and a tap on the houses. Its pictures are painted one after the other (`townShot()`) |
 | 57-displays.js | `SLOTS`: what is on show in the tent. `displayThings()` lists what can be: add new kinds there |
 | 55-buildings.js | `BUILD(id, level)`: the tent, watchtower, forge, garden and fire pit in 16-bit, as pixel lists with outline, lamps and flags. Painted by `stamp()` in 55-scene. `garden` also takes a width |
 | 55-feat-items.js, 55-feat-more.js | `FEAT_ART`: the items for feats of strength and their chest. A new feat needs a line in `FEATS`, its day and how far along it is in `featDates()`, and a drawing here, at most 32x40 |

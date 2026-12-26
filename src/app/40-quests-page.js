@@ -54,9 +54,9 @@ function gather(){
 }
 function buildCamp(id){
   const b = CAMP.find(x=>x.id===id), l = campLv(id)+1, c = b.cost[l-1]; if(!c || c > embers()) return;
-  closeSheet(); view = 'today'; skillView = null; mutate(()=>{ state.camp.built.push({ id, l, k:todayKey(), c }); }); window.scrollTo(0,0);
+  const had = townsOpen(); closeSheet(); view = 'today'; skillView = null; mutate(()=>{ state.camp.built.push({ id, l, k:todayKey(), c }); }); window.scrollTo(0,0);
   const p = Camp.pointOf(id); if(p) Fx.burst(p.x, p.y, ['#d9ad55','#ffe9a0','#b98a5a','#ffffff'], 40, 300); Camp.cheer(); sfx('level');
-  toast(l===1 ? `${b.name} built` : `${b.name} upgraded`, b.eff(l), b.icon);
+  toast(l===1 ? `${b.name} built` : `${b.name} upgraded`, b.eff(l), b.icon); if(!had && townsOpen()) toast('Room for a town', 'Every building stands. Someone would like to live here.', 'home');
 }
 function sceneHTML(){
   const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';

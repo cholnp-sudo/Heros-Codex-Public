@@ -24,7 +24,7 @@ const stopById = id => STOPS.find(p=>p.id===id);
 // on: the day you last arrived. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
 function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, freed:{}, owed:{}, on:'', next:'', trip:{}, seen:'' }; }
 function cleanTrail(T){
-  for(const k in T.owed) if(!(stopById(k) || /^\d{4}-\d\d-\d\d$/.test(k)) || typeof T.owed[k]!=='string' || T.went[k] || T.freed[k]) delete T.owed[k];
+  for(const k in T.owed) if(!(stopById(k) || /^\d{4}-\d\d-\d\d$/.test(k) || /^town-/.test(k) && stopById(k.slice(5))) || typeof T.owed[k]!=='string' || T.went[k] || T.freed[k]) delete T.owed[k];
   for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k]; for(const k in T.freed) if(!stopById(k) || !stopById(T.freed[k])) delete T.freed[k];
   if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; if(T.next && (!T.found[T.next] || T.next===T.at)) T.next = ''; }
 const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), unfound = () => STOPS.some(p=>!state.trail.found[p.id]);   // unfound: is there anything left to find?

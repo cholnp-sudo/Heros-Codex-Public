@@ -40,7 +40,7 @@ document.addEventListener('click', e=>{
   else if(a==='tale-read') readNext();
   else if(a==='trips') tripSheet();
   else if(a==='trip-back') welcomeTrip();
-  else if(a==='build') buildCamp(id);
+  else if(a==='build') buildCamp(id); else if(a==='town') townSheet(id);
   else if(a==='shields') shieldSheet();
   else if(a==='egg') eggSheet();
   else if(a==='pet'){ if(R.eggs.some(x=>x.id===id && !x.hatched)) eggSheet(); else petSheet(id); }
