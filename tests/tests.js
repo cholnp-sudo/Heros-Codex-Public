@@ -818,6 +818,10 @@ test('No helm reaches the signs on your hero: Edit on the Hero tab, Undo in the 
   const clear = (pic, sign) => { const c = a.q(pic), b = c.getBoundingClientRect(), z = b.width/c.width, e = a.q(sign).getBoundingClientRect(), P = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let on = 0; for(let i=3;i<P.length;i+=4) if(P[i]>200){ const x = b.left+(i>>2)%c.width*z, y = b.top+Math.floor((i>>2)/c.width)*z; on += x+z>e.left+1 && x<e.right-1 && y+z>e.top+1 && y<e.bottom-1; } eq(on, 0, `${width}, ${sign}:`); };
   clear('#f-heroyou canvas', '.heroedit span'); await a.tap('#f-heroyou'); await a.tap('[data-lookpart=body]'); await a.tap(`[data-look=build][data-v=${saved().hero.build==='slim' ? 'broad' : 'slim'}]`); clear('#f-lookyou canvas', '#f-lookback span'); eq(a.errors, []); } });
 
+/* ---- Speed and safety of the joined version ---- */
+test('Your hero: a frame that is made later still shows the look it belongs to', async () => { const { H } = await app(save([{id:'a'}], {})), look = { skin:1, hair:'long', tint:2, eyes:1, cloth:1, beard:'none', extra:[], build:'slim', outfit:'robe', helm:true }, was = { ...look }, name = H.HERO.model(look, {}, 'rest');
+  const right = JSON.stringify(H.modelFrame(H.HERO.model({ ...was, extra:[] }, {}, 'rest'), 5).out); delete H.modFrameMemo[name+'|64|5']; Object.assign(look, { hair:'crest', build:'broad', outfit:'vest' }); look.extra.push('specs'); ok(JSON.stringify(H.modelFrame(name, 5).out)===right, 'it shows the look chosen meanwhile'); });
+
 (async () => {
   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
   if(!PART && PARTS > 1){   // hand the tests out to the frames and add up what comes back
