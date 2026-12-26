@@ -29,9 +29,9 @@ function heroDots(L, G, pose, i, shut, cut){
   (shut ? F.shut : F.open).forEach(([x,y],k)=>eyes[y*99+x] = cols[k]); return F.out.map(([x,y,m,t])=>[x,y,eyes[y*99+x]||ink(m,t)]); }
 function heroCanvas(px, [x0,y0,w,h], cv=document.createElement('canvas')){
   cv.width = w; cv.height = h; const g = cv.getContext('2d'); for(let i=0;i<px.length;){ const [x,y,c] = px[i]; let j = i+1; while(j<px.length && px[j][1]===y && px[j][0]===x+j-i && px[j][2]===c) j++; g.fillStyle = c; g.fillRect(x-x0, y-y0, j-i, 1); i = j; } return cv; }
-// Its head alone, for the ring at the top of the Quests page and the Hero tab. At rest its sword points down and stays out of the picture. The page is drawn again with every tap, so the last few are kept.
+// Its head alone, for the ring at the top of the Quests page and the Hero tab. It wears no forged sword and shield, or the tip of one would stand there by itself. The page is drawn again with every tap, so the last few are kept.
 const headMemo = new Map();
-function heroHead(L, G={}){
+function heroHead(L, { bramble, golem, ...G }={}){
   const key = HERO.model(L, G); if(headMemo.has(key)) return headMemo.get(key); const [x0,y0,n] = G.king && L.helm!==false && HERO.HEADHELM || HERO.HEAD, cut = [x0,y0,n,n];
   const pic = `<svg class="herohead" viewBox="${x0} ${y0} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(heroDots(L, G, 'rest', 0, false, cut).filter(([x,y])=>x>=x0&&x<x0+n&&y>=y0&&y<y0+n))}</svg>`;
   headMemo.set(key, pic); if(headMemo.size>6) headMemo.delete(headMemo.keys().next().value); return pic; }
