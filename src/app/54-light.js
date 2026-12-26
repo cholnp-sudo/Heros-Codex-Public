@@ -14,15 +14,19 @@ const Light = (()=>{
     K.forEach((m,i)=>{ for(let t=-1;t<6;t++){ const c = rgb(col(m,t)), dim = F.glow[m] && t>=0 ? 0 : a; for(let k=0;k<3;k++) base[(i*7+t+1)*3+k] = c[k]*(1-dim)+over[k]*dim; } const c = rgb(col(m,4)); for(let k=0;k<3;k++) own[i*3+k] = c[k]/255; });
     return B.ink[key] = { base, own }; }
   const O = { x:0, y:0 };
-  function paint(B, i, L, a=0, over=[16,18,52]){
-    const F = modelFrame(B.name, i, B.N), R = F.relief, key = i+'|'+a+'|'+L.map(l=>[l.x,l.y,l.z,l.s].map(v=>Math.round(v*10)).join()).join(';'); if(key===B.key) return B.cv; B.key = key;
+  const keyOf = (i, L, a) => i+'|'+a+'|'+L.map(l=>[l.x,l.y,l.z,l.s].map(v=>Math.round(v*10)).join()).join(';');
+  function work(B, i, L, a, over){
+    const F = modelFrame(B.name, i, B.N), R = F.relief;
     const { base, own } = inks(B, F, a, over), { x, y, m, t, nx, ny, nz, z, ao, map, n } = R, P = B.px, W = B.W, N = B.N, many = L.length; P.fill(0);
     for(let k=0;k<n;k++){ const X = x[k], Y = y[k], M = m[k], q0 = (M*7+t[k]+1)*3; let r = base[q0], g = base[q0+1], b = base[q0+2];
       for(let j=0;j<many;j++){ const l = L[j], dx = l.x-X, dy = l.y-Y, dz = l.z-z[k], d2 = dx*dx+dy*dy+dz*dz+1, inv = 1/Math.sqrt(d2); let v = (nx[k]*dx+ny[k]*dy+nz[k]*dz)*inv/127; if(v<=.02) continue; v *= l.s/(1+d2/(l.r*l.r))*ao[k]/255; if(v<.05) continue;
         if(l.cast){ const sx = dx*inv, sy = dy*inv, sz = dz*inv; for(let e=2;e<15;e+=e<6?2:4){ const U = (X+sx*e+.5)|0, V = (Y+sy*e+.5)|0; if(U<0||V<0||U>=N||V>=N) break; if(map[V*N+U]>z[k]+sz*e+2.2){ v *= .3; break; } } }   // something of its own stands in the way
         let q = t[k]<0 ? (v*5+.2)|0 : (v*5+.5+DITH[(Y&3)*4+(X&3)]*.62)|0; if(q<1) continue; if(q>5) q = 5; const G = GAIN[q]*255, c = l.c, hot = q>4 ? 26 : 0; r += (own[M*3]*G+hot)*c[0]/255; g += (own[M*3+1]*G+hot)*c[1]/255; b += (own[M*3+2]*G+hot)*c[2]/255; }
       P[(Y+1)*W+X+1] = (255<<24)|((b>255?255:b)<<16)|((g>255?255:g)<<8)|(r>255?255:r); }
-    B.g.putImageData(B.img,0,0); return B.cv; }
+  }
+  function paint(B, i, L, a=0, over=[16,18,52]){ const key = keyOf(i, L, a); if(key!==B.key){ B.key = key; work(B, i, L, a, over); B.g.putImageData(B.img,0,0); } return B.cv; }
+  // The same, and the picture is kept: the campfire comes back to the same few strengths all the time.
+  function kept(B, i, L, a, over){ const M = B.kept = B.kept || new Map(), key = keyOf(i, L, a); let c = M.get(key); if(c) return c; if(M.size>=80) M.delete(M.keys().next().value); work(B, i, L, a, over); c = document.createElement('canvas'); c.width = c.height = B.W; c.getContext('2d').putImageData(B.img,0,0); M.set(key, c); return c; }
   // Things without a relief (the egg, a chest, a building) get a rounded one from their outline: the middle faces you, the sides turn away.
   function rounded(cv){ const w = cv.width, h = cv.height, D = cv.getContext('2d').getImageData(0,0,w,h), A = D.data, nx = new Float32Array(w*h), ny = new Float32Array(w*h);
     for(let y=0;y<h;y++){ let a = -1, b = -1; for(let x=0;x<w;x++) if(A[(y*w+x)*4+3]>120){ if(a<0) a = x; b = x; } for(let x=a;a>=0&&x<=b;x++) nx[y*w+x] = b>a ? ((x-a)/(b-a)*2-1)*.92 : 0; }
@@ -34,5 +38,5 @@ const Light = (()=>{
   // A pool of light on the ground, dithered, painted once for each size and colour.
   const pools = {}; function pool(g, x, y, r, c, a, flat=.36){ r = Math.max(8, Math.round(r/6)*6); const key = r+'|'+c+'|'+flat, h = Math.ceil(r*flat); let P = pools[key]; if(!P){ P = pools[key] = document.createElement('canvas'); P.width = r*2+4; P.height = h*2+4; const q = P.getContext('2d'); for(let j=-h;j<=h;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i/r,j/h))*5+DITH[(j&3)*4+(i&3)]*.7+.35); if(n>0){ q.fillStyle = `rgba(${c.join()},${n*.16})`; q.fillRect(i+r,j+h,1,1); } } }
     x = Math.round((x-r)/4)*4; y = Math.round((y-h)/4)*4; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0,Math.min(1,a)); g.drawImage(P, x, y); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { DITH, GAIN, body, paint, round, rounded, pool, rgb };
+  return { DITH, GAIN, body, paint, kept, round, rounded, pool, rgb };
 })();

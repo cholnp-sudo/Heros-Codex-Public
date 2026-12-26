@@ -63,14 +63,16 @@ const Camp = (()=>{
   // When the fire grows or something new throws a shadow, the pictures are painted again, one at a time.
   function freshLight(){ const key = [Math.round(ratio*20), campLv('fire'), !!pet, !!R.egg.hatched, chestN()].join('|'); if(key===litKey) return; litKey = key; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; }
   // The same light on what is drawn anew for every picture: the windmill, the shields, whatever you tap. One picture for each strength. foot: the line it stands on.
-  const once = (name, f) => { const key = name+'|'+fireLv; return litMemo[key] = litMemo[key] || f(); };
-  const litThing = (name, c, x0, y0, foot) => !lit() ? c : once(name, ()=>{
-    const w = c.width, h = c.height, out = document.createElement('canvas'), { A, nx } = Light.rounded(c), F = flame(fireLv); out.width = w; out.height = h; const q = out.getContext('2d'), I = q.createImageData(w,h); I.data.set(A);
-    for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++) if(A[i*4+3]>120) F.warm(I.data, i*4, F.side(x+x0, y+y0, nx[i], foot), x+x0, y+y0); q.putImageData(I,0,0); return out; });
+  const once = (name, f, k=fireLv) => { const key = name+'|'+k; return litMemo[key] = litMemo[key] || f(); };
+  const litThing = (name, c, x0, y0, foot, k=fireLv) => !lit() ? c : once(name, ()=>{
+    const w = c.width, h = c.height, out = document.createElement('canvas'), { A, nx } = c.round = c.round || Light.rounded(c), F = flame(k); out.width = w; out.height = h; const q = out.getContext('2d'), I = q.createImageData(w,h); I.data.set(A);
+    for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++) if(A[i*4+3]>120) F.warm(I.data, i*4, F.side(x+x0, y+y0, nx[i], foot), x+x0, y+y0); q.putImageData(I,0,0); return out; }, k);
   // Round things: the egg, its nest, the chests. near: how far the fire is in front of them.
   const roundLit = (name, c, x, y, near=6) => !lit() ? c : once(name, ()=>Light.round(c, [{ x:fireX(fireLv)-x, y:ay('fire')-fireH(fireLv)-y, z:near, r:44+40*ratio, c:FIRELIGHT, s:1.2*power()*SWELL[fireLv] }]));
   // The fire and the moon as seen by a creature whose picture starts at x0, y0.
   const lightsFor = (x0, y0, near, reach, s) => { const L = [{ x:fireX(fireLv)-x0, y:ay('fire')-fireH(fireLv)-y0, z:near, r:reach, c:FIRELIGHT, s:s*power()*SWELL[fireLv], cast:true }]; if(moonAt) L.push({ x:(moonAt[0]-x0)*4, y:(moonAt[1]-y0)*4, z:-130, r:1e6, c:MOONLIGHT, s:.95*dark*soft() }); return L; };
+  // Small movements don't move the light, so its pictures can be used again.
+  const calm = v => Math.round((v||0)/4)*4;
   // How much night lies over a creature: by day as painted, in real light a little more, since the light brings its shape out.
   const veil = (day, more) => Math.round((dark*day+dark*more*soft())*50)/50;
   const shade = c => mix(c.map(v=>v*(1-dark*.7)), [30,36,80], dark*.22);   // night falls on anything lit by the sky
@@ -112,6 +114,8 @@ const Camp = (()=>{
     const now = new Date(), was = [dark, season, H, HOR], back = Scenery.keep(); H = 132; HOR = 80; const c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
     paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; back(); return c; }
 
+  // Who is here and what stands where is only looked up when something was worked out anew (R), the page was drawn (paint) or five minutes have passed.
+  let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
   function paintBackdrop(){
     const now = new Date(), h = awayAt(R.today) ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
     const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
@@ -144,29 +148,28 @@ const Camp = (()=>{
     const look = petLook(def), F = modelPixels(def.sprite, look, 0); pet = { model:def.sprite, move:moveOf(def.sprite), throws:throwOf(def.sprite), look, glow: look.shiny ? F.glowCol : look.aura, maxY:F.maxY, ms:MODELS[def.sprite].ms, twinkle: look.shiny ? modelTwinkles(F) : [], frames:[], lit:Light.body(def.sprite, look) };
   }
 
-  // It moves: each frame is made the first time it is needed, as the picture, its firelit edge, and its open and closed eyes.
-  function petFrame(i){
-    if(pet.frames[i]) return pet.frames[i]; const P = modelPixels(pet.model, pet.look, i), N = MOD_N+2, layer = px => pixelCanvas(px, N, 1);
-    const tint = c => { const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(16,18,52,${dark*.34})`; q.fillRect(0,0,N,N); return c; }, far = {}; for(const [x,y] of P.out) far[y] = Math.max(far[y]||0, x);
-    return pet.frames[i] = { base:tint(layer(P.out)), rim:layer(P.out.filter(([x,y])=>x===far[y]-1).map(([x,y])=>[x,y,'#ffb45c'])), open:layer(P.open), shut:tint(layer(P.shut)) }; }
+  // They move: each frame is made the first time it is needed, and so is each part of it: the picture, its firelit edge (side: where the fire is), its open and closed eyes. In real light only the eyes are.
+  function partsOf(name, look, i, side){
+    const F = modelFrame(name, i, look.n), N = F.N+2, done = {}, part = (k, f) => done[k] = done[k] || f(), layer = px => pixelCanvas(px, N, 1), out = () => part('out', ()=>modelPixels(name, look, i).out);
+    const tint = c => { const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(16,18,52,${dark*.34})`; q.fillRect(0,0,N,N); return c; };
+    return { get base(){ return part('base', ()=>tint(layer(out()))); }, get open(){ return part('open', ()=>layer(F.open)); }, get shut(){ return part('shut', ()=>tint(layer(F.shut))); },
+      get rim(){ return part('rim', ()=>{ const far = {}; for(const [x,y] of F.out) far[y] = far[y]==null || (x-far[y])*side>0 ? x : far[y]; return layer(F.out.filter(([x,y])=>x===far[y]-side).map(([x,y])=>[x,y,'#ffb45c'])); }); } }; }
+  const petFrame = i => pet.frames[i] = pet.frames[i] || partsOf(pet.model, pet.look, i, 1);
 
   // You, across the fire from your companion, looking into it. Whatever you forged is on you, so no stand is needed.
   let you = null, youKey = '';
   function loadYou(){ const m = heroNow('rest<'), key = m+Math.round(dark*20); if(key===youKey) return; youKey = key; you = { m, frames:[], maxY:modelFrame(m, 0).maxY, ms:MODELS[m].ms, lit:Light.body(m, {}, HERO.N) }; }
-  function youFrame(i){
-    if(you.frames[i]) return you.frames[i]; const P = modelPixels(you.m, {}, i), N = HERO.N+2, layer = px => pixelCanvas(px, N, 1), near = {}; for(const [x,y] of P.out) near[y] = Math.min(near[y]==null ? 99 : near[y], x);
-    const tint = c => { const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(16,18,52,${dark*.34})`; q.fillRect(0,0,N,N); return c; };
-    return you.frames[i] = { base:tint(layer(P.out)), rim:layer(P.out.filter(([x,y])=>x===near[y]+1).map(([x,y])=>[x,y,'#ffb45c'])), open:layer(P.open), shut:tint(layer(P.shut)) }; }
+  const youFrame = i => you.frames[i] = you.frames[i] || partsOf(you.m, {}, i, -1);
 
   // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
   function loadBoss(){
     const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
-    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, move:bossMove(X.def.id), minY:Math.min(...modelPixels(model, { n:BN }, 0).out.map(p=>p[1])), frames:[], lit:Light.body(model, {}, BN) };
+    const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, move:bossMove(X.def.id), minY:Math.min(...modelFrame(model, 0, BN).out.map(p=>p[1])), frames:[], lit:Light.body(model, {}, BN) };
   }
   function bossStep(i){
-    if(boss.frames[i]) return boss.frames[i]; const P = modelPixels(boss.model, { n:BN }, i), N = BN+2, layer = (px, one) => pixelCanvas(px, N, 1, one); let pale = null;
-    const base = layer(P.out), q = base.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(18,18,48,${.08+dark*.3})`; q.fillRect(0,0,N,N);
-    return boss.frames[i] = { base, shine:layer(P.out.filter(p=>P.glow[p[3]] && p[4]>=0)), eyes:layer(P.open), get pale(){ return pale = pale || layer(P.out, '#ffd9c8'); } };
+    if(boss.frames[i]) return boss.frames[i]; const F = modelFrame(boss.model, i, BN), N = BN+2, done = {}, part = (k, f) => done[k] = done[k] || f(), out = () => part('out', ()=>modelPixels(boss.model, { n:BN }, i).out), layer = (px, one) => pixelCanvas(px, N, 1, one);
+    return boss.frames[i] = { get base(){ return part('base', ()=>{ const c = layer(out()), q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(18,18,48,${.08+dark*.3})`; q.fillRect(0,0,N,N); return c; }); },
+      get shine(){ return part('shine', ()=>layer(out().filter(p=>F.glow[p[3]] && p[4]>=0))); }, get eyes(){ return part('eyes', ()=>layer(F.open)); }, get pale(){ return part('pale', ()=>layer(F.out, '#ffd9c8')); } };
   }
   const BN = 72, volcanoX = () => Math.round(W*.45), bossX = () => ax('boss');   // the boss is drawn with more pixels, so it still towers over the camp
   const bossY = () => HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8), bossTop = () => Math.max(0, bossY()+boss.minY);   // it sinks behind the trees as it weakens
@@ -175,11 +178,11 @@ const Camp = (()=>{
   function drawBoss(t, s, moving){
     if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, fi = ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0), F = bossStep(fi), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
     const o = moving ? addPose(bossIdle(boss.move, s, R.boss.left<R.boss.hp*.3, true), tap, hurt ? hurtPose(dt, hitLen>520) : {}) : {}, put = img => drawPose(g, img, x, y, boss.maxY+1, o);
-    if(lit()){ const L = lightsFor(x+1+(o.x||0), y+1-(o.y||0), 40, 104+20*ratio, 1.6); if(hurt) L.push({ x:BN*.42, y:BN*.42, z:34, r:60, c:[255,226,176], s:(hitLen>520 ? 3.2 : 2.2)*Math.exp(-dt/130) }); put(Light.paint(boss.lit, fi, L, Math.round((.08+veil(.3,.16))*50)/50, NIGHT)); } else { put(F.base); put(F.shine); } if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130 && !lit()){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
+    if(lit()){ const L = lightsFor(x+1+calm(o.x), y+1-calm(o.y), 40, 104+20*ratio, 1.6); if(hurt) L.push({ x:BN*.42, y:BN*.42, z:34, r:60, c:[255,226,176], s:(hitLen>520 ? 3.2 : 2.2)*Math.exp(-dt/130) }); put(Light[hurt ? 'paint' : 'kept'](boss.lit, fi, L, Math.round((.08+veil(.3,.16))*50)/50, NIGHT)); } else { put(F.base); put(F.shine); } if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130 && !lit()){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
   }
   // Decorations that move. Each step is painted the first time it is needed, and again when the light changes.
   function drawMovers(t, moving){
-    for(const { f, x, y, frames } of movers){ const i = moving ? Math.floor(t%f.moves/f.moves*MOVE_STEPS) : 0; if(!frames[i]){ const c = frames[i] = document.createElement('canvas'); c.width = 36; c.height = 40; stamp(ITEMS(f, i), 18, 34, c.getContext('2d'), x); } g.drawImage(litThing(f.id+i, frames[i], x-18, y-34, y), x-18, y-34); } }
+    for(const { f, x, y, frames } of movers){ const i = moving ? Math.floor(t%f.moves/f.moves*MOVE_STEPS) : 0; if(!frames[i]){ const c = frames[i] = document.createElement('canvas'); c.width = 36; c.height = 40; stamp(ITEMS(f, i), 18, 34, c.getContext('2d'), x); } g.drawImage(litThing(f.id+i, frames[i], x-18, y-34, y, fireLv&6), x-18, y-34); } }   // three strengths are enough for these
   // Curtains of light, two pixels wide, fading upwards in steps.
   function aurora(s){
     const a = .1+.5*dark; for(const [y0,amp,sp,c1,c2,len] of [[26,7,.25,'#58f0a8','#3aa0d8',18],[38,6,-.18,'#8a7cff','#d070e8',14]]) for(let x=0;x<W;x+=2){ const y = Math.round(y0+amp*Math.sin(x*.045+s*sp)+2*Math.sin(x*.13-s*sp*1.7)), k = .4+.35*Math.sin(x*.21+s*.6)+.25*Math.sin(x*.53-s*.9), n = Math.round(len*(.6+.4*Math.sin(x*.33+s*.4)));
@@ -198,7 +201,7 @@ const Camp = (()=>{
   const spot = (x,y,c,a)=>{ g.globalAlpha = a==null?1:Math.max(0,Math.min(1,a)); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),1,1); g.globalAlpha = 1; };
 
   function draw(t){
-    if(!W) return; made = false; paintBackdrop(); loadPet(); loadYou(); loadBoss(); freshLight();
+    if(!W) return; made = false; if(!same()){ paintBackdrop(); loadPet(); loadYou(); loadBoss(); } freshLight();
     const s = t/1000, fx = ax('fire'), fy = ay('fire'), moving = !STILL.matches, tick = t-fireAt >= 1000/12-4;   // flames keep their crisp 12 steps a second
     if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); fireLv = moving ? Math.max(0,Math.min(3,Math.round(1.5+1.15*Math.sin(s*1.9)+.7*Math.sin(s*4.7+1)+(gust-.5)*1.5))) : 2; const fl = t-flareAt; if(moving && fl<900) fireLv = fl<520 ? 4 : 3; }
     g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
@@ -230,13 +233,13 @@ const Camp = (()=>{
       if(o.alpha!==0) oval(mid, ground, 16-Math.max(0,up)*.4, 2.2, '#000', .32);
       if(pet.glow) [18,13,8].forEach(r=>oval(mid, y1-up+half+1, r, r*.9, pet.glow, .1*(o.alpha==null ? 1 : o.alpha)));
       const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = asleep || o.shut || moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
-      const pi = ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0), P = petFrame(pi), put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()) put(Light.paint(pet.lit, pi, lightsFor(px0+1+(o.x||0), y1+1-up, 15, 64+26*ratio, 1.8), veil(.34,.2), NIGHT)); else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
+      const pi = ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0), P = petFrame(pi), put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()) put(Light.kept(pet.lit, pi, lightsFor(px0+1+calm(o.x), y1+1-calm(up), 15, 64+26*ratio, 1.8), veil(.34,.2), NIGHT)); else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
       const dab = (x,y,c,a=1,w=1,h=1) => { if(a<=0) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),w,h); g.globalAlpha = 1; }; if(q<1) reactBits(dab, mood, q, hopBig, px0+half, ground, ALLY_SHOT[allyKind(state.profile.pet||'')]); else if(asleep) drawZ(dab, px0+half+9, y1+8, moving ? s : 1);
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1+(o.x||0),y1+y+1-up,'#fff6b0',a); });
     }
     // you
     { const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0), F = youFrame(yi), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
-      oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()) put(Light.paint(you.lit, yi, lightsFor(X-n/2+1, Y-you.maxY-1-(hop.y||0), 15, 64+26*ratio, 1.8), veil(.34,.2), NIGHT)); else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
+      oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()) put(Light.kept(you.lit, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2), NIGHT)); else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
     // the companion's attack, on its way to the boss
     shots = shots.filter(o=>t < o.at+SHOT);
     for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const x0 = ax('pet')+10+petOff, y0 = ay('pet')-26-petUp, at = v => [x0+(bossX()-x0)*v, y0+(HOR-32-y0)*v];
@@ -305,10 +308,10 @@ const Camp = (()=>{
     const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
     const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
     paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
-    seen = true; draw(performance.now()); morning(); start();
+    seen = true; seenR = null; draw(performance.now()); morning(); start();
   }
   // A still of the camp for the Decorate screen.
-  function photo(c){ if(!W) return; paintBackdrop(); draw(performance.now()); c.width = W; c.height = H; c.getContext('2d').drawImage(cv,0,0); }
+  function photo(c){ if(!W) return; seenR = null; draw(performance.now()); c.width = W; c.height = H; c.getContext('2d').drawImage(cv,0,0); }
   function cheer(big){ if(STILL.matches || !W) return; hopAt = wokeAt = flareAt = performance.now(); hopKind = ''; hopBig = big ? 1.6 : 1; parts = parts.filter(p=>!p.heart); const many = big ? 7 : 3; if(pet) for(let i=0;i<many;i++) parts.push({ heart:true, x:ax('pet')-4+(i-(many-1)/2)*(big ? 7 : 11), y:ay('pet')-42+Math.random()*6, vx:(i-1)*3, vy:-13-Math.random()*6, life:1.2+Math.random()*.4, c:'#ff6b78' }); }
   // Your quest lands: the boss flashes and shakes, and the damage floats up. A kept vow makes it a critical hit.
   function hit(n, crit){ const at = pointOf('boss'); if(!at || !W) return; hitAt = performance.now(); hitLen = crit ? 900 : 520; Fx.burst(at.x, at.y, crit ? ['#fff6b0','#f2cd78','#ff7a5c'] : ['#ff7a5c','#ffe9a0','#e5452e'], crit ? 40 : 14, crit ? 340 : 200); damage(at, n, crit ? 'crit' : ''); }
