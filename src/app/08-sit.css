@@ -16,5 +16,5 @@ body:has(>.sitby)>:is(#app,#tabs){visibility:hidden}
 .quest .in.tiered.withsit{grid-template-columns:auto minmax(0,1fr) auto}.quest .withsit>.sitbtn{align-self:start;margin:-2px 2px 0 -4px}.quest .bubbles{min-width:0}
 .ctrlcol.withsit{flex-direction:row;align-items:center;gap:0}.ctrlcol.withsit>.sitbtn{align-self:center;margin:0}
 .sitlist .unfold summary span{margin-left:auto}
-@media (max-height:500px) and (orientation:landscape){.sithead{align-items:flex-start;text-align:left;left:calc(env(safe-area-inset-left,0px) + 20px);right:50%;top:14px}.sitfoot{left:auto;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:46%}.sitfoot>.btn{min-width:180px}}
+@media (max-height:500px) and (orientation:landscape){.sithead{align-items:flex-start;text-align:left;left:calc(env(safe-area-inset-left,0px) + 20px);right:50%;top:14px}.sitfoot{left:auto;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:46%}.sitfoot>.btn{min-width:180px}.sitfoot .linkbtn{min-width:180px;background:rgba(10,9,14,.74)}}
 @media (prefers-reduced-motion:reduce){.sitby{animation:none}.sithead,.sitfoot{transition:none}}

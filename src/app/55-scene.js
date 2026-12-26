@@ -162,6 +162,8 @@ const Camp = (()=>{
   function skyAbove(rnd, place){
     skyCv.width = W; skyCv.height = up; const q = skyCv.getContext('2d'), cave = land && land.inside, low = cave ? [58,55,97] : light.top, high = mix(low, [4,5,16], cave ? .86 : .5), C = Array.from({ length:8 }, (_,i)=>css(mix(low, high, i/7)));
     for(let y=0;y<up;y++) for(let x=0;x<W;x++){ const v = (up-1-y)/Math.max(up,150); q.fillStyle = C[Scenery.step(cave ? v*1.1+.08+Math.sin(x*.05+Math.sin(y*.045)*2.4)*.05+Math.sin(y*.13+Math.sin(x*.03)*3)*.05 : v, 8, x, y, .8)]; q.fillRect(x,y,1,1); }
+    // Its lower edge is uneven, so the stalactites grow out of rock and not out of a straight line.
+    if(cave){ const f = farCv.getContext('2d'); for(let x=0;x<W;x++){ const n = Math.max(1, Math.round(4+Math.sin(x*.13)*1.7+Math.sin(x*.37+1)*1.4+Math.sin(x*.05+2)*1.6)); f.fillStyle = C[0]; f.fillRect(x,0,1,n); f.fillStyle = C[2]; f.fillRect(x,n-1,1,1); f.fillStyle = css(mix(low,[10,10,30],.62)); f.fillRect(x,n,1,1); } }
     q.translate(0, up); place(q); for(let n=Math.round(W*up/380);n>0;n--) stars.push([Math.floor(rnd()*W), -1-Math.floor(rnd()*up), rnd()*6.28, rnd()<.06]); }
 
   // Which frame of movement m shows: i, or the one before until i has been made. f: makes it.

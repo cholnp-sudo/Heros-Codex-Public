@@ -46,11 +46,11 @@ const lengthChips = (min, set=SIT.lengths) => [...new Set([...set, min])].sort((
 function sitSheet(only){
   const k = todayKey(), one = only && state.tasks.find(x=>x.id===only), L = one ? [cfgAt(one,k)] : sitQuests(k), SHOWN = 4; let id = L.length ? L[0].id : '', min = 0;
   const row = t => { const s = skillById(t.skill), have = inMinutes(t) ? minutesOf(t,k) : 0; return `<button type="button" data-sit="${esc(t.id)}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isSide(t) ? ' · Side quest' : isWeekly(t) ? ' · Weekly' : ''}</small></span>${have ? `<em class="num">${fmtMin(have)} so far</em>` : ''}</button>`; };
-  openSheet(`<h2>${one ? esc(one.name) : 'Sit by the fire'}</h2>
+  openSheet(`${one ? '<div class="label" style="color:var(--gold)">Sit by the fire</div>' : ''}<h2>${one ? esc(one.name) : 'Sit by the fire'}</h2>
     ${one ? '' : `<div class="vowlist sitlist">${L.slice(0,SHOWN).map(row).join('')}${L.length>SHOWN ? `<details class="unfold"><summary><b>More quests</b><span class="num">${L.length-SHOWN}</span>${svg('right')}</summary><div class="unfolded vowlist">${L.slice(SHOWN).map(row).join('')}</div></details>` : ''}<button type="button" data-sit=""><span class="sigil">${svg('flame')}</span><span class="vm"><b>No quest</b><small>Just the fire for a while</small></span></button></div>`}
     <div class="field"><span class="label">Minutes</span><div class="sitmins num" role="group" aria-label="Minutes"></div></div>
     <button class="btn primary block" id="f-sit">Sit down</button>
-    ${how('A star lights up over the camp as the minutes pass. It goes on while the phone is locked or the app is closed.', 'A quest measured in minutes gets the time you sat, also when you get up early. Any other quest is finished at the end.')}
+    ${how('A star lights up over the camp as the minutes pass. It goes on while the phone is locked or the app is closed.', 'A quest measured in minutes gets the time you sat, also when you get up early. If that is less than its first step, it waits for your next sitting that day. Any other quest is finished at the end.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     const mins = root.querySelector('.sitmins'), length = n => { min = n; mins.innerHTML = lengthChips(n); }, pick = x => { id = x; root.querySelectorAll('[data-sit]').forEach(b=>{ const on = b.dataset.sit===id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); length(sitLength(L.find(t=>t.id===id), k)); }; pick(id);
     root.querySelectorAll('[data-sit]').forEach(b=>b.onclick = ()=>pick(b.dataset.sit));
