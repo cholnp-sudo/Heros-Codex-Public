@@ -18,7 +18,7 @@ function mountHeroPet(){ const you = $('#f-heroyou'); if(you) heroPicture(you, 2
 
 function titleChipsHTML(){
   const T = titleDefs(R), cur = currentTitle(R), chip = t => `<button type="button" class="tchip got ${t.feat ? 'rar'+t.feat.rank : ''} ${t.name===cur?'sel':''}" aria-pressed="${t.name===cur}" data-act="title" data-id="${t.id}">${esc(t.name)}</button>`, own = T.filter(t=>t.ok && !t.feat), won = T.filter(t=>t.ok && t.feat);
-  return `<div class="titlechips">${own.map(chip).join('')}</div>${won.length ? `<label>From feats of strength</label><div class="titlechips">${won.map(chip).join('')}</div>` : ''}<span class="hint">${T.filter(t=>!t.ok).length} more titles to unlock through levels, skills, achievements and feats of strength.</span>`; }
+  return `<div class="titlechips">${own.map(chip).join('')}</div>${won.length ? `<label>From feats of strength</label><div class="titlechips">${won.map(chip).join('')}</div>` : ''}<span class="hint">${T.filter(t=>!t.ok && (!t.town || townsOpen())).length} more titles to unlock through levels, skills, achievements${townsOpen() ? ', towns' : ''} and feats of strength.</span>`; }
 function heroSheet(){
   const keep = root => { const v = root.querySelector('#f-heroname').value.trim().slice(0,40); if(v===state.profile.name) return; state.profile.name = v; save(); render(); };
   openSheet(`<h2>Your hero</h2><div class="herochange"><span id="f-face">${portraitHTML()}</span><div><button type="button" class="btn gold" data-act="your-look">Change look</button><label class="btn" for="f-photo">Use a photo</label><button type="button" class="btn" id="f-nophoto" ${state.profile.portrait ? '' : 'hidden'}>Remove photo</button></div><input type="file" id="f-photo" accept="image/*" hidden></div>

@@ -6,6 +6,18 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-26: towns
+The fourth of the seven ideas. The owner saw the pictures and said yes. No two town names may sound alike (owner's choice).
+- **Embers build a town in each of the nine places.** Five steps each: the first house, neighbors, a gate, lamps in every street, and one thing nobody else has, such as a harbor or a carousel. The town stands at the foot of the hills behind the camp and lights up after dark. Small houses show it on the map.
+- **Someone moves in with every step.** 45 people, each with one dry line, drawn as companions.
+- **It begins once every building of the camp stands**, so the first weeks stay as simple as they are. After that it can be reached from the Camp screen, the map and the houses themselves. You can build in any place you have found, wherever the camp is.
+- **The gate lets you choose a new place** on the map, once for each town. That is a third way to find one, besides a good week and beating everyone in a place. A finished town brings a title, such as Founder of Hollowroot.
+- **Prices:** 500, 1,500, 3,500, 6,500 and 10,000 embers. In pretend years someone who does half of their quests could pay for three and a half towns, someone who does three in four for six, and someone who does nearly all of them for eight. Without towns the camp was finished after 5 to 11 weeks.
+- Nothing in a town burns down, shrinks or waits. Three achievements: Someone Moved In, On the Map, Nine Lights.
+- **Heard of in time:** a sign stands in the camp until the town screen has been opened once, so people whose camp was finished long ago hear of it too. "Build" beside the embers also counts the next step of the town where the camp stands.
+- **Your hero goes along:** it walks ahead of the wagon when the camp travels, stands in the month and year recaps, and is not at the fire during planned time away. Recaps show a town as it stood then.
+- **Checked:** pretend years of people who do half, three quarters and nearly all of their quests, year-long saves taken to the live version and back, opening and drawing speed (no clear difference), memory (levels off near 17 MB). Going back to a version without towns shows the embers as unspent and keeps the towns.
+
 ## Live since 2026-12-26: your hero, firelight and pop-ups you can pull
 The first three of seven ideas the owner was shown. The owner looked at the characters and is happy with them.
 - **Your hero is drawn**, in 16-bit like the companions but bigger (64x64). It stands by the fire, stands in front in the fight with a strike of its own, and opens the Hero tab.
@@ -24,7 +36,6 @@ The first three of seven ideas the owner was shown. The owner looked at the char
   - Checked with 320 made-up saves of one day to three years, played in the version before: all open with the same numbers. About 3,300 edits cost nothing earned before that day. If the app ever has to go back to the older version for a while, no day counts twice afterwards.
 - **Speed**, with the processor slowed four times and compared with the version before: a tick on a save of three years 0.60 s (0.73), the camp busy 42% by day (40) and 44% at night (46), memory level near 33 MB. The page grew from 1.67 to 1.80 MB (605 KB zipped). Friend cards stay the same to the letter: the hero's look, old quest names and reasons for time away never leave the phone.
 - **Left out:** sliding between tabs (it swallowed quick taps), showing a tick before it counts, rolling numbers, a knock with every tap.
-- **Wishes from the last check, not done:** your hero walks along when the camp travels, and is in the recaps and in your tent, where only companions are now. It sleeps or is gone during planned time away, when the camp sleeps.
 
 ## Live (as of 2026-12-24)
 First-week egg, automatic XP, streak shields, growing camp, quests on chosen days, companion expeditions, weekly boss with trophies, companion skills, morning oath, star map, stories with two endings, the road back, boss relics and gear.
@@ -173,11 +184,10 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **The other four of the seven ideas**, in this order unless the owner says otherwise. Rough versions of all four ran in December 2026.
-   - **A town in each of the nine places, built with embers.** In a pretend year the camp was finished after 5 to 11 weeks, and after that embers bought little but shiny colors.
-   - **Companions on your table:** they stand in your room through the iPhone's camera.
+1. **The other three of the seven ideas**, in this order (owner's choice, 2026-12-26: the figures on your table come last). Rough versions of all three ran in December 2026.
    - **Sit by the fire:** the camp fills the screen during a quest that takes time, and stars light up as the minutes pass.
    - **Your month as a short film**, with a tune of its own.
+   - **Companions on your table:** they stand in your room through the iPhone's camera.
 2. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
    - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
    - Workouts: others disagree on whether Shortcuts can list them, so try it on the phone. If not, exercise minutes by day, which the watch notes, or the free Actions app (Find Workout).

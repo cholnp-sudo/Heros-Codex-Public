@@ -38,7 +38,7 @@ function campHTML(){
 // Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
 function emberTagHTML(){
-  const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
+  const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }) || canBuildTown(state.trail.at), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
   return `<button class="embertag" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="tag2"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b>${can?'<em>Build</em>':''}</span></button>`;
 }
 // Stars and shields, next to your title.
@@ -53,10 +53,10 @@ function gather(){
   sfx('check'); setTimeout(()=>{ if(view==='today') render(); }, STILL.matches ? 0 : 520);
 }
 function buildCamp(id){
-  const b = CAMP.find(x=>x.id===id), l = campLv(id)+1, c = b.cost[l-1]; if(!c || c > embers()) return;
-  closeSheet(); view = 'today'; skillView = null; mutate(()=>{ state.camp.built.push({ id, l, k:todayKey(), c }); }); window.scrollTo(0,0);
+  const b = CAMP.find(x=>x.id===id), l = campLv(id)+1, c = b.cost[l-1]; if(!c || c > embers()) return; newDay();   // the screen may have been open past midnight
+  const had = townsOpen(); closeSheet(); view = 'today'; skillView = null; mutate(()=>{ state.camp.built.push({ id, l, k:todayKey(), c }); }); window.scrollTo(0,0);
   const p = Camp.pointOf(id); if(p) Fx.burst(p.x, p.y, ['#d9ad55','#ffe9a0','#b98a5a','#ffffff'], 40, 300); Camp.cheer(); sfx('level');
-  toast(l===1 ? `${b.name} built` : `${b.name} upgraded`, b.eff(l), b.icon);
+  toast(l===1 ? `${b.name} built` : `${b.name} upgraded`, b.eff(l), b.icon); if(!had && townsOpen()) toast('Room for a town', 'Every building stands. Someone would like to live here.', 'home');
 }
 function sceneHTML(){
   const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';

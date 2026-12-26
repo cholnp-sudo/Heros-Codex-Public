@@ -21,7 +21,7 @@ function newCamp(){ const t = todayKey(), c = state.created || t; state.camp = {
 const campLv = (id, k) => (state.camp.built||[]).reduce((n,b)=>b.id===id && (!k || b.k<=k) ? Math.max(n,b.l) : n, 0);
 const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3) + skyOn('tortoise',k); };
 const shieldEvery = k => RULES.shields.every - (campLv('forge',k)>=2);
-const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent() + shineSpent();
+const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent() + shineSpent() + townSpent();
 const fireHours = () => TENT_HOURS[campLv('tent')] + 4*gearLv('yeti');   // how long the fire can burn before it waits for you
 const embers = () => R.camp.earned + state.camp.got - emberSpent();
 // The fire keeps the rate it had when you left. Time only counts up to what the camp can hold.

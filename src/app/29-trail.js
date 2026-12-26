@@ -19,17 +19,17 @@ const STOPS = [
 const LINKS = [['wood','shore',12],['shore','dunes',12],['dunes','ember',-9],['ember','peaks',9],['peaks','frost',-10],['frost','deep',-10],['deep','keep',-8],['keep','wood',9],['city','shore',5],['city','keep',-5],['city','ember',5],['city','frost',-5]];
 const nextTo = id => LINKS.filter(l=>l[0]===id || l[1]===id).map(l=>l[0]===id ? l[1] : l[0]);
 const stopById = id => STOPS.find(p=>p.id===id);
-// from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week led to. freed: which place each cleared one led to. owed: good weeks and cleared places you may still choose a new place for, with the day each was earned. Once in there, it is yours.
+// from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week or gate of a town ('town-wood') led to. freed: which place each cleared one led to. owed: good weeks, cleared places and gates you may still choose a new place for, with the day each was earned. Once in there, it is yours.
 // Bosses never leave their place. Once you arrive, or land your first hit, you stay until the boss is beaten or its seven days are over (held()). next: where you planned to go after that.
 // on: the day you last arrived. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
 function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, freed:{}, owed:{}, on:'', next:'', trip:{}, seen:'' }; }
 function cleanTrail(T){
-  for(const k in T.owed) if(!(stopById(k) || /^\d{4}-\d\d-\d\d$/.test(k)) || typeof T.owed[k]!=='string' || T.went[k] || T.freed[k]) delete T.owed[k];
+  for(const k in T.owed) if(!(stopById(k) || /^\d{4}-\d\d-\d\d$/.test(k) || /^town-/.test(k) && stopById(k.slice(5))) || typeof T.owed[k]!=='string' || T.went[k] || T.freed[k]) delete T.owed[k];
   for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k]; for(const k in T.freed) if(!stopById(k) || !stopById(T.freed[k])) delete T.freed[k];
   if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; if(T.next && (!T.found[T.next] || T.next===T.at)) T.next = ''; }
 const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), unfound = () => STOPS.some(p=>!state.trail.found[p.id]);   // unfound: is there anything left to find?
 // The places you could find next, how many of them you may choose now, and from where a road leads there.
-const horizon = () => STOPS.filter(p=>!state.trail.found[p.id] && nextTo(p.id).some(id=>state.trail.found[id])), onHorizon = id => horizon().some(p=>p.id===id), toChoose = () => unfound() ? Object.keys(state.trail.owed).length : 0, roadsTo = id => nextTo(id).filter(q=>state.trail.found[q]);
+const horizon = () => STOPS.filter(p=>!state.trail.found[p.id] && nextTo(p.id).some(id=>state.trail.found[id])), onHorizon = id => horizon().some(p=>p.id===id), toChoose = () => Math.min(Object.keys(state.trail.owed).length, STOPS.length-foundStops().length), roadsTo = id => nextTo(id).filter(q=>state.trail.found[q]);
 const inText = id => stopById(id).name.replace(/^The/,'the');   // for the middle of a sentence
 const placeName = () => onRoad() ? 'On the road' : stopById(state.trail.at).name, localsOf = id => BOSSES.filter(b=>b.place===id);
 // The stops you pass from one place to another: the fewest roads, through places you have found.
@@ -91,4 +91,4 @@ const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = 
 const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${cleared(P.to) ? 'Everyone there is beaten, so it is peaceful.' : X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : cleared(state.trail.at) && (X.quiet || X.dead) ? clearText() : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id] && !cleared(p.id)) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
 const trailNews = () => toChoose()>0 || !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.
-const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6e5); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
+const picMemo = {}; const stopPic = id => { const k = [id, townLv(id), Math.floor(Date.now()/6e5)].join(); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
