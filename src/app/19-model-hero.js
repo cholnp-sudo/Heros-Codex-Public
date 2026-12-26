@@ -47,10 +47,10 @@ const HERO = (()=>{
 
     /* ---- Legs and feet ---- */
     const { c:BC, w:BW, h:BH, a:BA, l:BL } = size, robe = wear==='robe', dress = wear==='dress', vest = wear==='vest', sway2 = sin(f*TAU-.9)*.9-wind*.55;
-    for(const [x,fx,up,z] of [[45.4-BH*.5,42.8-BH*.8,0,0],[56.8+BH*.5,59.6+BH*.8+foot,lift,2]]){ if(!robe) T([[x,66],[(x+fx)/2+.6+b*.6,77-up*.5],[fx,88-up]],5.7*BL,4.4*BL,'t',{ z });
+    for(const [x,fx,up,z] of [[45.4-BH*.5,42.8-BH*.8,0,0],[56.8+BH*.5,59.6+BH*.8+foot,lift,2]]){ if(!robe) T([[x,66],[(x+fx)/2+.6+b*.6,77-up*.5],[fx,88-up]],5.7*BL,4.4*BL,'t',{ z:z-3 });
       if(robe){ E(fx+2.8,92-up,z+1,7.2*BL,3.5,5,bo ? 'n' : 'd'); if(bo) E(fx+7.8*BL,92-up,z+6,4,3.5,5,trim(bo)); continue; }
-      if(bo){ T([[fx,81-up],[fx,89.8-up]],5.4*BL,5.6*BL,'n',{ z:z+4 }); E(fx+3,91.6-up,z+7,7.8*BL,3.9,8,'n'); E(fx+7.8*BL,92-up,z+10,4,3.5,6,trim(bo)); T([[fx-5*BL,79.6-up],[fx+.2,80.8-up],[fx+5.6*BL,79.6-up]],1.8,1.8,'u',{ z:z+8 }); if(bo>1) T([[fx-5.2*BL,83.4-up],[fx+.2,84.6-up],[fx+5.8*BL,83.4-up]],1,1,'y',{ z:z+10 }); }
-      else { T([[fx,83-up],[fx,90-up]],4.8*BL,5.2*BL,'d',{ z:z+3 }); T([[fx-4.6*BL,82.2-up],[fx,83.2-up],[fx+4.8*BL,82.2-up]],1.5,1.5,'d2',{ z:z+7 }); E(fx+2.8,92.2-up,z+6,7*BL,3.3,7,'d'); } }
+      if(bo){ T([[fx,81-up],[fx,95-5.6*BL-up]],5.4*BL,5.6*BL,'n',{ z:z+4 }); E(fx+3,91.6-up,z+7,7.8*BL,3.9,8,'n'); E(fx+7.8*BL,92-up,z+10,4,3.5,6,trim(bo)); T([[fx-5*BL,79.6-up],[fx+.2,80.8-up],[fx+5.6*BL,79.6-up]],1.8,1.8,'u',{ z:z+8 }); if(bo>1) T([[fx-5.2*BL,83.4-up],[fx+.2,84.6-up],[fx+5.8*BL,83.4-up]],1,1,'y',{ z:z+10 }); }
+      else { T([[fx,83-up],[fx,95-5.2*BL-up]],4.8*BL,5.2*BL,'d',{ z:z+3 }); T([[fx-4.6*BL,82.2-up],[fx,83.2-up],[fx+4.8*BL,82.2-up]],1.5,1.5,'d2',{ z:z+7 }); E(fx+2.8,92.2-up,z+6,7*BL,3.3,7,'d'); } }
 
     /* ---- Body ---- */
     // Every outfit is a chest and a waist, a skirt or tails that hang from the belt, and its own neckline. q is its trim.
@@ -81,12 +81,12 @@ const HERO = (()=>{
     // An arm bends in the elbow: both halves keep their length. side: which way the elbow points, and how far: less than 1 is an elbow that points at you.
     const bendAt = (a, c, len, side) => { const x = c[0]-a[0], y = c[1]-a[1], d = hypot(x,y)||1, h = sqrt(max(0,len*len-d*d/4)); return [(a[0]+c[0])/2-y/d*h*side, (a[1]+c[1])/2+x/d*h*side]; };
     // Each outfit has its own sleeve: short with linen under it, rolled up, wide to the wrist, or a puffed shoulder and a bare arm.
-    const arm = (s, e, h, z) => { const mid = (p,q,t) => [lerp(p[0],q[0],t),lerp(p[1],q[1],t)], cross = (p,q,t,r,k,m,Z) => { const n = hypot(q[0]-p[0],q[1]-p[1])||1, u = [-(q[1]-p[1])/n*r,(q[0]-p[0])/n*r], c = mid(p,q,t); T([[c[0]+u[0],c[1]+u[1]],[c[0]-u[0],c[1]-u[1]]],k,k,m,{ z:Z }); };
-      if(robe){ const end = ga ? .3 : .62; T([e,mid(e,h,.5),h],3*BA,2.8*BA,'l',{ z }); E(s[0],s[1],z+3,5.4*BA,5,5.4,'a'); T([s,e,mid(e,h,end)],4.9*BA,6.2*BA,'a',{ z:z+1 }); cross(e,h,end,5.4*BA,1.3,'q',z+6); }
-      else { T([s,mid(s,e,.5),e],(vest ? 4.5 : 3.7)*BA,(vest ? 4 : 3.4)*BA,vest ? 's' : 'l',{ z }); T([e,mid(e,h,.5),h],3.2*BA,2.8*BA,'l',{ z:z+1 });
-        if(vest){ E(s[0],s[1],z+3,5.2*BA,5,5.4,'s'); cross(e,h,.1,3*BA,2,'s',z+4); }
-        else if(dress){ E(s[0],s[1]+.6,z+3,6*BA,5.6,6,'a'); cross(s,e,.5,3.4*BA,1.1,'q',z+5); }
-        else { E(s[0],s[1],z+3,5.4*BA,5,5.4,'a'); T([s,mid(s,e,.8)],4.9*BA,4.4*BA,'a',{ z:z+1.4 }); cross(s,e,.84,3.6*BA,1,'a3',z+5); } }
+    const arm = (s, e, h, z) => { const up = min(z,18), mid = (p,q,t) => [lerp(p[0],q[0],t),lerp(p[1],q[1],t)], cross = (p,q,t,r,k,m,Z) => { const n = hypot(q[0]-p[0],q[1]-p[1])||1, u = [-(q[1]-p[1])/n*r,(q[0]-p[0])/n*r], c = mid(p,q,t); T([[c[0]+u[0],c[1]+u[1]],[c[0]-u[0],c[1]-u[1]]],k,k,m,{ z:Z }); };
+      if(robe){ const end = ga ? .3 : .62; T([e,mid(e,h,.5),h],3*BA,2.8*BA,'l',{ z }); E(s[0],s[1],up+3,5.4*BA,5,5.4,'a'); T([s,e,mid(e,h,end)],4.9*BA,6.2*BA,'a',{ z:z+1 }); cross(e,h,end,5.4*BA,1.3,'q',z+6); }
+      else { T([s,mid(s,e,.5),e],(vest ? 4.5 : 3.7)*BA,(vest ? 4 : 3.4)*BA,vest ? 's' : 'l',{ z:up }); T([e,mid(e,h,.5),h],3.2*BA,2.8*BA,'l',{ z:z+1 });
+        if(vest){ E(s[0],s[1],up+3,5.2*BA,5,5.4,'s'); cross(e,h,.1,3*BA,2,'s',z+4); }
+        else if(dress){ E(s[0],s[1]+.6,up+3,6*BA,5.6,6,'a'); cross(s,e,.5,3.4*BA,1.1,'q',up+5); }
+        else { E(s[0],s[1],up+3,5.4*BA,5,5.4,'a'); T([s,mid(s,e,.8)],4.9*BA,4.4*BA,'a',{ z:up+1.4 }); cross(s,e,.84,3.6*BA,1,'a3',up+5); } }
       if(ga){ T([mid(e,h,.2),h],4.4*BA,4.2*BA,'R',{ z:z+3 }); cross(e,h,.12,4.2*BA,1.8,trim(ga),z+7); if(ga>2) cross(e,h,.6,3.4*BA,1,'O',z+7); }
       else if(!robe) cross(e,h,.66,2.4*BA,1,'d',z+4);
       E(h[0],h[1],z+7,4*(.5+BA/2),3.8*(.5+BA/2),4,ga ? 'm' : 'l'); };
@@ -168,7 +168,7 @@ const HERO = (()=>{
       hE(.4,-6,35,1.9,2.2,.8,'y'); hE(.4,-6,37,1.2,1.5,.8,l>1 ? 'r' : 'P2'); if(l>1) for(const x of [-4.6,5.4]) hE(x,-5.4,36,.95,.95,.8,'b');
     }
     /* ---- The collar of the cloak ---- */
-    if(cl){ for(const [x,y,r,z] of [[36-BC,40.4,4.2,18],[40-BC*.5,37.4,4.6,17],[45.6,38.6,4.4,19],[51.4,41.2,4.2,20],[57.4,40.4,4.2,20],[62.4+BC*.5,38,4.4,18],[66.2+BC,40,4,14]]) E(x,y,front&&x<44 ? z+22 : z,r,r*.92,r,'f',{ tag:'fur' }); mark('fur','f2',(x,y)=>((x*1.7+y+200)%5)<1.2&&((y*1.3+x*.3)%4)<2); E(54,44,24,2.6,2.8,2,cl>1 ? 'b' : 'P2'); }
+    if(cl){ for(const [x,y,r,z] of [[36-BC,40.4,4.2,18],[40-BC*.5,37.4,4.6,17],[45.6,38.6,4.4,19],[51.4,41.2,4.2,20],[57.4,40.4,4.2,20],[62.4+BC*.5,38,4.4,18],[66.2+BC,40,4,14]]) E(x,y,front&&x<44 ? z+9 : z,r,r*.92,r,'f',{ tag:'fur' }); mark('fur','f2',(x,y)=>((x*1.7+y+200)%5)<1.2&&((y*1.3+x*.3)%4)<2); E(54,44,24,2.6,2.8,2,cl>1 ? 'b' : 'P2'); }
     /* ---- Lights of a masterwork ---- */
     if(ga>2) for(let i=0;i<3;i++){ const q = (f+i/3)%1; E(hx-4+i*4+sin(i*3+q*5),hy-3-q*13,30,1.2*(1-q)+.5,1.2*(1-q)+.6,1,'O'); }
     if(bo>2) for(const [x,y,t] of [[33,88,.1],[72,90,.55],[51,93,.8]]){ const q = (f+t)%1; if(q<.7) E(x+sin(q*6)*2,y-q*7,26,1.4,1.4,1.2,'J'); }
