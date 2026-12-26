@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-frpD+6s/FKLm8B3/WL93qzK59fpN/8paIprSqCRnsfg=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O82mbWbXnUlNwL9CWLLfezkW9a7uANP/teg7yFRLYzE=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -663,7 +663,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .toast .badge svg{width:18px;height:18px}
 .toast b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .toast span{font-size:15px;font-weight:700}
-.floatxp{white-space:nowrap;position:fixed;z-index:65;pointer-events:none;font-family:var(--display);font-weight:700;font-size:20px;color:var(--gold-hi);text-shadow:0 2px 8px rgba(0,0,0,.8);animation:floatup 1.1s ease-out forwards}
+.floatxp{white-space:nowrap;position:fixed;transform:translateX(-50%);z-index:65;pointer-events:none;font-family:var(--display);font-weight:700;font-size:20px;color:var(--gold-hi);text-shadow:0 2px 8px rgba(0,0,0,.8);animation:floatup 1.1s ease-out forwards}
 @keyframes floatup{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(40px);opacity:0}}
@@ -1183,7 +1183,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.26-1226';
+const APP_VERSION = '2026.12.26-1227';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
