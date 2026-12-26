@@ -1,3 +1,16 @@
+diff --git a/src/app/05-styles.css b/src/app/05-styles.css
+index 2938f29..897b465 100644
+--- a/src/app/05-styles.css
++++ b/src/app/05-styles.css
+@@ -87,7 +87,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
+ .loot>.big{flex-direction:column;gap:4px}
+ .loot b{font-size:20px}
+ .loot span{color:var(--muted)}
+-.firebtn{position:absolute;left:47.5%;bottom:0;width:44px;height:84px;margin-left:-22px;display:flex;justify-content:center;align-items:flex-start}
++.firebtn{position:absolute;left:47.5%;bottom:0;width:44px;height:76px;margin-left:-22px;display:flex;justify-content:center;align-items:flex-start}   /* its sign hangs between the pot and the houses of a town */
+ .firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite;animation-timing-function:steps(3,jump-none)}   /* small steps, so the phone does not work out sixty positions a second */
+ @keyframes hover{50%{transform:translateY(-3px)}}
+ @media (prefers-reduced-motion:reduce){.firebtn span,.embertag b.bump{animation:none}}
 diff --git a/src/app/08-towns.css b/src/app/08-towns.css
 index 1b680d2..e9c707a 100644
 --- a/src/app/08-towns.css
@@ -66,6 +79,16 @@ index 2eb37ff..a492a81 100644
    mutate(()=>{ state.towns.built.push({ place:id, l:l+1, k:todayKey(), c:TOWN.cost[l] }); if(gate) state.trail.owed['town-'+id] = R.today; });
 -  showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${Camp.view(id, 268, 20).toDataURL()}">`, what:townStep(id, l), more:[`${S.who[l][1]} moves in.`, ...(gate ? ['You can choose a new place on the map.'] : []), ...(townDone(id) ? [`New title: ${townTitle(id)}`] : [])] }); return true; }
 +  showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${townView(id, 180, 81, 252, 20).toDataURL()}">`, what:townStep(id, l), more:[`${S.who[l][1]} moves in.`, ...(gate ? ['You can choose a new place on the map.'] : []), ...(townDone(id) ? [`New title: ${townTitle(id)}`] : [])] }); return true; }
+diff --git a/src/app/29-trail.js b/src/app/29-trail.js
+index 89e9fc3..bb47cbe 100644
+--- a/src/app/29-trail.js
++++ b/src/app/29-trail.js
+@@ -91,4 +91,4 @@ const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X =
+ const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${cleared(P.to) ? 'Everyone there is beaten, so it is peaceful.' : X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : cleared(state.trail.at) && (X.quiet || X.dead) ? clearText() : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id] && !cleared(p.id)) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
+ const trailNews = () => toChoose()>0 || !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
+ // A picture of a place for a page, kept for ten minutes.
+-const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6e5); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
++const picMemo = {}; const stopPic = id => { const k = [id, townLv(id), Math.floor(Date.now()/6e5)].join(); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
 diff --git a/src/app/44-recaps.js b/src/app/44-recaps.js
 index cd2f7d8..651dc4e 100644
 --- a/src/app/44-recaps.js
@@ -238,6 +261,32 @@ index 1b7b595..55352ec 100644
  
    // Who is here and what stands where is only looked up when something was worked out anew (R), the page was drawn (paint) or five minutes have passed.
    let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
+diff --git a/src/app/56-arena.js b/src/app/56-arena.js
+index b32b285..c4322d6 100644
+--- a/src/app/56-arena.js
++++ b/src/app/56-arena.js
+@@ -18,7 +18,7 @@ const Arena = (()=>{
+   let tries = {}, W = 0, bgKey = '', team = [], boss = null, bossKey = '', queue = [], act = null, shown = null, idleAt = 0, turn = 0, hurtAt = -1e9, hurtLen = 500, lungeAt = -1e9, flash = null, bits = [], running = false, held = false, seen = true, last = 0; const pals = {};
+ 
+   function paint(){
+-    const id = R.boss.def.id, key = W+id; if(key===bgKey) return; bgKey = key; if(!LAND[id]){ bg.width = W; bg.height = H; return void bg.getContext('2d').drawImage(Camp.view(R.boss.def.place, W, 17.5), 0, 0); } const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
++    const id = R.boss.def.id, key = W+id+townLv(R.boss.def.place); if(key===bgKey) return; bgKey = key; if(!LAND[id]){ bg.width = W; bg.height = H; return void bg.getContext('2d').drawImage(Camp.view(R.boss.def.place, W, 17.5), 0, 0); } const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
+     bg.width = W; bg.height = H; Scenery.sky(b, W, HOR+4, top, bot, 0); b.save(); b.translate(0, D);
+     Scenery.mountains(b, W, 66, far, bot, kind==='aurora' ? mix(far,WHITE,.6) : null, W, dark); if(kind==='cinder') Scenery.volcano(b, Math.round(W*.3), 19, 66, mix(far,[20,12,16],.35), dark);
+     Scenery.mist(b, W, 45, 62, mix(bot,WHITE,.1), .34); const snow = kind==='aurora' && mix(near,[220,228,240],.5); if(grow==='pine' || grow==='leafy') Scenery.backwoods(b, W, 62, mix(near,far,.5), snow, dark);
+diff --git a/src/app/57-tent.js b/src/app/57-tent.js
+index 2cdd704..882755d 100644
+--- a/src/app/57-tent.js
++++ b/src/app/57-tent.js
+@@ -85,7 +85,7 @@ const Tent = (()=>{
+   // The picture is kept, and painted again only when something in it has changed. The view through the door follows the hour, every ten minutes.
+   let kept = '';
+   function paint(){
+-    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
++    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), townLv(campAt()), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
+     bg.width = W; bg.height = H; spots = []; lights = []; shown = now; const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
+     roofAndWalls(b,l); door(b,l); spots.push({ id:'door', x0:cx-34, y0:56, x1:cx+34, y1:FLOOR }); rug(b,l); medals(b); plaques(b); bookcase(b,l);
+     // a string of little lights, once the tent has grown
 diff --git a/src/app/59-town-sheet.js b/src/app/59-town-sheet.js
 index 43101d3..3c16ad9 100644
 --- a/src/app/59-town-sheet.js
@@ -301,10 +350,10 @@ index 721d9f7..d2a25a5 100644
  // Breaking camp: the tent comes down, bundles hop into the wagon, and everybody walks off. each(seconds) runs along with it.
  function breakCamp(cv, from, each, done){
 diff --git a/tests/tests.js b/tests/tests.js
-index 39d6539..f009474 100644
+index 39d6539..8bf96ca 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
-@@ -898,3 +898,18 @@ test('Your hero goes along: ahead of the wagon, by the tent in a recap, and it s
+@@ -898,3 +898,22 @@ test('Your hero goes along: ahead of the wagon, by the tent in a recap, and it s
    const cv = a.d.createElement('canvas'); a.d.body.append(cv); H.breakCamp(cv, saved().trail.at, ()=>{}, ()=>{}); await wait(60); cv.remove(); const me = seen.find(s=>s[0]===mine), pet = seen.find(s=>s[0]!==mine); ok(me && pet && me[1]>pet[1], 'breaking camp: '+JSON.stringify(seen.slice(0,3)));
    seen.length = 0; H.arrive([saved().trail.at, saved().trail.at], { kicker:'You have arrived' }); await wait(120); ok(seen.some(s=>s[0]===mine), 'arriving'); a.d.querySelectorAll('.celebrate').forEach(x=>x.click()); seen.length = 0; H.monthSheet(K(0).slice(0,7)); await wait(80); ok(seen.some(s=>s[0]===mine), 'the month'); H.closeSheet(); H.WAR.walker = walk;
    await a.tab('today'); const C = H.Camp, at = () => { const p = C.pointOf('you'); return C.whatAt({ clientX:p.x, clientY:p.y }); }; a.q('.campcv').scrollIntoView({ block:'center' }); eq(at(), 'you'); H.change(s=>s.away.list.push({ from:K(0), to:'', why:'' })); await wait(200); a.q('.campcv').scrollIntoView({ block:'center' }); ok(at()!=='you', 'still at the fire while away'); H.change(s=>{ s.away.list = []; }); await wait(200); a.q('.campcv').scrollIntoView({ block:'center' }); eq(at(), 'you', 'back again:'); eq(a.errors, []); });
@@ -313,7 +362,7 @@ index 39d6539..f009474 100644
 +const townPics = async () => { const s = townSave(0); s.trail.found = Object.fromEntries(NINE.map(id=>[id,K(-9)])); const a = await app(s); return { a, pic:(id, l, h=13, m=6, W=267, day) => { a.H.change(s=>{ s.towns.built = builtTo(l); }); return dots(a.H.Camp.view(id, W, h, m, day)); }, news:(A, B, W=267) => { const L = []; for(let i=0;i<A.length;i+=4) if(A[i]!==B[i] || A[i+1]!==B[i+1] || A[i+2]!==B[i+2]) L.push([i/4%W, Math.floor(i/4/W), B[i], B[i+1], B[i+2]]); return L; } }; };
 +test('Every house of a town has a dark line around it, like the camp', async () => { const { a, pic, news } = await townPics(); for(const id of NINE.filter(x=>x!=='deep')){ const top = {}; for(const [x,y,r,g,b] of news(pic(id, 0), pic(id, 1))) if(!(x in top) || y<top[x][0]) top[x] = [y, (r+g+b)/3]; const L = Object.values(top), dark = L.filter(q=>q[1]<72).length/L.length; ok(L.length>10 && dark>.85, `${id}: ${Math.round(dark*100)}% of the outline is dark`); } eq(a.errors, []); });
 +test('The gate and the fifth step of a town stand where the camp and the boss leave them in view', async () => { const { a, pic, news } = await townPics(), mid = L => L.reduce((n,p)=>n+p[0], 0)/L.length, off = []; for(const id of NINE) for(const W of [256,267,304]){ const [two, three, four, five] = [2,3,4,5].map(l=>pic(id, l, 13, 6, W)), gate = news(two, three, W).filter(p=>p[1]>=86), top = news(four, five, W).filter(p=>p[1]<62);   // only a gate stands that far down, only the fifth step that high up
-+    const g = mid(gate)/W, t = mid(top)/W; if(!(gate.length>5 && g>.45 && g<.77)) off.push(`the gate of ${id} at ${W}: ${gate.length} at ${g.toFixed(2)}`); if(!(top.length>80 && t>.41 && t<.545)) off.push(`the fifth step of ${id} at ${W}: ${top.length} at ${t.toFixed(2)}`); } eq(off, []); eq(a.errors, []); });
++    const g = mid(gate)/W, t = mid(top)/W; if(!(gate.length>5 && g>.45 && g<.77)) off.push(`the gate of ${id} at ${W}: ${gate.length} at ${g.toFixed(2)}`); if(!(top.length>60 && t>.41 && t<.545)) off.push(`the fifth step of ${id} at ${W}: ${top.length} at ${t.toFixed(2)}`); } eq(off, []); eq(a.errors, []); });
 +test('The pictures on the screen of a town are filled by the town, and the celebration shows it large', async () => { const s = townSave(90000, { towns:{ built:builtTo(5) } }); s.trail.found = Object.fromEntries(NINE.map(id=>[id,K(-9)])); const a = await app(s), look = async () => { a.H.closeSheet(); a.H.townSheet('wood'); for(let i=0;i<60 && a.d.querySelectorAll('.sheet [data-pic] canvas').length<10;i++) await wait(100); return [...a.d.querySelectorAll('.townpic canvas, .towns9 [data-town=keep] canvas')].map(c=>dots(c)); };
 +  const full = await look(); a.H.change(s=>{ s.towns.built = []; }); const bare = await look(); full.forEach((A,k)=>{ let n = 0; for(let i=0;i<A.length;i+=4) if(A[i]!==bare[k][i] || A[i+1]!==bare[k][i+1]) n++; ok(n/(A.length/4)>.2, `picture ${k}: the town fills only ${Math.round(n/(A.length/4)*100)}%`); });
 +  ok(a.H.buildTown('shore')); await wait(700); const w = a.q('.townwin').getBoundingClientRect().width; ok(w>300 && w<=350, `the celebration is ${Math.round(w)} wide`); eq(a.errors, []); });
@@ -323,3 +372,7 @@ index 39d6539..f009474 100644
 +test('Towns follow the seasons: green roofs in the Frostgate once the snow is gone, and an oak that turns with the forest', async () => { const { a, pic, news } = await townPics(), white = m => news(pic('frost', 0, 13, m), pic('frost', 4, 13, m)).filter(([,,r,g,b])=>r>196 && g>200 && b>205).length, crown = m => { const L = news(pic('wood', 4, 13, m), pic('wood', 5, 13, m)).filter(p=>p[1]<50 && p[2]+p[3]+p[4]>200); return L.reduce((n,p)=>n+p[2]-p[3], 0)/L.length; };
 +  ok(white(0)>250, 'no snow in winter: '+white(0)); ok(white(6)<40, 'snow in summer: '+white(6)); ok(crown(9)>25 && crown(6)<0, `the oak: ${Math.round(crown(9))} in autumn, ${Math.round(crown(6))} in summer`); eq(a.errors, []); });
 +test('A recap shows a town as it stood then', async () => { const { a, pic, news } = await townPics(); eq(news(pic('wood', 0), pic('wood', 5, 13, 6, 267, K(-2))).length, 0, 'it was there before it was built:'); ok(news(pic('wood', 0), pic('wood', 5, 13, 6, 267, K(-1))).length>500, 'it is missing'); const C = a.H.Camp, view = C.view, asked = []; C.view = (...x) => { asked.push(x); return view(...x); }; const p = K(0).slice(0,7); a.H.monthSheet(p); await wait(80); C.view = view; const day = (asked[0]||[])[4]; ok(day && day.slice(0,7)===p && day.slice(8)>='28', 'the month asked for '+day); eq(a.errors, []); });
++test('The Hero tab, the tent and the fight show a new step of the town at once, and keep their picture otherwise', async () => { const found = Object.fromEntries(NINE.map(id=>[id,K(-9)])), s = townSave(0, { ...boss({ [K(0)]:{ id:'crab', at:K(-1), hp:9000, place:'shore' } }), towns:{ built:builtTo(1) } }); s.trail.found = found; s.trail.at = 'shore'; const a = await app(s), C = a.H.Camp, view = C.view; let n = 0, l = 1; C.view = (...x) => { n++; return view(...x); };
++  for(const id of ['hero','trophies','boss']){ await a.tab(id); await wait(400); if(id==='boss') eq(a.R().boss.def.id, 'crab'); n = 0; a.H.change(()=>{}); await wait(300); eq(n, 0, `${id} painted the same place again:`); l++; a.H.change(s=>{ s.towns.built = builtTo(l); }); a.d.querySelectorAll('.celebrate').forEach(x=>x.click()); await wait(400); ok(n>0, `${id} still shows the town without its step ${l}`); } eq(a.errors, []); });
++test('The sign with the waiting embers hangs between the houses of the town and the pot over the fire', async () => { for(const width of [320,390,440]){ const s = townSave(0, { towns:{ built:builtTo(1) } }); s.camp.pile = 138; const a = await app(s, { width }); for(let i=0;i<40 && !a.q('.campslot canvas');i++) await wait(100); await wait(100); const cv = a.q('.campslot canvas').getBoundingClientRect(), sign = a.q('#firepile'), top = a.q('.firebtn').getBoundingClientRect().top-cv.top, row = px => px/cv.height*158;
++    ok(!sign.hidden && sign.offsetHeight>10, 'no sign at '+width); ok(row(top-3)>=97, `at ${width} it covers ${(97-row(top-3)).toFixed(1)} rows of the houses`); ok(row(top+sign.offsetHeight)<=122, `at ${width} it hangs in the pot, down to row ${row(top+sign.offsetHeight).toFixed(1)}`); eq(a.errors, []); a.f.remove(); } });

@@ -20,6 +20,19 @@ index 2eb37ff..0cd5557 100644
  // The next step, and what comes with it. False when it can't be built.
  function buildTown(id){
    if(!canBuildTown(id)) return false; const l = townLv(id), S = TOWNS[id], gate = l+1===TOWN.gate && unfound();
+diff --git a/src/app/30-saving.js b/src/app/30-saving.js
+index 32e3a43..00e687c 100644
+--- a/src/app/30-saving.js
++++ b/src/app/30-saving.js
+@@ -177,7 +177,7 @@ var dataDirty = false;
+ let lastRaw = '';   // the save as this window last wrote or read it
+ function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
+ const storeOrMakeRoom = () => { try{ store(); }catch(e){ if(!makeRoom()) throw e; store(); } };   // friends' cards never stand in the way of progress
+-let storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
++const storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
+ function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ storeOrMakeRoom(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
+ // The app is open in another window too: take over what was saved there instead of overwriting it.
+ function adoptOtherWindow(){
 diff --git a/src/app/40-quests-page.js b/src/app/40-quests-page.js
 index 01de0c1..7277bb9 100644
 --- a/src/app/40-quests-page.js
@@ -46,6 +59,26 @@ index 23d807c..cb6e447 100644
  function heroSheet(){
    const keep = root => { const v = root.querySelector('#f-heroname').value.trim().slice(0,40); if(v===state.profile.name) return; state.profile.name = v; save(); render(); };
    openSheet(`<h2>Your hero</h2><div class="herochange"><span id="f-face">${portraitHTML()}</span><div><button type="button" class="btn gold" data-act="your-look">Change look</button><label class="btn" for="f-photo">Use a photo</label><button type="button" class="btn" id="f-nophoto" ${state.profile.portrait ? '' : 'hidden'}>Remove photo</button></div><input type="file" id="f-photo" accept="image/*" hidden></div>
+diff --git a/src/app/54-towns.js b/src/app/54-towns.js
+index 9edf41c..47727fb 100644
+--- a/src/app/54-towns.js
++++ b/src/app/54-towns.js
+@@ -15,7 +15,7 @@ const TOWNART = (()=>{
+     else if(kind==='tent') for(let j=0;j<h;j++){ const q = (j+1)/h, hw = Math.max(.4,q**1.25*(w/2+over)); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1), stripe = Math.floor((u+1)*3.49)%2; dot(b,X,y-h+j,stripe ? ramp(E.shade([240,230,208]),E.dark)[step(.62+u*L*.3,6,X,j,.3)] : T[step(.6+u*L*.32,6,X,j,.3)]); } }
+     else for(let j=0;j<h;j++){ const q = (j+1)/h, hw = q*(w/2+over); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1), edge = Math.abs(X-c)>hw-1.1; dot(b,X,y-h+j,j===h-1 ? T[0] : (S&&j<h*.6 ? S : T)[step((u*L>0 ? .74 : .4)+(edge?.12:0)+(j%3===2?-.14:0),6,X,j,.25)]); } } }
+   // One house: x is its middle, base the row it stands on.
+-  function house(b,E,x,base,w,h,rh,S,ci,o={}){ const L = Math.round(x-w/2), kind = o.kind||S.shape, y = base-h+1; Scenery.shadow && 0; dot(b,L-2,base+1,'rgba(10,8,20,.32)',w+4,1); if(o.stack){ const C = ramp(E.shade([120,104,108]),E.dark); for(let j=0;j<rh+3;j++) dot(b,L+w-4,y-rh-1+j,C[j===0?4:2],2,1); }
++  function house(b,E,x,base,w,h,rh,S,ci,o={}){ const L = Math.round(x-w/2), kind = o.kind||S.shape, y = base-h+1; dot(b,L-2,base+1,'rgba(10,8,20,.32)',w+4,1); if(o.stack){ const C = ramp(E.shade([120,104,108]),E.dark); for(let j=0;j<rh+3;j++) dot(b,L+w-4,y-rh-1+j,C[j===0?4:2],2,1); }
+     if(kind==='tent'){ wall(b,E,L,y,w,h,S.wall,'tent'); for(let i=0;i<w;i++) if(Math.floor(i/2)%2===0) dot(b,L+i,y,css(E.shade(S.roof[ci])),1,h); } else wall(b,E,L,y,w,h,S.wall,S.pat);
+     roof(b,E,L,y,w,rh,S.roof[ci],kind,o.over==null?2:o.over); const door = css(E.shade([66,40,36])), n = o.n==null ? (w>12?2:1) : o.n, mid = Math.round(x)-1; dot(b,mid,base-4,door,3,5); if(E.dark>.35) dot(b,mid+1,base-3,css(mix(S.win,[120,50,30],.45)),1,4);
+     if(n>0) light(b,E,L+2,y+2,S.win,2,2); if(n>1) light(b,E,L+w-4,y+2,S.win,2,2); if(o.up) light(b,E,Math.round(x)-1,y-Math.round(rh*.45),S.win,2,2,5); }
+@@ -65,5 +65,5 @@ const TOWNART = (()=>{
+     if(l>=TOWN.gate) gate(b, E, at(P.gate), y+4, S); for(const [n,q] of P.things) if(l>=n) THING[id](b, E, at(q), y+4);
+     post(b, E, at(P.top+(P.top>.7 ? -.085 : .075)), y+5, 9, S.win); if(l>1) post(b, E, at(P.rope[0][0]), y+5, 9, S.win); if(l>2) post(b, E, at(P.gate+.05), y+6, 9, S.win);
+     if(l>3) P.rope.forEach(([q0,q1],i)=>{ post(b, E, at(q0), y+6, 11, S.win); post(b, E, at(q1), y+6, 11, S.win); bulbs(b, E, at(q0), y-7, at(q1), y-7, i ? [S.win,[120,200,130],[230,130,170]] : [S.win,[230,110,90],[120,190,220]], 5); }); }
+-  return { town, house, light, wall, roof };
++  return { town };
+ })();
 diff --git a/src/app/55-scene.js b/src/app/55-scene.js
 index 1b7b595..7c71230 100644
 --- a/src/app/55-scene.js
@@ -85,7 +118,7 @@ index fc3f544..d6b8e7b 100644
  /* ---- Decorations: a few at a time, so the camp stays easy to read ---- */
  const MAX_DECO = 6;
 diff --git a/src/app/59-town-sheet.js b/src/app/59-town-sheet.js
-index 43101d3..45ceeb9 100644
+index 43101d3..c4e670f 100644
 --- a/src/app/59-town-sheet.js
 +++ b/src/app/59-town-sheet.js
 @@ -1,24 +1,25 @@
@@ -113,7 +146,7 @@ index 43101d3..45ceeb9 100644
 -    <div class="field"><span class="label">Your towns</span><div class="towns9">${foundStops().map(p=>`<button type="button" data-town="${p.id}" aria-pressed="${p.id===at}"><i data-pic="${p.id}" data-w="128"></i><b>${TOWNS[p.id].name}</b>${townPips(p.id)}</button>`).join('')}</div>${unfound() ? `<p class="hint" style="margin:0">${many(STOPS.length-foundStops().length,'place')} still to be found.</p>` : ''}</div>
 -    ${how('Every place you have found has room for a town. You can build there wherever the camp is.', 'The third step is a gate. It lets you choose a new place on the map, once for each town.', 'A finished town brings a title.')}
 +    <div class="field"><span class="label">Your towns</span><div class="towns9">${foundStops().map(p=>`<button type="button" data-town="${p.id}" aria-pressed="${p.id===at}"><i data-pic="${p.id}" data-w="128" aria-hidden="true"></i><b>${TOWNS[p.id].name}</b>${townPips(p.id)}</button>`).join('')}</div>${unfound() ? `<p class="hint" style="margin:0">${many(STOPS.length-foundStops().length,'place')} still to be found.</p>` : ''}</div>
-+    ${how('Every place you have found has room for a town. You can build there wherever the camp is.', unfound() && 'The third step is a gate. It lets you choose a new place on the map, once for each town.', 'A finished town brings a title.')}
++    ${how('Every place you have found has room for a town. You can build there wherever the camp is.', `A town has five steps, from ${fmt(TOWN.cost[0])} to ${fmt(TOWN.cost[4])} embers. Someone moves in with each one.`, unfound() && 'The third step is a gate. It lets you choose a new place on the map, once for each town.', 'The fifth step is different in every town, and it brings a title.')}
      <button class="btn block" id="f-cancel">Close</button>`, root=>{
 -    const q = x => root.querySelector(x), slots = [...root.querySelectorAll('[data-pic]')], next = ()=>{ const x = root.isConnected && slots.shift(); if(!x) return; x.append(townShot(x.dataset.pic, +x.dataset.w)); if(slots.length) setTimeout(next, 30); }; setTimeout(next, 0);
 -    q('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-town]').forEach(x=>x.onclick = ()=>{ sfx('tap'); townSheet(x.dataset.town); });
@@ -141,7 +174,7 @@ index 721d9f7..dc209d4 100644
    const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = toChoose() ? '' : mapPick && stopById(mapPick) ? mapPick : onRoad() ? onRoad().to : T.at; if(onRoad() && !toChoose()) mapPick = onRoad().to;
    openSheet(`<button type="button" class="mapx" id="f-x" aria-label="Close the map">\u00d7</button><div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && onHorizon(p.id), x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f?'':'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : next ? `${p.name}, not found yet` : 'A place far away'}"><span>${f ? p.name.replace('The ','') : next ? toChoose() ? p.name.replace('The ','')+'?' : '?' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
 diff --git a/tests/tests.js b/tests/tests.js
-index 39d6539..14547dd 100644
+index 39d6539..e51a899 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
 @@ -892,7 +892,18 @@ test('Every step of every town can be seen, by day and at night, and nothing rea
@@ -158,7 +191,7 @@ index 39d6539..14547dd 100644
 +test('Choosing another town shows it from the top, and the pictures stay', async () => { const a = await app(foundAll(townSave(900, { towns:{ built:[...steps('wood',5), ...steps('city',4)] } }))), pics = () => a.d.querySelectorAll('.towns9 canvas').length; a.H.townSheet('wood'); for(let i=0;i<60 && pics()<9;i++) await wait(100); a.q('.sheet').scrollTop = 9999; await wait(30); ok(a.q('.sheet').scrollTop>150, 'nothing to scroll'); a.q('.towns9 [data-town=city]').click(); eq([a.q('.sheet h2').textContent, a.q('.sheet').scrollTop, pics()], ['The Fairground', 0, 9]); eq(a.errors, []); });
 +test('After the gate the way to the map is on the screen of the town, and nothing speaks of new places once all are found', async () => { let a = await app(townSave(3600, { towns:{ built:steps('wood',2) } })); a.H.townSheet('wood'); ok(a.q('#sheet .how').textContent.includes('new place')); eq(a.q('#sheet [data-act=trail]'), null, 'too early:'); await payStep(a); await a.tap('#sheet [data-act=trail]'); ok(a.q('.mapsheet .ways'), 'not on the map'); eq(a.errors, []);
 +  a = await app(foundAll(townSave(3600, { towns:{ built:steps('wood',2) } }))); a.H.townSheet('wood'); ok(!a.q('#sheet .how').textContent.includes('new place'), 'the gate promises a place that is not there'); await payStep(a); eq([a.H.townLv('wood'), a.q('#sheet [data-act=trail]')], [3, null]); });
-+test('The words around towns read well, and the second tap is announced', async () => { let a = await app(townSave(6000, { towns:{ built:steps('wood',1) } })); await a.tap('[data-act=camp]'); const row = () => a.q('#sheet .camprow [data-act=town]').closest('.camprow').querySelector('p').textContent; eq(row(), 'A town in the Wildwood. Next: neighbors.'); await a.tap('#sheet .camprow [data-act=town]'); await payStep(a); const b = a.q('#f-build'), said = b.getAttribute('aria-label'); await a.tap('#f-build'); ok(b.isConnected && b.getAttribute('aria-label')!==said, 'a screen reader hears nothing of it');
++test('The words around towns read well, and the second tap is announced', async () => { let a = await app(townSave(6000, { towns:{ built:steps('wood',1) } })); await a.tap('[data-act=camp]'); const row = () => a.q('#sheet .camprow [data-act=town]').closest('.camprow').querySelector('p').textContent; eq(row(), 'A town in the Wildwood. Next: neighbors.'); await a.tap('#sheet .camprow [data-act=town]'); ok(a.q('#sheet .how').textContent.includes('from 500 to 10,000 embers'), 'nowhere is told what a town costs'); await payStep(a); const b = a.q('#f-build'), said = b.getAttribute('aria-label'); await a.tap('#f-build'); ok(b.isConnected && b.getAttribute('aria-label')!==said, 'a screen reader hears nothing of it');
 +  const s = foundAll(townSave(0, { towns:{ built:steps('city',1) } })); a = await app(s); a.H.trailSheet(); await wait(60); await a.tap('[data-stop=city]'); eq(a.q('#f-town').textContent, 'Visit the Fairground'); });
 +test('Titles from towns are only counted once there can be towns', async () => { const hint = async s => { const a = await app(s); await a.tap('#tabs [data-id=hero]'); await a.tap('.heroring'); return a.q('#f-titles .hint').textContent; }, early = townSave(0); early.camp.built.pop(); const x = await hint(early), y = await hint(townSave(0)); eq(parseInt(y)-parseInt(x), 9); ok(!x.includes('town') && y.includes('town'), x+' / '+y); });
  test('Your hero goes along: ahead of the wagon, by the tent in a recap, and it stays in the tent while you are away', async () => {

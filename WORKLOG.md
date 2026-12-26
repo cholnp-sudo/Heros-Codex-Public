@@ -27,3 +27,6 @@ The other three ideas, in this order: companions on your table, sit by the fire,
   - t-looks: 6 saves, last "Recaps show a town as it stood at the end of that month or year", 98 lines new
   - t-rules: 2 saves, last "Towns: the sign beside the embers and the map know about them too", 26 lines new
   - t-use: 1 saves, last "Towns: a sign until you have looked, embers that say Build, another town from its top, and the way to the map ", 36 lines new
+- 13:05 Work so far saved:
+  - t-looks: 9 saves, last "The sign with the waiting embers hangs lower, so the first house of a town can be seen", 106 lines new
+  - t-use: 4 saves, last "Leave out code nobody uses", 39 lines new
