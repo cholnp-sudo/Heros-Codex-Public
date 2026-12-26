@@ -108,3 +108,9 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - towns: 10 saves, last "Towns: no mark in the button", 193 lines new
 - 12:11 The check of the joined version is nearly over: all seven reviewers have saved mends, and everything saved by 12:09 is joined, built and pushed (`fc0b7e0`). One report is in (creator: ready to go online). Next: join what still comes, run all tests, open the pull request, merge.
   - The towns wait in their own copy, joined with the mended version. Each town now has a street plan and small things of its own.
+- 12:13 Work so far saved:
+  - r-camp: 1 saves, last "Camp: the fox stands beside the lantern, and no tall companion hides a decoration", 12 lines new
+  - r-fixes: 2 saves, last "First day: what you add after the first tick is a bonus; deleting a quest that never earned anything keeps you", 51 lines new
+  - r-touch: 2 saves, last "A tap beside a form with typed text leaves it open, as a pull does", 24 lines new
+  - r-walk: 4 saves, last "The hero stands clear of the Edit sign on the Hero tab", 12 lines new
+  - towns: 32 saves, last "Towns: the mended version joined", 298 lines new
