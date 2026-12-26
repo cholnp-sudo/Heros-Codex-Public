@@ -12,7 +12,7 @@ const FINDS = [
   { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.5,102] },
   { id:'garland', name:'Leaf garland', trip:'woods', at:[.32,86] },
   { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.71,114], front:1 },
-  { id:'statue', name:'Fox statue', trip:'ruins', at:[.725,101] },
+  { id:'statue', name:'Fox statue', trip:'ruins', at:[.75,101] },
   { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.32,89] },
   { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.135,130], front:1 },
   { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.94,117], front:1 },
