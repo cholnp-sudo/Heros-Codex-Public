@@ -22,6 +22,7 @@ The first three of seven ideas the owner was shown. The owner looked at the char
   - A reset starts the history that day and keeps the journal. If the save is missing, the app opens its safety copy and says so.
   - Un-ticking a quest and deleting one may still lower things, as the warning says. Days the old version had already rewritten don't come back. Deleting a quest that never earned anything, such as one made by mistake, takes nothing with it.
   - Checked with 320 made-up saves of one day to three years, played in the version before: all open with the same numbers. About 3,300 edits cost nothing earned before that day. If the app ever has to go back to the older version for a while, no day counts twice afterwards.
+- **Speed**, with the processor slowed four times and compared with the version before: a tick on a save of three years 0.60 s (0.73), the camp busy 42% by day (40) and 44% at night (46), memory level near 33 MB. The page grew from 1.67 to 1.80 MB (605 KB zipped). Friend cards stay the same to the letter: the hero's look, old quest names and reasons for time away never leave the phone.
 - **Left out:** sliding between tabs (it swallowed quick taps), showing a tick before it counts, rolling numbers, a knock with every tap.
 - **Wishes from the last check, not done:** your hero walks along when the camp travels, and is in the recaps and in your tent, where only companions are now. It sleeps or is gone during planned time away, when the camp sleeps.
 
