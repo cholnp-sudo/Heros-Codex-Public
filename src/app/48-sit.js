@@ -64,7 +64,8 @@ function sitDown(id, min){
 // enter: the time goes into the quest. amt: the amount chosen, for a quest measured in something else.
 function getUp(enter, amt){
   if(adoptOtherWindow() && !sitting()) return;   // the other window was quicker
-  if(R.today!==todayKey()){ const was = viewDate===R.today; R = compute(); if(was) viewDate = R.today; newsWaits = true; }   // past midnight
+  if(R.today!==todayKey()){ const was = viewDate===R.today; R = compute(); if(was) viewDate = R.today; }   // past midnight
+  if(state.sit.k!==R.today) newsWaits = true;
   const S = state.sit, k = sitDay(), n = Math.floor(sitTime()+1e-6), over = n>=S.min, t = sitQuest(), id = S.id; S.min = 0; S.id = ''; sitSync();
   const gets = enter && t && (takesMinutes(t) ? n>0 : over); if(!gets){ save(); dataDirty = false; render(); return sitNews(); }
   closeSheet(); view = 'today'; skillView = null; viewDate = k; window.scrollTo(0,0);
@@ -73,11 +74,11 @@ function getUp(enter, amt){
   else { justDone = id; const cur = (state.log[k]||{})[id]||0; mutate(()=>{ setVal(id, t.type==='once' ? 1 : Math.max(cur, amt||0, stepsOf(t)[0])); if(t.type==='once' && unitOf(t)==='min') setAmount(k, id, loggedAmt(k,id)+n); }); }
   if(done) questWin({ x:innerWidth/2, y:innerHeight*.4 }, id); else { save(); dataDirty = false; }
   if(k!==R.today || !done){ viewDate = R.today; render(); }
-  if(!done) toast(t.name, `${fmtMin(keptMin(id,k))} so far. It counts from ${fmtMin(stepsOf(t)[0])} on.`, 'flame'); else if(k!==R.today) toast(t.name, `Entered for ${niceDate(k).split(',')[0]}, the day you sat down.`, 'flame');
-  if(done && t.type==='once' && t.log && t.logUnit && unitOf(t)!=='min' && !celebOpen) logSheet(id, k); else sitNews(); }
+  if(!done) toast(t.name, `${keptMin(id,k)} min ${k===R.today ? 'so far' : 'on '+niceDate(k).split(',')[0]}. It counts from ${stepsOf(t)[0]} min on.`, 'flame'); else if(k!==R.today) toast(t.name, `Entered for ${niceDate(k).split(',')[0]}, the day you sat down.`, 'flame');
+  if(done && t.type==='once' && t.log && t.logUnit && unitOf(t)!=='min'){ const ask = ()=>logSheet(id, k); if(celebOpen) afterCeleb.push(ask); else ask(); } sitNews(); }
 // News that would have come up while you sat wait until you get up.
 let newsWaits = false;
-function sitNews(){ if(!newsWaits) return; newsWaits = false; const f = ()=>{ if($('#sheet')) return; roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }; if(celebOpen) afterCeleb.push(f); else f(); }
+function sitNews(){ if(!newsWaits || sitting()) return; if(celebOpen) return void afterCeleb.push(sitNews); if($('#sheet')) return void setTimeout(sitNews, 700); newsWaits = false; allNews(); }
 
 /* ---- The screen ---- */
 let sitEl = null, sitTimer = 0, sitLock = null, sitOver = false, calmAt = 0, wokeUp = -1e9;

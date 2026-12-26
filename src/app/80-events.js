@@ -76,7 +76,7 @@ document.addEventListener('click', e=>{
   else if(a==='edit-cond') condSheet(id);
   else if(a==='new-cond') condSheet(null);
   else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
-  else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
+  else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, t.unit*(up ? Math.floor(cur/t.unit)+1 : Math.ceil(cur/t.unit)-1))), pt); if(up) questWin(pt, id); }
   else if(a==='day') goDay(+b.dataset.n);
   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
   else if(a==='calday') daySheet(id);
@@ -106,6 +106,7 @@ function newDay(){
   if(R.today === todayKey()) return false;
   const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); return true;
 }
+const allNews = () => { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); };
 const typing = () => !!$('#sheet') || sitting() || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
 function startApp(){
   opened = true;
@@ -117,7 +118,7 @@ function startApp(){
   window.addEventListener('online', ()=>hideCards());
   window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
   render();
-  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else if(sitting()) newsWaits = true; else { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }   // a sync that waits for you comes before the news, which wait for the next opening
+  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else if(sitting()) newsWaits = true; else allNews();   // a sync that waits for you comes before the news, which wait for the next opening
   setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
 if(openSave()){ startApp(); note('opened'); } else rescueScreen();
