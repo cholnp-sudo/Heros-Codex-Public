@@ -56,12 +56,11 @@ const Arena = (()=>{
   function tipOf(i){ const S = you.swing; if(S.tips[i]) return S.tips[i]; const F = modelFrame(S.model, i), cx = HERO.N/2, cy = you.maxY-22; let far = 0, a = 0; for(const [x,y,m,k] of F.out) if(k>=0 && 'WgGcQ'.includes(m)){ const d = Math.hypot(x-cx,y-cy); if(d>far){ far = d; a = Math.atan2(y-cy,x-cx); } }
     return S.tips[i] = far>12 ? [a,far] : [i<4.5 ? -2.9 : i<5.5 ? -1 : .3, 32]; }
   // The path of the blade in one picture: it ends exactly at the tip, begins where the tip was up to two pictures ago, and once the blade rests it closes up behind it. Drawn once for each picture.
-  const ARC = HERO.N+16; function arcOf(i, big){ const A = you.swing.arcs, key = i+(big ? '!' : ''); if(A[key]) return A[key]; const c = A[key] = document.createElement('canvas'); c.width = c.height = ARC;
+  const ARC = HERO.N+16; function arcOf(i, big){ const A = you.swing.arcs, key = i+(big ? '!' : ''); if(A[key]) return A[key];
     const from = Math.max(4, i<=6 ? i-2 : 4+(i-6)*1.1), to = Math.min(6, i), pts = []; let last = null; for(let k=from;k<=to+.01;k+=.5){ const u = Math.min(to,k), lo = Math.floor(u*2)/2, [a0,r0] = tipOf(lo), [a1,r1] = tipOf(Math.min(6,lo+.5)), p = (u-lo)*2; let da = a1-a0; while(da<-.6) da += TURN; let a = a0+da*p; if(last!=null) while(a<last-.01) a += TURN; pts.push([last = a, r0+(r1-r0)*p]); }
-    if(pts.length<2) return c; const T0 = pts[0][0], T1 = last, q = c.getContext('2d'), fade = i<=6 ? 1 : Math.max(.2, 1-(i-6)*.4), wide = (big ? 13 : you.sword>1 ? 9 : 7)*fade, [c0,c1,c2] = big ? GOLD : SLASH[you.sword], cx = HERO.N/2+8, cy = you.maxY-22+8; if(T1-T0<.05) return c;
-    for(let y=0;y<ARC;y++) for(let x=0;x<ARC;x++){ const dx = x-cx, dy = y-cy, r = Math.hypot(dx,dy); if(r<16) continue; let a = Math.atan2(dy,dx); while(a<T0) a += TURN; if(a>T1) continue; const u = (a-T0)/(T1-T0); let k = 1; while(k<pts.length-1 && pts[k][0]<a) k++; const p = Math.max(0,Math.min(1,(a-pts[k-1][0])/(pts[k][0]-pts[k-1][0]||1))), R = pts[k-1][1]+(pts[k][1]-pts[k-1][1])*p, in_ = R-r, w = wide*Math.pow(u,.7);
-      if(in_<-.5 || in_>w || u<.45 && Light.DITH[(y&3)*4+(x&3)]+.5>u*2.6*fade) continue; q.fillStyle = in_<1 ? c0 : in_<w*.5 ? c1 : c2; q.fillRect(x,y,1,1); }
-    return c; }
+    if(pts.length<2) return null; const T0 = pts[0][0], T1 = last, fade = i<=6 ? 1 : Math.max(.2, 1-(i-6)*.4), wide = (big ? 13 : you.sword>1 ? 9 : 7)*fade, [c0,c1,c2] = (big ? GOLD : SLASH[you.sword]).map(c=>[...Light.rgb(c),1]), cx = HERO.N/2+8, cy = you.maxY-22+8; if(T1-T0<.05) return null;
+    return A[key] = Light.pic(ARC, ARC, (x,y)=>{ const dx = x-cx, dy = y-cy, r = Math.hypot(dx,dy); if(r<16) return; let a = Math.atan2(dy,dx); while(a<T0) a += TURN; if(a>T1) return; const u = (a-T0)/(T1-T0); let k = 1; while(k<pts.length-1 && pts[k][0]<a) k++;
+      const p = Math.max(0,Math.min(1,(a-pts[k-1][0])/(pts[k][0]-pts[k-1][0]||1))), deep = pts[k-1][1]+(pts[k][1]-pts[k-1][1])*p-r, w = wide*Math.pow(u,.7); if(deep<-.5 || deep>w || u<.45 && Light.DITH[(y&3)*4+(x&3)]+.5>u*2.6*fade) return; return deep<1 ? c0 : deep<w*.5 ? c1 : c2; }); }
   // Your strike, q of the way. He bends his knees, leaps at the boss, strikes with both feet on the ground and leaps back: sideways he only ever moves through the air, so his feet never slide.
   const leapPose = (q, gap, big) => { const a = part(q,.1,.46), b = part(q,.7,.95); return { x:gap*(smooth(a)-smooth(b)), y:hump(a)*(big ? 26 : 14)+hump(b)*10, lean:4*hump(a)-2*hump(b), grow:q<.1 ? -4*q/.1 : q<.16 ? -4*(1-part(q,.1,.16)) : -2*hump(part(q,.46,.62))-3*hump(part(q,.94,1)) }; };
   // The boss is drawn at twice the size it has in the camp, with the same proportions: its eyes are placed by hand, so they are doubled too.
@@ -144,12 +143,16 @@ const Arena = (()=>{
     else if(act && act.n && !act.hit){ const n = Math.floor((t-act.at)/BEAT), q = along(act.at+n*BEAT), G = GLOW[lightOf(act)]; key = 'a'+act.at+'|'+n;
       if(act.crit) dim = smooth(part(q,.04,.36));
       else if(G){ const p = team[act.who], v = (q-.18)/(HIT-.18), A = act.own ? startOf(p, P[act.who]) : [P[act.who][0]+9, P[act.who][1]-22], at = u => [A[0]+(T[0]-A[0])*u, A[1]+(T[1]-A[1])*u], name = lightOf(act); dim = DIM*smooth(part(q,.04,.24));
-        if(name==='flame'){ const k = Math.min(1,v*3), far = Math.min(1,v*1.7), [x,y] = at(far*.94), [u,w] = at(far*.4); lamp(x-8, y+2, 34, G, k); lamp(u, w, 16, [G[0],G[1]*.7,40], k); }
+        if(name==='flame'){ const [x,y] = at(Math.min(1,v*1.7)*.7); lamp(x, y+2, 30, G, Math.min(1,v*3)); }   // in the middle of the fire, and steady
         else if(name==='bolt') lamp(T[0]+6, T[1]-30, 26, G, v<.55 ? 0 : 1);
         else { const u = act.own ? Math.max(0,v) : 0, [x,y] = at(u); lamp(x, y-(act.own && (THROWS[name]||[])[4]==='arc' ? hump(u)*28 : 0), 30, G, act.own ? part(v,0,.15) : part(q,0,.2)); } } }
     return { L, dim:Math.round(dim*6)/6*DARK, key };
   }
-  const NIGHT = css(DUSK), dusk = (m, img, a) => { if(m.dimOf===img && m.dimA===a) return m.dimCv; const c = m.dimCv = m.dimCv || document.createElement('canvas'), q = c.getContext('2d'); m.dimOf = img; m.dimA = a; c.width = img.width; c.height = img.height; q.drawImage(img,0,0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = a; q.fillStyle = NIGHT; q.fillRect(0,0,c.width,c.height); return c; };
+  const NIGHT = css(DUSK);
+  // The scene behind everyone, a little darker and with its pools of light. It is kept until the light takes its next step.
+  const stage = document.createElement('canvas'); let stageKey = ''; function litScene(L, dim, key, ground){ if(stageKey===key+bgKey) return stage; stageKey = key+bgKey; stage.width = W; stage.height = H; const q = stage.getContext('2d'); q.drawImage(bg,0,0); if(dim){ q.globalAlpha = dim; q.fillStyle = NIGHT; q.fillRect(0,0,W,H); }
+    for(const l of L){ const k = Math.min(1,l.s/2); Light.pool(q, l.x, l.y, l.r*.72, l.c, .5*k, 1); Light.pool(q, l.x, ground, l.r*1.05, l.c, .85*k); } return stage; }
+  const dusk = (m, img, a) => { if(m.dimOf===img && m.dimA===a) return m.dimCv; const c = m.dimCv = m.dimCv || document.createElement('canvas'), q = c.getContext('2d'); m.dimOf = img; m.dimA = a; c.width = img.width; c.height = img.height; q.drawImage(img,0,0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = a; q.fillStyle = NIGHT; q.fillRect(0,0,c.width,c.height); return c; };
   const startOf = (p, at, o={}) => p.throws==='flame' ? [at[0]-PN/2+p.mouth[0]+(o.x||0)+(o.lean||0)*.6, at[1]-p.maxY-2+p.mouth[1]-(o.y||0)] : [at[0]+10+(o.x||0), at[1]-18-(o.y||0)];   // where what it throws leaves it
 
   /* ---- The picture ---- */
@@ -159,11 +162,10 @@ const Arena = (()=>{
     if(moving && !dead && !held) onward(t); if(queue.length && queue[0].who<0) prepare();
     const q = moving && act ? along(t) : -1, lq = (t-lungeAt)/BOSS_BLOW, lunge = moving && !dead && lq>=0 && lq<1, brace = lunge ? hump(part(lq, BLOW_AT-.1, BLOW_AT+.22)) : 0, blow = lunge ? blowPose(boss.move, lq) : {}, d = t-hurtAt, hurt = moving && !dead && d<hurtLen+300; let shake = blow.shake||0; if(hurt && hurtLen>700 && d<260) shake = 2;
     const { L, dim, key } = moving && !dead ? lights(t, P, T) : { L:[], dim:0 };
-    g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(bg,0,0); if(dim){ g.globalAlpha = dim; g.fillStyle = NIGHT; g.fillRect(0,0,W,H); g.globalAlpha = 1; }
-    for(const l of L){ const k = Math.min(1,l.s/2); Light.pool(g, l.x, l.y, l.r*.72, l.c, .5*k, 1); Light.pool(g, l.x, to[1]-2, l.r*1.05, l.c, .85*k); }
+    g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(key ? litScene(L, dim, key, to[1]-2) : bg, 0, 0);
     // One figure in this light: lit again where a light reaches it, in the dusk where none does, and otherwise just its picture. m: what it is made of, F: its pictures, at: the middle of its feet, bright: it stays clear while the scene grows dark.
     const figure = (m, F, i, shut, x, y, o, at, half, bright) => { const img = shut ? F.shut : F.open, foot = m.maxY+1; if(!key) return drawPose(g, img, x, y, foot, o);
-      if(!L.some(l=>l.s/(1+(Math.max(0, Math.hypot(l.x-at[0], l.y-at[1]+half)-half)/l.r)**2)>.2)) return drawPose(g, dim && !bright ? dusk(m, img, dim) : img, x, y, foot, o);
+      if(!L.some(l=>l.s/(1+(Math.max(0, Math.hypot(l.x-at[0], l.y-at[1]+half)-half)/l.r)**2)>.3)) return drawPose(g, dim && !bright ? dusk(m, img, dim) : img, x, y, foot, o);
       const B = m.lit = m.lit || Light.body(m.model, m.look||{}, m.n); if(B.now!==key){ B.now = key; B.key = ''; const x0 = x+1+Math.round(o.x||0), y0 = y+1-Math.round(o.y||0); Light.paint(B, i, L.map(l=>({ ...l, x:l.x-x0, y:l.y-y0 })), Math.round(dim*50)/50, DUSK); B.g.drawImage(shut ? F.es : F.eo, 0, 0); }
       drawPose(g, B.cv, x, y, foot, o); };
     const all = [], shots = [], shadow = (x, y, half) => { for(const l of L){ if(l.s<.5) continue; const w = x<l.x ? -1 : 1, far = Math.round(Math.min(34, half*1.6*Math.min(1.4,l.s))); for(let k=0;k<far;k+=2){ const n = k<far*.55 ? 1 : 0; dot(x+w*(half*.5+k)-(w<0 ? 1 : 0), y-n, '#05040f', .34*(1-k/far), 2, n*2+1); } } };
@@ -181,7 +183,7 @@ const Arena = (()=>{
     { const at = youAt(), mine = q>=0 && act.who<0, big = mine && act.crit, gap = Math.max(8, T[0]-20-at[0]), o = mine ? leapPose(q, gap, big) : brace ? { grow:-4*brace, lean:-3*brace } : moving && dead ? reactPose('hop', (s*1000)%2600/MOVE_MS.hop, .7) : {}, m = mine ? you.swing : you.idle, i = mine ? key && act.hit ? Math.floor(cutAt(q)) : cutAt(q) : ready(m, moving ? Math.floor(t/2800*MOD_FRAMES)%MOD_FRAMES : 0), F = youFrame(m, i), y0 = at[1]-Math.round(3*Math.max(0,Math.min(1,(o.x||0)/gap))), x = at[0]-HERO.N/2-1, y = y0-you.maxY-2, X = at[0]+(o.x||0);
       all.push({ who:-1, z:mine ? 999 : y0, x:x+Math.round(o.x||0), y:y-Math.round(o.y||0), img:F.open, ground(){ shadow(X, y0, 13); oval(X, y0, Math.max(7, 13-Math.max(0,o.y||0)*.2)); if(mine) for(const [a,X0] of [[.46,X],[.95,at[0]]]){ const v = (q-a)/.13; if(v>0 && v<1) for(let k=0;k<6;k++){ const e = k%2 ? 1 : -1; dot(X0+e*(8+v*(5+k*2)), y0-hump(v)*(2+k%3), '#d8c8a8', 1-v, 2, 1); } } },
         body(){ if(mine && q>.16 && q<.46) for(const k of big ? [3,2,1] : [2,1]) drawPose(g, F.open, x, y, you.maxY+1, { ...o, x:o.x-k*(big ? 8 : 6)*hump(part(q,.1,.46)), y:o.y-k*2, alpha:(big ? .5 : .34)-k*.1 });
-          figure(m, F, i, moving && (s+.9)%4.7<.14, x, y, o, [X, y0-(o.y||0)], 24, big && !act.hit); if(mine && cutAt(q)>4 && cutAt(q)<8) g.drawImage(arcOf(cutAt(q), big), Math.round(x+o.x)-7, Math.round(y-o.y)-7); } });
+          figure(m, F, i, moving && (s+.9)%4.7<.14, x, y, o, [X, y0-(o.y||0)], 24, big && !act.hit); const cut = mine && cutAt(q)>4 && cutAt(q)<8 && arcOf(cutAt(q), big); if(cut) g.drawImage(cut, Math.round(x+o.x)-7, Math.round(y-o.y)-7); } });
       if(mine) shots.push(()=>effect('', q, null, null, T, M, act.crit)); }
     { const fi = ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0), F = bossFrame(fi), x = to[0]-boss.N/2-1, y = to[1]-boss.maxY-2, tired = R.boss.left<R.boss.hp*.3, o = !moving ? {} : dead ? { grow:-3+Math.round(Math.sin(s*1.2)*2) } : addPose(lunge ? blow : bossIdle(boss.move, s, tired), hurt ? hurtPose(d, hurtLen>700) : {});
       if(o.y>0) o.y = Math.min(o.y, Math.max(3, y+boss.minY-(o.grow||0)));   // its head stays in the picture
