@@ -26,3 +26,7 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - s-main: 6 saves, last "The hero sits by the fire on a log", 280 lines new
 - 19:14 The guide is being written. Sit by the fire is approved.
 - 19:15 The guide is approved too.
+- 19:21 Work so far saved:
+  - s-main: 9 saves, last "Sitting: a rocky edge in the cave, readable buttons sideways, the path ends in a point, the pop-up says where ", 312 lines new
+  - go: 3 saves, last "Notes and tests for travelling to any place", 134 lines new
+  - guide: 9 saves, last "Guide: the screen, its row in Settings and links under How it works", 716 lines new

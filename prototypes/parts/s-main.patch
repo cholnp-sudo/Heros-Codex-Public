@@ -1,9 +1,9 @@
 diff --git a/src/app/08-sit.css b/src/app/08-sit.css
 new file mode 100644
-index 0000000..cfb7d19
+index 0000000..e055e2e
 --- /dev/null
 +++ b/src/app/08-sit.css
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,20 @@
 +/* Sit by the fire (48-sit.js): the camp over the whole screen, and the pop-up to choose */
 +.sitby{position:fixed;inset:0;z-index:62;background:#070814;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fade .5s ease}
 +body:has(>.sitby)>:is(#app,#tabs){visibility:hidden}
@@ -17,8 +17,12 @@ index 0000000..cfb7d19
 +.sitby.calm :is(.sithead,.sitfoot){opacity:0;pointer-events:none;transition-duration:1.6s;transition-timing-function:steps(12)}
 +.sitmins{display:flex;gap:6px;width:100%}.sitmins button{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--inset);font-weight:700;color:var(--muted)}
 +.sitmins button[aria-pressed=true]{border-color:var(--gold);background:#2c2316;color:var(--gold-hi)}.sitamts{display:flex;gap:8px;width:100%;max-width:380px}.sitamts .btn{flex:1 1 0;min-width:0;padding:0 6px;letter-spacing:.06em}
++/* The flame on the row of a quest in minutes: 44 to touch, 30 to see, in line with the ticks of the other rows */
++.sitbtn{position:relative;width:44px;height:44px;border:0;background:none}.sitbtn::before{content:"";position:absolute;inset:7px;border:1px solid var(--line-hi);background:var(--inset);border-radius:2px}.sitbtn>*{position:relative}
++.quest .in.tiered.withsit{grid-template-columns:auto minmax(0,1fr) auto}.quest .withsit>.sitbtn{align-self:start;margin:-2px 2px 0 -4px}.quest .bubbles{min-width:0}
++.ctrlcol.withsit{flex-direction:row;align-items:center;gap:0}.ctrlcol.withsit>.sitbtn{align-self:center;margin:0}
 +.sitlist .unfold summary span{margin-left:auto}
-+@media (max-height:500px) and (orientation:landscape){.sithead{align-items:flex-start;text-align:left;left:calc(env(safe-area-inset-left,0px) + 20px);right:50%;top:14px}.sitfoot{left:auto;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:46%}.sitfoot>.btn{min-width:180px}}
++@media (max-height:500px) and (orientation:landscape){.sithead{align-items:flex-start;text-align:left;left:calc(env(safe-area-inset-left,0px) + 20px);right:50%;top:14px}.sitfoot{left:auto;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:46%}.sitfoot>.btn{min-width:180px}.sitfoot .linkbtn{min-width:180px;background:rgba(10,9,14,.74)}}
 +@media (prefers-reduced-motion:reduce){.sitby{animation:none}.sithead,.sitfoot{transition:none}}
 diff --git a/src/app/19-model-hero.js b/src/app/19-model-hero.js
 index 35f5568..910ed7f 100644
@@ -175,14 +179,14 @@ index 35f5568..910ed7f 100644
    return { model, CHOICES, HEAD, HEADHELM, SKIN, TINT, EYES, CLOTH, HAIR, rgb, N:64 };
  })();
 diff --git a/src/app/30-saving.js b/src/app/30-saving.js
-index 00e687c..492dbd3 100644
+index 00e687c..349bb67 100644
 --- a/src/app/30-saving.js
 +++ b/src/app/30-saving.js
 @@ -72,6 +72,7 @@ function demoState(){
    s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
    s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
    s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
-+  s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{ q_create:[t,12] } };
++  s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{} };
    s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
    s.backup = { at:addDays(t,-12), off:'' }; s.journal = { [addDays(t,-9)]:'Sketched the old bridge for an hour. The arches are harder than they look.', [addDays(t,-4)]:'Long walk by the river with Sam. We saw a heron and talked about nothing in particular.', [addDays(t,-1)]:'Finished the chapter I kept putting off.' };
    s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
@@ -217,24 +221,53 @@ index 00e687c..492dbd3 100644
      if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
      if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
 diff --git a/src/app/40-quests-page.js b/src/app/40-quests-page.js
-index 3fb4257..8ccdc6b 100644
+index 3fb4257..5da74ea 100644
 --- a/src/app/40-quests-page.js
 +++ b/src/app/40-quests-page.js
-@@ -166,7 +166,7 @@ function questRow(t, k, d, opt){
-   return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
+@@ -137,20 +137,20 @@ function questRow(t, k, d, opt){
+   const streakHTML = run>=0 ? (run ? `<span class="streak ${run>=7?'hot':''}">${svg('flame')}<span class="num">${run}-week</span></span>` : '') : streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
+   const bonusHTML = bonusPct && (done || isToday) ? `<span class="bonus">+${bonusPct}%</span>` : '';
+   const shownXP = done ? it.xp : Math.round((t.type==='once'?t.xp:t.xp)*mult);
+-  let ctrl;
++  let ctrl; const sit = sitButton(t, k);
+   if(t.type==='tiers'){
+     const sel = tierFor(t, it.val);
+-    ctrl = `<div class="bubbles" style="grid-template-columns:repeat(${t.tiers.length},minmax(0,1fr))">${t.tiers.map(tr=>{
++    ctrl = sit + `<div class="bubbles" style="grid-template-columns:repeat(${t.tiers.length},minmax(0,1fr))">${t.tiers.map(tr=>{
+       const on = sel && sel.amt===tr.amt, under = sel && tr.amt < sel.amt;
+       return `<button class="bubble ${on?'on':''} ${under?'under':''}" data-act="tier" data-id="${t.id}" data-amt="${tr.amt}" aria-pressed="${!!on}"><span>${esc(tierLabel(t,tr.amt))}</span><small class="num">${fmt(Math.round(tr.xp*mult))} XP</small></button>`;
+     }).join('')}</div>`;
+   } else if(t.type==='once'){
+-    ctrl = `<div class="ctrlcol"><button class="check" data-act="toggle" data-id="${t.id}" aria-pressed="${done}" aria-label="${esc(t.name)}: ${done?'done':'not done'}">${svg('check')}</button></div>`;
++    ctrl = `<div class="ctrlcol${sit ? ' withsit' : ''}">${sit}<button class="check" data-act="toggle" data-id="${t.id}" aria-pressed="${done}" aria-label="${esc(t.name)}: ${done?'done':'not done'}">${svg('check')}</button></div>`;
+   } else {
+     ctrl = `<div class="ctrlcol"><div class="stepper">
+       <button data-act="step" data-id="${t.id}" data-n="-1" aria-label="Less time" ${it.val?'':'disabled'}>−</button>
+       <output class="num">${fmtMin(it.val)}</output>
+-      <button data-act="step" data-id="${t.id}" data-n="1" aria-label="More time">+</button></div></div>`;
++      <button data-act="step" data-id="${t.id}" data-n="1" aria-label="More time">+</button></div>${sit}</div>`;
+   }
+   const meta = t.type==='tiers'
+     ? `<span class="xpchip num">${done ? fmt(it.xp) : 'up to '+fmt(Math.round(possibleXP(t)*mult))}<small> XP</small></span>`
+@@ -163,10 +163,10 @@ function questRow(t, k, d, opt){
+     const amt = t.type==='once' ? loggedAmt(k, t.id) : (t.type==='tiers' && it.val >= topTier(t) ? it.val : 0);
+     if(t.type==='once' || amt) logTag = `<button class="tag logtag" data-act="log-amt" data-id="${t.id}">${amt ? 'Logged '+qtyText(unitOf(t), amt) : 'Log '+(unitOf(t)==='min'?'minutes':esc(unitOf(t)))}</button>`;
+   }
+-  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
++  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''} ${sit && t.type==='tiers'?'withsit':''}">
      <div class="sigil">${svg(s.icon)}</div>
      <div class="qmain"><div class="qname">${esc(t.name)}</div>
 -      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
-+      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${inMinutes(t) && keptMin(t.id,k) ? `<span class="tag">${fmtMin(keptMin(t.id,k))} so far</span>` : ''}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
++      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${keptTag(t,k)}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
      ${ctrl}</div></article>`;
  }
  
 diff --git a/src/app/48-sit.js b/src/app/48-sit.js
 new file mode 100644
-index 0000000..97a7333
+index 0000000..05ff10f
 --- /dev/null
 +++ b/src/app/48-sit.js
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,134 @@
 +/* ============ Sit by the fire: the camp fills the screen while you do something that takes time ============ */
 +// state.sit: the quest (id, or '' for none), the day it belongs to (k), when you sat down (from) and for how many minutes (min, 0 while nobody sits). Everything else is worked out by the clock, so it goes on when the phone locks or the app closes.
 +// last: the length you took last for each quest. kept: minutes that don't reach the first step of a quest yet, [day, minutes]. Any amount in the log counts as done, so they wait here until there are enough.
@@ -254,7 +287,7 @@ index 0000000..97a7333
 +
 +/* ---- What a sitting does for a quest ---- */
 +const stepsOf = t => t.type==='tiers' ? t.tiers.map(x=>x.amt).sort((a,b)=>a-b) : [t.unit];
-+const keptMin = (id, k) => { const K = state.sit.kept[id]; return K && K[0]===k ? K[1] : 0; };
++const keptMin = (id, k) => { const K = state.sit.kept[id]; return K && K[0]===k && !(state.log[k]||{})[id] ? K[1] : 0; };   // none once the day has an amount, wherever it came from
 +const inMinutes = t => t.type!=='once' && unitOf(t)==='min';
 +const minutesOf = (t, k) => ((state.log[k]||{})[t.id]||0) + keptMin(t.id, k);   // a quest in minutes: what it has that day
 +// Minutes to the next step of a quest in minutes, or 0 when every step is reached.
@@ -265,9 +298,9 @@ index 0000000..97a7333
 +// The length to start with: what is missing to the next step, or what the name says. A shorter one you took last time comes first, and for a quest without minutes any you took.
 +function sitLength(t, k){ const last = t ? state.sit.last[t.id] : 0, need = t && inMinutes(t) ? toNextStep(t, k) : 0; return Math.min(SIT.most, Math.ceil(need ? Math.min(need, last||need) : last || (t && namedMinutes(t.name)) || SIT.usual)); }
 +// Today's quests that aren't finished: those in minutes first, then daily, weekly and side quests.
++function canSit(t, k){ const n = (state.log[k]||{})[t.id] || 0; return !t.deleted && isActive(t,k) && n<(t.type==='once' ? 1 : t.type==='timed' ? t.target||t.unit : topTier(t)) && !!(isSide(t) ? !t.retired && (t.repeat || !R.sideDone[t.id]) : isWeekly(t) ? n || weekTimes(t,k)<perWeek(t) : dueOn(t,k)); }
 +function sitQuests(k){
-+  const e = state.log[k] || {}, all = state.tasks.map(t=>shownAt(t,k)).filter(t=>!t.deleted && isActive(t,k)), open = t => t.type==='once' ? !e[t.id] : t.type==='timed' ? (e[t.id]||0)<(t.target||t.unit) : (e[t.id]||0)<topTier(t);
-+  const rank = t => isSide(t) ? 2 : isWeekly(t) ? 1 : 0, L = all.filter(t=>open(t) && (isSide(t) ? !t.retired && (t.repeat || !R.sideDone[t.id]) : isWeekly(t) ? e[t.id] || weekTimes(t,k)<perWeek(t) : dueOn(t,k)));
++  const rank = t => isSide(t) ? 2 : isWeekly(t) ? 1 : 0, L = state.tasks.map(t=>shownAt(t,k)).filter(t=>canSit(t,k));
 +  return L.map((t,i)=>[t, (inMinutes(t) ? 0 : 10)+rank(t), i]).sort((a,b)=>a[1]-b[1] || a[2]-b[2]).map(x=>x[0]); }
 +// The quest you sit with, as it was that day. Nothing when there is none, or when it was deleted, retired or finished for good meanwhile.
 +function sitQuest(){ const S = state.sit, k = sitDay(), t = S.id && state.tasks.find(x=>x.id===S.id); if(!t || t.deleted || !isActive(t,k) || isSide(t) && !t.repeat && R.sideDone[t.id] && R.sideDone[t.id]!==k) return null; return cfgAt(t,k); }
@@ -275,15 +308,19 @@ index 0000000..97a7333
 +const takesMinutes = t => !!t && (inMinutes(t) || t.type==='once' && unitOf(t)==='min' && (state.log[sitDay()]||{})[t.id]>0);
 +
 +/* ---- Choosing ---- */
++// The flame on the row of a quest in minutes, today and until it is finished.
++const sitButton = (t, k) => k===todayKey() && k===R.today && unitOf(t)==='min' && canSit(t,k) ? `<button class="iconbtn sitbtn" data-act="sit" data-id="${esc(t.id)}" aria-label="${esc(t.name)}: sit by the fire">${svg('flame')}</button>` : '';
++// Minutes that wait for the first step of a quest.
++const keptTag = (t, k) => { const n = inMinutes(t) ? keptMin(t.id,k) : 0, first = n && stepsOf(t)[0]; return n ? `<span class="tag">${n<first ? `${n} of ${first} min` : fmtMin(n)+' so far'}</span>` : ''; };
 +const lengthChips = (min, set=SIT.lengths) => [...new Set([...set, min])].sort((a,b)=>a-b).map(n=>`<button type="button" data-min="${n}" aria-pressed="${n===min}">${n}</button>`).join('');
 +function sitSheet(only){
 +  const k = todayKey(), one = only && state.tasks.find(x=>x.id===only), L = one ? [cfgAt(one,k)] : sitQuests(k), SHOWN = 4; let id = L.length ? L[0].id : '', min = 0;
 +  const row = t => { const s = skillById(t.skill), have = inMinutes(t) ? minutesOf(t,k) : 0; return `<button type="button" data-sit="${esc(t.id)}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isSide(t) ? ' · Side quest' : isWeekly(t) ? ' · Weekly' : ''}</small></span>${have ? `<em class="num">${fmtMin(have)} so far</em>` : ''}</button>`; };
-+  openSheet(`<h2>${one ? esc(one.name) : 'Sit by the fire'}</h2>
++  openSheet(`${one ? '<div class="label" style="color:var(--gold)">Sit by the fire</div>' : ''}<h2>${one ? esc(one.name) : 'Sit by the fire'}</h2>
 +    ${one ? '' : `<div class="vowlist sitlist">${L.slice(0,SHOWN).map(row).join('')}${L.length>SHOWN ? `<details class="unfold"><summary><b>More quests</b><span class="num">${L.length-SHOWN}</span>${svg('right')}</summary><div class="unfolded vowlist">${L.slice(SHOWN).map(row).join('')}</div></details>` : ''}<button type="button" data-sit=""><span class="sigil">${svg('flame')}</span><span class="vm"><b>No quest</b><small>Just the fire for a while</small></span></button></div>`}
 +    <div class="field"><span class="label">Minutes</span><div class="sitmins num" role="group" aria-label="Minutes"></div></div>
 +    <button class="btn primary block" id="f-sit">Sit down</button>
-+    ${how('A star lights up over the camp as the minutes pass. It goes on while the phone is locked or the app is closed.', 'A quest measured in minutes gets the time you sat, also when you get up early. Any other quest is finished at the end.')}
++    ${how('A star lights up over the camp as the minutes pass. It goes on while the phone is locked or the app is closed.', 'A quest measured in minutes gets the time you sat, also when you get up early. If that is less than its first step, it waits for your next sitting that day. Any other quest is finished at the end.')}
 +    <button class="btn block" id="f-cancel">Close</button>`, root=>{
 +    const mins = root.querySelector('.sitmins'), length = n => { min = n; mins.innerHTML = lengthChips(n); }, pick = x => { id = x; root.querySelectorAll('[data-sit]').forEach(b=>{ const on = b.dataset.sit===id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); length(sitLength(L.find(t=>t.id===id), k)); }; pick(id);
 +    root.querySelectorAll('[data-sit]').forEach(b=>b.onclick = ()=>pick(b.dataset.sit));
@@ -297,20 +334,21 @@ index 0000000..97a7333
 +// enter: the time goes into the quest. amt: the amount chosen, for a quest measured in something else.
 +function getUp(enter, amt){
 +  if(adoptOtherWindow() && !sitting()) return;   // the other window was quicker
-+  if(R.today!==todayKey()){ const was = viewDate===R.today; R = compute(); if(was) viewDate = R.today; newsWaits = true; }   // past midnight
++  if(R.today!==todayKey()){ const was = viewDate===R.today; R = compute(); if(was) viewDate = R.today; }   // past midnight
++  if(state.sit.k!==R.today) newsWaits = true;
 +  const S = state.sit, k = sitDay(), n = Math.floor(sitTime()+1e-6), over = n>=S.min, t = sitQuest(), id = S.id; S.min = 0; S.id = ''; sitSync();
 +  const gets = enter && t && (takesMinutes(t) ? n>0 : over); if(!gets){ save(); dataDirty = false; render(); return sitNews(); }
 +  closeSheet(); view = 'today'; skillView = null; viewDate = k; window.scrollTo(0,0);
 +  let done = true;
-+  if(inMinutes(t)){ const all = minutesOf(t,k)+n; if(all<stepsOf(t)[0]){ done = false; S.kept[id] = [k, all]; for(const x in S.kept) if(S.kept[x][0]<addDays(todayKey(),-1)) delete S.kept[x]; } else { justDone = id; mutate(()=>{ delete S.kept[id]; setVal(id, all); }); } }
++  if(inMinutes(t)){ const all = minutesOf(t,k)+n; if(all<stepsOf(t)[0] && !(state.log[k]||{})[id]){ done = false; S.kept[id] = [k, all]; for(const x in S.kept) if(S.kept[x][0]<addDays(todayKey(),-1)) delete S.kept[x]; } else { justDone = id; mutate(()=>{ delete S.kept[id]; setVal(id, all); }); } }
 +  else { justDone = id; const cur = (state.log[k]||{})[id]||0; mutate(()=>{ setVal(id, t.type==='once' ? 1 : Math.max(cur, amt||0, stepsOf(t)[0])); if(t.type==='once' && unitOf(t)==='min') setAmount(k, id, loggedAmt(k,id)+n); }); }
 +  if(done) questWin({ x:innerWidth/2, y:innerHeight*.4 }, id); else { save(); dataDirty = false; }
 +  if(k!==R.today || !done){ viewDate = R.today; render(); }
-+  if(!done) toast(t.name, `${fmtMin(keptMin(id,k))} so far. It counts from ${fmtMin(stepsOf(t)[0])} on.`, 'flame'); else if(k!==R.today) toast(t.name, `Entered for ${niceDate(k).split(',')[0]}, the day you sat down.`, 'flame');
-+  if(done && t.type==='once' && t.log && t.logUnit && unitOf(t)!=='min' && !celebOpen) logSheet(id, k); else sitNews(); }
++  if(!done) toast(t.name, `${keptMin(id,k)} min ${k===R.today ? 'so far' : 'on '+niceDate(k).split(',')[0]}. It counts from ${stepsOf(t)[0]} min on.`, 'flame'); else if(k!==R.today) toast(t.name, `Entered for ${niceDate(k).split(',')[0]}, the day you sat down.`, 'flame');
++  if(done && t.type==='once' && t.log && t.logUnit && unitOf(t)!=='min'){ const ask = ()=>logSheet(id, k); if(celebOpen) afterCeleb.push(ask); else ask(); } sitNews(); }
 +// News that would have come up while you sat wait until you get up.
 +let newsWaits = false;
-+function sitNews(){ if(!newsWaits) return; newsWaits = false; const f = ()=>{ if($('#sheet')) return; roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }; if(celebOpen) afterCeleb.push(f); else f(); }
++function sitNews(){ if(!newsWaits || sitting()) return; if(celebOpen) return void afterCeleb.push(sitNews); if($('#sheet')) return void setTimeout(sitNews, 700); newsWaits = false; allNews(); }
 +
 +/* ---- The screen ---- */
 +let sitEl = null, sitTimer = 0, sitLock = null, sitOver = false, calmAt = 0, wokeUp = -1e9;
@@ -376,6 +414,19 @@ index f0ffc36..2f0145e 100644
 +  if(view==='hero') mountHeroPet(); restSigns(); sitSync();
  }
  
+diff --git a/src/app/54-scenery.js b/src/app/54-scenery.js
+index e923311..18118e7 100644
+--- a/src/app/54-scenery.js
++++ b/src/app/54-scenery.js
+@@ -71,7 +71,7 @@ const Scenery = (()=>{
+     for(let x=0;x<W;x++) for(let y=edge(x);y<H;y++){ const d = (y-top)/(H-top), v = .6-d*.2+Math.sin(x*.052+y*.3)*.09+Math.sin(x*.021-y*.36+2)*.09+Math.sin(x*.13+y*.7)*.035+(y===edge(x)?.3:0); dot(x,y,T[step(snowy?v+.12:v,6,x,y,.45)]); }
+     if(kind==='cobble') for(let y=top+3,h=2,n=0;y<H;y+=h,n++){ h = 3+Math.floor((y-top)/20); const w = h*2+2; for(let x=-(n&1?w>>1:0),k=0;x<W;k++){ const q = w+Math.floor(rnd2(k,n)*3)-1, v = .5+(rnd2(k*3,n)-.5)*.34; for(let j=0;j<h;j++) for(let i=0;i<q;i++) dot(x+i,y+j,T[j===h-1||i===q-1 ? 1 : step(v+(j===0?.2:0),6,x+i,y+j,.3)]); x += q; } }
+     // the worn path from the tent to the fire, with a ragged edge
+-    const dirt = ramp(mix(gr,kind==='cinder'?[40,28,32]:[122,84,54],snowy?.24:kind==='sand'||kind==='dune'||kind==='cave'?.2:.42), dark); if(kind!=='cobble') for(let x=Math.round(W*.55);x<W*.85;x++){ const q = (x/W-.55)/.3, m = top+40-q*20-Math.sin(q*Math.PI)*3, r = 3.4-q*1.2+Math.sin(x*.5)*.5+rnd()*.7; for(let y=Math.round(m-r);y<=m+r && y<H;y++) dot(x,y,dirt[Math.abs(y-m)>r-.8 ? 2 : rnd()<.1 ? 1 : rnd()<.14 ? 5 : y<m ? 4 : 3]); }
++    const dirt = ramp(mix(gr,kind==='cinder'?[40,28,32]:[122,84,54],snowy?.24:kind==='sand'||kind==='dune'||kind==='cave'?.2:.42), dark); if(kind!=='cobble') for(let x=Math.round(W*.55);x<W*.85;x++){ const q = (x/W-.55)/.3, m = top+40-q*20-Math.sin(q*Math.PI)*3, r = 3.4-q*1.2+Math.sin(x*.5)*.5+rnd()*.7; for(let y=Math.round(m-r);y<=m+r && y<H;y++){ const c = dirt[Math.abs(y-m)>r-.8 ? 2 : rnd()<.1 ? 1 : rnd()<.14 ? 5 : y<m ? 4 : 3]; if(Math.abs(y-m)<=r*Math.min(1,.2+q*6)) dot(x,y,c); } }   // it runs out in a point near the fire
+     // tufts along the far edge, then bigger ones nearer by
+     if(!snowy && !bare) for(let x=1;x<W;x+=2+Math.floor(rnd()*4)) dot(x, edge(x)-1-(rnd()<.3?1:0), T[rnd()<.5?4:3], 1, 2);
+     const stone = ramp(tint(kind==='cinder' ? [92,74,78] : kind==='dune' ? [186,118,82] : kind==='cave' ? [104,98,142] : [138,138,150]), dark), spots = Math.round(W*(snowy?.2:bare?.24:.42));
 diff --git a/src/app/54-trail-lands.js b/src/app/54-trail-lands.js
 index 7717fc0..a0301d7 100644
 --- a/src/app/54-trail-lands.js
@@ -392,7 +443,7 @@ index 7717fc0..a0301d7 100644
  
    const shore = { look:{ sky:[92,176,224], far:[92,132,140], near:[58,96,78], ground:[222,196,142], amt:.24 }, kind:()=>'sand', ground:{ winter:[196,190,180], autumn:[204,176,130] }, drift:'none',
 diff --git a/src/app/55-scene.js b/src/app/55-scene.js
-index 3bcf81a..e36f3bd 100644
+index 3bcf81a..d219d27 100644
 --- a/src/app/55-scene.js
 +++ b/src/app/55-scene.js
 @@ -3,7 +3,7 @@
@@ -423,6 +474,15 @@ index 3bcf81a..e36f3bd 100644
    function claim(B, x, y){
      if(!B.turn){ const lo = {}, hi = {}; for(const [dx,dy] of B.px){ lo[dy] = Math.min(dx, lo[dy]==null ? 99 : lo[dy]); hi[dy] = Math.max(dx, hi[dy]==null ? -99 : hi[dy]); } B.turn = B.px.map(([dx,dy])=>hi[dy]>lo[dy] ? Math.round(((dx-lo[dy])/(hi[dy]-lo[dy])*2-1)*90) : 0); }
      B.px.forEach(([dx,dy],i)=>{ const X = x+dx, Y = y+dy; if(X>=0 && X<W && Y>=0 && Y<H){ owner[Y*W+X] = y; turned[Y*W+X] = B.turn[i]; } }); if(Math.abs(x-ax('fire'))>6) footOf(B, x, y); }
+@@ -61,7 +64,7 @@ const Camp = (()=>{
+   const firelit = k => litPics[k] || make(litPics.find(Boolean) || oldPics.find(Boolean), ()=>litPics[k] = litPics[k] || paintLit(k));
+   function paintLit(k){
+     const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = new ImageData(new Uint8ClampedArray(bgData = bgData || bg.getContext('2d').getImageData(0,0,W,H).data), W, H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
+-    const all = feet.concat(you ? { x:ax('you'), y:ay('you')-1, hw:10, h:44 } : [], pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
++    const all = feet.concat(you ? { x:ax('you'), y:ay('you')-1, hw:sit ? 14 : 10, h:sit ? 38 : 44 } : [], pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
+     // How much reaches the open ground, by distance, and which of it lies in a shadow: from the foot of each thing a wedge runs away from the fire, so only that is looked at.
+     const up = (h+12)**2, reach = [], shadow = new Uint8Array(W*H); for(let d=16;d<W*W+(H*2.1)**2+32;d+=32) reach.push((up/(d+up))**.55*P/(1+d/R2));
+     for(const f of all){ const cx = f.x-fx, cz = (f.y-fy)*2.1, far = Math.hypot(cx,cz); if(far<=f.hw) continue; const half = Math.asin(f.hw/far), mid = Math.atan2(cz,cx);
 @@ -130,8 +133,8 @@ const Camp = (()=>{
    // Who is here and what stands where is only looked up when something was worked out anew (R), the page was drawn (paint) or five minutes have passed.
    let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
@@ -434,7 +494,7 @@ index 3bcf81a..e36f3bd 100644
      bgKey = time;
      theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
      bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
-@@ -152,8 +155,15 @@ const Camp = (()=>{
+@@ -152,8 +155,17 @@ const Camp = (()=>{
      [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
      place(true);
      stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
@@ -445,12 +505,14 @@ index 3bcf81a..e36f3bd 100644
 +  function skyAbove(rnd, place){
 +    skyCv.width = W; skyCv.height = up; const q = skyCv.getContext('2d'), cave = land && land.inside, low = cave ? [58,55,97] : light.top, high = mix(low, [4,5,16], cave ? .86 : .5), C = Array.from({ length:8 }, (_,i)=>css(mix(low, high, i/7)));
 +    for(let y=0;y<up;y++) for(let x=0;x<W;x++){ const v = (up-1-y)/Math.max(up,150); q.fillStyle = C[Scenery.step(cave ? v*1.1+.08+Math.sin(x*.05+Math.sin(y*.045)*2.4)*.05+Math.sin(y*.13+Math.sin(x*.03)*3)*.05 : v, 8, x, y, .8)]; q.fillRect(x,y,1,1); }
++    // Its lower edge is uneven, so the stalactites grow out of rock and not out of a straight line.
++    if(cave){ const f = farCv.getContext('2d'); for(let x=0;x<W;x++){ const n = Math.max(1, Math.round(4+Math.sin(x*.13)*1.7+Math.sin(x*.37+1)*1.4+Math.sin(x*.05+2)*1.6)); f.fillStyle = C[0]; f.fillRect(x,0,1,n); f.fillStyle = C[2]; f.fillRect(x,n-1,1,1); f.fillStyle = css(mix(low,[10,10,30],.62)); f.fillRect(x,n,1,1); } }
 +    q.translate(0, up); place(q); for(let n=Math.round(W*up/380);n>0;n--) stars.push([Math.floor(rnd()*W), -1-Math.floor(rnd()*up), rnd()*6.28, rnd()<.06]); }
 +
    // Which frame of movement m shows: i, or the one before until i has been made. f: makes it.
    const ready = (m, i, f) => { if(m.was==null) i = 0; if(!m.frames[i]) make(m.was!=null, ()=>f(i)); return m.was = m.frames[i] ? i : m.was; };
    function loadPet(){
-@@ -174,12 +184,12 @@ const Camp = (()=>{
+@@ -174,12 +186,12 @@ const Camp = (()=>{
    // You, across the fire from your companion, looking into it. Whatever you forged is on you, so no stand is needed.
    let you = null, youKey = '';
    // While you are away nobody stands there: your hero is in the tent.
@@ -465,7 +527,7 @@ index 3bcf81a..e36f3bd 100644
      const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, move:bossMove(X.def.id), minY:Math.min(...modelFrame(model, 0, BN).out.map(p=>p[1])), frames:[], lit:Light.body(model, {}, BN) };
    }
    function bossStep(i){
-@@ -206,7 +216,7 @@ const Camp = (()=>{
+@@ -206,7 +218,7 @@ const Camp = (()=>{
    }
  
    function stepFire(){
@@ -474,7 +536,7 @@ index 3bcf81a..e36f3bd 100644
      for(let x=0;x<FW;x++) heat[(FH-1)*FW+x] = Math.abs(x-mid)<=wide ? 36 : 0;
      for(let y=0;y<FH-1;y++) for(let x=0;x<FW;x++){
        const from = heat[(y+1)*FW + Math.max(0,Math.min(FW-1, x+Math.floor(Math.random()*3)-1))], edge = Math.abs(x-mid)/(wide+1);
-@@ -220,15 +230,15 @@ const Camp = (()=>{
+@@ -220,15 +232,15 @@ const Camp = (()=>{
      if(!W) return; missed = []; if(!same()){ paintBackdrop(); loadPet(); loadYou(); loadBoss(); } freshLight();
      const s = t/1000, fx = ax('fire'), fy = ay('fire'), moving = !STILL.matches, tick = t-fireAt >= 1000/12-4;   // flames keep their crisp 12 steps a second
      if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); fireLv = moving ? Math.max(0,Math.min(3,Math.round(1.5+1.15*Math.sin(s*1.9)+.7*Math.sin(s*4.7+1)+(gust-.5)*1.5))) : 2; const fl = t-flareAt; if(moving && fl<900) fireLv = fl<520 ? 4 : 3; }
@@ -494,7 +556,7 @@ index 3bcf81a..e36f3bd 100644
      // what you just tapped stretches and shines for a moment, with its light and its flag
      let lift = 0; if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ lift = Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4); g.globalAlpha = q>.6 ? .5 : 1; const { c, top, foot } = poked; g.drawImage(c, 0, top, W, foot-top, 0, top-lift, W, foot-top+lift); g.drawImage(c, 0, foot, W, H-foot, 0, foot, W, H-foot); g.globalAlpha = 1; } }
      pole.forEach(([x,y,col,id],i)=>Scenery.flag(g, x, y-(poked && poked.id===id ? lift : 0), moving?s+i*1.7:0, col, 8));
-@@ -237,10 +247,10 @@ const Camp = (()=>{
+@@ -237,10 +249,10 @@ const Camp = (()=>{
      const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; { const k = lit() ? 1-soft() : 1; if(k) [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow*k)); }
      // torches, flames, and the pit around them
      for(const [x,y] of pit.back.torch){ const f = (gust*7+x)%1<.5 ? 1 : 0; g.fillStyle = '#ec6a22'; g.fillRect(fx+x-1,fy+y-1,3,2); g.fillStyle = '#f7a531'; g.fillRect(fx+x-f,fy+y-2,2,2); g.fillStyle = '#ffe9a0'; g.fillRect(fx+x,fy+y-3-f,1,3); }
@@ -507,7 +569,16 @@ index 3bcf81a..e36f3bd 100644
      // companion
      if(pet){
        // It moves in its own way when it is glad (27-movement), sleeps at night, and stretches when you first look in the morning.
-@@ -272,7 +282,7 @@ const Camp = (()=>{
+@@ -254,7 +266,7 @@ const Camp = (()=>{
+     }
+     // you
+     if(you){ const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0, youFrame), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
+-      let F = youFrame(yi); oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()){ put(inLight(you, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2))); F = youFrame(you.lately); } else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
++      let F = youFrame(yi); oval(X, Y, (sit ? 17 : 14)-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()){ put(inLight(you, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2))); F = youFrame(you.lately); } else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
+     // the companion's attack, on its way to the boss
+     shots = shots.filter(o=>t < o.at+SHOT);
+     for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const x0 = ax('pet')+10+petOff, y0 = ay('pet')-26-petUp, at = v => [x0+(bossX()-x0)*v, y0+(HOR-32-y0)*v];
+@@ -272,7 +284,7 @@ const Camp = (()=>{
        g.drawImage(roundLit('nest', nestC, ex-12, ey-9),ex-12,ey-9);
      }
      drawChests(t, s, moving);
@@ -516,7 +587,7 @@ index 3bcf81a..e36f3bd 100644
      // a sign over whatever has something waiting
      signs.forEach((q,i)=>{ if(q.id==='chest'){ const n = chestN(); if(!n || moving && t-dropAt<FALL) return; q.x = ax('chest')+(n>1 ? 10 : 0); q.y = ay('chest')-(n>2 ? 44 : 30); } const y = q.y+(moving ? Math.round(Math.sin(s*3.2+i*1.3)) : 0); g.drawImage(signC, Math.round(q.x-4), Math.round(y)); });
      if(!moving) return;
-@@ -282,22 +292,23 @@ const Camp = (()=>{
+@@ -282,22 +294,23 @@ const Camp = (()=>{
      parts = parts.filter(p=>(p.life -= 1/FPS)>0);
      for(const p of parts){ p.x += p.vx/FPS; p.y += p.vy/FPS; if(p.heart){ g.globalAlpha = Math.min(1,p.life*2); g.fillStyle = p.c; HEART.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch==='x') g.fillRect(Math.round(p.x)+i,Math.round(p.y)+j,1,1); })); g.globalAlpha = 1; } else spot(p.x,p.y,p.c,p.life); }
      // season
@@ -548,7 +619,7 @@ index 3bcf81a..e36f3bd 100644
        spot(d.x,d.y, season==='winter' ? '#fff' : season==='spring' ? '#f4b8cc' : '#d9813a', season==='winter' ? .35+d.v*.45 : .9); }
    }
    // Chests from feats of strength: up to three are piled on the open ground, glowing. A new one falls from the sky and lands with a thump.
-@@ -320,10 +331,11 @@ const Camp = (()=>{
+@@ -320,10 +333,11 @@ const Camp = (()=>{
    const drawNow = () => { if(due){ due = false; paint(); } }, withCamp = f => (...a) => { drawNow(); return f(...a); };
    function mount(){ if(!opening) return due ? drawNow() : paint(); due = true; requestAnimationFrame(()=>setTimeout(drawNow, 0)); setTimeout(drawNow, 300); }   // no picture comes round while the app is hidden, hence the second one
    function paint(){
@@ -564,7 +635,7 @@ index 3bcf81a..e36f3bd 100644
      seen = true; seenR = null; draw(performance.now()); morning(); start();
    }
    // light(): real light on or off, for the tests that compare the two. photo(): a still of the camp for the Decorate screen.
-@@ -339,7 +351,7 @@ const Camp = (()=>{
+@@ -339,7 +353,7 @@ const Camp = (()=>{
    function damage(at, n, cls, col){
      if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num '+cls; if(col) el.style.color = col; el.setAttribute('aria-hidden','true'); el.textContent = (cls==='crit' ? 'Critical! −' : '−')+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
    // The first look of the day, until noon: it stretches.
@@ -573,7 +644,7 @@ index 3bcf81a..e36f3bd 100644
    const eggX = () => ax('egg');
    // What a tap landed on: the nearest thing you can use, within a finger's width. Decorations never count, so they can't get in the way.
    function whatAt(e){
-@@ -356,6 +368,8 @@ const Camp = (()=>{
+@@ -356,6 +370,8 @@ const Camp = (()=>{
    function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
    // where the fire is on screen, so sparks from a finished quest can fly into it
    function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
@@ -680,14 +751,32 @@ index 00a257b..6459f27 100644
  }
  function resetSheet(){
 diff --git a/src/app/80-events.js b/src/app/80-events.js
-index f74457b..7280ff6 100644
+index f74457b..48332be 100644
 --- a/src/app/80-events.js
 +++ b/src/app/80-events.js
-@@ -105,18 +105,18 @@ function newDay(){
+@@ -28,6 +28,7 @@ document.addEventListener('click', e=>{
+   else if(a==='guide-off'){ state.guide.off = R.today; save(); dataDirty = false; render(); }
+   else if(a==='gather') gather();
+   else if(a==='camp') campSheet();
++  else if(a==='sit') sitSheet(id);
+   else if(a==='boss') openBoss();
+   else if(a==='board'){ if(view!=='boss') openBoss(); boardSheet(); }
+   else if(a==='party') partySheet();
+@@ -75,7 +76,7 @@ document.addEventListener('click', e=>{
+   else if(a==='edit-cond') condSheet(id);
+   else if(a==='new-cond') condSheet(null);
+   else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
+-  else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
++  else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, t.unit*(up ? Math.floor(cur/t.unit)+1 : Math.ceil(cur/t.unit)-1))), pt); if(up) questWin(pt, id); }
+   else if(a==='day') goDay(+b.dataset.n);
+   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
+   else if(a==='calday') daySheet(id);
+@@ -105,18 +106,19 @@ function newDay(){
    if(R.today === todayKey()) return false;
    const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); return true;
  }
 -const typing = () => !!$('#sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
++const allNews = () => { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); };
 +const typing = () => !!$('#sheet') || sitting() || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  function startApp(){
    opened = true;
@@ -701,7 +790,7 @@ index f74457b..7280ff6 100644
    window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
    render();
 -  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }   // a sync that waits for you comes before the news, which wait for the next opening
-+  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else if(sitting()) newsWaits = true; else { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }   // a sync that waits for you comes before the news, which wait for the next opening
++  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else if(sitting()) newsWaits = true; else allNews();   // a sync that waits for you comes before the news, which wait for the next opening
    setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
  }
  if(openSave()){ startApp(); note('opened'); } else rescueScreen();
@@ -715,10 +804,10 @@ index 05782a5..b5c94da 100644
  })();
  </script>
 diff --git a/tests/tests.js b/tests/tests.js
-index 89be0f0..77135a0 100644
+index 89be0f0..23b4036 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
-@@ -937,3 +937,35 @@ test('The Hero tab, the tent and the fight show a new step of the town at once,
+@@ -937,3 +937,45 @@ test('The Hero tab, the tent and the fight show a new step of the town at once,
    for(const id of ['hero','trophies','boss']){ await a.tab(id); await wait(400); if(id==='boss') eq(a.R().boss.def.id, 'crab'); n = 0; a.H.change(()=>{}); await wait(300); eq(n, 0, `${id} painted the same place again:`); l++; a.H.change(s=>{ s.towns.built = builtTo(l); }); a.d.querySelectorAll('.celebrate').forEach(x=>x.click()); await wait(400); ok(n>0, `${id} still shows the town without its step ${l}`); } eq(a.errors, []); });
  test('The sign with the waiting embers hangs between the houses of the town and the pot over the fire', async () => { for(const width of [320,390,440]){ const s = townSave(0, { towns:{ built:builtTo(1) } }); s.camp.pile = 138; const a = await app(s, { width }); for(let i=0;i<40 && !a.q('.campslot canvas');i++) await wait(100); await wait(100); const cv = a.q('.campslot canvas').getBoundingClientRect(), sign = a.q('#firepile'), top = a.q('.firebtn').getBoundingClientRect().top-cv.top, row = px => px/cv.height*158;
      ok(!sign.hidden && sign.offsetHeight>10, 'no sign at '+width); ok(row(top-3)>=97, `at ${width} it covers ${(97-row(top-3)).toFixed(1)} rows of the houses`); ok(row(top+sign.offsetHeight)<=122, `at ${width} it hangs in the pot, down to row ${row(top+sign.offsetHeight).toFixed(1)}`); eq(a.errors, []); a.f.remove(); } });
@@ -728,7 +817,7 @@ index 89be0f0..77135a0 100644
 +test('Sitting: the pop-up lists what is open, minutes first, and starts with the length that fits', async () => { const a = await sitApp({ [K(0)]:{ p:15 } }), H = a.H, L = id => H.sitLength(SITS.find(t=>t.id===id), K(0)); await a.tap('[data-act=camp]'); await a.tap('#f-sitby'); eq([...a.d.querySelectorAll('[data-sit]')].map(b=>b.dataset.sit).sort(), ['','m','p','r','s','w']); eq(H.sitQuests(K(0)).map(t=>t.id), ['p','m','r','w','s']); eq([L('p'),L('m'),L('r')], [15,10,15]);
 +  await a.tap('[data-sit=m]'); eq(a.q('.sitmins [aria-pressed=true]').textContent, '10'); await a.tap('.sitmins [data-min="25"]'); await a.tap('#f-sit'); ok(a.q('.sitby'), 'no screen'); eq([saved().sit.id, saved().sit.k, saved().sit.min], ['m',K(0),25]); eq(L('m'), 25, 'the length was forgotten:');
 +  for(const [name,n] of [['Doodle for ten minutes',10],['Practice for an hour',60],['Half an hour of piano',30],['Spend two hours in nature',120],['Rest your eyes every hour',0],['Read',0],['Plank 3 min',3],['Walk 10 miles',0]]) eq(H.namedMinutes(name), n, name); eq(a.errors, []); });
-+test('Getting up early keeps whole minutes, and too few for the first step wait for the next sitting', async () => { const a = await sitApp(); a.H.sitDown('p', 25); ok(!a.words().includes('keep'), 'nothing to keep yet'); await a.later(7.5); ok(a.words().includes('Get up, keep 7 min'), a.words()); await a.tap('#sit-up'); ok(!a.q('.sitby'), 'still there'); eq(logged(), {}, '7 minutes count as a quest done:'); eq(saved().sit.kept, { p:[K(0),7] }); ok(a.q('#app').textContent.includes('7m so far'), 'nowhere to be seen');
++test('Getting up early keeps whole minutes, and too few for the first step wait for the next sitting', async () => { const a = await sitApp(); a.H.sitDown('p', 25); ok(!a.words().includes('keep'), 'nothing to keep yet'); await a.later(7.5); ok(a.words().includes('Get up, keep 7 min'), a.words()); await a.tap('#sit-up'); ok(!a.q('.sitby'), 'still there'); eq(logged(), {}, '7 minutes count as a quest done:'); eq(saved().sit.kept, { p:[K(0),7] }); ok(a.q('#app').textContent.includes('7 of 15 min'), 'nowhere to be seen');
 +  a.H.sitDown('p', 10); await a.later(8.2); await a.tap('#sit-up'); eq(logged(), { p:15 }); eq(saved().sit.kept, {}); a.H.sitDown('p', 10); await a.later(3); await a.tap('#sit-leave'); eq(logged(), { p:15 }, 'left without adding:'); a.H.sitDown('p', 10); await a.tap('#sit-up'); eq(logged(), { p:15 }, 'under a minute:');
 +  await a.tap('.bubble[data-id=p][data-amt="15"]'); a.H.sitDown('p', 25); await a.later(7.5); await a.tap('#sit-up'); eq(saved().sit.kept, { p:[K(0),7] }); await a.tap('.bubble[data-id=p][data-amt="30"]'); eq([logged(), saved().sit.kept], [{ p:30 }, {}], 'what you enter yourself wins:'); eq(a.errors, []); });
 +test('At the end one tap enters it: minutes are added, any other quest is ticked, and an amount can be chosen', async () => { const a = await sitApp({ [K(0)]:{ p:15 } }); a.H.sitDown('p', 15); await a.later(40); ok(a.words().includes('Add 15 min'), a.words()); await a.tap('#sit-up'); eq(logged().p, 30, 'more than was chosen, or less:');
@@ -745,6 +834,16 @@ index 89be0f0..77135a0 100644
 +  ok(cv.left<=.5 && cv.right>=w-.5 && cv.top<=.5 && Math.abs(cv.bottom-h)<1, `${w}x${h}: the picture is ${[cv.left,cv.top,cv.right,cv.bottom]}`); const P = a.H.starSpots(); eq(P.length, 30); for(const [x,y] of P) ok(x>2 && x<w-2 && y>(tall ? at('.sithead').bottom : 4) && y<at('.sitfoot').top, `${w}x${h}: a star at ${Math.round(x)}, ${Math.round(y)}`);
 +  await a.later(20); ok(at('.sitfoot').bottom<=h && at('.sithead').top>=0, 'cut off'); await a.tap('#sit-leave'); await wait(150); ok(a.q('.campslot canvas'), 'no camp on the Quests page'); eq(Math.round(a.q('.campcv').getBoundingClientRect().height), a.q('.camp-scene').offsetHeight, 'its height:'); eq(a.errors, []); a.f.remove(); } });
 +test('The words fade while you sit, and the touch that brings them back presses nothing', async () => { const a = await sitApp(); a.H.SIT.fade = 300; a.H.sitDown('p', 25); await a.later(3); await wait(900); const el = a.q('.sitby'); ok(el.classList.contains('calm') || a.w.matchMedia('(prefers-reduced-motion:reduce)').matches, 'they stay'); a.H.SIT.fade = 6000; el.classList.add('calm'); el.dispatchEvent(new a.w.Event('pointerdown', { bubbles:true })); ok(!el.classList.contains('calm'), 'they stay away'); a.q('#sit-up').click(); ok(a.q('.sitby'), 'the first touch got you up'); await wait(500); a.q('#sit-up').click(); ok(!a.q('.sitby'), 'the button does nothing'); eq(a.errors, []); });
++test('The flame on a row: only for quests in minutes, today, until they are finished, and it opens the pop-up with that quest', async () => { const L = [{ id:'p', name:'Practice the violin concerto slowly and carefully every day', type:'tiers', unit:'min', tiers:[{amt:15,xp:5},{amt:30,xp:10},{amt:60,xp:15}] }, { id:'t', name:'Practice the violin concerto', type:'timed', unit:15, target:30, xp:5 }, { id:'o', name:'Meditate', log:true, logUnit:'min' }, { id:'r', name:'Read', type:'tiers', unit:'pages', tiers:[{amt:10,xp:5}] }, { id:'c', name:'Stretch' }, { id:'w', name:'Clean', type:'tiers', unit:'min', tiers:[{amt:15,xp:5}], cadence:'weekly', perWeek:2 }], log = { [K(-1)]:{ c:1 } }, a = await app(save(L, log), { width:320 }), ids = () => [...a.d.querySelectorAll('.sitbtn')].map(b=>b.dataset.id).sort().join('');
++  eq(ids(), 'optw'); ok(a.d.documentElement.scrollWidth<=320, 'too wide'); for(const b of a.d.querySelectorAll('.sitbtn')){ const r = b.getBoundingClientRect(), q = b.closest('.quest'), hit = [...q.querySelectorAll('button:not(.sitbtn),.qname,.qmeta>*')].map(e=>e.getBoundingClientRect()).filter(e=>e.left<r.right-7 && e.right>r.left+7 && e.top<r.bottom-7 && e.bottom>r.top+7); ok(r.width>=44 && r.height>=44, 'small'); ok(b.getAttribute('aria-label').startsWith(q.querySelector('.qname').textContent), 'no name'); eq(hit.length, 0, b.dataset.id+' lies on something:'); ok(q.querySelector('.qname').getBoundingClientRect().width>=54, 'no room for the name'); }
++  await a.tap('.sitbtn[data-id=p]'); eq(a.q('#sheet h2').textContent, L[0].name); await a.tap('#f-sit'); eq(saved().sit.id, 'p'); await a.tap('#sit-up'); a.H.change(s=>{ s.log[K(0)] = { p:60, t:30, o:1 }; }); eq(ids(), 'w'); a.H.change(s=>{ delete s.log[K(0)]; }); await a.tap("[data-act=day][data-n=\"-1\"]"); await wait(400); ok(a.q('.pastbar'), 'not on yesterday'); eq(ids(), '', 'on a past day:'); eq(a.errors, []); });
++test('Minutes that wait are never counted twice, also when an older version entered something meanwhile', async () => { const kept = { sit:{ id:'', k:'', from:0, min:0, last:{}, kept:{ p:[K(0),7] } } }; let a = await sitApp({ [K(0)]:{ p:15 } }, kept); ok(!a.text().includes('so far') && !/of 15 min/i.test(a.text()), 'still waiting'); a.H.sitDown('p', 10); await a.later(9); await a.tap('#sit-up'); eq(logged(), { p:24 });
++  a = await sitApp({}, { sit:{ ...kept.sit, kept:{ p:[K(-1),7] } } }); ok(!/of 15 min/i.test(a.text()), 'from yesterday'); a.H.sitDown('p', 25); await a.later(8.5); await a.tap('#sit-up'); eq([logged(), saved().sit.kept.p], [{}, [K(0),8]]); eq(a.errors, []); });
++test('The time from a sitting earns what entering it by hand earns, and the steps of a timed quest stay whole', async () => { const L = [{ id:'p', name:'Practice', type:'tiers', unit:'min', tiers:[{amt:15,xp:5},{amt:30,xp:10}] }, { id:'t', name:'Run', type:'timed', unit:15, target:30, xp:5 }, { id:'c' }], log = days(9, ()=>({ p:15, t:15 })), what = R => JSON.stringify([R.char.total, R.cur, R.best, R.embers, R.days[K(0)].medal, R.days[K(0)].pts, R.boss.dmg, Object.values(R.skills).map(s=>[s.level, s.total, s.count, s.streak])]);
++  const a = await app(save(L, log)), by = shift(a); for(const [id,n] of [['p',22],['t',22]]){ a.H.sitDown(id, n); by.days += (n+1)/1440; await wait(1100); await a.tap('#sit-up'); } eq(logged(), { p:22, t:22 }); eq(what(a.R()), what((await app(save(L, { ...log, [K(0)]:{ p:15, t:15 } }))).R()));
++  const b = await app(save(L, { ...log, [K(0)]:{ t:22 } })); await b.tap('[data-act=step][data-id=t][data-n="1"]'); eq(logged(), { t:30 }); b.H.change(s=>{ s.log[K(0)].t = 22; }); await b.tap('[data-act=step][data-id=t][data-n="-1"]'); eq(logged(), { t:15 }); await b.tap('[data-act=step][data-id=t][data-n="-1"]'); eq(logged(), {}); eq([...a.errors, ...b.errors], []); });
++test('News that came up while you sat follows once you are up, also after a pop-up', async () => { const L = [{ id:'m', name:'Walk', log:true, logUnit:'miles' }], log = days(8, n=>n===-1 ? null : { m:1 }), a = await sitApp(); a.f.remove(); const s = save(L, log, { shields:{ from:K(-40), seen:K(-9) }, sit:{ id:'m', k:K(0), from:Date.now()-6e5, min:5, last:{}, kept:{} } }), b = await app(s); if(!b.R().shield.used.some(u=>u.k>K(-9))) throw new Error('no shield was used, so this shows nothing'); ok(b.q('.sitby') && !b.q('#sheet'), 'news on top of the fire');
++  await b.tap('#sit-up'); await wait(300); b.d.querySelectorAll('.celebrate').forEach(x=>x.click()); for(let i=0;i<12 && !b.q('#sheet');i++){ b.d.querySelectorAll('.celebrate').forEach(x=>x.click()); await wait(200); } ok(b.q('#f-logamt'), 'no question for the miles: '+(b.q('#sheet')||{}).innerText); await b.tap('#f-cancel'); for(let i=0;i<12 && !b.q('#sheet');i++){ b.d.querySelectorAll('.celebrate').forEach(x=>x.click()); await wait(200); } ok(b.text().includes('Your streaks are safe'), 'the news got lost'); eq(b.errors, []); });
 +test('Your hero sits on the log in every outfit and build: on the ground, bare head, both hands free, the face whole', async () => { const { H } = await app(save([{id:'a'}], {})), { CHOICES:C, N, model } = H.HERO, forged = l => ({ bramble:l, king:l, yeti:l, dragon:l, golem:l, toad:l }), seen = {}, log = ['w1','w2','w3','w4','w5'];
 +  for(const pose of ['sit','sit<']) for(const [outfit] of C.outfit) for(const [build] of C.build) for(const l of [0,2,3]){ const L = headLook({ outfit, build }), what = [pose,outfit,build,l].join(' '), F = H.modelFrame(model(L, forged(l), pose), 0), up = H.modelFrame(model(L, {}, pose.replace('sit', 'rest')), 0), key = F.out.join(' '), on = F.out.filter(p=>p[3]>=0);
 +    ok(!seen[key], `${what} looks like ${seen[key]}`); seen[key] = what; eq(F.maxY, up.maxY, what+': not on the ground'); ok(F.out.every(([x,y])=>x>0&&x<N-1&&y>0), what+': cut off'); ok(on.filter(p=>log.includes(p[2])).length>=40, what+': no log'); ok(!on.some(p=>['hp','hk','S','j'].includes(p[2])), what+': a helm or a shield'); ok(on.filter(p=>p[2]===(l ? 'm' : 'l') && p[1]>38).length>=12, what+': hands');
