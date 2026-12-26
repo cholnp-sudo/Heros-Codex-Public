@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HsDFlM7PtksQP6LWK2hS24oEEsN5ZQvdtYDLFcVdCZc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PMRG2ABcRYsvO1XPOq8ogpi/klrsN3c6TOp8zEqgNJQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1211,7 +1211,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.26-1821';
+const APP_VERSION = '2026.12.26-1832';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -9789,7 +9789,7 @@ const TOWNART = (()=>{
       const F = ramp(E.shade(S.flag),E.dark); for(let i=-2;i<=2;i++) dot(q,x+i,base-12,F[i<0?4:3],1,i%2 ? 6 : Math.abs(i)===2 ? 7 : 5); dot(q,x-1,base-10,F[5],3,1); for(const d of [-8,7]) light(q,E,x+d,base-10,S.win,2,3,9); }); };
   // The fifth step: something nobody else has.
   const TOP = {
-    wood(b,E,x,y,S){ const { ball } = LANDKIT, snow = E.season==='winter' && [226,234,246], T = ramp(mix(E.near,{ spring:[132,192,92], summer:[98,164,78], autumn:[226,136,54], winter:[116,140,112] }[E.season],.78-E.dark*.3),E.dark), B = ramp(E.shade([124,86,60]),E.dark), L = lit(E,x), leaves = (q,A) => A.forEach(([i,j,r])=>ball(q,E,x+i,y+j,r,T,snow));
+    wood(b,E,x,y,S){ const { ball } = LANDKIT, snow = E.season==='winter' && E.shade([226,234,246]), T = ramp(mix(E.near,{ spring:[132,192,92], summer:[98,164,78], autumn:[226,136,54], winter:[116,140,112] }[E.season],.78-E.dark*.3),E.dark), B = ramp(E.shade([124,86,60]),E.dark), L = lit(E,x), leaves = (q,A) => A.forEach(([i,j,r])=>ball(q,E,x+i,y+j,r,T,snow));
       part(b,E,q=>leaves(q,[[-13,-31,7],[13,-32,7],[-8,-39,8],[9,-40,8],[0,-45,8],[0,-35,9]]));
       part(b,E,q=>{ for(let j=-32;j<=1;j++){ const h = 4+(j>-8 ? (j+8)**2*.07 : 0); for(let i=-Math.round(h);i<=h;i++) dot(q,x+i,y+j,B[step(.5+i/h*L*.3+(Math.sin(i*1.9+j*.17)>.62?-.2:0),6,x+i,y+j,.35)]); }
         for(const d of [-1,1]) for(let i=0;i<7;i++) dot(q,x+d*(11-i),y-13+i,B[d*L>0?4:2],2,1); wall(q,E,x-13,y-15,27,2,[156,112,74],'board'); for(const i of [-13,-10,10,13]) dot(q,x+i,y-18,B[4],1,3); for(const i of [-13,10]) dot(q,x+i,y-18,B[4],4,1);
@@ -9879,10 +9879,10 @@ const LANDS = (()=>{
   const wood = { look:{ sky:[112,150,120], far:[66,104,92], near:[34,66,54], ground:[84,112,62], amt:.34 }, kind:s=>s, ground:{ autumn:[126,88,52], winter:[196,208,218], spring:[84,122,66] },
     far(b, E){
       const { W, HOR } = E, L = { spring:[120,176,92], summer:[74,138,72], autumn:[206,112,46], winter:[86,112,108] }[E.season], R1 = seeded('elder'), arch = x => 44-26*Math.abs(x/W*2-1.04)**1.7; flat();
-      for(let k=0;k<3;k++){ const T = ramp(mix(mix(E.far,E.bot,.5-k*.24), E.shade(L), .22+k*.16),E.dark), wood = mix(E.far,E.bot,.4-k*.2); for(let x=-6;x<W+8;x+=10+Math.floor(R1()*7)){ const y = arch(x)+k*9+R1()*7, r = 8+R1()*5; const C = ramp(mix(wood,[40,26,30],.25+k*.1),E.dark); for(let i=0;i<2+k;i++) dot(b,x+i,y+4,C[i?1:3],1,HOR+4-y); ball(b,E,x,y,r,T,E.season==='winter'&&[222,230,242]); ball(b,E,x+5,y+6,r*.7,T); } }
+      for(let k=0;k<3;k++){ const T = ramp(mix(mix(E.far,E.bot,.5-k*.24), E.shade(L), .22+k*.16),E.dark), wood = mix(E.far,E.bot,.4-k*.2); for(let x=-6;x<W+8;x+=10+Math.floor(R1()*7)){ const y = arch(x)+k*9+R1()*7, r = 8+R1()*5; const C = ramp(mix(wood,[40,26,30],.25+k*.1),E.dark); for(let i=0;i<2+k;i++) dot(b,x+i,y+4,C[i?1:3],1,HOR+4-y); ball(b,E,x,y,r,T,E.season==='winter'&&E.shade([222,230,242])); ball(b,E,x+5,y+6,r*.7,T); } }
       if(E.up && E.dark<.5) for(let n=0;n<4;n++){ const x0 = W*(.3+n*.13)+R1()*8, w = 5+R1()*6; for(let y=0;y<HOR+3;y++) for(let i=0;i<w;i++) if((Math.round(x0+i)+y&1)===0){ b.globalAlpha = .2*(1-y/HOR*.6); dot(b,x0+i-y*.32,y,'#fff2b8'); } } b.globalAlpha = 1; },
     near(b, E){
-      const { W, HOR } = E, R1 = seeded('understory'), L = { spring:[116,176,84], summer:[66,128,66], autumn:[196,98,42], winter:[92,118,112] }[E.season], leaf = c => ramp(mix(E.near,c,.62-E.dark*.34),E.dark), snow = E.season==='winter' && [222,230,242], bark = mix(E.near,[112,80,58],.55-E.dark*.25);
+      const { W, HOR } = E, R1 = seeded('understory'), L = { spring:[116,176,84], summer:[66,128,66], autumn:[196,98,42], winter:[92,118,112] }[E.season], leaf = c => ramp(mix(E.near,c,.62-E.dark*.34),E.dark), snow = E.season==='winter' && E.shade([222,230,242]), bark = mix(E.near,[112,80,58],.55-E.dark*.25);
       for(let x=-2;x<W+6;x+=5+Math.floor(R1()*6)) ball(b,E,x,HOR-1-R1()*3,4+R1()*4.5,leaf(L.map(v=>v*(.7+R1()*.3))),snow);
       for(const [q,th] of [[.33,30],[.47,25],[.8,27]]) Scenery.leafy(b, Math.round(W*q), HOR+3, th, mix(E.near,L,.6-E.dark*.34), E.sunX<W*q?-1:1, E.dark, q*100);
       trunk(b,E,Math.round(W*.015),19,0,HOR+6,bark); trunk(b,E,Math.round(W*.985),17,0,HOR+6,bark); trunk(b,E,Math.round(W*.255),8,10,HOR+4,mix(bark,E.far,.25));
@@ -11037,7 +11037,7 @@ const Camp = (()=>{
   let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
   function paintBackdrop(){
     const now = new Date(), h = awayAt(R.today) ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + Math.floor(h*12); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
     bgKey = time;
     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
     bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
@@ -11980,9 +11980,9 @@ function townSheet(id){
   const at = townAt, S = TOWNS[at], l = townLv(at), c = townBill(at), who = S.who[l], ok = canBuildTown(at), n = Math.max(0, embers()), gate = gateNext(at), row = ([sprite,name,say]) => `<li>${sprSVG(sprite,{ width:48 })}<span><b>${name}</b><small>${say}</small></span></li>`;
   openSheet(`<div class="label townof">${stopById(at).name}</div><h2>${S.name}</h2>
     <div class="townpic" data-pic="${at}" data-w="180" aria-hidden="true"></div>
-    <div class="emberhead townpurse"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
+    <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
     ${c ? `<div class="camprow own townnext"><span>${sprSVG(who[0],{ width:48 })}</span><div class="cm"><b>${townStep(at,l)}</b>${townPips(at)}<p>${who[1]} moves in.${gate ? ' The gate lets you choose a new place on the map.' : ''}</p>${ok ? '' : bar('town-'+at, n/c*100, 'goldfill')}</div>
-      <button class="btn ${ok?'primary':''}" id="f-build" ${ok?'':'disabled'} aria-label="Build ${esc(townStep(at,l))} for ${c} embers"><span>Build</span><small><i class="ember"></i>${fmt(c)}</small></button></div>` : ''}${toChoose() ? '<button class="btn gold block" data-act="trail">Choose a new place to explore</button>' : ''}
+      <button class="btn ${ok?'primary':''}" id="f-build" ${ok?'':'disabled'} aria-label="Build ${esc(townStep(at,l))} for ${c} embers"><span>Build</span><small><i class="ember"></i>${fmt(c)}</small></button></div>` : '<p class="hint" style="margin:0">The town is finished.</p>'}${toChoose() ? '<button class="btn gold block" data-act="trail">Choose a new place to explore</button>' : ''}
     ${l ? `<div class="field"><span class="label">Who lives here</span><ul class="townfolk">${S.who.slice(0,l).reverse().map(row).join('')}</ul></div>` : '<p class="hint" style="margin:0;text-align:center">Nobody lives here yet.</p>'}
     <div class="field"><span class="label">Your towns</span><div class="towns9">${foundStops().map(p=>`<button type="button" data-town="${p.id}" aria-pressed="${p.id===at}"><i data-pic="${p.id}" data-w="96" aria-hidden="true"></i><b>${TOWNS[p.id].name}</b>${townPips(p.id)}</button>`).join('')}</div>${unfound() ? `<p class="hint" style="margin:0">${many(STOPS.length-foundStops().length,'place')} still to be found.</p>` : ''}</div>
     ${how('Every place you have found has room for a town. You can build there wherever the camp is.', `A town has five steps, from ${fmt(TOWN.cost[0])} to ${fmt(TOWN.cost[4])} embers. Someone moves in with each one.`, unfound() && 'The third step is a gate. It lets you choose a new place on the map, once for each town.', 'The fifth step is different in every town, and it brings a title.')}
