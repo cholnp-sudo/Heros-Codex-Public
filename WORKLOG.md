@@ -40,4 +40,4 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - The film goes online once its tests pass.
   - "Make sure a daily quest can be removed": it can (Hero, Daily quests, Edit, at the bottom), but nobody finds it. Being built in the copy `rows` (made from `guide`): a tap on a quest in the lists opens its page, with a clear way to remove it.
   - Meditate had no flame for sitting by the fire, because it is a checkbox. Same copy: quests whose name says you sit still for them get the flame, and a switch in the form of a quest turns it on or off.
-  - The last two need the owner's yes before they go online.
+  - The owner said yes to both: online once their tests pass.
