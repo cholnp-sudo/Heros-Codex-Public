@@ -56,3 +56,11 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - fixes: 2 saves, last "Work in progress: the day of a change is never harder than its morning", 174 lines new
   - camp: 3 saves, last "Camp: light pictures are kept, and things are looked up only after changes", 105 lines new
   - touch: 4 saves, last "Tests for pulling, swiping, the arrow, the fold, one notice, the stars", 105 lines new
+- 05:48 Work so far saved:
+  - head: 9 saves, last "Test helpers for the head get names of their own", 80 lines new
+  - body: 12 saves, last "The hero's body: a clearer comment", 73 lines new
+  - creator: 8 saves, last "The creator's tests hold with any artwork", 202 lines new
+  - fixes: 4 saves, last "Work in progress: tests for changes that must not cost anything", 216 lines new
+  - camp: 5 saves, last "Camp: one new picture at a time", 121 lines new
+  - fight: 1 saves, last "Work in progress: the party has a place for four, the strike follows the blade, light only for real hits", 142 lines new
+  - touch: 7 saves, last "Test: the map can be pulled away, but not while the camp sets out", 107 lines new

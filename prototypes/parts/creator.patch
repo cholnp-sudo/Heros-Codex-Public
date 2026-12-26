@@ -13,10 +13,10 @@ index d73b221..92fc7e1 100644
  .herotitle{display:block;margin-top:4px;color:var(--rar,var(--gold));font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 diff --git a/src/app/08-creator.css b/src/app/08-creator.css
 new file mode 100644
-index 0000000..d768212
+index 0000000..0184eb9
 --- /dev/null
 +++ b/src/app/08-creator.css
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,34 @@
 +/* The creator (41-hero-look): your hero on top, always in sight, one part at a time below it, the buttons at the bottom. It keeps its height, so nothing jumps when you change the part. */
 +.sheet.creator{--side:12px;--show:240px;height:calc(100vh - 62px);height:min(calc(100dvh - env(safe-area-inset-top,0px) - 10px),880px);max-height:none;gap:0;padding-top:0;padding-left:var(--side);padding-right:var(--side)}
 +.creator>*{flex:none}.creator .sheetx{top:4px;margin:4px calc(4px - var(--side)) -48px 0}
@@ -29,26 +29,27 @@ index 0000000..d768212
 +.mkpet{position:absolute;left:calc(77% - 85px);bottom:-10px;width:170px;height:200px}.mkpet .petcv{bottom:0}
 +.mkbar{position:sticky;top:var(--show);z-index:3;margin:0 calc(-1*var(--side));padding:8px var(--side);background:#1f1815}.mktabs{grid-template-columns:repeat(4,1fr)}.mktabs button{letter-spacing:.08em}
 +.mkpart{display:grid;gap:6px;align-content:start;padding:2px 0 12px}.mkpart .label{margin-top:4px}.mkpart .checkrow,.mkpics+.mkdots{margin-top:6px}
-+/* Small pictures of your own hero. The chosen one has a gold frame and a gold corner. */
++/* Small pictures of your own hero, w by h of its pixels and each z wide. The chosen one has a gold frame and a gold corner. */
 +.mkpics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mkpics.beard{grid-template-columns:repeat(5,minmax(0,1fr))}.mkpics.build{grid-template-columns:repeat(3,minmax(0,1fr))}
 +.mkpics button{position:relative;display:grid;justify-items:center;align-content:end;min-height:76px;padding:2px 0 0;overflow:hidden;border:1px solid var(--line-hi);background:var(--inset);font-size:13px;line-height:1.2;color:#cfc3b0}
-+.mkpics canvas{width:69.333px;height:69.333px;margin:0 -8px -14px;image-rendering:pixelated}.mkpics span{position:relative;width:100%;padding:3px 0 4px;text-align:center;background:linear-gradient(rgba(12,8,14,0),rgba(12,8,14,.9) 34%)}.mkpics.outfit canvas,.mkpics.build canvas{margin-bottom:-4px}.mkpics.outfit canvas{width:84px;height:110px}.mkpics.build canvas{width:126px;height:165px}
++.mkpics canvas{--z:2.6667px;width:calc(var(--w)*var(--z));height:calc(var(--h)*var(--z));margin:0 -8px -14px;image-rendering:pixelated}.mkpics span{position:relative;width:100%;padding:3px 0 4px;text-align:center;background:linear-gradient(rgba(12,8,14,0),rgba(12,8,14,.9) 34%)}.mkpics.outfit canvas,.mkpics.build canvas{--z:2px;margin-bottom:-4px}.mkpics.build canvas{--z:3px}
 +.mkpics [aria-pressed=true]{border-color:var(--gold);background:rgba(217,173,85,.16);box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold-hi);font-weight:700}
 +.mkpics [aria-pressed=true]::after{content:"";position:absolute;right:0;top:0;border:6px solid;border-color:var(--gold) var(--gold) transparent transparent}
 +.mkdots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0 -4px}.mkdots button{height:46px;padding:4px}
 +.mkdots i{display:block;height:100%;border:2px solid #0c080e;outline:1px solid var(--line-hi)}.mkdots [aria-pressed=true] i{border-width:3px;outline:3px solid var(--gold-hi)}
 +@media (max-width:372px){.mkdots{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.creator .mkpet{display:none}.mkyou{left:calc(50% - 132px)}.mktabs button{letter-spacing:.03em}.creator #f-lucky .pxi{display:none}}
 +@media (min-width:390px){.sheet.creator{--side:16px}}
-+@media (min-width:428px) and (min-height:900px){.mkpics.hair canvas,.mkpics.extra canvas{width:86.667px;height:86.667px;margin-bottom:-17px}.mkpics.beard canvas{width:78px;height:78px}}
++@media (min-width:428px) and (min-height:900px){.mkpics.hair canvas,.mkpics.extra canvas{--z:3.3333px;margin-bottom:-17px}.mkpics.beard canvas{--z:3px}}
 +@media (max-height:700px){.sheet.creator{--show:204px}}
++@media (max-height:480px){.mkshow,.mkbar{position:relative;top:0}}
 +@media (min-width:1024px){.sheet.creator{--side:26px;height:min(84vh,820px)}.creator .savebar{margin-bottom:-24px}}
 +/* The welcome shows the same creator, with a heading. */
-+.welcomepage.look{gap:0}.welcomepage.look h2{margin:0;padding:12px 0 2px;font-size:20px}.welcome.creator{--show:212px}.welcome.creator .guidepips{margin-top:2px}
++.welcomepage.look{gap:0}.welcomepage.look h2{margin:0;padding:12px 0 2px;font-size:20px}.sheet.welcome.creator{--show:212px}.welcome.creator .btn{letter-spacing:.04em}.welcome.creator #f-lucky{padding:0 4px;gap:6px}.welcome.creator .guidepips{margin-top:2px}
 +/* The card on the Quests page, once, for people who already play. */
 +.lookcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:12px 14px 8px 12px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
 +.lookcard h3{margin:0;font-family:var(--display);font-size:18px}.lookcard p{margin:3px 0 0;line-height:1.35;color:var(--muted)}.lookhead{grid-row:1/3;width:106px;height:106px;border:1px solid var(--line-hi);background:var(--inset)}.lookcard .btnrow{align-items:center;gap:6px;margin-top:6px}.lookcard .btn{min-height:44px}.lookcard .linkbtn{min-height:44px;padding:0 10px}
 +/* Your hero on the Hero tab, and its head in the ring beside the name. */
-+.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:8px;bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
++.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:clamp(4px,calc(50% - 150px),22px);bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
 +.herotext{grid-template-columns:auto minmax(0,1fr) auto}.herotext .portrait{width:68px;height:68px}.herotext h1{font-size:22px}.herotext h1.long{font-size:18px}.heroring{border-radius:50%}.herochange>div{display:grid;gap:8px}.heroname{cursor:pointer}.heroname .pxi{display:inline-block;width:16px;height:16px;margin-left:8px;color:var(--muted);vertical-align:-2px}
 diff --git a/src/app/11-icons.js b/src/app/11-icons.js
 index 11dbab5..1911ab2 100644
@@ -156,10 +157,10 @@ index 466726f..e6feee5 100644
 -function freshHeroSheet(){ const T = $('#sheet #f-titles'), F = $('#sheet #f-face'); if(T) T.innerHTML = '<label>Title</label>'+titleChipsHTML(); if(F) F.innerHTML = portraitHTML(); }
 +function freshHeroSheet(){ const T = $('#sheet #f-titles'), F = $('#sheet #f-face'); if(T) T.innerHTML = '<label>Title</label>'+titleChipsHTML(); if(F){ F.innerHTML = portraitHTML(); $('#sheet #f-nophoto').hidden = !state.profile.portrait; } }
 diff --git a/src/app/41-hero-look.js b/src/app/41-hero-look.js
-index 00e7316..ce672ef 100644
+index 00e7316..f6592ce 100644
 --- a/src/app/41-hero-look.js
 +++ b/src/app/41-hero-look.js
-@@ -1,27 +1,96 @@
+@@ -1,27 +1,98 @@
 -/* ============ How your hero looks: the choices, the picture on the Hero tab and the screen to change it ============ */
 -// state.hero holds only the choices. What it wears is worked out from the gear you forged (26-relics), so the save never says it twice.
 -function newHero(){ state.hero = { skin:1, hair:'short', tint:2, eyes:0, beard:'none', extra:[], build:'medium', outfit:'tunic', cloth:1, helm:true, set:'' }; }   // set: the day you chose it yourself
@@ -193,12 +194,12 @@ index 00e7316..ce672ef 100644
 -  box.innerHTML = ''; box.appendChild(cv); paint(performance.now()); start(); if(window.IntersectionObserver) new IntersectionObserver(L=>{ seen = L[L.length-1].isIntersecting; if(cv.isConnected) start(); }).observe(cv); }
 +
 +/* ---- Pictures ---- */
-+// Finding out which part of your hero each pixel shows is the slow step. It is kept for every shape, so a new color, which moves no pixel, costs next to nothing. cut: only this piece of the picture (x, y, width, height), in a quarter of the time for a head, and without the tip of the wooden sword beside it.
++// Finding out which part of your hero each pixel shows is the slow step. It is kept for every shape, so a new color, which moves no pixel, costs next to nothing. cut: only this piece of the picture (x, y, width, height), in a quarter of the time for a head.
 +const heroShapes = new Map(), HERO_KEEP = 90, heroShape = (L, G, pose, i, cut) => [L.hair,L.beard,L.extra,L.build,L.outfit,L.helm,Object.values(G),pose,i,cut||''].join('|');
 +function heroTrace(L, G, pose, i, cut){
 +  const key = heroShape(L, G, pose, i, cut); let F = heroShapes.get(key); if(F) heroShapes.delete(key);
 +  else { const M = MODELS[HERO.model(L, G, pose)], N = HERO.N, u = 100*M.fit/N, at = (v, o) => v*u+o-o*M.fit; let f = M.f;
-+    if(cut){ const [x,y,w,h] = cut, B = [at(x,50),at(y,96),at(x+w,50),at(y+h,96)]; f = t => { const D = M.f(t); return { ...D, parts:D.parts.filter(p=>(h>30 || p.tag!=='wood') && p.box[0]<B[2] && p.box[2]>B[0] && p.box[1]<B[3] && p.box[3]>B[1]).map(p=>({ ...p, box:p.box.map((v,k)=>k<2 ? Math.max(v,B[k]) : Math.min(v,B[k])) })) }; }; }
++    if(cut){ const [x,y,w,h] = cut, B = [at(x,50),at(y,96),at(x+w,50),at(y+h,96)]; f = t => { const D = M.f(t); return { ...D, parts:D.parts.filter(p=>p.box[0]<B[2] && p.box[2]>B[0] && p.box[1]<B[3] && p.box[3]>B[1]).map(p=>({ ...p, box:p.box.map((v,k)=>k<2 ? Math.max(v,B[k]) : Math.min(v,B[k])) })) }; }; }
 +    MODELS.hero_trace = { ...M, f }; const { out, open, shut } = modelFrame('hero_trace', i); F = { out, open, shut }; delete MODELS.hero_trace; delete modFrameMemo['hero_trace|'+N+'|'+i]; }   // the store of the camp and the fights stays theirs
 +  heroShapes.set(key, F); if(heroShapes.size>HERO_KEEP) heroShapes.delete(heroShapes.keys().next().value); return F; }
 +// Its pixels in their colors, with the eyes open or shut: [x, y, color].
@@ -207,11 +208,11 @@ index 00e7316..ce672ef 100644
 +  (shut ? F.shut : F.open).forEach(([x,y],k)=>eyes[y*99+x] = cols[k]); return F.out.map(([x,y,m,t])=>[x,y,eyes[y*99+x]||ink(m,t)]); }
 +function heroCanvas(px, [x0,y0,w,h], cv=document.createElement('canvas')){
 +  cv.width = w; cv.height = h; const g = cv.getContext('2d'); for(let i=0;i<px.length;){ const [x,y,c] = px[i]; let j = i+1; while(j<px.length && px[j][1]===y && px[j][0]===x+j-i && px[j][2]===c) j++; g.fillStyle = c; g.fillRect(x-x0, y-y0, j-i, 1); i = j; } return cv; }
-+// Its head alone, for the ring at the top of the Quests page and the Hero tab. The page is drawn again with every tap, so the last few are kept.
++// Its head alone, for the ring at the top of the Quests page and the Hero tab. At rest its sword points down and stays out of the picture. The page is drawn again with every tap, so the last few are kept.
 +const headMemo = new Map();
-+function heroHead(L, G={}){ G = { ...G, bramble:0 };   // a sword would only show as a strip at the edge
++function heroHead(L, G={}){
 +  const key = HERO.model(L, G); if(headMemo.has(key)) return headMemo.get(key); const [x0,y0,n] = G.king && L.helm!==false && HERO.HEADHELM || HERO.HEAD, cut = [x0,y0,n,n];
-+  const pic = `<svg class="herohead" viewBox="${x0} ${y0} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(heroDots(L, G, 'idle', 0, false, cut).filter(([x,y])=>x>=x0&&x<x0+n&&y>=y0&&y<y0+n))}</svg>`;
++  const pic = `<svg class="herohead" viewBox="${x0} ${y0} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(heroDots(L, G, 'rest', 0, false, cut).filter(([x,y])=>x>=x0&&x<x0+n&&y>=y0&&y<y0+n))}</svg>`;
 +  headMemo.set(key, pic); if(headMemo.size>6) headMemo.delete(headMemo.keys().next().value); return pic; }
 +// Small pieces of drawing, one after another between the frames, so a tap never waits for more than one of them. first: before the others.
 +const easel = { first:[], rest:[], on:false };
@@ -252,14 +253,16 @@ index 00e7316..ce672ef 100644
 +  const you = heroPicture(q('#f-lookyou'), 4, { bare:()=>part.id==='hair' || part.id==='face', strikes:true }); q('#f-lookyou').onclick = ()=>you.tap();
 +  const box = q('#f-lookpet'); if(pet){ box.hidden = false; const live = petPortrait(box, pet, true, 4); box.onclick = ()=>live.react(); }
 +  const picks = (k, name) => `<div class="mkpics ${k}" role="group" aria-label="${name||part.name}">${C[k].map(([id,n])=>`<button type="button" data-look="${k}" data-v="${id}"><canvas aria-hidden="true"></canvas><span>${n}</span></button>`).join('')}</div>`;
-+  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
-+  const mark = () => { const H = state.hero; all('[data-look]').forEach(b=>{ const k = b.dataset.look, v = b.dataset.v; b.setAttribute('aria-pressed', k==='extra' ? H.extra.includes(v) : String(H[k])===v); }); };
++  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots ${k}" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
++  // Hair colors only stay while they show: under a headscarf there may be nothing left to color.
++  const tintShows = () => { const cut = lookCut('hair'), [A,B] = [0,1].map(tint=>heroDots({ ...lookWith('tint', tint) }, {}, 'rest', 0, false, cut)); return A.some((p,i)=>p[2]!==B[i][2]); };
++  const mark = () => { const H = state.hero, tints = q('.mkdots.tint'); if(tints) tints.hidden = !tintShows(); all('[data-look]').forEach(b=>{ const k = b.dataset.look, v = b.dataset.v; b.setAttribute('aria-pressed', k==='extra' ? H.extra.includes(v) : String(H[k])===v); }); };
 +  // The small pictures, one after another. One that already shows the right thing is left alone.
-+  const pics = () => { const mine = ++turn; all('.mkpics button').forEach(b=>later(()=>{ if(mine!==turn || !b.isConnected) return; const k = b.dataset.look, L = lookWith(k, b.dataset.v), cut = lookCut(k), cv = b.firstChild, is = HERO.model(L, {}); if(cv.dataset.is===is) return; heroCanvas(heroDots(L, {}, 'idle', 0, false, cut), cut, cv); cv.dataset.is = is; }, true)); };
++  const pics = () => { const mine = ++turn; all('.mkpics button').forEach(b=>later(()=>{ if(mine!==turn || !b.isConnected) return; const k = b.dataset.look, L = lookWith(k, b.dataset.v), cut = lookCut(k), cv = b.firstChild, is = HERO.model(L, {}); if(cv.dataset.is===is) return; heroCanvas(heroDots(L, {}, cut===FIGURE ? 'idle' : 'rest', 0, false, cut), cut, cv); cv.dataset.is = is; }, true)); };
 +  const changed = () => { mark(); you.show(); pics(); keep(); };
 +  const open = id => { part = LOOK_PARTS.find(p=>p.id===id); all('[data-lookpart]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lookpart===id));
 +    q('#f-lookpart').innerHTML = part.groups.map(([kind,k,name])=>`${name ? `<div class="label">${name}</div>` : ''}${kind==='pics' ? picks(k, name) : dots(k, name)}`).join('')+(id==='clothes' && helmed ? switchRow('f-lookhelm', state.hero.helm, 'Wear the helm', '') : '');
-+    all('.mkpics canvas').forEach(cv=>{ const c = lookCut(cv.parentNode.dataset.look); cv.width = c[2]; cv.height = c[3]; }); mark(); pics(); root.scrollTop = 0;
++    all('.mkpics canvas').forEach(cv=>{ const c = lookCut(cv.parentNode.dataset.look); cv.width = c[2]; cv.height = c[3]; cv.style.cssText = `--w:${c[2]};--h:${c[3]}`; }); mark(); pics(); root.scrollTop = 0;
 +    all('[data-look]').forEach(b=>b.onclick = ()=>{ const H = state.hero, k = b.dataset.look, v = b.dataset.v; if(k==='extra') H.extra = C.extra.map(x=>x[0]).filter(x=>(x===v)!==H.extra.includes(x)); else H[k] = Number.isInteger(H[k]) ? +v : v; changed(); sfx('tap'); });
 +    const helm = q('#f-lookhelm'); if(helm) helm.onchange = ()=>{ state.hero.helm = helm.checked; changed(); }; };
 +  all('[data-lookpart]').forEach(b=>b.onclick = ()=>{ if(b.dataset.lookpart===part.id) return; open(b.dataset.lookpart); you.show(); sfx('tap'); }); open(part.id);
@@ -355,7 +358,7 @@ index fd95b70..1c6f79c 100644
    else if(a==='new-daily') taskSheet(null, 'daily');
    else if(a==='ideas') ideasSheet(id);
 diff --git a/tests/tests.js b/tests/tests.js
-index c7c491c..4001ea1 100644
+index c7c491c..5707772 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
 @@ -30,7 +30,7 @@ async function app(save, { page='index.html', width=390 } = {}){
@@ -381,7 +384,7 @@ index c7c491c..4001ea1 100644
  test('First steps go one at a time, stay away once done, and can be hidden', async () => { const step = a => { const s = a.H.guideStep(); return s && s.id; }, fresh = (T, log, x) => save(T, log, { created:K(0), ...x }); let a = await app(fresh([{id:'a'}], {})); eq([step(a), !!a.q('.guide'), a.q('[data-act=vow]'), a.q('.docknote')], ['tick', true, null, null]); await a.tap('[data-act=toggle]'); eq(step(a), 'build'); { const b = await app(fresh([{id:'a'},{id:'b'}], {})); eq(b.q('.vow'), null); await b.tap('[data-act=toggle]'); ok(b.q('.vow'), 'the oath stays hidden'); }
    a = await app(save([{id:'a', size:'big', xp:30}], {[K(-1)]:{a:1}})); await a.tap('.guide [data-act=camp]'); await a.tap('[data-act=build][data-id=fire]'); eq(step(a), 'egg'); await a.tap('[data-act=toggle]'); eq([step(a), a.q('.guide'), saved().guide.off], [null, null, K(0)]); a = await app({ ...saved(), tasks:[] }); eq(a.q('.guide'), null, 'it came back:');
    a = await app(save([{id:'a'}], {})); await a.tap('[data-act=guide-off]'); eq([a.q('.guide'), saved().guide.off], [null, K(0)]); eq((await app(sample())).q('.guide'), null, 'in the sample:'); eq(a.errors, []); });
-@@ -630,6 +630,30 @@ test('The bar of the day shows medals, bright once earned', async () => { const
+@@ -630,6 +630,34 @@ test('The bar of the day shows medals, bright once earned', async () => { const
  test('The map closes with the X at the top and with the button below', async () => { const a = await app(sample()); for(const b of ['#f-x','#f-cancel']){ a.H.trailSheet(); await wait(80); await a.tap(b); await wait(900); eq(a.q('#sheet'), null, b); } eq(a.errors, []); });
  test('Constellations use the 16-bit animals, and their stars sit on them', async () => { const a = await app(save([{id:'a'}], {})); for(const c of a.H.SKY){ const F = a.H.modelFrame(c.sprite||c.id, 0), on = new Set(F.out.map(p=>p[0]+','+p[1])); ok(a.H.MODELS[c.sprite||c.id], c.id); ok(a.H.starPoints(c.id).every(p=>on.has(p.join(','))), c.id+': a star beside the animal'); } });
  
@@ -390,9 +393,12 @@ index c7c491c..4001ea1 100644
 +test('The creator: a choice in each part is saved at once and shows on your hero', async () => { const a = await app(sample()), G = Object.fromEntries(a.H.GEAR.map(g=>[g.id, 0])); let seen = 0; await creatorOf(a);
 +  for(const [part, L] of [['hair',[['hair','long'],['tint',5]]], ['face',[['skin',6],['eyes',3],['beard','full'],['extra','specs'],['extra','scar']]], ['body',[['build','broad']]], ['clothes',[['outfit','robe'],['cloth',2]]]]){ await a.tap(`[data-lookpart=${part}]`); eq(a.d.querySelectorAll('[data-lookpart][aria-pressed=true]').length, 1);
 +    for(const [k, v] of L){ const old = saved().hero, was = pictureOf(a), b = a.q(`[data-look=${k}][data-v="${v}"]`); eq(b.getAttribute('aria-pressed'), 'false', k+':'); ok(b.textContent.trim() || b.getAttribute('aria-label'), 'no name: '+k); b.click(); const now = saved().hero, pic = pictureOf(a); eq([k==='extra' ? now.extra.includes(v) : now[k], b.getAttribute('aria-pressed'), now.set], [k==='extra' ? true : v, 'true', K(0)], k+':'); if(artOf(a, old, G)!==artOf(a, now, G)){ seen++; ok(was!==pic, 'the picture stayed the same: '+k); } } }
-+  ok(seen>=5, 'too few choices show: '+seen); eq(saved().hero.extra, ['specs','scar'], 'several extras at once:'); await a.tap('[data-lookpart=face]'); await a.tap('[data-look=extra][data-v=specs]'); eq(saved().hero.extra, ['scar']); a.q('#f-lookyou').click(); a.q('#f-lookpet').click(); await a.tap('#f-cancel'); eq(a.q('#sheet'), null); const b = await app(); eq([b.H.HERO.HAIR.includes(saved().hero.hair), saved().hero.hair, saved().hero.skin], [true,'long',6], 'after opening again:'); eq([a.errors, b.errors], [[],[]]); });
++  ok(seen>=5, 'too few choices show: '+seen); await a.tap('[data-lookpart=hair]'); await a.tap('[data-lookpart=face]'); await a.tap('[data-look=beard][data-v=none]'); await a.tap('[data-lookpart=hair]'); for(const hair of ['scarf','long']){ await a.tap(`[data-look=hair][data-v=${hair}]`); const L = saved().hero; eq(a.q('.mkdots.tint').hidden, artOf(a, { ...L, tint:0 })===artOf(a, { ...L, tint:1 }), hair+', the colors are away:'); } eq(saved().hero.extra, ['specs','scar'], 'several extras at once:'); await a.tap('[data-lookpart=face]'); await a.tap('[data-look=extra][data-v=specs]'); eq(saved().hero.extra, ['scar']); a.q('#f-lookyou').click(); a.q('#f-lookpet').click(); await a.tap('#f-cancel'); eq(a.q('#sheet'), null); const b = await app(); eq([saved().hero.hair, saved().hero.skin], ['long',6], 'after opening again:'); eq([a.errors, b.errors], [[],[]]); });
 +test('Every small picture in the creator gets drawn, and again in a new color', async () => { const a = await app(sample()), inks = () => [...a.d.querySelectorAll('.mkpics canvas')].map(c=>new Set(new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer)).size), full = async what => { for(let i=0;i<60 && inks().some(n=>n<8);i++) await wait(50); ok(inks().length && inks().every(n=>n>=8), what+': '+inks()); }, shots = () => [...a.d.querySelectorAll('.mkpics canvas')].map(c=>c.toDataURL()); await creatorOf(a);
-+  for(const part of ['face','body','clothes','hair']){ await a.tap(`[data-lookpart=${part}]`); await full(part); } const was = shots(); eq(was.length, a.H.HERO.CHOICES.hair.length); await a.tap('[data-look=tint][data-v="4"]'); for(let i=0;i<60 && shots().some((x,j)=>x===was[j] && a.H.HERO.CHOICES.hair[j][0]!=='shaved');i++) await wait(50); eq(shots().filter((x,j)=>x===was[j] && a.H.HERO.CHOICES.hair[j][0]!=='shaved').length, 0, 'in the old color:'); eq(a.errors, []); });
++  for(const part of ['face','body','clothes','hair']){ await a.tap(`[data-lookpart=${part}]`); await full(part); } const was = shots(), O = saved().hero, C = a.H.HERO.CHOICES.hair, tinted = C.map(([hair])=>artOf(a, { ...O, hair })!==artOf(a, { ...O, hair, tint:4 })), old = () => shots().filter((x,j)=>tinted[j] && x===was[j]).length; eq(was.length, C.length); ok(tinted.filter(Boolean).length>=C.length-3, 'styles without a color'); await a.tap('[data-look=tint][data-v="4"]'); for(let i=0;i<60 && old();i++) await wait(50); eq(old(), 0, 'in the old color:');
++  const N = a.H.HERO.N, [x0,y0] = a.H.HERO.HEAD, mid = (g, x, y) => [...g.getImageData(x, y, 16, 18).data].join(), L = { ...saved().hero, helm:false }; for(const k of ['long','tail','shaved']){ const c = a.d.createElement('canvas'), g = c.getContext('2d'), P = a.H.heroPixels(a.H.HERO.model({ ...L, hair:k }, {}), 0); c.width = c.height = N; for(const [x,y,col] of [...P.out, ...P.open]){ g.fillStyle = col; g.fillRect(x, y, 1, 1); } eq(mid(a.q(`[data-look=hair][data-v=${k}] canvas`).getContext('2d'), 25-x0, 13-y0)===mid(g, 25, 13), true, k+' is not drawn like the model:'); } eq(a.errors, []); });
++test('A new color of skin, hair, eyes or clothes moves no pixel of your hero', async () => { const a = await app(sample()), C = a.H.HERO.CHOICES, shape = (L, i) => { const P = a.H.heroPixels(a.H.HERO.model(L, {}), i); return JSON.stringify([P.out.map(([x,y,,m,t])=>[x,y,m,t]), P.open.map(e=>[e[0],e[1]]), P.shut.map(e=>[e[0],e[1]])]); }, one = { ...sample().hero, skin:0, tint:0, eyes:0, cloth:0 }, other = { ...one, skin:C.skin.length-1, tint:C.tint.length-1, eyes:C.eyes.length-1, cloth:C.cloth.length-1 };
++  for(const k of ['hair','beard','build','outfit','extra']) for(const [v] of C[k]){ const w = { [k]:k==='extra' ? [v] : v }; eq(shape({ ...one, ...w }, 3)===shape({ ...other, ...w }, 3), true, `${k} ${v}: the creator would show the old shape:`); } });
 +test('Surprise me: a new pleasant look each time, which is kept', async () => { const a = await app(sample()), C = a.H.HERO.CHOICES, L = [saved().hero]; await creatorOf(a); for(let i=0;i<80;i++){ a.q('#f-lucky').click(); L.push(saved().hero); } await wait(30);
 +  ok(L.every((x,i)=>!i || x.hair!==L[i-1].hair), 'the same hair twice in a row'); for(const x of L) ok(C.tint[x.tint] && C.skin[x.skin] && C.eyes[x.eyes] && C.cloth[x.cloth] && ['hair','beard','build','outfit'].every(k=>C[k].some(c=>c[0]===x[k])) && x.helm===true, JSON.stringify(x)); const share = f => L.filter(f).length/L.length, natural = ([h,s]) => s<25 || h<60;
 +  ok(share(x=>x.beard!=='none')<.45, 'beards'); ok(share(x=>natural(C.tint[x.tint]))>.65, 'hair colors'); eq(a.d.querySelectorAll('[data-look=hair][aria-pressed=true]').length, 1); await a.tap('#f-cancel'); const last = saved().hero; await app(); eq(saved().hero, last); eq(a.errors, []); });
@@ -405,7 +411,8 @@ index c7c491c..4001ea1 100644
 +  const mine = { ...sample().hero, hair:'curls', skin:4, extra:['scar'] }, a = await app({ ...sample(), hero:mine }); await a.tab('settings'); await a.tap('[data-act=reset-ask]'); await a.tap('#f-yes'); eq(saved().log, {}, 'no reset:'); eq([saved().hero.hair, saved().hero.skin, saved().hero.extra], ['curls',4,['scar']], 'after a reset:'); });
 +test('The creator fits phones 320 to 440 points wide, and your hero stays in sight', async () => { for(const width of [320,360,375,390,402,430,440]){ const a = await app(sample(), { width }); await creatorOf(a); const S = a.q('.sheet.creator'), box = x => x.getBoundingClientRect(); for(const part of ['hair','face','body','clothes']){ await a.tap(`[data-lookpart=${part}]`); ok(S.scrollWidth<=S.clientWidth, `${width}: ${part} is ${S.scrollWidth-S.clientWidth} too wide`);
 +      const small = [...S.querySelectorAll('button')].filter(b=>b.offsetParent && !b.hidden).filter(b=>box(b).width<43.9 || box(b).height<43.9).length; eq(small, 0, `${width}, ${part}, too small to hit:`); S.scrollTop = 9999; ok(Math.abs(box(a.q('.mkshow')).top-box(S).top)<3 && box(a.q('[data-lookpart]')).top<box(S).top+box(a.q('.mkshow')).height+30, `${width}: ${part}: the picture scrolled away`); ok(box(a.q('#f-cancel')).bottom<=box(S).bottom+1, 'Done is out of sight'); S.scrollTop = 0; }
-+    ok(a.q('#f-lookyou canvas').getBoundingClientRect().width>=256, 'smaller than 4 points for a pixel'); eq(a.errors, []); } });
++    ok(a.q('#f-lookyou canvas').getBoundingClientRect().width>=256, 'smaller than 4 points for a pixel'); eq(a.errors, []); }
++  for(const width of [320,375,440]){ const a = await app(null, { width }), S = a.q('.sheet'); await a.tap('#f-next'); for(const part of ['hair','face','body','clothes']){ await a.tap(`[data-lookpart=${part}]`); ok(S.scrollWidth<=S.clientWidth, `the welcome, ${width}: ${part} is too wide`); } } });
 +test('The helm: a switch only when you have one, off while you choose hair, and in the ring', async () => { let a = await app(sample()); await creatorOf(a); await a.tap('[data-lookpart=clothes]'); eq(a.q('#f-lookhelm'), null, 'without a helm:'); const s = sample(); s.gear.made = [{ id:'king', l:1, k:K(-3), c:0, r:0 }]; a = await app(s); const ring = () => a.q('.heroring .herohead').innerHTML, on = (await a.tab('hero'), ring()), crown = () => { const c = a.q('#f-lookyou canvas'), D = c.getContext('2d').getImageData(0,0,64,20).data; let n = 0; for(let i=3;i<D.length;i+=4) if(D[i]>120) n++; return n; }; await a.tap('#f-heroyou'); const hair = crown(); await a.tap('[data-lookpart=clothes]'); ok(crown()>hair+20, 'the helm does not come back'); ok(a.q('#f-lookhelm').checked); a.q('#f-lookhelm').click(); eq(saved().hero.helm, false); ok(crown()<hair+20, 'still on'); await a.tap('#f-cancel'); ok(ring()!==on, 'the ring still wears it'); eq(a.errors, []); });
 +test('A photo keeps its place in the ring, and without it your drawn hero comes back', async () => { const s = sample(); s.profile.portrait = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='; const a = await app(s); ok(a.q('.topbar .portrait [role=img]'), 'not on the Quests page'); await a.tab('hero'); ok(a.q('.heroring [role=img]') && a.q('#f-heroyou canvas'), 'not on the Hero tab'); await a.tap('.heroname'); ok(a.q('#f-heroname') && a.q('[data-act=title]') && a.q('#f-photo') && !a.q('#f-nophoto').hidden, 'name, title or photo is missing'); await a.tap('#f-nophoto'); eq([saved().profile.portrait, a.q('#f-nophoto').hidden], ['', true]); ok(a.q('#f-face .herohead')); await a.tap('#sheet [data-act=your-look]'); ok(a.q('.creator')); await a.tap('#f-cancel'); ok(a.q('.heroring .herohead')); eq(a.errors, []); });
 +

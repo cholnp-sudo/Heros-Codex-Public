@@ -1,5 +1,22 @@
+diff --git a/src/app/54-light.js b/src/app/54-light.js
+index 3ff1af6..4bec6f3 100644
+--- a/src/app/54-light.js
++++ b/src/app/54-light.js
+@@ -31,8 +31,10 @@ const Light = (()=>{
+   function round(cv, L){ const { w, h, A, nx, ny } = rounded(cv), out = document.createElement('canvas'); out.width = w; out.height = h; const g = out.getContext('2d'), I = g.createImageData(w,h), Q = I.data;
+     for(let y=0,p=0;y<h;y++) for(let x=0;x<w;x++,p+=4){ if(!A[p+3]) continue; const i = y*w+x; let c = [A[p],A[p+1],A[p+2]]; for(const l of L){ const dx = l.x-x, dy = l.y-y, dz = l.z, d = Math.hypot(dx,dy,dz)+.1, nz = Math.sqrt(Math.max(0,1-nx[i]**2-ny[i]**2)); const v = (nx[i]*dx+ny[i]*dy+nz*dz)/d*l.s/(1+d*d/(l.r*l.r)), q = Math.max(0,Math.min(5,Math.floor(v*5+.5+DITH[(y&3)*4+(x&3)]*.9))); if(q) c = c.map((u,k)=>u+(u*1.5+24)*GAIN[q]*l.c[k]/255); } Q[p] = clamp(c[0]); Q[p+1] = clamp(c[1]); Q[p+2] = clamp(c[2]); Q[p+3] = A[p+3]; }
+     g.putImageData(I,0,0); return out; }
++  // A canvas filled in one go: f(x, y) gives [r, g, b, alpha], or nothing where it stays empty.
++  function pic(w, h, f){ const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), I = g.createImageData(w,h), D = I.data; for(let y=0,p=0;y<h;y++) for(let x=0;x<w;x++,p+=4){ const v = f(x,y); if(!v) continue; D[p] = v[0]; D[p+1] = v[1]; D[p+2] = v[2]; D[p+3] = v[3]*255; } g.putImageData(I,0,0); return c; }
+   // A pool of light on the ground, dithered, painted once for each size and colour.
+-  const pools = {}; function pool(g, x, y, r, c, a, flat=.36){ r = Math.max(8, Math.round(r/6)*6); const key = r+'|'+c+'|'+flat, h = Math.ceil(r*flat); let P = pools[key]; if(!P){ P = pools[key] = document.createElement('canvas'); P.width = r*2+4; P.height = h*2+4; const q = P.getContext('2d'); for(let j=-h;j<=h;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i/r,j/h))*5+DITH[(j&3)*4+(i&3)]*.7+.35); if(n>0){ q.fillStyle = `rgba(${c.join()},${n*.16})`; q.fillRect(i+r,j+h,1,1); } } }
++  const pools = {}; function pool(g, x, y, r, c, a, flat=.36){ r = Math.max(8, Math.round(r/6)*6); const key = r+'|'+c+'|'+flat, h = Math.ceil(r*flat), P = pools[key] = pools[key] || pic(r*2+4, h*2+4, (X,Y)=>{ const i = X-r, j = Y-h, n = Math.floor((1-Math.hypot(i/r,j/h))*5+DITH[(j&3)*4+(i&3)]*.7+.35); return n>0 && [...c, n*.16]; });
+     x = Math.round((x-r)/4)*4; y = Math.round((y-h)/4)*4; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0,Math.min(1,a)); g.drawImage(P, x, y); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+-  return { DITH, GAIN, body, paint, round, pool, rgb };
++  return { DITH, GAIN, body, paint, round, pool, pic, rgb };
+ })();
 diff --git a/src/app/56-arena.js b/src/app/56-arena.js
-index 1889cc7..6c53027 100644
+index 1889cc7..74af76a 100644
 --- a/src/app/56-arena.js
 +++ b/src/app/56-arena.js
 @@ -3,7 +3,7 @@
@@ -22,7 +39,7 @@ index 1889cc7..6c53027 100644
  
    function paint(){
      const id = R.boss.def.id, key = W+id; if(key===bgKey) return; bgKey = key; if(!LAND[id]){ bg.width = W; bg.height = H; return void bg.getContext('2d').drawImage(Camp.view(R.boss.def.place, W, 17.5), 0, 0); } const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
-@@ -28,34 +28,53 @@ const Arena = (()=>{
+@@ -28,34 +28,52 @@ const Arena = (()=>{
        x += (grow==='pine' ? 5 : 7)+Math.floor(rnd()*6); }
      b.restore(); Scenery.ground(b, W, H, HOR, ground, kind, c=>c, dark);
    }
@@ -71,12 +88,11 @@ index 1889cc7..6c53027 100644
 +  function tipOf(i){ const S = you.swing; if(S.tips[i]) return S.tips[i]; const F = modelFrame(S.model, i), cx = HERO.N/2, cy = you.maxY-22; let far = 0, a = 0; for(const [x,y,m,k] of F.out) if(k>=0 && 'WgGcQ'.includes(m)){ const d = Math.hypot(x-cx,y-cy); if(d>far){ far = d; a = Math.atan2(y-cy,x-cx); } }
 +    return S.tips[i] = far>12 ? [a,far] : [i<4.5 ? -2.9 : i<5.5 ? -1 : .3, 32]; }
 +  // The path of the blade in one picture: it ends exactly at the tip, begins where the tip was up to two pictures ago, and once the blade rests it closes up behind it. Drawn once for each picture.
-+  const ARC = HERO.N+16; function arcOf(i, big){ const A = you.swing.arcs, key = i+(big ? '!' : ''); if(A[key]) return A[key]; const c = A[key] = document.createElement('canvas'); c.width = c.height = ARC;
++  const ARC = HERO.N+16; function arcOf(i, big){ const A = you.swing.arcs, key = i+(big ? '!' : ''); if(A[key]) return A[key];
 +    const from = Math.max(4, i<=6 ? i-2 : 4+(i-6)*1.1), to = Math.min(6, i), pts = []; let last = null; for(let k=from;k<=to+.01;k+=.5){ const u = Math.min(to,k), lo = Math.floor(u*2)/2, [a0,r0] = tipOf(lo), [a1,r1] = tipOf(Math.min(6,lo+.5)), p = (u-lo)*2; let da = a1-a0; while(da<-.6) da += TURN; let a = a0+da*p; if(last!=null) while(a<last-.01) a += TURN; pts.push([last = a, r0+(r1-r0)*p]); }
-+    if(pts.length<2) return c; const T0 = pts[0][0], T1 = last, q = c.getContext('2d'), fade = i<=6 ? 1 : Math.max(.2, 1-(i-6)*.4), wide = (big ? 13 : you.sword>1 ? 9 : 7)*fade, [c0,c1,c2] = big ? GOLD : SLASH[you.sword], cx = HERO.N/2+8, cy = you.maxY-22+8; if(T1-T0<.05) return c;
-+    for(let y=0;y<ARC;y++) for(let x=0;x<ARC;x++){ const dx = x-cx, dy = y-cy, r = Math.hypot(dx,dy); if(r<16) continue; let a = Math.atan2(dy,dx); while(a<T0) a += TURN; if(a>T1) continue; const u = (a-T0)/(T1-T0); let k = 1; while(k<pts.length-1 && pts[k][0]<a) k++; const p = Math.max(0,Math.min(1,(a-pts[k-1][0])/(pts[k][0]-pts[k-1][0]||1))), R = pts[k-1][1]+(pts[k][1]-pts[k-1][1])*p, in_ = R-r, w = wide*Math.pow(u,.7);
-+      if(in_<-.5 || in_>w || u<.45 && Light.DITH[(y&3)*4+(x&3)]+.5>u*2.6*fade) continue; q.fillStyle = in_<1 ? c0 : in_<w*.5 ? c1 : c2; q.fillRect(x,y,1,1); }
-+    return c; }
++    if(pts.length<2) return null; const T0 = pts[0][0], T1 = last, fade = i<=6 ? 1 : Math.max(.2, 1-(i-6)*.4), wide = (big ? 13 : you.sword>1 ? 9 : 7)*fade, [c0,c1,c2] = (big ? GOLD : SLASH[you.sword]).map(c=>[...Light.rgb(c),1]), cx = HERO.N/2+8, cy = you.maxY-22+8; if(T1-T0<.05) return null;
++    return A[key] = Light.pic(ARC, ARC, (x,y)=>{ const dx = x-cx, dy = y-cy, r = Math.hypot(dx,dy); if(r<16) return; let a = Math.atan2(dy,dx); while(a<T0) a += TURN; if(a>T1) return; const u = (a-T0)/(T1-T0); let k = 1; while(k<pts.length-1 && pts[k][0]<a) k++;
++      const p = Math.max(0,Math.min(1,(a-pts[k-1][0])/(pts[k][0]-pts[k-1][0]||1))), deep = pts[k-1][1]+(pts[k][1]-pts[k-1][1])*p-r, w = wide*Math.pow(u,.7); if(deep<-.5 || deep>w || u<.45 && Light.DITH[(y&3)*4+(x&3)]+.5>u*2.6*fade) return; return deep<1 ? c0 : deep<w*.5 ? c1 : c2; }); }
 +  // Your strike, q of the way. He bends his knees, leaps at the boss, strikes with both feet on the ground and leaps back: sideways he only ever moves through the air, so his feet never slide.
 +  const leapPose = (q, gap, big) => { const a = part(q,.1,.46), b = part(q,.7,.95); return { x:gap*(smooth(a)-smooth(b)), y:hump(a)*(big ? 26 : 14)+hump(b)*10, lean:4*hump(a)-2*hump(b), grow:q<.1 ? -4*q/.1 : q<.16 ? -4*(1-part(q,.1,.16)) : -2*hump(part(q,.46,.62))-3*hump(part(q,.94,1)) }; };
    // The boss is drawn at twice the size it has in the camp, with the same proportions: its eyes are placed by hand, so they are doubled too.
@@ -96,7 +112,7 @@ index 1889cc7..6c53027 100644
      if(boss.dead) for(const c of [F.shut]){ const q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(40,38,62,.5)'; q.fillRect(0,0,n,n); }
      return boss.frames[i] = F;
    }
-@@ -69,99 +88,129 @@ const Arena = (()=>{
+@@ -69,99 +87,129 @@ const Arena = (()=>{
    const glyph = (rows,x,y,c1,c2) => { const each = f => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') f(Math.round(x)+i-2, Math.round(y)+j-2, ch); })); each((a,b)=>{ dot(a-1,b,'#100a08',1,3,1); dot(a,b-1,'#100a08',1,1,3); }); each((a,b,ch)=>dot(a,b,ch==='o'?c2:c1)); };
    const ease = q => q<.5 ? 2*q*q : 1-2*(1-q)*(1-q), arc = (a,b,q,up) => [a[0]+(b[0]-a[0])*q, a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*up];
  
@@ -248,7 +264,7 @@ index 1889cc7..6c53027 100644
 +    { const at = youAt(), mine = q>=0 && act.who<0, big = mine && act.crit, gap = Math.max(8, T[0]-20-at[0]), o = mine ? leapPose(q, gap, big) : brace ? { grow:-4*brace, lean:-3*brace } : moving && dead ? reactPose('hop', (s*1000)%2600/MOVE_MS.hop, .7) : {}, m = mine ? you.swing : you.idle, i = mine ? key && act.hit ? Math.floor(cutAt(q)) : cutAt(q) : ready(m, moving ? Math.floor(t/2800*MOD_FRAMES)%MOD_FRAMES : 0), F = youFrame(m, i), y0 = at[1]-Math.round(3*Math.max(0,Math.min(1,(o.x||0)/gap))), x = at[0]-HERO.N/2-1, y = y0-you.maxY-2, X = at[0]+(o.x||0);
 +      all.push({ who:-1, z:mine ? 999 : y0, x:x+Math.round(o.x||0), y:y-Math.round(o.y||0), img:F.open, ground(){ shadow(X, y0, 13); oval(X, y0, Math.max(7, 13-Math.max(0,o.y||0)*.2)); if(mine) for(const [a,X0] of [[.46,X],[.95,at[0]]]){ const v = (q-a)/.13; if(v>0 && v<1) for(let k=0;k<6;k++){ const e = k%2 ? 1 : -1; dot(X0+e*(8+v*(5+k*2)), y0-hump(v)*(2+k%3), '#d8c8a8', 1-v, 2, 1); } } },
 +        body(){ if(mine && q>.16 && q<.46) for(const k of big ? [3,2,1] : [2,1]) drawPose(g, F.open, x, y, you.maxY+1, { ...o, x:o.x-k*(big ? 8 : 6)*hump(part(q,.1,.46)), y:o.y-k*2, alpha:(big ? .5 : .34)-k*.1 });
-+          figure(m, F, i, moving && (s+.9)%4.7<.14, x, y, o, [X, y0-(o.y||0)], 24, big && !act.hit); if(mine && cutAt(q)>4 && cutAt(q)<8) g.drawImage(arcOf(cutAt(q), big), Math.round(x+o.x)-7, Math.round(y-o.y)-7); } });
++          figure(m, F, i, moving && (s+.9)%4.7<.14, x, y, o, [X, y0-(o.y||0)], 24, big && !act.hit); const cut = mine && cutAt(q)>4 && cutAt(q)<8 && arcOf(cutAt(q), big); if(cut) g.drawImage(cut, Math.round(x+o.x)-7, Math.round(y-o.y)-7); } });
 +      if(mine) shots.push(()=>effect('', q, null, null, T, M, act.crit)); }
 +    { const fi = ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0), F = bossFrame(fi), x = to[0]-boss.N/2-1, y = to[1]-boss.maxY-2, tired = R.boss.left<R.boss.hp*.3, o = !moving ? {} : dead ? { grow:-3+Math.round(Math.sin(s*1.2)*2) } : addPose(lunge ? blow : bossIdle(boss.move, s, tired), hurt ? hurtPose(d, hurtLen>700) : {});
        if(o.y>0) o.y = Math.min(o.y, Math.max(3, y+boss.minY-(o.grow||0)));   // its head stays in the picture
