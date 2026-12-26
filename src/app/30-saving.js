@@ -72,6 +72,7 @@ function demoState(){
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
+  s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{ q_create:[t,12] } };
   s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
   s.backup = { at:addDays(t,-12), off:'' }; s.journal = { [addDays(t,-9)]:'Sketched the old bridge for an hour. The arches are harder than they look.', [addDays(t,-4)]:'Long walk by the river with Sam. We saw a heron and talked about nothing in particular.', [addDays(t,-1)]:'Finished the chapter I kept putting off.' };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
@@ -108,7 +109,8 @@ const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
 function readSave(raw, fromBackup){
   let s = JSON.parse(raw);
   if(!isObj(s) || (s.tasks && !Array.isArray(s.tasks)) || (s.skills && !Array.isArray(s.skills)) || (s.log && !isObj(s.log))) throw new Error('not a save');
-  if(fromBackup){ s = cleanBackup(s); if(isObj(s.profile) && s.profile.portrait && !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.profile.portrait)) s.profile.portrait = ''; }   // a portrait is a picture in the save, never an address
+  if(fromBackup){ s = cleanBackup(s); if(isObj(s.sit)) s.sit.min = 0;   // a sitting from the day of the backup is long over
+    if(isObj(s.profile) && s.profile.portrait && !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.profile.portrait)) s.profile.portrait = ''; }   // a portrait is a picture in the save, never an address
   for(const k of ['tasks','skills','conditionDefs']) if(s[k]) s[k] = Array.isArray(s[k]) ? s[k].filter(x=>isObj(x) && x.id) : undefined;
   if(s.tasks) s.tasks = s.tasks.filter(t=>t.type!=='tiers' || (Array.isArray(t.tiers) && t.tiers.length));
   for(const k of ['log','journal','conditions','amounts','pets','petNames','petPets']){ if(s[k] && !isObj(s[k])) delete s[k]; for(const d in s[k]||{}) if(s[k][d] == null) delete s[k][d]; }
@@ -125,8 +127,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg','sit']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg],['sit',newSit]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -138,7 +140,7 @@ function fillGaps(){
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
     if(key==='away') cleanAway(had);
-    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had);
+    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had); if(key==='sit') cleanSit(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }

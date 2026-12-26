@@ -3,7 +3,7 @@
 // day's medal progress, the sky follows the clock, and the weather follows the season.
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
 // A picture rests only when nothing of it can be seen: behind the book of the year, or a pop-up that hides all of it. What still shows beside a pop-up keeps moving (owner's choice).
-const covered = cv => { if(document.querySelector('.yearbook')) return true; const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
+const covered = cv => { if(document.querySelector('.yearbook')) return true; const f = document.querySelector('.sitby'); if(f) return !f.contains(cv); const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
 // The next picture of a moving scene. Waiting with a timer lets the phone rest in between, instead of asking at every refresh of the screen.
 const nextPicture = (loop, fps) => setTimeout(()=>requestAnimationFrame(loop), 1000/fps-4);
 const Camp = (()=>{
@@ -30,6 +30,9 @@ const Camp = (()=>{
   const SIGN = ['.ooooooo.','oyyyyyyyo','ogggkgggo','ogggkgggo','ogggkgggo','ogggggggo','odddkdddo','.ooodooo.','...odo...','....o....'], SIGNC = { o:'#100a08', y:'#ffe9a0', g:'#f2b63c', d:'#c9862a', k:'#3a1a10' };
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
   let H = 158, HOR = 94;   // the picture's height and where the ground starts. picture() paints those of other screens 132 high.
+  // Sitting by the fire (48-sit) the camp fills the whole screen: sit is what 48-sit asks for (see SITTING there), up how many art pixels of sky lie above the picture. More ground lies below it, for the buttons.
+  // There it is always night, the fire always burns, you sit beside it, and neither the boss nor any sign is in sight.
+  let sit = null, up = 0; const skyCv = document.createElement('canvas'), burns = () => R.camp.lit || !!sit;
   const down = y => Math.round(94+(y-80)*62/52);   // decorations are placed in the numbers of a camp 132 high
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
   document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
@@ -45,7 +48,7 @@ const Camp = (()=>{
   let missed = [], pausing = 0, turn = 0; const make = (have, f) => { if(!have || STILL.matches) return f(); missed.push(f); return have; };
   function pause(){ pausing = 0; const end = performance.now()+6; while(missed.length){ missed.splice(turn++%missed.length, 1)[0](); if(performance.now()>=end) break; } }   // the list may be empty by now: the scene starts a new one when it is set up again
   // It comes up softly at dusk: power() starts at nothing, and soft() is how far it has taken the place of the evening look (0 to 1).
-  let unlit = false; const lit = () => !unlit && dark>.2 && R.camp.lit, soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
+  let unlit = false; const lit = () => !unlit && dark>.2 && burns(), soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
   function claim(B, x, y){
     if(!B.turn){ const lo = {}, hi = {}; for(const [dx,dy] of B.px){ lo[dy] = Math.min(dx, lo[dy]==null ? 99 : lo[dy]); hi[dy] = Math.max(dx, hi[dy]==null ? -99 : hi[dy]); } B.turn = B.px.map(([dx,dy])=>hi[dy]>lo[dy] ? Math.round(((dx-lo[dy])/(hi[dy]-lo[dy])*2-1)*90) : 0); }
     B.px.forEach(([dx,dy],i)=>{ const X = x+dx, Y = y+dy; if(X>=0 && X<W && Y>=0 && Y<H){ owner[Y*W+X] = y; turned[Y*W+X] = B.turn[i]; } }); if(Math.abs(x-ax('fire'))>6) footOf(B, x, y); }
@@ -130,8 +133,8 @@ const Camp = (()=>{
   // Who is here and what stands where is only looked up when something was worked out anew (R), the page was drawn (paint) or five minutes have passed.
   let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
   function paintBackdrop(){
-    const now = new Date(), h = awayAt(R.today) ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
+    const now = new Date(), h = awayAt(R.today) || sit ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
     bgKey = time;
     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
     bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
@@ -152,7 +155,14 @@ const Camp = (()=>{
     [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
     place(true);
     stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
+    if(up) skyAbove(R2, q=>paintLand(q, q, W, campAt(), theme, h, now.getMonth()));
   }
+
+  // The sky goes on above the picture, a little darker towards the top. In the cave it is the rock overhead. place: paints the land once more, for whatever reaches up here, such as the crowns of the old trees.
+  function skyAbove(rnd, place){
+    skyCv.width = W; skyCv.height = up; const q = skyCv.getContext('2d'), cave = land && land.inside, low = cave ? [58,55,97] : light.top, high = mix(low, [4,5,16], cave ? .86 : .5), C = Array.from({ length:8 }, (_,i)=>css(mix(low, high, i/7)));
+    for(let y=0;y<up;y++) for(let x=0;x<W;x++){ const v = (up-1-y)/Math.max(up,150); q.fillStyle = C[Scenery.step(cave ? v*1.1+.08+Math.sin(x*.05+Math.sin(y*.045)*2.4)*.05+Math.sin(y*.13+Math.sin(x*.03)*3)*.05 : v, 8, x, y, .8)]; q.fillRect(x,y,1,1); }
+    q.translate(0, up); place(q); for(let n=Math.round(W*up/380);n>0;n--) stars.push([Math.floor(rnd()*W), -1-Math.floor(rnd()*up), rnd()*6.28, rnd()<.06]); }
 
   // Which frame of movement m shows: i, or the one before until i has been made. f: makes it.
   const ready = (m, i, f) => { if(m.was==null) i = 0; if(!m.frames[i]) make(m.was!=null, ()=>f(i)); return m.was = m.frames[i] ? i : m.was; };
@@ -174,12 +184,12 @@ const Camp = (()=>{
   // You, across the fire from your companion, looking into it. Whatever you forged is on you, so no stand is needed.
   let you = null, youKey = '';
   // While you are away nobody stands there: your hero is in the tent.
-  function loadYou(){ if(awayAt(R.today)){ you = null; youKey = ''; return; } const m = heroNow('rest<'), key = m+Math.round(dark*20); if(key===youKey) return; youKey = key; you = { m, frames:[], maxY:modelFrame(m, 0).maxY, ms:MODELS[m].ms, lit:Light.body(m, {}, HERO.N) }; }
+  function loadYou(){ if(awayAt(R.today) && !sit){ you = null; youKey = ''; return; } const m = heroNow(sit ? SIT.pose() : 'rest<'), key = m+Math.round(dark*20); if(key===youKey) return; youKey = key; you = { m, frames:[], maxY:modelFrame(m, 0).maxY, ms:MODELS[m].ms, lit:Light.body(m, {}, HERO.N) }; }
   const youFrame = i => you.frames[i] = you.frames[i] || partsOf(you.m, {}, i, -1);
 
   // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
   function loadBoss(){
-    const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
+    const X = R.boss, key = X.def && !X.dead && !sit ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
     const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, move:bossMove(X.def.id), minY:Math.min(...modelFrame(model, 0, BN).out.map(p=>p[1])), frames:[], lit:Light.body(model, {}, BN) };
   }
   function bossStep(i){
@@ -206,7 +216,7 @@ const Camp = (()=>{
   }
 
   function stepFire(){
-    const lit = R.camp.lit, fl = campLv('fire'), up = performance.now()-flareAt<520 ? .45 : 0, tall = lit ? 9+fl*.8+(ratio+up)*(26-fl*.6) : 3, wide = lit ? 3+fl*.15+Math.min(1.1,ratio+up)*3.4 : 1.5, mid = (FW-1)/2;
+    const lit = burns(), fl = campLv('fire'), up = performance.now()-flareAt<520 ? .45 : 0, tall = lit ? 9+fl*.8+(ratio+up)*(26-fl*.6) : 3, wide = lit ? 3+fl*.15+Math.min(1.1,ratio+up)*3.4 : 1.5, mid = (FW-1)/2;
     for(let x=0;x<FW;x++) heat[(FH-1)*FW+x] = Math.abs(x-mid)<=wide ? 36 : 0;
     for(let y=0;y<FH-1;y++) for(let x=0;x<FW;x++){
       const from = heat[(y+1)*FW + Math.max(0,Math.min(FW-1, x+Math.floor(Math.random()*3)-1))], edge = Math.abs(x-mid)/(wide+1);
@@ -220,15 +230,15 @@ const Camp = (()=>{
     if(!W) return; missed = []; if(!same()){ paintBackdrop(); loadPet(); loadYou(); loadBoss(); } freshLight();
     const s = t/1000, fx = ax('fire'), fy = ay('fire'), moving = !STILL.matches, tick = t-fireAt >= 1000/12-4;   // flames keep their crisp 12 steps a second
     if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); fireLv = moving ? Math.max(0,Math.min(3,Math.round(1.5+1.15*Math.sin(s*1.9)+.7*Math.sin(s*4.7+1)+(gust-.5)*1.5))) : 2; const fl = t-flareAt; if(moving && fl<900) fireLv = fl<520 ? 4 : 3; }
-    g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
-    const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p)); spot(x,y,land && land.inside ? '#8ff7e0' : '#fff',a); if(big && a>.6){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
+    g.imageSmoothingEnabled = false; g.setTransform(1,0,0,1,0,up); if(up) g.drawImage(skyCv,0,-up); g.drawImage(farCv,0,0);
+    const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p))*(sit ? .55 : 1); spot(x,y,land && land.inside ? '#8ff7e0' : '#fff',a); if(big && a>(sit ? .33 : .6)){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
     const open = !(land && land.inside); if(open && sa>.3 && moving) Scenery.fallingStar(g, W, s);
     // the constellation you are filling, above the hills at night
-    if(sa){ const S = R.sky, p = S.cur && S.cur.lit ? S.cur : [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur; if(p){
+    if(sa && !sit){ const S = R.sky, p = S.cur && S.cur.lit ? S.cur : [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur; if(p){
       const full = p.lit===p.n, P = starPoints(p.id).map(([x,y])=>[Math.round(W*.3+x*.58), Math.round(y*.58)+22]);
       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
-    if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(lit() ? firelit(fireLv) : bg,0,0); drawMovers(t, moving);
+    if(sit) sit.stars(g, W, up, s); if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(lit() ? firelit(fireLv) : bg,0,0); drawMovers(t, moving);
     // what you just tapped stretches and shines for a moment, with its light and its flag
     let lift = 0; if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ lift = Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4); g.globalAlpha = q>.6 ? .5 : 1; const { c, top, foot } = poked; g.drawImage(c, 0, top, W, foot-top, 0, top-lift, W, foot-top+lift); g.drawImage(c, 0, foot, W, H-foot, 0, foot, W, H-foot); g.globalAlpha = 1; } }
     pole.forEach(([x,y,col,id],i)=>Scenery.flag(g, x, y-(poked && poked.id===id ? lift : 0), moving?s+i*1.7:0, col, 8));
@@ -237,10 +247,10 @@ const Camp = (()=>{
     const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; { const k = lit() ? 1-soft() : 1; if(k) [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow*k)); }
     // torches, flames, and the pit around them
     for(const [x,y] of pit.back.torch){ const f = (gust*7+x)%1<.5 ? 1 : 0; g.fillStyle = '#ec6a22'; g.fillRect(fx+x-1,fy+y-1,3,2); g.fillStyle = '#f7a531'; g.fillRect(fx+x-f,fy+y-2,2,2); g.fillStyle = '#ffe9a0'; g.fillRect(fx+x,fy+y-3-f,1,3); }
-    if(moving && R.camp.lit) Scenery.smoke(g, fx, fy-12-ratio*13, s+3, 7, 34, .34, dark);
+    if(moving && burns()) Scenery.smoke(g, fx, fy-12-ratio*13, s+3, 7, 34, .34, dark);
     if(moving){ if(tick) stepFire(); } else for(let i=0;i<30;i++) stepFire();
     if(tick || !moving) paintFire(); g.drawImage(fireCv, fx-(FW-1)/2, fy-1-pit.hi-FH);
-    g.drawImage(pitCv,fx-24,fy-30); if(moving && R.camp.lit && pit.pot.px.length) Scenery.smoke(g, fx, fy-21, s+1, 4, 14, .3, dark); g.drawImage(potCv,fx-24,fy-30);
+    g.drawImage(pitCv,fx-24,fy-30); if(moving && burns() && pit.pot.px.length) Scenery.smoke(g, fx, fy-21, s+1, 4, 14, .3, dark); g.drawImage(potCv,fx-24,fy-30);
     // companion
     if(pet){
       // It moves in its own way when it is glad (27-movement), sleeps at night, and stretches when you first look in the morning.
@@ -272,7 +282,7 @@ const Camp = (()=>{
       g.drawImage(roundLit('nest', nestC, ex-12, ey-9),ex-12,ey-9);
     }
     drawChests(t, s, moving);
-    if(R.camp.lit) Scenery.firelight(g, fx, fy-4, (.1+.5*dark)*(.5+.5*ratio)*(lit() ? 1-.5*soft() : 1)*flick);
+    if(burns()) Scenery.firelight(g, fx, fy-4, (.1+.5*dark)*(.5+.5*ratio)*(lit() ? 1-.5*soft() : 1)*flick);
     // a sign over whatever has something waiting
     signs.forEach((q,i)=>{ if(q.id==='chest'){ const n = chestN(); if(!n || moving && t-dropAt<FALL) return; q.x = ax('chest')+(n>1 ? 10 : 0); q.y = ay('chest')-(n>2 ? 44 : 30); } const y = q.y+(moving ? Math.round(Math.sin(s*3.2+i*1.3)) : 0); g.drawImage(signC, Math.round(q.x-4), Math.round(y)); });
     if(!moving) return;
@@ -282,22 +292,23 @@ const Camp = (()=>{
     parts = parts.filter(p=>(p.life -= 1/FPS)>0);
     for(const p of parts){ p.x += p.vx/FPS; p.y += p.vy/FPS; if(p.heart){ g.globalAlpha = Math.min(1,p.life*2); g.fillStyle = p.c; HEART.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch==='x') g.fillRect(Math.round(p.x)+i,Math.round(p.y)+j,1,1); })); g.globalAlpha = 1; } else spot(p.x,p.y,p.c,p.life); }
     // season
+    const many = n => Math.round(n*(H+up)/H);   // as thick in a tall sky as in a low one
     if(theme==='caps' || theme==='cinder'){   // glowing spores, or ash rising from the volcano
-      while(drift.length < 14) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = 14;
-      for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*(theme==='caps'?.2:.45)*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
+      const n14 = many(14); while(drift.length < n14) drift.push({ x:Math.random()*W, y:Math.random()*(H+up)-up, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = n14;
+      for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*(theme==='caps'?.2:.45)*PACE; if(d.y<-up){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
       return; }
     const air = land && land.drift; if(air==='none'){ drift.length = 0; return; }
     if(Array.isArray(air)){   // glowing motes, sand on the wind, or rain
-      const many = air[2]==='rain' ? 26 : 16;
-      while(drift.length < many) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = many;
-      for(const d of drift){ if(air[2]==='rain'){ d.y += (4+d.v*3)*PACE; d.x -= PACE; if(d.y>H){ d.y = -4; d.x = Math.random()*(W+20); } for(let i=0;i<4;i++) spot(d.x-Math.floor(i/3),d.y+i,air[i&1],.4); continue; } const wind = air[2]==='wind'; if(wind){ d.x += d.v*1.5*PACE; d.y += Math.sin(s*1.1+d.p)*.2*PACE; if(d.x>W){ d.x = -1; d.y = HOR-24+Math.random()*(H-HOR+20); } } else { d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*.2*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } } const a = wind ? .4 : .25+.65*Math.abs(Math.sin(s*1.5+d.p)); spot(d.x,d.y,air[d.v>.85?0:1],a); if(wind) spot(d.x-1,d.y,air[1],a*.6); }
+      const n = many(air[2]==='rain' ? 26 : 16);
+      while(drift.length < n) drift.push({ x:Math.random()*W, y:Math.random()*(H+up)-up, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = n;
+      for(const d of drift){ if(air[2]==='rain'){ d.y += (4+d.v*3)*PACE; d.x -= PACE; if(d.y>H){ d.y = -4-up; d.x = Math.random()*(W+20); } for(let i=0;i<4;i++) spot(d.x-Math.floor(i/3),d.y+i,air[i&1],.4); continue; } const wind = air[2]==='wind'; if(wind){ d.x += d.v*1.5*PACE; d.y += Math.sin(s*1.1+d.p)*.2*PACE; if(d.x>W){ d.x = -1; d.y = HOR-24+Math.random()*(H-HOR+20); } } else { d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*.2*PACE; if(d.y<-up){ d.y = H; d.x = Math.random()*W; } } const a = wind ? .4 : .25+.65*Math.abs(Math.sin(s*1.5+d.p)); spot(d.x,d.y,air[d.v>.85?0:1],a); if(wind) spot(d.x-1,d.y,air[1],a*.6); }
       return; }
     const season = air==='snow' ? 'winter' : seasonNow();
-    const want = season==='winter' ? 30 : season==='summer' ? (dark>.4 ? 9 : 0) : 9;
-    while(drift.length < want) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = Math.min(drift.length,want);
+    const want = season==='summer' ? (dark>.4 ? 9 : 0) : many(season==='winter' ? 30 : 9);
+    while(drift.length < want) drift.push({ x:Math.random()*W, y:Math.random()*(H+up)-up, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = Math.min(drift.length,want);
     for(const d of drift){
       if(season==='summer'){ d.x += Math.sin(s*.7+d.p)*.35*PACE; d.y += Math.cos(s*.9+d.p*2)*.25*PACE; spot(d.x,HOR-14+(d.y%60),'#e8f58a',.2+.8*Math.sin(s*2+d.p)); continue; }
-      d.y += d.v*(season==='winter'?.75:.6)*PACE; d.x += (Math.sin(s*.9+d.p)*.35-.1)*PACE; if(d.y>H){ d.y = -1; d.x = Math.random()*W; } if(d.x<0) d.x += W; if(d.x>W) d.x -= W;
+      d.y += d.v*(season==='winter'?.75:.6)*PACE; d.x += (Math.sin(s*.9+d.p)*.35-.1)*PACE; if(d.y>H){ d.y = -1-up; d.x = Math.random()*W; } if(d.x<0) d.x += W; if(d.x>W) d.x -= W;
       spot(d.x,d.y, season==='winter' ? '#fff' : season==='spring' ? '#f4b8cc' : '#d9813a', season==='winter' ? .35+d.v*.45 : .9); }
   }
   // Chests from feats of strength: up to three are piled on the open ground, glowing. A new one falls from the sky and lands with a thump.
@@ -320,10 +331,11 @@ const Camp = (()=>{
   const drawNow = () => { if(due){ due = false; paint(); } }, withCamp = f => (...a) => { drawNow(); return f(...a); };
   function mount(){ if(!opening) return due ? drawNow() : paint(); due = true; requestAnimationFrame(()=>setTimeout(drawNow, 0)); setTimeout(drawNow, 300); }   // no picture comes round while the app is hidden, hence the second one
   function paint(){
-    const slot = $('#campslot'); if(!slot) return; if(cv.parentNode!==slot) slot.appendChild(cv);
-    const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
-    const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
-    paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; if(id==='town') return land && { id, x:Math.round(W*.46), y:HOR-15 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
+    const slot = sit ? sit.el : $('#campslot'), z = sit ? sit.zoom(slot.clientWidth, slot.clientHeight) : Z; if(!slot) return; if(cv.parentNode!==slot) slot.prepend(cv);
+    H = sit ? 158+Math.round(sit.below(slot.clientWidth, slot.clientHeight)/z) : 158; up = sit ? Math.max(0, Math.ceil(slot.clientHeight/z)-H) : 0;
+    const w = Math.max(120, Math.ceil(slot.clientWidth/z)), size = w+'|'+(H+up)+'|'+z; if(cv.dataset.size!==size){ cv.dataset.size = size; W = w; cv.width = W; cv.height = H+up; cv.style.width = W*z+'px'; cv.style.height = sit ? (H+up)*z+'px' : ''; bgKey = ''; drift = []; litKey = ''; }
+    const d = R.days[viewDate]; ratio = Math.max(sit ? .4 : 0, d ? Math.min(1,d.ratio) : 0);
+    paintBackdrop(); loadBoss(); placeTag(); signs = (sit ? [] : campSigns()).map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; if(id==='town') return land && { id, x:Math.round(W*.46), y:HOR-15 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
     seen = true; seenR = null; draw(performance.now()); morning(); start();
   }
   // light(): real light on or off, for the tests that compare the two. photo(): a still of the camp for the Decorate screen.
@@ -339,7 +351,7 @@ const Camp = (()=>{
   function damage(at, n, cls, col){
     if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num '+cls; if(col) el.style.color = col; el.setAttribute('aria-hidden','true'); el.textContent = (cls==='crit' ? 'Critical! −' : '−')+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
   // The first look of the day, until noon: it stretches.
-  function morning(){ const h = new Date().getHours(); if(STILL.matches || !pet || h<BEDTIME.to || h>=12 || state.look.woke===R.today) return; state.look.woke = R.today; storeQuietly(); hopKind = 'stretch'; hopBig = 1; hopAt = performance.now()+900; }
+  function morning(){ const h = new Date().getHours(); if(sit || STILL.matches || !pet || h<BEDTIME.to || h>=12 || state.look.woke===R.today) return; state.look.woke = R.today; storeQuietly(); hopKind = 'stretch'; hopBig = 1; hopAt = performance.now()+900; }
   const eggX = () => ax('egg');
   // What a tap landed on: the nearest thing you can use, within a finger's width. Decorations never count, so they can't get in the way.
   function whatAt(e){
@@ -356,6 +368,8 @@ const Camp = (()=>{
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
-  return { SIGN, SIGNC, resting:()=>dozing, mount, view:picture, light:on=>{ unlit = !on; bgKey = ''; }, ...Object.fromEntries(Object.entries({ cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop }).map(([k,f])=>[k, withCamp(f)])) };
+  // on: SITTING (48-sit), or nothing to go back to its place on the Quests page.
+  function sitBy(on){ sit = on || null; drift = []; parts = []; poked = null; bgKey = ''; if(!sit){ cv.remove(); up = 0; H = 158; } paint(); }
+  return { sitBy, SIGN, SIGNC, resting:()=>dozing, mount, view:picture, light:on=>{ unlit = !on; bgKey = ''; }, ...Object.fromEntries(Object.entries({ cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop }).map(([k,f])=>[k, withCamp(f)])) };
 })();
 
