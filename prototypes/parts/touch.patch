@@ -1,0 +1,229 @@
+diff --git a/src/app/08-touch.css b/src/app/08-touch.css
+new file mode 100644
+index 0000000..d8e5c65
+--- /dev/null
++++ b/src/app/08-touch.css
+@@ -0,0 +1,5 @@
++
++/* ---- Under the thumb: pulling a pop-up down (61-pull-down) and swiping between days (48-swipe-days) ---- */
++.backdrop{transition:background-color .2s}.backdrop.held{transition:none}
++@media (max-width:1023px){.sheet:where(:not(.welcome)){background:linear-gradient(var(--line-hi) 0 0) 50% 7px/40px 4px no-repeat,linear-gradient(180deg,#221b18,#151110)}.held>.sheet{background-image:linear-gradient(var(--gold) 0 0),linear-gradient(180deg,#221b18,#151110)}}
++#app{overflow-x:clip}.daylists{position:relative;display:flex;flex-direction:column;gap:18px}.daylists.beside{position:absolute;top:0;width:100%}
+diff --git a/src/app/25-bounty.js b/src/app/25-bounty.js
+index 212d13b..06afce9 100644
+--- a/src/app/25-bounty.js
++++ b/src/app/25-bounty.js
+@@ -25,7 +25,7 @@ function bountyNow(){
+ const canChoose = id => { const c = bountyNow(); return !!c && c.board.includes(id); };
+ function chooseBoss(id){
+   const c = bountyNow(); if(!c || !canChoose(id)) return; const b = bossById(id); closeSheet();
+-  mutate(()=>{ if(c.next) state.boss.next.id = id; else { const w = state.boss.weeks[R.boss.wk]; w.id = id; w.sure = true; } });
++  mutate(()=>{ if(c.next) state.boss.next.id = id; else { const w = state.boss.weeks[R.boss.wk]; w.id = id; w.sure = true; state.boss.seen = R.boss.wk; } });   // seen: the notice below says who comes, bossNews() needn't
+   sfx('medal'); toast(c.next ? 'Bounty taken' : `${b.name} approaches`, c.next ? `${b.name} comes to your camp ${whenDay(R.boss.nextDay)}.` : 'Your first quest is your first hit.', 'skull');
+ }
+ function posterHTML(id, c){
+diff --git a/src/app/28-stars.js b/src/app/28-stars.js
+index 2238106..752cfc4 100644
+--- a/src/app/28-stars.js
++++ b/src/app/28-stars.js
+@@ -68,9 +68,9 @@ function skyCheer(before){
+   if(fin){ const c = skyById(fin.id); showCelebration({ kind:'gold', kicker:'Constellation complete', art:skyArt(c.id, c.n, 190), what:c.name, more:[c.gift, 'Its gift begins tomorrow.'] }); }
+   else if(R.sky.cur) toast('A star is lit', `${skyById(R.sky.cur.id).name}: ${R.sky.cur.lit} of ${R.sky.cur.n}`, 'star');
+ }
+-// The first time the map is there, show what past gold days already lit.
++// The first time the map is there, show what past gold days already lit. Who began with the map has nothing to catch up on.
+ function skyNews(){
+-  if(DEMO || state.sky.seen || $('#sheet') || celebOpen) return; state.sky.seen = R.today; storeQuietly(); if(!R.sky.lit) return;
++  if(DEMO || state.sky.seen || $('#sheet') || celebOpen) return; state.sky.seen = R.today; storeQuietly(); if(!R.sky.lit || state.sky.from===state.created) return;
+   const S = R.sky, p = [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur, n = S.lit;
+   openSheet(`<div class="label" style="color:var(--gold)">New</div><h2>The stars were counting</h2><div class="skymap solo">${skyArt(p.id, p.lit, 190)}</div>
+     <p style="margin:0">Every gold day lights a star above your camp, and the ones you already earned count. You have <b>${fmt(n)}</b> star${n===1?'':'s'}${S.n ? ` and <b>${S.n}</b> finished constellation${S.n===1?'':'s'}` : ''}.</p>
+diff --git a/src/app/40-quests-page.js b/src/app/40-quests-page.js
+index b746807..7d95125 100644
+--- a/src/app/40-quests-page.js
++++ b/src/app/40-quests-page.js
+@@ -86,8 +86,6 @@ function viewToday(){
+   const slotN = Object.keys(slots).length, doneN = Object.values(slots).filter(Boolean).length;
+   const rows = dailyHTML(tasks, k, t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]}));
+   return `
+-  ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
+-  ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
+   ${DEMO ? `<div class="banner"><span>You’re viewing <b>sample progress</b>.</span><button class="linkbtn" data-act="reset-ask">Start fresh</button></div>` : ''}
+   <section class="frame gold hero camp ${d.medal ? 'm-'+d.medal : ''}"><div class="in">
+     ${topbarHTML(true)}
+@@ -100,6 +98,9 @@ function viewToday(){
+       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
+     </div>
+   </div></section>
++  <div class="daylists">
++  ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
++  ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
+   ${isToday ? awayHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
+   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? `${slotN ? ' \u00b7 ' : ''}<b>+${fmt(d.xp)} XP</b>` : ''}</span>${orderBtn(tasks.length+resting.length)}${rows||resting.length ? plusHTML('daily') : ''}</div>
+   ${rows ? rows : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
+@@ -109,8 +110,8 @@ function viewToday(){
+   ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, supplies and loyalty, but don\u2019t count toward day medals.</p>`}
+   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
+   ${sidesHTML(sides, k, d) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
+-  ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
+-    <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
++  ${sidesDone.length ? `<details class="sidedone" data-g="side-done" ${openGroups.has('side-done')?'open':''}><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
++    <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}</div>`;
+ }
+ // Weekly quests, ready to tick. One that has reached its number for the week folds away, but never on the day you tick it.
+ function weeklyHTML(list, count, k, d){
+diff --git a/src/app/48-swipe-days.js b/src/app/48-swipe-days.js
+new file mode 100644
+index 0000000..c5f355f
+--- /dev/null
++++ b/src/app/48-swipe-days.js
+@@ -0,0 +1,26 @@
++/* ============ Swipe between days ============ */
++// On a phone the lists of the Quests page follow a finger that moves clearly sideways, with the day before or after beside them. The camp stays where it is.
++const SWIPE = { slop:10, far:.3, flick:.4, gap:32 };
++// Another day. The page keeps its place, also when that day has less to show than you had scrolled.
++function goDay(n){
++  const k = addDays(viewDate, n), y = scrollY; if(k>R.today) return; viewDate = k; render();
++  if(scrollY<y){ const m = $('#app main'); m.style.minHeight = m.offsetHeight+y-scrollY+'px'; scrollTo(0, y); }
++}
++function dayLists(k){ const was = viewDate, n = lastEmbers, box = document.createElement('template'); viewDate = k; try{ box.innerHTML = viewToday(); }finally{ viewDate = was; lastEmbers = n; } return box.content.querySelector('.daylists'); }
++function swipeDays(){
++  const el = $('.daylists'); let s = null; if(!el || DESK.matches) return;
++  const put = (x, into, n) => { x.classList.add('beside'); x.inert = true; x.style.cssText = `${n<0 ? 'right' : 'left'}:calc(100% + ${SWIPE.gap}px)`; into.append(x); };
++  const back = () => { const { d, n, next } = s; s = null; glide(el, `translateX(${-d*n}px)`, '', ()=>next && next.remove()); };
++  const start = e => { if(s && s.on) back(); s = null; const t = e.touches[0]; if(e.touches.length>1 || $('#sheet') || t.clientX<22 || t.clientX>innerWidth-22) return;   // the edges of the screen belong to the phone
++    for(let x = e.target; x && x!==document.body; x = x.parentNode) if(x.scrollWidth>x.clientWidth+1 && /auto|scroll/.test(getComputedStyle(x).overflowX)) return;
++    s = { x:t.clientX, y:t.clientY, d:0, on:false, was:[[e.timeStamp, t.clientX]] }; };
++  const move = e => { if(!s) return; const t = e.touches[0], dx = t.clientX-s.x, dy = t.clientY-s.y;
++    if(!s.on){ if(Math.hypot(dx, dy)<SWIPE.slop) return; if(Math.abs(dx)<Math.abs(dy)*1.5){ s = null; return; }
++      const n = dx<0 ? 1 : -1, k = addDays(viewDate, n); s.on = true; s.n = n; s.x = t.clientX; if(k<=R.today) put(s.next = dayLists(k), el, n); }
++    if(e.cancelable) e.preventDefault(); const d = Math.max(0, (s.x-t.clientX)*s.n); s.d = s.next ? d : 40*(1-Math.exp(-d/120));   // tomorrow can't be opened: it only gives a little
++    s.was.push([e.timeStamp, t.clientX]); if(s.was.length>6) s.was.shift(); el.style.transform = `translateX(${-s.d*s.n}px)`; };
++  const end = e => { if(!s || !s.on){ s = null; return; } if(e.cancelable) e.preventDefault();   // a swipe that began on a button is not a tap
++    const { d, n, next } = s, [far, v] = paceOf(s.was, e.timeStamp), w = el.offsetWidth, go = next && el.isConnected && e.type==='touchend' && (d>w*SWIPE.far && v*n<.2 || -far*n>24 && -v*n>SWIPE.flick); if(!go) return back();
++    s = null; next.remove(); goDay(n); const now = $('.daylists'); put(el, now, -n); glide(now, `translateX(${n*(w+SWIPE.gap-d)}px)`, '', ()=>el.remove()); };   // the new day is there at once, and comes in from where it was
++  for(const x of [el, $('.daybar')]){ x.addEventListener('touchstart', start, { passive:true }); x.addEventListener('touchmove', move, { passive:false }); x.addEventListener('touchend', end); x.addEventListener('touchcancel', end); }
++}
+diff --git a/src/app/50-render.js b/src/app/50-render.js
+index a4d54db..036b7ec 100644
+--- a/src/app/50-render.js
++++ b/src/app/50-render.js
+@@ -42,11 +42,11 @@ function render(){
+   $('#app').innerHTML = `${cornersHTML()}<main class="wrap ${fresh?'enter':''}">${html}</main>`;
+   Hearth.sync(); deskLayout();
+   renderTabs(); settleBars(); fitNames(); justDone = '';
+-  campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
++  campSync(); if(view==='today'){ tidyCamp(); swipeDays(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
+   const mc = $('#mycard'); if(mc) mc.addEventListener('toggle', ()=>{ myCardOpen = mc.open; });
+   const tm = $('#tome'); if(tm) tm.addEventListener('toggle', ()=>{ tomeOpen = tm.open; });
+   document.querySelectorAll('.tskill').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) tomeSkills.add(d.dataset.sid); else tomeSkills.delete(d.dataset.sid); }));
+-  document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
++  document.querySelectorAll('details[data-g]').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
+   if(view==='hero') mountHeroPet(); restSigns();
+ }
+ 
+diff --git a/src/app/59-war-table.js b/src/app/59-war-table.js
+index a8cc4e6..ecc2850 100644
+--- a/src/app/59-war-table.js
++++ b/src/app/59-war-table.js
+@@ -111,7 +111,7 @@ function trailSheet(){
+       const pic = info.querySelector('#stopview'), go = info.querySelector('#f-go'), back = info.querySelector('#f-back'); if(pic) stopScene(pic, id);
+       if(back) back.onclick = ()=>{ if(busy) return; busy = true; shut(()=>{ turnBack(); toast('Back at camp', `${stopById(T.at).name} is just as you left it.`, 'home'); }); };
+       const plan = info.querySelector('#f-plan'), un = info.querySelector('#f-unplan'); if(plan) plan.onclick = ()=>{ sfx('medal'); planTrip(id); pick(id); }; if(un) un.onclick = ()=>{ sfx('tap'); planTrip(''); pick(id); };
+-      if(go) go.onclick = ()=>{ if(busy) return; busy = true; const from = T.at, way = WAR.road(routeTo(from, id)); info.innerHTML = `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">Breaking camp</small><h2>To ${inText(id)}</h2></div>`; root.scrollTop = 0; sfx('level');
++      if(go) go.onclick = ()=>{ if(busy) return; busy = true; root.dataset.busy = 1; const from = T.at, way = WAR.road(routeTo(from, id)); info.innerHTML = `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">Breaking camp</small><h2>To ${inText(id)}</h2></div>`; root.scrollTop = 0; sfx('level');
+         const done = ()=>{ if(root.isConnected) shut(leave); }, leave = ()=>{ if(!setOut(id)) return; view = 'today'; skillView = null; viewDate = R.today; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); toast('On the road', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); };
+         if(still) return done(); breakCamp(info.querySelector('#stopview'), from, s=>{ gone = { path:way, q:Math.min(.12, Math.max(0,s-2.6)*.06) }; }, done); }; };
+     root.querySelectorAll('[data-stop]').forEach(x=>x.onclick = ()=>{ sfx('tap'); pick(x.dataset.stop); }); root.querySelector('#f-cancel').onclick = root.querySelector('#f-x').onclick = ()=>{ if(!busy) shut(); }; pick(mapPick); }); }
+diff --git a/src/app/61-pull-down.js b/src/app/61-pull-down.js
+new file mode 100644
+index 0000000..04f3894
+--- /dev/null
++++ b/src/app/61-pull-down.js
+@@ -0,0 +1,27 @@
++/* ============ Pull a pop-up down to close it ============ */
++// It follows the finger and the page behind it gets lighter. Past a third of its height, or with a flick, it slides away; otherwise it springs back.
++// A pull starts on the handle, or anywhere while what is under the finger stands at its top, so lists scroll as before. With typed text that isn't kept yet, or while a scene plays that must not be cut short (data-busy), it only gives a little.
++const PULL = { slop:8, far:1/3, flick:.5, grip:28 };
++function pullDown(bd, out){
++  const sh = bd.firstChild; let s = null;
++  const typed = () => [...sh.querySelectorAll('input, textarea')].some(x=>x.value!==x.defaultValue && !x.matches('[readonly], [type=checkbox], [type=range], [type=file], #f-journal, #f-heroname'));   // the last two keep themselves
++  const back = () => { const y = s.d; s = null; bd.classList.remove('held'); bd.style.backgroundColor = ''; glide(sh, `translateY(${y}px)`, ''); };
++  bd.addEventListener('touchstart', e=>{ if(s && s.on) back(); s = null; const t = e.touches[0], el = e.target; if(e.touches.length>1 || el===bd || el===document.activeElement || el.closest('.grip, select, input[type=range]')) return;
++    if(t.clientY > sh.getBoundingClientRect().top+PULL.grip) for(let x = el; x && x!==bd; x = x.parentNode) if(x.scrollTop>0) return;
++    s = { x:t.clientX, y:t.clientY, d:0, on:false, was:[[e.timeStamp, t.clientY]] }; el.addEventListener('touchend', end); el.addEventListener('touchcancel', end); }, { passive:true });   // on what was touched, which hears it even when it has been drawn anew meanwhile
++  bd.addEventListener('touchmove', e=>{ if(!s) return; const t = e.touches[0], dx = t.clientX-s.x, dy = t.clientY-s.y;
++    if(!s.on){ if(Math.hypot(dx, dy)<PULL.slop) return; if(dy<=Math.abs(dx)){ s = null; return; } s.on = true; s.y = t.clientY; s.h = sh.offsetHeight; s.typed = typed() || sh.dataset.busy; sh.getAnimations().forEach(a=>a.cancel()); bd.classList.add('held'); }
++    if(e.cancelable) e.preventDefault(); const d = Math.max(0, t.clientY-s.y); s.d = s.typed ? 36*(1-Math.exp(-d/110)) : d; s.was.push([e.timeStamp, t.clientY]); if(s.was.length>6) s.was.shift();
++    sh.style.transform = `translateY(${s.d}px)`; bd.style.backgroundColor = `rgba(5,3,2,${.72*Math.max(0, 1-s.d/s.h)})`; }, { passive:false });
++  const end = e => { if(!s || !s.on){ s = null; return; } if(e.cancelable) e.preventDefault();
++    const { d, h } = s, [far, v] = paceOf(s.was, e.timeStamp); if(e.type!=='touchend' || s.typed || !(d>h*PULL.far && v>-.2 || far>24 && v>PULL.flick)) return back();
++    s = null; if(!bd.isConnected) return; if(bd.contains(document.activeElement)) document.activeElement.blur();   // a name still being typed is kept
++    const to = innerHeight-sh.getBoundingClientRect().top+d; bd.classList.remove('held'); bd.style.backgroundColor = 'transparent'; bd.inert = true; bd.removeAttribute('id'); glide(sh, `translateY(${d}px)`, `translateY(${to}px)`, ()=>bd.remove()); if(out!==closeSheet) out(); };   // without its name it is closed for the app at once: what slides away is only its picture
++}
++// How far and how fast the finger went in the last tenth of a second. was: the time and place of its last moves.
++function paceOf(was, now){ const a = was.find(w=>now-w[0]<100), far = a ? was[was.length-1][1]-a[1] : 0; return [far, a ? far/Math.max(1, now-a[0]) : 0]; }
++// Slides something from where the finger left it to where it belongs. With movement switched off it is there at once.
++function glide(el, from, to, then){
++  let done = false; const go = ()=>{ if(!done){ done = true; if(then) then(); } }; el.style.transform = to; if(STILL.matches) return go();
++  el.animate([{ transform:from }, { transform:to || 'none' }], { duration:200, easing:'cubic-bezier(.2,.7,.3,1)' }).onfinish = go; setTimeout(go, 300);   // the timer is for a page that is hidden meanwhile
++}
+diff --git a/src/app/61-sheets.js b/src/app/61-sheets.js
+index 1ff0b37..085e889 100644
+--- a/src/app/61-sheets.js
++++ b/src/app/61-sheets.js
+@@ -18,7 +18,7 @@ function openSheet(html, onMount, { leave, stay, same } = {}){
+   bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
+   bd.addEventListener('click', e=>{ if(e.target===bd && !stay) out(); });
+   const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
+-  holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
++  if(!stay) pullDown(bd, out); holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
+ }
+ function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
+ 
+diff --git a/src/app/80-events.js b/src/app/80-events.js
+index fd95b70..faf1592 100644
+--- a/src/app/80-events.js
++++ b/src/app/80-events.js
+@@ -76,7 +76,7 @@ document.addEventListener('click', e=>{
+   else if(a==='new-cond') condSheet(null);
+   else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
+   else if(a==='step'){ const t = state.tasks.find(x=>x.id===id); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
+-  else if(a==='day'){ const n = addDays(viewDate, +b.dataset.n); if(n<=R.today){ viewDate = n; render(); } }
++  else if(a==='day') goDay(+b.dataset.n);
+   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
+   else if(a==='calday') daySheet(id);
+   else if(a==='calpage'){ calPage = Math.max(0, calPage + (+b.dataset.n)); render(); }
+diff --git a/tests/tests.js b/tests/tests.js
+index c7c491c..1b5c153 100644
+--- a/tests/tests.js
++++ b/tests/tests.js
+@@ -630,6 +630,28 @@ test('The bar of the day shows medals, bright once earned', async () => { const
+ test('The map closes with the X at the top and with the button below', async () => { const a = await app(sample()); for(const b of ['#f-x','#f-cancel']){ a.H.trailSheet(); await wait(80); await a.tap(b); await wait(900); eq(a.q('#sheet'), null, b); } eq(a.errors, []); });
+ test('Constellations use the 16-bit animals, and their stars sit on them', async () => { const a = await app(save([{id:'a'}], {})); for(const c of a.H.SKY){ const F = a.H.modelFrame(c.sprite||c.id, 0), on = new Set(F.out.map(p=>p[0]+','+p[1])); ok(a.H.MODELS[c.sprite||c.id], c.id); ok(a.H.starPoints(c.id).every(p=>on.has(p.join(','))), c.id+': a star beside the animal'); } });
+ 
++/* ---- The app under the thumb ---- */
++// A finger goes down on el, moves through the places of path and lifts, or stays down without an end. slow: it rests before it lifts, so it is no flick. Gives the move events.
++const finger = async (a, el, path, end='touchend', slow=true) => {
++  const send = (type, [x,y]) => { const t = new a.w.Touch({ identifier:1, target:el, clientX:x, clientY:y }), e = new a.w.TouchEvent(type, { touches:/end|cancel/.test(type) ? [] : [t], changedTouches:[t], bubbles:true, cancelable:true }); el.dispatchEvent(e); return e; };
++  send('touchstart', path[0]); await wait(20); const moves = path.slice(1).map(p=>send('touchmove', p)); if(slow) await wait(130); if(end) send(end, path[path.length-1]); return moves; };
++const down = (y, ...by) => [0, ...by].map(n=>[195, y+n]), across = (x, y, ...by) => [0, ...by].map(n=>[x+n, y]), shift = el => Math.round(new DOMMatrix(getComputedStyle(el).transform).f);
++test('A pop-up can be pulled down to close it', async () => { const a = await app(sample()), open = () => a.tap('[data-act=camp]'), sh = () => a.q('#sheet .sheet'); await open(); const h = sh().offsetHeight;
++  const m = await finger(a, sh(), down(400, 10, 90, 110), ''); eq([shift(sh()), m.every(e=>e.defaultPrevented)], [100, true], 'it follows:'); ok(+a.w.getComputedStyle(a.q('#sheet')).backgroundColor.split(',')[3].slice(0,-1) < .7, 'the page behind gets lighter');
++  await finger(a, sh(), down(400, 10, 110)); await wait(350); eq([shift(sh()), a.q('#sheet').className, a.q('#sheet').style.backgroundColor], [0, 'backdrop', ''], 'not far enough, so it springs back:');
++  await finger(a, sh(), down(300, 10, h/3+30)); eq(a.q('#sheet'), null, 'past a third:'); await wait(350); eq(a.d.querySelectorAll('.backdrop').length, 0, 'nothing is left:');
++  await open(); await finger(a, sh(), down(300, 10, 60, 160), 'touchend', false); eq(a.q('#sheet'), null, 'a flick:'); await open(); await finger(a, sh(), down(300, 10, 400), 'touchcancel'); ok(a.q('#sheet'), 'a touch the phone took away closes nothing'); await finger(a, sh(), across(195, 300, 60, 200)); await finger(a, sh(), down(700, -200, 0)); ok(a.q('#sheet'), 'sideways or up'); eq(a.errors, []); });
++test('A list in a pop-up scrolls before the pop-up is pulled', async () => { const a = await app(sample()); await a.tap('[data-act=camp]'); const sh = a.q('#sheet .sheet'), top = sh.getBoundingClientRect().top; sh.style.maxHeight = '400px'; sh.scrollTop = 60; const row = sh.querySelector('button:not(.sheetx)'), y = sh.getBoundingClientRect().top+200;
++  eq([(await finger(a, row, down(y, 20, 300))).some(e=>e.defaultPrevented), shift(sh)], [false, 0], 'scrolled:'); const box = a.d.createElement('div'), long = a.d.createElement('p'); sh.scrollTop = 0; box.style.cssText = 'height:80px;flex:none;overflow:auto'; long.style.height = '400px'; box.append(long); sh.append(box); box.scrollTop = 30; await finger(a, long, down(y, 20, 300)); ok(a.q('#sheet'), 'a list inside it');
++  box.scrollTop = 0; await finger(a, long, down(y, 20, 60), ''); eq(shift(sh), 40, 'that list at its top:'); await finger(a, long, down(y, 1)); await wait(350); sh.scrollTop = 60; ok(top>0 && sh.scrollTop===60, 'it scrolls'); await finger(a, sh, down(sh.getBoundingClientRect().top+10, 20, 300)); eq(a.q('#sheet'), null, 'by the handle, also when it is scrolled:'); eq(a.errors, []); });
++test('A form with typed text can\u2019t be pulled away, and the welcome neither', async () => { const a = await app(save([{id:'a'}], {})), far = () => finger(a, a.q('#sheet .sheet'), down(200, 10, 640)); await custom(a); const name = a.q('#f-tname'); name.value = 'Juggle'; await finger(a, a.q('#sheet .sheet'), down(200, 10, 640), ''); ok(shift(a.q('#sheet .sheet')) <= 36, 'it gives a little'); await far(); await wait(350); eq([a.q('#f-tname').value, shift(a.q('#sheet .sheet'))], ['Juggle', 0]);
++  name.focus(); name.value = ''; await finger(a, name, down(200, 10, 640)); ok(a.q('#sheet'), 'a field that is being typed in'); await far(); eq(a.q('#sheet'), null, 'nothing typed:');
++  await a.tab('hero'); await a.tap('[data-act=edit-hero]'); a.q('#f-heroname').focus(); a.q('#f-heroname').value = 'Ada'; a.q('#f-heroname').addEventListener('blur', e=>e.target.dispatchEvent(new a.w.Event('change', { bubbles:true })), { once:true }); await far(); eq([a.q('#sheet'), saved().profile.name], [null, 'Ada'], 'the name keeps itself:');
++  const b = await app(null); ok(b.q('#sheet .welcome, #sheet.welcome, .sheet.welcome'), 'the welcome'); await finger(b, b.q('#sheet .sheet'), down(200, 10, 640)); eq([!!b.q('#sheet'), shift(b.q('#sheet .sheet'))], [true, 0]); eq([a.errors, b.errors], [[],[]]); });
++test('The screen to drag quests into order keeps still under the finger', async () => { const a = await app(save([{id:'a'},{id:'b'}], {})); a.H.arrangeSheet(); await wait(40); const m = await finger(a, a.q('.grip i'), down(300, 20, 400)); eq([!!a.q('#sheet'), shift(a.q('#sheet .sheet')), m.some(e=>e.defaultPrevented && !a.q('#sheet'))], [true, 0, false]); eq(a.errors, []); });
++test('A pop-up that closes or changes while it is pulled leaves nothing behind', async () => { const a = await app(sample()); await a.tap('[data-act=camp]'); let sh = a.q('#sheet .sheet'), inner = sh.querySelector('h2'); await finger(a, inner, down(300, 10, 500), ''); await a.tap('.sheetx'); eq(a.d.querySelectorAll('.backdrop').length, 0); await a.tap('[data-act=sky]'); await finger(a, inner, down(300, 10, 500)); await wait(350); ok(a.q('#sheet .skymap, #sheet [data-star]'), 'the next one stays');
++  sh = a.q('#sheet .sheet'); await finger(a, sh, down(300, 10, 700)); await a.tap('[data-act=camp]'); await wait(350); ok(a.q('#sheet') && a.d.querySelectorAll('.backdrop').length===1, 'one opened at once after a pull stays too'); sh = a.q('#sheet .sheet'); inner = sh.querySelector('h2'); await finger(a, inner, down(300, 10, 100), ''); inner.remove(); inner.dispatchEvent(new a.w.TouchEvent('touchend', { touches:[], bubbles:true, cancelable:true })); await wait(350); eq([shift(sh), a.q('#sheet').className], [0, 'backdrop'], 'what was touched is gone:'); eq(a.errors, []); });
++
+ (async () => {
+   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
+   if(!PART && PARTS > 1){   // hand the tests out to the frames and add up what comes back

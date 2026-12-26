@@ -40,3 +40,11 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
 - 05:25 All seven parts started.
 - 05:28 Work so far saved:
   - head: 0 saves, last "Work in progress: the hero's face", 22 lines new
+- 05:38 Work so far saved:
+  - head: 2 saves, last "Work in progress: beards, glasses, freckles, scar, earring and a firm face in the strike", 81 lines new
+  - body: 7 saves, last "Work in progress: the hero's shoulders", 69 lines new
+  - creator: 2 saves, last "The creator: everything fits on a phone, drawn between the frames", 168 lines new
+  - fixes: 1 saves, last "Work in progress: a day that is over keeps what the quests were, and floors that hold overnight", 143 lines new
+  - camp: 2 saves, last "Camp: a clear pool of light, up softly from dusk", 92 lines new
+  - fight: 1 saves, last "Work in progress: the party has a place for four, the strike follows the blade, light only for real hits", 139 lines new
+  - touch: 3 saves, last "Work in progress: pulling and swiping, the days keep their place", 91 lines new
