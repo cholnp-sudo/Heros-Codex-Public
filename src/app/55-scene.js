@@ -55,10 +55,13 @@ const Camp = (()=>{
   function firelit(k){
     if(litPics[k]) return litPics[k]; const was = litPics.find(Boolean) || oldPics.find(Boolean); if(made && was) return was; made = true; const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = bg.getContext('2d').getImageData(0,0,W,H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
     const all = feet.concat({ x:ax('you'), y:ay('you')-1, hw:10, h:44 }, pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
-    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const p = y*W+x, a = p*4; if(A[a+3]<120) continue; const foot = owner[p]; let v;
-      if(foot) v = F.side(x, y, turned[p]/100, foot); else if(y<back) v = F.side(x, y, 0, back)*1.15;
-      else { const dx = fx-x, dz = (fy-y)*2.1, g2 = dx*dx+dz*dz, up = h+12; v = (up*up/(g2+up*up))**.55*P/(1+g2/R2); if(g2>60) for(const f of all){ const cx = f.x-x, cz = (f.y-y)*2.1, u = (cx*dx+cz*dz)/g2; if(u<=.03 || u>=.97) continue; const side = Math.abs(cx*dz-cz*dx)/Math.sqrt(g2); if(side<f.hw && h*u<f.h*(1-(side/f.hw)**2*.6)){ v *= .12; break; } } }
-      F.warm(A, a, v, x, y); }
+    // How much reaches the open ground, by distance, and which of it lies in a shadow: from the foot of each thing a wedge runs away from the fire, so only that is looked at.
+    const up = (h+12)**2, reach = [], shadow = new Uint8Array(W*H); for(let d=16;d<W*W+(H*2.1)**2+32;d+=32) reach.push((up/(d+up))**.55*P/(1+d/R2));
+    for(const f of all){ const cx = f.x-fx, cz = (f.y-fy)*2.1, far = Math.hypot(cx,cz); if(far<=f.hw) continue; const half = Math.asin(f.hw/far), mid = Math.atan2(cz,cx);
+      for(let y=back;y<H;y++){ const z = (y-fy)*2.1||.1, m = z>0 ? mid<-1.6 ? mid+6.2832 : mid : mid>1.6 ? mid-6.2832 : mid, lo = Math.max(m-half, z>0 ? .001 : -3.1406), hi = Math.min(m+half, z>0 ? 3.1406 : -.001); if(lo>=hi) continue;
+        const x1 = Math.max(0, Math.ceil(fx+z/Math.tan(z>0 ? hi : lo))), x2 = Math.min(W-1, Math.floor(fx+z/Math.tan(z>0 ? lo : hi))); for(let x=x1;x<=x2;x++){ const dx = x-fx, g2 = dx*dx+z*z, u = (cx*dx+cz*z)/g2; if(g2>60 && u>.03 && u<.97 && h*u<f.h*(1-(cx*z-cz*dx)**2/g2/f.hw**2*.6)) shadow[y*W+x] = 1; } } }
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const p = y*W+x, a = p*4; if(A[a+3]<120) continue; const foot = owner[p];
+      F.warm(A, a, foot ? F.side(x, y, turned[p]/100, foot) : y<back ? F.side(x, y, 0, back)*1.15 : reach[((x-fx)**2+((y-fy)*2.1)**2)>>5]*(shadow[p] ? .12 : 1), x, y); }
     q.putImageData(I,0,0); litPics[k] = c; return c; }
   // When the fire grows or something new throws a shadow, the pictures are painted again, one at a time.
   function freshLight(){ const key = [Math.round(ratio*20), campLv('fire'), !!pet, !!R.egg.hatched, chestN()].join('|'); if(key===litKey) return; litKey = key; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; }
@@ -215,7 +218,7 @@ const Camp = (()=>{
     if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(lit() ? firelit(fireLv) : bg,0,0); drawMovers(t, moving);
     // what you just tapped stretches and shines for a moment, with its light and its flag
     let lift = 0; if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ lift = Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4); g.globalAlpha = q>.6 ? .5 : 1; const { c, top, foot } = poked; g.drawImage(c, 0, top, W, foot-top, 0, top-lift, W, foot-top+lift); g.drawImage(c, 0, foot, W, H-foot, 0, foot, W, H-foot); g.globalAlpha = 1; } }
-    if(!made && lit()) for(let k=0;k<5;k++) if(!litPics[k]){ firelit(k); break; }   // the other strengths are painted in quiet moments, one for each picture
+    if(!made && lit()) for(let k=0;k<4;k++) if(!litPics[k]){ firelit(k); break; }   // the other strengths are painted in quiet moments, one for each picture
     pole.forEach(([x,y,col,id],i)=>Scenery.flag(g, x, y-(poked && poked.id===id ? lift : 0), moving?s+i*1.7:0, col, 8));
     if(stack && moving) Scenery.smoke(g, stack[0], stack[1], s, 6, 30, .5, dark);
     // firelight on the ground
