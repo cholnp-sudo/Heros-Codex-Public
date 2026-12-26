@@ -93,3 +93,8 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - touch: 10 saves, last "The page keeps its place after a tick on a short day; a zoomed page and a pinch are left to the fingers", 111 lines new
 - 11:45 Going on after a pause. All seven parts are joined on this branch (three small clashes solved: viewToday in 40, two lines in 80, the light in 54 where the fight's faster code now sits inside the camp's `work()`). The patches in `prototypes/parts/` are no longer needed. The owner looked at the characters: "The characters look great". Said to go on to the next thing after merging.
   Next: all tests, a second pair of eyes on camp, fight, creator, progress fixes and touch, then docs, pull request, merge.
+- 11:53 Work so far saved:
+  - r-fight: 0 saves, last "Joined: the camp's pauses and a new player in the tests", 2 lines new
+  - r-creator: 1 saves, last "Creator: whole figures in the small pictures, random looks that go together", 8 lines new
+  - r-walk: 0 saves, last "Joined: the camp's pauses and a new player in the tests", 6 lines new
+  - r-safe: 0 saves, last "Joined: the camp's pauses and a new player in the tests", 2 lines new

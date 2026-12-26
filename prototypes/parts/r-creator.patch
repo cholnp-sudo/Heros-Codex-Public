@@ -1,0 +1,44 @@
+diff --git a/src/app/41-hero-look.js b/src/app/41-hero-look.js
+index 7454712..587ff2d 100644
+--- a/src/app/41-hero-look.js
++++ b/src/app/41-hero-look.js
+@@ -2,12 +2,13 @@
+ // state.hero holds only what was chosen. What your hero wears is worked out from the gear you forged (26-relics), so the save never says it twice.
+ // set: the day you chose a look yourself. off: the day the card on the Quests page was put away. Everyone starts with a random look, which then stays.
+ function newHero(){ state.hero = { ...luckyLook(), helm:true, set:'', off:'' }; }
+-// A pleasant one: hair in a color that grows on people more often than not, and no beard on every second face. was: the look to get away from.
++// A pleasant one: hair in a color that grows on people most of the time. Dyed hair gets clothes in a cool color, and neither dyed hair nor a dress comes with a beard. In the creator everything goes together. was: the look to get away from.
+ const LUCK = { hair:{ crest:.3, shaved:.5, scarf:.5 }, extra:{ specs:.16, freckles:.2, scar:.06, earring:.16 } };
+ function luckyLook(was={}){
+   const C = HERO.CHOICES, one = (k, w=()=>1) => { const W = C[k].map(w); let r = Math.random()*W.reduce((a,b)=>a+b,0); return Math.max(0, W.findIndex(v=>(r -= v)<0)); }, id = (k, w) => C[k][one(k, w)][0];
+-  return { skin:one('skin'), hair:id('hair', ([x])=>x===was.hair ? 0 : LUCK.hair[x]||1), tint:one('tint', ([h,s,l])=>s>=25 && h>=60 ? .2 : s<25 && l>55 ? .4 : 1), eyes:one('eyes'), beard:id('beard', ([x])=>x==='none' ? 16 : 1),
+-    extra:C.extra.map(x=>x[0]).filter(x=>Math.random()<(LUCK.extra[x]||.1)), build:id('build'), outfit:id('outfit'), cloth:one('cloth') }; }
++  const strong = ([h,s])=>s>=25 && h>=60, tint = one('tint', c=>strong(c) ? .15 : c[1]<25 && c[2]>55 ? .4 : 1), dyed = strong(C.tint[tint]), outfit = id('outfit');
++  return { skin:one('skin'), hair:id('hair', ([x])=>x===was.hair ? 0 : LUCK.hair[x]||1), tint, eyes:one('eyes', ([r,g,b])=>r>g && b>r ? .3 : 1), beard:dyed || outfit==='dress' ? 'none' : id('beard', ([x])=>x==='none' ? 10 : 1),
++    extra:C.extra.map(x=>x[0]).filter(x=>Math.random()<(LUCK.extra[x]||.1)), build:id('build'), outfit, cloth:one('cloth', ([h])=>dyed && (h<60 || h>300) ? 0 : 1) }; }
+ // Anything a save says that can't be chosen gets the first choice instead.
+ function cleanHero(H){ const C = HERO.CHOICES, ids = k => C[k].map(x=>x[0]);
+   for(const k of ['skin','tint','eyes','cloth']) if(!(Number.isInteger(H[k]) && C[k][H[k]])) H[k] = k==='tint' ? 1 : 0; for(const k of ['hair','beard','build','outfit']) if(!ids(k).includes(H[k])) H[k] = ids(k)[0];
+@@ -61,7 +62,7 @@ const LOOK_PARTS = [
+   { id:'face', name:'Face', groups:[['dots','skin','Skin'],['dots','eyes','Eyes'],['pics','beard','Beard'],['pics','extra','Extras']] },
+   { id:'body', name:'Body', groups:[['pics','build']] },
+   { id:'clothes', name:'Clothes', groups:[['pics','outfit'],['dots','cloth']] } ];
+-const FIGURE = [12,9,42,55], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
++const FIGURE = [12,8,42,56], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
+ // The piece of your hero that shows a choice best: all of it, its head, or for beards and extras only its face, close up.
+ function lookCut(k){ const [x,y,n] = HERO.HEAD, face = (up, h) => [x+(n>>1)-11, y+n-up, 22, h]; return k==='build' || k==='outfit' ? FIGURE : k==='beard' ? face(16,16) : k==='extra' ? face(18,15) : [x,y,n,n]; }
+ // A color in words, for screen readers.
+diff --git a/tests/tests.js b/tests/tests.js
+index c1f167d..1a4355c 100644
+--- a/tests/tests.js
++++ b/tests/tests.js
+@@ -809,6 +809,9 @@ test('Battle: nothing dims and nothing flashes while they spar, and a real hit i
+ test('Battle: with movement switched off it stands still, and hits count at once without a flash', async () => { const a = await app(fighters('reddragon','kraken','titan')), P = a.w.MediaQueryList.prototype, was = Object.getOwnPropertyDescriptor(P, 'matches'); Object.defineProperty(P, 'matches', { configurable:true, get(){ return this.media.includes('reduced-motion') || was.get.call(this); } }); await a.tab('boss'); await wait(150); const cv = a.q('.arenacv'), one = cv.toDataURL(); ok(one.length>2000, 'no picture'); a.H.Arena.play([{ who:-1, n:50, crit:true },{ who:0, n:20 }]); eq(a.H.Arena.left(), a.R().boss.left); for(let i=0;i<6;i++){ await wait(150); ok(cv.toDataURL()===one, 'something moved'); } eq(a.errors, []);
+   Object.defineProperty(P, 'matches', was); await a.tab('today'); await a.tab('boss'); a.H.Arena.play([{ who:-1, n:50, crit:true }]); await wait(400); Object.defineProperty(P, 'matches', { configurable:true, get(){ return this.media.includes('reduced-motion') || was.get.call(this); } }); await wait(250); const two = cv.toDataURL(); await wait(300); ok(cv.toDataURL()===two, 'switched off in the middle of a hit, it goes on'); eq(a.errors, []); });
+ test('Battle: your feet never slide, and the slash ends at the tip of the blade', async () => { const a = await app(fighters('cat','owl','fox','golem')), A = a.H.Arena; await a.tab('boss'); for(const crit of [false,true]){ let was = null, far = 0; for(let q=0;q<1;q+=.01){ A.moment({ who:-1, q, crit }); const f = A.figures().slice(-1)[0], up = f.y; if(was){ const rest = Math.max(was.ground, up); if(Math.abs(up-rest)<1 && Math.abs(was.y-rest)<1) ok(Math.abs(f.x-was.x)<=1, `${q.toFixed(2)}: ${f.x-was.x} pixels along the ground`); was = { x:f.x, y:up, ground:rest }; } else was = { x:f.x, y:up, ground:up }; far = Math.max(far, f.x); } ok(far-A.figures()[0].x>0, 'does not go anywhere'); } eq(a.errors, []); });
++test('A random look goes together: dyed hair with cool clothes, and no beard with it or with a dress', async () => { const a = await app(sample()), C = a.H.HERO.CHOICES; await creatorOf(a); let beards = 0; for(let i=0;i<100;i++){ a.q('#f-lucky').click(); const x = saved().hero, [h, s] = C.tint[x.tint], [c] = C.cloth[x.cloth], dyed = s>=25 && h>=60, beard = x.beard!=='none'; beards += beard; ok(!(beard && (dyed || x.outfit==='dress')) && !(dyed && (c<60 || c>300)), JSON.stringify(x)); } ok(beards>2 && beards<45, 'beards: '+beards); await wait(30); eq(a.errors, []); });
++test('The pictures of bodies and clothes show your hero from top to toe', async () => { const a = await app(sample()); await creatorOf(a); for(const hair of ['bun','crest','curls']){ await a.tap('[data-lookpart=hair]'); await a.tap(`[data-look=hair][data-v=${hair}]`); for(const part of ['body','clothes']){ await a.tap(`[data-lookpart=${part}]`); const small = [...a.d.querySelectorAll('.mkpics canvas')]; for(let i=0;i<60 && small.some(c=>!c.dataset.is);i++) await wait(50);
++  for(const c of small){ const { look, v } = c.parentNode.dataset, D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for(let i=3;i<D.length;i+=4) n += D[i]>0; eq(n, a.H.heroPixels(a.H.HERO.model({ ...saved().hero, helm:false, [look]:v }, {}), 0).out.length, `${hair}, ${v}:`); } } } eq(a.errors, []); });
+ 
+ (async () => {
+   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }

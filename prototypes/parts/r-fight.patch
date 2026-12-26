@@ -1,0 +1,17 @@
+diff --git a/src/app/56-arena.js b/src/app/56-arena.js
+index 00b215f..fecf10c 100644
+--- a/src/app/56-arena.js
++++ b/src/app/56-arena.js
+@@ -28,10 +28,10 @@ const Arena = (()=>{
+       x += (grow==='pine' ? 5 : 7)+Math.floor(rnd()*6); }
+     b.restore(); Scenery.ground(b, W, H, HOR, ground, kind, c=>c, dark);
+   }
+-  // Where everyone stands (the middle of the feet). The boss has the right side, and what is left of it is for four: your hero in front and nearest to it, your leader beside you, and the two others behind, each in a gap, so nobody seems to stand on somebody's head.
++  // Where everyone stands (the middle of the feet). The boss has the right side, and what is left of it is for four: your hero in front and nearest to it, your leader beside you, and the two others in a row behind. Even over the tallest helm you see more than their heads.
+   // 73 pixels are just enough for that (a phone 375 wide). spare() is what a wider screen adds, or what an old one lacks.
+   const bossAt = () => [W-Math.round(Math.min(52, W*.29)), 120], bossSize = () => W<165 ? 80 : 96, spare = () => bossAt()[0]-bossSize()/2-73;
+-  const place = (x, y, more, less) => { const f = spare(); return [Math.max(PN/2, x+Math.round(f*(f>0 ? more : less))), y]; }, youAt = () => place(58, 128, .7, 1), spots = () => [place(23, 126, .4, .3), place(43, 99, .6, .75), place(PN/2, 84, .25, 0)];
++  const place = (x, y, more, less) => { const f = spare(); return [Math.max(PN/2, x+Math.round(f*(f>0 ? more : less))), y]; }, youAt = () => place(61, 128, .6, 1), spots = () => [place(21, 126, .4, .2), place(47, 80, .35, .1), place(PN/2, 85, .2, 0)];
+   const hitAt = () => { const to = bossAt(); return [to[0]+boss.hit[0], to[1]-boss.hit[1]]; };
+   const layer = (n, px) => pixelCanvas(px, n, 1), TURN = Math.PI*2;
+   let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
