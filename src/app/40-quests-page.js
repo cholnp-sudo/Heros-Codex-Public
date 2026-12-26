@@ -23,7 +23,7 @@ function portraitHTML(){
   const p = state.profile;
   const init = esc((p.name||'?').trim().charAt(0).toUpperCase() || '?');
   const fr = bossFrame(), open = `<div class="portrait ${fr?'framed':''}">`, ring = fr ? ringArt(fr) : '';
-  return p.portrait ? `${open}<div style="background-image:url('${p.portrait}')" role="img" aria-label="Portrait"></div>${ring}</div>` : `${open}<div aria-hidden="true">${init}</div>${ring}</div>`;
+  return p.portrait ? `${open}<div style="background-image:url('${p.portrait}')" role="img" aria-label="Portrait"></div>${ring}</div>` : `${open}<div aria-hidden="true">${heroHead(state.hero, '100%', heroGear())}</div>${ring}</div>`;
 }
 function currentCompanion(){ const id = state.profile.pet; if(!id || !R.pets[id]) return null; return petDefs().find(p=>p.id===id) || null; }
 function topbarHTML(camp){

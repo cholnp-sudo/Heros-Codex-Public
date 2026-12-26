@@ -91,6 +91,7 @@ const MODELS = (()=>{
   return { cat:{ f:cat, ms:2600 }, dog:{ f:dog, ms:1500 }, parrot:{ f:parrot, ms:2400 }, phoenix:{ f:phoenix, ms:1500 }, reddragon:{ f:dragon, ms:2600 } };
 })();
 const MOD_FRAMES = 12, AO_X = [-1,0,-1,1,0], AO_Y = [0,-1,-1,0,1], AO_W = [.5,1,.7,.35,.2], modFrameMemo = {}, MOD_KEEP = 240, MOD_LIGHT = [-.5,-.66,.56], MOD_DITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>((v+.5)/16-.5)*.14);
+const REL = { x:new Uint8Array(16384), y:new Uint8Array(16384), m:new Uint8Array(16384), t:new Int8Array(16384), nx:new Int8Array(16384), ny:new Int8Array(16384), nz:new Int8Array(16384), z:new Int16Array(16384), ao:new Uint8Array(16384) };   // a sheet to note the relief on, used for every frame
 // Work out one frame: which colour letter and tone (0 to 5, or -1 for the outline) every pixel gets. Colours come later, so every version of a companion shares this.
 function modelFrame(name, i, n){   // n: pixels across, for the bosses, which are drawn in two sizes
   const N = n||MODELS[name].n||MOD_N, memoKey = name+'|'+N+'|'+i; if(modFrameMemo[memoKey]) return modFrameMemo[memoKey];
@@ -102,7 +103,7 @@ function modelFrame(name, i, n){   // n: pixels across, for the bosses, which ar
     let inside = false, dm = 1e18, ex = 0, ey = 0; const Q = p.pts, n = Q.length; for(let i=0,j=n-1;i<n;j=i++){ const ay = Q[j][1], by = Q[i][1]; if((ay>y)!==(by>y) && x<(Q[i][0]-Q[j][0])*(y-ay)/(by-ay)+Q[j][0]) inside = !inside; } if(!inside) return false;
     for(let i=0,j=n-1;i<n;j=i++){ const ax = Q[j][0], ay = Q[j][1], vx = Q[i][0]-ax, vy = Q[i][1]-ay; let q = ((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1); q = q<0 ? 0 : q>1 ? 1 : q; const dx = ax+vx*q-x, dy = ay+vy*q-y, d = dx*dx+dy*dy; if(d<dm){ dm = d; ex = dx; ey = dy; } } dm = Math.sqrt(dm); ex /= dm||1; ey /= dm||1; const b = Math.max(0,1-dm/p.bev)*.75; h.x = ex*b+p.tilt[0]; h.y = ey*b+p.tilt[1]; h.w = Math.sqrt(Math.max(.05,1-h.x*h.x-h.y*h.y)); h.z = p.z+(1-b)*2; h.t = 0; return true; }
   // Every pixel is looked at in nine spots. The colour most of them show wins, and their light is averaged. bufM is '' where there is nothing.
-  const bufM = Array(N*N).fill(''), bufL = new Float64Array(N*N), bufZ = new Float64Array(N*N), near = [], nearSegs = [], ms = [], count = [], light = [];
+  const bufM = Array(N*N).fill(''), bufL = new Float64Array(N*N), bufZ = new Float64Array(N*N), bufN = new Float32Array(N*N*3), nX = [], nY = [], nW = [], near = [], nearSegs = [], ms = [], count = [], light = [];
   for(const p of parts) p.marks = p.tag ? decals.filter(d=>d.on===p.tag) : [];
   for(let j=0;j<N;j++){ const y0 = j*u+oy, row = parts.filter(p=>p.box[1]<=y0+u && p.box[3]>=y0); if(!row.length) continue; for(let i=0;i<N;i++){
     const x0 = i*u+ox; near.length = nearSegs.length = 0; for(let r=0;r<row.length;r++){ const p = row[r], B = p.box; if(B[0]>x0+u || B[2]<x0) continue;
@@ -111,16 +112,17 @@ function modelFrame(name, i, n){   // n: pixels across, for the bosses, which ar
     for(let b=0;b<SS;b++) for(let a=0;a<SS;a++){ const x = (i+(a+.5)/SS)*u+ox, y = (j+(b+.5)/SS)*u+oy; let z = -1e9, hx = 0, hy = 0, hw = 0, ht = 0, tp = null;
       for(let r=0;r<near.length;r++){ const p = near[r]; if(p.top<=z) break; if(hit(p,x,y,nearSegs[r]) && h.z>z){ z = h.z; hx = h.x; hy = h.y; hw = h.w; ht = h.t; tp = p; } } if(!tp) continue;
       let m = typeof tp.m==='function' ? tp.m(ht) : tp.m; for(const d of tp.marks) if(d.test(x,y)) m = d.m;
-      let l = .2+.72*Math.max(0,hx*MOD_LIGHT[0]+hy*MOD_LIGHT[1]+hw*MOD_LIGHT[2])-.07*hy; if(glow[m]) l = Math.max(l,glow[m]); let q = ms.indexOf(m); if(q<0){ q = ms.push(m)-1; count[q] = light[q] = 0; } count[q]++; light[q] += l; n++; zs += z; }
-    if(n<5) continue; let q = 0; for(let k=1;k<ms.length;k++) if(count[k]>count[q]) q = k; const at = j*N+i; bufM[at] = ms[q]; bufL[at] = light[q]/count[q]; bufZ[at] = zs/n; } }
-  const at = (x,y) => x<0||y<0||x>=N||y>=N ? '' : bufM[y*N+x], out = []; let minX = N, maxX = 0, maxY = 0;
+      let l = .2+.72*Math.max(0,hx*MOD_LIGHT[0]+hy*MOD_LIGHT[1]+hw*MOD_LIGHT[2])-.07*hy; if(glow[m]) l = Math.max(l,glow[m]); let q = ms.indexOf(m); if(q<0){ q = ms.push(m)-1; count[q] = light[q] = nX[q] = nY[q] = nW[q] = 0; } count[q]++; light[q] += l; nX[q] += hx; nY[q] += hy; nW[q] += hw; n++; zs += z; }
+    if(n<5) continue; let q = 0; for(let k=1;k<ms.length;k++) if(count[k]>count[q]) q = k; const at = j*N+i; bufM[at] = ms[q]; bufL[at] = light[q]/count[q]; bufZ[at] = zs/n; bufN[at*3] = nX[q]/count[q]; bufN[at*3+1] = nY[q]/count[q]; bufN[at*3+2] = nW[q]/count[q]; } }
+  const at = (x,y) => x<0||y<0||x>=N||y>=N ? '' : bufM[y*N+x], out = [], keys = []; let rn = 0; const face = (x,y,m,t,a,b,c,z,ao) => { let k = keys.indexOf(m); if(k<0) k = keys.push(m)-1; const d = 127/(Math.sqrt(a*a+b*b+c*c)||1); REL.x[rn] = x; REL.y[rn] = y; REL.m[rn] = k; REL.t[rn] = t; REL.nx[rn] = a*d; REL.ny[rn] = b*d; REL.nz[rn] = c*d; REL.z[rn] = z/u; REL.ao[rn] = 255*(1-ao*.55); rn++; }; let minX = N, maxX = 0, maxY = 0;
   for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const m = bufM[y*N+x];
-    if(!m){ const o = at(x+1,y)||at(x-1,y)||at(x,y+1)||at(x,y-1); if(o) out.push([x,y,o,-1]); continue; }
+    if(!m){ const o = at(x+1,y)||at(x-1,y)||at(x,y+1)||at(x,y-1); if(o){ out.push([x,y,o,-1]); const near = (at(x-1,y)&&y*N+x-1)||(at(x+1,y)&&y*N+x+1)||(at(x,y-1)&&(y-1)*N+x)||(y+1)*N+x; face(x, y, o, -1, (at(x-1,y)?1:0)-(at(x+1,y)?1:0), (at(x,y-1)?1:0)-(at(x,y+1)?1:0), .3, bufZ[near], .1); } continue; }
     if(x<minX) minX = x; if(x>maxX) maxX = x; maxY = y; const z = bufZ[y*N+x]; let ao = 0; for(let k=0;k<5;k++){ const X = x+AO_X[k], Y = y+AO_Y[k]; if(ao<AO_W[k] && at(X,Y) && bufZ[Y*N+X]-z>4) ao = AO_W[k]; }   // shade where one part sits in front of another
-    out.push([x,y,m, Math.max(0,Math.min(MOD_TONES-1,Math.floor((bufL[y*N+x]-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)])))]); }
+    const tone = Math.max(0,Math.min(MOD_TONES-1,Math.floor((bufL[y*N+x]-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)]))); out.push([x,y,m,tone]); const k3 = (y*N+x)*3; face(x, y, m, tone, bufN[k3], bufN[k3+1], bufN[k3+2], z, ao); }
+  const map = new Int16Array(N*N); for(let k=0;k<N*N;k++) map[k] = bufM[k] ? bufZ[k]/u : -999; const relief = { n:rn, keys, map }; for(const k in REL) relief[k] = REL[k].slice(0,rn);   // which way every pixel faces, for the light (54-light)
   const open = [], shut = []; for(const e of M.eyes||[]) for(const [G,L] of [[e.px,open],[e.lid,shut]]){ const X = Math.round((e.x-ox)/u-G[0].length/2), Y = Math.round((e.y-oy)/u-e.px.length/2); G.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') L.push([X+i,Y+j,'#'+e.col[ch].map(v=>v.toString(16).padStart(2,'0')).join('')]); })); }
   const kept = Object.keys(modFrameMemo); if(kept.length>=MOD_KEEP) delete modFrameMemo[kept[0]];   // the oldest one makes room
-  return modFrameMemo[memoKey] = { out, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats, N, glow };
+  return modFrameMemo[memoKey] = { out, relief, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats, N, glow };
 }
 // Pixels ([x, y, colour], row by row) painted on a canvas n wide, off from its edge, or all in one colour. Neighbours of the same colour go down in one stroke.
 function pixelCanvas(px, n, off=0, one){
@@ -130,10 +132,12 @@ function pixelCanvas(px, n, off=0, one){
 // Shadows lean to violet and highlights to yellow, the way 16-bit games picked their colours.
 function modelTone([h,s,l], v){ const d = v-.55, to = (b,t) => h+(((b-h+540)%360+360)%360-180)*t; return hslc(d<0 ? to(285,Math.min(.34,-d*.55)) : to(52,Math.min(.4,d*.6)), s*(d<0?1-d*.1:1-d*.25), l+d*(d<0?l*1.15:(100-l)*.95)); }
 // One frame in its final colours: { out, open, shut } as [x, y, colour].
-function modelPixels(name, opts, i){
-  const F = modelFrame(name, i||0, opts.n), sp = SPR[name], shiny = !!opts.shiny, hand = shiny && sp.shinyPal, shift = (shiny && !hand ? (sp.shinyShift!=null ? sp.shinyShift : 150) : 0)+(opts.hue||0), pal = Object.assign({}, hand ? sp.shinyPal : sp.pal, opts.pal||{}), memo = {};
+function modelInk(name, opts, F){   // the colour of a letter in one of its tones
+  const sp = SPR[name], shiny = !!opts.shiny, hand = shiny && sp.shinyPal, shift = (shiny && !hand ? (sp.shinyShift!=null ? sp.shinyShift : 150) : 0)+(opts.hue||0), pal = Object.assign({}, hand ? sp.shinyPal : sp.pal, opts.pal||{}), memo = {};
   for(const k in pal) pal[k] = [pal[k][0]+shift, Math.min(100,pal[k][1]+(shiny?10:0)), Math.min(96,pal[k][2]+(shiny?4:0))]; const all = Object.assign({ w:[45,35,93], k:[255,25,9] }, F.mats ? F.mats(pal) : {}, pal);
-  const col = (m,t) => memo[m+t] = memo[m+t] || (opts.locked ? (t<0?'#000':'#2c2522') : t<0 ? modelTone([all[m][0],all[m][1],all[m][2]*.55],0) : modelTone(all[m],t/(MOD_TONES-1)));
+  const ink = (m,t) => memo[m+t] = memo[m+t] || (opts.locked ? (t<0?'#000':'#2c2522') : t<0 ? modelTone([all[m][0],all[m][1],all[m][2]*.55],0) : modelTone(all[m],t/(MOD_TONES-1))); ink.pal = pal; return ink; }
+function modelPixels(name, opts, i){
+  const F = modelFrame(name, i||0, opts.n), col = modelInk(name, opts, F), pal = col.pal;
   return { ...F, out:F.out.map(([x,y,m,t])=>[x,y,col(m,t),m,t]), glowCol: modelTone(pal.a||pal.y,.85) };
 }
 // A companion or boss as a picture. locked: only its shape, in the dark.
