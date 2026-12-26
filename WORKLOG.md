@@ -32,3 +32,7 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - guide: 9 saves, last "Guide: the screen, its row in Settings and links under How it works", 716 lines new
 - 19:25 The month as a short film is planned (`mine/film.js`) and starts as soon as one of the three builders is done. It needs its own yes before it goes online.
 - 19:38 Sit by the fire is live. Travel: 23-hour roads built, 12-hour roads with a gate in work, then one reviewer (`mine/free-travel2.js`). Guide: written and every sentence checked; join it after travel, link `GUIDE_ROADS` to the real constants, then test and release. Film: being built (`mine/film.js`).
+- 19:39 Work so far saved:
+  - go: 6 saves, last "Roads to and from a town with a gate take 12 hours", 157 lines new
+  - guide: 16 saves, last "Guide: every sentence checked against the app, missing rules added, a better search", 777 lines new
+  - film: 10 saves, last "The month as a short film: picture, tune, player and saving (in progress)", 658 lines new
