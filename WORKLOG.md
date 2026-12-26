@@ -106,3 +106,5 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - r-walk: 2 saves, last "Mustache, spelled the American way, and an unused line of the old stand removed", 8 lines new
   - r-safe: 1 saves, last "Late frames of your hero keep their own look; a hostile backup can't reach into every list", 6 lines new
   - towns: 10 saves, last "Towns: no mark in the button", 193 lines new
+- 12:11 The check of the joined version is nearly over: all seven reviewers have saved mends, and everything saved by 12:09 is joined, built and pushed (`fc0b7e0`). One report is in (creator: ready to go online). Next: join what still comes, run all tests, open the pull request, merge.
+  - The towns wait in their own copy, joined with the mended version. Each town now has a street plan and small things of its own.
