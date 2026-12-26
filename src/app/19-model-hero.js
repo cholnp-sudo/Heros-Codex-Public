@@ -24,8 +24,8 @@ const HERO = (()=>{
     [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  1,-4],  [21.6,40,-124, -5,1.4, -.7, 0,0, 2,-9],  [25.6,28.6,-124, -7,.4, -1, 0,0, 2,-12],
     [28,21.8,-128, -8,-1, -1, 2.4,2.4, 2,-13],  [64,38,-46, 5,1.8, .5, 9,.8, 1,-3],  [66.4,45.6,30, 8,4, .3, 10,0, -2,3],  [64.4,56,42, 9,4.8, .5, 10,0, -3,4],
     [59.4,60.6,46, 8.4,4.4, .8, 10,0, -3,4],  [54,61.6,36, 6.4,3, 1, 10,0, -2,3],  [42,60.6,-30, 2.8,1.4, 1, 4,1.6, 0,1],  [27.4,60,-94, .4,.4, 1, 0,0, 0,0] ];
-  // A moment between two of them, for the arena (56), which shows a few more while the blade comes down. There the hand goes over in an arc.
-  const moment = v => { v = Math.round(v*100)/100; const i = Math.floor(v), t = v-i, A = SWING[i%12], B = SWING[(i+1)%12]; return t ? A.map((a,k)=>lerp(a,B[k],t)+(i===4&&k<2 ? [4,-11][k]*sin(t*PI) : 0)) : A; };
+  // A moment between two of them, for the arena (56), which shows a few more while the blade comes down. BOW: how far the hand and the blade then are from the straight way, so they go over the head in an arc and stay inside the picture.
+  const BOW = { 4:[4,-11,0], 5:[-3,0,-12] }, moment = v => { v = Math.round(v*100)/100; const i = Math.floor(v), t = v-i, A = SWING[i%12], B = SWING[(i+1)%12], c = BOW[i]||[]; return t ? A.map((a,k)=>lerp(a,B[k],t)+(c[k]||0)*sin(t*PI)) : A; };
   // How a build differs from the medium one: the chest, the waist and the hips (in units of the space, a pixel is about two), and how thick the arms and legs are.
   const BUILDS = { slim:{ c:-2.2, w:-2.2, h:-1.6, a:.85, l:.86 }, medium:{ c:0, w:0, h:0, a:1, l:1 }, broad:{ c:3, w:1.2, h:1.4, a:1.2, l:1.16 } };
 
