@@ -25,7 +25,7 @@ function heroSheet(){
     <div class="field"><label for="f-heroname">Name</label><input id="f-heroname" value="${esc(state.profile.name)}" maxlength="40" placeholder="Your hero’s name" autocomplete="off"></div>
     <div class="field" id="f-titles"><label>Title</label>${titleChipsHTML()}</div><button class="btn primary block" id="f-cancel">Done</button>`, root=>{
     root.querySelector('#f-heroname').addEventListener('change', ()=>keep(root)); root.querySelector('#f-cancel').onclick = ()=>{ keep(root); closeSheet(); };
-    root.querySelector('#f-nophoto').onclick = ()=>{ state.profile.portrait = ''; save(); render(); freshHeroSheet(); }; const photo = root.querySelector('#f-photo'); photo.addEventListener('change', ()=>{ if(photo.files[0]) setPortrait(photo.files[0]); });
+    root.querySelector('#f-nophoto').onclick = ()=>{ state.profile.portrait = ''; save(); render(); freshHeroSheet(); }; const photo = root.querySelector('#f-photo'); photo.addEventListener('change', ()=>{ if(photo.files[0]) setPortrait(photo.files[0]); photo.value = ''; });   // empty again, or the same photo could not be chosen twice
   }); }
 // After a new title or portrait, with the pop-up still open.
 function freshHeroSheet(){ const T = $('#sheet #f-titles'), F = $('#sheet #f-face'); if(T) T.innerHTML = '<label>Title</label>'+titleChipsHTML(); if(F){ F.innerHTML = portraitHTML(); $('#sheet #f-nophoto').hidden = !state.profile.portrait; } }
