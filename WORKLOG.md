@@ -20,3 +20,5 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - s-main: 1 saves, last "Sit by the fire: the camp fills the screen while you do a quest that takes time", 224 lines new
   - s-hero: 1 saves, last "Your hero can sit on a log by the fire", 54 lines new
 - 19:07 Building: free travel (copy `go`), sit by the fire (`s-main`), the hero sitting (`s-hero`).
+- 19:11 Work so far saved:
+  - s-main: 6 saves, last "The hero sits by the fire on a log", 280 lines new
