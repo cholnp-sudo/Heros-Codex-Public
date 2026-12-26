@@ -28,6 +28,7 @@ document.addEventListener('click', e=>{
   else if(a==='guide-off'){ state.guide.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='gather') gather();
   else if(a==='camp') campSheet();
+  else if(a==='sit') sitSheet(id);
   else if(a==='boss') openBoss();
   else if(a==='board'){ if(view!=='boss') openBoss(); boardSheet(); }
   else if(a==='party') partySheet();

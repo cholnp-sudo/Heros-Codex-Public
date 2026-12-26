@@ -64,7 +64,7 @@ const Camp = (()=>{
   const firelit = k => litPics[k] || make(litPics.find(Boolean) || oldPics.find(Boolean), ()=>litPics[k] = litPics[k] || paintLit(k));
   function paintLit(k){
     const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = new ImageData(new Uint8ClampedArray(bgData = bgData || bg.getContext('2d').getImageData(0,0,W,H).data), W, H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
-    const all = feet.concat(you ? { x:ax('you'), y:ay('you')-1, hw:10, h:44 } : [], pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
+    const all = feet.concat(you ? { x:ax('you'), y:ay('you')-1, hw:sit ? 14 : 10, h:sit ? 38 : 44 } : [], pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
     // How much reaches the open ground, by distance, and which of it lies in a shadow: from the foot of each thing a wedge runs away from the fire, so only that is looked at.
     const up = (h+12)**2, reach = [], shadow = new Uint8Array(W*H); for(let d=16;d<W*W+(H*2.1)**2+32;d+=32) reach.push((up/(d+up))**.55*P/(1+d/R2));
     for(const f of all){ const cx = f.x-fx, cz = (f.y-fy)*2.1, far = Math.hypot(cx,cz); if(far<=f.hw) continue; const half = Math.asin(f.hw/far), mid = Math.atan2(cz,cx);
@@ -264,7 +264,7 @@ const Camp = (()=>{
     }
     // you
     if(you){ const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0, youFrame), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
-      let F = youFrame(yi); oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()){ put(inLight(you, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2))); F = youFrame(you.lately); } else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
+      let F = youFrame(yi); oval(X, Y, (sit ? 17 : 14)-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()){ put(inLight(you, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2))); F = youFrame(you.lately); } else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
     // the companion's attack, on its way to the boss
     shots = shots.filter(o=>t < o.at+SHOT);
     for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const x0 = ax('pet')+10+petOff, y0 = ay('pet')-26-petUp, at = v => [x0+(bossX()-x0)*v, y0+(HOR-32-y0)*v];

@@ -17,7 +17,7 @@ const sitDay = () => state.sit.k>todayKey() ? todayKey() : state.sit.k;
 
 /* ---- What a sitting does for a quest ---- */
 const stepsOf = t => t.type==='tiers' ? t.tiers.map(x=>x.amt).sort((a,b)=>a-b) : [t.unit];
-const keptMin = (id, k) => { const K = state.sit.kept[id]; return K && K[0]===k ? K[1] : 0; };
+const keptMin = (id, k) => { const K = state.sit.kept[id]; return K && K[0]===k && !(state.log[k]||{})[id] ? K[1] : 0; };   // none once the day has an amount, wherever it came from
 const inMinutes = t => t.type!=='once' && unitOf(t)==='min';
 const minutesOf = (t, k) => ((state.log[k]||{})[t.id]||0) + keptMin(t.id, k);   // a quest in minutes: what it has that day
 // Minutes to the next step of a quest in minutes, or 0 when every step is reached.
@@ -28,9 +28,9 @@ function namedMinutes(name){ const m = /(\d+|\b(?:an?|one|two|three|four|five|te
 // The length to start with: what is missing to the next step, or what the name says. A shorter one you took last time comes first, and for a quest without minutes any you took.
 function sitLength(t, k){ const last = t ? state.sit.last[t.id] : 0, need = t && inMinutes(t) ? toNextStep(t, k) : 0; return Math.min(SIT.most, Math.ceil(need ? Math.min(need, last||need) : last || (t && namedMinutes(t.name)) || SIT.usual)); }
 // Today's quests that aren't finished: those in minutes first, then daily, weekly and side quests.
+function canSit(t, k){ const n = (state.log[k]||{})[t.id] || 0; return !t.deleted && isActive(t,k) && n<(t.type==='once' ? 1 : t.type==='timed' ? t.target||t.unit : topTier(t)) && !!(isSide(t) ? !t.retired && (t.repeat || !R.sideDone[t.id]) : isWeekly(t) ? n || weekTimes(t,k)<perWeek(t) : dueOn(t,k)); }
 function sitQuests(k){
-  const e = state.log[k] || {}, all = state.tasks.map(t=>shownAt(t,k)).filter(t=>!t.deleted && isActive(t,k)), open = t => t.type==='once' ? !e[t.id] : t.type==='timed' ? (e[t.id]||0)<(t.target||t.unit) : (e[t.id]||0)<topTier(t);
-  const rank = t => isSide(t) ? 2 : isWeekly(t) ? 1 : 0, L = all.filter(t=>open(t) && (isSide(t) ? !t.retired && (t.repeat || !R.sideDone[t.id]) : isWeekly(t) ? e[t.id] || weekTimes(t,k)<perWeek(t) : dueOn(t,k)));
+  const rank = t => isSide(t) ? 2 : isWeekly(t) ? 1 : 0, L = state.tasks.map(t=>shownAt(t,k)).filter(t=>canSit(t,k));
   return L.map((t,i)=>[t, (inMinutes(t) ? 0 : 10)+rank(t), i]).sort((a,b)=>a[1]-b[1] || a[2]-b[2]).map(x=>x[0]); }
 // The quest you sit with, as it was that day. Nothing when there is none, or when it was deleted, retired or finished for good meanwhile.
 function sitQuest(){ const S = state.sit, k = sitDay(), t = S.id && state.tasks.find(x=>x.id===S.id); if(!t || t.deleted || !isActive(t,k) || isSide(t) && !t.repeat && R.sideDone[t.id] && R.sideDone[t.id]!==k) return null; return cfgAt(t,k); }
@@ -38,6 +38,10 @@ function sitQuest(){ const S = state.sit, k = sitDay(), t = S.id && state.tasks.
 const takesMinutes = t => !!t && (inMinutes(t) || t.type==='once' && unitOf(t)==='min' && (state.log[sitDay()]||{})[t.id]>0);
 
 /* ---- Choosing ---- */
+// The flame on the row of a quest in minutes, today and until it is finished.
+const sitButton = (t, k) => k===todayKey() && k===R.today && unitOf(t)==='min' && canSit(t,k) ? `<button class="iconbtn sitbtn" data-act="sit" data-id="${esc(t.id)}" aria-label="${esc(t.name)}: sit by the fire">${svg('flame')}</button>` : '';
+// Minutes that wait for the first step of a quest.
+const keptTag = (t, k) => { const n = inMinutes(t) ? keptMin(t.id,k) : 0, first = n && stepsOf(t)[0]; return n ? `<span class="tag">${n<first ? `${n} of ${first} min` : fmtMin(n)+' so far'}</span>` : ''; };
 const lengthChips = (min, set=SIT.lengths) => [...new Set([...set, min])].sort((a,b)=>a-b).map(n=>`<button type="button" data-min="${n}" aria-pressed="${n===min}">${n}</button>`).join('');
 function sitSheet(only){
   const k = todayKey(), one = only && state.tasks.find(x=>x.id===only), L = one ? [cfgAt(one,k)] : sitQuests(k), SHOWN = 4; let id = L.length ? L[0].id : '', min = 0;
@@ -65,7 +69,7 @@ function getUp(enter, amt){
   const gets = enter && t && (takesMinutes(t) ? n>0 : over); if(!gets){ save(); dataDirty = false; render(); return sitNews(); }
   closeSheet(); view = 'today'; skillView = null; viewDate = k; window.scrollTo(0,0);
   let done = true;
-  if(inMinutes(t)){ const all = minutesOf(t,k)+n; if(all<stepsOf(t)[0]){ done = false; S.kept[id] = [k, all]; for(const x in S.kept) if(S.kept[x][0]<addDays(todayKey(),-1)) delete S.kept[x]; } else { justDone = id; mutate(()=>{ delete S.kept[id]; setVal(id, all); }); } }
+  if(inMinutes(t)){ const all = minutesOf(t,k)+n; if(all<stepsOf(t)[0] && !(state.log[k]||{})[id]){ done = false; S.kept[id] = [k, all]; for(const x in S.kept) if(S.kept[x][0]<addDays(todayKey(),-1)) delete S.kept[x]; } else { justDone = id; mutate(()=>{ delete S.kept[id]; setVal(id, all); }); } }
   else { justDone = id; const cur = (state.log[k]||{})[id]||0; mutate(()=>{ setVal(id, t.type==='once' ? 1 : Math.max(cur, amt||0, stepsOf(t)[0])); if(t.type==='once' && unitOf(t)==='min') setAmount(k, id, loggedAmt(k,id)+n); }); }
   if(done) questWin({ x:innerWidth/2, y:innerHeight*.4 }, id); else { save(); dataDirty = false; }
   if(k!==R.today || !done){ viewDate = R.today; render(); }

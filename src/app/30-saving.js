@@ -72,7 +72,7 @@ function demoState(){
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
-  s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{ q_create:[t,12] } };
+  s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{} };
   s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
   s.backup = { at:addDays(t,-12), off:'' }; s.journal = { [addDays(t,-9)]:'Sketched the old bridge for an hour. The arches are harder than they look.', [addDays(t,-4)]:'Long walk by the river with Sam. We saw a heron and talked about nothing in particular.', [addDays(t,-1)]:'Finished the chapter I kept putting off.' };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
