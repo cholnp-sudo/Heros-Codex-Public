@@ -49,8 +49,10 @@ function questsAt(k){ const T = state.tasks, cfg = T.map(t=>cfgAt(t,k)), on = T.
 function turnDays(){ const S = new Set([state.created, addDays(state.created,1)]); for(const t of state.tasks){ if(t.created){ S.add(t.created); S.add(addDays(t.created,1)); } if(t.retired) S.add(t.retired); if(t.paused) for(const p of t.paused) p.forEach(x=>S.add(x)); if(t.hist) for(const h of t.hist) S.add(h.until); }
   for(const s of state.skills) if(s.hist) for(const h of s.hist) S.add(h.until); return [...S].sort(); }
 const isEdit = k => !!CALC && CALC.edits.has(k);
-// A quest as it was on the morning of day k, or null when there was none yet.
-function thatMorning(t, k){ if(!isActive(t, addDays(k,-1))) return null; if(t.hist) for(const h of t.hist) if(k < h.until || k===h.until && !h.done) return pastCfg(t, h); return t; }
+// A quest as it was on the morning of day k, or null when there was none yet. On a first day there is no list from the morning, so it is the one you make that day until you tick something (late: made after that).
+const noneBefore = k => { const y = addDays(k,-1); return !state.tasks.some(t=>isActive(t,y)); };
+const isLate = () => state.log[todayKey()] ? { late:todayKey() } : {};
+function thatMorning(t, k){ if(!isActive(t, addDays(k,-1)) && !(t.created===k && t.late!==k && noneBefore(k))) return null; if(t.hist) for(const h of t.hist) if(k < h.until || k===h.until && !h.done) return pastCfg(t, h); return t; }
 const asksOn = (c, k) => c && !noMedal(c) && (!c.days || c.days.includes(weekday(k))) ? c : null;
 // The medal of such a day: a quest that is new counts from the next day on, unless there was nothing else to do. A change can make a day easier at once, but never harder.
 function changedDay(k, e){
@@ -67,9 +69,11 @@ function changedGrowth(k, items, x, side, pred, grow){
   const e = state.log[k] || {}, old = [], am = [], was = [], fresh = [], sum = L => fullOf(L, k, ()=>true), least = L => Math.min(sum([...old, ...L]), sum([...am, ...L])); let any = false, xNew = 0;
   for(const t of state.tasks){ const m = thatMorning(t,k), c = cfgAt(t,k), done = e[t.id]>0, a = m && !isSide(m) && pred(m,true) ? m : null, now = !isSide(c) && pred(c) && (done || isActive(t,k)) ? c : null;
     if(m && !isSide(m)) any = true; if(a) was.push(a); if(!now) continue;
-    if(a){ old.push(done ? now : { ...(inFullDay(now) < inFullDay(a) ? now : a), oneOf:now.oneOf||a.oneOf }); am.push(done ? now : a); } else if(done){ fresh.push(now); xNew += items[t.id] ? items[t.id].xp : 0; } }
+    if(a){ old.push(done ? now : { ...(inFullDay(now) < inFullDay(a) ? now : a), oneOf:now.oneOf||a.oneOf }); am.push(done ? now : a); } else if(done){ const n = items[t.id] ? items[t.id].xp : 0; fresh.push({ now, n, q:n/(inFullDay(now)||1) }); xNew += n; } }
   if(!any) return grow(x, side, fullDay(k, pred));
-  const pot = least([]) || sum(was), all = least(fresh) || pot || RULES.minFullDay; return Math.max(pot ? grow(x-xNew, side, pot) : 0, grow(x, side, all)); }
+  const pot = least([]) || sum(was), L = []; let X = x-xNew, best = pot || !fresh.length ? grow(X, side, pot || RULES.minFullDay) : 0;
+  for(const f of fresh.sort((a,b)=>b.q-a.q)){ L.push(f.now); X += f.n; best = Math.max(best, grow(X, side, least(L) || pot || RULES.minFullDay)); }   // one by one, the most worth first: another tick never makes the day smaller
+  return best; }
 // A quest as the Quests page shows it on day k: as it was, with the name it has now. waits: it changes tomorrow, because it was done already.
 const shownAt = (t, k) => { const c = cfgAt(t,k); return c===t ? t : { ...c, name:t.name, skill:state.skills.some(s=>s.id===c.skill) ? c.skill : t.skill, hist:null, waits:k===R.today }; };
 

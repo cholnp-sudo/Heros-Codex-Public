@@ -34,7 +34,7 @@ function purgeQuest(id){
   state.tasks = state.tasks.filter(x=>x.id!==id);
   for(const k in state.log){ delete state.log[k][id]; if(!Object.keys(state.log[k]).length) delete state.log[k]; }
   for(const k in (state.amounts||{})){ delete state.amounts[k][id]; if(!Object.keys(state.amounts[k]).length) delete state.amounts[k]; }
-  state.levelFloor = null;   // levels are worked out again from what's left, so they can go down
+  if(questXP(id) > 0) state.levelFloor = null;   // levels are worked out again from what's left, so they can go down. A quest that never earned anything takes nothing with it
 }
 function purgeSkill(id){
   state.tasks.filter(x=>x.skill===id).forEach(x=>purgeQuest(x.id));
@@ -45,7 +45,7 @@ function purgeSkill(id){
   for(const k of Object.keys(state.pets||{})) if(mine(k)) delete state.pets[k];
   for(const k of Object.keys(state.petNames||{})) if(mine(k)) delete state.petNames[k];
   if(state.profile.pet && mine(state.profile.pet)) setCompanion([state.profile.starter || 'p_cat', ...Object.keys(R.pets)].find(p=>R.pets[p] && !mine(p) && !tripFor(p)) || '');
-  state.levelFloor = null;
+  if(state.levelFloor) for(const k of Object.keys(state.levelFloor.pets||{})) if(mine(k)) delete state.levelFloor.pets[k];
 }
 function confirmDelete(title, body, onYes){
   openSheet(`<div class="label" style="color:var(--err)">This can\u2019t be undone</div><h2>${esc(title)}</h2>
@@ -193,7 +193,7 @@ function taskSheet(id, preset){
         Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {}, when ? {when} : {});
         Object.assign(fields, balanced(Object.assign({name}, fields)));
         if(id) changeQuest(t, ()=>{ ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days','when'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields); });
-        else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey()}, fields));
+        else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey(), ...isLate()}, fields));
       });
       closeSheet();
     };
