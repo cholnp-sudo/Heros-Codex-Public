@@ -177,7 +177,7 @@ var dataDirty = false;
 let lastRaw = '';   // the save as this window last wrote or read it
 function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
 const storeOrMakeRoom = () => { try{ store(); }catch(e){ if(!makeRoom()) throw e; store(); } };   // friends' cards never stand in the way of progress
-let storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
+const storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
 function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ storeOrMakeRoom(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
 // The app is open in another window too: take over what was saved there instead of overwriting it.
 function adoptOtherWindow(){

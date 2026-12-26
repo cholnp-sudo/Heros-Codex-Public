@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eX4NMdF1L6oTap9KgdX1yHm6t0MxxxZHWk5LZwJKan0=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HsDFlM7PtksQP6LWK2hS24oEEsN5ZQvdtYDLFcVdCZc=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -101,7 +101,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .loot>.big{flex-direction:column;gap:4px}
 .loot b{font-size:20px}
 .loot span{color:var(--muted)}
-.firebtn{position:absolute;left:47.5%;bottom:0;width:44px;height:84px;margin-left:-22px;display:flex;justify-content:center;align-items:flex-start}
+.firebtn{position:absolute;left:47.5%;bottom:0;width:44px;height:76px;margin-left:-22px;display:flex;justify-content:center;align-items:flex-start}   /* its sign hangs between the pot and the houses of a town */
 .firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite;animation-timing-function:steps(3,jump-none)}   /* small steps, so the phone does not work out sixty positions a second */
 @keyframes hover{50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.firebtn span,.embertag b.bump{animation:none}}
@@ -1163,7 +1163,7 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .sheet:not(.welcome)>.mkshow::after{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border:1px solid #0c080e;box-sizing:content-box;background:var(--muted)}.held>.sheet>.mkshow::after{background:var(--gold)}/* the picture in the creator covers the handle, so it has one of its own */
 /* ============ Towns ============ */
 .townof{color:var(--gold)}
-.townpic{flex:none;line-height:0;border:1px solid var(--gold);background:#141a2c;aspect-ratio:292/132;overflow:hidden}
+.townpic{flex:none;line-height:0;border:1px solid var(--gold);background:#141a2c;aspect-ratio:180/81;overflow:hidden}
 .townpic canvas,.towns9 canvas{display:block;width:100%;image-rendering:pixelated}
 .townnext{padding-inline:0}.townnext svg,.townfolk svg{display:block;flex:none}
 .camprow.townnext{grid-template-columns:48px minmax(0,1fr) auto}
@@ -1172,10 +1172,11 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .towns9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .towns9>*{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;padding:0 0 8px;border:1px solid var(--line-hi);background:var(--inset);overflow:hidden}
 .towns9 [aria-pressed=true]{border-color:var(--gold)}
-.towns9 i[data-pic]{display:block;width:100%;aspect-ratio:128/132;background:#141a2c;overflow:hidden}
+.towns9 i[data-pic]{display:block;width:100%;aspect-ratio:96/78;background:#141a2c;overflow:hidden}
 .towns9 b{font-size:13px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .towns9 .lvpips{gap:3px}.towns9 .lvpips i{width:12px}
-.townwin{display:block;width:100%;max-width:320px;margin:0 auto;border:1px solid var(--gold);image-rendering:pixelated}
+.townwin{display:block;width:min(340px,86vw);border:2px solid var(--gold);image-rendering:pixelated}
+.node.built span{margin-bottom:-6px}   /* below the small houses on the map */
 </style>
 
 <div id="app"></div>
@@ -1198,7 +1199,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.26-1234';
+const APP_VERSION = '2026.12.26-1821';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7557,31 +7558,34 @@ function readNext(){
 // state.towns.built: every step with its place, level (l), day (k) and what it cost (c). Painted by TOWNART (54-towns), and small on the map (59-war-table).
 const TOWN = { cost:[500,1500,3500,6500,10000], gate:3, sure:3000 };   // sure: from this price on it asks once more
 const TOWN_STEP = ['The first house','Neighbors','A gate to the next road','Lamps in every street'];
-// shape, pat, wall, roof, win: how its houses look. top: the fifth step. who: who moves in with each step, with the companion they are drawn as.
+// shape, pat, wall, roof, win: how its houses look, flag: the banner on its gate, summer: its roofs once the snow is gone. top: the fifth step. who: who moves in with each step, with the companion they are drawn as.
 const TOWNS = {
-  wood:{ name:'Hollowroot', wall:[142,98,62], roof:[[74,122,62],[96,134,58],[58,104,70]], pat:'plank', shape:'gable', win:[255,196,104], top:'The lodge in the oak',
+  wood:{ name:'Hollowroot', flag:[232,184,84], wall:[142,98,62], roof:[[74,122,62],[96,134,58],[58,104,70]], pat:'plank', shape:'gable', win:[255,196,104], top:'The lodge in the oak',
     who:[['mole','Bramwell','Dug the first cellar. Then a second one, because the first was so nice.'],['hedgehog','Aunt Tansy','Bakes on Thursdays. Nobody has dared to ask about the other days.'],['snail','Pim','Runs the post. Letters arrive in very good condition.'],['raccoon','Mr. Lint','Sells lost things back to the people who lost them.'],['owl','The Night Clerk','Keeps the book of who came home, and when, and how muddy.']] },
-  shore:{ name:'Lanternquay', wall:[224,220,206], roof:[[62,122,150],[196,84,66],[62,122,150]], pat:'board', shape:'long', win:[255,206,120], top:'The harbor',
+  shore:{ name:'Lanternquay', flag:[206,66,60], wall:[224,220,206], roof:[[62,122,150],[196,84,66],[62,122,150]], pat:'board', shape:'long', win:[255,206,120], top:'The harbor',
     who:[['hermitcrab','Old Marn','Has lived in nine shells. Complains about all of them.'],['pelican','The Porter','Carries your luggage in one go. Never ask how.'],['frog','Widow Plim','Rents out boats. Most of them come back.'],['axolotl','Dot','Paints every boat blue, then asks whose it was.'],['mermaid','The Harbormaster','Has never once used the stairs.']] },
-  dunes:{ name:'Sandhouse', wall:[214,172,118], roof:[[84,160,160],[206,120,76],[230,196,132]], pat:'clay', shape:'flat', win:[255,190,96], top:'The blue baths',
-    who:[['armadillo','Cobb','Built the first wall. The wind has been admiring it since.'],['lizard','Suli','Sells shade by the hour.'],['snail','Pim’s cousin','Set out from the Wildwood the day it was founded. Just got here.'],['chameleon','Miss Ochre','Runs the dye shop. You have walked past it twice.'],['sphinx','The Bath Keeper','Asks a riddle at the door. The answer is always a towel.']] },
-  ember:{ name:'Smeltwick', wall:[84,76,88], roof:[[166,84,50],[120,62,52],[166,84,50]], pat:'stone', shape:'gable', win:[255,146,60], top:'The great foundry', who:[['goblin','Nix','Buys burnt pots. Sells antique pots.'],['dwarf','Hob','Says the furnace is not that hot. The beard used to be longer.'],['golem','Slab','Stirs the iron with one finger. Has been asked to stop.'],['phoenix','Madam Cinder','Retires every few years. The party is always the same.'],['reddragon','The Foundry Master','Lights the furnace at six. The whole street is up at six.']] },
-  peaks:{ name:'Highbell', wall:[150,146,158], roof:[[74,86,122],[96,80,118],[74,86,122]], pat:'stone', shape:'steep', win:[255,210,124], top:'The observatory', who:[['rockgolem','Tor','Was here before the town. Signed for it anyway.'],['gargoyle','Mr. Ledge','Used to be a rain gutter. Still leans out when it pours.'],['bat','Quill','Repairs telescopes by ear.'],['elk','The Bell Ringer','Rings the hours with the antlers. Stand back at noon.'],['griffin','The Astronomer','Has named four hundred stars. Most of them after breakfast.']] },
-  frost:{ name:'Snowmere', wall:[128,84,58], roof:[[222,230,242],[204,216,234],[222,230,242]], pat:'log', shape:'steep', win:[255,190,96], top:'The long hall', who:[['penguin','Mr. Tails','Came for the weekend. Has been dressed for dinner ever since.'],['sheep','Hilda','Supplies the wool. Would like to see the finished sock.'],['yeti','Big Ulla','Knits. One sock takes a winter.'],['fox','Rusk','Drives the sled. Downhill only.'],['hikerbear','The Host','Keeps the long hall warm by standing in the door.']] },
-  deep:{ name:'Glowhollow', wall:[196,186,206], roof:[[196,84,170],[74,170,190],[150,96,206]], pat:'clay', shape:'cap', win:[150,255,240], top:'The tall mushroom', who:[['gnome','Toddy','Grows mushrooms for roofs. Apologizes to the small ones.'],['slime','Blip','Cleans the windows by leaning on them.'],['spider','Miss Eightly','Strung up the lights. Also two hats and a bicycle.'],['beholder','The Watch','All of it.'],['mindflayer','The Librarian','Knows which book you came for. Has already read you the end.']] },
-  keep:{ name:'Candlewick', wall:[206,194,172], roof:[[112,84,150],[86,74,128],[112,84,150]], pat:'timber', shape:'steep', win:[255,200,110], top:'The bell tower', who:[['bookmouse','Page','Ate half the library. Recommends the other half.'],['phantom','Lady Draft','Closes every door. Nobody has seen her open one.'],['mimic','Chester','Furnished the whole house alone. Is most of it.'],['vampire','The Count','Counts the candles every evening. The name is a coincidence.'],['werewolf','Bernard','Rings the bell every night but one.']] },
-  city:{ name:'The Fairground', wall:[226,206,170], roof:[[206,66,60],[66,110,186],[226,166,62]], pat:'tent', shape:'tent', win:[255,212,120], top:'The great wheel', who:[['monkey','Tumble','Sells balloons. Has been to the sea twice, both times by accident.'],['leprechaun','Mr. Farthing','Runs the ticket booth. Exact change makes him cry.'],['elephant','Nell','Remembers every visitor. Waves with the nose.'],['octowizard','The Juggler','Eight plates at once. Lunch takes a while.'],['djinn','The Wheel Master','Grants one wish a ride. It is usually another ride.']] } };
+  dunes:{ name:'Sandhouse', flag:[206,66,60], wall:[214,172,118], roof:[[84,160,160],[206,120,76],[230,196,132]], pat:'clay', shape:'flat', win:[255,190,96], top:'The blue baths',
+    who:[['armadillo','Cobb','Built the first wall. The wind has been admiring it since.'],['lizard','Suli','Sells shade by the hour.'],['snail','Pim’s cousin','Set out from the Wildwood the day this town was founded. Just got here.'],['chameleon','Miss Ochre','Runs the dye shop. You have walked past it twice.'],['sphinx','The Bath Keeper','Asks a riddle at the door. The answer is always a towel.']] },
+  ember:{ name:'Smeltwick', flag:[236,170,70], wall:[84,76,88], roof:[[166,84,50],[120,62,52],[166,84,50]], pat:'stone', shape:'gable', win:[255,146,60], top:'The great foundry', who:[['goblin','Nix','Buys burnt pots. Sells antique pots.'],['dwarf','Hob','Says the furnace is not that hot. The beard used to be longer.'],['golem','Slab','Stirs the iron with one finger. Has been asked to stop.'],['phoenix','Madam Cinder','Retires every few years. The party is always the same.'],['reddragon','The Foundry Master','Lights the furnace at six. The whole street is up at six.']] },
+  peaks:{ name:'Highbell', flag:[214,72,62], wall:[150,146,158], roof:[[74,86,122],[96,80,118],[74,86,122]], pat:'stone', shape:'steep', win:[255,210,124], top:'The observatory', who:[['rockgolem','Tor','Was here before the town. Signed for it anyway.'],['gargoyle','Mr. Ledge','Used to be a rain gutter. Still leans out when it pours.'],['bat','Quill','Repairs telescopes by ear.'],['elk','The Bell Ringer','Rings the hours with the antlers. Stand back at noon.'],['griffin','The Astronomer','Has named four hundred stars. Most of them after breakfast.']] },
+  frost:{ name:'Snowmere', flag:[206,66,60], wall:[128,84,58], roof:[[222,230,242],[204,216,234],[222,230,242]], summer:[[124,156,88],[142,164,98],[112,146,84]], pat:'log', shape:'steep', win:[255,190,96], top:'The long hall', who:[['penguin','Mr. Tails','Came for the weekend. Has been dressed for dinner ever since.'],['sheep','Hilda','Supplies the wool. Would like to see the finished sock.'],['yeti','Big Ulla','Knits. One sock takes a winter.'],['fox','Rusk','Drives the sled. Downhill only.'],['hikerbear','The Host','Keeps the long hall warm by standing in the door.']] },
+  deep:{ name:'Glowhollow', flag:[120,232,224], wall:[196,186,206], roof:[[196,84,170],[74,170,190],[150,96,206]], pat:'clay', shape:'cap', win:[150,255,240], top:'The tall mushroom', who:[['gnome','Toddy','Grows mushrooms for roofs. Apologizes to the small ones.'],['slime','Blip','Cleans the windows by leaning on them.'],['spider','Miss Eightly','Strung up the lights. Also two hats and a bicycle.'],['beholder','The Watch','All of it.'],['mindflayer','The Librarian','Knows which book you came for. Has already read you the end.']] },
+  keep:{ name:'Candlewick', flag:[206,66,60], wall:[206,194,172], roof:[[112,84,150],[86,74,128],[112,84,150]], pat:'timber', shape:'steep', win:[255,200,110], top:'The bell tower', who:[['bookmouse','Page','Ate half the library. Recommends the other half.'],['phantom','Lady Draft','Closes every door. Nobody has seen her open one.'],['mimic','Chester','Furnished the whole house alone. Is most of it.'],['vampire','The Count','Counts the candles every evening. The name is a coincidence.'],['werewolf','Bernard','Rings the bell every night but one.']] },
+  city:{ name:'The Fairground', flag:[72,124,206], wall:[226,206,170], roof:[[206,66,60],[66,110,186],[226,166,62]], pat:'tent', shape:'tent', win:[255,212,120], top:'The grand carousel', who:[['monkey','Tumble','Sells balloons. Has been to the sea twice, both times by accident.'],['leprechaun','Mr. Farthing','Runs the ticket booth. Exact change makes him cry.'],['elephant','Nell','Remembers every visitor. Waves with the nose.'],['octowizard','The Juggler','Eight plates at once. Lunch takes a while.'],['djinn','The Carousel Master','Grants one wish a ride. It is usually another ride.']] } };
 function newTowns(){ state.towns = { built:[] }; }
-function cleanTowns(T){ const seen = {}; T.built = T.built.filter(b=>isObj(b) && Object.hasOwn(TOWNS, b.place) && Number.isInteger(b.l) && b.l>0 && b.l<=TOWN.cost.length && b.c>=0 && Number.isFinite(b.c) && /^\d{4}-\d\d-\d\d$/.test(b.k) && !seen[b.place+b.l] && (seen[b.place+b.l] = 1)); }
-const townSteps = () => (state && state.towns || {}).built || [], townLv = id => townSteps().reduce((n,b)=>b.place===id ? Math.max(n,b.l) : n, 0), townSpent = () => townSteps().reduce((a,b)=>a+b.c, 0);
+// Steps that can't be right are left out. A gate that has led nowhere yet keeps its choice: the version before the towns takes it off the list.
+function cleanTowns(T){ const seen = {}, A = state.trail; T.built = T.built.filter(b=>isObj(b) && stopById(b.place) && Number.isInteger(b.l) && b.l>0 && b.l<=TOWN.cost.length && Number.isInteger(b.c) && b.c>=0 && b.c<1e6 && typeof b.k==='string' && /^\d{4}-\d\d-\d\d$/.test(b.k) && !seen[b.place+b.l] && (seen[b.place+b.l] = 1));
+  if(unfound()) for(const b of T.built){ const k = 'town-'+b.place; if(b.l===TOWN.gate && !A.went[k]) A.owed[k] = A.owed[k] || b.k; } }
+const townSteps = () => (state && state.towns || {}).built || [], townLv = (id, day) => townSteps().reduce((n,b)=>b.place===id && (!day || b.k<=day) ? Math.max(n,b.l) : n, 0), townSpent = () => townSteps().reduce((a,b)=>a+b.c, 0);
 const townsOpen = () => townSteps().length>0 || CAMP.every(b=>campLv(b.id)>0), townDone = id => townLv(id)===TOWN.cost.length;
 const townBill = id => TOWN.cost[townLv(id)], canBuildTown = id => townsOpen() && !!state.trail.found[id] && !townDone(id) && embers()>=townBill(id);
-const townStep = (id, l) => l<TOWN_STEP.length ? TOWN_STEP[l] : TOWNS[id].top, townTitle = id => 'Founder of '+TOWNS[id].name.replace(/^The/,'the');
+const gateNext = id => townLv(id)+1===TOWN.gate && !state.trail.went['town-'+id] && toChoose()<STOPS.length-foundStops().length;   // whether the next step brings a choice: not when every place left can be chosen already
+const townStep = (id, l) => l<TOWN_STEP.length ? TOWN_STEP[l] : TOWNS[id].top, townName = id => TOWNS[id].name.replace(/^The/,'the'), townTitle = id => 'Founder of '+townName(id);
 // The next step, and what comes with it. False when it can't be built.
 function buildTown(id){
-  if(!canBuildTown(id)) return false; const l = townLv(id), S = TOWNS[id], gate = l+1===TOWN.gate && unfound();
+  newDay(); if(!canBuildTown(id)) return false; const l = townLv(id), S = TOWNS[id], gate = gateNext(id);   // newDay: the screen may have been open past midnight
   mutate(()=>{ state.towns.built.push({ place:id, l:l+1, k:todayKey(), c:TOWN.cost[l] }); if(gate) state.trail.owed['town-'+id] = R.today; });
-  showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${Camp.view(id, 268, 20).toDataURL()}">`, what:townStep(id, l), more:[`${S.who[l][1]} moves in.`, ...(gate ? ['You can choose a new place on the map.'] : []), ...(townDone(id) ? [`New title: ${townTitle(id)}`] : [])] }); return true; }
+  showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${townView(id, 180, 81, 252, 20).toDataURL()}">`, what:townStep(id, l), more:[`${S.who[l][1]} moves in.`, ...(gate ? ['You can choose a new place on the map.'] : []), ...(townDone(id) ? [`New title: ${townTitle(id)}`] : [])] }); return true; }
 /* ============ The trail: nine places in a web of roads, and the camp that moves between them ============ */
 // Each silver or gold week (Monday to Sunday, like the medals) lets you choose a new place to find, the Monday after. A quieter week changes nothing. Beating every boss in a place does so too, right away, so nobody runs out of bosses (freed). You choose among the places one road away from any you have found (horizon). The camp only moves when you set out.
 // From the war table in the tent (59-war-table.js) you can set out for any place you have found: a day along one road, two days further than that. On the way the camp stands in the old pine valley ('road').
@@ -7603,7 +7607,7 @@ const STOPS = [
 const LINKS = [['wood','shore',12],['shore','dunes',12],['dunes','ember',-9],['ember','peaks',9],['peaks','frost',-10],['frost','deep',-10],['deep','keep',-8],['keep','wood',9],['city','shore',5],['city','keep',-5],['city','ember',5],['city','frost',-5]];
 const nextTo = id => LINKS.filter(l=>l[0]===id || l[1]===id).map(l=>l[0]===id ? l[1] : l[0]);
 const stopById = id => STOPS.find(p=>p.id===id);
-// from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week led to. freed: which place each cleared one led to. owed: good weeks and cleared places you may still choose a new place for, with the day each was earned. Once in there, it is yours.
+// from: weeks that end before this day don't count. at: where the camp is, or last was. found: the day each place was found. went: which place each good week or gate of a town ('town-wood') led to. freed: which place each cleared one led to. owed: good weeks, cleared places and gates you may still choose a new place for, with the day each was earned. Once in there, it is yours.
 // Bosses never leave their place. Once you arrive, or land your first hit, you stay until the boss is beaten or its seven days are over (held()). next: where you planned to go after that.
 // on: the day you last arrived. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
 function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, freed:{}, owed:{}, on:'', next:'', trip:{}, seen:'' }; }
@@ -7613,7 +7617,7 @@ function cleanTrail(T){
   if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; if(T.next && (!T.found[T.next] || T.next===T.at)) T.next = ''; }
 const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), unfound = () => STOPS.some(p=>!state.trail.found[p.id]);   // unfound: is there anything left to find?
 // The places you could find next, how many of them you may choose now, and from where a road leads there.
-const horizon = () => STOPS.filter(p=>!state.trail.found[p.id] && nextTo(p.id).some(id=>state.trail.found[id])), onHorizon = id => horizon().some(p=>p.id===id), toChoose = () => unfound() ? Object.keys(state.trail.owed).length : 0, roadsTo = id => nextTo(id).filter(q=>state.trail.found[q]);
+const horizon = () => STOPS.filter(p=>!state.trail.found[p.id] && nextTo(p.id).some(id=>state.trail.found[id])), onHorizon = id => horizon().some(p=>p.id===id), toChoose = () => Math.min(Object.keys(state.trail.owed).length, STOPS.length-foundStops().length), roadsTo = id => nextTo(id).filter(q=>state.trail.found[q]);
 const inText = id => stopById(id).name.replace(/^The/,'the');   // for the middle of a sentence
 const placeName = () => onRoad() ? 'On the road' : stopById(state.trail.at).name, localsOf = id => BOSSES.filter(b=>b.place===id);
 // The stops you pass from one place to another: the fewest roads, through places you have found.
@@ -7675,7 +7679,7 @@ const clearText = () => { const L = foundStops().filter(p=>!cleared(p.id)), X = 
 const restHint = () => { const X = R.boss, P = onRoad(), n = placeName(); return P ? `The camp is on its way to ${inText(P.to)} and gets there ${whenArrive(P)}. ${cleared(P.to) ? 'Everyone there is beaten, so it is peaceful.' : X.rests[P.to] > arriveDay(P) ? `It is still quiet there ${untilDay(X.rests[P.to])}.` : 'Then you have seven days to beat the boss there.'}` : cleared(state.trail.at) && (X.quiet || X.dead) ? clearText() : X.quiet ? `You won here, so ${inText(state.trail.at)} is quiet ${untilDay(X.nextDay)}. ${foundStops().some(p=>!X.rests[p.id] && !cleared(p.id)) ? 'Bosses are awake in other places you have found.' : 'Every place you have found is resting.'}` : X.restNext===state.trail.at ? `${n} is quiet ${untilDay(X.nextDay)}. Set out from the war table to find another boss sooner.` : ''; };
 const trailNews = () => toChoose()>0 || !state.trail.seen || (R.boss.quiet && !onRoad() && state.trail.seen < R.boss.since);
 // A picture of a place for a page, kept for ten minutes.
-const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6e5); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
+const picMemo = {}; const stopPic = id => { const k = [id, townLv(id), Math.floor(Date.now()/6e5)].join(); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
 /* ============ What weekly quests bring ============ */
 // Each time you do a weekly quest, up to its goal for the week, brings one supply and one point of loyalty. With the day's medal that makes WEEKLY.most a day at most, as much as a gold day, so splitting one habit into many quests gains nothing.
 // The goals of a week count toward its medal when that helps (weekBest), and reaching gold on them alone lights one star a week. Streaks run in weeks: a goal met adds one, a week at least half done waits. All of it from state.fair.from on; only the count of weeks looks further back.
@@ -7894,7 +7898,7 @@ var dataDirty = false;
 let lastRaw = '';   // the save as this window last wrote or read it
 function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
 const storeOrMakeRoom = () => { try{ store(); }catch(e){ if(!makeRoom()) throw e; store(); } };   // friends' cards never stand in the way of progress
-let storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
+const storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
 function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ storeOrMakeRoom(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
 // The app is open in another window too: take over what was saved there instead of overwriting it.
 function adoptOtherWindow(){
@@ -8380,7 +8384,7 @@ function campHTML(){
 // Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
 function emberTagHTML(){
-  const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
+  const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }) || canBuildTown(state.trail.at), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
   return `<button class="embertag" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="tag2"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b>${can?'<em>Build</em>':''}</span></button>`;
 }
 // Stars and shields, next to your title.
@@ -8395,7 +8399,7 @@ function gather(){
   sfx('check'); setTimeout(()=>{ if(view==='today') render(); }, STILL.matches ? 0 : 520);
 }
 function buildCamp(id){
-  const b = CAMP.find(x=>x.id===id), l = campLv(id)+1, c = b.cost[l-1]; if(!c || c > embers()) return;
+  const b = CAMP.find(x=>x.id===id), l = campLv(id)+1, c = b.cost[l-1]; if(!c || c > embers()) return; newDay();   // the screen may have been open past midnight
   const had = townsOpen(); closeSheet(); view = 'today'; skillView = null; mutate(()=>{ state.camp.built.push({ id, l, k:todayKey(), c }); }); window.scrollTo(0,0);
   const p = Camp.pointOf(id); if(p) Fx.burst(p.x, p.y, ['#d9ad55','#ffe9a0','#b98a5a','#ffffff'], 40, 300); Camp.cheer(); sfx('level');
   toast(l===1 ? `${b.name} built` : `${b.name} upgraded`, b.eff(l), b.icon); if(!had && townsOpen()) toast('Room for a town', 'Every building stands. Someone would like to live here.', 'home');
@@ -8564,7 +8568,7 @@ function mountHeroPet(){ const you = $('#f-heroyou'); if(you) heroPicture(you, 2
 
 function titleChipsHTML(){
   const T = titleDefs(R), cur = currentTitle(R), chip = t => `<button type="button" class="tchip got ${t.feat ? 'rar'+t.feat.rank : ''} ${t.name===cur?'sel':''}" aria-pressed="${t.name===cur}" data-act="title" data-id="${t.id}">${esc(t.name)}</button>`, own = T.filter(t=>t.ok && !t.feat), won = T.filter(t=>t.ok && t.feat);
-  return `<div class="titlechips">${own.map(chip).join('')}</div>${won.length ? `<label>From feats of strength</label><div class="titlechips">${won.map(chip).join('')}</div>` : ''}<span class="hint">${T.filter(t=>!t.ok).length} more titles to unlock through levels, skills, achievements and feats of strength.</span>`; }
+  return `<div class="titlechips">${own.map(chip).join('')}</div>${won.length ? `<label>From feats of strength</label><div class="titlechips">${won.map(chip).join('')}</div>` : ''}<span class="hint">${T.filter(t=>!t.ok && (!t.town || townsOpen())).length} more titles to unlock through levels, skills, achievements${townsOpen() ? ', towns' : ''} and feats of strength.</span>`; }
 function heroSheet(){
   const keep = root => { const v = root.querySelector('#f-heroname').value.trim().slice(0,40); if(v===state.profile.name) return; state.profile.name = v; save(); render(); };
   openSheet(`<h2>Your hero</h2><div class="herochange"><span id="f-face">${portraitHTML()}</span><div><button type="button" class="btn gold" data-act="your-look">Change look</button><label class="btn" for="f-photo">Use a photo</label><button type="button" class="btn" id="f-nophoto" ${state.profile.portrait ? '' : 'hidden'}>Remove photo</button></div><input type="file" id="f-photo" accept="image/*" hidden></div>
@@ -9103,7 +9107,7 @@ function monthSheet(p){
   sawRecap(p); }
 // The place you spent the month, at sunset, with the companion who was there most.
 function recapStrip(cv, X){
-  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, you = WAR.hero(), born = performance.now();
+  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1, lastDay(X.p)), pet = X.pet ? petOn(X.pet.def) : null, you = WAR.hero(), born = performance.now();
   const draw = t => { const s = (t-born)/1000; g.drawImage(land,0,HI-126); WAR.tentAt(g, 72, HI-12, s); WAR.walker(g, you, 106, HI-8, s, false); if(pet) WAR.walker(g, pet, 142, HI-9, s, false); };
   const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 const petOn = def => { const look = petLook(def); return { model:def.sprite, look, maxY:modelPixels(def.sprite, look, 0).maxY }; };
@@ -9140,7 +9144,7 @@ function yearShow(p){
   el.innerHTML = `<div class="ybin"><canvas aria-hidden="true"></canvas><div class="ybshade"></div><div class="ybbars" aria-hidden="true">${pages.map(()=>'<i></i>').join('')}</div><button class="ybx" data-go="close" aria-label="Close">\u00d7</button><div class="ybpage" aria-live="polite"></div><div class="ybnav"><button data-go="back" aria-label="Previous page">${svg('left')}</button><span class="num"></span><button data-go="next" aria-label="Next page">${svg('right')}</button></div></div>`;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d'), box = el.querySelector('.ybpage'), LAND = 132;
   // The land at the bottom, and its sky carried on up to the top of the screen.
-  const land = i => { const q = pages[i], key = i+'|'+W+'|'+H; if(lands[key]) return lands[key]; const v = Camp.view(q.place, W, q.hour, q.month), c = document.createElement('canvas'), b = c.getContext('2d'), up = Math.max(0, H-LAND); let m = null; c.width = W; c.height = H; if(up){ const d = v.getContext('2d').getImageData(0,0,W,1).data; m = [0,1,2].map(j=>{ let n = 0; for(let x=0;x<W;x++) n += d[x*4+j]; return n/W; }); for(let y=0;y<up;y++){ const t = 1-y/up*.55-.45, s = Math.floor((1-y/up)*7)/7; b.fillStyle = Scenery.css(Scenery.mix(m, [8,9,24], s*.62)); b.fillRect(0,y,W,1); } } b.drawImage(v, 0, up); if(up && ['wood','deep'].includes(q.place)) for(let y=0;y<34;y++) for(let x=0;x<W;x++) if((y/34)*16 < [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(y&3)*4+(x&3)]+.5){ b.fillStyle = Scenery.css(m); b.fillRect(x, up+y, 1, 1); }   // treetops and cave ceilings reach the top of the picture, so they dissolve into the dark above
+  const land = i => { const q = pages[i], key = i+'|'+W+'|'+H; if(lands[key]) return lands[key]; const v = Camp.view(q.place, W, q.hour, q.month, lastDay(p)), c = document.createElement('canvas'), b = c.getContext('2d'), up = Math.max(0, H-LAND); let m = null; c.width = W; c.height = H; if(up){ const d = v.getContext('2d').getImageData(0,0,W,1).data; m = [0,1,2].map(j=>{ let n = 0; for(let x=0;x<W;x++) n += d[x*4+j]; return n/W; }); for(let y=0;y<up;y++){ const t = 1-y/up*.55-.45, s = Math.floor((1-y/up)*7)/7; b.fillStyle = Scenery.css(Scenery.mix(m, [8,9,24], s*.62)); b.fillRect(0,y,W,1); } } b.drawImage(v, 0, up); if(up && ['wood','deep'].includes(q.place)) for(let y=0;y<34;y++) for(let x=0;x<W;x++) if((y/34)*16 < [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(y&3)*4+(x&3)]+.5){ b.fillStyle = Scenery.css(m); b.fillRect(x, up+y, 1, 1); }   // treetops and cave ceilings reach the top of the picture, so they dissolve into the dark above
     return lands[key] = c; };
   const size = () => { const r = el.querySelector('.ybin').getBoundingClientRect(); W = Math.max(60, Math.ceil(r.width/Z)); H = Math.max(LAND, Math.ceil(r.height/Z)); cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; cv.style.height = H*Z+'px'; g.imageSmoothingEnabled = false; };
   const draw = t => { const q = pages[at], s = (t-turned)/1000; g.drawImage(land(at), 0, 0); drift(g, W, H, still ? 1.4 : s, q, bits); if(q.paint) q.paint(g, W, H-30, still ? 9 : s, q.cast||[]); };
@@ -9743,8 +9747,15 @@ const TOWNART = (()=>{
   const { css, ramp, step, rnd2, mix, glow } = Scenery, dot = (b,x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); }, lit = (E, x) => E.sunX<x ? -1 : 1;
   const light = (b,E,x,y,col,w=1,h=2,r=6) => { const on = E.dark>.35; if(on) glow(b, Math.round(x+w/2), Math.round(y+h/2), r, col, .36*E.dark); dot(b,x,y,on ? css(mix(col,[255,250,220],.4)) : css(E.shade([52,60,82])),w,h); };
   const pats = { plank:(i,j)=>i%3===2?-.16:0, board:(i,j)=>j%3===2?-.12:0, stone:(i,j)=>{ const r = j>>1; return (i+(r&1)*2)%4===3 || j%2===1&&rnd2(i>>2,r)>.7 ? -.17 : (rnd2((i+(r&1)*2)>>2,r)-.5)*.16; }, log:(i,j)=>j%3===2?-.2:j%3===0?.1:0, clay:(i,j)=>(rnd2(i,j)-.5)*.1, timber:()=>0, tent:()=>0 };
+  // Everything is painted on a sheet of its own first and gets a dark line all around, like the buildings of the camp. INK is that line.
+  const INK = [44,28,46]; let own = null;
+  function part(b, E, f){
+    const W = E.W, y0 = Math.max(0,E.HOR-64), h = Math.min(E.H,E.HOR+16)-y0; if(!own || own.width!==W || own.height!==E.H) own = Object.assign(document.createElement('canvas'), { width:W, height:E.H }); const q = own.getContext('2d', { willReadFrequently:true }); q.clearRect(0,0,W,E.H); f(q);
+    const I = q.getImageData(0,y0,W,h), A = I.data, K = E.shade(INK).map(Math.round), body = i => A[i+3]>250 && (A[i]!==K[0] || A[i+1]!==K[1] || A[i+2]!==K[2]), L = [];
+    for(let y=0,i=0;y<h;y++) for(let x=0;x<W;x++,i+=4) if(A[i+3]<=250 && (x>0 && body(i-4) || x<W-1 && body(i+4) || y>0 && body(i-W*4) || y<h-1 && body(i+W*4))) L.push(i);
+    for(const i of L){ A[i] = K[0]; A[i+1] = K[1]; A[i+2] = K[2]; A[i+3] = 255; } q.putImageData(I,0,y0); b.drawImage(own,0,0); }
   function wall(b,E,x,y,w,h,col,pat){ x = Math.round(x); y = Math.round(y); const T = ramp(E.shade(col),E.dark), B = ramp(E.shade([92,58,44]),E.dark), L = lit(E,x+w/2), f = pats[pat]||pats.clay;
-    for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const u = (i+.5)/w-.5, beam = pat==='timber' && (i===0 || i===w-1 || j===0 || j===Math.floor(h/2) || (w>10 && i===Math.floor(w/2))); dot(b,x+i,y+j,beam ? B[L*u>0?3:2] : T[step(.6+u*L*.36-j/h*.12+(j===0?-.24:0)+f(i,j),6,x+i,y+j,.3)]); } dot(b,x-1,y,T[0],1,h); dot(b,x+w,y,T[0],1,h); }
+    for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const u = (i+.5)/w-.5, beam = pat==='timber' && (i===0 || i===w-1 || j===0 || j===Math.floor(h/2) || (w>10 && i===Math.floor(w/2))); dot(b,x+i,y+j,beam ? B[L*u>0?3:2] : T[step(.6+u*L*.36-j/h*.12+(j===0?-.24:0)+f(i,j),6,x+i,y+j,.3)]); } const K = css(E.shade(INK)); dot(b,x-1,y,K,1,h); dot(b,x+w,y,K,1,h); }
   function roof(b,E,x,y,w,h,col,kind,over=2){ x = Math.round(x); y = Math.round(y); const T = ramp(E.shade(col),E.dark), L = lit(E,x+w/2), c = x+(w-1)/2, S = E.season==='winter' && ramp(E.shade([226,234,246]),E.dark);
     if(kind==='long') for(let j=0;j<h;j++){ const q = j/(h-1||1), a = Math.round(x-over+(1-q)*2.4), z = Math.round(x+w-1+over-(1-q)*2.4); for(let X=a;X<=z;X++) dot(b,X,y-h+j,j===h-1 ? T[0] : (S&&j<h*.55 ? S : T)[step(j===0 ? .95 : .68-q*.2+((X+(j>>1)*2)%4===0?-.16:0)+((X-c)/w)*L*.14,6,X,j,.3)]); }
     else if(kind==='dome') for(let j=0;j<h;j++){ const hw = Math.sqrt(1-((h-1-j)/h)**2)*(w/2+over); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1); dot(b,X,y-h+j,T[step(.56+u*L*.34-(j/h-.35)*.36+(Math.abs(u)<.12&&j<h*.4?.2:0),6,X,j,.4)]); } }
@@ -9753,27 +9764,45 @@ const TOWNART = (()=>{
     else if(kind==='tent') for(let j=0;j<h;j++){ const q = (j+1)/h, hw = Math.max(.4,q**1.25*(w/2+over)); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1), stripe = Math.floor((u+1)*3.49)%2; dot(b,X,y-h+j,stripe ? ramp(E.shade([240,230,208]),E.dark)[step(.62+u*L*.3,6,X,j,.3)] : T[step(.6+u*L*.32,6,X,j,.3)]); } }
     else for(let j=0;j<h;j++){ const q = (j+1)/h, hw = q*(w/2+over); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1), edge = Math.abs(X-c)>hw-1.1; dot(b,X,y-h+j,j===h-1 ? T[0] : (S&&j<h*.6 ? S : T)[step((u*L>0 ? .74 : .4)+(edge?.12:0)+(j%3===2?-.14:0),6,X,j,.25)]); } } }
   // One house: x is its middle, base the row it stands on.
-  function house(b,E,x,base,w,h,rh,S,ci,o={}){ const L = Math.round(x-w/2), kind = o.kind||S.shape, y = base-h+1; Scenery.shadow && 0; dot(b,L-2,base+1,'rgba(10,8,20,.32)',w+4,1); if(o.stack){ const C = ramp(E.shade([120,104,108]),E.dark); for(let j=0;j<rh+3;j++) dot(b,L+w-4,y-rh-1+j,C[j===0?4:2],2,1); }
+  function house(b,E,x,base,w,h,rh,S,ci,o={}){ const L = Math.round(x-w/2), kind = o.kind||S.shape, y = base-h+1; dot(b,L-2,base+1,'rgba(10,8,20,.32)',w+4,1); if(o.stack){ const C = ramp(E.shade([120,104,108]),E.dark); for(let j=0;j<rh+3;j++) dot(b,L+w-4,y-rh-1+j,C[j===0?4:2],2,1); }
     if(kind==='tent'){ wall(b,E,L,y,w,h,S.wall,'tent'); for(let i=0;i<w;i++) if(Math.floor(i/2)%2===0) dot(b,L+i,y,css(E.shade(S.roof[ci])),1,h); } else wall(b,E,L,y,w,h,S.wall,S.pat);
     roof(b,E,L,y,w,rh,S.roof[ci],kind,o.over==null?2:o.over); const door = css(E.shade([66,40,36])), n = o.n==null ? (w>12?2:1) : o.n, mid = Math.round(x)-1; dot(b,mid,base-4,door,3,5); if(E.dark>.35) dot(b,mid+1,base-3,css(mix(S.win,[120,50,30],.45)),1,4);
     if(n>0) light(b,E,L+2,y+2,S.win,2,2); if(n>1) light(b,E,L+w-4,y+2,S.win,2,2); if(o.up) light(b,E,Math.round(x)-1,y-Math.round(rh*.45),S.win,2,2,5); }
   const post = (b,E,x,base,h,col) => { const T = ramp(E.shade([108,76,52]),E.dark); dot(b,x,base-h,T[3],1,h+1); dot(b,x-1,base-h-1,css(E.shade([70,60,64])),3,1); light(b,E,x-1,base-h-3,col,3,2,8); };
   const bulbs = (b,E,x0,y0,x1,y1,cols,sag=5) => { const n = Math.round(Math.abs(x1-x0)); for(let i=0;i<=n;i++){ const q = i/n, x = x0+(x1-x0)*q, y = y0+(y1-y0)*q+Math.sin(q*Math.PI)*sag; dot(b,x,y,css(E.shade([60,46,52]))); if(i%5===2){ const c = cols[Math.floor(i/5)%cols.length]; if(E.dark>.35) glow(b,Math.round(x),Math.round(y)+1,4,c,.3*E.dark); dot(b,x,y+1,css(E.dark>.35 ? mix(c,[255,255,240],.3) : E.shade(c)),1,2); } } };
   const fence = (b,E,x0,x1,base) => { const T = ramp(E.shade([128,96,66]),E.dark); for(let x=Math.round(x0);x<=x1;x++){ dot(b,x,base-2,T[3]); if((x-Math.round(x0))%4===0) dot(b,x,base-4,T[4],1,5); } };
-  // The third step: an arch over the road that leads on, with a banner.
-  const gate = (b,E,x,base,S) => { const T = ramp(E.shade([126,88,58]),E.dark), F = ramp(E.shade(S.roof[0]),E.dark); for(const d of [-7,7]){ dot(b,x+d-1,base-15,T[4],1,16); dot(b,x+d,base-15,T[2],1,16); } dot(b,x-9,base-16,T[4],19,1); dot(b,x-9,base-15,T[2],19,1); for(let i=-4;i<=4;i++) dot(b,x+i,base-14,F[i<0?4:3],1,5-(Math.abs(i)%2)); light(b,E,x-8,base-19,S.win,2,2,8); light(b,E,x+7,base-19,S.win,2,2,8); };
+  // The third step: a gate over the road that leads on, built like the houses of the town, with two lamps and a banner.
+  const gate = (b,E,x,base,S) => { for(let j=0;j<6;j++) for(let i=-4-j;i<=4+j;i++) if(Math.abs(i)<3+j || (x+i+j)&1) dot(b,x+i,base+1+j,'rgba(52,32,34,.2)');
+    part(b,E,q=>{ for(const d of [-9,6]) wall(q,E,x+d,base-12,4,13,S.wall,S.pat); wall(q,E,x-9,base-15,19,3,S.wall,S.pat); roof(q,E,x-9,base-15,19,{ long:5, flat:2, cap:8, tent:9 }[S.shape]||8,S.roof[0],S.shape,2);
+      const F = ramp(E.shade(S.flag),E.dark); for(let i=-2;i<=2;i++) dot(q,x+i,base-12,F[i<0?4:3],1,i%2 ? 6 : Math.abs(i)===2 ? 7 : 5); dot(q,x-1,base-10,F[5],3,1); for(const d of [-8,7]) light(q,E,x+d,base-10,S.win,2,3,9); }); };
   // The fifth step: something nobody else has.
   const TOP = {
-    wood(b,E,x,y,S){ Scenery.leafy(b,x+1,y-16,28,mix(E.near,[96,160,74],.6-E.dark*.3),lit(E,x)>0?1:-1,E.dark,71); wall(b,E,x-4,y-26,8,27,[96,66,48],'plank'); house(b,E,x,y,22,10,7,S,0,{ kind:'long', stack:1 }); wall(b,E,x-8,y-22,16,8,S.wall,'plank'); roof(b,E,x-8,y-22,16,6,S.roof[1],'long'); light(b,E,x-6,y-20,S.win,2,3); light(b,E,x-1,y-20,S.win,2,3); light(b,E,x+4,y-20,S.win,2,3); bulbs(b,E,x-22,y-18,x-9,y-15,[S.win],3); bulbs(b,E,x+9,y-15,x+22,y-18,[S.win],3); },
-    shore(b,E,x,y,S){ const H = ramp(E.shade([128,72,52]),E.dark), C = ramp(E.shade([238,226,200]),E.dark), M = css(E.shade([84,58,48])); for(const [m,h,w] of [[-7,33,11],[6,28,9]]){ dot(b,x+m,y-h-3,M,1,h); for(const [t,k] of [[h-1,w-3],[h-11,w]]) for(let j=0;j<8;j++) for(let i=0;i<k;i++) dot(b,x+m-Math.floor(k/2)+i+(j>1&&j<6?1:0),y-t+j-1,C[step(.72-i/k*.4-(j===7?.2:0),6,i,j,.3)]); dot(b,x+m+1,y-h-4,css(E.shade([206,66,60])),4,2); }
-      for(let j=0;j<8;j++){ const a = Math.round(x-18+j*1.1), z = Math.round(x+17-j*.8); for(let X=a;X<=z;X++) dot(b,X,y-6+j,H[j===0?5:j===3?1:step(.55-(X-x)/60-j*.03,6,X,j,.3)]); } dot(b,x+16,y-10,H[4],3,4); for(const i of [-12,-6,0,6,12]) light(b,E,x+i,y-4,S.win,1,1,4); },
-    dunes(b,E,x,y,S){ for(const d of [-17,17]){ wall(b,E,x+d-3,y-19,7,20,S.wall,'clay'); roof(b,E,x+d-3,y-19,7,6,S.roof[0],'dome',1); light(b,E,x+d,y-15,S.win,1,3); } wall(b,E,x-13,y-12,27,13,mix(S.wall,[255,236,200],.2),'clay'); wall(b,E,x-8,y-16,17,4,S.wall,'clay'); roof(b,E,x-8,y-16,17,12,S.roof[0],'dome',1); dot(b,x,y-32,css(E.shade([240,206,110])),1,4); for(const i of [-9,-3,3,9]){ light(b,E,x+i-1,y-8,S.win,2,5); } },
-    ember(b,E,x,y,S){ for(const [d,h] of [[-11,30],[-3,35],[6,27]]){ wall(b,E,x+d,y-h,5,h-10,[98,82,88],'stone'); dot(b,x+d,y-h-1,css([255,150,70]),5,1); glow(b,x+d+2,y-h-3,8,[255,120,50],.4); } wall(b,E,x-15,y-14,31,15,S.wall,'stone'); roof(b,E,x-15,y-14,31,5,S.roof[0],'long'); for(let j=0;j<9;j++) dot(b,x-4+(j<2?2-j:0),y-8+j,css(mix([255,214,110],[226,72,30],j/9)),9-(j<2?(2-j)*2:0),1); glow(b,x,y-4,15,[255,130,50],.5); light(b,E,x-12,y-9,S.win,3,3); light(b,E,x+9,y-9,S.win,3,3); },
-    peaks(b,E,x,y,S){ wall(b,E,x-8,y-19,17,20,S.wall,'stone'); wall(b,E,x-10,y-21,21,3,mix(S.wall,[255,255,255],.12),'stone'); roof(b,E,x-8,y-21,17,11,[96,150,132],'dome',1); const M = css(E.shade([226,186,92])); for(let i=0;i<13;i++) dot(b,x+1+i*.8,y-26-i*.9,i>9?'#fff0b0':M,2,2); dot(b,x-1,y-32,css(E.shade([30,30,50])),3,10); for(const [i,j] of [[-5,-15],[4,-15],[-5,-8],[4,-8]]) light(b,E,x+i,y+j,S.win,2,3); dot(b,x-1,y-5,css(E.shade([66,40,36])),4,6); },
-    frost(b,E,x,y,S){ wall(b,E,x-17,y-8,35,9,S.wall,'log'); roof(b,E,x-17,y-8,35,17,S.roof[0],'gable',4); const H = css(E.shade([150,100,62])); for(const d of [-1,1]) for(let i=0;i<6;i++) dot(b,x+d*(1+i),y-25-i,H,2,1); wall(b,E,x-6,y-14,13,8,S.wall,'log'); for(const i of [-14,-10,9,13]) light(b,E,x+i,y-5,S.win,2,3); light(b,E,x-4,y-12,S.win,3,4,9); light(b,E,x+2,y-12,S.win,3,4,9); dot(b,x-2,y-5,css(E.shade([66,40,36])),5,6); for(const d of [-21,21]){ dot(b,x+d,y-6,css(E.shade([90,80,88])),1,7); light(b,E,x+d-1,y-9,[255,170,80],3,3,9); } },
-    deep(b,E,x,y,S){ wall(b,E,x-4,y-24,9,25,[214,204,222],'clay'); roof(b,E,x-6,y-22,13,14,S.roof[0],'cap',9); glow(b,x,y-28,18,[220,110,220],.35); for(const [i,j] of [[-1,-19],[-1,-12]]) light(b,E,x+i,y+j,S.win,3,3,8); for(let i=-9;i<=9;i++) dot(b,x+i,y-9,css(E.shade([150,120,170]))); for(const i of [-9,-5,5,9]) dot(b,x+i,y-11,css(E.shade([150,120,170])),1,2); roof(b,E,x+13,y-7,6,6,S.roof[1],'cap',2); wall(b,E,x+13,y-7,6,8,S.wall,'clay'); light(b,E,x+15,y-5,S.win,2,2); },
-    keep(b,E,x,y,S){ wall(b,E,x-6,y-28,13,29,[156,148,166],'stone'); roof(b,E,x-6,y-28,13,15,S.roof[0],'gable',3); dot(b,x,y-46,css(E.shade([240,206,110])),1,4); light(b,E,x-3,y-26,S.win,7,7,15); dot(b,x-1,y-24,css(E.shade([160,110,50])),3,3); dot(b,x-2,y-21,css(E.shade([190,136,60])),5,1); light(b,E,x-1,y-15,S.win,2,4); light(b,E,x-1,y-8,S.win,2,4); },
-    city(b,E,x,y,S){ const r = 17, cy = y-r-4, F = css(E.shade([206,196,190])), D = css(E.shade([126,112,126])); for(let i=0;i<22;i++){ dot(b,x-i*.42,cy+i,D); dot(b,x+i*.42,cy+i,D); } for(let a=0;a<120;a++){ const q = a/120*6.283; dot(b,x+Math.cos(q)*r,cy+Math.sin(q)*r,F); if(a%2) dot(b,x+Math.cos(q)*(r-3),cy+Math.sin(q)*(r-3),D); } const C = [[230,80,70],[250,200,90],[90,170,220],[120,200,110]]; for(let k=0;k<8;k++){ const q = k/8*6.283+.2, X = x+Math.cos(q)*r, Y = cy+Math.sin(q)*r; for(let i=1;i<r;i+=1) if(i%2) dot(b,x+Math.cos(q)*i,cy+Math.sin(q)*i,D); if(E.dark>.35) glow(b,Math.round(X),Math.round(Y),6,C[k%4],.45); dot(b,X-1,Y,css(E.dark>.35?mix(C[k%4],[255,250,230],.35):E.shade(C[k%4])),3,3); dot(b,X-1,Y-1,F,3,1); } light(b,E,x-1,cy-1,S.win,3,3,8); } };
+    wood(b,E,x,y,S){ const { ball } = LANDKIT, snow = E.season==='winter' && [226,234,246], T = ramp(mix(E.near,{ spring:[132,192,92], summer:[98,164,78], autumn:[226,136,54], winter:[116,140,112] }[E.season],.78-E.dark*.3),E.dark), B = ramp(E.shade([124,86,60]),E.dark), L = lit(E,x), leaves = (q,A) => A.forEach(([i,j,r])=>ball(q,E,x+i,y+j,r,T,snow));
+      part(b,E,q=>leaves(q,[[-13,-31,7],[13,-32,7],[-8,-39,8],[9,-40,8],[0,-45,8],[0,-35,9]]));
+      part(b,E,q=>{ for(let j=-32;j<=1;j++){ const h = 4+(j>-8 ? (j+8)**2*.07 : 0); for(let i=-Math.round(h);i<=h;i++) dot(q,x+i,y+j,B[step(.5+i/h*L*.3+(Math.sin(i*1.9+j*.17)>.62?-.2:0),6,x+i,y+j,.35)]); }
+        for(const d of [-1,1]) for(let i=0;i<7;i++) dot(q,x+d*(11-i),y-13+i,B[d*L>0?4:2],2,1); wall(q,E,x-13,y-15,27,2,[156,112,74],'board'); for(const i of [-13,-10,10,13]) dot(q,x+i,y-18,B[4],1,3); for(const i of [-13,10]) dot(q,x+i,y-18,B[4],4,1);
+        for(let j=-13;j<=1;j++) for(const i of [8,11]) dot(q,x+i,y+j,B[4]); for(let j=-11;j<=1;j+=2) dot(q,x+9,y+j,B[3],2,1); dot(q,x-1,y-4,css(E.shade([60,36,34])),3,6); dot(q,x,y-3,css(E.dark>.35 ? mix(S.win,[120,50,30],.35) : E.shade([92,58,44])),1,5); });
+      part(b,E,q=>{ wall(q,E,x-8,y-24,17,9,S.wall,'plank'); roof(q,E,x-8,y-24,17,8,S.roof[1],'gable',3); for(const i of [-6,-1,4]) light(q,E,x+i,y-21,S.win,3,3,8); });
+      part(b,E,q=>leaves(q,[[-13,-26,4],[14,-27,4]])); for(const [i,j] of [[-15,-21],[16,-22]]){ dot(b,x+i,y+j,B[1],1,4); light(b,E,x+i-1,y+j+4,S.win,3,2,8); } },
+    shore(b,E,x,y,S){ const H = ramp(E.shade([142,80,56]),E.dark), C = [0,.3].map(k=>ramp(mix(E.shade([244,232,206]),[255,186,110],E.dark>.35 ? k : 0),E.dark)), M = css(E.shade([92,62,50])), A = ramp(E.shade([58,148,184]),E.dark), sea = (q,y0,y1,w) => { for(let j=y0;j<=y1;j++) for(let i=-w;i<=w;i++) dot(q,x+i,y+j,A[step(.52-j*.03+(Math.sin((x+i)*.7+j*2.1)>.8 ? .3 : 0),6,x+i,j,.5)]); };
+      part(b,E,q=>{ sea(q,-1,5,19); for(const d of [-21,20]) wall(q,E,x+d,y-2,2,8,[190,182,172],'stone'); wall(q,E,x-21,y+5,43,3,[190,182,172],'stone'); });
+      part(b,E,q=>{ for(const [m,h,w] of [[-7,34,11],[6,29,9]]){ dot(q,x+m,y-h-3,M,1,h); for(const [t,k,n] of [[h-1,w-3,0],[h-11,w,1]]) for(let j=0;j<8;j++) for(let i=0;i<k;i++) dot(q,x+m-Math.floor(k/2)+i+(j>1&&j<6?1:0),y-t+j-1,C[n][step(.74-i/k*.4-(j===7?.2:0),6,i,j,.3)]); dot(q,x+m+1,y-h-4,css(E.shade([206,66,60])),4,2); }
+        for(let j=0;j<8;j++){ const a = Math.round(x-17+j*1.1), z = Math.round(x+16-j*.8); for(let X=a;X<=z;X++) dot(q,X,y-6+j,H[j===0?5:j===3?1:step(.55-(X-x)/60-j*.03,6,X,j,.3)]); } dot(q,x+15,y-10,H[4],3,4); for(const i of [-12,-6,0,6,12]) light(q,E,x+i,y-4,S.win,1,1,4); });
+      sea(b,1,5,18); light(b,E,x-17,y-9,S.win,2,3,9); for(const d of [-19,19]) dot(b,x+d,y+3,css(E.shade([70,60,70])),2,3); },
+    dunes(b,E,x,y,S){ part(b,E,b=>{ for(const d of [-17,17]){ wall(b,E,x+d-3,y-19,7,20,S.wall,'clay'); roof(b,E,x+d-3,y-19,7,6,S.roof[0],'dome',1); light(b,E,x+d,y-15,S.win,1,3); } wall(b,E,x-13,y-12,27,13,mix(S.wall,[255,236,200],.2),'clay'); wall(b,E,x-8,y-16,17,4,S.wall,'clay'); roof(b,E,x-8,y-16,17,12,S.roof[0],'dome',1); dot(b,x,y-32,css(E.shade([240,206,110])),1,4); for(const i of [-9,-3,3,9]){ light(b,E,x+i-1,y-8,S.win,2,5); } }); },
+    ember(b,E,x,y,S){ part(b,E,b=>{ for(const [d,h] of [[-11,30],[-3,35],[6,27]]){ wall(b,E,x+d,y-h,5,h-10,[98,82,88],'stone'); dot(b,x+d,y-h-1,css([255,150,70]),5,1); glow(b,x+d+2,y-h-3,8,[255,120,50],.4); } wall(b,E,x-15,y-14,31,15,S.wall,'stone'); roof(b,E,x-15,y-14,31,5,S.roof[0],'long'); for(let j=0;j<9;j++) dot(b,x-4+(j<2?2-j:0),y-8+j,css(mix([255,214,110],[226,72,30],j/9)),9-(j<2?(2-j)*2:0),1); glow(b,x,y-4,15,[255,130,50],.5); light(b,E,x-12,y-9,S.win,3,3); light(b,E,x+9,y-9,S.win,3,3); }); },
+    peaks(b,E,x,y,S){ part(b,E,b=>{ wall(b,E,x-8,y-19,17,20,S.wall,'stone'); wall(b,E,x-10,y-21,21,3,mix(S.wall,[255,255,255],.12),'stone'); roof(b,E,x-8,y-21,17,11,[96,150,132],'dome',1); const M = css(E.shade([226,186,92])); for(let i=0;i<13;i++) dot(b,x+1+i*.8,y-26-i*.9,i>9?'#fff0b0':M,2,2); dot(b,x-1,y-32,css(E.shade([30,30,50])),3,10); for(const [i,j] of [[-5,-15],[4,-15],[-5,-8],[4,-8]]) light(b,E,x+i,y+j,S.win,2,3); dot(b,x-1,y-5,css(E.shade([66,40,36])),4,6); }); },
+    frost(b,E,x,y,S){ part(b,E,b=>{ wall(b,E,x-17,y-8,35,9,S.wall,'log'); roof(b,E,x-17,y-8,35,17,S.roof[0],'gable',4); const H = css(E.shade([150,100,62])); for(const d of [-1,1]) for(let i=0;i<6;i++) dot(b,x+d*(1+i),y-25-i,H,2,1); wall(b,E,x-6,y-14,13,8,S.wall,'log'); for(const i of [-14,-10,9,13]) light(b,E,x+i,y-5,S.win,2,3); light(b,E,x-4,y-12,S.win,3,4,9); light(b,E,x+2,y-12,S.win,3,4,9); dot(b,x-2,y-5,css(E.shade([66,40,36])),5,6); for(const d of [-21,21]){ dot(b,x+d,y-6,css(E.shade([90,80,88])),1,7); light(b,E,x+d-1,y-9,[255,170,80],3,3,9); } }); },
+    deep(b,E,x,y,S){ part(b,E,b=>{ wall(b,E,x-4,y-24,9,25,[214,204,222],'clay'); roof(b,E,x-6,y-22,13,14,S.roof[0],'cap',9); glow(b,x,y-28,18,[220,110,220],.35); for(const [i,j] of [[-1,-19],[-1,-12]]) light(b,E,x+i,y+j,S.win,3,3,8); for(let i=-9;i<=9;i++) dot(b,x+i,y-9,css(E.shade([150,120,170]))); for(const i of [-9,-5,5,9]) dot(b,x+i,y-11,css(E.shade([150,120,170])),1,2); roof(b,E,x+13,y-7,6,6,S.roof[1],'cap',2); wall(b,E,x+13,y-7,6,8,S.wall,'clay'); light(b,E,x+15,y-5,S.win,2,2); }); },
+    keep(b,E,x,y,S){ part(b,E,b=>{ wall(b,E,x-6,y-28,13,29,[156,148,166],'stone'); roof(b,E,x-6,y-28,13,15,S.roof[0],'gable',3); dot(b,x,y-46,css(E.shade([240,206,110])),1,4); light(b,E,x-3,y-26,S.win,7,7,15); dot(b,x-1,y-24,css(E.shade([160,110,50])),3,3); dot(b,x-2,y-21,css(E.shade([190,136,60])),5,1); light(b,E,x-1,y-15,S.win,2,4); light(b,E,x-1,y-8,S.win,2,4); }); },
+    city(b,E,x,y,S){ const on = E.dark>.35, C = c => ramp(E.shade(c),E.dark), warm = c => on ? mix(E.shade(c),mix(c,[255,196,120],.3),.72) : E.shade(c), I = c => ramp(warm(c),on ? .2 : 0), G = C([236,186,92]), P = I([236,186,92]), W = C([244,236,220]), R = C(S.roof[0]), N = I([64,92,150]), t = y-19, back = css(on ? mix([150,84,66],[255,190,112],.3) : E.shade([148,108,112])), D = css(E.shade([70,44,52]));
+      const horse = (q,x,y,c,seat) => { const H = I(c), Q = { h:H[4], b:H[3], d:H[1], m:H[0], s:css(warm(seat)), e:D }; ['......mh..','.....mhhh.','.....mheh.','m....mb.h.','mbbsssbb..','.bbsssbb..','.dbbbbbd..','.d.d..d.d.','d..d..d..d'].forEach((r,j)=>[...r].forEach((k,i)=>{ if(Q[k]) dot(q,x+i-4,y+j-8,Q[k]); })); };
+      if(on) glow(b,x,y-9,24,[255,186,100],.4*E.dark);
+      part(b,E,q=>{ for(let j=0;j<17;j++) for(let i=-15;i<=15;i++){ const a = Math.abs(i); dot(q,x+i,t+j,a>6 ? back : a>5 ? P[2] : a%5===0 ? P[3] : N[step(.52-(i+j)*.02+(j===2||j===14 ? .2 : 0),6,x+i,j,.3)]); }
+        for(const [i,j,c,s] of [[-11,-5,[196,112,64],[72,124,206]],[11,-5,[108,122,168],[236,186,92]],[0,-3,[248,240,230],[206,66,60]]]){ dot(q,x+i,t,P[5],1,17); horse(q,x+i,y+j,c,s); }
+        for(let j=0;j<5;j++) for(let i=-19+(j>3?1:0);i<=19-(j>3?1:0);i++) dot(q,x+i,y-3+j,j===0 ? G[5] : j===4 ? G[1] : (Math.floor((i+20)/4)&1 ? W : R)[j===3?2:3]); for(let i=-18;i<=18;i+=6) light(q,E,x+i,y-1,S.win,1,1,3);
+        roof(q,E,x-17,t,35,13,S.roof[0],'tent',3); for(let i=-20;i<=20;i++) for(let j=0;j<((i+20)%4===0 ? 2 : 3);j++) dot(q,x+i,t+j,j===0 ? G[5] : (Math.floor((i+20)/4)&1 ? W : R)[j===2?2:3]); for(let i=-18;i<=18;i+=4) light(q,E,x+i,t,S.win,1,1,4);
+        dot(q,x-1,t-15,G[4],3,3); dot(q,x,t-21,G[2],1,6); dot(q,x+1,t-21,css(E.shade(S.flag)),5,3); }); } };
   // The small things that belong to each place. x: the middle, y: the ground.
   const THING = {
     wood(b,E,x,y){ const T = ramp(E.shade([150,104,66]),E.dark), D = css(E.shade([84,54,40])); for(const [i,j] of [[-4,0],[0,0],[4,0],[-2,-3],[2,-3],[0,-6]]){ dot(b,x+i-1,y+j-2,T[4],3,3); dot(b,x+i,y+j-1,D); dot(b,x+i-1,y+j,T[1],3,1); } },
@@ -9781,29 +9810,30 @@ const TOWNART = (()=>{
     dunes(b,E,x,y){ const C = ramp(E.shade([196,112,72]),E.dark), P = css(E.shade([128,86,58])); for(const d of [-6,6]) dot(b,x+d,y-9,P,1,10); for(let i=-7;i<=7;i++) dot(b,x+i,y-10+(Math.abs(i)<5?1:0),css(E.shade((i+8)%4<2 ? [222,98,72] : [244,232,204])),1,3); for(const [i,h] of [[-3,4],[1,5]]){ dot(b,x+i,y-h,C[3],3,h+1); dot(b,x+i,y-h,C[4],1,h); dot(b,x+i,y-h-1,C[1],3,1); } },
     ember(b,E,x,y){ const K = ramp(E.shade([92,82,96]),E.dark); for(let j=0;j<5;j++) for(let i=-j-1;i<=j+1;i++) dot(b,x+i,y-4+j,rnd2(x+i,j)>.7 ? css([255,150,70]) : K[step(.6-i*.05,6,i,j,.4)]); glow(b,Math.round(x),Math.round(y)-2,8,[255,120,50],.3); },
     peaks(b,E,x,y){ const K = ramp(E.shade([158,152,168]),E.dark); for(const [w,h,j] of [[9,3,0],[7,3,-3],[5,2,-6],[3,2,-8]]) for(let i=0;i<w;i++) for(let k=0;k<h;k++) dot(b,x-Math.floor(w/2)+i,y+j-k,K[k===h-1 ? 5 : step(.6-(i/w-.5)*.6,6,i,k,.3)]); },
-    frost(b,E,x,y){ const W = ramp(E.shade([232,238,248]),E.dark), D = css(E.shade([40,36,50])); for(const [r,j] of [[3,-2],[2,-6]]) for(let v=-r;v<=r;v++) for(let i=-r;i<=r;i++) if(i*i+v*v<=r*r+1) dot(b,x+i,y+j+v,W[step(.72-(i+v)*.07,6,i,v,.3)]); dot(b,x-2,y-9,D,5,1); dot(b,x-1,y-11,D,3,2); dot(b,x+1,y-6,css(E.shade([240,140,60])),2,1); dot(b,x-1,y-7,D); dot(b,x+1,y-7,D); dot(b,x-2,y-5,css(E.shade([206,66,60])),5,1); },
+    frost(b,E,x,y){ if(E.season==='summer'){ const T = ramp(E.shade([158,108,68]),E.dark), I = css(E.shade([96,92,108])); dot(b,x-6,y,I,13,1); for(const [i,j] of [[7,-1],[8,-2],[8,-3],[7,-4]]) dot(b,x+i,y+j,I); for(const i of [-5,0,4]) dot(b,x+i,y-2,T[2],1,2); dot(b,x-7,y-4,T[4],14,1); dot(b,x-7,y-3,T[2],14,1); dot(b,x-5,y-8,css(E.shade([196,70,60])),7,4); dot(b,x-5,y-8,css(E.shade([226,110,88])),7,1); dot(b,x-2,y-8,css(E.shade([240,226,196])),1,4); dot(b,x+3,y-7,T[3],3,3); return; }
+      const W = ramp(E.shade([232,238,248]),E.dark), D = css(E.shade([40,36,50])); for(const [r,j] of [[3,-2],[2,-6]]) for(let v=-r;v<=r;v++) for(let i=-r;i<=r;i++) if(i*i+v*v<=r*r+1) dot(b,x+i,y+j+v,W[step(.72-(i+v)*.07,6,i,v,.3)]); dot(b,x-2,y-9,D,5,1); dot(b,x-1,y-11,D,3,2); dot(b,x+1,y-6,css(E.shade([240,140,60])),2,1); dot(b,x-1,y-7,D); dot(b,x+1,y-7,D); dot(b,x-2,y-5,css(E.shade([206,66,60])),5,1); },
     deep(b,E,x,y){ for(const [i,h,c] of [[-4,5,[255,140,220]],[0,8,[120,240,230]],[4,4,[190,150,255]]]){ dot(b,x+i,y-h,css(E.shade([220,212,230])),1,h+1); dot(b,x+i-2,y-h,css(c),5,1); dot(b,x+i-1,y-h-1,css(c),3,1); glow(b,Math.round(x+i),Math.round(y-h),6,c,.28); } },
     keep(b,E,x,y){ const T = css(E.shade([240,232,206])), D = css(E.shade([96,84,104])); dot(b,x-5,y-1,D,11,2); for(const [i,h] of [[-4,5],[0,9],[4,4]]){ dot(b,x+i-1,y-1-h,T,2,h); dot(b,x+i-1,y-3-h,'#ffd27a',1,2); if(E.dark>.2) glow(b,Math.round(x+i),Math.round(y-3-h),6,[255,190,100],.4*E.dark); } },
     city(b,E,x,y){ const S = css(E.shade([120,104,116])); for(const [i,h,c] of [[-4,13,[232,84,74]],[0,17,[250,204,92]],[4,12,[92,172,226]]]){ for(let j=0;j<h-3;j++) dot(b,x+Math.round(i*j/(h-3)),y-j,S); const Q = ramp(E.shade(c),E.dark); for(let v=-2;v<=2;v++) for(let u=-2;u<=2;u++) if(u*u+v*v<=5) dot(b,x+i+u,y-h+v,Q[step(.66-(u+v)*.09,6,u,v,.3)]); } } };
   // Where the houses stand: [step, share of the width, width, height, height of the roof, which roof colour, extras], back to front. Extras: up a window under the roof, stack a chimney, y how far down (-: further back), kind another shape of roof.
   // top: where the fifth step stands, gate: where the third one does, things: [step, share of the width], rope: the strings of lights.
   const PLAN = {
-    wood:{ top:.475, gate:.612, things:[[2,.365],[4,.77]], rope:[[.365,.525],[.655,.76]], h:[[4,.258,11,8,7,1],[4,.735,14,12,8,0,{ up:1, stack:1 }],[4,.81,11,7,6,2,{ y:1 }],[2,.553,13,9,8,1,{ stack:1 }],[2,.408,12,8,7,2,{ y:1 }],[3,.315,13,9,7,0,{ up:1, y:1 }],[3,.673,12,8,7,1,{ y:1 }],[1,.482,16,10,9,0,{ up:1, stack:1, y:1 }]] },
-    shore:{ top:.5, gate:.39, things:[[2,.6],[4,.355]], rope:[[.415,.56],[.64,.79]], h:[[4,.25,17,7,5,1],[4,.3,10,8,5,0,{ y:1 }],[4,.8,13,8,5,1,{ y:1 }],[2,.665,14,8,5,1,{ stack:1 }],[3,.72,11,11,5,0,{ up:0, y:1 }],[2,.435,12,8,5,0,{ y:1 }],[3,.335,12,9,5,2],[1,.545,18,9,6,1,{ stack:1, y:1 }]] },
+    wood:{ top:.446, gate:.612, things:[[2,.36],[4,.77]], rope:[[.365,.5],[.655,.76]], h:[[4,.262,11,8,7,1],[4,.735,14,12,8,0,{ up:1, stack:1 }],[4,.81,11,7,6,2,{ y:1 }],[2,.545,13,9,8,1,{ stack:1 }],[2,.385,12,8,7,2,{ y:-1 }],[3,.318,13,9,7,0,{ up:1, y:1 }],[3,.673,12,8,7,1,{ y:1 }],[1,.452,16,10,9,0,{ up:1, stack:1, y:1 }]] },
+    shore:{ top:.475, gate:.685, front:1, things:[[2,.615],[4,.3]], rope:[[.4,.55],[.255,.33],[.735,.795]], h:[[4,.262,17,7,5,1],[4,.32,10,8,5,0,{ y:1 }],[4,.8,13,8,5,1,{ y:1 }],[2,.568,14,8,5,1,{ stack:1 }],[3,.757,11,11,5,0,{ y:1 }],[2,.405,12,9,5,0,{ y:-1 }],[3,.62,12,11,5,2,{ y:-2 }],[1,.475,18,9,6,1,{ stack:1, y:1 }]] },
     dunes:{ top:.53, gate:.7, things:[[2,.36],[4,.625]], rope:[[.27,.43],[.6,.69]], h:[[4,.3,12,14,2,0,{ y:-2 }],[4,.265,13,8,2,1,{ y:1 }],[3,.775,12,13,2,0,{ y:-2 }],[3,.81,14,7,2,2,{ y:1 }],[4,.655,10,9,5,0,{ kind:'dome' }],[2,.4,13,8,2,1,{ y:1 }],[2,.435,9,13,5,0,{ kind:'dome', y:-1 }],[1,.5,17,9,2,2,{ y:1 }]] },
     ember:{ top:.44, gate:.6, things:[[2,.545],[4,.345]], rope:[[.655,.8]], h:[[4,.255,15,9,8,1,{ stack:1 }],[4,.8,13,8,7,0,{ stack:1, y:1 }],[3,.745,16,11,8,2,{ stack:1, up:1 }],[4,.31,12,8,6,0,{ y:1 }],[3,.67,12,8,7,1,{ stack:1, y:1 }],[2,.51,13,9,7,2,{ stack:1, y:1 }],[2,.375,12,8,7,1,{ y:1 }],[1,.44,18,10,9,0,{ stack:1, up:1, y:1 }]] },
-    peaks:{ top:.52, gate:.31, things:[[2,.6],[4,.755]], rope:[[.35,.48],[.57,.7]], h:[[4,.665,10,9,9,1,{ y:-5 }],[4,.39,10,9,9,0,{ y:-5 }],[4,.8,11,9,9,2],[3,.71,11,10,10,0,{ y:-2, up:1 }],[3,.255,12,9,9,1,{ y:1 }],[2,.44,11,10,10,2,{ y:-2, stack:1 }],[2,.63,12,9,9,1,{ y:1 }],[1,.52,14,12,11,0,{ up:1, stack:1, y:1 }]] },
+    peaks:{ top:.47, gate:.655, things:[[2,.598],[4,.285]], rope:[[.245,.325],[.515,.585],[.71,.785]], h:[[4,.71,10,9,9,1,{ y:-5 }],[4,.8,11,9,9,2],[3,.757,11,10,10,0,{ y:-1, up:1 }],[3,.255,12,9,9,1,{ y:1 }],[2,.402,11,10,10,2,{ y:-2, stack:1 }],[4,.315,11,9,9,0],[2,.55,12,9,9,1,{ y:1 }],[1,.47,14,12,11,0,{ up:1, stack:1, y:1 }]] },
     frost:{ top:.5, gate:.7, things:[[2,.4],[4,.62]], rope:[[.27,.41],[.59,.68]], h:[[4,.25,19,7,9,1,{ stack:1 }],[4,.81,18,7,9,0,{ stack:1 }],[3,.76,12,7,8,2,{ y:1 }],[3,.31,12,8,8,2,{ y:1, up:1 }],[2,.62,17,7,9,0,{ stack:1 }],[4,.66,10,6,7,1,{ y:1 }],[2,.38,14,7,8,1,{ y:1 }],[1,.5,22,8,11,2,{ up:1, stack:1, y:1 }]] },
     deep:{ top:.46, gate:.64, things:[[2,.56],[4,.31]], rope:[[.33,.42],[.52,.6]], h:[[4,.25,14,12,10,1],[4,.82,8,6,5,2,{ y:1 }],[3,.765,15,13,11,0],[4,.71,8,6,5,1,{ y:1 }],[3,.295,8,6,5,2,{ y:1 }],[2,.38,12,9,8,0,{ y:1 }],[2,.535,10,7,6,2,{ y:1 }],[1,.46,16,12,11,1,{ up:1, y:1 }]] },
-    keep:{ top:.56, gate:.42, things:[[2,.5],[4,.7]], rope:[[.25,.38],[.63,.79]], h:[[4,.24,10,13,9,0,{ up:1 }],[4,.285,10,9,8,1,{ y:1 }],[4,.8,11,9,8,2,{ y:1 }],[3,.755,10,14,9,0,{ up:1, stack:1 }],[2,.645,11,9,8,1,{ y:1 }],[2,.465,10,13,9,2,{ up:1 }],[3,.345,11,9,8,2,{ y:1, stack:1 }],[1,.56,13,14,10,0,{ up:1, stack:1, y:1 }]] },
-    city:{ top:.75, gate:.35, things:[[2,.62],[4,.295]], rope:[[.4,.54],[.57,.68]], h:[[4,.245,10,5,8,1,{ y:1 }],[4,.82,11,5,9,2,{ y:1 }],[3,.685,12,5,9,1,{ y:1 }],[3,.545,10,5,8,2],[2,.48,17,6,13,0],[4,.6,9,4,7,0,{ y:1 }],[2,.41,11,5,9,2,{ y:1 }],[1,.75,19,6,14,1,{ y:1 }]] } };
+    keep:{ top:.475, gate:.66, things:[[2,.6],[4,.722]], rope:[[.245,.325],[.51,.585],[.735,.79]], h:[[4,.25,10,13,9,0,{ up:1 }],[4,.305,10,9,8,1,{ y:1 }],[4,.8,11,9,8,2,{ y:1 }],[3,.76,10,14,9,0,{ up:1, stack:1 }],[2,.55,11,9,8,1,{ y:1 }],[2,.412,10,13,9,2,{ up:1 }],[3,.355,11,9,8,2,{ y:1, stack:1 }],[1,.475,13,14,10,0,{ up:1, stack:1, y:1 }]] },
+    city:{ top:.475, gate:.67, things:[[2,.607],[4,.285]], rope:[[.555,.625],[.245,.325],[.715,.785]], h:[[4,.25,10,5,8,1,{ y:1 }],[4,.32,11,5,9,0,{ y:1 }],[4,.8,11,5,9,2,{ y:1 }],[3,.745,12,5,9,1,{ y:1 }],[3,.375,10,5,9,2,{ y:-1 }],[2,.565,12,5,9,1],[2,.405,11,5,9,2,{ y:-1 }],[1,.475,19,6,14,0,{ y:1 }]] } };
   // Everything a town has at a level, back to front. The fifth step takes the place of the first house.
-  function town(b, E, id, l){ const S = TOWNS[id], P = PLAN[id]; if(!P || !l) return; const { W, HOR } = E, at = q => Math.round(W*q), y = HOR+3;
-    const homes = P.h.filter(([n])=>n<=l && (n>1 || l<5)), draw = ([,q,w,h,r,c,o={}]) => house(b, E, at(q), y+(o.y||0), w, h, r, S, c, o); homes.filter(h=>((h[6]||{}).y||0)<0).forEach(draw); if(l>4) TOP[id](b, E, at(P.top), y-1, S); homes.filter(h=>((h[6]||{}).y||0)>=0).forEach(draw);
-    if(l>=TOWN.gate) gate(b, E, at(P.gate), y+4, S); for(const [n,q] of P.things) if(l>=n) THING[id](b, E, at(q), y+4);
-    post(b, E, at(P.top+(P.top>.7 ? -.085 : .075)), y+5, 9, S.win); if(l>1) post(b, E, at(P.rope[0][0]), y+5, 9, S.win); if(l>2) post(b, E, at(P.gate+.05), y+6, 9, S.win);
+  function town(b, E, id, l){ const P = PLAN[id], S = E.season==='summer' && TOWNS[id].summer ? { ...TOWNS[id], roof:TOWNS[id].summer } : TOWNS[id]; if(!P || !l) return; const { W, HOR } = E, at = q => Math.round(W*q), y = HOR+3;
+    const homes = P.h.filter(([n])=>n<=l && (n>1 || l<5)), draw = ([,q,w,h,r,c,o={}]) => part(b, E, p=>house(p, E, at(q), y+(o.y||0), w, h, r, S, c, o)); homes.filter(h=>((h[6]||{}).y||0)<0).forEach(draw); const top = () => { if(l>4) TOP[id](b, E, at(P.top), y-1, S); }; if(!P.front) top(); homes.filter(h=>((h[6]||{}).y||0)>=0).forEach(draw); if(P.front) top();
+    if(l>=TOWN.gate) gate(b, E, at(P.gate), y+4, S); for(const [n,q] of P.things) if(l>=n) part(b, E, p=>THING[id](p, E, at(q), y+4));
+    post(b, E, at(P.top+.075), y+5, 9, S.win); if(l>1) post(b, E, at(P.rope[0][0]), y+5, 9, S.win);
     if(l>3) P.rope.forEach(([q0,q1],i)=>{ post(b, E, at(q0), y+6, 11, S.win); post(b, E, at(q1), y+6, 11, S.win); bulbs(b, E, at(q0), y-7, at(q1), y-7, i ? [S.win,[120,200,130],[230,130,170]] : [S.win,[230,110,90],[120,190,220]], 5); }); }
-  return { town, house, light, wall, roof };
+  return { town };
 })();
 /* ============ The places on the trail, painted behind the camp ============ */
 // One entry per stop in STOPS (29-trail.js). The last four are in 54-trail-lands2. Scenes won from bosses are painted in 55-scene.
@@ -10961,7 +10991,7 @@ const Camp = (()=>{
     for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light, col = light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0); q.fillStyle = css(shine ? mix(col, [255,236,170], shine) : col); q.fillRect(x+dx, y+dy, 1, 1); } }
 
   // The land without the camp: the sky and everything behind the boss go on b0, the rest on b. place is a stop on the trail, scene a scene won from a boss, which hides it.
-  function paintLand(b0, b, w, place, scene, h, month){
+  function paintLand(b0, b, w, place, scene, h, month, day){
     const L = !scene && LANDS[place] || null, TH = THEMES[scene] || L && L.look; season = THEMES[scene] && TH.season || seasonOf(month);
     let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
     const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]); dark = L && L.dark || A[5]+(B[5]-A[5])*t; const dim = c => c.map(v=>v*(1-dark*.62)), [top,bot,far,near] = [1,2,3,4].map(n=>{ const c = mix(A[n],B[n],t); return TH ? mix(c, dim([,TH.sky,TH.sky.map(v=>v*1.25),TH.far,TH.near][n]), n>2 ? .7 : TH.amt) : c; });
@@ -10983,13 +11013,13 @@ const Camp = (()=>{
         Scenery.pine(b, x, base, th, near, snow, side, dark); x += 5+Math.floor(R1()*6); }
     }
     Scenery.ground(b, w, H, HOR, shade(L && (L.ground||{})[season] || (TH ? TH.ground : GROUND[season])), L ? L.kind(season) : scene || season, shade, dark);
-    if(L) TOWNART.town(b, E, place, townLv(place));
+    if(L) TOWNART.town(b, E, place, townLv(place, day));
     return E;
   }
-  // A picture of a place for the map and the journey (Camp.view), w art pixels wide. h: the hour it shows, or now. month: 0 to 11, or this one. Not called view in here: that is the page the app shows.
-  function picture(place, w, h, month){
+  // A picture of a place for the map and the journey (Camp.view), w art pixels wide. h: the hour it shows, or now. month: 0 to 11, or this one. day: its town as it stood that day. Not called view in here: that is the page the app shows.
+  function picture(place, w, h, month, day){
     const now = new Date(), was = [dark, season, H, HOR], back = Scenery.keep(); H = 132; HOR = 80; const c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
-    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; back(); return c; }
+    paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month, day); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; back(); return c; }
 
   // Who is here and what stands where is only looked up when something was worked out anew (R), the page was drawn (paint) or five minutes have passed.
   let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
@@ -11187,7 +11217,7 @@ const Camp = (()=>{
     const slot = $('#campslot'); if(!slot) return; if(cv.parentNode!==slot) slot.appendChild(cv);
     const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
     const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
-    paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
+    paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; if(id==='town') return land && { id, x:Math.round(W*.46), y:HOR-15 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
     seen = true; seenR = null; draw(performance.now()); morning(); start();
   }
   // light(): real light on or off, for the tests that compare the two. photo(): a still of the camp for the Decorate screen.
@@ -11243,7 +11273,7 @@ const Arena = (()=>{
   let tries = {}, W = 0, bgKey = '', team = [], boss = null, bossKey = '', queue = [], act = null, shown = null, idleAt = 0, turn = 0, hurtAt = -1e9, hurtLen = 500, lungeAt = -1e9, flash = null, bits = [], running = false, held = false, seen = true, last = 0; const pals = {};
 
   function paint(){
-    const id = R.boss.def.id, key = W+id; if(key===bgKey) return; bgKey = key; if(!LAND[id]){ bg.width = W; bg.height = H; return void bg.getContext('2d').drawImage(Camp.view(R.boss.def.place, W, 17.5), 0, 0); } const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
+    const id = R.boss.def.id, key = W+id+townLv(R.boss.def.place); if(key===bgKey) return; bgKey = key; if(!LAND[id]){ bg.width = W; bg.height = H; return void bg.getContext('2d').drawImage(Camp.view(R.boss.def.place, W, 17.5), 0, 0); } const [top,bot,far,near,ground,kind,grow] = LAND[id], b = bg.getContext('2d'), rnd = seeded('arena-'+id), dark = .4, D = HOR-60;
     bg.width = W; bg.height = H; Scenery.sky(b, W, HOR+4, top, bot, 0); b.save(); b.translate(0, D);
     Scenery.mountains(b, W, 66, far, bot, kind==='aurora' ? mix(far,WHITE,.6) : null, W, dark); if(kind==='cinder') Scenery.volcano(b, Math.round(W*.3), 19, 66, mix(far,[20,12,16],.35), dark);
     Scenery.mist(b, W, 45, 62, mix(bot,WHITE,.1), .34); const snow = kind==='aurora' && mix(near,[220,228,240],.5); if(grow==='pine' || grow==='leafy') Scenery.backwoods(b, W, 62, mix(near,far,.5), snow, dark);
@@ -11595,7 +11625,7 @@ const Tent = (()=>{
   // The picture is kept, and painted again only when something in it has changed. The view through the door follows the hour, every ten minutes.
   let kept = '';
   function paint(){
-    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
+    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), townLv(campAt()), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
     bg.width = W; bg.height = H; spots = []; lights = []; shown = now; const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
     roofAndWalls(b,l); door(b,l); spots.push({ id:'door', x0:cx-34, y0:56, x1:cx+34, y1:FLOOR }); rug(b,l); medals(b); plaques(b); bookcase(b,l);
     // a string of little lights, once the tent has grown
@@ -11848,7 +11878,7 @@ function placesHTML(){
   return `<div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
 
 /* ---- What you have not looked at yet ---- */
-function newLook(){ state.look = { day:'', seen:{}, stars:-1, tapped:false }; }
+function newLook(){ state.look = { day:'', seen:{}, stars:-1, tapped:false, town:false }; }
 const tentThings = () => [...FINDS.filter(f=>state.trips.finds[f.id]).map(f=>['f_'+f.id, f.name]), ...KEEPS.filter(k=>state.tales.done[k.id]).map(k=>['k_'+k.id, k.name]), ...featsOwned().map(f=>['s_'+f.id, f.name]), ...BOSSES.filter(b=>R.boss.wins[b.id]).map(b=>['b_'+b.id, b.prize]),
   ...R.defs.filter(d=>R.ach[d.id]).map(d=>['a_'+d.id, d.name]), ...ownedPets().map(p=>['p_'+p.id, petNick(p) || p.name])];
 const seeTent = () => { state.look.seen = Object.fromEntries(tentThings().map(([id])=>[id,1])); };
@@ -11856,8 +11886,10 @@ function newInTent(){
   if(!state.look.day){ state.look.day = R.today; state.look.stars = R.sky.lit; seeTent(); storeQuietly(); }   // everything from before this began counts as seen
   return tentThings().filter(([id])=>!state.look.seen[id]); }
 function sawStars(){ if(state.look.stars===R.sky.lit) return; state.look.stars = R.sky.lit; storeQuietly(); if(view==='today') Camp.mount(); }
+// Room for the first town: the sign stays until you have looked, so whoever finished the camp before there were towns hears of them too.
+function sawTown(){ if(state.look.town) return; state.look.town = true; storeQuietly(); if(view==='today') Camp.mount(); }
 function campSigns(){
-  const news = newInTent(), b = bountyNow(), S = chestsWaiting().length ? ['chest'] : []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || trailNews() || recapNews() || taleReady()) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); return S; }
+  const news = newInTent(), b = bountyNow(), S = chestsWaiting().length ? ['chest'] : []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || trailNews() || recapNews() || taleReady()) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); if(townsOpen() && !townSteps().length && !state.look.town) S.push('town'); return S; }
 
 /* ---- Decorations: a few at a time, so the camp stays easy to read ---- */
 const MAX_DECO = 6;
@@ -11924,29 +11956,32 @@ function showInTent(part){
   let L = part==='recap' ? [...document.querySelectorAll('.rcshelf .new')] : tentNew.filter(x=>partOf(x[0])===part).flatMap(x=>tentSpots(x[0])); if(!L.length) return; let el = L[0];
   if(el.matches('summary')){ el.parentNode.open = true; } el.scrollIntoView({ behavior:STILL.matches ? 'auto' : 'smooth', block:'center' }); L.forEach(x=>{ x.classList.remove('lookhere'); void x.offsetWidth; x.classList.add('lookhere'); }); }
 /* ============ The screen of a town ============ */
-// Opened from the Camp screen, from the map and by a tap on the houses behind the camp. Its pictures are painted one after the other, so the screen itself opens at once.
+// Opened from the Camp screen, from the map and by a tap on the houses behind the camp. Its pictures are painted one after the other, so the screen itself opens at once. Those painted before are there right away.
 let townAt = '', townShots = {};
 const townPips = id => { const l = townLv(id); return `<span class="lvpips" role="img" aria-label="Step ${l} of ${TOWN.cost.length}">${TOWN.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>`; };
-function townShot(id, w){ const now = new Date(), key = [id, townLv(id), w, now.getHours(), now.getMonth()].join(); if(Object.keys(townShots).length>30) townShots = {}; return townShots[key] = townShots[key] || Camp.view(id, w); }
+// The town up close: the middle of a picture of its place, w by h art pixels. from: how wide that picture is.
+function townView(id, w, h, from, hour){ const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(Camp.view(id, from, hour), Math.round(w/2-from*.51), h-103); return c; }
+// Puts a picture in its frame. ready: only one that was painted before. False when there is none.
+function townShot(x, ready){ const now = new Date(), { pic, w } = x.dataset, key = [pic, townLv(pic), w, now.getHours(), now.getMonth()].join(); if(!townShots[key]){ if(ready) return false; if(Object.keys(townShots).length>30) townShots = {}; townShots[key] = +w>100 ? townView(pic, +w, 81, 252) : townView(pic, +w, 78, 186); } x.append(townShots[key]); return true; }
 function townSheet(id){
-  const T = state.trail; if(!townsOpen()) return; townAt = id && T.found[id] ? id : T.found[townAt] ? townAt : T.at;
-  const at = townAt, S = TOWNS[at], l = townLv(at), c = townBill(at), who = S.who[l], ok = canBuildTown(at), n = Math.max(0, embers()), gate = l+1===TOWN.gate && unfound(), row = ([sprite,name,say]) => `<li>${sprSVG(sprite,{ width:48 })}<span><b>${name}</b><small>${say}</small></span></li>`;
+  const T = state.trail; if(!townsOpen()) return; sawTown(); townAt = id && T.found[id] ? id : T.found[townAt] ? townAt : T.at;
+  const at = townAt, S = TOWNS[at], l = townLv(at), c = townBill(at), who = S.who[l], ok = canBuildTown(at), n = Math.max(0, embers()), gate = gateNext(at), row = ([sprite,name,say]) => `<li>${sprSVG(sprite,{ width:48 })}<span><b>${name}</b><small>${say}</small></span></li>`;
   openSheet(`<div class="label townof">${stopById(at).name}</div><h2>${S.name}</h2>
-    <div class="townpic" data-pic="${at}" data-w="292"></div>
+    <div class="townpic" data-pic="${at}" data-w="180" aria-hidden="true"></div>
     <div class="emberhead townpurse"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
-    ${c ? `<div class="camprow own townnext"><span>${sprSVG(who[0],{ width:48 })}</span><div class="cm"><b>${townStep(at,l)}</b>${townPips(at)}<p>${who[1]} moves in.${gate ? ' It lets you choose a new place on the map.' : ''}</p>${ok ? '' : bar('town-'+at, n/c*100, 'goldfill')}</div>
-      <button class="btn ${ok?'primary':''}" id="f-build" ${ok?'':'disabled'} aria-label="Build ${esc(townStep(at,l))} for ${c} embers"><span>Build</span><small><i class="ember"></i>${fmt(c)}</small></button></div>` : ''}
+    ${c ? `<div class="camprow own townnext"><span>${sprSVG(who[0],{ width:48 })}</span><div class="cm"><b>${townStep(at,l)}</b>${townPips(at)}<p>${who[1]} moves in.${gate ? ' The gate lets you choose a new place on the map.' : ''}</p>${ok ? '' : bar('town-'+at, n/c*100, 'goldfill')}</div>
+      <button class="btn ${ok?'primary':''}" id="f-build" ${ok?'':'disabled'} aria-label="Build ${esc(townStep(at,l))} for ${c} embers"><span>Build</span><small><i class="ember"></i>${fmt(c)}</small></button></div>` : ''}${toChoose() ? '<button class="btn gold block" data-act="trail">Choose a new place to explore</button>' : ''}
     ${l ? `<div class="field"><span class="label">Who lives here</span><ul class="townfolk">${S.who.slice(0,l).reverse().map(row).join('')}</ul></div>` : '<p class="hint" style="margin:0;text-align:center">Nobody lives here yet.</p>'}
-    <div class="field"><span class="label">Your towns</span><div class="towns9">${foundStops().map(p=>`<button type="button" data-town="${p.id}" aria-pressed="${p.id===at}"><i data-pic="${p.id}" data-w="128"></i><b>${TOWNS[p.id].name}</b>${townPips(p.id)}</button>`).join('')}</div>${unfound() ? `<p class="hint" style="margin:0">${many(STOPS.length-foundStops().length,'place')} still to be found.</p>` : ''}</div>
-    ${how('Every place you have found has room for a town. You can build there wherever the camp is.', 'The third step is a gate. It lets you choose a new place on the map, once for each town.', 'A finished town brings a title.')}
+    <div class="field"><span class="label">Your towns</span><div class="towns9">${foundStops().map(p=>`<button type="button" data-town="${p.id}" aria-pressed="${p.id===at}"><i data-pic="${p.id}" data-w="96" aria-hidden="true"></i><b>${TOWNS[p.id].name}</b>${townPips(p.id)}</button>`).join('')}</div>${unfound() ? `<p class="hint" style="margin:0">${many(STOPS.length-foundStops().length,'place')} still to be found.</p>` : ''}</div>
+    ${how('Every place you have found has room for a town. You can build there wherever the camp is.', `A town has five steps, from ${fmt(TOWN.cost[0])} to ${fmt(TOWN.cost[4])} embers. Someone moves in with each one.`, unfound() && 'The third step is a gate. It lets you choose a new place on the map, once for each town.', 'The fifth step is different in every town, and it brings a title.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
-    const q = x => root.querySelector(x), slots = [...root.querySelectorAll('[data-pic]')], next = ()=>{ const x = root.isConnected && slots.shift(); if(!x) return; x.append(townShot(x.dataset.pic, +x.dataset.w)); if(slots.length) setTimeout(next, 30); }; setTimeout(next, 0);
-    q('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-town]').forEach(x=>x.onclick = ()=>{ sfx('tap'); townSheet(x.dataset.town); });
-    const b = q('#f-build'); if(b) b.onclick = ()=>{ if(c>=TOWN.sure && !b.dataset.sure){ b.dataset.sure = 1; b.firstChild.textContent = 'Confirm'; return; } if(buildTown(at)) townSheet(at); }; }, { same:'town' }); }   // the dear ones take weeks of embers, so they ask once more
+    const q = x => root.querySelector(x), slots = [...root.querySelectorAll('[data-pic]')].filter(x=>!townShot(x, true)), next = ()=>{ const x = root.isConnected && slots.shift(); if(!x) return; townShot(x); if(slots.length) setTimeout(next, 30); }; setTimeout(next, 0);
+    q('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-town]').forEach(x=>x.onclick = ()=>{ sfx('tap'); townSheet(x.dataset.town); $('#sheet .sheet').scrollTop = 0; });
+    const b = q('#f-build'); if(b) b.onclick = ()=>{ if(c>=TOWN.sure && !(performance.now()-b.dataset.sure > 400)){ b.dataset.sure = b.dataset.sure || performance.now(); b.firstChild.textContent = 'Confirm'; b.setAttribute('aria-label', `Confirm, ${c} embers`); return; } if(buildTown(at)) townSheet(at); }; }, { same:'town' }); }   // the dear ones take weeks of embers, so they ask once more, and a quick double tap is not a yes
 // The way there from the Camp screen.
 function townRow(){
-  if(!townsOpen()) return ''; const id = state.trail.at, l = townLv(id), c = townBill(id), step = c && townStep(id,l);
-  return `<div class="camprow own"><div class="sigil">${svg('home')}</div><div class="cm"><b>${TOWNS[id].name}</b>${townPips(id)}<p>${c ? `A town in ${inText(id)}. Next is ${step[0].toLowerCase()+step.slice(1)}.` : 'The town is finished.'}</p></div><button class="btn ${c && embers()>=c ? 'primary' : ''}" data-act="town" data-id="${id}">View${c ? `<small><i class="ember"></i>${fmt(c)}</small>` : ''}</button></div>`; }
+  if(!townsOpen()) return ''; const id = state.trail.at, l = townLv(id), c = townBill(id), step = c && townStep(id, l);
+  return `<div class="camprow own"><div class="sigil">${svg('home')}</div><div class="cm"><b>${TOWNS[id].name}</b>${townPips(id)}<p>${c ? `A town in ${inText(id)}. Next: ${step[0].toLowerCase()+step.slice(1)}.` : 'The town is finished.'}</p></div><button class="btn ${c && embers()>=c ? 'primary' : ''}" data-act="town" data-id="${id}">View${c ? `<small><i class="ember"></i>${fmt(c)}</small>` : ''}</button></div>`; }
 /* ============ The war table: the map of the trail, setting out and arriving ============ */
 // A tap on the table in the tent unrolls the map. The continent takes on colour as you find its places. Bosses who are awake stand in their places and move, and a dotted road joins them.
 // WAR draws: paper() the map, landmark() a place's picture on it, wagon() and tentAt() the camp on the road and at rest.
@@ -11978,9 +12013,9 @@ const WAR = (()=>{
   const road = ids => ids.slice(1).flatMap((id,i)=>leg(ids[i], id));
   const TREE = { wood:(P)=>{ P.ball(0,-4,2,[84,134,68]); P.put(0,-1,'#6a4630'); P.put(0,0,'#6a4630'); }, shore:P=>{ P.put(0,0,'#8a6a40'); P.put(0,-1,'#8a6a40'); P.put(0,-2,'#8a6a40'); for(const [x,y] of [[-2,-3],[-1,-4],[0,-4],[1,-4],[2,-3]]) P.put(x,y,'#5f9a5a'); }, dunes:P=>{ for(let i=-4;i<5;i++) P.put(i,-Math.round(Math.cos(i/3)*2),'#e8bc7a'); }, ember:P=>P.peak(0,0,4,6,[104,72,78],[236,110,50]), peaks:P=>P.peak(0,0,5,9,[126,132,158],[232,238,248]), frost:P=>{ for(let j=0;j<7;j++) P.box(-Math.floor(j/2),-7+j,Math.floor(j/2)*2+1,1,j%3 ? [92,132,132] : [240,246,252],4); }, deep:P=>{ for(const [x,h] of [[-2,4],[0,7],[2,5]]) for(let j=0;j<h;j++) P.put(x,-j,j>h-3 ? '#d8c8ff' : '#8f7ae0'); }, keep:P=>{ P.box(-2,-5,4,6,[150,154,166]); P.put(0,-3,'#5a5e74'); }, city:P=>{ P.box(-3,-4,6,5,[196,160,144]); for(let j=0;j<3;j++) P.box(-j-1,-7+j,j*2+2,1,[170,76,72],4); P.put(-1,-2,'#ffe08a'); } };
 
-  // The towns: a small house for each step, and a flag on the first one once the town is finished.
-  const HUTS = [[1,13],[-10,14],[12,14],[-20,12],[22,12]], hut = (id, i, flag) => memo['h'+id+i+flag] = memo['h'+id+i+flag] || shape(P=>{ const S = TOWNS[id], roof = S.roof[i%S.roof.length]; P.box(-3,-4,7,5,S.wall); for(let j=0;j<4;j++) P.box(-1-j,-8+j,3+j*2,1,roof,j===3?2:4); P.put(0,0,'#3a2420'); P.put(0,-1,'#3a2420'); P.put(2,-2,'#ffe08a'); P.put(-2,-2,'#ffe08a'); if(flag){ P.box(0,-15,1,7,[112,76,48]); P.box(1,-15,5,3,[206,66,60]); } }),
-    huts = (b, id) => { const l = townLv(id), [x,y] = stopById(id).at; HUTS.slice(0,l).map((h,i)=>[...h,i]).sort((a,c)=>a[1]-c[1]).forEach(([dx,dy,i])=>stamp(b, hut(id, i, !i && l>=TOWN.cost.length), x+dx, y+dy)); };
+  // The towns: a small house for each step, and a flag once the town is finished, on the house that no boss stands in front of.
+  const HUTS = [[1,12],[-10,13],[12,13],[-20,12],[22,12]], hut = (id, i, flag) => memo['h'+id+i+flag] = memo['h'+id+i+flag] || shape(P=>{ const S = TOWNS[id], roof = S.roof[i%S.roof.length]; P.box(-3,-4,7,5,S.wall); for(let j=0;j<4;j++) P.box(-1-j,-8+j,3+j*2,1,roof,j===3?2:4); P.put(0,0,'#3a2420'); P.put(0,-1,'#3a2420'); P.put(2,-2,'#ffe08a'); P.put(-2,-2,'#ffe08a'); if(flag){ P.box(0,-15,1,7,[112,76,48]); P.box(1,-15,5,3,[206,66,60]); } }),
+    huts = (b, id) => { const l = townLv(id), [x,y] = stopById(id).at; HUTS.slice(0,l).map((h,i)=>[...h,i]).sort((a,c)=>a[1]-c[1]).forEach(([dx,dy,i])=>stamp(b, hut(id, i, i===3 && l>=TOWN.cost.length), x+dx, y+dy)); };
   // The finished map is kept until you find another place or build in a town.
   let sheet = null, sheetOf = '';
   function paper(cv){
@@ -12026,7 +12061,7 @@ function tapTent(e){
   if(go){ sfx('tap'); Fx.burst(e.clientX, e.clientY, GOLD_SPARKS, 7, 130); go(); } }
 function weekLineHTML(){
   if(!unfound() || toChoose()) return ''; const w = weekNow(), pct = Math.round(w.ratio*100), need = Math.round(RULES.medals.silver*100);
-  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: on Monday you choose a new place to explore' : 'A silver or gold week, Monday to Sunday, lets you choose a new place. So does beating every boss in a place'}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
+  return `<div class="weekline"><span>${w.ratio>=RULES.medals.silver ? 'On course: on Monday you choose a new place to explore' : 'A silver or gold week, Monday to Sunday, lets you choose a new place. So does beating every boss in a place'+(townsOpen() ? ' or building the gate of a town' : '')}</span><b class="num">${pct}% / ${need}%</b>${bar('trailweek', Math.min(100, pct/need*100))}</div>`; }
 const goWhen = () => 'as soon as you win, or when the seven days are over';
 // Which place to find next. pick: the one tapped, on the map or in the list.
 function forkHTML(pick){
@@ -12040,10 +12075,10 @@ function stopInfoHTML(id){
   const s = stopState(id), b = bossIn(id) && bossById(bossIn(id)), days = here || P ? 0 : tripDays(T.at, id);
   return `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">${here ? 'Your camp is here' : P && P.to===id ? `You get there ${whenArrive(P)}` : `${days || tripDays(T.at,id) || 1} ${(days || tripDays(T.at,id) || 1)===1 ? 'day' : 'days'} away`}</small><h2>${p.name}</h2><p>${p.say}</p>
     <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? `is here, and the fight starts ${whenDay(R.boss.nextDay)}` : 'is waiting here'}. ${here && lurking() ? `<br>${lurkText}` : ''}${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : cleared(id) ? `All ${localsOf(id).length} bosses here are beaten. It is peaceful now.` : `Beaten. It is quiet here ${untilDay(R.boss.rests[id] || R.boss.nextDay)}.`}</span></p></div>
-    ${here ? '' : P ? P.to===id || T.at===id ? `<button class="btn block" id="f-back">Turn back to ${inText(T.at)}</button>` : '<p class="hint" style="margin:0">The camp is already on the road.</p>' : held() ? T.next===id ? `<p class="hint" style="margin:0">Planned. The camp sets out ${goWhen()}.</p><button class="btn block" id="f-unplan">Cancel the plan</button>` : `<p class="hint" style="margin:0">You stay in ${inText(T.at)} until ${R.boss.def.name.replace(/^The/,'the')} is beaten or its seven days are over. Plan ahead and the camp sets out ${goWhen()}.</p><button class="btn primary block" id="f-plan">Go to ${inText(id)} next</button>` : `<button class="btn primary block" id="f-go">Set out for ${inText(id)}</button>`}${townsOpen() ? `<button class="btn block" id="f-town">${townLv(id) ? `Visit ${TOWNS[id].name}` : 'Start a town here'}</button>` : ''}`; }
+    ${here ? '' : P ? P.to===id || T.at===id ? `<button class="btn block" id="f-back">Turn back to ${inText(T.at)}</button>` : '<p class="hint" style="margin:0">The camp is already on the road.</p>' : held() ? T.next===id ? `<p class="hint" style="margin:0">Planned. The camp sets out ${goWhen()}.</p><button class="btn block" id="f-unplan">Cancel the plan</button>` : `<p class="hint" style="margin:0">You stay in ${inText(T.at)} until ${R.boss.def.name.replace(/^The/,'the')} is beaten or its seven days are over. Plan ahead and the camp sets out ${goWhen()}.</p><button class="btn primary block" id="f-plan">Go to ${inText(id)} next</button>` : `<button class="btn primary block" id="f-go">Set out for ${inText(id)}</button>`}${townsOpen() ? `<button class="btn block" id="f-town">${townLv(id) ? `Visit ${townName(id)}` : 'Start a town here'}</button>` : ''}`; }
 function trailSheet(){
   const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = toChoose() ? '' : mapPick && stopById(mapPick) ? mapPick : onRoad() ? onRoad().to : T.at; if(onRoad() && !toChoose()) mapPick = onRoad().to;
-  openSheet(`<button type="button" class="mapx" id="f-x" aria-label="Close the map">\u00d7</button><div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && onHorizon(p.id), x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f?'':'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : next ? `${p.name}, not found yet` : 'A place far away'}"><span>${f ? p.name.replace('The ','') : next ? toChoose() ? p.name.replace('The ','')+'?' : '?' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
+  openSheet(`<button type="button" class="mapx" id="f-x" aria-label="Close the map">\u00d7</button><div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && onHorizon(p.id), x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f ? townLv(p.id) ? 'built' : '' : 'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : next ? `${p.name}, not found yet` : 'A place far away'}"><span>${f ? p.name.replace('The ','') : next ? toChoose() ? p.name.replace('The ','')+'?' : '?' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
     <div class="mapinfo" id="mapinfo"></div>${weekLineHTML()}<button class="btn block" id="f-cancel">Roll up the map</button>`, root=>{
     root.classList.add('mapsheet'); root.setAttribute('aria-label','The war table'); const box = root.querySelector('#scroll'), roll = root.querySelector('.paper'), inner = root.querySelector('.paperin'), cv = root.querySelector('#trailmap'), info = root.querySelector('#mapinfo'), base = document.createElement('canvas'), g = cv.getContext('2d'), born = performance.now(); let gone = null, busy = false;
     cv.width = MAPW; cv.height = MAPH; WAR.paper(base);
@@ -12073,7 +12108,7 @@ function trailSheet(){
 // The picture of the chosen place, with whoever is awake there.
 const SCENEH = 84;
 function sceneStrip(cv){ cv.width = MAPW; cv.height = SCENEH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; return g; }
-const viewMemo = {}; function placeView(id){ const now = Math.floor(Date.now()/6e5), v = viewMemo[id]; return v && v.now===now ? v.cv : (viewMemo[id] = { now, cv:Camp.view(id, MAPW) }).cv; }   // kept for ten minutes, because the light changes with the hour
+const viewMemo = {}; function placeView(id){ const now = Math.floor(Date.now()/6e5)+'|'+townLv(id), v = viewMemo[id]; return v && v.now===now ? v.cv : (viewMemo[id] = { now, cv:Camp.view(id, MAPW) }).cv; }   // kept for ten minutes, because the light changes with the hour, or until something is built there
 function stopScene(cv, id){ const g = sceneStrip(cv), land = placeView(id), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
 // Breaking camp: the tent comes down, bundles hop into the wagon, and everybody walks off. each(seconds) runs along with it.
 function breakCamp(cv, from, each, done){
@@ -12968,7 +13003,7 @@ function resetProgress(){
 }
 function resetSheet(){
   openSheet(`<h2>${DEMO?'Start fresh?':'Reset all progress?'}</h2>
-    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear and found companions with their names. Your quests, skills, profile, friends and journal stay. This can’t be undone unless you saved a backup.'}</p>
+    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear, your camp and towns, and found companions with their names. Your quests, skills, profile, friends and journal stay. This can’t be undone unless you saved a backup.'}</p>
     <button class="btn danger block" id="f-yes">${DEMO?'Clear sample data':'Erase progress'}</button>
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;

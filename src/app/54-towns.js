@@ -91,5 +91,5 @@ const TOWNART = (()=>{
     if(l>=TOWN.gate) gate(b, E, at(P.gate), y+4, S); for(const [n,q] of P.things) if(l>=n) part(b, E, p=>THING[id](p, E, at(q), y+4));
     post(b, E, at(P.top+.075), y+5, 9, S.win); if(l>1) post(b, E, at(P.rope[0][0]), y+5, 9, S.win);
     if(l>3) P.rope.forEach(([q0,q1],i)=>{ post(b, E, at(q0), y+6, 11, S.win); post(b, E, at(q1), y+6, 11, S.win); bulbs(b, E, at(q0), y-7, at(q1), y-7, i ? [S.win,[120,200,130],[230,130,170]] : [S.win,[230,110,90],[120,190,220]], 5); }); }
-  return { town, house, light, wall, roof };
+  return { town };
 })();
