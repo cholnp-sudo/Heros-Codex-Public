@@ -89,7 +89,7 @@ const HERO = (()=>{
     const sway = k => sin(f*TAU-k)*.5-wind*.22;
     // The skull under every hair: a face that is flat like the fairy's, so its light is even.
     hF([[-2,5],[3,5],[3.2,9],[4.4,11.6],[-3.2,11.6],[-2.2,9]],1,'n1',{ tilt:[-.06,-.1], bev:1 });
-    hE(.4,-.8,20,7.3,7.1,1.7,'l',{ tag:'face' }); hE(.5,1.3,21,6.9,6.6,1.7,'l',{ tag:'face' });
+    hE(.4,-.8,20,7.3,7.1,.75,'l',{ tag:'face' }); hE(.5,1.3,20.6,6.9,6.6,.75,'l',{ tag:'face' });
     // One small function for each style. cap() is the hair round the skull, whose edge is one smooth arc: locks stay inside it, unless one should stand out.
     const HAIRS = {
       none(){},
@@ -142,15 +142,17 @@ const HERO = (()=>{
     const dot = (x,y,px,lid,col) => { const n = px[0].length, c0 = left ? N-(CX+ix+x+n) : CX+ix+x, flip = r => left ? r.map(q=>[...q].reverse().join('')) : r; eyes.push({ x:(c0+n/2)*U+OX, y:(CY+iy+y+px.length/2)*U+OY, col, px:flip(px), lid:flip(lid) }); };
     const ec = { k:ink, w:[255,255,255], b:iris, c:light };
     dot(-4,0,['kkk','kwb','kbb','.cb'],['...','...','kkk','...'],ec); dot(2,0,['kkk','kwb','kbb','.cb'],['...','...','kkk','...'],ec);
-    hM('face','hb',(x,y)=>y>-2&&y<-1&&(x>-4.4&&x<-1.4 || x>2&&x<5)); hM('face','fn',(x,y)=>y>3&&y<4&&x>0&&x<2);
-    hM('face','M',(x,y)=>y>5&&y<6&&x>-1&&x<1 || y>4&&y<6&&x>1&&x<2&&y<5); hM('face','B',(x,y)=>y>4&&y<5&&(x>-6&&x<-4||x>4&&x<6)); hM('face','ls',(x,y)=>y>6.4 || hypot((x-.2)/7.3,y/8)>.86&&x+y>1);
+    hM('face','hb',(x,y)=>y>-2&&y<-1&&(x>-4.4&&x<-1.4 || x>2&&x<5));
+    const sk = SKIN[L.skin%SKIN.length], tone = (h,k,l) => rgb([sk[0]+h,min(85,sk[1]*k),sk[2]*l]), mc = { M:tone(-10,.95,.5), m:tone(-6,1,.76), n:tone(-3,1,.88) };   // mouth, its soft corners, the nose
+    dot(0,3,['n'],['n'],mc); dot(-2,4,['m...m','.MMM.'],['m...m','.MMM.'],mc);
+    hM('face','B',(x,y)=>y>=4&&y<5&&(x>=-4&&x<-2||x>=4&&x<6)); hM('face','ls',(x,y)=>y>6.6&&y<9 || hypot((x-.1)/7.2,(y-.2)/8)>.9&&x+y*.6>2.4);
     return { parts:P, eyes, decals, glow:Object.assign({ J:.95, O:.95, w:.9 }, sw>2 ? { G:.98, g:.66, Q:.7 } : { G:.6 }, sh>1 ? { j:sh>2 ? .62 : .8, j2:.98 } : {}) };
   }
-  // The colours of the head: skin (l and its shades), mouth, cheek, hair and brows, the golden helm.
-  const headMats = (L, s, h) => ({ ls:[s[0]+11,s[1]*.92,s[2]*.95], l2:[s[0]+7,s[1]*.9,s[2]*.74], fn:[s[0]-2,s[1]+2,s[2]*.86], B:[s[0]-9,min(76,s[1]+12),s[2]*.96], M:[s[0]-8,s[1]*.9,s[2]*.52], h2:[s[0]-4,s[1]*.7,s[2]*.72], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
+  // The colours of the head: skin (l and its shades), cheek, hair and brows, the holes in the helm. SHY: skin keeps its own warmth in the shade instead of turning red (modelTone).
+  const SHY = .3, headMats = (L, s, h) => ({ l:[...s,SHY], ls:[s[0]-3,s[1]*1.02,s[2]*.85,SHY], l2:[s[0]+1,s[1]*.95,s[2]*.76,SHY], n1:[s[0],s[1]*.95,s[2]*.82,SHY], B:[s[0]-8,min(78,s[1]+10),s[2]*.96,SHY], h2:[s[0]-4,s[1]*.7,s[2]*.72,SHY], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
     hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16] });
   const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length], c2 = CLOTH[(L.cloth+3)%CLOTH.length]; return {
-    l:s, fc:s, fn:[s[0]-2,s[1]+2,s[2]*.88], n1:[s[0]+4,s[1]*.9,s[2]*.86], l2:[s[0]+4,s[1]*.9,s[2]*.84], B:[s[0]-10,min(80,s[1]+14),s[2]*.95], a2:[a[0],a[1],a[2]*.62], h, st:[s[0]+4,s[1]*.55,s[2]*.7], hd:[h[0],h[1],h[2]*.66], hl:[h[0]+4,h[1],min(92,h[2]*1.3+5)], a, q:[44,62,62], s:[38,28,78], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
+    a2:[a[0],a[1],a[2]*.62], h, a, q:[44,62,62], s:[38,28,78], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
     W:[32,48,52], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
     v:[248,38,52], V:[238,46,24], z:[246,46,74], u2:[248,40,42], f:[214,34,90], f2:[222,30,76], R:[8,72,40], m:[210,42,70], o:[14,56,50], S:[246,6,42], j:[166,62,44], j2:[160,76,80], J:[86,90,72], O:[34,96,62], k:[250,14,14], w:[48,60,95], ...headMats(L, s, h) }; };
   const names = {}, key = (L, G, pose) => 'hero_'+[L.skin,L.hair,L.tint,L.eyes,L.cloth,L.beard||'none',(L.extra||[]).join('+'),L.build||'medium',L.outfit||'tunic',['bramble','king','yeti','dragon','golem','toad'].map(k=>G[k]|0).join(''),pose].join('_');

@@ -129,8 +129,8 @@ function pixelCanvas(px, n, off=0, one){
   const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = n;
   for(let i=0;i<px.length;){ const x = px[i][0], y = px[i][1], col = px[i][2]; let j = i+1; while(j<px.length && px[j][1]===y && px[j][0]===x+j-i && (one || px[j][2]===col)) j++; q.fillStyle = one||col; q.fillRect(x+off, y+off, j-i, 1); i = j; }
   return c; }
-// Shadows lean to violet and highlights to yellow, the way 16-bit games picked their colours.
-function modelTone([h,s,l], v){ const d = v-.55, to = (b,t) => h+(((b-h+540)%360+360)%360-180)*t; return hslc(d<0 ? to(285,Math.min(.34,-d*.55)) : to(52,Math.min(.4,d*.6)), s*(d<0?1-d*.1:1-d*.25), l+d*(d<0?l*1.15:(100-l)*.95)); }
+// Shadows lean to violet and highlights to yellow, the way 16-bit games picked their colours. A fourth number in a colour says how much of that lean its shadows get (your hero's skin: little, or it turns red).
+function modelTone([h,s,l,lean=1], v){ const d = v-.55, to = (b,t) => h+(((b-h+540)%360+360)%360-180)*t; return hslc(d<0 ? to(285,Math.min(.34,-d*.55)*lean) : to(52,Math.min(.4,d*.6)), s*(d<0?1-d*.1:1-d*.25), l+d*(d<0?l*1.15:(100-l)*.95)); }
 // One frame in its final colours: { out, open, shut } as [x, y, colour].
 function modelInk(name, opts, F){   // the colour of a letter in one of its tones
   const sp = SPR[name], shiny = !!opts.shiny, hand = shiny && sp.shinyPal, shift = (shiny && !hand ? (sp.shinyShift!=null ? sp.shinyShift : 150) : 0)+(opts.hue||0), pal = Object.assign({}, hand ? sp.shinyPal : sp.pal, opts.pal||{}), memo = {};
