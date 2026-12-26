@@ -21,3 +21,5 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - s-hero: 1 saves, last "Your hero can sit on a log by the fire", 54 lines new
 - 19:07 Building: free travel (copy `go`), sit by the fire (`s-main`), the hero sitting (`s-hero`).
 - 19:11 Sit by the fire is built and joined with the sitting hero (`s-main`), a reviewer is at work. Free travel is being built; then the gate, then its check (`mine/free-travel2.js` resumes `wf_3c59071a-b45`).
+- 19:11 Work so far saved:
+  - s-main: 6 saves, last "The hero sits by the fire on a log", 280 lines new
