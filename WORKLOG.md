@@ -4,7 +4,7 @@ For whoever carries on, also after running out of tokens. Times are UTC. Delete 
 
 ## Where things stand
 - **Live since 26 December 2026:** your hero, the creator, firelight ([pull request 42](https://github.com/cholnp-sudo/Heros-Codex-Public/pull/42)) and the towns ([pull request 43](https://github.com/cholnp-sudo/Heros-Codex-Public/pull/43)). Each was approved by the owner in the chat.
-- **First to go online: free travel** (owner, 26 December). Any place at any time, 23 hours by the clock for each road between places (the far end of the map is four roads), no medals, and you may leave in the middle of a fight (it ends without a reward, the boss waits with full health, asked once). The owner said yes to putting this change online on its own as soon as all tests pass. Built in the copy `go`.
+- **First to go online: free travel** (owner, 26 December). Any place at any time, 23 hours by the clock for each road between places (the far end of the map is four roads), no medals, and you may leave in the middle of a fight (it ends without a reward, the boss waits with full health, asked once). A town with a gate makes every road to and from it take 12 hours instead of 23 (owner said yes, goes online with it). The owner said yes to putting this change online on its own as soon as all tests pass. Built in the copy `go`.
 - **On this branch, not live: sit by the fire.** It needs its own yes before it goes online.
 
 ## Order of what comes next (owner's choice)
@@ -20,3 +20,4 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - s-main: 1 saves, last "Sit by the fire: the camp fills the screen while you do a quest that takes time", 224 lines new
   - s-hero: 1 saves, last "Your hero can sit on a log by the fire", 54 lines new
 - 19:07 Building: free travel (copy `go`), sit by the fire (`s-main`), the hero sitting (`s-hero`).
+- 19:11 Sit by the fire is built and joined with the sitting hero (`s-main`), a reviewer is at work. Free travel is being built; then the gate, then its check (`mine/free-travel2.js` resumes `wf_3c59071a-b45`).
