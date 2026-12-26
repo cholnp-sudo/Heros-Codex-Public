@@ -171,7 +171,7 @@ const HERO = (()=>{
     const ec = { k:ink, w:[255,255,255], b:iris, c:light }, open = fierce ? ['...','kkk','kwb','.bb'] : ['kkk','kwb','kbb','.cb'], shut = ['...','...','kkk','...'];
     dot(-4,0,open,shut,ec); dot(2,0,open,shut,ec);
     // The mouth is as wide on both sides of the nose, whichever way the hero looks. A beard shows the lower lip too, so it can be seen in any colour of hair.
-    const sk = SKIN[L.skin%SKIN.length], tone = (h,k,l) => rgb([sk[0]+h,min(85,sk[1]*k),sk[2]*l]), mc = { M:tone(-10,.95,.5), m:tone(-6,1,.76), n:tone(-3,1,.88), L:tone(-10,1,.82), w:[244,236,226] };
+    const sk = SKIN[L.skin%SKIN.length], tone = (h,k,l) => rgb([sk[0]+h,min(85,sk[1]*k),sk[2]*l]), mc = { M:tone(-10,.95,.5), m:tone(-6,1,.76), n:tone(-3,1,.88), L:tone(-10,1,.82) };
     const mouth = fierce ? ['.....','MMMMM'] : beard==='full' || beard==='short' ? ['.....','.MMM.','.LLL.'] : beard==='moustache' ? ['.....','.MMM.'] : ['m...m','.MMM.'];
     dot(0,3,['n'],['n'],mc); dot(-2,4,mouth,mouth,mc);
     return { parts:P, eyes, decals, glow:Object.assign({ J:.95, O:.95, w:.9 }, sw>2 ? { G:.98, g:.66, Q:.7 } : { G:.6 }, sh>1 ? { j:sh>2 ? .62 : .8, j2:.98 } : {}) };
