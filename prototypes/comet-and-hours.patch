@@ -1,0 +1,132 @@
+diff --git a/src/app/29-comet.js b/src/app/29-comet.js
+new file mode 100644
+index 0000000..22c5f9c
+--- /dev/null
++++ b/src/app/29-comet.js
+@@ -0,0 +1,29 @@
++/* ============ Mock-up: the New Year comet ============ */
++// It hangs over the camp from the first day and comes closer with every day on which a quest was finished. After COMET.nights of them it lands. Nothing is saved while it flies: it is worked out from the log.
++const COMET = { nights:20 };
++const cometNights = () => Object.keys(state.log).filter(k=>k>=state.created && k<=R.today && didAny(k)).length;
++const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
++function cometDraw(g, W, s, dark, spot){
++  const n = cometNights(); if(!n || n>=COMET.nights) return; const q = n/COMET.nights, r = 1.2+4.2*q*q, hx = W*(.40+.07*q), hy = 7+11*q, len = 12+W*.36*q, a = .35+.65*dark, sky = x => Scenery.skyline(x);
++  Scenery.glowing(g, hx, hy, 7+17*q, [150,205,255], (.2+.4*q)*a);
++  for(let i=0;i<len;i++){ const u = i/len, w = (r+.4)*(1-u)+.5, cx = hx-i, cy = hy-i*.2-Math.sin(i*.09+s*.7)*.7*u; for(let j=-Math.ceil(w+3*q);j<=w+3*q;j++){ const x = Math.round(cx), y = Math.round(cy+j), d = Math.abs(j)/(w+.01), p = (1-u)*(1.25-d*.75); if(d>1.7 || y<0 || p*16 < BAYER[(y&3)*4+(x&3)]*.9) continue; spot(x, y, d<.35 && u<.5 ? '#eaf6ff' : d<.8 ? '#9fd0ff' : u<.4 ? '#6f8cf0' : '#5a5ad0', a*(1-u*.75)); } }
++  for(let y=-Math.ceil(r);y<=r;y++) for(let x=-Math.ceil(r);x<=r;x++) if(x*x+y*y<=r*r+.4) spot(hx+x, hy+y, x*x+y*y<r*r*.45 ? '#ffffff' : '#d8efff', Math.min(1,a+.2));
++  for(let i=0;i<4+10*q;i++){ const u = (s*.11+i*.37)%1, x = hx-u*len*1.05, y = hy-u*len*.2+Math.sin(i*5+s)*4*u+(i%5-2)*q*2; if(y>0) spot(x, y, i%3 ? '#cfe6ff' : '#fff2c0', a*(1-u)*(.5+.5*Math.sin(s*5+i))); } }
++// Any companion redrawn in starlight: its light and dark stay, only the colours change.
++const STARLIGHT = ['#0b1038','#1c2a7a','#3a56c8','#6f9cf4','#b8dcff','#ffffff'];
++function starlit(name){ const P = modelPixels(name, {}, 0), c = pixelCanvas(P.out.concat(P.open), 48), g = c.getContext('2d'), D = g.getImageData(0,0,c.width,c.height), v = D.data; for(let j=0;j<v.length;j+=4) if(v[j+3]){ const l = (v[j]*.3+v[j+1]*.59+v[j+2]*.11)/255, C = STARLIGHT[Math.min(5, Math.floor(l*6.2))]; for(let q=0;q<3;q++) v[j+q] = parseInt(C.slice(1+q*2,3+q*2),16); } g.putImageData(D,0,0); return c; }
++// The sky on a night when the comet has come closer, over the whole screen. n: nights so far. landed: the companion it brought.
++function cometNight(n, landed){
++  const W = 195, H = 422, cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H; g.imageSmoothingEnabled = false; const q = n/COMET.nights, land = Camp.view('road', W, 22.5, 0), y0 = H-land.height, L = land.getContext('2d').getImageData(0,0,W,1).data, foot = [0,1,2].map(j=>{ let a = 0; for(let x=0;x<W;x++) a += L[x*4+j]; return a/W; }), top = [6,8,30];
++  const put = (x,y,c,a=1) => { g.globalAlpha = Math.max(0,Math.min(1,a)); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),1,1); g.globalAlpha = 1; };
++  for(let y=0;y<y0+2;y++) for(let x=0;x<W;x++){ const t = Math.min(1, Math.max(0, Math.round((y/y0+(BAYER[(y&3)*4+(x&3)]/16-.5)*.09)*14)/14)); g.fillStyle = `rgb(${top.map((v,j)=>v+(foot[j]-v)*t|0)})`; g.fillRect(x,y,1,1); }
++  for(let i=0;i<120;i++){ const x = i*73%W, y = (i*131+i*i*7)%(y0+20), b = i%9===0; put(x,y,i%5?'#c8d8ff':'#fff2c8',b?1:.55); if(b) for(const [a,c] of [[1,0],[-1,0],[0,1],[0,-1]]) put(x+a,y+c,'#9fb4ff',.4); }
++  g.drawImage(land, 0, y0); const hx = W*(.34+.30*q), hy = 92+118*q, r = 2+11*q, len = 34+250*q, ux = -.66, uy = -.75;
++  if(!landed){ Scenery.glowing(g, hx, hy, 16+60*q, [120,180,255], .35+.3*q);
++    for(let y=0;y<y0+30;y++) for(let x=0;x<W;x++){ const dx = x-hx, dy = y-hy, al = dx*ux+dy*uy, d = Math.abs(dx*uy-dy*ux), t = al/len; if(t<-.02 || t>1) continue; const bend = Math.sin(t*2.2)*7*q, dd = Math.abs((dx*uy-dy*ux)-bend), w = (r+1)*(1-t*.35)+t*9*q, k = (1-t)**1.15*(1.35-dd/w); if(k*16 <= BAYER[(y&3)*4+(x&3)]+.6) continue; put(x, y, dd<w*.28 && t<.55 ? '#f2faff' : dd<w*.6 ? '#a8d6ff' : dd<w*.95 ? '#6c90f4' : '#6a56d8', .95-t*.45); }
++    for(let y=-Math.ceil(r);y<=r;y++) for(let x=-Math.ceil(r);x<=r;x++){ const v = x*x+y*y; if(v<=r*r) put(hx+x,hy+y, v<r*r*.35 ? '#ffffff' : v<r*r*.75 ? '#e2f3ff' : '#b4dcff'); }
++    for(let i=0;i<34*q+4;i++){ const t = (i*.137)%1; put(hx+ux*len*t+Math.sin(i*9)*12*q, hy+uy*len*t+Math.cos(i*7)*12*q, i%3?'#dff0ff':'#fff2c0', .9-t*.6); } }
++  const fx = 62, fy = H-22, dog = modelPixels(currentCompanion() ? currentCompanion().sprite : 'dog', {}, 0); g.globalAlpha = .4; g.fillStyle = '#000'; g.beginPath(); g.ellipse(fx,fy,17,3,0,0,6.3); g.fill(); g.globalAlpha = 1; g.drawImage(pixelCanvas(dog.out.concat(dog.open), 48), fx-24, fy-46);
++  if(landed){ const cx = 132, cy = H-26; Scenery.glowing(g, cx, cy-26, 74, [130,190,255], .75); for(let y=0;y<cy;y++) for(let x=-9;x<=9;x++) if((1-Math.abs(x)/10)*9*(y/cy) > BAYER[(y&3)*4+((cx+x)&3)]) put(cx+x,y,'#a8d6ff',.5); g.fillStyle = '#0d1230'; g.beginPath(); g.ellipse(cx,cy,34,8,0,0,6.3); g.fill(); g.fillStyle = '#7fb4ff'; for(let a=0;a<6.28;a+=.05) if(Math.sin(a*7)>-.5) g.fillRect(Math.round(cx+Math.cos(a)*34),Math.round(cy+Math.sin(a)*8),1,1); g.drawImage(starlit(landed), cx-24, cy-46); for(let i=0;i<30;i++) put(cx-34+i*47%68, cy-8-i*29%64, i%3?'#dff0ff':'#fff2c0', .9); }
++  const el = document.createElement('div'); el.className = 'comet-night'; el.style.cssText = 'position:fixed;inset:0;z-index:99;background:#06081e'; cv.style.cssText = 'width:100%;height:100%;image-rendering:pixelated;display:block'; el.appendChild(cv);
++  el.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:0;right:0;top:${landed?64:40}px;text-align:center"><div class="label" style="color:#a8d6ff">${landed ? 'The comet has landed' : `Night ${n}`}</div><h2 style="margin:8px 24px 0;font-size:27px">${landed ? 'The Comet Foal' : n<3 ? 'A new light in the sky' : n<15 ? 'It is closer now' : 'It is almost here'}</h2>${landed ? '<p style="margin:10px 40px 0">It fell for twenty nights. Yours was the only fire it could see.</p>' : ''}</div>`); document.querySelectorAll('.comet-night').forEach(x=>x.remove()); document.body.appendChild(el); }
+diff --git a/src/app/30-saving.js b/src/app/30-saving.js
+index 1abb023..aba4e75 100644
+--- a/src/app/30-saving.js
++++ b/src/app/30-saving.js
+@@ -123,8 +123,8 @@ function cleanBackup(x, free){
+ // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
+ function fillGaps(){
+   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
+-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','egg']){ old[k] = state[k]; state[k] = null; }
+-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['egg',newEgg]]){
++  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hours','egg']){ old[k] = state[k]; state[k] = null; }
++  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['hours',newHours],['egg',newEgg]]){
+     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
+     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
+     state[key] = had;
+diff --git a/src/app/44-hours.js b/src/app/44-hours.js
+new file mode 100644
+index 0000000..5cacc45
+--- /dev/null
++++ b/src/app/44-hours.js
+@@ -0,0 +1,13 @@
++/* ============ Mock-up: the hour of each quest, and a month of hours as one day of sky ============ */
++// state.hours: for each day, the minute of the day at which a quest was first ticked. Only today's ticks: filling in yesterday says nothing about when it was done.
++function newHours(){ state.hours = {}; }
++function noteHour(id, k){ if(k!==todayKey()) return; const d = new Date(), H = state.hours = state.hours || {}, L = H[k] = H[k] || {}; if(L[id]==null) L[id] = d.getHours()*60+d.getMinutes(); }
++const HOUR_SKY = [[0,[9,12,38]],[4.5,[20,26,70]],[6.5,[196,104,92]],[8,[126,172,222]],[13,[142,200,244]],[16.5,[238,176,104]],[18,[150,74,110]],[20,[34,30,84]],[24,[9,12,38]]];
++function hourStrip(list){   // list: [minute, 'r,g,b']
++  const W = 268, H = 78, cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H; const at = h => { let i = 0; while(HOUR_SKY[i+1][0]<h) i++; const [a,A] = HOUR_SKY[i], [b,B] = HOUR_SKY[i+1], t = (h-a)/(b-a); return A.map((v,j)=>v+(B[j]-v)*t); };
++  for(let x=0;x<W;x+=2) for(let y=0;y<H;y+=2){ const c = at(Math.min(24,(x+(BAYER[(y/2&3)*4+(x/2&3)]-8)*.9+W)%W/W*24)), l = .8+.35*y/H; g.fillStyle = `rgb(${c.map(v=>Math.min(255,v*l)|0)})`; g.fillRect(x,y,2,2); }
++  for(let i=0;i<46;i++){ const x = (i*61)%W, y = (i*37)%44, h = x/W*24; if(h<5.5 || h>19.3){ g.fillStyle = i%4 ? '#aab8ea' : '#fff6d0'; g.fillRect(x-x%2,y-y%2,2,2); } }
++  const disc = (cx,cy,r,c) => { g.fillStyle = c; for(let y=-r;y<=r;y+=2) for(let x=-r;x<=r;x+=2) if(x*x+y*y<=r*r+2) g.fillRect(cx+x,cy+y,2,2); }; disc(W*.52, 14, 8, '#ffe28a'); disc(W*.93, 16, 6, '#e6ecff'); disc(W*.93+4, 14, 4, '#141a48');
++  for(let x=0;x<W;x+=2){ const y = H-8-Math.round((Math.sin(x*.05)+Math.sin(x*.021+2))*1.5)*2; g.fillStyle = '#15101c'; g.fillRect(x,y,2,H-y); }
++  const pile = {}; for(const [m,rgb] of list){ const x = Math.round(m/1440*W/4)*4, n = pile[x] = (pile[x]||0)+1, y = H-14-n*4; if(y<4) continue; g.fillStyle = `rgba(${rgb},.35)`; g.fillRect(x-2,y,6,2); g.fillRect(x,y-2,2,6); g.fillStyle = `rgb(${rgb})`; g.fillRect(x,y,2,2); }
++  return `<img alt="" src="${cv.toDataURL()}" style="width:100%;image-rendering:pixelated;border:1px solid #5a4632;display:block"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px"><span>Midnight</span><span>6</span><span>Noon</span><span>6</span><span>Midnight</span></div>`; }
+diff --git a/src/app/55-scene.js b/src/app/55-scene.js
+index 74e00ed..9e39d36 100644
+--- a/src/app/55-scene.js
++++ b/src/app/55-scene.js
+@@ -159,7 +159,7 @@ const Camp = (()=>{
+     if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); }
+     g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
+     const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p)); spot(x,y,land && land.inside ? '#8ff7e0' : '#fff',a); if(big && a>.6){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
+-    const open = !(land && land.inside); if(open && sa>.3 && moving) Scenery.fallingStar(g, W, s);
++    const open = !(land && land.inside); if(open && sa>.3 && moving) Scenery.fallingStar(g, W, s); if(open) cometDraw(g, W, s, dark, spot);
+     // the constellation you are filling, above the hills at night
+     if(sa){ const S = R.sky, p = S.cur && S.cur.lit ? S.cur : [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur; if(p){
+       const full = p.lit===p.n, P = starPoints(p.id).map(([x,y])=>[Math.round(W*.3+x*.58), Math.round(y*.58)+22]);
+diff --git a/src/app/60-changes.js b/src/app/60-changes.js
+index 0c07a2c..e1395ba 100644
+--- a/src/app/60-changes.js
++++ b/src/app/60-changes.js
+@@ -19,7 +19,7 @@ function setVal(id, val, fromHealth){
+   const k = viewDate; if(!fromHealth) byHand(id, k); const e = state.log[k] = state.log[k] || {};
+   if(val>0 && !e[id]){ const t = state.tasks.find(x=>x.id===id); if(t && !(state.rolled||{})[k+'|'+id]) rollRarePet(t); }
+   if(!(val>0) && e[id]) (state.rolled = state.rolled || {})[k+'|'+id] = 1;   // ticking it again that day isn't another chance at a shiny
+-  if(val>0) e[id] = val; else delete e[id];
++  if(val>0){ if(!e[id] && !fromHealth) noteHour(id, k); e[id] = val; } else delete e[id];
+   if(!Object.keys(e).length) delete state.log[k];
+ }
+ function setPortrait(file){
+diff --git a/src/app/64-health.js b/src/app/64-health.js
+index 2243347..9b7eaba 100644
+--- a/src/app/64-health.js
++++ b/src/app/64-health.js
+@@ -98,7 +98,7 @@ let runShortcut = to => { const a = document.createElement('a'); a.href = to; do
+ function startSync(again){
+   if(!state.health.at && !again) return setupSheet();   // nothing to start yet
+   state.health.asked = Date.now(); storeQuietly(); syncSheet('going'); clearTimeout(syncTimer); syncTimer = setTimeout(backFromSync, 6000);   // in case nothing opens at all
+-  runShortcut(syncAddress());
++  const go = ()=>runShortcut(syncAddress()); if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(backupText()).then(go, go); else go();   // mock-up: the Shortcut saves what is on the clipboard before it counts the steps
+ }
+ // Back in the app. It may have been opened anew, and then the pop-up comes back too.
+ function backFromSync(){ if($('#sheet .syncart.turn') || (waiting() && !$('#sheet'))) syncSheet('paste'); }
+diff --git a/src/app/68-settings-screens.js b/src/app/68-settings-screens.js
+index 5995a91..eea887b 100644
+--- a/src/app/68-settings-screens.js
++++ b/src/app/68-settings-screens.js
+@@ -95,8 +95,8 @@ function rescueScreen(){
+ // Everything earned goes. Quests, skills, profile, friends and the journal stay.
+ function resetProgress(){
+   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.achSeen = {}; state.rolled = {};
+-  state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created='2000-01-01');
+-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine();
++  state.levelFloor = null; state.created = todayKey(); state.tasks.forEach(t=>t.created=todayKey());
++  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newHours();
+   if(DEMO) state.profile.name = '';
+ }
+ function resetSheet(){
+diff --git a/src/app/99-end.html b/src/app/99-end.html
+index 21a0e0e..e136a77 100644
+--- a/src/app/99-end.html
++++ b/src/app/99-end.html
+@@ -1,3 +1,3 @@
+-window.__HL = { awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
++window.__HL = { cometNight, hourStrip, startSync, AB_RGB, abilityOf, awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES };
+ })();
+ </script>

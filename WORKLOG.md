@@ -1,0 +1,23 @@
+# Work log
+
+For whoever carries on, also after running out of tokens. Times are UTC. Delete this file and `prototypes/` before a pull request to `main`.
+
+## Where things stand
+- **Live since 26 December 2026, 12:33:** your hero, the character creator, firelight, pulling and swiping, safe edits ([pull request 42](https://github.com/cholnp-sudo/Heros-Codex-Public/pull/42)). The owner had approved putting that version online.
+- **On this branch, not live: towns.** The owner said "work on the next thing after you finish" and hasn't seen the towns yet. They need a yes in the chat before they go online.
+
+## Towns: what is done
+- Rules, drawings, screen, map, titles, achievements, sample save and nine tests. Lines in `CLAUDE.md` and `PLAN.md`.
+- Your hero walks ahead of the wagon when the camp travels, stands in the month and year recaps, and is not at the fire during planned time away.
+
+## Towns: what is left
+1. Three reviewers: looks, rules and saves, using it and speed. Join what they mend.
+2. The whole test suite and `tests/updates.py` (about 5 minutes, four parts at a time).
+3. Pictures for the owner, then ask whether it may go online.
+
+## After that
+The other three ideas, in this order: companions on your table, sit by the fire, your month as a short film. Drafts are in `prototypes/table-film-and-fire.patch`.
+
+## Log
+- 12:33 Version `2026.12.26-1227` merged: 371 of 371 tests, 16 of 16 update cases.
+- 12:36 Branch started anew from `main`, towns brought in as one commit.
