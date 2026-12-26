@@ -21,8 +21,8 @@ const HERO = (()=>{
 
   // The strike, one line for each of its twelve pictures: hand x and y, angle of the blade (0 right, -90 up), lean, how far the body sinks, the elbow (1 out, -1 down, between: it points at you), the front foot (how far forward, how high), the shield (x, y).
   const SWING = [
-    [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  1,-4],  [21.6,40,-124, -5,1.4, -.7, 0,0, 2,-9],  [26.4,28.6,-128, -7,.4, -1, 0,0, 2,-12],
-    [30,21.6,-133, -8,-1, -1, 2.4,2.4, 2,-13],  [64,38,-46, 5,1.8, .5, 9,.8, 1,-3],  [66.4,45.6,30, 8,4, .3, 10,0, -2,3],  [64.4,56,42, 9,4.8, .5, 10,0, -3,4],
+    [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  1,-4],  [21.6,40,-124, -5,1.4, -.7, 0,0, 2,-9],  [25.6,28.6,-124, -7,.4, -1, 0,0, 2,-12],
+    [28,21.8,-128, -8,-1, -1, 2.4,2.4, 2,-13],  [64,38,-46, 5,1.8, .5, 9,.8, 1,-3],  [66.4,45.6,30, 8,4, .3, 10,0, -2,3],  [64.4,56,42, 9,4.8, .5, 10,0, -3,4],
     [59.4,60.6,48, 8.4,4.4, .8, 10,0, -3,4],  [54,61.6,36, 6.4,3, 1, 9,0, -2,3],  [42,60.6,-30, 2.8,1.4, 1, 4,1.6, 0,1],  [27.4,60,-94, .4,.4, 1, 0,0, 0,0] ];
   // How a build differs from the medium one: the chest, the waist and the hips (in units of the space, a pixel is about two), and how thick the arms and legs are.
   const BUILDS = { slim:{ c:-2.2, w:-2.2, h:-1.6, a:.85, l:.86 }, medium:{ c:0, w:0, h:0, a:1, l:1 }, broad:{ c:2.6, w:2.2, h:1.6, a:1.2, l:1.16 } };
@@ -88,7 +88,7 @@ const HERO = (()=>{
         else if(dress){ E(s[0],s[1]+.5,up+3,6*BA,5.6,6,'a'); cross(s,e,.5,3.4*BA,1.1,'q',up+5); }
         else { E(s[0],s[1],up+3,5.4*BA,5,5.4,'a'); T([s,mid(s,e,.8)],4.9*BA,4.4*BA,'a',{ z:up+1.4 }); cross(s,e,.84,3.6*BA,1,'a3',up+5); } }
       if(ga){ T([mid(e,h,.2),h],4.4*BA,4.2*BA,'R',{ z:z+3 }); cross(e,h,.12,4.2*BA,1.8,trim(ga),z+7); if(ga>2) cross(e,h,.6,3.4*BA,1,'O',z+7); }
-      else if(!robe) cross(e,h,.66,2.4*BA,1,'d',z+4);
+      else if(!robe && z<9) cross(e,h,.66,2.4*BA,1,'d',z+4);
       E(h[0],h[1],z+7,4*(.5+BA/2),3.8*(.5+BA/2),4,ga ? 'm' : 'l'); };
 
     // A dark line on the clothes along an arm that lies over them, or the two would melt into each other.
@@ -112,7 +112,7 @@ const HERO = (()=>{
       else { for(const [u,s] of l>2 ? [] : [[14,-1],[24,1]]) B([[u-2.6,s*2.6],[u+1.4,s*6.6],[u+3,s*2.6]],z-1,'g',{ bev:1 });
         B([[3,-3.4],[n-9,-3.2],[n,0],[3,0]],z,'g',{ ...hi(-1), tag:'edge' }); B([[3,3.4],[n-9,3.2],[n,0],[3,0]],z,'g',{ ...hi(1), tag:'edge' }); T([at(6,0),at(n-8,0)],.9,.7,l>2 ? 'G' : l>1 ? 'y' : 'c',{ z:z+1.4 });
         T([at(9,-8.4),at(5,-7),at(4.4,0),at(5,7),at(9,8.4)],1.8,1.8,l>1 ? 'y' : 'i',{ z:z+3 }); E(...at(5,0),z+5,2.7,2.7,2.6,'r'); if(l>2) B([[2,-5.4],[n-8,-5.2],[n+3,0],[n-8,5.2],[2,5.4]],z-1,'Q',{ bev:.6 }); }
-      T([at(-6.5,0),at(1,0)],1.9,1.9,'d',{ z:z+1 }); E(...at(-7.6,0),z+3,2.5,2.5,2.4,l ? trim(l) : 'W2');
+      const low = front && f<.8 ? 7 : 0; T([at(-6.5,0),at(1,0)],1.9,1.9,'d',{ z:z+1-low }); E(...at(-7.6,0),z+3-low,2.5,2.5,2.4,l ? trim(l) : 'W2');   // low: a stretched arm covers the grip
       if(l>2) for(let i=0;i<2;i++){ const q = (f+i/2)%1, p = at(20+i*18,(i%2?1:-1)*(8+q*4)); if(q<.8) star(p[0],p[1]-q*5,2.8*sin(q/.8*PI)+.5,34,'w'); } }
     function star(x,y,r,z,m){ F([[x,y-r],[x+r*.3,y-r*.3],[x+r,y],[x+r*.3,y+r*.3],[x,y+r],[x-r*.3,y+r*.3],[x-r,y],[x-r*.3,y-r*.3]],z,m,{ bev:1 }); }
 
@@ -189,7 +189,7 @@ const HERO = (()=>{
   const SHY = .3, headMats = (L, s, h) => ({ l:[...s,SHY], ls:[s[0]-3,s[1]*1.02,s[2]*.85,SHY], l2:[s[0]+1,s[1]*.95,s[2]*.76,SHY], n1:[s[0],s[1]*.95,s[2]*.82,SHY], B:[s[0]-8,min(78,s[1]+10),s[2]*.96,SHY], h2:[s[0]-4,s[1]*.7,s[2]*.72,SHY], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
     hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16] });
   const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length], c2 = CLOTH[(L.cloth+3)%CLOTH.length]; return {
-    a2:[a[0],a[1],a[2]*.62], h, a, q:TRIM[L.cloth%TRIM.length], p:TRIM[L.cloth%TRIM.length], s:[42,20,82], s2:[32,26,46], s3:[40,20,74], a3:[a[0]-4,a[1],a[2]*.44], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
+    a2:[a[0],a[1],a[2]*.62], h, a, q:TRIM[L.cloth%TRIM.length], p:TRIM[L.cloth%TRIM.length], s:[42,20,82], s2:[32,26,46], s3:[36,22,68], a3:[a[0]-4,a[1],a[2]*.44], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
     W:[34,46,60], W2:[26,46,38], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
     v:[248,38,52], V:[238,46,24], z:[246,46,74], u2:[248,40,42], f:[214,34,90], f2:[222,30,76], R:[8,72,40], m:[210,42,70], o:[14,56,50], S:[246,6,42], j:[166,62,44], j2:[160,76,80], J:[86,90,72], O:[34,96,62], k:[250,14,14], w:[48,60,95], ...headMats(L, s, h) }; };
   const names = {}, key = (L, G, pose) => 'hero_'+[L.skin,L.hair,L.tint,L.eyes,L.cloth,L.beard||'none',(L.extra||[]).join('+'),L.build||'medium',L.outfit||'tunic',['bramble','king','yeti','dragon','golem','toad'].map(k=>G[k]|0).join(''),pose].join('_');
