@@ -6,6 +6,14 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-26: sit by the fire
+The fifth of the seven ideas; the owner saw the pictures and said yes.
+- **The camp fills the screen at night** while you do a quest that takes time. Your hero sits on a log, and the stars light up as the minutes pass until they form a flame. Words and buttons fade after a few seconds.
+- **Three ways in:** the small flame on the row of a quest in minutes, the Camp screen, and the pop-up for its amount. Any quest can be chosen, or none.
+- **At the end** the minutes go into the quest, or it is ticked. It earns exactly what entering it by hand earns. Whoever gets up early keeps the minutes so far. Too few for the first step wait until the next sitting that day, because any amount would count as done.
+- **By the clock:** it goes on while the phone is locked or the app closed. No sound can be played then, an iPhone doesn't let a web app do that. After midnight the time belongs to the day you sat down.
+- Not tried on a real iPhone: whether the screen stays on and the sound at the end plays.
+
 ## Live since 2026-12-26: towns
 The fourth of the seven ideas. The owner saw the pictures and said yes. No two town names may sound alike (owner's choice).
 - **Embers build a town in each of the nine places.** Five steps each: the first house, neighbors, a gate, lamps in every street, and one thing nobody else has, such as a harbor or a carousel. The town stands at the foot of the hills behind the camp and lights up after dark. Small houses show it on the map.
@@ -184,8 +192,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **The other three of the seven ideas**, in this order (owner's choice, 2026-12-26: the figures on your table come last). Rough versions of all three ran in December 2026.
-   - **Sit by the fire:** the camp fills the screen during a quest that takes time, and stars light up as the minutes pass.
+1. **The other two of the seven ideas**, in this order (owner's choice, 2026-12-26: the figures on your table come last). Rough versions of both ran in December 2026.
    - **Your month as a short film**, with a tune of its own.
    - **Companions on your table:** they stand in your room through the iPhone's camera.
 2. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
