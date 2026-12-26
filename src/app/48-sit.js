@@ -2,7 +2,7 @@
 // state.sit: the quest (id, or '' for none), the day it belongs to (k), when you sat down (from) and for how many minutes (min, 0 while nobody sits). Everything else is worked out by the clock, so it goes on when the phone locks or the app closes.
 // last: the length you took last for each quest. kept: minutes that don't reach the first step of a quest yet, [day, minutes]. Any amount in the log counts as done, so they wait here until there are enough.
 const SIT = { lengths:[5,10,15,25,45,60], usual:15, most:180, stars:30, fade:6000,
-  pose:()=>'rest<' };   // how your hero sits. 'sit<' once 19-model-hero can draw it
+  pose:()=>'sit<' };   // how your hero sits
 function newSit(){ state.sit = { id:'', k:'', from:0, min:0, last:{}, kept:{} }; }
 function cleanSit(S){
   const n = (x, most) => Number.isFinite(x) && x>0 && x<=most; if(!n(S.min, SIT.most) || !n(S.from, 1e14) || !realDay(S.k)) S.min = 0; S.min = Math.round(S.min);
