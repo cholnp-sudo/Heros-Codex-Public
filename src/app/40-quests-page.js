@@ -86,8 +86,6 @@ function viewToday(){
   const slotN = Object.keys(slots).length, doneN = Object.values(slots).filter(Boolean).length;
   const rows = dailyHTML(tasks, k, t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]}));
   return `
-  ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
-  ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
   ${DEMO ? `<div class="banner"><span>You’re viewing <b>sample progress</b>.</span><button class="linkbtn" data-act="reset-ask">Start fresh</button></div>` : ''}
   <section class="frame gold hero camp ${d.medal ? 'm-'+d.medal : ''}"><div class="in">
     ${topbarHTML(true)}
@@ -100,6 +98,9 @@ function viewToday(){
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
     </div>
   </div></section>
+  <div class="daylists">
+  ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
+  ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
   ${isToday ? awayHTML() + lookCardHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? `${slotN ? ' \u00b7 ' : ''}<b>+${fmt(d.xp)} XP</b>` : ''}</span>${orderBtn(tasks.length+resting.length)}${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? rows : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
@@ -109,8 +110,8 @@ function viewToday(){
   ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, supplies and loyalty, but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${sidesHTML(sides, k, d) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
-  ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
-    <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
+  ${sidesDone.length ? `<details class="sidedone" data-g="side-done" ${openGroups.has('side-done')?'open':''}><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
+    <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}</div>`;
 }
 // Weekly quests, ready to tick. One that has reached its number for the week folds away, but never on the day you tick it.
 function weeklyHTML(list, count, k, d){

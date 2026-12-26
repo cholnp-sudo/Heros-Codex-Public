@@ -25,7 +25,7 @@ function bountyNow(){
 const canChoose = id => { const c = bountyNow(); return !!c && c.board.includes(id); };
 function chooseBoss(id){
   const c = bountyNow(); if(!c || !canChoose(id)) return; const b = bossById(id); closeSheet();
-  mutate(()=>{ if(c.next) state.boss.next.id = id; else { const w = state.boss.weeks[R.boss.wk]; w.id = id; w.sure = true; } });
+  mutate(()=>{ if(c.next) state.boss.next.id = id; else { const w = state.boss.weeks[R.boss.wk]; w.id = id; w.sure = true; state.boss.seen = R.boss.wk; } });   // seen: the notice below says who comes, bossNews() needn't
   sfx('medal'); toast(c.next ? 'Bounty taken' : `${b.name} approaches`, c.next ? `${b.name} comes to your camp ${whenDay(R.boss.nextDay)}.` : 'Your first quest is your first hit.', 'skull');
 }
 function posterHTML(id, c){

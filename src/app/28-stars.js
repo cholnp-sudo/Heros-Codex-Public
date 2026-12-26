@@ -68,9 +68,9 @@ function skyCheer(before){
   if(fin){ const c = skyById(fin.id); showCelebration({ kind:'gold', kicker:'Constellation complete', art:skyArt(c.id, c.n, 190), what:c.name, more:[c.gift, 'Its gift begins tomorrow.'] }); }
   else if(R.sky.cur) toast('A star is lit', `${skyById(R.sky.cur.id).name}: ${R.sky.cur.lit} of ${R.sky.cur.n}`, 'star');
 }
-// The first time the map is there, show what past gold days already lit.
+// The first time the map is there, show what past gold days already lit. Who began with the map has nothing to catch up on.
 function skyNews(){
-  if(DEMO || state.sky.seen || $('#sheet') || celebOpen) return; state.sky.seen = R.today; storeQuietly(); if(!R.sky.lit) return;
+  if(DEMO || state.sky.seen || $('#sheet') || celebOpen) return; state.sky.seen = R.today; storeQuietly(); if(!R.sky.lit || state.sky.from===state.created) return;
   const S = R.sky, p = [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur, n = S.lit;
   openSheet(`<div class="label" style="color:var(--gold)">New</div><h2>The stars were counting</h2><div class="skymap solo">${skyArt(p.id, p.lit, 190)}</div>
     <p style="margin:0">Every gold day lights a star above your camp, and the ones you already earned count. You have <b>${fmt(n)}</b> star${n===1?'':'s'}${S.n ? ` and <b>${S.n}</b> finished constellation${S.n===1?'':'s'}` : ''}.</p>
