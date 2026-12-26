@@ -23,7 +23,7 @@ const HERO = (()=>{
   const SWING = [
     [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  1,-4],  [21.6,40,-124, -5,1.4, -.7, 0,0, 2,-9],  [25.6,28.6,-124, -7,.4, -1, 0,0, 2,-12],
     [28,21.8,-128, -8,-1, -1, 2.4,2.4, 2,-13],  [64,38,-46, 5,1.8, .5, 9,.8, 1,-3],  [66.4,45.6,30, 8,4, .3, 10,0, -2,3],  [64.4,56,42, 9,4.8, .5, 10,0, -3,4],
-    [59.4,60.6,48, 8.4,4.4, .8, 10,0, -3,4],  [54,61.6,36, 6.4,3, 1, 10,0, -2,3],  [42,60.6,-30, 2.8,1.4, 1, 4,1.6, 0,1],  [27.4,60,-94, .4,.4, 1, 0,0, 0,0] ];
+    [59.4,60.6,46, 8.4,4.4, .8, 10,0, -3,4],  [54,61.6,36, 6.4,3, 1, 10,0, -2,3],  [42,60.6,-30, 2.8,1.4, 1, 4,1.6, 0,1],  [27.4,60,-94, .4,.4, 1, 0,0, 0,0] ];
   // How a build differs from the medium one: the chest, the waist and the hips (in units of the space, a pixel is about two), and how thick the arms and legs are.
   const BUILDS = { slim:{ c:-2.2, w:-2.2, h:-1.6, a:.85, l:.86 }, medium:{ c:0, w:0, h:0, a:1, l:1 }, broad:{ c:2.6, w:2.2, h:1.6, a:1.2, l:1.16 } };
 
@@ -83,7 +83,7 @@ const HERO = (()=>{
     // Each outfit has its own sleeve: short, rolled up, wide to the wrist, or a puffed shoulder and a bare arm. up: shoulder and upper arm stay under long hair, only the forearm comes in front of everything.
     const arm = (S, e, h, z) => { const s = [S[0],S[1]+(BA>1 ? 1.6 : .2)], up = min(z,18), mid = (p,q,t) => [lerp(p[0],q[0],t),lerp(p[1],q[1],t)], cross = (p,q,t,r,k,m,Z) => { const n = hypot(q[0]-p[0],q[1]-p[1])||1, u = [-(q[1]-p[1])/n*r,(q[0]-p[0])/n*r], c = mid(p,q,t); T([[c[0]+u[0],c[1]+u[1]],[c[0]-u[0],c[1]-u[1]]],k,k,m,{ z:Z }); };
       if(robe){ const end = ga ? .3 : .62; T([e,mid(e,h,.5),h],3*BA,2.8*BA,'l',{ z }); E(s[0],s[1],up+3,5.4*BA,5,5.4,'a'); T([s,e,mid(e,h,end)],4.9*BA,6.2*BA,'a',{ z:z+1 }); cross(e,h,end,(ga||z<9 ? 5.4 : 4)*BA,1.3,'q',z+6); }
-      else { T([s,mid(s,e,.5),e],(vest ? 4.5 : 3.7)*BA,(vest ? 4 : 3.4)*BA,vest ? 's' : 'l',{ z:up }); T([e,mid(e,h,.5),h],3.2*BA,2.8*BA,'l',{ z:z+1 });
+      else { T([s,mid(s,e,.5),e],(vest ? 4.5 : 3.7)*BA,(vest ? 4 : 3.4)*BA,vest ? 's' : 'l',{ z:up }); T([vest ? mid(e,h,.2) : e,mid(e,h,.5),h],3.2*BA,2.8*BA,'l',{ z:z+1 });
         if(vest){ E(s[0],s[1],up+3,5.2*BA,5,5.4,'s'); cross(e,h,.1,3*BA,2,'s',z+4); }
         else if(dress){ E(s[0],s[1]+.5,up+3,6*BA,5.6,6,'a'); cross(s,e,.5,3.4*BA,1.1,'q',up+5); }
         else { E(s[0],s[1],up+3,5.4*BA,5,5.4,'a'); T([s,mid(s,e,.8)],4.9*BA,4.4*BA,'a',{ z:up+1.4 }); cross(s,e,.84,3.6*BA,1,'a3',up+5); } }
