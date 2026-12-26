@@ -95,7 +95,7 @@ const HERO = (()=>{
 
     // A dark line on the clothes along an arm that lies over them, or the two would melt into each other.
     const away = (x, y, a, c) => { const vx = c[0]-a[0], vy = c[1]-a[1], t = max(0,min(1,((x-a[0])*vx+(y-a[1])*vy)/(vx*vx+vy*vy||1))); return hypot(x-a[0]-vx*t,y-a[1]-vy*t); };
-    const edge = (s, e, h) => { const a = [lerp(s[0],e[0],.45),lerp(s[1],e[1],.45)], w = vest ? 2.4 : 1.7, r0 = 4.6*BA+w, r1 = (robe ? 6 : ga ? 4.4 : 3)*BA+w; for(const on of ['top','skirt','vest','robe']) mark(on, vest&&on==='top' ? 'd2' : 'a3', (x,y)=>away(x,y,a,e)<r0 || away(x,y,e,h)<r1); };
+    const edge = (s, e, h) => { const a = [lerp(s[0],e[0],.45),lerp(s[1],e[1],.45)], gap = vest ? 2.4 : 1.7, r0 = 4.6*BA+gap, r1 = (robe ? 6 : ga ? 4.4 : 3)*BA+gap; for(const on of ['top','skirt','vest','robe']) mark(on, vest&&on==='top' ? 'd2' : 'a3', (x,y)=>away(x,y,a,e)<r0 || away(x,y,e,h)<r1); };
 
     /* ---- The arm with the shield ---- */
     const S1 = [62.8+BC+min(0,lean)*.2,39.4], hip = !sh && pose!=='guard' && (!swing || f<.05 || f>.9), sx = hip ? 64.6+BC*.8 : 72+BC*.8+shx, sy = hip ? 57.6 : 59+shy;
