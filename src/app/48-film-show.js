@@ -63,10 +63,11 @@ function filmShow(p){
   /* ---- Round and round ---- */
   // Painting ahead. The film begins as soon as the rest can be painted while it plays: every picture before its day comes, with a fifth of the time spent on painting, and none that takes so long that it would be seen as a stop. A slow phone paints nearly everything first.
   // spent and done: how long the pictures took so far, and how much work that was. slow: painting a land takes longer than two pictures of the film.
-  let spent = 0, done = 0, todo = 0; const guess = j => j.cost*spent/Math.max(1, done), slow = () => guess({ cost:60 })>=80;
+  let spent = 0, done = 0, todo = 0, painted = 0; const guess = j => j.cost*spent/Math.max(1, done), slow = () => guess({ cost:60 })>=80;
   const inTime = () => { let ms = 0; return reel.first() && (!slow() || !asked || strung>1) && reel.jobs.every(j=>{ ms += guess(j); return j.rank || guess(j)<(j.land ? 80 : 30) && ms<(F.tune.lead+(j.day-.3)*F.tune.beat)*200; }); };
   function step(){
-    if(gone || !reel.jobs.length) return; const calm = mode!=='play' && mode!=='save' && mode!=='end'; if(!strung && reel.first()) return setTimeout(step, 10); if(!todo) todo = reel.jobs.reduce((n,j)=>n+j.cost, 0);
+    if(gone) return; if(!reel.jobs.length){ painted = painted || performance.now(); if(mode==='ready' && !waits){ if(inTime() || performance.now()-painted>9000) begin(waits = painted); else setTimeout(step, 60); } return; }   // everything is painted, but a slow phone is still working out the tune: it gets nine seconds more, then the film begins with whatever is there
+    const calm = mode!=='play' && mode!=='save' && mode!=='end'; if(!strung && reel.first()) return setTimeout(step, 10); if(!todo) todo = reel.jobs.reduce((n,j)=>n+j.cost, 0);
     const end = performance.now()+(calm ? 22 : 9); do{ const at = performance.now(), j = reel.jobs.shift(); if(!j) break; j(); spent += performance.now()-at; done += j.cost; }while(performance.now()<end);
     if(mode==='ready') reel.punch(done/todo*.7); if(mode==='ready' && reel.first() && slow()) reel.slowly();
     if(mode==='ready' && !waits && inTime()) begin(waits = performance.now()); setTimeout(step, calm ? 0 : slow() ? 120 : 1000/FILM.fps); }
