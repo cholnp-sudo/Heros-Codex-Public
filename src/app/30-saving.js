@@ -90,7 +90,7 @@ function migrate(s){
   }
   s.v = SCHEMA;
   if(!s.balance) rebalance(s);
-  fillPast(s.tasks, s.skills);
+  fillPast(s.tasks, s.skills); cleanFloor(s);
   return s;
 }
 function ensurePetSince(s){ if(s && s.profile && !s.profile.petSince) s.profile.petSince = todayKey(); if(s && s.profile && !s.travelLog) s.travelLog = [{ pet: s.profile.pet || '', from: todayKey() }]; return s; }
