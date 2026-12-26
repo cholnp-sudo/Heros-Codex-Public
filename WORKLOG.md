@@ -48,3 +48,11 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - camp: 2 saves, last "Camp: a clear pool of light, up softly from dusk", 92 lines new
   - fight: 1 saves, last "Work in progress: the party has a place for four, the strike follows the blade, light only for real hits", 139 lines new
   - touch: 3 saves, last "Work in progress: pulling and swiping, the days keep their place", 91 lines new
+- 05:44 First versions of all parts exist. Looked at the hero: twelve hair styles, helm with the face plate pushed up (chosen from three), four outfits by three builds, the strike: good. Trial join of all parts: one clash only, in viewToday() of 40-quests-page.js (creator adds lookCardHTML(), touch wraps the lists in .daylists): keep both. For tests/tests.js use 'merge=union' in .git/info/attributes.
+- 05:44 Work so far saved:
+  - head: 5 saves, last "The hero's head: tests for hair, mouth, beards, extras and helm; the scar on the cheek", 80 lines new
+  - body: 12 saves, last "The hero's body: a clearer comment", 73 lines new
+  - creator: 5 saves, last "Test the reset for real", 195 lines new
+  - fixes: 2 saves, last "Work in progress: the day of a change is never harder than its morning", 174 lines new
+  - camp: 3 saves, last "Camp: light pictures are kept, and things are looked up only after changes", 105 lines new
+  - touch: 4 saves, last "Tests for pulling, swiping, the arrow, the fold, one notice, the stars", 105 lines new

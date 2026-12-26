@@ -1,5 +1,5 @@
 diff --git a/src/app/19-model-hero.js b/src/app/19-model-hero.js
-index 439ed7d..9e0c6c6 100644
+index 439ed7d..0ce4102 100644
 --- a/src/app/19-model-hero.js
 +++ b/src/app/19-model-hero.js
 @@ -9,6 +9,7 @@ const HERO = (()=>{
@@ -19,8 +19,8 @@ index 439ed7d..9e0c6c6 100644
 -  const along = (K, f) => { let i = 0; while(i<K.length-2 && f>K[i+1][0]) i++; const A = K[i], B = K[i+1], t = max(0,min(1,(f-A[0])/(B[0]-A[0]))); return A.map((v,j)=>lerp(v,B[j],t)); };
 +  // The strike, one line for each of its twelve pictures: hand x and y, angle of the blade (0 right, -90 up), lean, how far the body sinks, the elbow (1 out, -1 down, between: it points at you), the front foot (how far forward, how high), the shield (x, y).
 +  const SWING = [
-+    [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  1,-4],  [21.6,40,-124, -5,1.4, -.7, 0,0, 2,-9],  [26.4,28.6,-128, -7,.4, -1, 0,0, 2,-12],
-+    [30,21.6,-133, -8,-1, -1, 2.4,2.4, 2,-13],  [64,38,-46, 5,1.8, .5, 9,.8, 1,-3],  [66.4,45.6,30, 8,4, .3, 10,0, -2,3],  [64.4,56,42, 9,4.8, .5, 10,0, -3,4],
++    [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  1,-4],  [21.6,40,-124, -5,1.4, -.7, 0,0, 2,-9],  [25.6,28.6,-124, -7,.4, -1, 0,0, 2,-12],
++    [28,21.8,-128, -8,-1, -1, 2.4,2.4, 2,-13],  [64,38,-46, 5,1.8, .5, 9,.8, 1,-3],  [66.4,45.6,30, 8,4, .3, 10,0, -2,3],  [64.4,56,42, 9,4.8, .5, 10,0, -3,4],
 +    [59.4,60.6,48, 8.4,4.4, .8, 10,0, -3,4],  [54,61.6,36, 6.4,3, 1, 9,0, -2,3],  [42,60.6,-30, 2.8,1.4, 1, 4,1.6, 0,1],  [27.4,60,-94, .4,.4, 1, 0,0, 0,0] ];
 +  // How a build differs from the medium one: the chest, the waist and the hips (in units of the space, a pixel is about two), and how thick the arms and legs are.
 +  const BUILDS = { slim:{ c:-2.2, w:-2.2, h:-1.6, a:.85, l:.86 }, medium:{ c:0, w:0, h:0, a:1, l:1 }, broad:{ c:2.6, w:2.2, h:1.6, a:1.2, l:1.16 } };
@@ -29,19 +29,31 @@ index 439ed7d..9e0c6c6 100644
      const L = { ...look, beard:look.beard==='full' || look.beard==='short', specs:(look.extra||[]).includes('specs') };
 -    const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', K = swing ? along(SWING,f) : pose==='rest' ? [0,25,60,89,0,0] : [0,26.6,58+w*.5,-98+w*1.2,0,0], [,hx,hy,ang,lean,bend] = K, b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
 +    const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', size = BUILDS[look.build]||BUILDS.medium, wear = CHOICES.outfit.some(o=>o[0]===look.outfit) ? look.outfit : 'tunic', reach = G.bramble ? 46 : 36;   // reach: how long the blade is
-+    const K = swing ? SWING[Math.round(f*12)%12] : pose==='rest' ? [26.4,G.bramble ? (G.bramble>2 ? 92.8 : 95.8)-reach : 51.6,90,0,0,-.62,0,0,0,0] : [26.6-size.c*.8,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
++    const K = swing ? SWING[Math.round(f*12)%12] : pose==='rest' ? [26.4,G.bramble ? (G.bramble>2 ? 92.8 : 95.8)-reach : 51.6,90,0,0,-.62,0,0,0,0] : [26.6,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx0,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, hx = hx0-(hx0<40 ? size.c*.8 : 0), b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
      const dx = y => lean*max(0,86-y)/56, X = (x,y) => { x += dx(y); return left ? 100-x : x; }, dy = y => y<70 ? b : y<82 ? b*(82-y)/12 : 0;   // the upper body breathes and leans, the feet stay
      const E = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(X(x,y),y+dy(y),z,rx,ry,rz,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
      const T = (pts,r0,r1,m,o={}) => { P.push(t0(pts.map(([x,y])=>[X(x,y),y+dy(y)]),r0,r1,m,o)); };
-@@ -40,42 +46,73 @@ const HERO = (()=>{
-       const fold = (x,y) => { const t = (y-36)/52, u = x<54 ? (x-47)/(5+t*25) : (x-63)/(4+t*10); return u; }; mark('silk',cl>1 ? 'f' : 'z',(x,y)=>[[25.4+k*.6,66],[35+k*.4,75],[72+k*.4,72]].some(([a,c])=>abs(x-a)<1.1&&abs(y-c)<(cl>1?3.3:1.1) || cl>1&&abs(y-c)<1.1&&abs(x-a)<3.3)); if(cl>2) mark('silk','w',(x,y)=>[[31,54],[23,74],[29.6,82],[39,64],[69.6,60],[74,80]].some(([a,c],i)=>abs(x-a)<1.05&&abs(y-c)<1.05&&sin(f*TAU+i*1.9)>-.55)); mark('silk','u2',(x,y)=>{ const u = fold(x,y); return abs(u+.36)<.05 || abs(u+.72)<.05 || abs(u-.55)<.09; }); }
+@@ -33,49 +39,80 @@ const HERO = (()=>{
+     const sw = G.bramble|0, he = G.king|0, cl = G.yeti|0, ga = G.dragon|0, sh = G.golem|0, bo = G.toad|0, trim = l => l>1 ? 'y' : 'i';
+ 
+     /* ---- The cloak, behind everything ---- */
+-    if(cl){ const k = sin(f*TAU-.7)*2.2-wind, q = sin(f*TAU-1.5)*2.6-wind*1.4;
+-      F([[37,38],[51,35],[66,38],[71,56],[73.4+k*.4,74],[72+k*.5,87.4],[65,85.6],[57,88.4],[48,86],[38,89.4],[29+q*.6,87],[19.6+q,88.6],[21.6+q*.8,74],[28.4+k*.6,54]],-16,'V',{ bev:3 });
+-      F([[39,37],[48,36],[46,62],[42.6+k*.3,88.4],[35+k*.6,86.4],[27+q*.7,89.4],[17.6+q,86.8],[20.6+q*.8,71],[28+k*.6,51]],-12,'v',{ bev:5, tilt:[-.16,-.06], tag:'silk' }); F([[62,37],[67,40],[71.8,56],[75.4+k*.4,73],[73.8+k*.5,87.8],[67,86],[65,62]],-12,'v',{ bev:4, tilt:[.16,.04], tag:'silk' });
+-      const hem = [[17.6+q,86.8],[27+q*.7,89.4],[35+k*.6,86.8],[42.6+k*.3,88.4]]; T(hem,1.7,1.7,cl>1 ? 'y' : 'i',{ z:-8 }); T([[67,86.4],[73.8+k*.5,88]],1.7,1.7,cl>1 ? 'y' : 'i',{ z:-8 }); if(cl>1) for(const [x,y] of [...hem.map(([x,y])=>[x,y+2.4]),[22+q*.8,90.4],[31+q*.6,90.4],[39+k*.4,90],[69,89],[74.6+k*.5,90.4]]) E(x,y,-6,3,2.4,2.4,'f');
+-      const fold = (x,y) => { const t = (y-36)/52, u = x<54 ? (x-47)/(5+t*25) : (x-63)/(4+t*10); return u; }; mark('silk',cl>1 ? 'f' : 'z',(x,y)=>[[25.4+k*.6,66],[35+k*.4,75],[72+k*.4,72]].some(([a,c])=>abs(x-a)<1.1&&abs(y-c)<(cl>1?3.3:1.1) || cl>1&&abs(y-c)<1.1&&abs(x-a)<3.3)); if(cl>2) mark('silk','w',(x,y)=>[[31,54],[23,74],[29.6,82],[39,64],[69.6,60],[74,80]].some(([a,c],i)=>abs(x-a)<1.05&&abs(y-c)<1.05&&sin(f*TAU+i*1.9)>-.55)); mark('silk','u2',(x,y)=>{ const u = fold(x,y); return abs(u+.36)<.05 || abs(u+.72)<.05 || abs(u-.55)<.09; }); }
++    if(cl){ const o = size.c*.8, out = pts => pts.map(([x,y])=>[x<54 ? x-o : x+o,y]), silk = (m,t) => mark('silk',m,(x,y)=>t(x<54 ? x+o : x-o,y)), k = sin(f*TAU-.7)*2.2-wind, q = sin(f*TAU-1.5)*2.6-wind*1.4;
++      F(out([[37,38],[51,35],[66,38],[71,56],[73.4+k*.4,74],[72+k*.5,87.4],[65,85.6],[57,88.4],[48,86],[38,89.4],[29+q*.6,87],[19.6+q,88.6],[21.6+q*.8,74],[28.4+k*.6,54]]),-16,'V',{ bev:3 });
++      F(out([[39,37],[48,36],[46,62],[42.6+k*.3,88.4],[35+k*.6,86.4],[27+q*.7,89.4],[17.6+q,86.8],[20.6+q*.8,71],[28+k*.6,51]]),-12,'v',{ bev:5, tilt:[-.16,-.06], tag:'silk' }); F(out([[62,37],[67,40],[71.8,56],[75.4+k*.4,73],[73.8+k*.5,87.8],[67,86],[65,62]]),-12,'v',{ bev:4, tilt:[.16,.04], tag:'silk' });
++      const hem = [[17.6+q,86.8],[27+q*.7,89.4],[35+k*.6,86.8],[42.6+k*.3,88.4]]; T(out(hem),1.7,1.7,cl>1 ? 'y' : 'i',{ z:-8 }); T(out([[67,86.4],[73.8+k*.5,88]]),1.7,1.7,cl>1 ? 'y' : 'i',{ z:-8 }); if(cl>1) for(const [x,y] of out([...hem.map(([x,y])=>[x,y+2.4]),[22+q*.8,90.4],[31+q*.6,90.4],[39+k*.4,90],[69,89],[74.6+k*.5,90.4]])) E(x,y,-6,3,2.4,2.4,'f');
++      const fold = (x,y) => { const t = (y-36)/52, u = x<54 ? (x-47)/(5+t*25) : (x-63)/(4+t*10); return u; }; silk(cl>1 ? 'f' : 'z',(x,y)=>[[25.4+k*.6,66],[35+k*.4,75],[72+k*.4,72]].some(([a,c])=>abs(x-a)<1.1&&abs(y-c)<(cl>1?3.3:1.1) || cl>1&&abs(y-c)<1.1&&abs(x-a)<3.3)); if(cl>2) silk('w',(x,y)=>[[31,54],[23,74],[29.6,82],[39,64],[69.6,60],[74,80]].some(([a,c],i)=>abs(x-a)<1.05&&abs(y-c)<1.05&&sin(f*TAU+i*1.9)>-.55)); silk('u2',(x,y)=>{ const u = fold(x,y); return abs(u+.36)<.05 || abs(u+.72)<.05 || abs(u-.55)<.09; }); }
  
      /* ---- Legs and feet ---- */
 -    const step = swing ? max(0,lean)*.7 : 0, back = swing ? -max(0,-lean)*.3 : 0;
 -    for(const [x,fx,z] of [[45.4,42.8-step*.7,0],[56.8,59.6+step+back,2]]){ T([[x,66],[(x+fx)/2+.6,77],[fx,88]],5.7,4.4,'t',{ z });
 -      if(bo){ T([[fx,81],[fx,90.6]],5.4,5.6,'n',{ z:z+4 }); E(fx+3,92.2,z+7,7.8,4,8,'n'); E(fx+7.8,92.6,z+10,4,3.6,6,trim(bo)); T([[fx-5,79.6],[fx+.2,80.8],[fx+5.6,79.6]],1.8,1.8,'u',{ z:z+8 }); if(bo>1) T([[fx-5.2,83.4],[fx+.2,84.6],[fx+5.8,83.4]],1,1,'y',{ z:z+10 }); }
 -      else { T([[fx,83],[fx,91]],4.8,5.2,'d',{ z:z+3 }); T([[fx-4.6,82.2],[fx,83.2],[fx+4.8,82.2]],1.5,1.5,'d2',{ z:z+7 }); E(fx+2.8,92.8,z+6,7,3.4,7,'d'); } }
-+    const { c:BC, w:BW, h:BH, a:BA, l:BL } = size, robe = wear==='robe', dress = wear==='dress', vest = wear==='vest', sway2 = sin(f*TAU-.9)*.9-wind*.55;
++    const { c:BC, w:BW, h:BH, a:BA, l:BL } = size, robe = wear==='robe', dress = wear==='dress', vest = wear==='vest', stir = sin(f*TAU-.9)*1.5-wind*.55;
 +    for(const [x,fx,up,z] of [[45.4-BH*.5,42.8-BH*.8,0,0],[56.8+BH*.5,59.6+BH*.8+foot,lift,2]]){ if(!robe) T([[x,66],[(x+fx)/2+.6+b*.6,77-up*.5],[fx,88-up]],5.7*BL,4.4*BL,'t',{ z:z-3 });
 +      if(robe){ E(fx+2.8,92-up,z+1,7.2*BL,3.5,5,bo ? 'n' : 'd'); if(bo) E(fx+7.8*BL,92-up,z+6,4,3.5,5,trim(bo)); continue; }
 +      if(bo){ T([[fx,81-up],[fx,95-5.6*BL-up]],5.4*BL,5.6*BL,'n',{ z:z+4 }); E(fx+3,91.6-up,z+7,7.8*BL,3.9,8,'n'); E(fx+7.8*BL,92-up,z+10,4,3.5,6,trim(bo)); T([[fx-5*BL,79.6-up],[fx+.2,80.8-up],[fx+5.6*BL,79.6-up]],1.8,1.8,'u',{ z:z+8 }); if(bo>1) T([[fx-5.2*BL,83.4-up],[fx+.2,84.6-up],[fx+5.8*BL,83.4-up]],1,1,'y',{ z:z+10 }); }
@@ -61,14 +73,14 @@ index 439ed7d..9e0c6c6 100644
 +    if(vest){
 +      E(51.2,63.4,3,11.4+BH,7.4,8,'t'); line([[44-BW,58.4],[51,59.6],[59+BW,58.4]],2.1,'d',8);
 +      line([[47.6,34.8],[52.6,37.4],[57.6,34.8]],1.5,'s',12.6); line([[52.8,38.6],[52.8,45]],.8,'s2',14);
-+      F([[40.6-BC,35.6],[46.2,34],[48.2,44],[47.4,57],[45.8+sway2*.4,69.4],[38.2-BH+sway2*.5,66.8],[39.4-BW,57],[38-BC,46]],13,'a',{ bev:4, tilt:[-.12,-.02], tag:'vest' }); F([[62-0+BC,35.6],[58,34],[57.4,44],[57.8,57],[58.8+sway2*.4,69.4],[64.4+BH+foot*.3+sway2*.5,66.8],[63+BW,57],[64.6+BC,46]],13,'a',{ bev:4, tilt:[.14,.02], tag:'vest' });
-+      line([[46.4,34.4],[48.4,44],[47.6,57],[46+sway2*.4,69]],1,'q',16); line([[57.8,34.4],[57.2,44],[57.6,57],[58.6+sway2*.4,69]],1,'q',16); }
-+    if(robe){ const q = sway2, h0 = 36-BH+q*.8, h1 = 66.6+BH+foot*.9+q*.6;
++      F([[40.6-BC,35.6],[46.2,34],[48.2,44],[47.4,57],[45.8+stir*.4,69.4],[38.2-BH+stir*.5,66.8],[39.4-BW,57],[38-BC,46]],13,'a',{ bev:4, tilt:[-.12,-.02], tag:'vest' }); F([[62-0+BC,35.6],[58,34],[57.4,44],[57.8,57],[58.8+stir*.4,69.4],[64.4+BH+foot*.3+stir*.5,66.8],[63+BW,57],[64.6+BC,46]],13,'a',{ bev:4, tilt:[.14,.02], tag:'vest' });
++      line([[46.4,34.4],[48.4,44],[47.6,57],[46+stir*.4,69]],1,'q',16); line([[57.8,34.4],[57.2,44],[57.6,57],[58.6+stir*.4,69]],1,'q',16); }
++    if(robe){ const q = stir, h0 = 36-BH+q*.8, h1 = 66.6+BH+foot*.9+q*.6;
 +      F([[42-BW,55],[60.6+BW,55],[63.4+BH+foot*.35+q*.3,72],[h1,90],[59+foot*.6+q*.5,92.2],[51+foot*.3+q*.5,91],[43+q*.6,92.2],[h0,90],[39-BH+q*.3,72]],8,'a',{ bev:6, tilt:[0,.06], tag:'robe' });
 +      line([[h0+.6,89.4],[43+q*.6,91.4],[51+foot*.3+q*.5,90.2],[59+foot*.6+q*.5,91.4],[h1-.6,89.4]],1.3,'q',12); mark('robe','a2',(x,y)=>{ const t = (y-57)/34, c = 51.2+(foot*.3+q*.5)*t; return y>62 && (abs(x-c+4.6+t*3.4)<.95 || abs(x-c-6.6-t*3.6)<.95); });
 +      F([[47.4,33.6],[58,33.6],[55.4,40.6],[53,44]],14.4,'s',{ bev:2 }); line([[58.8,34.4],[55.6,40.6],[51,47],[46,53.6]],1.3,'q',15); line([[46.6,34.4],[50,40.4],[53,44]],1.3,'q',14.6);
 +      line([[40.6-BW,56.6],[51,59.8],[61.8+BW,56.6]],2.9,'p',14); F([[45.4,58],[49.4,59],[48.2+q*.8,74],[44+q*.9,73]],15,'p',{ bev:2, tilt:[-.1,0] }); F([[49,59],[52.4,59],[52.6+q*.8,69],[49.6+q*.8,69.6]],14.6,'p',{ bev:2, tilt:[.1,0] }); E(49,58.8,17,2.6,2.8,2.4,'p'); }
-+    if(dress){ const q = sway2, h0 = 32.4-BH+q*.8, h1 = 70.4+BH+foot*.6+q*.7;
++    if(dress){ const q = stir, h0 = 32.4-BH+q*.8, h1 = 70.4+BH+foot*.6+q*.7;
 +      F([[h0+1,78],[43.4+q*.6,81.2],[51.4+q*.6,79.8],[59.6+q*.6,81.2],[h1-1,78],[60,66],[42,66]],6.4,'s',{ bev:3 });
 +      F([[43.4-bw,55],[59.4+bw,55],[65+BH+q*.2,64],[h1,76],[66+q*.6,79],[59.4+q*.6,79.6],[51.4+q*.6,78],[43.6+q*.6,79.6],[37+q*.7,79],[h0,76],[37.6-BH+q*.2,64]],8,'a',{ bev:7, tilt:[0,-.02], tag:'skirt' });
 +      line([[h0+.8,75.8],[37+q*.7,78.2],[43.6+q*.6,78.8],[51.4+q*.6,77.2],[59.4+q*.6,78.8],[66+q*.6,78.2],[h1-.8,75.8]],1.1,'q',12); mark('skirt','a2',(x,y)=>{ const t = (y-57)/22, c = 51.3+q*.6*t; return y>61 && [-.62,-.2,.24,.66].some(u=>abs(x-c-u*(8+t*11))<.8+t*.2); });
@@ -83,7 +95,7 @@ index 439ed7d..9e0c6c6 100644
 -    const arm = (s, e, h, z) => { E(s[0],s[1],z+3,5.4,5,5.4,'a'); T([s,[lerp(s[0],e[0],.5),lerp(s[1],e[1],.5)],e],4.4,3.9,'s',{ z }); T([e,[lerp(e[0],h[0],.5),lerp(e[1],h[1],.5)],h],3.2,2.9,'l',{ z:z+1 }); const n = hypot(h[0]-e[0],h[1]-e[1])||1, u = [-(h[1]-e[1])/n,(h[0]-e[0])/n], c = [lerp(e[0],h[0],.12),lerp(e[1],h[1],.12)]; T([[c[0]+u[0]*2.8,c[1]+u[1]*2.8],[c[0]-u[0]*2.8,c[1]-u[1]*2.8]],1.7,1.7,'s',{ z:z+3 });
 -      if(ga){ T([[lerp(e[0],h[0],.2),lerp(e[1],h[1],.2)],h],4.4,4.2,'R',{ z:z+3 }); T([[c[0]+u[0]*4.2,c[1]+u[1]*4.2],[c[0]-u[0]*4.2,c[1]-u[1]*4.2]],1.8,1.8,trim(ga),{ z:z+7 }); if(ga>2){ const q = [lerp(e[0],h[0],.6),lerp(e[1],h[1],.6)]; T([[q[0]+u[0]*3.4,q[1]+u[1]*3.4],[q[0]-u[0]*3.4,q[1]-u[1]*3.4]],1,1,'O',{ z:z+7 }); } }
 -      E(h[0],h[1],z+7,4,3.8,4,ga ? 'm' : 'l'); };
-+    // Each outfit has its own sleeve: short with linen under it, rolled up, wide to the wrist, or a puffed shoulder and a bare arm.
++    // Each outfit has its own sleeve: short, rolled up, wide to the wrist, or a puffed shoulder and a bare arm. up: shoulder and upper arm stay under long hair, only the forearm comes in front of everything.
 +    const arm = (S, e, h, z) => { const s = [S[0],S[1]+(BA>1 ? 1.6 : .2)], up = min(z,18), mid = (p,q,t) => [lerp(p[0],q[0],t),lerp(p[1],q[1],t)], cross = (p,q,t,r,k,m,Z) => { const n = hypot(q[0]-p[0],q[1]-p[1])||1, u = [-(q[1]-p[1])/n*r,(q[0]-p[0])/n*r], c = mid(p,q,t); T([[c[0]+u[0],c[1]+u[1]],[c[0]-u[0],c[1]-u[1]]],k,k,m,{ z:Z }); };
 +      if(robe){ const end = ga ? .3 : .62; T([e,mid(e,h,.5),h],3*BA,2.8*BA,'l',{ z }); E(s[0],s[1],up+3,5.4*BA,5,5.4,'a'); T([s,e,mid(e,h,end)],4.9*BA,6.2*BA,'a',{ z:z+1 }); cross(e,h,end,(ga||z<9 ? 5.4 : 4)*BA,1.3,'q',z+6); }
 +      else { T([s,mid(s,e,.5),e],(vest ? 4.5 : 3.7)*BA,(vest ? 4 : 3.4)*BA,vest ? 's' : 'l',{ z:up }); T([e,mid(e,h,.5),h],3.2*BA,2.8*BA,'l',{ z:z+1 });
@@ -91,7 +103,7 @@ index 439ed7d..9e0c6c6 100644
 +        else if(dress){ E(s[0],s[1]+.5,up+3,6*BA,5.6,6,'a'); cross(s,e,.5,3.4*BA,1.1,'q',up+5); }
 +        else { E(s[0],s[1],up+3,5.4*BA,5,5.4,'a'); T([s,mid(s,e,.8)],4.9*BA,4.4*BA,'a',{ z:up+1.4 }); cross(s,e,.84,3.6*BA,1,'a3',up+5); } }
 +      if(ga){ T([mid(e,h,.2),h],4.4*BA,4.2*BA,'R',{ z:z+3 }); cross(e,h,.12,4.2*BA,1.8,trim(ga),z+7); if(ga>2) cross(e,h,.6,3.4*BA,1,'O',z+7); }
-+      else if(!robe) cross(e,h,.66,2.4*BA,1,'d',z+4);
++      else if(!robe && z<9) cross(e,h,.66,2.4*BA,1,'d',z+4);
 +      E(h[0],h[1],z+7,4*(.5+BA/2),3.8*(.5+BA/2),4,ga ? 'm' : 'l'); };
 +
 +    // A dark line on the clothes along an arm that lies over them, or the two would melt into each other.
@@ -101,7 +113,7 @@ index 439ed7d..9e0c6c6 100644
      /* ---- The arm with the shield ---- */
 -    const S1 = [62.8+min(0,lean)*.2,39.4], hip = !sh && !swing && pose!=='guard', sx = hip ? 64.6 : swing ? 71-max(0,-lean)*.4+lean*.1 : 72, sy = hip ? 57.6 : swing ? 57-lean*.3 : 59;
 -    arm(S1, bendAt(S1,[sx,sy],hip ? 11.8 : 11.6,hip ? -1 : -1), [sx,sy], 3);
-+    const S1 = [62.8+BC+min(0,lean)*.2,39.4], hip = !sh && !swing && pose!=='guard', sx = hip ? 64.6+BC*.8 : 72+BC*.8+shx, sy = hip ? 57.6 : 59+shy;
++    const S1 = [62.8+BC+min(0,lean)*.2,39.4], hip = !sh && pose!=='guard' && (!swing || f<.05 || f>.9), sx = hip ? 64.6+BC*.8 : 72+BC*.8+shx, sy = hip ? 57.6 : 59+shy;
 +    const e1 = bendAt(S1,[sx,sy],11.8,hip ? -1 : max(-1,min(.7,(53-sy)/6))); arm(S1, e1, [sx,sy], 3); if(!sh) edge(S1, e1, [sx,sy]);
      if(sh){ const cx = sx+4, cy = sy+1, S = (k,o=0) => [[0,-17],[7,-15],[12.4,-14.6],[12.6,-3],[9.4,8],[4,15],[0,17.6],[-4,15],[-9.4,8],[-12.6,-3],[-12.4,-14.6],[-7,-15]].map(([x,y])=>[cx+x*k+o,cy+y*k]);
        const bar = sh>1 ? 'y' : 'o'; F(S(1),18,'o',{ bev:3, tilt:[-.06,-.05] }); F(S(.76),20.5,sh>2 ? 'j' : 'S',{ bev:2, tilt:[-.02,-.04], tag:'stone' }); T([[cx,cy-12.6],[cx,cy+13]],1.4,1.4,bar,{ z:21.4 }); T([[cx-9.6,cy-2.4],[cx+9.6,cy-2.4]],1.4,1.4,bar,{ z:21.4 }); E(cx,cy-2.4,22,5,5,3.6,sh>1 ? 'y' : 'i'); E(cx,cy-2.4,25,2.7,2.7,2,sh>1 ? 'j2' : 'S'); if(sh>1) E(cx,cy-16.4,24,2.4,2.8,2,'y');
@@ -124,7 +136,7 @@ index 439ed7d..9e0c6c6 100644
          B([[3,-3.4],[n-9,-3.2],[n,0],[3,0]],z,'g',{ ...hi(-1), tag:'edge' }); B([[3,3.4],[n-9,3.2],[n,0],[3,0]],z,'g',{ ...hi(1), tag:'edge' }); T([at(6,0),at(n-8,0)],.9,.7,l>2 ? 'G' : l>1 ? 'y' : 'c',{ z:z+1.4 });
          T([at(9,-8.4),at(5,-7),at(4.4,0),at(5,7),at(9,8.4)],1.8,1.8,l>1 ? 'y' : 'i',{ z:z+3 }); E(...at(5,0),z+5,2.7,2.7,2.6,'r'); if(l>2) B([[2,-5.4],[n-8,-5.2],[n+3,0],[n-8,5.2],[2,5.4]],z-1,'Q',{ bev:.6 }); }
 -      T([at(-6.5,0),at(1,0)],1.9,1.9,'d',{ z:z+1 }); E(...at(-7.6,0),z+3,2.5,2.5,2.4,l ? trim(l) : 'd');
-+      T([at(-6.5,0),at(1,0)],1.9,1.9,'d',{ z:z+1 }); E(...at(-7.6,0),z+3,2.5,2.5,2.4,l ? trim(l) : 'W2');
++      const low = front && f<.8 ? 7 : 0; T([at(-6.5,0),at(1,0)],1.9,1.9,'d',{ z:z+1-low }); E(...at(-7.6,0),z+3-low,2.5,2.5,2.4,l ? trim(l) : 'W2');   // low: a stretched arm covers the grip
        if(l>2) for(let i=0;i<2;i++){ const q = (f+i/2)%1, p = at(20+i*18,(i%2?1:-1)*(8+q*4)); if(q<.8) star(p[0],p[1]-q*5,2.8*sin(q/.8*PI)+.5,34,'w'); } }
      function star(x,y,r,z,m){ F([[x,y-r],[x+r*.3,y-r*.3],[x+r,y],[x+r*.3,y+r*.3],[x,y+r],[x-r*.3,y+r*.3],[x-r,y],[x-r*.3,y-r*.3]],z,m,{ bev:1 }); }
  
@@ -137,15 +149,13 @@ index 439ed7d..9e0c6c6 100644
      /* ---- Lights of a masterwork ---- */
      if(ga>2) for(let i=0;i<3;i++){ const q = (f+i/3)%1; E(hx-4+i*4+sin(i*3+q*5),hy-3-q*13,30,1.2*(1-q)+.5,1.2*(1-q)+.6,1,'O'); }
      if(bo>2) for(const [x,y,t] of [[33,88,.1],[72,90,.55],[51,93,.8]]){ const q = (f+t)%1; if(q<.7) E(x+sin(q*6)*2,y-q*7,26,1.4,1.4,1.2,'J'); }
-@@ -151,9 +188,9 @@ const HERO = (()=>{
-   // The colours of the head: skin (l and its shades), cheek, hair and brows, the holes in the helm. SHY: skin keeps its own warmth in the shade instead of turning red (modelTone).
+@@ -152,8 +189,8 @@ const HERO = (()=>{
    const SHY = .3, headMats = (L, s, h) => ({ l:[...s,SHY], ls:[s[0]-3,s[1]*1.02,s[2]*.85,SHY], l2:[s[0]+1,s[1]*.95,s[2]*.76,SHY], n1:[s[0],s[1]*.95,s[2]*.82,SHY], B:[s[0]-8,min(78,s[1]+10),s[2]*.96,SHY], h2:[s[0]-4,s[1]*.7,s[2]*.72,SHY], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
      hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16] });
--  const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length], c2 = CLOTH[(L.cloth+3)%CLOTH.length]; return {
+   const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length], c2 = CLOTH[(L.cloth+3)%CLOTH.length]; return {
 -    a2:[a[0],a[1],a[2]*.62], h, a, q:[44,62,62], s:[38,28,78], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
 -    W:[32,48,52], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
-+  const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length]; return {
-+    a2:[a[0],a[1],a[2]*.62], h, a, q:TRIM[L.cloth%TRIM.length], p:TRIM[L.cloth%TRIM.length], s:[42,20,82], s2:[32,26,46], s3:[40,20,74], a3:[a[0]-4,a[1],a[2]*.44], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
++    a2:[a[0],a[1],a[2]*.62], h, a, q:TRIM[L.cloth%TRIM.length], p:TRIM[L.cloth%TRIM.length], s:[42,20,82], s2:[250,10,46], s3:[54,8,76], a3:[a[0]-4,a[1],a[2]*.44], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
 +    W:[34,46,60], W2:[26,46,38], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
      v:[248,38,52], V:[238,46,24], z:[246,46,74], u2:[248,40,42], f:[214,34,90], f2:[222,30,76], R:[8,72,40], m:[210,42,70], o:[14,56,50], S:[246,6,42], j:[166,62,44], j2:[160,76,80], J:[86,90,72], O:[34,96,62], k:[250,14,14], w:[48,60,95], ...headMats(L, s, h) }; };
    const names = {}, key = (L, G, pose) => 'hero_'+[L.skin,L.hair,L.tint,L.eyes,L.cloth,L.beard||'none',(L.extra||[]).join('+'),L.build||'medium',L.outfit||'tunic',['bramble','king','yeti','dragon','golem','toad'].map(k=>G[k]|0).join(''),pose].join('_');
