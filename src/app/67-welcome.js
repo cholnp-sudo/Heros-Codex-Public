@@ -7,7 +7,7 @@ function welcomeSheet(){
   const P = [
     { kick:'Hero’s Codex', title:'A new story begins', html:()=>`<p>Do good things in real life. Your hero and your camp grow with you.</p>
       <div class="field"><label for="f-wname">Name your hero</label><input id="f-wname" class="bigname" placeholder="Your name" maxlength="40" value="${esc(name)}" autocomplete="off"></div>`, next:'Next' },
-    { look:true, title:'Choose a look', html:()=>creatorHTML(`<img class="stoppic" alt="" src="${land = land || Camp.view('wood', 268, 17.4, new Date().getMonth()).toDataURL()}">`), next:'Next' },
+    { look:true, html:()=>creatorHTML(`<img class="stoppic" alt="" src="${land = land || Camp.view('wood', 268, 17.4, new Date().getMonth()).toDataURL()}">`, 'Choose a look'), next:'Next' },
     { kick:'Hero’s Codex', title:'Choose a companion', html:()=>`<div class="starters">${STARTERS.map(([id,sp,n])=>`<button type="button" class="starter ${id===pet?'sel':''}" data-starter="${id}" aria-pressed="${id===pet}">${sprSVG(sp,{width:96})}<span>${n}</span></button>`).join('')}</div><p>Many more will find you on the way. One of them is still in that egg.</p>`, next:'Next' },
     { kick:'Hero’s Codex', title:'Your first quests', html:()=>`<p>Pick two or three for every day. You can change them later.</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
   ];
@@ -20,7 +20,7 @@ function welcomeSheet(){
     root.classList.add('welcome'); const q = x=>root.querySelector(x), scene = welcomeScene(q('#f-land'), ()=>page>1 ? sprite() : '');
     const label = ()=>{ q('#f-next').textContent = page<P.length-1 ? P[page].next : picked.size ? `Begin with ${picked.size} quest${picked.size===1?'':'s'}` : 'Begin'; };
     const draw = ()=>{
-      const p = P[page]; q('#f-page').innerHTML = p.look ? p.html().replace('<div class="mkbar">', `<h2>${p.title}</h2><div class="mkbar">`) : `<div class="label" style="color:var(--gold)">${p.kick}</div><h2>${p.title}</h2>${p.html()}`;
+      const p = P[page]; q('#f-page').innerHTML = p.look ? p.html() : `<div class="label" style="color:var(--gold)">${p.kick}</div><h2>${p.title}</h2>${p.html()}`;
       root.classList.toggle('creator', !!p.look); q('#f-page').classList.toggle('look', !!p.look); q('#f-land').hidden = !!p.look; q('#f-lucky').hidden = !p.look; if(p.look) q('#f-lucky').onclick = creator(root, { keep(){} }).lucky; q('#f-page').classList.remove('in'); void root.offsetWidth; q('#f-page').classList.add('in');
       q('#f-prev').hidden = !page; q('#f-pips').innerHTML = P.map((_,i)=>`<i class="${i<page?'on':i===page?'now':''}"></i>`).join(''); q('#f-pips').setAttribute('aria-label', `Page ${page+1} of ${P.length}`); label(); root.scrollTop = 0;
       const inp = q('#f-wname'); if(inp){ inp.oninput = ()=>{ name = inp.value; }; inp.onkeydown = e=>{ if(e.key==='Enter'){ inp.blur(); go(1); } }; }

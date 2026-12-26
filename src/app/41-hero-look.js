@@ -61,18 +61,21 @@ const LOOK_PARTS = [
   { id:'face', name:'Face', groups:[['dots','skin','Skin'],['dots','eyes','Eyes'],['pics','beard','Beard'],['pics','extra','Extras']] },
   { id:'body', name:'Body', groups:[['pics','build']] },
   { id:'clothes', name:'Clothes', groups:[['pics','outfit'],['dots','cloth']] } ];
-const FIGURE = [12,9,42,55], lookCut = k => k==='build' || k==='outfit' ? FIGURE : [...HERO.HEAD, HERO.HEAD[2]], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
+const FIGURE = [12,9,42,55], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
+// The piece of your hero that shows a choice best: all of it, its head, or for beards and extras only its face, close up.
+function lookCut(k){ const [x,y,n] = HERO.HEAD, face = (up, h) => [x+(n>>1)-11, y+n-up, 22, h]; return k==='build' || k==='outfit' ? FIGURE : k==='beard' ? face(16,16) : k==='extra' ? face(18,15) : [x,y,n,n]; }
 // A color in words, for screen readers.
 function colorWord([r,g,b]){
   const M = Math.max(r,g,b)/255, m = Math.min(r,g,b)/255, l = (M+m)/2, d = M-m, s = d ? d/(1-Math.abs(2*l-1)) : 0; if(s<.36 && l<.22) return 'Black'; if(s<.4 && l>.8) return 'White'; const say = w => l<.25 ? 'Dark '+w : l>.7 ? 'Light '+w : w[0].toUpperCase()+w.slice(1); if(s<.2) return say('gray');
   const [R,G,B] = [r,g,b].map(v=>v/255), h = (M===R ? (G-B)/d+6 : M===G ? (B-R)/d+2 : (R-G)/d+4)*60%360; return say(h<13 || h>=345 ? 'red' : h<42 ? s<.65 && l<.5 ? 'brown' : 'orange' : h<66 ? 'gold' : h<160 ? 'green' : h<195 ? 'teal' : h<255 ? 'blue' : h<290 ? 'purple' : 'pink'); }
-const creatorHTML = land => `<div class="mkshow">${land}<button type="button" class="mkpet" id="f-lookpet" hidden></button><button type="button" class="mkyou" id="f-lookyou" aria-label="Your hero"></button></div>
+// title: a heading that stands in the picture, where it takes no room from the choices.
+const creatorHTML = (land, title) => `<div class="mkshow">${land}${title ? `<h2>${title}</h2>` : ''}<button type="button" class="mkpet" id="f-lookpet" hidden></button><button type="button" class="mkyou" id="f-lookyou" aria-label="Your hero"></button><button type="button" class="heroedit" id="f-lookback" hidden><span>${svg('left')}Undo</span></button></div>
   <div class="mkbar"><div class="segs mktabs">${LOOK_PARTS.map(p=>`<button type="button" data-lookpart="${p.id}">${p.name}</button>`).join('')}</div></div><div class="mkpart" id="f-lookpart"></div>`;
 // Fills creatorHTML() inside root. pet: who stands beside your hero. keep(): something was changed. Returns lucky(), the random look.
 function creator(root, { pet, keep }){
   const q = x=>root.querySelector(x), all = x=>root.querySelectorAll(x), C = HERO.CHOICES, helmed = heroGear().king>0; let part = LOOK_PARTS[0], turn = 0;
   const you = heroPicture(q('#f-lookyou'), 4, { bare:()=>part.id==='hair' || part.id==='face', strikes:true }); q('#f-lookyou').onclick = ()=>you.tap();
-  const box = q('#f-lookpet'); if(pet){ box.hidden = false; box.setAttribute('aria-label', petTitle(pet)); const live = petPortrait(box, pet, true, 4); box.onclick = ()=>live.react(); }
+  const box = q('#f-lookpet'); if(pet){ box.hidden = false; box.setAttribute('aria-label', petTitle(pet)); const live = petPortrait(box, pet, true, 3); box.onclick = ()=>live.react(); }
   const picks = (k, name) => `<div class="mkpics ${k}" role="group" aria-label="${name||part.name}">${C[k].map(([id,n])=>`<button type="button" data-look="${k}" data-v="${id}"><canvas aria-hidden="true"></canvas><span>${n}</span></button>`).join('')}</div>`;
   const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots ${k}" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
   // Hair colors only stay while they show: under a headscarf there may be nothing left to color.
@@ -80,14 +83,16 @@ function creator(root, { pet, keep }){
   const mark = () => { const H = state.hero, tints = q('.mkdots.tint'); if(tints) tints.hidden = !tintShows(); all('[data-look]').forEach(b=>{ const k = b.dataset.look, v = b.dataset.v; b.setAttribute('aria-pressed', k==='extra' ? H.extra.includes(v) : String(H[k])===v); }); };
   // The small pictures, one after another. One that already shows the right thing is left alone.
   const pics = () => { const mine = ++turn; all('.mkpics button').forEach(b=>later(()=>{ if(mine!==turn || !b.isConnected) return; const k = b.dataset.look, L = lookWith(k, b.dataset.v), cut = lookCut(k), cv = b.firstChild, is = HERO.model(L, {}); if(cv.dataset.is===is) return; heroCanvas(heroDots(L, {}, cut===FIGURE ? 'idle' : 'rest', 0, false, cut), cut, cv); cv.dataset.is = is; }, true)); };
-  const changed = () => { mark(); you.show(); pics(); keep(); };
+  // Every change can be taken back, one after another, so a random look never costs you the one you had.
+  const past = [], back = q('#f-lookback'), changed = () => { back.hidden = !past.length; mark(); you.show(); pics(); keep(); }, look = () => { const { helm, set, off, ...L } = state.hero; return L; };
+  back.onclick = ()=>{ Object.assign(state.hero, past.pop()); changed(); sfx('tap'); };
   const open = id => { part = LOOK_PARTS.find(p=>p.id===id); all('[data-lookpart]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lookpart===id));
     q('#f-lookpart').innerHTML = part.groups.map(([kind,k,name])=>`${name ? `<div class="label">${name}</div>` : ''}${kind==='pics' ? picks(k, name) : dots(k, name)}`).join('')+(id==='clothes' && helmed ? switchRow('f-lookhelm', state.hero.helm, 'Wear the helm', '') : '');
     all('.mkpics canvas').forEach(cv=>{ const c = lookCut(cv.parentNode.dataset.look); cv.width = c[2]; cv.height = c[3]; cv.style.cssText = `--w:${c[2]};--h:${c[3]}`; }); mark(); pics(); root.scrollTop = 0;
-    all('[data-look]').forEach(b=>b.onclick = ()=>{ const H = state.hero, k = b.dataset.look, v = b.dataset.v; if(k==='extra') H.extra = C.extra.map(x=>x[0]).filter(x=>(x===v)!==H.extra.includes(x)); else H[k] = Number.isInteger(H[k]) ? +v : v; changed(); sfx('tap'); });
+    all('[data-look]').forEach(b=>b.onclick = ()=>{ const H = state.hero, k = b.dataset.look, v = b.dataset.v; if(k!=='extra' && String(H[k])===v) return; past.push(look()); if(k==='extra') H.extra = C.extra.map(x=>x[0]).filter(x=>(x===v)!==H.extra.includes(x)); else H[k] = Number.isInteger(H[k]) ? +v : v; changed(); sfx('tap'); });
     const helm = q('#f-lookhelm'); if(helm) helm.onchange = ()=>{ state.hero.helm = helm.checked; changed(); }; };
   all('[data-lookpart]').forEach(b=>b.onclick = ()=>{ if(b.dataset.lookpart===part.id) return; open(b.dataset.lookpart); you.show(); sfx('tap'); }); open(part.id);
-  return { lucky(){ Object.assign(state.hero, luckyLook(state.hero)); changed(); you.tap(true); sfx('tap'); } }; }
+  return { lucky(){ past.push(look()); Object.assign(state.hero, luckyLook(state.hero)); changed(); you.tap(true); sfx('tap'); } }; }
 const luckyBtn = () => `<button type="button" class="btn" id="f-lucky">${svg('die')}<span>Surprise me</span></button>`;
 function lookSheet(){
   const keep = () => { state.hero.set = todayKey(); storeQuietly(); }, done = () => { keep(); closeSheet(); render(); };

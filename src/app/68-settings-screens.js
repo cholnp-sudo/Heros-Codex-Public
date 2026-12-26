@@ -64,7 +64,7 @@ function importSheet(){
       try{
         const text = root.querySelector('#f-paste').value, s = JSON.parse(text), was = state, day = viewDate;
         if(!s || !s.tasks || !s.log) throw 0;
-        const next = readSave(text, true), ask = cardFromBackup(was.social, next);
+        const next = readSave(text, true), ask = cardFromBackup(was.social, next); next.hero = next.hero || was.hero;   // a backup from before your hero had a look keeps the one you have
         if(!tryOpen(next)){ state = was; R = compute(); viewDate = day; throw 0; }   // a broken backup never replaces good progress
         save(); viewDate = R.today; closeSheet(); render(); toast('Restored','Your progress is back.','shield'); if(ask) sharedCardSheet(); else hideCards();
       }catch(e){ err.textContent = 'That doesn’t look like a Hero’s Codex backup. Check that you pasted the whole text.'; err.hidden=false; }
