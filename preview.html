@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zuadm74b+K2TBjK3H5a/y4jb/qLlSMHUrMX8gY8V0V0=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-G2wFpz+oHDEpNY+gNDbovoPuvP+weDdWRHfstr4xc6g=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1109,6 +1109,8 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .mkdots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0 -4px}.mkdots button{height:46px;padding:4px}
 .mkdots i{display:block;height:100%;border:2px solid #0c080e;outline:1px solid var(--line-hi)}.mkdots [aria-pressed=true] i{border-width:3px;outline:3px solid var(--gold-hi)}
 @media (max-width:372px){.mkdots{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.creator .mkpet{display:none}.mkyou{left:calc(50% - 132px)}.mktabs button{letter-spacing:.03em}.creator #f-lucky .pxi{display:none}}
+/* Undo stands beside the X, where no helm reaches. */
+@media (min-width:373px){.creator:not(.welcome) #f-lookback{left:auto;right:48px;top:4px}}
 @media (min-width:390px){.sheet.creator{--side:16px}}
 @media (min-width:428px) and (min-height:900px){.mkpics.hair canvas{--z:3.3333px;margin-bottom:-17px}.mkpics.extra canvas{--z:4px}}
 @media (max-height:700px){.sheet.creator,.sheet.welcome.creator{--show:212px}.mkyou .petcv{transform:scale(.875);transform-origin:50% 100%}}
@@ -1120,8 +1122,9 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .lookcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:12px 14px 8px 12px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
 .lookcard h3{margin:0;font-family:var(--display);font-size:18px}.lookcard p{margin:3px 0 0;line-height:1.35;color:var(--muted)}.lookhead{grid-row:1/3;width:114px;height:114px;border:1px solid var(--line-hi);background:var(--inset)}.lookcard .btnrow{flex-wrap:nowrap;align-items:center;gap:6px;margin-top:6px}.lookcard .btn{min-width:0;min-height:44px;padding:0 6px;white-space:nowrap}.lookcard .linkbtn{min-height:44px;padding:0 10px}
 /* Your hero on the Hero tab, and its head in the ring beside the name. */
-.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:clamp(4px,calc(50% - 150px),22px);bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
-.herotext{grid-template-columns:auto minmax(0,1fr) auto}.herotext .portrait{width:68px;height:68px}.herotext h1{font-size:22px}.herotext h1.long{font-size:18px}.heroring{border-radius:50%}.herochange>div{display:grid;gap:8px}.heroname{cursor:pointer}.heroname .pxi{display:inline-block;width:16px;height:16px;margin-left:8px;color:var(--muted);vertical-align:-2px}
+.herohead{display:block;width:100%;height:100%}.portrait>div:has(.herohead){overflow:hidden}.heroyou{position:absolute;left:clamp(22px,calc(50% - 138px),36px);bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
+.herotext{grid-template-columns:auto minmax(0,1fr) auto}.herotext .portrait{width:68px;height:68px}.herotext h1{font-size:22px}.herotext h1.long{font-size:18px}@media(max-width:350px){.herotext h1.long{font-size:13px}}.heroring{position:relative;border-radius:50%}.herochange>div{display:grid;gap:8px}.heroname{cursor:pointer}/* the feather on the ring opens name, title and photo */
+.heroring>.pxi{position:absolute;right:-5px;bottom:-6px;width:24px;height:24px;padding:3px;border:1px solid var(--line-hi);background:rgba(12,8,14,.92);color:var(--gold)}
 /* On a narrow phone the picture is lower: everyone in it is smaller, so a helm stays below its edge. */
 @media (max-width:372px){.heroyou .petcv,.heropet .petcv{transform-origin:50% 100%;transform:scale(.75)}.heropet .petcv{transform:translateX(-50%) scale(.75)}.lookhead{width:86px;height:86px}}
 
@@ -1180,7 +1183,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.26-1141';
+const APP_VERSION = '2026.12.26-1209';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -2807,7 +2810,7 @@ const HERO = (()=>{
   // What people can choose. The creator (41-hero-look) shows exactly these, in this order: [id, name], or a colour.
   const CHOICES = {
     skin:SKIN, hair:[['short','Short'],['swept','Swept'],['bob','Bob'],['long','Long'],['tail','Ponytail'],['bun','Bun'],['braid','Braid'],['curls','Curls'],['locs','Locs'],['crest','Mohawk'],['shaved','Shaved'],['scarf','Headscarf']], tint:TINT, eyes:EYES,
-    beard:[['none','None'],['stubble','Stubble'],['moustache','Moustache'],['short','Short'],['full','Full']], extra:[['specs','Glasses'],['freckles','Freckles'],['scar','Scar'],['earring','Earring']],
+    beard:[['none','None'],['stubble','Stubble'],['moustache','Mustache'],['short','Short'],['full','Full']], extra:[['specs','Glasses'],['freckles','Freckles'],['scar','Scar'],['earring','Earring']],
     build:[['slim','Slim'],['medium','Medium'],['broad','Broad']], outfit:[['tunic','Tunic'],['vest','Vest'],['robe','Robe'],['dress','Dress']], cloth:CLOTH };
   const HAIR = CHOICES.hair.map(h=>h[0]), HEAD = [19,8,28], HEADHELM = [17,4,32];   // HEAD: the square every head with its hair fits in, for a picture of it alone: x, y, size. HEADHELM: the same with the helm on.
   const N = 64, U = 400/3/N, OX = 50-200/3, OY = 96-128, CX = 33, CY = 22, AY = CY*U+OY;   // N: pixels across. U: one pixel in the units of the space. The middle of the skull is at pixel CX, CY.
@@ -3020,8 +3023,8 @@ const HERO = (()=>{
     W:[34,46,60], W2:[26,46,38], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
     v:[248,38,52], V:[238,46,24], z:[246,46,74], u2:[248,40,42], f:[214,34,90], f2:[222,30,76], R:[8,72,40], m:[210,42,70], o:[14,56,50], S:[246,6,42], j:[166,62,44], j2:[160,76,80], J:[86,90,72], O:[34,96,62], k:[250,14,14], w:[48,60,95], ...headMats(L, s, h) }; };
   const names = {}, key = (L, G, pose) => 'hero_'+[L.skin,L.hair,L.tint,L.eyes,L.cloth,L.beard||'none',(L.extra||[]).join('+'),L.build||'medium',L.outfit||'tunic',['bramble','king','yeti','dragon','golem','toad'].map(k=>G[k]|0).join(''),pose].join('_');
-  // The name of a model for this look and gear. Each one is made once.
-  function model(L, G={}, pose='idle'){ if(L.helm===false) G = { ...G, king:0 }; const k = key(L, G, pose); if(!names[k]){ names[k] = 1; const left = pose.endsWith('<'), p = left ? pose.slice(0,-1) : pose, col = mats(L)(); MODELS[k] = { f:f=>({ ...draw(f, L, G, p, left), mats:mats(L) }), ms:p==='swing' ? 1050 : 2800, n:64, fit:4/3 }; SPR[k] = { pal:{ a:col.a } }; } return k; }
+  // The name of a model for this look and gear. Each one is made once, from a copy: its later frames must not follow a look that was changed meanwhile.
+  function model(L, G={}, pose='idle'){ G = { ...G }; if(L.helm===false) G.king = 0; const k = key(L, G, pose); if(!names[k]){ names[k] = 1; L = { ...L, extra:[...(L.extra||[])] }; const left = pose.endsWith('<'), p = left ? pose.slice(0,-1) : pose, col = mats(L)(); MODELS[k] = { f:f=>({ ...draw(f, L, G, p, left), mats:mats(L) }), ms:p==='swing' ? 1050 : 2800, n:64, fit:4/3 }; SPR[k] = { pal:{ a:col.a } }; } return k; }
   return { model, CHOICES, HEAD, HEADHELM, SKIN, TINT, EYES, CLOTH, HAIR, rgb, N:64 };
 })();
 /* ============ Building blocks for the 16-bit bosses ============ */
@@ -5979,24 +5982,24 @@ function shineRow(){
 // at: where it likes to stand; when something is there already it takes the next free spot (decoSpots). tall: rather at the back. Drawn by its id in 55-items-places and 55-items-seasons.
 const MOVE_STEPS = 24, SEASONS = { winter:'Winter', spring:'Spring', summer:'Summer', autumn:'Autumn' };
 const seasonOf = m => m===11||m<2 ? 'winter' : m<5 ? 'spring' : m<8 ? 'summer' : 'autumn';   // m: 0 for January
-// The free ground: above the fire, between your hero and the tent, by the board, between tower and garden, beside the tower; in front of the tent (egg and chests stand before it), and left and right of the companion.
-const BACK_SPOTS = [[.5,101],[.725,101],[.27,94],[.145,108],[.03,106]], FRONT_SPOTS = [[.815,117],[.94,117],[.385,129],[.135,130]];
+// The free ground: above the fire, between your hero and the tent, behind your companion (high enough to be seen over a tall one), between tower and garden, beside the tower; in front of the tent (egg and chests stand before it), and left and right of the companion.
+const BACK_SPOTS = [[.5,101],[.725,101],[.285,88],[.145,108],[.03,106]], FRONT_SPOTS = [[.815,117],[.94,117],[.385,129],[.135,130]];
 const MORE_FINDS = [
   { id:'stumphouse', name:'Stump house', place:'wood', tall:1, at:[.725,101] }, { id:'glowcap', name:'Glowcap lamp', place:'wood', tall:1, at:[.5,101] },
-  { id:'shellarch', name:'Seashell arch', place:'shore', tall:1, at:[.27,94] }, { id:'anchor', name:'Old anchor', place:'shore', tall:1, at:[.725,101] },
+  { id:'shellarch', name:'Seashell arch', place:'shore', tall:1, at:[.285,88] }, { id:'anchor', name:'Old anchor', place:'shore', tall:1, at:[.725,101] },
   { id:'cactus', name:'Flowering cactus', place:'dunes', tall:1, at:[.5,101] }, { id:'obelisk', name:'Little obelisk', place:'dunes', tall:1, at:[.725,101] },
-  { id:'brazier', name:'Ember brazier', place:'ember', tall:1, at:[.27,94] }, { id:'geode', name:'Fire geode', place:'ember', at:[.815,117] },
+  { id:'brazier', name:'Ember brazier', place:'ember', tall:1, at:[.285,88] }, { id:'geode', name:'Fire geode', place:'ember', at:[.815,117] },
   { id:'rod', name:'Lightning rod', place:'peaks', tall:1, at:[.5,101] }, { id:'eyrie', name:'Eagle’s nest', place:'peaks', tall:1, at:[.725,101] },
-  { id:'icelantern', name:'Ice lantern', place:'frost', at:[.94,117] }, { id:'runestone', name:'Frozen runestone', place:'frost', tall:1, at:[.27,94] },
+  { id:'icelantern', name:'Ice lantern', place:'frost', at:[.94,117] }, { id:'runestone', name:'Frozen runestone', place:'frost', tall:1, at:[.285,88] },
   { id:'jellylamp', name:'Jellyfish lamp', place:'deep', tall:1, at:[.5,101] }, { id:'stalagmites', name:'Singing stalagmites', place:'deep', tall:1, at:[.725,101] },
   { id:'armour', name:'Empty armour', place:'keep', tall:1, at:[.725,101] }, { id:'candelabra', name:'Ghost candles', place:'keep', tall:1, at:[.5,101] },
-  { id:'clock', name:'Street clock', place:'city', tall:1, at:[.27,94] }, { id:'carousel', name:'Carousel horse', place:'city', tall:1, at:[.725,101] },
+  { id:'clock', name:'Street clock', place:'city', tall:1, at:[.285,88] }, { id:'carousel', name:'Carousel horse', place:'city', tall:1, at:[.725,101] },
   { id:'snowman', name:'Snowman', season:'winter', tall:1, at:[.725,101] }, { id:'lightfir', name:'Midwinter tree', season:'winter', tall:1, at:[.5,101] }, { id:'sled', name:'Sled of gifts', season:'winter', at:[.94,117] },
   { id:'cherry', name:'Cherry sapling', season:'spring', tall:1, at:[.5,101] }, { id:'tulips', name:'Tub of tulips', season:'spring', at:[.815,117] }, { id:'ducks', name:'Puddle ducks', season:'spring', at:[.94,117] },
-  { id:'sunflowers', name:'Sunflowers', season:'summer', tall:1, at:[.5,101] }, { id:'parasol', name:'Beach parasol', season:'summer', tall:1, at:[.725,101] }, { id:'beehive', name:'Straw beehive', season:'summer', tall:1, at:[.27,94] },
+  { id:'sunflowers', name:'Sunflowers', season:'summer', tall:1, at:[.5,101] }, { id:'parasol', name:'Beach parasol', season:'summer', tall:1, at:[.725,101] }, { id:'beehive', name:'Straw beehive', season:'summer', tall:1, at:[.285,88] },
   { id:'jack', name:'Grinning pumpkins', season:'autumn', at:[.815,117] }, { id:'scarecrow', name:'Scarecrow', season:'autumn', tall:1, at:[.725,101] }, { id:'hedgehog', name:'Hedgehog in the leaves', season:'autumn', at:[.385,129] },
   { id:'windchime', name:'Wind chime', moves:3600, tall:1, at:[.5,101] }, { id:'pond', name:'Fish pond', moves:7200, at:[.94,117] }, { id:'windmill', name:'Little windmill', moves:3600, tall:1, at:[.725,101] },
-  { id:'fireflies', name:'Jar of fireflies', moves:8000, at:[.815,117] }, { id:'orrery', name:'Brass planets', moves:9600, tall:1, at:[.27,94] }, { id:'birdbath', name:'Birdbath', moves:6400, tall:1, at:[.5,101] },
+  { id:'fireflies', name:'Jar of fireflies', moves:8000, at:[.815,117] }, { id:'orrery', name:'Brass planets', moves:9600, tall:1, at:[.285,88] }, { id:'birdbath', name:'Birdbath', moves:6400, tall:1, at:[.5,101] },
 ];
 // What a trip can bring home now, each with its chance next to the others: the moving ones are rare.
 const canFind = id => FINDS.filter(f=>f.trip ? f.trip===id : f.place ? f.place===campAt() : f.season ? f.season===seasonOf(new Date().getMonth()) : true).filter(f=>!state.trips.finds[f.id] && !state.trips.out.some(o=>o.find===f.id)).map(f=>[f, f.moves ? .4 : 1]);
@@ -6026,7 +6029,7 @@ const FINDS = [
   { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.5,102] },
   { id:'garland', name:'Leaf garland', trip:'woods', at:[.32,86] },
   { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.71,114], front:1 },
-  { id:'statue', name:'Fox statue', trip:'ruins', at:[.725,101] },
+  { id:'statue', name:'Fox statue', trip:'ruins', at:[.75,101] },
   { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.32,89] },
   { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.135,130], front:1 },
   { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.94,117], front:1 },
@@ -6838,9 +6841,8 @@ function relicSheet(){
         ${need ? `<p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b>${have>=need ? '' : `<br>${whereOre(g.id)}`}</span></p>
         <button class="btn block ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'} <i class="ember"></i>${fmt(cost)}</button>` : ''}</div></details>`; }).join('')}</div>
     ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', '')}
-        <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));
-    const s = root.querySelector('#f-stand'); if(s) s.onclick = ()=>{ const G = state.gear; G.away = !G.away; save(); dataDirty = false; render(); s.textContent = G.away ? 'Set the stand by the fire' : 'Put the stand away'; s.setAttribute('aria-pressed', !G.away); };
   });
 }
 /* ============ Movement: how companions react and attack, and how bosses move ============ */
@@ -7634,7 +7636,7 @@ const picMemo = {}; const stopPic = id => { const k = id+Math.floor(Date.now()/6
 const WEEKLY = { most:3, half:.5 };
 // The goal of a quest in the week of day k, as far as it could be done: no more than the days left after days away and days before the quest was made, when at least AWAY.least are left.
 function weekGoal(t, k, c){
-  const ws = weekStart(k), want = perWeek(c || cfgAt(t,k)), off = state.edits.from, gone = [t.retired, ...(t.paused||[]).map(p=>p[0])].some(d=>d > k && d >= off); let left = 0;   // gone: retired after day k, so on day k the whole week still lay ahead
+  const ws = weekStart(k), want = perWeek(c || cfgAt(t,k)), gone = [t.retired, ...(t.paused||[]).map(p=>p[0])].some(d=>d > k && judgedNow(d)); let left = 0;   // gone: retired after day k, so on day k the whole week still lay ahead
   for(let i=0;i<7;i++){ const d = addDays(ws,i); if((isActive(t,d) || gone && d > k) && !quietDay(d)) left++; }
   return left >= AWAY.least ? Math.min(want, left) : want; }
 const weekTimes = (t, k) => { const ws = weekStart(k); let n = 0; for(let d = ws; d <= k; d = addDays(d,1)) if(((state.log[d]||{})[t.id]||0) > 0) n++; return n; };   // from Monday up to and with day k
@@ -7759,7 +7761,7 @@ function migrate(s){
   }
   s.v = SCHEMA;
   if(!s.balance) rebalance(s);
-  fillPast(s.tasks, s.skills);
+  fillPast(s.tasks, s.skills); cleanFloor(s);
   return s;
 }
 function ensurePetSince(s){ if(s && s.profile && !s.profile.petSince) s.profile.petSince = todayKey(); if(s && s.profile && !s.travelLog) s.travelLog = [{ pet: s.profile.pet || '', from: todayKey() }]; return s; }
@@ -7783,7 +7785,7 @@ function readSave(raw, fromBackup){
   return ensurePetSince(migrate(s));
 }
 // A backup may come from someone else. Only names, notes and descriptions may hold any character: the app makes those safe when it shows them.
-const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => x.replace(/[<>"'`&]/g, '');
+const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => (x = x.replace(/[<>"'`&]/g, ''))==='__proto__' ? '' : x;   // that name would reach into every list of the app
 function cleanBackup(x, free){
   if(typeof x==='string') return free ? x : stripped(x);
   if(Array.isArray(x)) return x.map(v=>cleanBackup(v, free));
@@ -7877,16 +7879,26 @@ function changeSkill(s, fn){ const old = { ability:s.ability, name:s.name }; fn(
 function retireQuest(t){ t.retired = todayKey(); }
 function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k) (t.paused = t.paused || []).push([from, k]); }
 // Notes from before this was kept in full: what they leave out was read from the quest as it is now, so that is written into them once, and nothing changes.
+// Notes that can't be right are left out (a backup may come from anywhere): one bad number would stop the whole app.
 function fillPast(tasks, skills){
-  for(const x of [...tasks, ...skills]) if(x.hist && !(Array.isArray(x.hist) && x.hist.every(h=>isObj(h) && h.until))) delete x.hist;
-  for(const t of tasks){ if(t.paused && !(Array.isArray(t.paused) && t.paused.every(p=>Array.isArray(p) && p[0] < p[1]))) delete t.paused; if(!t.hist) continue;
+  const day = k => typeof k==='string' && /^\d{4}-\d\d-\d\d$/.test(k), num = n => n==null || typeof n==='number' && Math.abs(n) < 1e6, list = L => L==null || Array.isArray(L);
+  const keep = (x, f, ok) => { if(x[f]===undefined) return; x[f] = Array.isArray(x[f]) ? x[f].filter(ok) : []; if(!x[f].length) delete x[f]; };
+  for(const x of [...tasks, ...skills]) keep(x, 'hist', h=>isObj(h) && day(h.until));
+  for(const s of skills) keep(s, 'hist', h=>ABILITY_NAME[h.ability]);
+  for(const t of tasks){ keep(t, 'paused', p=>Array.isArray(p) && day(p[0]) && day(p[1]) && p[0] < p[1]); if(!t.hist) continue;
     const now = pastOf(t); let D = now.days;
-    for(let i=t.hist.length-1;i>=0;i--){ const h = t.hist[i]; if(h.days===undefined) h.days = D; else D = h.days; for(const x in now) if(h[x]===undefined) h[x] = now[x]; } } }
+    for(let i=t.hist.length-1;i>=0;i--){ const h = t.hist[i]; if(h.days===undefined) h.days = D; else D = h.days; for(const x in now) if(h[x]===undefined) h[x] = now[x]; }
+    keep(t, 'hist', h=>num(h.xp) && num(h.target) && num(h.perWeek) && list(h.days) && !(h.skill in {}) && (h.type==='once' || (h.type==='tiers' ? Array.isArray(h.tiers) && h.tiers.every(x=>isObj(x) && num(x.xp) && num(x.amt)) : h.unit > 0))); } }
 
 /* ---- The day of a change ---- */
-function newEdits(){ const k = todayKey(); state.edits = { from: state.tasks.some(t=>t.created===k || (t.hist||[]).some(h=>h.until===k)) ? addDays(k,1) : k }; }   // from: the first day judged this way. Days before it keep the medals they had
+function newEdits(){ const k = todayKey(); state.edits = { from: state.tasks.some(t=>t.created===k || (t.hist||[]).some(h=>h.until===k)) ? addDays(k,1) : k, gaps: [] }; }   // from: the first day judged this way. Days before it keep the medals they had, and so do the days in gaps: an older version was in use then
+const judgedNow = k => k >= state.edits.from && !(state.edits.gaps||[]).some(g=>g && g[0] <= k && k < g[1]);
+// An older version went on with this save. It raises the progress in the floor but leaves its day alone: the progress then holds for this morning, and the days since keep the medals that version gave them.
+function olderWasHere(today){
+  const F = state.levelFloor; if(!F || !F.day || F.day >= today || F.sum===undefined || F.sum===floorSum(F)) return;
+  const gaps = state.edits.gaps||[], from = state.edits.from; newEdits(); gaps.push([addDays(F.day,1), state.edits.from]); state.edits = { from, gaps }; F.day = ''; delete F.ahead; }
 // The days on which a quest was made, changed, retired or brought back.
-function editDays(){ const S = new Set(), from = state.edits.from, add = k => { if(k >= from) S.add(k); };
+function editDays(){ const S = new Set(), add = k => { if(judgedNow(k)) S.add(k); };
   for(const t of state.tasks){ add(t.created); add(t.retired); if(t.paused) for(const p of t.paused) p.forEach(add); if(t.hist) for(const h of t.hist) if(!h.done) add(h.until); }
   for(const s of state.skills) if(s.hist) for(const h of s.hist) if(!h.done) add(h.until); return S; }
 // The quests as they were on day k, as cfg, and which of them were running, as on. Between two changes nothing differs, so compute() works each stretch of days out once (turns: the days on which one begins).
@@ -7927,7 +7939,10 @@ const shownAt = (t, k) => { const c = cfgAt(t,k); return c===t ? t : { ...c, nam
 // What there was on the morning of day: progress in full days, the companions found through levels, and the most levels in one day. That day and the ones after it add to it, so a level reached one evening is still there the next morning, whatever was un-ticked before it.
 function newFloor(char, uSkill, uAb, dates, ups){
   const by = (L, U) => Object.fromEntries(L.map(id=>[id, U[id]||0])), ids = [...ABILITIES.map(a=>'p_ab_'+a[0]), ...state.skills.map(s=>'p_'+s.id)].flatMap(x=>[5,10,15].map(n=>x+'_'+n));
-  return { day:todayKey(), char, skills:by(state.skills.map(s=>s.id), uSkill), abilities:by(ABILITIES.map(a=>a[0]), uAb), pets:Object.fromEntries(ids.filter(id=>dates[id]).map(id=>[id, dates[id]])), ups }; }
+  const F = { day:todayKey(), char, skills:by(state.skills.map(s=>s.id), uSkill), abilities:by(ABILITIES.map(a=>a[0]), uAb), pets:Object.fromEntries(ids.filter(id=>dates[id]).map(id=>[id, dates[id]])), ups }; return { ...F, sum:floorSum(F) }; }
+// A floor that holds anything but plain numbers is dropped, and the levels are worked out from the log.
+function cleanFloor(s){ const F = s.levelFloor, good = F => isObj(F) && [F.char, F.ups, ...Object.values(F.skills||{}), ...Object.values(F.abilities||{})].every(n=>n==null || typeof n==='number' && n >= 0 && n < 1e6); if(F && !good(F)) s.levelFloor = null; else if(F && F.ahead && !good(F.ahead)) delete F.ahead; }
+const floorSum = F => [F.char, ...Object.values(F.skills||{}), ...Object.values(F.abilities||{})].reduce((a,n)=>a+n, 0);   // tells olderWasHere() whether someone else changed the floor
 // The floor to start from today. After the clock went back, the floor of the later morning is kept in ahead: when the clock jumps forward again, that one holds, so no day counts twice.
 function floorsAt(today){
   const F = state.levelFloor; if(!F) return {}; if(F.day > today) return { ahead:F.ahead || F }; const A = F.ahead;
@@ -8099,7 +8114,7 @@ function achDefs(){
 function compute(){ CALC = { xp:new Map(), was:new Map(), hits:new Map(), edits:new Set(), turns:[], spans:new Map(), span:null }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
   const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(state.fair.from > today) state.fair.from = today;
-  if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); noFuture(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
+  if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); noFuture(today); olderWasHere(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
   const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
   let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
@@ -8484,7 +8499,7 @@ function heroCardHTML(){
   const p = state.profile, ch = R.char, T = titleDefs(R).find(t=>t.ok && t.id===p.title), pet = currentCompanion(), time = Object.values(R.skills).reduce((a,s)=>a+s.minutes,0);
   return `<section class="frame gold profile herocard"><div class="in">
     <div class="herohall">${stopPic(campAt())}${pet ? `<button type="button" class="heropet" id="f-heropet" aria-label="${esc(petTitle(pet))}"></button>` : ''}<button type="button" class="heroyou" id="f-heroyou" data-act="your-look" aria-label="Change your look"></button><button type="button" class="heroedit" data-act="your-look"><span>${svg('quill')}Edit</span></button></div>
-    <div class="herotext"><button type="button" class="heroring" data-act="edit-hero" aria-label="Change name, title and portrait">${portraitHTML()}</button><div class="heroname" data-act="edit-hero"><h1 class="${(p.name||'').length>18 ? 'long' : ''}">${esc(p.name || 'Unnamed Hero')}</h1><b class="herotitle ${T && T.feat ? 'rar'+T.feat.rank : ''}">${esc(currentTitle(R))}${svg('quill')}</b></div><div class="lvl-shield" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>
+    <div class="herotext"><button type="button" class="heroring" data-act="edit-hero" aria-label="Change name, title and portrait">${portraitHTML()}${svg('quill')}</button><div class="heroname" data-act="edit-hero"><h1 class="${/.{19}|\S{10}/.test(p.name) ? 'long' : ''}">${esc(p.name || 'Unnamed Hero')}</h1><b class="herotitle ${T && T.feat ? 'rar'+T.feat.rank : ''}">${esc(currentTitle(R))}</b></div><div class="lvl-shield" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>
     <div class="heroxp">${bar('char', ch.into/ch.need*100)}<div class="xp-row num"><span>${fmt(ch.into)} / ${fmt(ch.need)}</span><span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span></div></div>
     ${gearStripHTML()}
     <div class="stats three"><div class="stat"><b class="num">${fmt(ch.total)}</b><span>Total XP</span></div><div class="stat"><b class="num">${fmtMin(time)}</b><span>Trained</span></div><div class="stat"><b class="num">${R.c.bestStreak}</b><span>Best streak</span></div></div>
@@ -8501,7 +8516,7 @@ function heroSheet(){
     <div class="field"><label for="f-heroname">Name</label><input id="f-heroname" value="${esc(state.profile.name)}" maxlength="40" placeholder="Your hero’s name" autocomplete="off"></div>
     <div class="field" id="f-titles"><label>Title</label>${titleChipsHTML()}</div><button class="btn primary block" id="f-cancel">Done</button>`, root=>{
     root.querySelector('#f-heroname').addEventListener('change', ()=>keep(root)); root.querySelector('#f-cancel').onclick = ()=>{ keep(root); closeSheet(); };
-    root.querySelector('#f-nophoto').onclick = ()=>{ state.profile.portrait = ''; save(); render(); freshHeroSheet(); }; const photo = root.querySelector('#f-photo'); photo.addEventListener('change', ()=>{ if(photo.files[0]) setPortrait(photo.files[0]); });
+    root.querySelector('#f-nophoto').onclick = ()=>{ state.profile.portrait = ''; save(); render(); freshHeroSheet(); }; const photo = root.querySelector('#f-photo'); photo.addEventListener('change', ()=>{ if(photo.files[0]) setPortrait(photo.files[0]); photo.value = ''; });   // empty again, or the same photo could not be chosen twice
   }); }
 // After a new title or portrait, with the pop-up still open.
 function freshHeroSheet(){ const T = $('#sheet #f-titles'), F = $('#sheet #f-face'); if(T) T.innerHTML = '<label>Title</label>'+titleChipsHTML(); if(F){ F.innerHTML = portraitHTML(); $('#sheet #f-nophoto').hidden = !state.profile.portrait; } }
@@ -8509,12 +8524,13 @@ function freshHeroSheet(){ const T = $('#sheet #f-titles'), F = $('#sheet #f-fac
 // state.hero holds only what was chosen. What your hero wears is worked out from the gear you forged (26-relics), so the save never says it twice.
 // set: the day you chose a look yourself. off: the day the card on the Quests page was put away. Everyone starts with a random look, which then stays.
 function newHero(){ state.hero = { ...luckyLook(), helm:true, set:'', off:'' }; }
-// A pleasant one: hair in a color that grows on people more often than not, and no beard on every second face. was: the look to get away from.
+// A pleasant one: hair in a color that grows on people most of the time. Dyed hair gets clothes in a cool color, and neither dyed hair nor a dress comes with a beard. In the creator everything goes together. was: the look to get away from.
 const LUCK = { hair:{ crest:.3, shaved:.5, scarf:.5 }, extra:{ specs:.16, freckles:.2, scar:.06, earring:.16 } };
 function luckyLook(was={}){
   const C = HERO.CHOICES, one = (k, w=()=>1) => { const W = C[k].map(w); let r = Math.random()*W.reduce((a,b)=>a+b,0); return Math.max(0, W.findIndex(v=>(r -= v)<0)); }, id = (k, w) => C[k][one(k, w)][0];
-  return { skin:one('skin'), hair:id('hair', ([x])=>x===was.hair ? 0 : LUCK.hair[x]||1), tint:one('tint', ([h,s,l])=>s>=25 && h>=60 ? .2 : s<25 && l>55 ? .4 : 1), eyes:one('eyes'), beard:id('beard', ([x])=>x==='none' ? 16 : 1),
-    extra:C.extra.map(x=>x[0]).filter(x=>Math.random()<(LUCK.extra[x]||.1)), build:id('build'), outfit:id('outfit'), cloth:one('cloth') }; }
+  const strong = ([h,s])=>s>=25 && h>=60, tint = one('tint', c=>strong(c) ? .15 : c[1]<25 && c[2]>55 ? .4 : 1), dyed = strong(C.tint[tint]), outfit = id('outfit');
+  return { skin:one('skin'), hair:id('hair', ([x])=>x===was.hair ? 0 : LUCK.hair[x]||1), tint, eyes:one('eyes', ([r,g,b])=>r>g && b>r ? .3 : 1), beard:dyed || outfit==='dress' ? 'none' : id('beard', ([x])=>x==='none' ? 10 : 1),
+    extra:C.extra.map(x=>x[0]).filter(x=>Math.random()<(LUCK.extra[x]||.1)), build:id('build'), outfit, cloth:one('cloth', ([h])=>dyed && (h<60 || h>300) ? 0 : 1) }; }
 // Anything a save says that can't be chosen gets the first choice instead.
 function cleanHero(H){ const C = HERO.CHOICES, ids = k => C[k].map(x=>x[0]);
   for(const k of ['skin','tint','eyes','cloth']) if(!(Number.isInteger(H[k]) && C[k][H[k]])) H[k] = k==='tint' ? 1 : 0; for(const k of ['hair','beard','build','outfit']) if(!ids(k).includes(H[k])) H[k] = ids(k)[0];
@@ -8536,9 +8552,9 @@ function heroDots(L, G, pose, i, shut, cut){
   (shut ? F.shut : F.open).forEach(([x,y],k)=>eyes[y*99+x] = cols[k]); return F.out.map(([x,y,m,t])=>[x,y,eyes[y*99+x]||ink(m,t)]); }
 function heroCanvas(px, [x0,y0,w,h], cv=document.createElement('canvas')){
   cv.width = w; cv.height = h; const g = cv.getContext('2d'); for(let i=0;i<px.length;){ const [x,y,c] = px[i]; let j = i+1; while(j<px.length && px[j][1]===y && px[j][0]===x+j-i && px[j][2]===c) j++; g.fillStyle = c; g.fillRect(x-x0, y-y0, j-i, 1); i = j; } return cv; }
-// Its head alone, for the ring at the top of the Quests page and the Hero tab. At rest its sword points down and stays out of the picture. The page is drawn again with every tap, so the last few are kept.
+// Its head alone, for the ring at the top of the Quests page and the Hero tab. It wears no forged sword and shield, or the tip of one would stand there by itself. The page is drawn again with every tap, so the last few are kept.
 const headMemo = new Map();
-function heroHead(L, G={}){
+function heroHead(L, { bramble, golem, ...G }={}){
   const key = HERO.model(L, G); if(headMemo.has(key)) return headMemo.get(key); const [x0,y0,n] = G.king && L.helm!==false && HERO.HEADHELM || HERO.HEAD, cut = [x0,y0,n,n];
   const pic = `<svg class="herohead" viewBox="${x0} ${y0} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(heroDots(L, G, 'rest', 0, false, cut).filter(([x,y])=>x>=x0&&x<x0+n&&y>=y0&&y<y0+n))}</svg>`;
   headMemo.set(key, pic); if(headMemo.size>6) headMemo.delete(headMemo.keys().next().value); return pic; }
@@ -8568,7 +8584,7 @@ const LOOK_PARTS = [
   { id:'face', name:'Face', groups:[['dots','skin','Skin'],['dots','eyes','Eyes'],['pics','beard','Beard'],['pics','extra','Extras']] },
   { id:'body', name:'Body', groups:[['pics','build']] },
   { id:'clothes', name:'Clothes', groups:[['pics','outfit'],['dots','cloth']] } ];
-const FIGURE = [12,9,42,55], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
+const FIGURE = [12,8,42,56], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
 // The piece of your hero that shows a choice best: all of it, its head, or for beards and extras only its face, close up.
 function lookCut(k){ const [x,y,n] = HERO.HEAD, face = (up, h) => [x+(n>>1)-11, y+n-up, 22, h]; return k==='build' || k==='outfit' ? FIGURE : k==='beard' ? face(16,16) : k==='extra' ? face(18,15) : [x,y,n,n]; }
 // A color in words, for screen readers.
@@ -8584,7 +8600,7 @@ function creator(root, { pet, keep }){
   const you = heroPicture(q('#f-lookyou'), 4, { bare:()=>part.id==='hair' || part.id==='face', strikes:true }); q('#f-lookyou').onclick = ()=>you.tap();
   const box = q('#f-lookpet'); if(pet){ box.hidden = false; box.setAttribute('aria-label', petTitle(pet)); const live = petPortrait(box, pet, true, 3); box.onclick = ()=>live.react(); }
   const picks = (k, name) => `<div class="mkpics ${k}" role="group" aria-label="${name||part.name}">${C[k].map(([id,n])=>`<button type="button" data-look="${k}" data-v="${id}"><canvas aria-hidden="true"></canvas><span>${n}</span></button>`).join('')}</div>`;
-  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots ${k}" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
+  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots ${k}" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : k==='eyes' && i===3 ? 'Hazel' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
   // Hair colors only stay while they show: under a headscarf there may be nothing left to color.
   const tintShows = () => { const cut = lookCut('hair'), [A,B] = [0,1].map(tint=>heroDots({ ...lookWith('tint', tint) }, {}, 'rest', 0, false, cut)); return A.some((p,i)=>p[2]!==B[i][2]); };
   const mark = () => { const H = state.hero, tints = q('.mkdots.tint'); if(tints) tints.hidden = !tintShows(); all('[data-look]').forEach(b=>{ const k = b.dataset.look, v = b.dataset.v; b.setAttribute('aria-pressed', k==='extra' ? H.extra.includes(v) : String(H[k])===v); }); };
@@ -9419,7 +9435,10 @@ function backupNoteHTML(){ return !backupDue() || awayAt(R.today) ? '' : `<div c
 const SWIPE = { slop:10, far:.3, flick:.4, gap:32 };
 // Another day. The page keeps its place, also when that day has less to show than you had scrolled: #app then stays high enough until another day or page is drawn (render), so a tick on that day moves nothing either.
 let tall = '';
-function goDay(n){ const k = addDays(viewDate, n); if(k>R.today) return; viewDate = tall = k; $('#app').style.minHeight = scrollY+innerHeight+'px'; render(); }
+function goDay(n, up=0){ const k = addDays(viewDate, n), y = scrollY-up; if(k>R.today) return; viewDate = tall = k; $('#app').style.minHeight = y+innerHeight+'px'; render(); if(up) scrollTo(0, y); }
+const freeDay = () => { tall = ''; $('#app').style.minHeight = ''; };
+// How far the page goes up for a day whose lists would end above the screen: until they end where a page ends, or until the bar of the day is there. While that bar is in sight nothing moves.
+function goesUp(el, next){ const bar = $('.daybar').getBoundingClientRect().top, r = el.getBoundingClientRect(), under = $('.wrap').getBoundingClientRect().bottom-r.bottom, notch = parseFloat(getComputedStyle($('.pastbar')).top)||0; return bar>=0 ? 0 : Math.round(Math.max(0, Math.min(notch+12-bar, innerHeight-under-next.offsetHeight-r.top))); }   // one of the two days is not today, so it has a .pastbar, which keeps clear of the notch
 function dayLists(k){ const was = viewDate, n = lastEmbers, box = document.createElement('template'); viewDate = k; try{ box.innerHTML = viewToday(); }finally{ viewDate = was; lastEmbers = n; } return box.content.querySelector('.daylists'); }
 function swipeDays(){
   const el = $('.daylists'); let s = null; if(!el || DESK.matches) return;
@@ -9431,12 +9450,12 @@ function swipeDays(){
   const move = e => { if(!s) return; if(e.touches.length>1){ if(s.on) back(); s = null; return; }   // a second finger, on the camp above
     const t = e.touches[0], dx = t.clientX-s.x, dy = t.clientY-s.y;
     if(!s.on){ if(Math.hypot(dx, dy)<SWIPE.slop) return; if(Math.abs(dx)<Math.abs(dy)*1.5 || !e.cancelable){ s = null; return; }   // not cancelable: the page is scrolling already
-      const n = dx<0 ? 1 : -1, k = addDays(viewDate, n); s.on = true; s.n = n; s.x = t.clientX; el.getAnimations().forEach(x=>x.cancel()); if(k<=R.today) put(s.next = dayLists(k), el, n); }
+      const n = dx<0 ? 1 : -1, k = addDays(viewDate, n); s.on = true; s.n = n; s.x = t.clientX; el.getAnimations().forEach(x=>x.cancel()); if(k<=R.today){ put(s.next = dayLists(k), el, n); s.up = goesUp(el, s.next); s.next.style.top = s.up+'px'; } }
     if(e.cancelable) e.preventDefault(); const d = Math.max(0, (s.x-t.clientX)*s.n); s.d = s.next ? d : 40*(1-Math.exp(-d/120));   // tomorrow can't be opened: it only gives a little
     s.was.push([e.timeStamp, t.clientX]); if(s.was.length>6) s.was.shift(); el.style.transform = `translateX(${-s.d*s.n}px)`; };
   const end = e => { if(!s || !s.on){ s = null; return; } if(e.cancelable) e.preventDefault();   // a swipe that began on a button is not a tap
-    const { d, n, next } = s, [far, v] = paceOf(s.was, e.timeStamp), w = el.offsetWidth, go = next && el.isConnected && e.type==='touchend' && (d>w*SWIPE.far && v*n<.2 || -far*n>24 && -v*n>SWIPE.flick); if(!go) return back();
-    s = null; next.remove(); goDay(n); const now = $('.daylists'); put(el, now, -n); glide(now, `translateX(${n*(w+SWIPE.gap-d)}px)`, '', ()=>el.remove()); };   // the new day is there at once, and comes in from where it was
+    const { d, n, next, up } = s, [far, v] = paceOf(s.was, e.timeStamp), w = el.offsetWidth, go = next && el.isConnected && e.type==='touchend' && (d>w*SWIPE.far && v*n<.2 || -far*n>24 && -v*n>SWIPE.flick); if(!go) return back();
+    s = null; next.remove(); goDay(n, up); const now = $('.daylists'); put(el, now, -n); el.style.top = -up+'px'; glide(now, `translateX(${n*(w+SWIPE.gap-d)}px)`, '', ()=>el.remove()); };   // the new day is there at once, and comes in from where it was
   for(const x of [el, $('.daybar')]){ x.addEventListener('touchstart', start, { passive:true }); x.addEventListener('touchmove', move, { passive:false }); x.addEventListener('touchend', end); x.addEventListener('touchcancel', end); }
 }
 /* ============ Render ============ */
@@ -9479,7 +9498,7 @@ function render(){
   if(dataDirty && typeof snapshot === 'function'){ dataDirty = false; const before = snapshot(); R = compute(); setTimeout(()=>celebrate(before), 0); }
   fbadgeStore = [];
   const html = view==='today' ? viewToday() : view==='skills' ? viewSkills() : view==='boss' ? viewBoss() : view==='trophies' ? viewTrophies() : view==='friends' ? viewFriends() : view==='settings' ? viewSettings() : viewHero();
-  if(tall && (view!=='today' || viewDate!==tall)){ tall = ''; $('#app').style.minHeight = ''; }   // see goDay()
+  if(tall && (view!=='today' || viewDate!==tall)) freeDay();   // see goDay()
   const page = view+'|'+(skillView||''), fresh = lastPage && page!==lastPage; lastPage = page;
   $('#app').innerHTML = `${cornersHTML()}<main class="wrap ${fresh?'enter':''}">${html}</main>`;
   Hearth.sync(); deskLayout();
@@ -11107,10 +11126,10 @@ const Arena = (()=>{
       x += (grow==='pine' ? 5 : 7)+Math.floor(rnd()*6); }
     b.restore(); Scenery.ground(b, W, H, HOR, ground, kind, c=>c, dark);
   }
-  // Where everyone stands (the middle of the feet). The boss has the right side, and what is left of it is for four: your hero in front and nearest to it, your leader beside you, and the two others behind, each in a gap, so nobody seems to stand on somebody's head.
+  // Where everyone stands (the middle of the feet). The boss has the right side, and what is left of it is for four: your hero in front and nearest to it, your leader beside you, and the two others in a row behind (one alone stands between you two). Even over the tallest helm you see more than their heads.
   // 73 pixels are just enough for that (a phone 375 wide). spare() is what a wider screen adds, or what an old one lacks.
   const bossAt = () => [W-Math.round(Math.min(52, W*.29)), 120], bossSize = () => W<165 ? 80 : 96, spare = () => bossAt()[0]-bossSize()/2-73;
-  const place = (x, y, more, less) => { const f = spare(); return [Math.max(PN/2, x+Math.round(f*(f>0 ? more : less))), y]; }, youAt = () => place(58, 128, .7, 1), spots = () => [place(23, 126, .4, .3), place(43, 99, .6, .75), place(PN/2, 84, .25, 0)];
+  const place = (x, y, more, less) => { const f = spare(); return [Math.max(PN/2, x+Math.round(f*(f>0 ? more : less))), y]; }, youAt = () => place(61, 128, .6, 1), spots = () => [place(21, 126, .4, .2), team.length<3 ? place(34, 80, .3, .1) : place(47, 78, .35, .1), place(PN/2, 84, .2, 0)];
   const hitAt = () => { const to = bossAt(); return [to[0]+boss.hit[0], to[1]-boss.hit[1]]; };
   const layer = (n, px) => pixelCanvas(px, n, 1), TURN = Math.PI*2;
   let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
@@ -11266,7 +11285,7 @@ const Arena = (()=>{
       if(own && q>=.18) shots.push(()=>drawThrow(dot, p.throws, startOf(p, [at[0], y0], o), T, (q-.18)/(HIT-.18), to[1])); else if(mine) shots.push(()=>effect(act.kind, q, [at[0]+9, at[1]-22], [feet[0], y0-(o.y||0)], T, M)); });
     { const at = youAt(), mine = q>=0 && act.who<0, big = mine && act.crit, gap = Math.max(8, T[0]-20-at[0]), o = mine ? leapPose(q, gap, big) : brace ? { grow:-4*brace, lean:-3*brace } : moving && dead ? reactPose('hop', (s*1000)%2600/MOVE_MS.hop, .7) : {}, m = mine ? you.swing : you.idle, i = mine ? key && act.hit ? Math.floor(cutAt(q)) : cutAt(q) : ready(m, moving ? Math.floor(t/2800*MOD_FRAMES)%MOD_FRAMES : 0), F = youFrame(m, i), y0 = at[1]-Math.round(3*Math.max(0,Math.min(1,(o.x||0)/gap))), x = at[0]-HERO.N/2-1, y = y0-you.maxY-2, X = at[0]+(o.x||0);
       all.push({ who:-1, z:mine ? 999 : y0, x:x+Math.round(o.x||0), y:y-Math.round(o.y||0), img:F.open, ground(){ shadow(X, y0, 13); oval(X, y0, Math.max(7, 13-Math.max(0,o.y||0)*.2)); if(mine) for(const [a,X0] of [[.46,X],[.95,at[0]]]){ const v = (q-a)/.13; if(v>0 && v<1) for(let k=0;k<6;k++){ const e = k%2 ? 1 : -1; dot(X0+e*(8+v*(5+k*2)), y0-hump(v)*(2+k%3), '#d8c8a8', 1-v, 2, 1); } } },
-        body(){ if(mine && q>.16 && q<.46) for(const k of big ? [3,2,1] : [2,1]) drawPose(g, F.open, x, y, you.maxY+1, { ...o, x:o.x-k*(big ? 8 : 6)*hump(part(q,.1,.46)), y:o.y-k*2, alpha:(big ? .5 : .34)-k*.1 });
+        body(){ if(mine && q>.16 && q<.46) for(const k of big ? [3,2,1] : [2,1]){ const was = leapPose(q-k*(big ? .035 : .028), gap, big); drawPose(g, F.open, x, y, you.maxY+1, { ...o, x:was.x, y:was.y, alpha:(big ? .5 : .34)-k*.1 }); }   // where he was a moment ago
           figure(m, F, i, moving && (s+.9)%4.7<.14, x, y, o, [X, y0-(o.y||0)], 24, mine, big && !act.hit); const cut = mine && cutAt(q)>4 && cutAt(q)<8 && arcOf(cutAt(q), big); if(cut) g.drawImage(cut, Math.round(x+o.x)-7, Math.round(y-o.y)-7); } });
       if(mine) shots.push(()=>effect('', q, null, null, T, M, act.crit)); }
     { const fi = ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0), F = bossFrame(fi), x = to[0]-boss.N/2-1, y = to[1]-boss.maxY-2, tired = R.boss.left<R.boss.hp*.3, o = !moving ? {} : dead ? { grow:-3+Math.round(Math.sin(s*1.2)*2) } : addPose(lunge ? blow : bossIdle(boss.move, s, tired), hurt ? hurtPose(d, hurtLen>700) : {});
@@ -11961,13 +11980,12 @@ function setPortrait(file){
 const PULL = { slop:8, far:1/3, flick:.5, grip:28 };
 function pullDown(bd, out){
   const sh = bd.firstChild; let s = null;
-  const typed = () => [...sh.querySelectorAll('input, textarea')].some(x=>x.value!==x.defaultValue && !x.matches('[readonly], [type=checkbox], [type=range], [type=file], #f-journal, #f-heroname'));   // the last two keep themselves
   const back = () => { const y = s.d; s = null; bd.classList.remove('held'); bd.style.backgroundColor = ''; glide(sh, `translateY(${y}px)`, ''); };
   bd.addEventListener('touchstart', e=>{ if(s && s.on) back(); s = null; const t = e.touches[0], el = e.target; if(e.touches.length>1 || zoomed() || el===bd || el.closest('.grip, select, input[type=range], input:focus, textarea:focus')) return;
     if(t.clientY > sh.getBoundingClientRect().top+PULL.grip) for(let x = el; x && x!==bd; x = x.parentNode) if(x.scrollTop>0) return;
     s = { x:t.clientX, y:t.clientY, d:0, on:false, was:[[e.timeStamp, t.clientY]] }; el.addEventListener('touchend', end); el.addEventListener('touchcancel', end); }, { passive:true });   // on what was touched, which hears it even when it has been drawn anew meanwhile
   bd.addEventListener('touchmove', e=>{ if(!s) return; const t = e.touches[0], dx = t.clientX-s.x, dy = t.clientY-s.y;
-    if(!s.on){ if(Math.hypot(dx, dy)<PULL.slop) return; if(dy<=Math.abs(dx)){ s = null; return; } s.on = true; s.y = t.clientY; s.h = sh.offsetHeight; s.typed = typed() || sh.dataset.busy; sh.getAnimations().forEach(a=>a.cancel()); bd.classList.add('held'); }
+    if(!s.on){ if(Math.hypot(dx, dy)<PULL.slop) return; if(dy<=Math.abs(dx)){ s = null; return; } s.on = true; s.y = t.clientY; s.h = sh.offsetHeight; s.typed = unkept(sh) || sh.dataset.busy; sh.getAnimations().forEach(a=>a.cancel()); bd.classList.add('held'); }
     if(e.cancelable) e.preventDefault(); const d = Math.max(0, t.clientY-s.y); s.d = s.typed ? 36*(1-Math.exp(-d/110)) : d; s.was.push([e.timeStamp, t.clientY]); if(s.was.length>6) s.was.shift();
     sh.style.transform = `translateY(${s.d}px)`; bd.style.backgroundColor = `rgba(5,3,2,${.72*Math.max(0, 1-s.d/s.h)})`; }, { passive:false });
   const end = e => { if(!s || !s.on){ s = null; return; } if(e.cancelable) e.preventDefault();
@@ -11975,10 +11993,12 @@ function pullDown(bd, out){
     s = null; if(!bd.isConnected) return; if(bd.contains(document.activeElement)) document.activeElement.blur();   // a name still being typed is kept
     const to = innerHeight-sh.getBoundingClientRect().top+d; bd.classList.remove('held'); bd.style.backgroundColor = 'transparent'; bd.inert = true; bd.removeAttribute('id'); glide(sh, `translateY(${d}px)`, `translateY(${to}px)`, ()=>bd.remove()); if(out!==closeSheet) out(); };   // without its name it is closed for the app at once: what slides away is only its picture
 }
+// Typed text that would be gone with the pop-up. The journal and the hero's name keep themselves.
+const unkept = sh => [...sh.querySelectorAll('input, textarea')].some(x=>x.value!==x.defaultValue && !x.matches('[readonly], [type=checkbox], [type=range], [type=file], #f-journal, #f-heroname'));
 // With the page zoomed in, one finger moves the view around, so it neither pulls nor swipes.
 const zoomed = () => !!window.visualViewport && visualViewport.scale>1.05;
-// How far and how fast the finger went in the last tenth of a second. was: the time and place of its last moves.
-function paceOf(was, now){ const a = was.find(w=>now-w[0]<100), far = a ? was[was.length-1][1]-a[1] : 0; return [far, a ? far/Math.max(1, now-a[0]) : 0]; }
+// How far and how fast the finger went in the last tenth of a second. was: the time and place of its last moves. A busy page hears of a quick finger only once, at the end: then the move before counts too.
+function paceOf(was, now){ const i = was.findIndex(w=>now-w[0]<100), z = was.length-1, a = was[i===z && i ? i-1 : i], far = a ? was[z][1]-a[1] : 0; return [far, a ? far/Math.max(1, now-a[0]) : 0]; }
 // Slides something from where the finger left it to where it belongs. With movement switched off it is there at once.
 function glide(el, from, to, then){
   let done = false; const go = ()=>{ if(!done){ done = true; if(then) then(); } }; el.style.transform = to; if(STILL.matches) return go();
@@ -11988,6 +12008,7 @@ function glide(el, from, to, then){
 // openSheet puts an X in the corner by itself, unless the screen brings its own (.mapx).
 // leave: what the X and a tap outside do instead of closing. stay: no X, and a tap outside does nothing (the welcome).
 // data-busy on the sheet: a scene plays that must not be cut short, so neither a tap outside nor a pull closes it.
+// With typed text that isn't kept yet they only move it a little: many tap beside a form to put the keyboard away. The X still closes it.
 // same: a name for a screen that draws itself again after a tap. It then changes in place: no fading in, and it stays where you had scrolled to.
 // Keeps the page behind a pop-up still: a finger or wheel only scrolls what is inside el, and never the camp behind it. The end of a scroller is handled in CSS (overscroll-behavior).
 function holdPage(el){
@@ -12003,7 +12024,7 @@ function openSheet(html, onMount, { leave, stay, same } = {}){
   const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; closeSheet();
   const bd = document.createElement('div'), out = leave || closeSheet; bd.className = 'backdrop'+(old ? ' over' : '')+(again ? ' again' : ''); bd.id='sheet'; bd.dataset.same = same||'';
   bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
-  bd.addEventListener('click', e=>{ if(e.target===bd && !stay && !bd.firstChild.dataset.busy) out(); });
+  bd.addEventListener('click', e=>{ const sh = bd.firstChild; if(e.target!==bd || stay || sh.dataset.busy) return; if(unkept(sh)) glide(sh, 'translateY(12px)', ''); else out(); });
   const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
   if(!stay) pullDown(bd, out); holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
 }
@@ -12844,7 +12865,7 @@ document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.matches('.corner') && b.dataset.id===view ? 'today' : b.dataset.id;   // Friends or Settings, tapped again: back to the Quests page
   if(opened && !$('#sheet') && (adoptOtherWindow() || newDay())) return toast('Page refreshed', 'Tap again to continue.', 'sun');   // the page was out of date, so this tap could have gone to the wrong day
-  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); hideCards(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today') viewDate = R.today; try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
+  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); hideCards(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today'){ viewDate = R.today; freeDay(); } try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
   else if(a==='toggle'){ const t = state.tasks.find(x=>x.id===id), cur = ((state.log[viewDate]||{})[id])||0, k = viewDate, pt = winPoint(b, e);
     if(!cur) justDone = id;
     mutate(()=>{ setVal(id, cur?0:1); if(cur) setAmount(k, id, 0); }, pt);
