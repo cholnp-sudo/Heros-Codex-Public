@@ -52,3 +52,5 @@ For whoever carries on, also after running out of tokens. Times are UTC. Delete 
 - 20:44 The 3D viewer is begun.
 - 20:54 Work so far saved:
   - table: 4 saves, last "3D figures: the file for the iPhone's own viewer", 239 lines new
+- 21:04 Work so far saved:
+  - table: 9 saves, last "3D figures: guide, readme, plan and map", 335 lines new

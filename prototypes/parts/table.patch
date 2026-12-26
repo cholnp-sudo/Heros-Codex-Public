@@ -1,14 +1,55 @@
+diff --git a/src/app/08-figure.css b/src/app/08-figure.css
+new file mode 100644
+index 0000000..dda3040
+--- /dev/null
++++ b/src/app/08-figure.css
+@@ -0,0 +1,7 @@
++/* A companion as a figure (48-figure-show.js): the whole screen, with light falling on the middle of a dark room */
++.film.figure{background:radial-gradient(ellipse 75% 52% at 46% 46%,#5a4335 0,#3a2a22 42%,#1d1310 78%,#150d0b 100%)}
++.figstage{position:absolute;inset:0;touch-action:none;cursor:grab}.figstage:active{cursor:grabbing}
++.figstage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease}.figure.on .figstage canvas{opacity:1}
++.figname{position:absolute;left:calc(env(safe-area-inset-left,0px) + 56px);right:calc(env(safe-area-inset-right,0px) + 56px);top:calc(env(safe-area-inset-top,0px) + 16px);margin:0;font-size:20px;line-height:1.15;text-align:center;text-wrap:balance;text-shadow:0 2px 0 #150d0b;pointer-events:none}
++@media (orientation:landscape) and (max-height:560px){.figname{right:auto;max-width:28vw;left:calc(env(safe-area-inset-left,0px) + 18px);text-align:left}}
++@media (prefers-reduced-motion:reduce){.figstage canvas{transition:none}}
+diff --git a/src/app/11-icons.js b/src/app/11-icons.js
+index f6d3fce..f47eb28 100644
+--- a/src/app/11-icons.js
++++ b/src/app/11-icons.js
+@@ -2,6 +2,23 @@
+ // Each icon is 16 by 16. It has no colour of its own: it takes the text colour around it, so ability colours, medal tiers and faded states all work.
+ // l light, m plain, d dark, k almost black, # plain but shaded by itself (light where it faces up or left, dark where it faces down or right).
+ const ICONS = {
++  cube:`
++................
++.......ll.......
++.....llllll.....
++...llllllllll...
++.llllllllllllll.
++.mllllllllllllk.
++.mmmllllllllkkk.
++.mmmmmllllkkkkk.
++.mmmmmmmkkkkkkk.
++.mmmmmmmkkkkkkk.
++.mmmmmmmkkkkkkk.
++.mmmmmmmkkkkkkk.
++..mmmmmmkkkkkk..
++....mmmmkkkk....
++......mmkk......
++................`,
+   play:`
+ ................
+ ...##...........
 diff --git a/src/app/48-figure-file.js b/src/app/48-figure-file.js
 new file mode 100644
-index 0000000..5abb34e
+index 0000000..3b7476a
 --- /dev/null
 +++ b/src/app/48-figure-file.js
 @@ -0,0 +1,105 @@
 +/* ============ A figure as a file for the iPhone's own 3D viewer ============ */
-+// FIGFILE.make(V, tall, stop) turns a figure (48-figure.js) into a USDZ file: a zip without packing in which every file starts at a multiple of 64 bytes, with the shape written as text and its colours as a small picture. It is made on the phone, and the same companion always gives the same file. tall: its height in meters. It stands with its feet at 0, on a table of its own: the viewer adds the light, the shadow and the camera.
++// FIGFILE.make(V, tall, stop) turns a figure (48-figure.js) into a USDZ file: a zip without packing in which every file starts at a multiple of 64 bytes, with the shape written as text and its colours as a small picture. It is made on the phone, and the same companion always gives the same file. tall: its height in meters, TALL unless you say otherwise. It stands with its feet at 0, on a table of its own: the viewer adds the light, the shadow and the camera.
 +// FIGFILE.can(): this phone opens such a file from a link. The way it is opened is in 48-figure-show.js.
 +const FIGFILE = (()=>{
-+  const CELL = 4, enc = s => new TextEncoder().encode(s), le = (v,n) => Array.from({ length:n }, (_,i)=>(v>>>(8*i))&255), be = v => le(v,4).reverse();
++  const TALL = .12, CELL = 4, enc = s => new TextEncoder().encode(s), le = (v,n) => Array.from({ length:n }, (_,i)=>(v>>>(8*i))&255), be = v => le(v,4).reverse();
 +  const TABLE = new Uint32Array(256).map((_,n)=>{ for(let k=0;k<8;k++) n = n&1 ? 0xedb88320^(n>>>1) : n>>>1; return n; }), crc = b => { let c = 0xffffffff; for(let i=0;i<b.length;i++) c = TABLE[(c^b[i])&255]^(c>>>8); return (c^0xffffffff)>>>0; };
 +  const join = L => { const all = new Uint8Array(L.reduce((n,b)=>n+b.length,0)); let at = 0; for(const b of L){ all.set(b, at); at += b.length; } return all; };
 +  // A picture in which every colour is a small square, side squares in a row. Written by hand, not by a canvas: some phones blur what a canvas gives back.
@@ -23,7 +64,7 @@ index 0000000..5abb34e
 +      dir.push([80,75,1,2,...le(10,2),...core,0,0,0,0,0,0,0,0,0,0,0,0,...le(at,4),...nm]); const head = [80,75,3,4,...core,...le(extra.length,2),...nm,...extra]; body.push(new Uint8Array(head), data); at += head.length+data.length; }
 +    const list = dir.flat(); return join([...body, new Uint8Array([...list, 80,75,5,6,0,0,0,0,...le(files.length,2),...le(files.length,2),...le(list.length,4),...le(at,4),0,0])]); }
 +  function* text(V, tall){
-+    const { quads, lo, hi } = yield* FIG3D.skin(V, false), side = V.colors.length>256 ? 32 : 16, foot = hi[1], n = v => String(+v.toFixed(4)), X = n(-V.cx), Z = n(-V.cz), size = +(tall/(foot-lo[1])).toFixed(7), at = [], to = [], uv = [], ids = []; let i = 0;
++    const { quads, lo, hi } = yield* FIG3D.skin(V, true), side = V.colors.length>256 ? 32 : 16, foot = hi[1], n = v => String(+v.toFixed(4)), X = n(-V.cx), Z = n(-V.cz), size = +(tall/(foot-lo[1])).toFixed(7), at = [], to = [], uv = [], ids = []; let i = 0;
 +    // Corners are whole blocks; the two steps above the shape put it in the middle and make it as tall as asked.
 +    for(const q of quads){ const C = FIG3D.corners(q); if(q.s>0) C.reverse(); const d = [0,0,0]; d[q.a] = q.a===1 ? -q.s : q.s; const N = `(${d})`, U = `(${n((q.v%side+.5)/side)},${n(1-(Math.floor(q.v/side)+.5)/side)})`; for(const [x,y,z] of C){ at.push(`(${x},${foot-y},${z})`); to.push(N); uv.push(U); ids.push(i++); } if(!(i%2000)) yield; }
 +    const picture = name => `            def Shader "${name}"
@@ -105,18 +146,19 @@ index 0000000..5abb34e
 +    }
 +}
 +` }; }
-+  async function make(V, tall=.12, stop){ const T = await FIG3D.inPauses(text(V, tall), stop); if(!T) return null; const files = [['figure.usda', enc(T.text)], ['textures/colors.png', png(V.colors, T.side, ()=>true)]]; if(V.lit.size) files.push(['textures/glow.png', png(V.colors, T.side, i=>V.lit.has(i))]); return { bytes:zip(files), faces:T.faces }; }
++  async function make(V, tall=TALL, stop){ const T = await FIG3D.inPauses(text(V, tall), stop); if(!T) return null; const files = [['figure.usda', enc(T.text)], ['textures/colors.png', png(V.colors, T.side, ()=>true)]]; if(V.lit.size) files.push(['textures/glow.png', png(V.colors, T.side, i=>V.lit.has(i))]); return { bytes:zip(files), faces:T.faces }; }
 +  const can = () => { try{ return document.createElement('a').relList.supports('ar'); }catch(e){ return false; } };
-+  return { make, can, TYPE:'model/vnd.usdz+zip' };
++  return { make, can, TALL, TYPE:'model/vnd.usdz+zip' };
 +})();
 diff --git a/src/app/48-figure-show.js b/src/app/48-figure-show.js
 new file mode 100644
-index 0000000..863cb74
+index 0000000..034c93d
 --- /dev/null
 +++ b/src/app/48-figure-show.js
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,107 @@
 +/* ============ Looking at a companion as a figure, from every side ============ */
-+// figureShow(id) fills the screen: the figure on a stand of wood. It turns by itself until it is touched, a finger turns it, two fingers bring it closer.
++// figureShow(id) fills the screen: the figure on a stand of wood. It turns by itself until it is touched, a finger turns it, two fingers bring it closer. Nothing is drawn while nothing moves.
++// On your table: what is certain and what isn't. An iPhone opens a USDZ file in its own viewer when a link with rel="ar" whose first child is a picture is pressed, also when the app presses it, and also when the file is a blob made on the phone, as long as its type is FIGFILE.TYPE (WebKit's source: HTMLAnchorElement::handleClick and SystemPreviewController). It asks first ("View in AR?"), and nobody tells the page whether it opened. relList.supports('ar') is true only where the app around the page has switched this on. So the page never waits for an answer: it stays as it is, and the button can be pressed again. The name in download is for a browser that takes the link for a file: it then saves it instead of leaving the app.
 +// figureView(cv, V, plain) draws a figure on a canvas: with the graphics chip (WebGL), or block by block with plain means where there is none. at({ turn, tilt, near }) draws one picture, free() lets everything go.
 +// FIGSHOW.now: the figure that is on, for the tests.
 +const FIGSHOW = { now:null, turn:18000, light:[-.46,.7,.55], fov:.5 };   // turn: milliseconds for one round by itself. light: where it comes from, however the figure is turned
@@ -133,20 +175,27 @@ index 0000000..863cb74
 +    for(let j=-3;j<=3;j++) for(let i=-3;i<=3;i++){ const X = Math.floor(cx+dx+i), Z = Math.floor(cz+dz+j), q = Math.hypot(i,j); if(q>3.3 || X<0 || Z<0 || X>=N || Z>=D) continue; for(let y=1;y<=4;y++) if(foot-y>=0 && col[(Z*N+foot-y)*N+X]){ shade += (4-q)/(y*24); break; } }
 +    const ring = Math.abs(Math.hypot(dx*.82+R*.24, dz)%4.2-2.1), grain = (ring<.6 ? 1 : 0)+((x*7+z*13)%11===0 ? 1 : 0), rim = d>R-1.2;
 +    for(let y=0;y<H;y++) if(y!==1 || d<=R-1) S.col[(z*n+y)*n+x] = put(WOOD[Math.min(6, y===0 ? (rim ? 0 : 1+grain)+Math.min(4,Math.round(shade*3.2)) : y===1 ? 5 : 2+((x*5+z*3)%7===0 ? 1 : 0)+(y===H-1 ? 1 : 0))]); }
-+  const all = yield* FIG3D.skin(S, false); return { ...S, ...all, R, H };
++  const all = yield* FIG3D.skin(S); return { ...S, ...all, R, H };
 +}
 +const max0 = v => v>0 ? v : 0;
 +
-+function figureView(cv, V, plain){
-+  const { lo, hi, stand, cx, cz } = V, tall = hi[1]-lo[1], sc = stand.N/2, P = [], top = hi[1];
++// Figure and stand as one list of faces, and the same laid out for the graphics chip: place, direction and shade, color and glow of every corner.
++function* figureParts(V){
++  const { hi, stand, cx, cz } = V, sc = stand.N/2, P = [], top = hi[1];
 +  // Everything in blocks: 0 is the middle of the top of the stand, y goes up.
-+  const rgb = c => { const n = parseInt(c.slice(1),16); return [n>>16, n>>8&255, n&255]; }, take = (W, mx, my, mz, figure) => { const C = W.colors.map(c=>c ? rgb(c) : null); for(const q of W.quads){ const n = [0,0,0]; n[q.a] = q.a===1 ? -q.s : q.s; P.push({ p:FIG3D.corners(q).map(([x,y,z])=>[x-mx, my-y, z-mz]), n, c:C[q.v], w:1-q.w*.075, g:W.lit.has(q.v) ? 1 : 0, figure }); } };
-+  take(stand, sc, 0, sc, false); const from = P.length; take(V, cx, top, cz, true);
++  const rgb = c => { const n = parseInt(c.slice(1),16); return [n>>16, n>>8&255, n&255]; }, take = function*(W, mx, my, mz, figure){ const C = W.colors.map(c=>c ? rgb(c) : null); for(const q of W.quads){ const n = [0,0,0]; n[q.a] = q.a===1 ? -q.s : q.s; P.push({ p:FIG3D.corners(q).map(([x,y,z])=>[x-mx, my-y, z-mz]), n, c:C[q.v], w:1-q.w*.075, g:W.lit.has(q.v) ? 1 : 0, figure }); if(!(P.length%500)) yield; } };
++  yield* take(stand, sc, 0, sc, false); const from = P.length; yield* take(V, cx, top, cz, true);
 +  let wide = stand.R; for(const q of P) if(q.figure) for(const p of q.p) wide = Math.max(wide, Math.hypot(p[0],p[2]));
++  yield; const n = P.length, pos = new Float32Array(n*18), nor = new Int8Array(n*24), co = new Uint8Array(n*24); let i = 0;
++  for(const q of P){ for(const k of [0,1,2,0,2,3]){ pos.set(q.p[k], i*3); nor[i*4] = q.n[0]*127; nor[i*4+1] = q.n[1]*127; nor[i*4+2] = q.n[2]*127; nor[i*4+3] = q.w*127; co.set(q.c, i*4); co[i*4+3] = q.g*255; i++; } if(!(i%3000)) yield; }
++  return { P, from, wide, pos, nor, co };
++}
++function figureView(cv, V, plain){
++  const { lo, hi, stand } = V, tall = hi[1]-lo[1]; if(!V.parts){ const G = figureParts(V); let r; do r = G.next(); while(!r.done); V.parts = r.value; } const { P, from, wide, pos, nor, co } = V.parts;
 +  const F = 1/Math.tan(FIGSHOW.fov/2), mid = (tall-stand.H)/2, half = (tall+stand.H)/2, L = FIGSHOW.light;
 +  // How far the eye is, so that at no turn anything leaves the picture.
-+  const see = ({ turn, tilt, near=1, x=0, y=0 }) => { const a = cv.width/cv.height, need = Math.max((half*1.08+wide*.2)*F, wide*1.06*F/a)+wide*.75; return { ct:Math.cos(turn), st:Math.sin(turn), cp:Math.cos(tilt), sp:Math.sin(tilt), far:need, a, f:F*near, x, y }; };
-+  let gl = null; if(!plain) try{ gl = cv.getContext('webgl', { antialias:true, alpha:true, premultipliedAlpha:true, powerPreference:'low-power' }); }catch(e){}
++  const see = ({ turn, tilt, near=1, x=0, y=0, room=[1,0] }) => { const a = cv.width/cv.height, need = Math.max((half*1.08+wide*.2)*F, wide*1.06*F*room[0]/a)+wide*.75; return { ct:Math.cos(turn), st:Math.sin(turn), cp:Math.cos(tilt), sp:Math.sin(tilt), far:need, a, f:F*near*room[0], x, y:y+room[1] }; };   // room: how much of the height is free, and how far its middle is from the middle of the canvas
++  let gl = null; if(!plain) try{ gl = cv.getContext('webgl', { antialias:true, alpha:true, stencil:true, premultipliedAlpha:true, powerPreference:'low-power' }); }catch(e){}
 +  if(!gl) return plainView();
 +  let prog = null, U = {}, ok = false; const count = P.length*6;
 +  function build(){
@@ -157,31 +206,66 @@ index 0000000..863cb74
 +      q.y -= e.w; vec3 t = vec3(q.x, q.y*r.z-q.z*r.w, q.y*r.w+q.z*r.z); float d = e.z-t.z; gl_Position = vec4(t.x*e.x+h.x*d, t.y*e.y+h.y*d, 1.353*d-.706*e.z, d); }`));
 +    gl.attachShader(prog, make(gl.FRAGMENT_SHADER, 'precision highp float; varying vec4 v; varying vec2 g; uniform float s, k; void main(){ if(s>.5 && dot(g,g)>k*k) discard; gl_FragColor = vec4(v.rgb*v.a, v.a); }'));
 +    gl.linkProgram(prog); if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false; gl.useProgram(prog);
-+    const pos = new Float32Array(P.length*18), nor = new Int8Array(P.length*24), co = new Uint8Array(P.length*24); let i = 0; for(const q of P) for(const k of [0,1,2,0,2,3]){ pos.set(q.p[k], i*3); nor[i*4] = q.n[0]*127; nor[i*4+1] = q.n[1]*127; nor[i*4+2] = q.n[2]*127; nor[i*4+3] = q.w*127; co.set(q.c, i*4); co[i*4+3] = q.g*255; i++; }
 +    [['p',pos,3,gl.FLOAT,false],['n',nor,4,gl.BYTE,true],['c',co,4,gl.UNSIGNED_BYTE,true]].forEach(([name,data,n,type,norm])=>{ const b = gl.createBuffer(), a = gl.getAttribLocation(prog,name); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,n,type,norm,0,0); });
 +    for(const k of ['r','e','l','h','s','k']) U[k] = gl.getUniformLocation(prog,k); gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true; }
 +  ok = build(); if(!ok) return null; let last = null; const lost = e => { e.preventDefault(); ok = false; }, back = () => { ok = build(); if(last) at(last); }; cv.addEventListener('webglcontextlost', lost); cv.addEventListener('webglcontextrestored', back);
-+  function at(o){ last = o; if(!ok) return; const E = see(o); gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
++  function at(o){ last = o; if(!ok) return; const E = see(o); gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0,0,0,0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
 +    gl.uniform4f(U.r, E.ct,E.st,E.cp,E.sp); gl.uniform4f(U.e, E.f/E.a,E.f,E.far,mid); gl.uniform2f(U.h, E.x/E.a, E.y); gl.uniform3fv(U.l, L); gl.uniform1f(U.k, stand.R-.4);
-+    gl.uniform1f(U.s, 0); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, count);
-+    gl.uniform1f(U.s, 1); gl.enable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, from*6, count-from*6); }   // the shadow: the figure once more, laid flat away from the light. Every spot darkens only once, because the second time nothing is nearer
++    gl.uniform1f(U.s, 0); gl.disable(gl.BLEND); gl.disable(gl.STENCIL_TEST); gl.drawArrays(gl.TRIANGLES, 0, count);
++    gl.uniform1f(U.s, 1); gl.enable(gl.BLEND); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, from*6, count-from*6); }   // the shadow: the figure once more, laid flat away from the light. The stencil lets every spot darken only once
 +  return { kind:'webgl', faces:P.length, at, free(){ cv.removeEventListener('webglcontextlost', lost); cv.removeEventListener('webglcontextrestored', back); const x = gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); ok = false; last = null; } };
 +
 +  // Without a graphics chip: every face laid out by hand, the nearest one wins.
 +  function plainView(){
-+    const g = cv.getContext('2d'); let img = null, deep = null, dots = null;
++    const g = cv.getContext('2d'); let img = null, deep = null, dots = null, dark = null;
 +    const lay = (pts, colour, shadow) => { let y0 = 1e9, y1 = -1e9; for(const p of pts){ y0 = Math.min(y0,p[1]); y1 = Math.max(y1,p[1]); } const W = cv.width;
 +      for(let y=Math.max(0,Math.ceil(y0-.5)); y<=Math.min(cv.height-1,Math.floor(y1-.5)); y++){ let xa = 1e9, xb = -1e9, za = 0, zb = 0; for(let i=0,j=3;i<4;j=i++){ const A = pts[j], B = pts[i]; if((A[1]>y+.5)===(B[1]>y+.5)) continue; const t = (y+.5-A[1])/(B[1]-A[1]), x = A[0]+(B[0]-A[0])*t, z = A[2]+(B[2]-A[2])*t; if(x<xa){ xa = x; za = z; } if(x>xb){ xb = x; zb = z; } }
-+        for(let x=Math.max(0,Math.ceil(xa-.5)); x<=Math.min(W-1,Math.floor(xb-.5)); x++){ const z = za+(zb-za)*(xb>xa ? (x+.5-xa)/(xb-xa) : 0), i = y*W+x; if(z<=deep[i]) continue; if(!shadow) dots[i] = colour; else if(shadow(x,y)){ const c = dots[i]; dots[i] = 0xff000000|(c>>16&255)*.66<<16|(c>>8&255)*.66<<8|(c&255)*.66; } else continue; deep[i] = z; } } };
-+    return { kind:'plain', faces:P.length, free(){ img = deep = dots = null; }, at(o){ const W = cv.width, H = cv.height, E = see(o); if(!img || img.width!==W || img.height!==H){ img = g.createImageData(W,H); deep = new Float32Array(W*H); dots = new Uint32Array(img.data.buffer); } deep.fill(0); dots.fill(0);
++        for(let x=Math.max(0,Math.ceil(xa-.5)); x<=Math.min(W-1,Math.floor(xb-.5)); x++){ const z = za+(zb-za)*(xb>xa ? (x+.5-xa)/(xb-xa) : 0), i = y*W+x; if(z<=deep[i]) continue; if(!shadow){ dots[i] = colour; deep[i] = z; } else if(!dark[i]){ const c = dots[i]; dark[i] = 1; dots[i] = 0xff000000|(c>>16&255)*.66<<16|(c>>8&255)*.66<<8|(c&255)*.66; } } } };
++    return { kind:'plain', faces:P.length, free(){ img = deep = dots = dark = null; }, at(o){ const W = cv.width, H = cv.height, E = see(o); if(!img || img.width!==W || img.height!==H){ img = g.createImageData(W,H); deep = new Float32Array(W*H); dots = new Uint32Array(img.data.buffer); dark = new Uint8Array(W*H); } dark.fill(0); deep.fill(0); dots.fill(0);
 +      const seen = ([X,Y,Z], flat) => { let x = X*E.ct+Z*E.st, z = -X*E.st+Z*E.ct, y = Y; if(flat){ x -= L[0]/L[1]*y; z -= L[2]/L[1]*y; y = .06; } const r = x*x+z*z; y -= mid; const d = E.far-(y*E.sp+z*E.cp); return [W/2+(x*E.f/d+E.x)*H/2, H/2-((y*E.cp-z*E.sp)*E.f/d+E.y)*H/2, 1/d, r]; };
 +      for(const q of P){ const n = [q.n[0]*E.ct+q.n[2]*E.st, q.n[1], -q.n[0]*E.st+q.n[2]*E.ct], a = q.g ? 1 : (.6+.72*Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]))*q.w, c = q.c.map(v=>Math.min(255,v*a)|0); lay(q.p.map(p=>seen(p)), 0xff000000|c[2]<<16|c[1]<<8|c[0]); }
-+      for(let i=from;i<P.length;i++){ const s = P[i].p.map(p=>seen(p,true)); if(s.every(p=>p[3]<(stand.R-.4)**2)) lay(s, 0, ()=>true); }
++      for(let i=from;i<P.length;i++){ const s = P[i].p.map(p=>seen(p,true)); if(s.every(p=>p[3]<(stand.R-.4)**2)) lay(s, 0, true); }
 +      g.putImageData(img,0,0); } }; }
++}
++
++const figureOf = id => { const p = petDefs().find(x=>x.id===id); return p && R.pets[id] && canFigure(p) ? { name:petTitle(p), sprite:p.sprite, look:petLook(p) } : null; };
++function figureShow(id){
++  const who = figureOf(id); if(!who || celebOpen || document.querySelector('.film')) return; celebOpen = true;   // other big moments wait until it is put away
++  const el = document.createElement('div'), was = document.activeElement, still = STILL.matches, table = FIGFILE.can(); el.className = 'film figure'; el.tabIndex = -1; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `${who.name}, 3D figure`);   // film: it covers everything the way the film of a month does
++  el.innerHTML = `<div class="figstage"><canvas aria-hidden="true"></canvas></div><h2 class="figname">${esc(who.name)}</h2>${table ? '<div class="filmbox"><button type="button" class="btn gold block" data-fig="table">On your table</button></div>' : ''}<button type="button" class="filmx" aria-label="Close">\u00d7</button>`;
++  document.body.appendChild(el); holdPage(el); el.focus({ preventScroll:true });
++  let cv = el.querySelector('canvas'), V = null, view = null, gone = false, frame = 0, last = 0, turn = still ? -.5 : -.7, tilt = .2, near = 1, x = 0, y = 0, spin = 0, self = !still, file = null, link = null, wants = false; const hands = new Map(), bound = (v,a,b) => Math.max(a, Math.min(b, v));
++
++  /* ---- Drawing ---- */
++  const edge = side => parseFloat(getComputedStyle(el)[side])||0, room = () => { const H = el.clientHeight||1, flat = innerWidth>innerHeight, a = edge('paddingTop')+(flat ? 14 : 64), b = edge('paddingBottom')+(flat ? 14 : table ? 84 : 40); return [(H-a-b)/H, (b-a)/H]; };
++  let free = [1,0]; function fit(){ if(!view) return; const w = el.clientWidth, h = el.clientHeight, d = view.kind==='plain' ? 1 : Math.min(3, window.devicePixelRatio||1, Math.sqrt(36e5/(w*h||1))); cv.width = Math.max(1,Math.round(w*d)); cv.height = Math.max(1,Math.round(h*d)); free = room(); wake(); }
++  const draw = () => view.at({ turn, tilt, near, x, y, room:free });
++  function step(t){ frame = 0; if(gone || !view) return; const ms = Math.min(50, t-last); last = t; if(self) turn += ms/FIGSHOW.turn*Math.PI*2; else if(!hands.size && spin){ turn += spin*ms; spin *= Math.exp(-ms/260); if(Math.abs(spin)<.00004) spin = 0; } draw(); if(self || spin && !hands.size) frame = requestAnimationFrame(step); }
++  function wake(){ if(!frame && !gone && view){ last = performance.now(); frame = requestAnimationFrame(step); } }
++
++  /* ---- Hands ---- */
++  const closer = by => { near = bound(near*by, 1, 3.2); const m = (near-1)*.45; x = bound(x, -m, m); y = bound(y, -m, m); }, mid = () => { const L = [...hands.values()]; return { x:L.reduce((n,p)=>n+p.x,0)/L.length, y:L.reduce((n,p)=>n+p.y,0)/L.length, d:L.length>1 ? Math.hypot(L[0].x-L[1].x, L[0].y-L[1].y) : 0 }; };
++  let from = null; const stage = el.querySelector('.figstage');
++  stage.addEventListener('pointerdown', e=>{ if(hands.size>1 || e.button) return; self = false; spin = 0; hands.set(e.pointerId, { x:e.clientX, y:e.clientY }); try{ stage.setPointerCapture(e.pointerId); }catch(_){} from = { ...mid(), t:performance.now() }; });
++  stage.addEventListener('pointermove', e=>{ const p = hands.get(e.pointerId); if(!p) return; p.x = e.clientX; p.y = e.clientY; const m = mid(), dx = m.x-from.x, dy = m.y-from.y, t = performance.now(), size = Math.min(innerWidth, innerHeight), H = innerHeight/2;
++    if(hands.size>1){ x += dx/H; y -= dy/H; closer(from.d ? m.d/from.d : 1); } else { turn += dx/size*3.6; tilt = bound(tilt+dy/size*1.9, -.12, 1.25); const v = dx/size*3.6/Math.max(8, t-from.t); spin = still ? 0 : spin*.6+v*.4; } from = { ...m, t }; wake(); });
++  const off = e => { if(!hands.delete(e.pointerId)) return; if(hands.size) from = { ...mid(), t:performance.now() }; else if(performance.now()-from.t>80) spin = 0; wake(); }; for(const k of ['pointerup','pointercancel']) stage.addEventListener(k, off);
++  stage.addEventListener('wheel', e=>{ self = false; closer(Math.exp(-e.deltaY*.002)); wake(); }, { passive:true });
++  el.addEventListener('keydown', e=>{ const k = { ArrowLeft:[-.2,0], ArrowRight:[.2,0], ArrowUp:[0,-.12], ArrowDown:[0,.12] }[e.key]; if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(k){ e.preventDefault(); self = false; spin = 0; turn += k[0]; tilt = bound(tilt+k[1], -.12, 1.25); wake(); } else if(e.key==='+' || e.key==='-'){ self = false; closer(e.key==='+' ? 1.2 : 1/1.2); wake(); } });
++
++  /* ---- The table ---- */
++  const put = () => { if(!file){ wants = true; const b = el.querySelector('[data-fig]'); if(b){ b.disabled = true; b.textContent = 'One moment'; } return; } link.click(); };
++  function ready(bytes){ file = URL.createObjectURL(new Blob([bytes], { type:FIGFILE.TYPE })); link = document.createElement('a'); link.rel = 'ar'; link.href = file; link.download = 'companion.usdz'; link.hidden = true; link.appendChild(new Image()); el.appendChild(link); const b = el.querySelector('[data-fig]'); b.disabled = false; b.textContent = 'On your table'; if(wants) put(); }
++
++  function close(){ if(gone) return; gone = true; cancelAnimationFrame(frame); removeEventListener('resize', fit); if(view) view.free(); const f = file; if(f) setTimeout(()=>URL.revokeObjectURL(f), 60000); el.remove(); cv.width = cv.height = 1; view = V = null; hands.clear(); FIGSHOW.now = null; if(was && was.isConnected) was.focus({ preventScroll:true }); nextCelebration(); }   // the file stays a minute longer, in case the viewer is still reading it
++  el.addEventListener('click', e=>{ if(e.target.closest('.filmx')) close(); else if(e.target.closest('[data-fig]')) put(); }); addEventListener('resize', fit);
++  FIGSHOW.now = { el, close, get view(){ return view; }, get frame(){ return frame; }, get gone(){ return gone; }, get at(){ return { turn, tilt, near, x, y, self, spin }; }, get link(){ return link; }, get file(){ return file; } };
++  (async()=>{ const over = () => gone; try{ V = await FIG3D.make(who.sprite, who.look, over); if(!V) return; const S = await FIG3D.inPauses(figureStand(V), over); if(!S) return; V.stand = S; if(!(V.parts = await FIG3D.inPauses(figureParts(V), over))) return; view = figureView(cv, V); if(!view){ const c = document.createElement('canvas'); c.setAttribute('aria-hidden','true'); cv.replaceWith(c); cv = c; view = figureView(cv, V, true); } fit(); el.classList.add('on');
++      if(table){ const F = await FIGFILE.make(V, FIGFILE.TALL, over); if(F && !gone) ready(F.bytes); } }catch(e){ if(!gone && !view) close(); else if(!gone && table && !file){ const b = el.querySelector('.filmbox'); if(b) b.remove(); } console.error(e); } })();
 +}
 diff --git a/src/app/48-figure.js b/src/app/48-figure.js
 new file mode 100644
-index 0000000..6a2e21f
+index 0000000..8f5f816
 --- /dev/null
 +++ b/src/app/48-figure.js
 @@ -0,0 +1,83 @@
@@ -190,7 +274,7 @@ index 0000000..6a2e21f
 +// FIG3D.make(name, look, stop) works one out in short pauses and gives { N, D, col, colors, lit, quads, lo, hi }: the blocks (0 is air), the colour of each, which colours glow, and the outside as flat faces. stop() true: nobody waits for it any more.
 +// x runs to the right, y down and z towards you, all in blocks. The viewer is in 48-figure-show.js, the file for the iPhone in 48-figure-file.js.
 +const FIG3D = (()=>{
-+  const REST = 10;   // milliseconds of work before the page gets its turn
++  const REST = 8;   // milliseconds of work before the page gets its turn
 +  const { max, min, abs, sqrt, floor, ceil, round, hypot } = Math, clamp = (v,a,b) => v<a ? a : v>b ? b : v;
 +  const BEND = x => { const d = max(0, abs(x-50)-10); return d*d*.011+d*.1; };   // wings and tails behind the body sweep back instead of standing flat like a fan
 +
@@ -245,17 +329,17 @@ index 0000000..6a2e21f
 +      for(const a of L){ const k = clamp(floor(a/NN)+by(a%NN),0,D-1), t = k*NN+a%NN, v = [near[a],...along.map(A=>A[a])]; near[a] = 9; put.push([t,v]); }
 +      for(const [t,v] of put){ if(near[t]<=8 && body[t]) continue; near[t] = v[0]; along.forEach((A,i)=>{ A[t] = v[i+1]; }); body[t] = 1; } yield; } }
 +
-+  // The outside: every face of a block that air from outside can reach. Neighbours of one colour become one face.
++  // The outside: every face of a block that air from outside can reach. few: neighbours of one colour become one face, for the file. On the screen every block keeps its own, because where a long side meets two short ones a hair of light can shine through.
 +  // A face is o (its corner), du and dv (its two sides), a and s (the axis it looks along, and which way), v (its colour) and w (0 to 4: how much stands around it, for the shade in corners).
-+  function* skin(V, corners){
++  function* skin(V, few){
 +    const { N, D, col } = V, NN = N*N, S = [N,N,D], step = [1,N,NN], air = new Uint8Array(col.length), at = (x,y,z) => x>=0 && y>=0 && z>=0 && x<N && y<N && z<D ? z*NN+y*N+x : -1, todo = [];
 +    for(let z=0;z<D;z++) for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(!x || !y || !z || x===N-1 || y===N-1 || z===D-1){ const a = at(x,y,z); if(!col[a]){ air[a] = 1; todo.push(a); } }
 +    let n = 0; while(todo.length){ const a = todo.pop(), x = a%N, y = floor(a/N)%N, z = floor(a/NN); for(const b of [x ? a-1 : -1, x<N-1 ? a+1 : -1, y ? a-N : -1, y<N-1 ? a+N : -1, z ? a-NN : -1, z<D-1 ? a+NN : -1]) if(b>=0 && !air[b] && !col[b]){ air[b] = 1; todo.push(b); } if(!(++n%6000)) yield; }
 +    const quads = [], lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9], mask = new Uint32Array(max(N,D)*max(N,D));
 +    for(let a=0;a<3;a++) for(const s of [-1,1]){ const b = (a+1)%3, c = (a+2)%3, W = S[b], H = S[c];
 +      for(let q=0;q<S[a];q++){ let any = false; const p = [0,0,0]; p[a] = q;
-+        for(let y=0;y<H;y++) for(let x=0;x<W;x++){ p[b] = x; p[c] = y; const here = at(p[0],p[1],p[2]), v = col[here]; let m = 0; const edge = q+s<0 || q+s>=S[a], out = here+s*step[a]; if(v && (edge || air[out])){ let w = 0; if(corners && !edge) for(let d=-1;d<=1;d++) for(let e=-1;e<=1;e++) if((d||e) && x+d>=0 && x+d<W && y+e>=0 && y+e<H && col[out+d*step[b]+e*step[c]]) w++; m = v*8+min(4,ceil(w/2)); any = true; } mask[y*W+x] = m; }
-+        if(any) for(let y=0;y<H;y++) for(let x=0;x<W;){ const v = mask[y*W+x]; if(!v){ x++; continue; } let w = 1, h = 1; while(x+w<W && mask[y*W+x+w]===v) w++; grow: while(y+h<H){ for(let i=0;i<w;i++) if(mask[(y+h)*W+x+i]!==v) break grow; h++; }
++        for(let y=0;y<H;y++) for(let x=0;x<W;x++){ p[b] = x; p[c] = y; const here = at(p[0],p[1],p[2]), v = col[here]; let m = 0; const edge = q+s<0 || q+s>=S[a], out = here+s*step[a]; if(v && (edge || air[out])){ let w = 0; if(!few && !edge) for(let d=-1;d<=1;d++) for(let e=-1;e<=1;e++) if((d||e) && x+d>=0 && x+d<W && y+e>=0 && y+e<H && col[out+d*step[b]+e*step[c]]) w++; m = v*8+min(4,ceil(w/2)); any = true; } mask[y*W+x] = m; }
++        if(any) for(let y=0;y<H;y++) for(let x=0;x<W;){ const v = mask[y*W+x]; if(!v){ x++; continue; } let w = 1, h = 1; while(few && x+w<W && mask[y*W+x+w]===v) w++; grow: while(few && y+h<H){ for(let i=0;i<w;i++) if(mask[(y+h)*W+x+i]!==v) break grow; h++; }
 +          for(let j=0;j<h;j++) mask.fill(0, (y+j)*W+x, (y+j)*W+x+w); const o = [0,0,0], du = [0,0,0], dv = [0,0,0]; o[a] = q+(s>0 ? 1 : 0); o[b] = x; o[c] = y; du[b] = w; dv[c] = h; quads.push({ o, du, dv, a, s, v:v>>3, w:v&7 }); for(let i=0;i<3;i++){ lo[i] = min(lo[i],o[i]); hi[i] = max(hi[i],o[i]+du[i]+dv[i]); } x += w; }
 +        if(q%4===3) yield; } }
 +    return { quads, lo, hi };
@@ -263,17 +347,106 @@ index 0000000..6a2e21f
 +  const corners = q => [[0,0],[1,0],[1,1],[0,1]].map(([i,j])=>q.o.map((v,a)=>v+q.du[a]*i+q.dv[a]*j));   // in turn, against the clock as seen from outside once y points up
 +
 +  async function inPauses(work, stop){ for(;;){ const t = performance.now(); let r; do{ r = work.next(); if(r.done) return r.value; } while(performance.now()-t<REST); await new Promise(f=>setTimeout(f)); if(stop && stop()) return null; } }
-+  function* whole(name, look){ const V = yield* blocks(name, look), all = yield* skin(V, true), { N, D, col } = V, { lo, hi } = all, L = [1e9,1e9], H = [-1e9,-1e9];
++  function* whole(name, look){ const V = yield* blocks(name, look), all = yield* skin(V), { N, D, col } = V, { lo, hi } = all, L = [1e9,1e9], H = [-1e9,-1e9];
 +    for(let z=0;z<D;z++) for(let y=max(0,hi[1]-6);y<hi[1];y++) for(let x=0;x<N;x++) if(col[(z*N+y)*N+x]){ L[0] = min(L[0],x); H[0] = max(H[0],x+1); L[1] = min(L[1],z); H[1] = max(H[1],z+1); }
 +    const mid = i => { const m = (lo[i]+hi[i])/2; return clamp((L[i>>1]+H[i>>1])/2, m-5, m+5); }; return { ...V, ...all, cx:mid(0), cz:mid(2) }; }   // cx, cz: between its feet, what it turns round
 +  return { inPauses, skin, corners, make: (name, look, stop) => inPauses(whole(name, look||{}), stop) };
 +})();
+diff --git a/src/app/49-guide-text.js b/src/app/49-guide-text.js
+index 2d0ec6b..50ed09b 100644
+--- a/src/app/49-guide-text.js
++++ b/src/app/49-guide-text.js
+@@ -153,7 +153,10 @@ const BOOK = [
+       gbTable(TRIPS.map(t=>[t.name, `${t.hours} hours`, `${t.cost} ${t.cost===1 ? 'supply' : 'supplies'}, about ${t.embers} embers`, svg(t.icon)])),
+       'Any trip may bring a decoration, and the longer ones sometimes an egg. After a trip without a find, the next one to the same destination is more likely to have one.'], see:['decorations','supplies'] },
+     { id:'shiny-colors', name:'Shiny colors', find:'buy color recolor shiny price', say:()=>[
+-      `A companion with the highest loyalty can get the colors of a shiny one for ${fmt(SHINE.cost)} embers, for good. It stays the same companion, with its name, loyalty and boss skill, and you can switch the colors off.`], see:['loyalty','embers'] } ] },
++      `A companion with the highest loyalty can get the colors of a shiny one for ${fmt(SHINE.cost)} embers, for good. It stays the same companion, with its name, loyalty and boss skill, and you can switch the colors off.`], see:['loyalty','embers'] },
++    { id:'figures', name:'3D figures', find:'figure statue model turn rotate camera room table augmented reality ar', say:()=>[
++      'The page of a companion you have found has a 3D figure of it, made of its own pixels. A finger turns it, and two fingers bring it closer.',
++      `On an iPhone that can do it, On your table hands the figure to the phone’s own viewer, which asks before it opens. There it stands in front of you through the camera, about ${nw(Math.round(FIGFILE.TALL*39.37))} inches tall. Hero’s Codex never gets to see what the camera sees.`], see:['finding','shiny-colors'] } ] },
+ 
+   { id:'boss', name:'The boss', about:'Hits, party, bounties, gear', pic:()=>gearArt('bramble', 64, 2), topics:[
+     { id:'boss-time', name:'A fight of seven days', find:'enemy monster win lose reward time week', say:()=>[
+diff --git a/src/app/65-camp-screens.js b/src/app/65-camp-screens.js
+index 8cc3912..b8cc028 100644
+--- a/src/app/65-camp-screens.js
++++ b/src/app/65-camp-screens.js
+@@ -105,7 +105,7 @@ function petSheet(id){
+   const got = R.pets[p.id], isComp = state.profile.pet===p.id;
+   openSheet(`<div class="label" style="color:var(--gold)">${got ? (p.rare?'Shiny companion, found by luck':'Companion') : 'Not yet found'}</div><h2>${got ? esc(petTitle(p)) : '???'}</h2>
+     ${got ? `<button type="button" class="petbig petpet ${p.form}" id="f-petpet" aria-label="${esc(petTitle(p))}" style="align-self:center">${petArt(p, 200)}</button>` : `<div class="petbig ${p.form}" style="align-self:center">${petArt(p, 200, true)}</div>`}
+-    ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
++    ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>${figureButton(p)}` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
+     ${got ? loyaltyHTML(p) + allyHTML(p) + shineHTML(p) : ''}
+     ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home from the Quests page.'}</p>` : ''}
+     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches dots">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}" aria-label="${label}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span></button>`).join('')}</div></div>` : ''}
+diff --git a/src/app/80-events.js b/src/app/80-events.js
+index b9ed5e8..c624ba7 100644
+--- a/src/app/80-events.js
++++ b/src/app/80-events.js
+@@ -55,6 +55,7 @@ document.addEventListener('click', e=>{
+   else if(a==='displays') displaySheet();
+   else if(a==='recap') openRecap(id);
+   else if(a==='film') filmShow(id);
++  else if(a==='figure') figureShow(id);
+   else if(a==='feat') featSheet(id);
+   else if(a==='feat-open') openChest();
+   else if(a==='decorate') decorateSheet();
 diff --git a/src/app/99-end.html b/src/app/99-end.html
-index 34a78b2..ffa6bb7 100644
+index 34a78b2..b8c3065 100644
 --- a/src/app/99-end.html
 +++ b/src/app/99-end.html
 @@ -1,3 +1,3 @@
 -window.__HL = { FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
-+window.__HL = { FIG3D, FIGFILE, FIGSHOW, figureView, figureStand, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
++window.__HL = { FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
  })();
  </script>
+diff --git a/tests/tests.js b/tests/tests.js
+index eff7b24..1d01b22 100644
+--- a/tests/tests.js
++++ b/tests/tests.js
+@@ -1018,10 +1018,10 @@ test('The guide fits every phone', async () => { for(const width of [320,390]){
+ test('The text of the guide: no dash, no question as a heading, nothing left blank, no caption that says to tap', async () => { const { H } = await app(sample()); const L = [...H.BOOK.flatMap(c=>[[c.id, c.name, c.about], ...c.topics.map(t=>[t.id, t.name, t.say().join(' ')])]), ...H.WORDS.map(([n,,say])=>[n, n, say()])];
+   for(const [id, name, text] of L){ ok(!/\?\s*$/.test(name), id+': a question'); ok(!/[\u2013\u2014]/.test(name+text), id+': a dash'); ok(!/undefined|NaN|\[object|null/.test(text), id+': '+text.match(/.{0,30}(undefined|NaN|\[object|null)/)); ok(!/\b[Tt]ap\b/.test(text.replace(/<[^>]*>/g,' ')), id+': tap'); } });
+ test('No number is typed in the text of the guide where the app has a constant', async () => { const { H } = await app(sample());
+-  // What stands in quotes, without what is worked out between ${ and }, without tags and without the ids.
++  // 3D is a word. What stands in quotes, without what is worked out between ${ and }, without tags and without the ids.
+   const typed = f => { let s = f.toString(), out = '', depth = [], q = ''; for(let i=0;i<s.length;i++){ const ch = s[i]; if(q){ if(ch==='\\'){ i++; continue; } if(q==='`' && ch==='$' && s[i+1]==='{'){ depth.push(1); q = ''; i++; continue; } if(ch===q){ q = ''; out += '\n'; continue; } out += ch; } else if(ch==="'" || ch==='`') q = ch; else if(depth.length && ch==='{') depth[depth.length-1]++; else if(depth.length && ch==='}' && !--depth[depth.length-1]){ depth.pop(); q = '`'; } } return out.replace(/<[^>]*>/g,' '); };
+   eq(typed(()=>['a '+`b ${H.x ? `c ${1}` : '9'} d`]).replace(/\s+/g,' ').trim(), 'a b c 9 d', 'the reader itself');
+-  const bad = /\d|\b(four|five|six|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|hundred|thousand)\b/i;
++  const bad = /\d(?!D\b)|\b(four|five|six|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|hundred|thousand)\b/i;
+   for(const [id, f] of [...guideTopics(H).map(t=>[t.id, t.say]), ...H.WORDS.map(x=>[x[0], x[2]])]){ const line = typed(f).split('\n').filter(l=>/\s/.test(l.trim()) || /^\d+$/.test(l.trim())).find(l=>bad.test(l)); ok(!line, `${id}: ${line}`); } });
+ test('The numbers in the guide follow the app', async () => { const { H } = await app(sample()), say = id => guideTopics(H).find(t=>t.id===id).say().join(' '), before = say('roads'); ok(before.includes(`${H.GUIDE_ROADS.hours} hours`) && before.includes(`${H.GUIDE_ROADS.gate} hours`), before); H.GUIDE_ROADS.hours = 31; ok(say('roads').includes('31 hours'), 'typed in'); });
+ test('What the guide says about exercise, perfect days, embers and the fire is so', async () => {
+@@ -1132,3 +1132,30 @@ test('Film: it never flashes', async () => { const a = await filmApp(boss({ [LM.
+   // Bright and dark again counts as a flash from a tenth of full light on. More than three in a second would be too many.
+   let turns = [], low = L[0], high = L[0], up = 0; L.forEach((v,i)=>{ low = Math.min(low, v); high = Math.max(high, v); if(up<=0 && v-low>.1){ turns.push(i); up = 1; high = v; } else if(up>=0 && high-v>.1){ turns.push(i); up = -1; low = v; } }); ok(turns.every((x,i)=>!turns[i+4] || turns[i+4]-x>24), 'too fast: '+turns); });
+ test('Film: for people who want less movement it stands still from one day to the next', async () => { const a = await filmApp(), R = a.H.filmReel(a.H.filmOf(LM.p), 190, 160, true), cv = a.d.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently:true }), S = a.H.filmOf(LM.p).tune; cv.width = 190; cv.height = 360; while(R.jobs.length) R.jobs.shift()(); const shot = t => { R.at(g, t, { z:1, H:360, foot:6, top:0, name:'' }); return g.getImageData(0,110,190,80).data.join(); }; const t = S.lead+10*S.beat; ok(shot(t+.3)===shot(t+.6), 'something moves in the camp'); });
++
++/* ---- 3D figures ---- */
++const figApp = async (save_, table) => { const a = await app(save_ || sample(), { page:'index.html' }); a.q('.celebrate') && a.q('.celebrate').click(); if(table!==undefined){ const P = a.w.DOMTokenList.prototype, was = P.supports; P.supports = function(x){ return x==='ar' ? table : was.call(this, x); }; } return a; };
++const figUp = async (a, id='p_cat') => { a.H.figureShow(id); for(let i=0;i<200 && !(a.H.FIGSHOW.now && a.H.FIGSHOW.now.view);i++) await wait(20); await wait(60); return a.H.FIGSHOW.now; };
++test('Figures: every companion is closed all round and looks from the front as it does in the app', async () => { const a = await figApp(), H = a.H, done = new Set();
++  for(const d of H.petDefs()){ if(done.has(d.sprite)) continue; done.add(d.sprite); const look = H.petLook(d), V = await H.FIG3D.make(d.sprite, look), edges = new Map(), front = new Map(), name = d.sprite; ok(V.quads.length>1500 && V.quads.length<14000, `${name} has ${V.quads.length} faces`); ok(V.colors.length<=256, name+' has too many colors');
++    for(const q of V.quads){ const C = H.FIG3D.corners(q); for(let i=0;i<4;i++){ const A = C[i], B = C[(i+1)%4], m = A.map((v,k)=>v+B[k]), k = (m[0]*300+m[1])*300+m[2]; edges.set(k, (edges.get(k)||0)+1); } if(q.a===2 && q.s>0){ const k = q.o[0]+','+q.o[1], f = front.get(k); if(!f || f[0]<q.o[2]) front.set(k, [q.o[2], V.colors[q.v]]); } }
++    ok([...edges.values()].every(n=>n%2===0), name+' has a hole'); const P = H.modelPixels(name, look, 0), want = new Map(), g = a.d.createElement('canvas').getContext('2d'), hex = c => { g.fillStyle = c; return g.fillStyle; }; for(const [x,y,c,,t] of P.out) if(t>=0) want.set(x+','+y, c); for(const [x,y,c] of P.open) if(want.has(x+','+y)) want.set(x+','+y, c);
++    eq(front.size, want.size, name+' outline'); let off = 0; want.forEach((c,k)=>{ const f = front.get(k), A = parseInt(hex(c).slice(1),16), B = parseInt(f[1].slice(1),16); if([16,8,0].some(s=>Math.abs((A>>s&255)-(B>>s&255))>1)) off++; }); eq(off, 0, name+' other colors'); } ok(done.size>40, 'companions: '+done.size); });
++test('Figures: the file for the iPhone is a sound zip on steps of 64 bytes, with every face looking outward, and always the same', async () => { const a = await figApp(), H = a.H, defs = H.petDefs(), text = b => new TextDecoder().decode(b); let glow = 0;
++  for(const id of ['p_cat','p_creativity_10','p_ab_STR_15_shiny','p_connection_15','p_culture_5']){ const d = defs.find(x=>x.id===id), make = async () => (await H.FIGFILE.make(await H.FIG3D.make(d.sprite, H.petLook(d)), .12)), F = await make(), b = F.bytes, v = new DataView(b.buffer), end = b.length-22; eq(v.getUint32(end,true), 0x06054b50, 'end'); ok(b.length<1e6, id+' is '+b.length); ok(F.faces<6000, id+' faces '+F.faces);
++    let p = v.getUint32(end+16,true), at = 0; const names = [], n = v.getUint16(end+10,true); let usda = ''; for(let i=0;i<n;i++){ eq(v.getUint32(p,true), 0x02014b50, 'entry'); eq(v.getUint16(p+10,true), 0, 'packed'); const size = v.getUint32(p+20,true), nl = v.getUint16(p+28,true), off = v.getUint32(p+42,true), name = text(b.subarray(p+46,p+46+nl)); eq(off, at, 'order'); eq(v.getUint32(off,true), 0x04034b50, 'head'); const from = off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true); eq(from%64, 0, name+' place'); names.push(name); if(!i) usda = text(b.subarray(from,from+size)); else { const img = await a.w.createImageBitmap(new a.w.Blob([b.slice(from,from+size)], { type:'image/png' })); eq(img.width, img.height, 'picture'); } at = from+size; p += 46+nl; } eq(at, v.getUint32(end+16,true), 'directory');
++    eq(names[0], 'figure.usda', 'first'); if(names.length>2) glow++; ok(usda.startsWith('#usda 1.0') && usda.includes('metersPerUnit = 1') && usda.includes('upAxis = "Y"'), 'head of the text'); const list = k => usda.match(new RegExp(`${k} = \\[(.*)\\]`))[1], tri = k => list(k).slice(1,-1).split('),(').map(s=>s.split(',').map(Number)), P = tri('point3f\\[\\] points'), N = tri('normal3f\\[\\] normals'), I = list('faceVertexIndices').split(',').map(Number); eq(I.length, F.faces*4, 'corners'); eq(P.length, N.length, 'directions');
++    let wrong = 0, inside = 0; for(let i=0;i<I.length;i+=4){ const [A,B,,D] = [0,1,2,3].map(j=>P[I[i+j]]), u = B.map((x,k)=>x-A[k]), w = D.map((x,k)=>x-A[k]), c = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]], n = N[I[i]]; if(c[0]*n[0]+c[1]*n[1]+c[2]*n[2]<=0) wrong++; inside += A[0]*c[0]+A[1]*c[1]+A[2]*c[2]; } eq(wrong, 0, id+' faces looking inward'); ok(inside>0, 'inside out'); eq(Math.min(...P.map(p=>p[1])), 0, 'stands on the ground'); const size = +usda.match(/scale = \(([\d.]+)/)[1]; ok(Math.abs(Math.max(...P.map(p=>p[1]))*size-.12)<1e-4, 'height'); ok([...usda.matchAll(/<(\/Figure[^>.]*)/g)].every(m=>m[1].split('/').slice(1).every(x=>usda.includes(`"${x}"`))), 'a path leads nowhere');
++    const again = (await make()).bytes; ok(again.length===b.length && again.every((x,i)=>x===b[i]), id+': another file the second time'); } ok(glow>0, 'nothing glows'); });
++test('Figures: only a companion you have found has the button, and only a phone that can has the table', async () => { let a = await figApp(null, false); a.H.petSheet('p_ab_STR_15'); ok(!a.q('[data-act=figure]'), 'a button for one not found'); a.H.figureShow('p_ab_STR_15'); ok(!a.q('.figure'), 'it opened'); a.H.petSheet('p_cat'); ok(a.q('[data-act=figure]'), 'no button'); await a.tap('[data-act=figure]'); let F = await figUp(a); ok(!a.q('[data-fig]'), 'a table where there is none'); eq(F.link, null, 'a file nobody asked for'); a.q('.filmx').click(); eq(a.errors, []);
++  a = await figApp(null, true); let pressed = 0; a.d.addEventListener('click', e=>{ if(e.target.rel==='ar'){ pressed++; e.preventDefault(); ok(e.target.children.length===1 && e.target.firstElementChild.tagName==='IMG', 'the link needs one picture'); ok(e.target.download && e.target.href.startsWith('blob:'), 'link'); } }, true); a.H.figureShow('p_cat'); a.q('[data-fig]').click(); ok(a.q('[data-fig]').disabled, 'pressed before the file is there'); for(let i=0;i<200 && !pressed;i++) await wait(20); eq(pressed, 1, 'opens as soon as it can'); const b = a.q('[data-fig]'); ok(!b.disabled && b.textContent==='On your table', 'the button is back'); b.click(); eq(pressed, 2, 'again'); F = a.H.FIGSHOW.now; const r = await a.w.fetch(F.file).catch(()=>null); if(r) eq(r.headers.get('content-type'), a.H.FIGFILE.TYPE); ok(a.q('.figure') && !a.q('.figure').inert, 'the page went away'); F.close(); eq(a.errors, []); });
++test('Figures: it turns until it is touched, rests then, and closing leaves nothing behind', async () => { const a = await figApp(null, false); a.H.petSheet('p_cat'); let F = await figUp(a), t = F.at.turn; await wait(150); ok(F.at.turn>t, 'it stands still'); const cv = a.q('.figure canvas'), stage = a.q('.figstage'), hand = (type, x, y, id=1) => stage.dispatchEvent(new a.w.PointerEvent(type, { bubbles:true, pointerId:id, clientX:x, clientY:y, button:0 }));
++  t = F.at.turn; hand('pointerdown', 100, 300); for(let i=1;i<6;i++){ hand('pointermove', 100+i*20, 300+i*5); await wait(16); } ok(F.at.turn>t+.4, 'a finger does nothing'); ok(!F.at.self, 'it goes on by itself'); await wait(120); hand('pointermove', 200, 325); hand('pointerup', 200, 325); await wait(1700); eq(F.frame, 0, 'still at work'); t = F.at.turn; await wait(120); eq(F.at.turn, t, 'it moves on');
++  hand('pointerdown', 150, 300, 1); hand('pointerdown', 250, 300, 2); hand('pointermove', 100, 300, 1); hand('pointermove', 300, 300, 2); ok(F.at.near>1.5, 'two fingers do nothing'); hand('pointerup', 100, 300, 1); hand('pointerup', 300, 300, 2); await wait(60); const gl = F.view.kind==='webgl' && cv.getContext('webgl');
++  a.q('.figure').dispatchEvent(new a.w.KeyboardEvent('keydown', { key:'Escape', bubbles:true })); ok(F.gone && !a.q('.figure') && !a.H.FIGSHOW.now, 'still there'); await wait(60); eq(F.frame ? F.gone : true, true); eq(F.view, null, 'the drawing is kept'); eq(cv.width, 1, 'the canvas is kept'); if(gl) ok(gl.isContextLost(), 'the graphics chip is kept'); ok(a.q('#sheet [data-act=figure]'), 'its page is gone');
++  a.H.figureShow('p_cat'); F = a.H.FIGSHOW.now; F.close(); await wait(500); ok(!a.q('.figure') && !F.view, 'closed while it was being made, and it came back'); await figUp(a); ok(a.H.FIGSHOW.now.view, 'not a second time'); a.H.FIGSHOW.now.close(); eq(a.errors, []); });
++test('Figures: nothing leaves the picture on any phone, upright or sideways, and it can do without a graphics chip', async () => { const a = await figApp(null, true), H = a.H, defs = H.petDefs(), room = (w,h) => { const flat = w>h, A = flat ? 14 : 64, B = flat ? 14 : 84; return [(h-A-B)/h, (B-A)/h]; };
++  for(const id of ['p_ab_STR_15','p_connection_5','p_exercise_15','p_creativity_10']){ const d = defs.find(x=>x.id===id), V = await H.FIG3D.make(d.sprite, H.petLook(d)); V.stand = await H.FIG3D.inPauses(H.figureStand(V));
++    for(const plain of [false,true]) for(const [w,h] of plain ? [[375,812]] : [[320,568],[440,956],[844,390]]){ const cv = a.d.createElement('canvas'), c = a.d.createElement('canvas'), g = c.getContext('2d', { willReadFrequently:true }); cv.width = c.width = w; cv.height = c.height = h; const W = H.figureView(cv, V, plain); if(plain) eq(W.kind, 'plain');
++      for(const turn of [0,.8,1.6,2.4]) for(const tilt of plain ? [.2] : [-.12,1.25]){ W.at({ turn, tilt, room:room(w,h) }); g.clearRect(0,0,w,h); g.drawImage(cv,0,0); const D = g.getImageData(0,0,w,h).data; let n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(D[(y*w+x)*4+3]>40){ n++; x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y); } const what = `${id} ${w}x${h} turn ${turn} tilt ${tilt}`; ok(n>w*h*.02, what+' is hardly there: '+n); ok(x0>0 && x1<w-1 && y0>(w>h ? 0 : 56) && y1<h-(w>h ? 1 : 76), what+` leaves the picture: ${[x0,x1,y0,y1]}`); } W.free(); } } });
++test('Figures: the name and the buttons of the screen fit', async () => { for(const w of [320,440]){ const s = sample(); s.petNames = { p_cat:'Bartholomew the Bold' }; const a = await app(s, { width:w }), P = a.w.DOMTokenList.prototype, was = P.supports; P.supports = function(x){ return x==='ar' || was.call(this, x); }; a.H.figureShow('p_cat'); await wait(50); const N = a.q('.figname').getBoundingClientRect(), X = a.q('.filmx').getBoundingClientRect(), B = a.q('[data-fig]').getBoundingClientRect(); ok(N.right<=X.left && N.left>=0 && N.height<90, 'the name'); ok(X.width>=44 && X.height>=44, 'the X'); ok(B.left>=0 && B.right<=w && B.bottom<=844 && B.height>=44, 'the button'); ok(a.d.documentElement.scrollWidth<=w, 'wider than the phone'); a.H.FIGSHOW.now.close(); } });
