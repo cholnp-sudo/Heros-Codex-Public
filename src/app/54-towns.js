@@ -15,7 +15,7 @@ const TOWNART = (()=>{
     else if(kind==='tent') for(let j=0;j<h;j++){ const q = (j+1)/h, hw = Math.max(.4,q**1.25*(w/2+over)); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1), stripe = Math.floor((u+1)*3.49)%2; dot(b,X,y-h+j,stripe ? ramp(E.shade([240,230,208]),E.dark)[step(.62+u*L*.3,6,X,j,.3)] : T[step(.6+u*L*.32,6,X,j,.3)]); } }
     else for(let j=0;j<h;j++){ const q = (j+1)/h, hw = q*(w/2+over); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1), edge = Math.abs(X-c)>hw-1.1; dot(b,X,y-h+j,j===h-1 ? T[0] : (S&&j<h*.6 ? S : T)[step((u*L>0 ? .74 : .4)+(edge?.12:0)+(j%3===2?-.14:0),6,X,j,.25)]); } } }
   // One house: x is its middle, base the row it stands on.
-  function house(b,E,x,base,w,h,rh,S,ci,o={}){ const L = Math.round(x-w/2), kind = o.kind||S.shape, y = base-h+1; Scenery.shadow && 0; dot(b,L-2,base+1,'rgba(10,8,20,.32)',w+4,1); if(o.stack){ const C = ramp(E.shade([120,104,108]),E.dark); for(let j=0;j<rh+3;j++) dot(b,L+w-4,y-rh-1+j,C[j===0?4:2],2,1); }
+  function house(b,E,x,base,w,h,rh,S,ci,o={}){ const L = Math.round(x-w/2), kind = o.kind||S.shape, y = base-h+1; dot(b,L-2,base+1,'rgba(10,8,20,.32)',w+4,1); if(o.stack){ const C = ramp(E.shade([120,104,108]),E.dark); for(let j=0;j<rh+3;j++) dot(b,L+w-4,y-rh-1+j,C[j===0?4:2],2,1); }
     if(kind==='tent'){ wall(b,E,L,y,w,h,S.wall,'tent'); for(let i=0;i<w;i++) if(Math.floor(i/2)%2===0) dot(b,L+i,y,css(E.shade(S.roof[ci])),1,h); } else wall(b,E,L,y,w,h,S.wall,S.pat);
     roof(b,E,L,y,w,rh,S.roof[ci],kind,o.over==null?2:o.over); const door = css(E.shade([66,40,36])), n = o.n==null ? (w>12?2:1) : o.n, mid = Math.round(x)-1; dot(b,mid,base-4,door,3,5); if(E.dark>.35) dot(b,mid+1,base-3,css(mix(S.win,[120,50,30],.45)),1,4);
     if(n>0) light(b,E,L+2,y+2,S.win,2,2); if(n>1) light(b,E,L+w-4,y+2,S.win,2,2); if(o.up) light(b,E,Math.round(x)-1,y-Math.round(rh*.45),S.win,2,2,5); }
@@ -65,5 +65,5 @@ const TOWNART = (()=>{
     if(l>=TOWN.gate) gate(b, E, at(P.gate), y+4, S); for(const [n,q] of P.things) if(l>=n) THING[id](b, E, at(q), y+4);
     post(b, E, at(P.top+(P.top>.7 ? -.085 : .075)), y+5, 9, S.win); if(l>1) post(b, E, at(P.rope[0][0]), y+5, 9, S.win); if(l>2) post(b, E, at(P.gate+.05), y+6, 9, S.win);
     if(l>3) P.rope.forEach(([q0,q1],i)=>{ post(b, E, at(q0), y+6, 11, S.win); post(b, E, at(q1), y+6, 11, S.win); bulbs(b, E, at(q0), y-7, at(q1), y-7, i ? [S.win,[120,200,130],[230,130,170]] : [S.win,[230,110,90],[120,190,220]], 5); }); }
-  return { town, house, light, wall, roof };
+  return { town };
 })();
