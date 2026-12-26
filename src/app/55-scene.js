@@ -3,10 +3,11 @@
 // day's medal progress, the sky follows the clock, and the weather follows the season.
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
 // A picture rests only when nothing of it can be seen: behind the book of the year, or a pop-up that hides all of it. What still shows beside a pop-up keeps moving (owner's choice).
-const covered = cv => { if(document.querySelector('.yearbook')) return true; const f = document.querySelector('.sitby'); if(f) return !f.contains(cv); const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
+const covered = cv => { if(document.querySelector('.yearbook,.film')) return true; const f = document.querySelector('.sitby'); if(f) return !f.contains(cv); const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
 // The next picture of a moving scene. Waiting with a timer lets the phone rest in between, instead of asking at every refresh of the screen.
 const nextPicture = (loop, fps) => setTimeout(()=>requestAnimationFrame(loop), 1000/fps-4);
-const Camp = (()=>{
+// stage: a second camp for the film of a month (48-film). It is never on a page and only paints the camp as it stood on some day: see past and still().
+const makeCamp = stage => {
   const Z = devicePixelRatio>1 && Math.round(devicePixelRatio*4/3)/devicePixelRatio || 4/3, FPS = 24, PACE = 12/FPS, FW = 17, FH = 30;   // PACE: anything that moves a set step per frame was tuned at 12 frames a second
   // hour, sky top, sky bottom, far hills, trees, darkness 0-1
   const SKY = [
@@ -32,10 +33,12 @@ const Camp = (()=>{
   let H = 158, HOR = 94;   // the picture's height and where the ground starts. picture() paints those of other screens 132 high.
   // Sitting by the fire (48-sit) the camp fills the whole screen: sit is what 48-sit asks for (see SITTING there), up how many art pixels of sky lie above the picture. More ground lies below it, for the buttons.
   // There it is always night, the fire always burns, you sit beside it, and neither the boss nor any sign is in sight.
-  let sit = null, up = 0; const skyCv = document.createElement('canvas'), burns = () => R.camp.lit || !!sit;
+  let sit = null, up = 0; const skyCv = document.createElement('canvas'), burns = () => past ? past.burns : R.camp.lit || !!sit;
+  // past: the day the film shows, instead of now: { W, up, h, month, day, place, theme, LV, shown, egg, board, burns }.
+  let past = null; const fireLevel = () => past ? past.LV.fire : campLv('fire'), hasEgg = () => past ? past.egg : !R.egg.hatched;
   const down = y => Math.round(94+(y-80)*62/52);   // decorations are placed in the numbers of a camp 132 high
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
-  document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
+  if(!stage) document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
   const farCv = document.createElement('canvas'), pitCv = document.createElement('canvas'), potCv = document.createElement('canvas'), nestC = document.createElement('canvas'), fireCv = document.createElement('canvas'), signC = pixelCanvas(SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x,y,SIGNC[ch]])).filter(p=>p[2]), 10); let theme = '', land = null, light = null, movers = [], boss = null, bossKey = '', nestDark = -1, hitAt = -1e9, hitLen = 520, shots = [];
   let youAt = -1e9, dozing = false, petUp = 0, petOff = 0, hopKind = '', hopBig = 1, wokeAt = -1e9, W = 0, things = [], signs = [], poked = null, eggAt = -1e9, chestAt = -1e9, dropAt = -1e9, chestC = null, bossAt = -1e9, shC = null, shDark = -1, eggC = null, eggKey = '', bgKey = '', dark = 0, season = 'winter', stars = [], heat = new Uint8Array(FW*FH), ratio = 0, pet = null, petKey = '';
   let parts = [], drift = [], hopAt = -1e9, blinkAt = 0, last = 0, fireAt = 0, flick = 1, gust = 1, pole = [], stack = null, pit = null, running = false, seen = true;
@@ -48,7 +51,7 @@ const Camp = (()=>{
   let missed = [], pausing = 0, turn = 0; const make = (have, f) => { if(!have || STILL.matches) return f(); missed.push(f); return have; };
   function pause(){ pausing = 0; const end = performance.now()+6; while(missed.length){ missed.splice(turn++%missed.length, 1)[0](); if(performance.now()>=end) break; } }   // the list may be empty by now: the scene starts a new one when it is set up again
   // It comes up softly at dusk: power() starts at nothing, and soft() is how far it has taken the place of the evening look (0 to 1).
-  let unlit = false; const lit = () => !unlit && dark>.2 && burns(), soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
+  let unlit = false; const lit = () => !unlit && dark>.2 && burns(), soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*fireLevel()), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
   function claim(B, x, y){
     if(!B.turn){ const lo = {}, hi = {}; for(const [dx,dy] of B.px){ lo[dy] = Math.min(dx, lo[dy]==null ? 99 : lo[dy]); hi[dy] = Math.max(dx, hi[dy]==null ? -99 : hi[dy]); } B.turn = B.px.map(([dx,dy])=>hi[dy]>lo[dy] ? Math.round(((dx-lo[dy])/(hi[dy]-lo[dy])*2-1)*90) : 0); }
     B.px.forEach(([dx,dy],i)=>{ const X = x+dx, Y = y+dy; if(X>=0 && X<W && Y>=0 && Y<H){ owner[Y*W+X] = y; turned[Y*W+X] = B.turn[i]; } }); if(Math.abs(x-ax('fire'))>6) footOf(B, x, y); }
@@ -64,7 +67,7 @@ const Camp = (()=>{
   const firelit = k => litPics[k] || make(litPics.find(Boolean) || oldPics.find(Boolean), ()=>litPics[k] = litPics[k] || paintLit(k));
   function paintLit(k){
     const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = new ImageData(new Uint8ClampedArray(bgData = bgData || bg.getContext('2d').getImageData(0,0,W,H).data), W, H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
-    const all = feet.concat(you ? { x:ax('you'), y:ay('you')-1, hw:sit ? 14 : 10, h:sit ? 38 : 44 } : [], pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
+    const all = feet.concat(you ? { x:ax('you'), y:ay('you')-1, hw:sit ? 14 : 10, h:sit ? 38 : 44 } : [], pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], hasEgg() ? { x:eggX(), y:ay('egg')-1, hw:8, h:13 } : [], PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
     // How much reaches the open ground, by distance, and which of it lies in a shadow: from the foot of each thing a wedge runs away from the fire, so only that is looked at.
     const up = (h+12)**2, reach = [], shadow = new Uint8Array(W*H); for(let d=16;d<W*W+(H*2.1)**2+32;d+=32) reach.push((up/(d+up))**.55*P/(1+d/R2));
     for(const f of all){ const cx = f.x-fx, cz = (f.y-fy)*2.1, far = Math.hypot(cx,cz); if(far<=f.hw) continue; const half = Math.asin(f.hw/far), mid = Math.atan2(cz,cx);
@@ -100,14 +103,15 @@ const Camp = (()=>{
     for(const [dx,dy,c,light,edge] of B.px){ const lit = light===1 || dark>.4 && light, col = light===3 && lit ? mix([112,50,26],[255,190,88],Math.max(0,1+dy/18)) : lit ? c : mix(dusk(c), [255,150,70], edge===side ? dark*.42 : 0); q.fillStyle = css(shine ? mix(col, [255,236,170], shine) : col); q.fillRect(x+dx, y+dy, 1, 1); } }
 
   // The land without the camp: the sky and everything behind the boss go on b0, the rest on b. place is a stop on the trail, scene a scene won from a boss, which hides it.
-  function paintLand(b0, b, w, place, scene, h, month, day){
+  // air: where the sky goes when it is wanted alone, without sun and moon.
+  function paintLand(b0, b, w, place, scene, h, month, day, air){
     const L = !scene && LANDS[place] || null, TH = THEMES[scene] || L && L.look; season = THEMES[scene] && TH.season || seasonOf(month);
     let i = 0; while(i < SKY.length-2 && SKY[i+1][0] <= h) i++;
     const A = SKY[i], B = SKY[i+1], t = (h-A[0])/(B[0]-A[0]); dark = L && L.dark || A[5]+(B[5]-A[5])*t; const dim = c => c.map(v=>v*(1-dark*.62)), [top,bot,far,near] = [1,2,3,4].map(n=>{ const c = mix(A[n],B[n],t); return TH ? mix(c, dim([,TH.sky,TH.sky.map(v=>v*1.25),TH.far,TH.near][n]), n>2 ? .7 : TH.amt) : c; });
     const R1 = seeded('camp'), snowy = season==='winter';
     const up = h>=6.5 && h<17.5, sunP = up ? (h-6.5)/11 : ((h+24-17.5)%24)/13, sunX = w*(.08+.84*sunP), arc = Math.sin(sunP*Math.PI), low = Math.max(0, 1-Math.abs(h-17.1)/1.7, 1-Math.abs(h-6.7)/1.6)*(THEMES[scene] ? .4 : 1);
-    const E = { W:w, H, HOR, dark, season, sunX, up, moonY:42-arc*24, top, bot, far, near, shade };
-    if(!(L && L.inside)){ Scenery.sky(b0, w, HOR+4, top, bot, low); if(up) Scenery.sun(b0, sunX, 44-arc*30, arc); else Scenery.moon(b0, sunX, 42-arc*24, top); }
+    const E = { W:w, H, HOR, dark, season, sunX, up, low, moonY:42-arc*24, top, bot, far, near, shade };
+    if(!(L && L.inside)){ Scenery.sky(air||b0, w, HOR+4, top, bot, low); if(air) ; else if(up) Scenery.sun(b0, sunX, 44-arc*30, arc); else Scenery.moon(b0, sunX, 42-arc*24, top); }
     if(L){ L.far(b0, E); Scenery.makeClouds(top, bot, dark, low); if(!L.inside) Scenery.mist(b0, w, HOR-9, HOR+2, mix(bot,[255,255,255],.12*(1-dark)), .22+.1*dark); L.near(b, E); }
     else {
       b0.save(); b0.translate(0, HOR-60); Scenery.mountains(b0, w, 66, far, bot, scene==='cinder' ? null : mix(far,[236,240,248],.62-dark*.25), sunX, dark); if(scene==='cinder') Scenery.makeClouds(top, mix(bot,[34,24,30],.6), Math.max(dark,.85), 0); else Scenery.makeClouds(top, bot, dark, low);
@@ -130,21 +134,15 @@ const Camp = (()=>{
     const now = new Date(), was = [dark, season, H, HOR], back = Scenery.keep(); H = 132; HOR = 80; const c = document.createElement('canvas'), n = document.createElement('canvas'); c.width = n.width = w; c.height = n.height = H;
     paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month, day); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; back(); return c; }
 
-  // Who is here and what stands where is only looked up when something was worked out anew (R), the page was drawn (paint) or five minutes have passed.
-  let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
-  function paintBackdrop(){
-    const now = new Date(), h = awayAt(R.today) || sit ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
-    bgKey = time;
-    theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
-    bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
+  // Everything that stands in the camp: buildings, decorations, the fire pit.
+  function furnish(b, { LV, shown, egg, board }){
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const spots = decoSpots(shown, W, R.egg.hatched ? [] : [[eggX()-10, 105, eggX()+10, 124]]).map(q=>({ ...q, y:down(q.y), front:q.f.moves || MORE_FINDS.includes(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
-    const place = front => { for(const { f, x, y, front:near } of spots) if(near===front){ if(!f.moves) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
+    const spots = decoSpots(shown, W, egg ? [[eggX()-10, 105, eggX()+10, 124]] : []).map(q=>({ ...q, y:down(q.y), front:q.f.moves || MORE_FINDS.includes(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
+    const place = front => { for(const { f, x, y, front:near } of spots) if(near===front){ if(!f.moves || past) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
-    if(R.boss.def || R.boss.quiet) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
+    if(board) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
     const flags = [], raise = (id,B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col), id]); };
     if(LV.tower){ const x = ax('tower'), y = ay('tower'), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, y+1, 11); stand('tower', B, x, y); raise('tower', B, x, y, [214,70,52]); }
     if(LV.garden){ stand('garden', BUILD('garden', LV.garden, 26), 2, ay('garden')); }
@@ -154,6 +152,16 @@ const Camp = (()=>{
     // the front of the fire pit and the pot are drawn around the moving flames
     [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
     place(true);
+  }
+  // Who is here and what stands where is only looked up when something was worked out anew (R), the page was drawn (paint) or five minutes have passed.
+  let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
+  function paintBackdrop(){
+    const now = new Date(), h = awayAt(R.today) || sit ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
+    bgKey = time;
+    theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
+    bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
+    furnish(b, { LV, shown, egg:!R.egg.hatched, board:R.boss.def || R.boss.quiet });
     stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
     if(up) skyAbove(R2, q=>paintLand(q, q, W, campAt(), theme, h, now.getMonth()));
   }
@@ -218,7 +226,7 @@ const Camp = (()=>{
   }
 
   function stepFire(){
-    const lit = burns(), fl = campLv('fire'), up = performance.now()-flareAt<520 ? .45 : 0, tall = lit ? 9+fl*.8+(ratio+up)*(26-fl*.6) : 3, wide = lit ? 3+fl*.15+Math.min(1.1,ratio+up)*3.4 : 1.5, mid = (FW-1)/2;
+    const lit = burns(), fl = fireLevel(), up = performance.now()-flareAt<520 ? .45 : 0, tall = lit ? 9+fl*.8+(ratio+up)*(26-fl*.6) : 3, wide = lit ? 3+fl*.15+Math.min(1.1,ratio+up)*3.4 : 1.5, mid = (FW-1)/2;
     for(let x=0;x<FW;x++) heat[(FH-1)*FW+x] = Math.abs(x-mid)<=wide ? 36 : 0;
     for(let y=0;y<FH-1;y++) for(let x=0;x<FW;x++){
       const from = heat[(y+1)*FW + Math.max(0,Math.min(FW-1, x+Math.floor(Math.random()*3)-1))], edge = Math.abs(x-mid)/(wide+1);
@@ -326,8 +334,8 @@ const Camp = (()=>{
   const sfxLater = (name, ms) => setTimeout(()=>{ if(view==='today') sfx(name); }, ms);
   function loop(t){ if(!cv.isConnected || STILL.matches || !seen){ running = false; return; } if(t-last < 1000/FPS-4) return requestAnimationFrame(loop); last = t; if(!covered(cv)) draw(t); nextPicture(loop, FPS); }
   function start(){ if(!running && cv.isConnected && seen){ if(STILL.matches) return draw(performance.now()); running = true; requestAnimationFrame(loop); } }
-  if(window.IntersectionObserver) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);
-  window.addEventListener('resize', ()=>mount());
+  if(window.IntersectionObserver && !stage) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);
+  if(!stage) window.addEventListener('resize', ()=>mount());
   // Drawing the camp is most of the work of opening the app, so then the page shows first and the camp follows a moment later. Whatever needs the camp before that draws it at once.
   let opening = true, due = false; setTimeout(()=>{ opening = false; }, 0);
   const drawNow = () => { if(due){ due = false; paint(); } }, withCamp = f => (...a) => { drawNow(); return f(...a); };
@@ -370,8 +378,30 @@ const Camp = (()=>{
   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
   // where the fire is on screen, so sparks from a finished quest can fly into it
   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
+  // The land of one hour of a past day, for the film of a month: the sky alone, and the hills with whatever reaches up into it. In three steps of about the same length, so the film can paint ahead while it plays. lands: the painted ones so far, which many days share.
+  const landKey = q => [q.place, q.theme, q.h, townLv(q.place, q.day)].join('|'), sheetOf = h => { const c = document.createElement('canvas'); c.width = W; c.height = h; return c; };
+  function landStep(q, lands, n){
+    past = q; W = q.W; const key = landKey(q), L = lands[key] = lands[key] || { steps:0 }, tall = q.up; if(L.steps!==n) return; L.steps++; const back = Scenery.keep(), none = sheetOf(1).getContext('2d'); land = !q.theme && LANDS[q.place] || null; const cave = land && land.inside;
+    if(n===0){ L.near = sheetOf(H); L.floor = sheetOf(H); up = 0; L.E = paintLand(L.floor.getContext('2d'), L.near.getContext('2d'), W, q.place, q.theme, q.h, q.month, q.day, none); L.clouds = Scenery.keep(); L.season = season;
+      L.stars = []; const rnd = seeded('stars'); for(let n=0;n<(W*(tall+66))/260;n++){ const p = [Math.floor(rnd()*W), Math.floor(rnd()*(tall+66))-tall, rnd()*6.28, rnd()<.12]; if(p[1]<0 || p[1]<Scenery.skyline(p[0])+HOR-61) L.stars.push(p); }
+      const f = L.floor.getContext('2d'); if(cave) for(let x=0;x<W;x++) f.clearRect(x,0,1,Math.max(1, Math.round(4+Math.sin(x*.13)*1.7+Math.sin(x*.37+1)*1.4+Math.sin(x*.05+2)*1.6))); }   // an uneven edge, so the stalactites grow out of rock
+    if(n===1){ const E = L.E, low = cave ? [58,55,97] : E.top, high = mix(low, [4,5,16], cave ? .86 : .5), C = Array.from({ length:8 }, (_,i)=>mix(low, high, i/7)), rosy = mix(mix(E.top,E.bot,.52),[206,78,124],E.low*.42), end = mix(E.bot,[255,190,104],E.low*.45), D = Array.from({ length:15 }, (_,n)=>{ const v = n/14; return v<.6 ? mix(E.top,rosy,v/.6) : mix(rosy,end,(v-.6)/.4); });
+      L.sky = Light.pic(W, tall+HOR+4, (x, y)=>{ const v = (tall-1-y)/Math.max(tall,150); return [...(y<tall || cave ? C[Scenery.step(cave ? v*1.1+.08+Math.sin(x*.05+Math.sin(y*.045)*2.4)*.05+Math.sin(y*.13+Math.sin(x*.03)*3)*.05 : v, 8, x, y, .8)] : D[Scenery.step((y-tall)/(HOR+4), 15, x, y, .8)]), 1]; }); }
+    if(n===2){   // Crowns and towers that reach above the picture: the land is painted once more for them.
+      L.far = sheetOf(tall+H); up = 0; const t = L.far.getContext('2d'), cut = [L.floor, L.near].some(c=>{ const A = c.getContext('2d').getImageData(0,0,W,1).data; for(let i=3;i<A.length;i+=4) if(A[i]>200) return true; }); if(tall && cut && !cave){ t.save(); t.beginPath(); t.rect(0,0,W,tall); t.clip(); t.translate(0,tall); paintLand(t, t, W, q.place, q.theme, q.h, q.month, q.day, none); t.restore(); } t.drawImage(L.floor,0,tall); delete L.floor; }
+    back(); }
+  // The camp of that hour, in layers: its land, the ground with everything on it, and the same in firelight.
+  function still(q, lands, wantLit){
+    for(let n=0;n<3;n++) landStep(q, lands, n); past = q; W = q.W; up = q.up; ratio = .8; const back = Scenery.keep(), L = lands[landKey(q)];
+    dark = L.E.dark; season = L.season; light = L.E; land = !q.theme && LANDS[q.place] || null; things = []; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; litMemo = {}; bgData = null; bg.width = W; bg.height = H; const b = bg.getContext('2d'); b.drawImage(L.near,0,0); furnish(b, q);
+    const copy = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c,0,0); return o; }, near = copy(bg); let warm = null; if(wantLit){ you = q.you; pet = q.pet; litPics = oldPics = []; warm = paintLit(2); }
+    const out = { sky:L.sky, far:L.far, near, warm, E:L.E, dark, season, stars:L.stars, clouds:L.clouds, flags:pole, stack, pit:copy(pitCv), pot:copy(potCv), torch:pit.back.torch, hi:pit.hi, land }; back(); return out; }
+  // The lights that fall on a creature whose picture starts at x0, y0, and the flames, one step further. q: the day; heat: 0 to 1, how much was done.
+  const lightsAt = (x0, y0, near, reach, s, q) => { past = q; W = q.W; dark = .9; ratio = .8; fireLv = 2; return [{ x:fireX(2)-x0, y:ay('fire')-fireH(2)-y0, z:near, r:reach, c:FIRELIGHT, s:s*power()*SWELL[2], cast:true }]; };
+  const flames = (q, heat01) => { past = q; ratio = heat01; stepFire(); paintFire(); return fireCv; };
   // on: SITTING (48-sit), or nothing to go back to its place on the Quests page.
   function sitBy(on){ sit = on || null; drift = []; parts = []; poked = null; bgKey = ''; if(!sit){ cv.remove(); up = 0; H = 158; } paint(); }
+  if(stage) return { still, landStep, landKey, lightsAt, flames, AT, NIGHT, BN, H, HOR, FW, FH };
   return { sitBy, SIGN, SIGNC, resting:()=>dozing, mount, view:picture, light:on=>{ unlit = !on; bgKey = ''; }, ...Object.fromEntries(Object.entries({ cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop }).map(([k,f])=>[k, withCamp(f)])) };
-})();
-
+};
+const Camp = makeCamp();

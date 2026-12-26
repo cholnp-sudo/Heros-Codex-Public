@@ -219,8 +219,9 @@ const BOOK = [
     { id:'stars', name:'The star map', find:'constellation sky gift gold night', say:()=>[
       `Every gold day lights a star. So does a week in which you reach ${pct(RULES.medals.gold)} of all your weekly goals. ${SKY_TOTAL} stars make ${nw(SKY.length)} constellations.`,
       'A finished constellation gives the camp a gift for good, from the next day on. The map says what it is, and you can choose which one fills next.'], see:['medals'] },
-    { id:'recaps', name:'The chronicle', find:'recap summary month year review calendar history statistics', say:()=>[
-      `It has a page for every month, and a small show for every year, ready from ${parseKey(R.today.slice(0,4)+RECAP.ready).toLocaleDateString('en-US', { month:'long', day:'numeric' })} on. They tell what went well. The calendar with your medals and the journal are here too.`], see:['journal','weeks'] } ] },
+    { id:'recaps', name:'The chronicle', find:'recap summary month year review calendar history statistics film video movie share clip', say:()=>[
+      `It has a page for every month, and a small show for every year, ready from ${parseKey(R.today.slice(0,4)+RECAP.ready).toLocaleDateString('en-US', { month:'long', day:'numeric' })} on. They tell what went well. The calendar with your medals and the journal are here too.`,
+      `A month with at least ${nw(FILM.least)} days on which you finished something also has a short film: your camp day by day, with a tune made from the quests you did. It can be saved as a video, and the names of your quests are not in it.`], see:['journal','weeks'] } ] },
 
   { id:'hero', name:'Hero and friends', about:'Look, titles, journal, friend cards', pic:()=>heroHead(state.hero, heroGear()), topics:[
     { id:'look', name:'The look of your hero', find:'avatar character creator appearance hair face clothes outfit portrait photo name', say:()=>[

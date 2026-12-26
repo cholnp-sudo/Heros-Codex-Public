@@ -38,6 +38,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Your own order:** daily quests can be sorted into morning, day and evening, with the current part of the day on top.
 - **A page for each quest** shows its year in squares.
 - **Friends:** create a friend card in Friends (top left) and share your code. Friends see your name, photo, title, level, companion, ability levels, up to three achievement badges you choose in the Hero tab, any quests you make public, and when the card was last updated. Nothing else is shared. Cards are kept in an online database run by the original author. To take yours down, tap **Stop sharing my card** before you delete the app.
+- **Your month as a short film:** on the page of a month in the tent, the camp plays back day by day, with a tune made from the quests you finished. It can be saved as a video.
 - **The Guide** in Settings explains every mechanic and term, with a search.
 - **Sound effects** and the campfire music are off until you turn them on in Settings.
 - **Safety copy:** the app keeps its own copy of your progress once a day and goes back to it if the main save is ever damaged. It doesn't replace making backups.

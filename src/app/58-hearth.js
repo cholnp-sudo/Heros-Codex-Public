@@ -46,7 +46,7 @@ const Hearth = (()=>{
   // Every hit that falls between two moments, on the beat of the bars the piano is playing. bars: the last few that were laid out.
   let bars = [];
   function battle(ctx, out, from, to){ for(const { t, len, low } of bars){ const at = e => t+e*len/8, due = e => at(e)>=from && at(e)<to; for(const [e, loud] of DRUMS) if(due(e)) strike(ctx, out, drum(ctx), at(e), loud*.5); for(const e of PRESS) if(due(e)) strike(ctx, out, press(ctx, low[0]+(e%4===3 ? 19 : 12)), at(e), e%2 ? .13 : .2); } }
-  let bed = null, live = null, timer = 0, touched = false, bar = 0, hall = null;
+  let bed = null, live = null, timer = 0, touched = false, bar = 0; const halls = {};
   // A held chord under the piano, like strings far away. It swells slowly and is still fading when the next one is already there, so the music never falls silent.
   function hold(ctx, out, t, notes, len){
     const v = ctx.createGain(), soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 620; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.034, t+len*.45); v.gain.setValueAtTime(.034, t+len*.8); v.gain.linearRampToValueAtTime(0, t+len*1.5); soft.connect(v).connect(out);
@@ -62,7 +62,7 @@ const Hearth = (()=>{
     tune.forEach(([e,m],i)=>{ const last = i===tune.length-1; if(again && !last && i && Math.random()<.16) return; hit(e, m-(night ? 12 : 0), last ? .19 : .17+.02*Math.min(i,3)); if(again && last && e<7 && Math.random()<.3) hit(e+.75, m+(night ? 0 : 12), .07); });
     return len; }
   // The echo of a wide valley: noise that dies away over three seconds, a little different on each side.
-  function valley(ctx){ if(hall) return hall; const sr = ctx.sampleRate, n = Math.floor(sr*3.2), b = ctx.createBuffer(2, n, sr); for(let c=0;c<2;c++){ const d = b.getChannelData(c); let f = 0; for(let i=0;i<n;i++){ const q = i/n; f += ((Math.random()*2-1)-f)*(.5-.42*q); d[i] = f*Math.exp(-q*5.2)*Math.min(1,i/(sr*.03)); } } return hall = b; }
+  function valley(ctx){ const sr = ctx.sampleRate; if(halls[sr]) return halls[sr]; const n = Math.floor(sr*3.2), b = ctx.createBuffer(2, n, sr); for(let c=0;c<2;c++){ const d = b.getChannelData(c); let f = 0; for(let i=0;i<n;i++){ const q = i/n; f += ((Math.random()*2-1)-f)*(.5-.42*q); d[i] = f*Math.exp(-q*5.2)*Math.min(1,i/(sr*.03)); } } return halls[sr] = b; }
   // Fire and piano meet here. The piano also goes out into the valley and comes back softly.
   function room(ctx, vol){
     const main = ctx.createGain(), tune = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(), fire = ctx.createGain(), src = ctx.createBufferSource(), veil = ctx.createBiquadFilter(), war = ctx.createGain(); main.gain.value = 0; main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
@@ -74,7 +74,13 @@ const Hearth = (()=>{
     const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1.8){ next = Math.max(next, ctx.currentTime+.8); next += phrase(ctx, mine.tune, next, undefined, true); } drums(); timer = setTimeout(ahead, 700); }; ahead(); }
   function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : 2.4; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); quietSoon(fast ? 400 : undefined); }
   // Called on every redraw and tap: starts or stops when that is what should happen, and otherwise does nothing.
-  function sync(){ const want = touched && document.visibilityState==='visible' && hearthOn(); try{ if(want && !live) start(); else if(!want && live) stop(document.visibilityState!=='visible'); else if(live){ if(audio.state!=='running') audio.resume(); moodTo(live, moodNow()); drums(); } }catch(e){} }
+  function sync(){ const want = touched && document.visibilityState==='visible' && hearthOn() && !filming(); try{ if(want && !live) start(); else if(!want && live) stop(document.visibilityState!=='visible'); else if(live){ if(audio.state!=='running') audio.resume(); moodTo(live, moodNow()); drums(); } }catch(e){} }
   document.addEventListener('click', ()=>{ touched = true; setTimeout(sync, 0); }); document.addEventListener('visibilitychange', ()=>{ sync(); if(audio && document.visibilityState!=='visible') quietSoon(400); });
-  return { sync, playing:()=>!!live, mood:()=>live ? live.mood : '', awake:()=>!!audio && audio.state==='running', room, phrase, battle, moodTo, bars:SONG.length, seek:n=>{ bar = n; } };
+  // The tune of a month (48-film-tune): a list of notes, chords and drums, played by the same piano in the same valley. string() works out one note ahead of time.
+  function perform(ctx, out, S){ const main = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(); main.gain.value = 1.5; back.gain.value = .55; far.buffer = valley(ctx); main.connect(out); main.connect(far); far.connect(back); back.connect(out);
+    for(const c of S.chords) hold(ctx, main, c.t, c.low, c.len); 
+    const ways = {}, way = (f, p) => ways[f+'|'+p] = ways[f+'|'+p] || (()=>{ const soft = ctx.createBiquadFilter(), to = ctx.createStereoPanner(); soft.type = 'lowpass'; soft.frequency.value = f; to.pan.value = p; soft.connect(to).connect(main); return soft; })();   // as play() does it, but notes that sound alike share their way out, or working it out ahead takes five times as long
+    for(const n of S.notes){ const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = note(ctx, n.m); v.gain.value = n.v; s.connect(v).connect(way(Math.round((900+n.v*9000)/200)*200, Math.round(Math.max(-.45, Math.min(.45, (n.m-62)/50))*10)/10)); s.start(n.t); }
+    for(const d of S.drums) strike(ctx, main, drum(ctx), d.t, d.v); }
+  return { sync, PARTS, perform, string:note, playing:()=>!!live, mood:()=>live ? live.mood : '', awake:()=>!!audio && audio.state==='running', room, phrase, battle, moodTo, bars:SONG.length, seek:n=>{ bar = n; } };
 })();
