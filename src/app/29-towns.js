@@ -28,4 +28,4 @@ const townStep = (id, l) => l<TOWN_STEP.length ? TOWN_STEP[l] : TOWNS[id].top, t
 function buildTown(id){
   if(!canBuildTown(id)) return false; const l = townLv(id), S = TOWNS[id], gate = l+1===TOWN.gate && unfound();
   mutate(()=>{ state.towns.built.push({ place:id, l:l+1, k:todayKey(), c:TOWN.cost[l] }); if(gate) state.trail.owed['town-'+id] = R.today; });
-  showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${Camp.view(id, 268, 20).toDataURL()}">`, what:townStep(id, l), more:[`${S.who[l][1]} moves in.`, ...(gate ? ['You can choose a new place on the map.'] : []), ...(townDone(id) ? [`New title: ${townTitle(id)}`] : [])] }); return true; }
+  showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${townView(id, 180, 81, 252, 20).toDataURL()}">`, what:townStep(id, l), more:[`${S.who[l][1]} moves in.`, ...(gate ? ['You can choose a new place on the map.'] : []), ...(townDone(id) ? [`New title: ${townTitle(id)}`] : [])] }); return true; }

@@ -1,6 +1,6 @@
 /* ============ Towns ============ */
 .townof{color:var(--gold)}
-.townpic{flex:none;line-height:0;border:1px solid var(--gold);background:#141a2c;aspect-ratio:292/132;overflow:hidden}
+.townpic{flex:none;line-height:0;border:1px solid var(--gold);background:#141a2c;aspect-ratio:180/81;overflow:hidden}
 .townpic canvas,.towns9 canvas{display:block;width:100%;image-rendering:pixelated}
 .townnext{padding-inline:0}.townnext svg,.townfolk svg{display:block;flex:none}
 .camprow.townnext{grid-template-columns:48px minmax(0,1fr) auto}
@@ -9,7 +9,7 @@
 .towns9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .towns9>*{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;padding:0 0 8px;border:1px solid var(--line-hi);background:var(--inset);overflow:hidden}
 .towns9 [aria-pressed=true]{border-color:var(--gold)}
-.towns9 i[data-pic]{display:block;width:100%;aspect-ratio:128/132;background:#141a2c;overflow:hidden}
+.towns9 i[data-pic]{display:block;width:100%;aspect-ratio:96/78;background:#141a2c;overflow:hidden}
 .towns9 b{font-size:13px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .towns9 .lvpips{gap:3px}.towns9 .lvpips i{width:12px}
-.townwin{display:block;width:100%;max-width:320px;margin:0 auto;border:1px solid var(--gold);image-rendering:pixelated}
+.townwin{display:block;width:min(340px,86vw);border:2px solid var(--gold);image-rendering:pixelated}

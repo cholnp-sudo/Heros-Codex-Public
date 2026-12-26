@@ -2,17 +2,19 @@
 // Opened from the Camp screen, from the map and by a tap on the houses behind the camp. Its pictures are painted one after the other, so the screen itself opens at once.
 let townAt = '', townShots = {};
 const townPips = id => { const l = townLv(id); return `<span class="lvpips" role="img" aria-label="Step ${l} of ${TOWN.cost.length}">${TOWN.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>`; };
-function townShot(id, w){ const now = new Date(), key = [id, townLv(id), w, now.getHours(), now.getMonth()].join(); if(Object.keys(townShots).length>30) townShots = {}; return townShots[key] = townShots[key] || Camp.view(id, w); }
+// The town up close: the middle of a picture of its place, w by h art pixels. from: how wide that picture is.
+function townView(id, w, h, from, hour){ const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(Camp.view(id, from, hour), Math.round(w/2-from*.51), h-103); return c; }
+function townShot(id, w){ const now = new Date(), key = [id, townLv(id), w, now.getHours(), now.getMonth()].join(); if(Object.keys(townShots).length>30) townShots = {}; return townShots[key] = townShots[key] || (w>100 ? townView(id, w, 81, 252) : townView(id, w, 78, 186)); }
 function townSheet(id){
   const T = state.trail; if(!townsOpen()) return; townAt = id && T.found[id] ? id : T.found[townAt] ? townAt : T.at;
   const at = townAt, S = TOWNS[at], l = townLv(at), c = townBill(at), who = S.who[l], ok = canBuildTown(at), n = Math.max(0, embers()), gate = l+1===TOWN.gate && unfound(), row = ([sprite,name,say]) => `<li>${sprSVG(sprite,{ width:48 })}<span><b>${name}</b><small>${say}</small></span></li>`;
   openSheet(`<div class="label townof">${stopById(at).name}</div><h2>${S.name}</h2>
-    <div class="townpic" data-pic="${at}" data-w="292"></div>
+    <div class="townpic" data-pic="${at}" data-w="180"></div>
     <div class="emberhead townpurse"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
     ${c ? `<div class="camprow own townnext"><span>${sprSVG(who[0],{ width:48 })}</span><div class="cm"><b>${townStep(at,l)}</b>${townPips(at)}<p>${who[1]} moves in.${gate ? ' It lets you choose a new place on the map.' : ''}</p>${ok ? '' : bar('town-'+at, n/c*100, 'goldfill')}</div>
       <button class="btn ${ok?'primary':''}" id="f-build" ${ok?'':'disabled'} aria-label="Build ${esc(townStep(at,l))} for ${c} embers"><span>Build</span><small><i class="ember"></i>${fmt(c)}</small></button></div>` : ''}
     ${l ? `<div class="field"><span class="label">Who lives here</span><ul class="townfolk">${S.who.slice(0,l).reverse().map(row).join('')}</ul></div>` : '<p class="hint" style="margin:0;text-align:center">Nobody lives here yet.</p>'}
-    <div class="field"><span class="label">Your towns</span><div class="towns9">${foundStops().map(p=>`<button type="button" data-town="${p.id}" aria-pressed="${p.id===at}"><i data-pic="${p.id}" data-w="128"></i><b>${TOWNS[p.id].name}</b>${townPips(p.id)}</button>`).join('')}</div>${unfound() ? `<p class="hint" style="margin:0">${many(STOPS.length-foundStops().length,'place')} still to be found.</p>` : ''}</div>
+    <div class="field"><span class="label">Your towns</span><div class="towns9">${foundStops().map(p=>`<button type="button" data-town="${p.id}" aria-pressed="${p.id===at}"><i data-pic="${p.id}" data-w="96"></i><b>${TOWNS[p.id].name}</b>${townPips(p.id)}</button>`).join('')}</div>${unfound() ? `<p class="hint" style="margin:0">${many(STOPS.length-foundStops().length,'place')} still to be found.</p>` : ''}</div>
     ${how('Every place you have found has room for a town. You can build there wherever the camp is.', 'The third step is a gate. It lets you choose a new place on the map, once for each town.', 'A finished town brings a title.')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     const q = x => root.querySelector(x), slots = [...root.querySelectorAll('[data-pic]')], next = ()=>{ const x = root.isConnected && slots.shift(); if(!x) return; x.append(townShot(x.dataset.pic, +x.dataset.w)); if(slots.length) setTimeout(next, 30); }; setTimeout(next, 0);
