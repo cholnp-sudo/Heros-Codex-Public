@@ -109,7 +109,7 @@ function viewToday(){
   ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, supplies and loyalty, but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${sidesHTML(sides, k, d) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
-  ${sidesDone.length ? `<details class="sidedone"><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
+  ${sidesDone.length ? `<details class="sidedone" data-g="side-done" ${openGroups.has('side-done')?'open':''}><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
     <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}`;
 }
 // Weekly quests, ready to tick. One that has reached its number for the week folds away, but never on the day you tick it.
