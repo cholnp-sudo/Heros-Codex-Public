@@ -76,7 +76,7 @@ let newsWaits = false;
 function sitNews(){ if(!newsWaits) return; newsWaits = false; const f = ()=>{ if($('#sheet')) return; roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }; if(celebOpen) afterCeleb.push(f); else f(); }
 
 /* ---- The screen ---- */
-let sitEl = null, sitTimer = 0, sitLock = null, sitOver = false, calmAt = 0, wokeUp = 0;
+let sitEl = null, sitTimer = 0, sitLock = null, sitOver = false, calmAt = 0, wokeUp = -1e9;
 // Shows the screen while someone sits and takes it away otherwise. Called whenever the save or the page may have changed.
 function sitSync(){ if(!opened || sitting()===!!sitEl) return; if(sitEl) closeSit(); else openSit(); }
 async function stayAwake(){ if(!sitEl || sitOver || sitLock || !navigator.wakeLock || document.visibilityState!=='visible') return; try{ const L = await navigator.wakeLock.request('screen'); if(!sitEl || sitOver || sitLock) return L.release(); sitLock = L; L.addEventListener('release', ()=>{ if(sitLock===L) sitLock = null; }); }catch(e){} }   // the phone lets go of it by itself when the app is left
