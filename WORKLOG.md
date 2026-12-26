@@ -16,7 +16,7 @@ For whoever carries on, also after running out of tokens. Times are UTC. Delete 
 3. Pictures for the owner, then ask whether it may go online.
 
 ## After that
-The other three ideas, in this order: companions on your table, sit by the fire, your month as a short film. Drafts are in `prototypes/table-film-and-fire.patch`.
+The other three ideas, in this order: sit by the fire, your month as a short film, companions on your table (order chosen by the owner). Drafts are in `prototypes/table-film-and-fire.patch`.
 
 ## Log
 - 12:33 Version `2026.12.26-1227` merged: 371 of 371 tests, 16 of 16 update cases.
@@ -34,3 +34,4 @@ The other three ideas, in this order: companions on your table, sit by the fire,
 - 18:25 Carried on: the three copies joined (`8f90760`), 24 of 24 town tests pass, whole suite and two fresh reviewers running.
 - 18:36 Last check joined: snow on trees is dark at night, two small mends. The first suite run gave no result (computer too busy), so it runs again in smaller parts on the final version.
 - 18:39 Final version `2026.12.26-1832`: 398 of 398 tests, 16 of 16 update cases. Waiting for the owner's yes.
+- 18:41 The owner said yes to the towns, with one change: Smeltwick is now Ironkettle.

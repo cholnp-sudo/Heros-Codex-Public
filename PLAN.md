@@ -6,8 +6,8 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Built, not live yet: towns
-The fourth of the seven ideas. The owner hasn't seen it yet, so it waits on the work branch.
+## Live since 2026-12-26: towns
+The fourth of the seven ideas. The owner saw the pictures and said yes. No two town names may sound alike (owner's choice).
 - **Embers build a town in each of the nine places.** Five steps each: the first house, neighbors, a gate, lamps in every street, and one thing nobody else has, such as a harbor or a carousel. The town stands at the foot of the hills behind the camp and lights up after dark. Small houses show it on the map.
 - **Someone moves in with every step.** 45 people, each with one dry line, drawn as companions.
 - **It begins once every building of the camp stands**, so the first weeks stay as simple as they are. After that it can be reached from the Camp screen, the map and the houses themselves. You can build in any place you have found, wherever the camp is.
@@ -184,10 +184,10 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **The other three of the seven ideas**, in this order unless the owner says otherwise. Rough versions of all three ran in December 2026.
-   - **Companions on your table:** they stand in your room through the iPhone's camera.
+1. **The other three of the seven ideas**, in this order (owner's choice, 2026-12-26: the figures on your table come last). Rough versions of all three ran in December 2026.
    - **Sit by the fire:** the camp fills the screen during a quest that takes time, and stars light up as the minutes pass.
    - **Your month as a short film**, with a tune of its own.
+   - **Companions on your table:** they stand in your room through the iPhone's camera.
 2. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
    - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
    - Workouts: others disagree on whether Shortcuts can list them, so try it on the phone. If not, exercise minutes by day, which the watch notes, or the free Actions app (Find Workout).
