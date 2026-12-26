@@ -15,12 +15,12 @@ function cleanHero(H){ const C = HERO.CHOICES, ids = k => C[k].map(x=>x[0]);
 const heroGear = () => Object.fromEntries(GEAR.map(g=>[g.id, gearLv(g.id)])), heroNow = (pose, bare) => HERO.model(state.hero, bare ? {} : heroGear(), pose);
 
 /* ---- Pictures ---- */
-// Finding out which part of your hero each pixel shows is the slow step. It is kept for every shape, so a new color, which moves no pixel, costs next to nothing. cut: only this piece of the picture (x, y, width, height), in a quarter of the time for a head.
+// Finding out which part of your hero each pixel shows is the slow step. It is kept for every shape, so a new color, which moves no pixel, costs next to nothing. cut: only this piece of the picture (x, y, width, height), in a quarter of the time for a head, and without the tip of the wooden sword beside it.
 const heroShapes = new Map(), HERO_KEEP = 90, heroShape = (L, G, pose, i, cut) => [L.hair,L.beard,L.extra,L.build,L.outfit,L.helm,Object.values(G),pose,i,cut||''].join('|');
 function heroTrace(L, G, pose, i, cut){
   const key = heroShape(L, G, pose, i, cut); let F = heroShapes.get(key); if(F) heroShapes.delete(key);
   else { const M = MODELS[HERO.model(L, G, pose)], N = HERO.N, u = 100*M.fit/N, at = (v, o) => v*u+o-o*M.fit; let f = M.f;
-    if(cut){ const [x,y,w,h] = cut, B = [at(x,50),at(y,96),at(x+w,50),at(y+h,96)]; f = t => { const D = M.f(t); return { ...D, parts:D.parts.filter(p=>p.box[0]<B[2] && p.box[2]>B[0] && p.box[1]<B[3] && p.box[3]>B[1]).map(p=>({ ...p, box:p.box.map((v,k)=>k<2 ? Math.max(v,B[k]) : Math.min(v,B[k])) })) }; }; }
+    if(cut){ const [x,y,w,h] = cut, B = [at(x,50),at(y,96),at(x+w,50),at(y+h,96)]; f = t => { const D = M.f(t); return { ...D, parts:D.parts.filter(p=>(h>30 || p.tag!=='wood') && p.box[0]<B[2] && p.box[2]>B[0] && p.box[1]<B[3] && p.box[3]>B[1]).map(p=>({ ...p, box:p.box.map((v,k)=>k<2 ? Math.max(v,B[k]) : Math.min(v,B[k])) })) }; }; }
     MODELS.hero_trace = { ...M, f }; const { out, open, shut } = modelFrame('hero_trace', i); F = { out, open, shut }; delete MODELS.hero_trace; delete modFrameMemo['hero_trace|'+N+'|'+i]; }   // the store of the camp and the fights stays theirs
   heroShapes.set(key, F); if(heroShapes.size>HERO_KEEP) heroShapes.delete(heroShapes.keys().next().value); return F; }
 // Its pixels in their colors, with the eyes open or shut: [x, y, color].
@@ -55,12 +55,12 @@ function heroPicture(box, z, { bare=()=>false, strikes=false }={}){
   return { show, tap(hop){ const t = performance.now(); if(STILL.matches || act==='swing' || act && t-at<HOP*.6) return; act = !hop && strikes && Array.from({ length:MOD_FRAMES }, (_,i)=>has('swing', i)).every(Boolean) ? 'swing' : 'hop'; at = t; start(); } }; }
 
 /* ---- The creator ---- */
-// One part at a time. A choice is shown as a small picture of your own hero (pics) or as a color (dots). A name stands above a group only where the part has more than one kind.
+// One part at a time. A choice is shown as a small picture of your own hero (pics) or as a color (dots). A name stands above a group only where it isn't plain what it changes.
 const LOOK_PARTS = [
-  { id:'hair', name:'Hair', groups:[['pics','hair'],['dots','tint','Color']] },
+  { id:'hair', name:'Hair', groups:[['pics','hair'],['dots','tint']] },
   { id:'face', name:'Face', groups:[['dots','skin','Skin'],['dots','eyes','Eyes'],['pics','beard','Beard'],['pics','extra','Extras']] },
   { id:'body', name:'Body', groups:[['pics','build']] },
-  { id:'clothes', name:'Clothes', groups:[['pics','outfit'],['dots','cloth','Color']] } ];
+  { id:'clothes', name:'Clothes', groups:[['pics','outfit'],['dots','cloth']] } ];
 const FIGURE = [12,9,42,55], lookCut = k => k==='build' || k==='outfit' ? FIGURE : [...HERO.HEAD, HERO.HEAD[2]], lookWith = (k, v) => ({ ...state.hero, helm:false, [k]:k==='extra' ? [v] : v });
 // A color in words, for screen readers.
 function colorWord([r,g,b]){
@@ -74,7 +74,7 @@ function creator(root, { pet, keep }){
   const you = heroPicture(q('#f-lookyou'), 4, { bare:()=>part.id==='hair' || part.id==='face', strikes:true }); q('#f-lookyou').onclick = ()=>you.tap();
   const box = q('#f-lookpet'); if(pet){ box.hidden = false; const live = petPortrait(box, pet, true, 4); box.onclick = ()=>live.react(); }
   const picks = (k, name) => `<div class="mkpics ${k}" role="group" aria-label="${name||part.name}">${C[k].map(([id,n])=>`<button type="button" data-look="${k}" data-v="${id}"><canvas aria-hidden="true"></canvas><span>${n}</span></button>`).join('')}</div>`;
-  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots" role="group" aria-label="${part.name}: ${name.toLowerCase()}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
+  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
   const mark = () => { const H = state.hero; all('[data-look]').forEach(b=>{ const k = b.dataset.look, v = b.dataset.v; b.setAttribute('aria-pressed', k==='extra' ? H.extra.includes(v) : String(H[k])===v); }); };
   // The small pictures, one after another. One that already shows the right thing is left alone.
   const pics = () => { const mine = ++turn; all('.mkpics button').forEach(b=>later(()=>{ if(mine!==turn || !b.isConnected) return; const k = b.dataset.look, L = lookWith(k, b.dataset.v), cut = lookCut(k), cv = b.firstChild, is = HERO.model(L, {}); if(cv.dataset.is===is) return; heroCanvas(heroDots(L, {}, 'idle', 0, false, cut), cut, cv); cv.dataset.is = is; }, true)); };
