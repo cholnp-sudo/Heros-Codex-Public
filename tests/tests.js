@@ -841,6 +841,10 @@ test('Broken notes about the past in a backup are left out, and never stop the a
 test('A tall companion hides no decoration behind it, and the fox stands beside the lantern', async () => { const { H } = await app(sample()), at = (id, W) => H.decoSpots([H.FINDS.find(f=>f.id===id)], W)[0], down = y => Math.round(94+(y-80)*62/52), shapes = [...new Set(H.petDefs().map(p=>p.sprite))].map(n=>[n, H.modelFrame(n, 0)]);
   for(const W of [215, 256, 267, 304]){ ok(at('statue', W).x-at('lantern', W).x>=8, 'the fox sits on the lantern at '+W);
     for(const f of H.MORE_FINDS.filter(f=>f.at[0]===.285)){ const { x, y } = at(f.id, W), dots = H.ITEMS(f).px.map(([a,b])=>[x+a, down(y)+b]); for(const [n,F] of shapes){ const pet = new Set(F.out.map(([a,b])=>(b-F.maxY+150)*W+a-24+Math.round(W*.255))), hid = dots.filter(([a,b])=>pet.has(b*W+a)).length/dots.length; ok(hid<.08, `${f.id} is hidden by ${n} at ${W}: ${Math.round(hid*100)}%`); } } } });
+test('Your head stays inside its ring without a piece of the sword, and a name keeps its line beside the feather', async () => {
+  for(const [width, name] of [[375,'Christopher'],[390,'Sample Hero'],[440,'Sample Hero']]){ const s = sample(); s.met = 1; s.profile.name = name; const a = await app(s, { width }), box = q => a.q(q).getBoundingClientRect(); eq(a.w.getComputedStyle(a.q('.topbar .portrait>div')).overflow, 'hidden', 'shoulders over the ring');
+    await a.tab('hero'); const h = a.q('.heroname h1'), pen = box('.heroring>.pxi'); ok(box('.heroname h1').height < parseFloat(a.w.getComputedStyle(h).lineHeight)*1.5, `${name} breaks at ${width}`); ok(pen.width>15 && pen.right<=box('.heroname').left, 'the feather lies on the name'); eq(a.errors, []); }
+  const s = sample(); s.met = 1; ok(s.gear.made.some(x=>x.id==='bramble'), 'the sample has no sword'); const armed = (await app(s)).q('.topbar .herohead').innerHTML; s.gear.made = []; eq((await app(s)).q('.topbar .herohead').innerHTML, armed, 'a piece of the sword'); });
 
 (async () => {
   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
