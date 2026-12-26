@@ -21,3 +21,5 @@ The other three ideas, in this order: companions on your table, sit by the fire,
 ## Log
 - 12:33 Version `2026.12.26-1227` merged: 371 of 371 tests, 16 of 16 update cases.
 - 12:36 Branch started anew from `main`, towns brought in as one commit.
+- 12:45 Work so far saved:
+  - t-looks: 1 saves, last "Towns: every house has a dark line around it like the camp, and the gate is built like the town it belongs to", 25 lines new
