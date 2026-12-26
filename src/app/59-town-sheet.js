@@ -7,7 +7,7 @@ function townView(id, w, h, from, hour){ const c = document.createElement('canva
 function townShot(id, w){ const now = new Date(), key = [id, townLv(id), w, now.getHours(), now.getMonth()].join(); if(Object.keys(townShots).length>30) townShots = {}; return townShots[key] = townShots[key] || (w>100 ? townView(id, w, 81, 252) : townView(id, w, 78, 186)); }
 function townSheet(id){
   const T = state.trail; if(!townsOpen()) return; townAt = id && T.found[id] ? id : T.found[townAt] ? townAt : T.at;
-  const at = townAt, S = TOWNS[at], l = townLv(at), c = townBill(at), who = S.who[l], ok = canBuildTown(at), n = Math.max(0, embers()), gate = l+1===TOWN.gate && unfound(), row = ([sprite,name,say]) => `<li>${sprSVG(sprite,{ width:48 })}<span><b>${name}</b><small>${say}</small></span></li>`;
+  const at = townAt, S = TOWNS[at], l = townLv(at), c = townBill(at), who = S.who[l], ok = canBuildTown(at), n = Math.max(0, embers()), gate = gateNext(at), row = ([sprite,name,say]) => `<li>${sprSVG(sprite,{ width:48 })}<span><b>${name}</b><small>${say}</small></span></li>`;
   openSheet(`<div class="label townof">${stopById(at).name}</div><h2>${S.name}</h2>
     <div class="townpic" data-pic="${at}" data-w="180"></div>
     <div class="emberhead townpurse"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
@@ -19,7 +19,7 @@ function townSheet(id){
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     const q = x => root.querySelector(x), slots = [...root.querySelectorAll('[data-pic]')], next = ()=>{ const x = root.isConnected && slots.shift(); if(!x) return; x.append(townShot(x.dataset.pic, +x.dataset.w)); if(slots.length) setTimeout(next, 30); }; setTimeout(next, 0);
     q('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-town]').forEach(x=>x.onclick = ()=>{ sfx('tap'); townSheet(x.dataset.town); });
-    const b = q('#f-build'); if(b) b.onclick = ()=>{ if(c>=TOWN.sure && !b.dataset.sure){ b.dataset.sure = 1; b.firstChild.textContent = 'Confirm'; return; } if(buildTown(at)) townSheet(at); }; }, { same:'town' }); }   // the dear ones take weeks of embers, so they ask once more
+    const b = q('#f-build'); if(b) b.onclick = ()=>{ if(c>=TOWN.sure && !(performance.now()-b.dataset.sure > 400)){ b.dataset.sure = b.dataset.sure || performance.now(); b.firstChild.textContent = 'Confirm'; return; } if(buildTown(at)) townSheet(at); }; }, { same:'town' }); }   // the dear ones take weeks of embers, so they ask once more, and a quick double tap is not a yes
 // The way there from the Camp screen.
 function townRow(){
   if(!townsOpen()) return ''; const id = state.trail.at, l = townLv(id), c = townBill(id), step = c && townStep(id,l);
