@@ -80,7 +80,7 @@ const HERO = (()=>{
 
     // An arm bends in the elbow: both halves keep their length. side: which way the elbow points, and how far: less than 1 is an elbow that points at you.
     const bendAt = (a, c, len, side) => { const x = c[0]-a[0], y = c[1]-a[1], d = hypot(x,y)||1, h = sqrt(max(0,len*len-d*d/4)); return [(a[0]+c[0])/2-y/d*h*side, (a[1]+c[1])/2+x/d*h*side]; };
-    // Each outfit has its own sleeve: short with linen under it, rolled up, wide to the wrist, or a puffed shoulder and a bare arm.
+    // Each outfit has its own sleeve: short, rolled up, wide to the wrist, or a puffed shoulder and a bare arm. up: shoulder and upper arm stay under long hair, only the forearm comes in front of everything.
     const arm = (S, e, h, z) => { const s = [S[0],S[1]+(BA>1 ? 1.6 : .2)], up = min(z,18), mid = (p,q,t) => [lerp(p[0],q[0],t),lerp(p[1],q[1],t)], cross = (p,q,t,r,k,m,Z) => { const n = hypot(q[0]-p[0],q[1]-p[1])||1, u = [-(q[1]-p[1])/n*r,(q[0]-p[0])/n*r], c = mid(p,q,t); T([[c[0]+u[0],c[1]+u[1]],[c[0]-u[0],c[1]-u[1]]],k,k,m,{ z:Z }); };
       if(robe){ const end = ga ? .3 : .62; T([e,mid(e,h,.5),h],3*BA,2.8*BA,'l',{ z }); E(s[0],s[1],up+3,5.4*BA,5,5.4,'a'); T([s,e,mid(e,h,end)],4.9*BA,6.2*BA,'a',{ z:z+1 }); cross(e,h,end,(ga||z<9 ? 5.4 : 4)*BA,1.3,'q',z+6); }
       else { T([s,mid(s,e,.5),e],(vest ? 4.5 : 3.7)*BA,(vest ? 4 : 3.4)*BA,vest ? 's' : 'l',{ z:up }); T([e,mid(e,h,.5),h],3.2*BA,2.8*BA,'l',{ z:z+1 });
