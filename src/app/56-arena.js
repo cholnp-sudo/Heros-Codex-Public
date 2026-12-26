@@ -28,10 +28,10 @@ const Arena = (()=>{
       x += (grow==='pine' ? 5 : 7)+Math.floor(rnd()*6); }
     b.restore(); Scenery.ground(b, W, H, HOR, ground, kind, c=>c, dark);
   }
-  // Where everyone stands (the middle of the feet). The boss has the right side, and what is left of it is for four: your hero in front and nearest to it, your leader beside you, and the two others behind, each in a gap, so nobody seems to stand on somebody's head.
+  // Where everyone stands (the middle of the feet). The boss has the right side, and what is left of it is for four: your hero in front and nearest to it, your leader beside you, and the two others in a row behind. Even over the tallest helm you see more than their heads.
   // 73 pixels are just enough for that (a phone 375 wide). spare() is what a wider screen adds, or what an old one lacks.
   const bossAt = () => [W-Math.round(Math.min(52, W*.29)), 120], bossSize = () => W<165 ? 80 : 96, spare = () => bossAt()[0]-bossSize()/2-73;
-  const place = (x, y, more, less) => { const f = spare(); return [Math.max(PN/2, x+Math.round(f*(f>0 ? more : less))), y]; }, youAt = () => place(58, 128, .7, 1), spots = () => [place(23, 126, .4, .3), place(43, 99, .6, .75), place(PN/2, 84, .25, 0)];
+  const place = (x, y, more, less) => { const f = spare(); return [Math.max(PN/2, x+Math.round(f*(f>0 ? more : less))), y]; }, youAt = () => place(61, 128, .6, 1), spots = () => [place(21, 126, .4, .2), place(47, 80, .35, .1), place(PN/2, 85, .2, 0)];
   const hitAt = () => { const to = bossAt(); return [to[0]+boss.hit[0], to[1]-boss.hit[1]]; };
   const layer = (n, px) => pixelCanvas(px, n, 1), TURN = Math.PI*2;
   let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };   // at most one new frame for each picture, as in the camp
@@ -187,7 +187,7 @@ const Arena = (()=>{
       if(own && q>=.18) shots.push(()=>drawThrow(dot, p.throws, startOf(p, [at[0], y0], o), T, (q-.18)/(HIT-.18), to[1])); else if(mine) shots.push(()=>effect(act.kind, q, [at[0]+9, at[1]-22], [feet[0], y0-(o.y||0)], T, M)); });
     { const at = youAt(), mine = q>=0 && act.who<0, big = mine && act.crit, gap = Math.max(8, T[0]-20-at[0]), o = mine ? leapPose(q, gap, big) : brace ? { grow:-4*brace, lean:-3*brace } : moving && dead ? reactPose('hop', (s*1000)%2600/MOVE_MS.hop, .7) : {}, m = mine ? you.swing : you.idle, i = mine ? key && act.hit ? Math.floor(cutAt(q)) : cutAt(q) : ready(m, moving ? Math.floor(t/2800*MOD_FRAMES)%MOD_FRAMES : 0), F = youFrame(m, i), y0 = at[1]-Math.round(3*Math.max(0,Math.min(1,(o.x||0)/gap))), x = at[0]-HERO.N/2-1, y = y0-you.maxY-2, X = at[0]+(o.x||0);
       all.push({ who:-1, z:mine ? 999 : y0, x:x+Math.round(o.x||0), y:y-Math.round(o.y||0), img:F.open, ground(){ shadow(X, y0, 13); oval(X, y0, Math.max(7, 13-Math.max(0,o.y||0)*.2)); if(mine) for(const [a,X0] of [[.46,X],[.95,at[0]]]){ const v = (q-a)/.13; if(v>0 && v<1) for(let k=0;k<6;k++){ const e = k%2 ? 1 : -1; dot(X0+e*(8+v*(5+k*2)), y0-hump(v)*(2+k%3), '#d8c8a8', 1-v, 2, 1); } } },
-        body(){ if(mine && q>.16 && q<.46) for(const k of big ? [3,2,1] : [2,1]) drawPose(g, F.open, x, y, you.maxY+1, { ...o, x:o.x-k*(big ? 8 : 6)*hump(part(q,.1,.46)), y:o.y-k*2, alpha:(big ? .5 : .34)-k*.1 });
+        body(){ if(mine && q>.16 && q<.46) for(const k of big ? [3,2,1] : [2,1]){ const was = leapPose(q-k*(big ? .035 : .028), gap, big); drawPose(g, F.open, x, y, you.maxY+1, { ...o, x:was.x, y:was.y, alpha:(big ? .5 : .34)-k*.1 }); }   // where he was a moment ago
           figure(m, F, i, moving && (s+.9)%4.7<.14, x, y, o, [X, y0-(o.y||0)], 24, mine, big && !act.hit); const cut = mine && cutAt(q)>4 && cutAt(q)<8 && arcOf(cutAt(q), big); if(cut) g.drawImage(cut, Math.round(x+o.x)-7, Math.round(y-o.y)-7); } });
       if(mine) shots.push(()=>effect('', q, null, null, T, M, act.crit)); }
     { const fi = ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0), F = bossFrame(fi), x = to[0]-boss.N/2-1, y = to[1]-boss.maxY-2, tired = R.boss.left<R.boss.hp*.3, o = !moving ? {} : dead ? { grow:-3+Math.round(Math.sin(s*1.2)*2) } : addPose(lunge ? blow : bossIdle(boss.move, s, tired), hurt ? hurtPose(d, hurtLen>700) : {});
