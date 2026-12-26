@@ -15,12 +15,12 @@ function cleanHero(H){ const C = HERO.CHOICES, ids = k => C[k].map(x=>x[0]);
 const heroGear = () => Object.fromEntries(GEAR.map(g=>[g.id, gearLv(g.id)])), heroNow = (pose, bare) => HERO.model(state.hero, bare ? {} : heroGear(), pose);
 
 /* ---- Pictures ---- */
-// Finding out which part of your hero each pixel shows is the slow step. It is kept for every shape, so a new color, which moves no pixel, costs next to nothing. cut: only this piece of the picture (x, y, width, height), in a quarter of the time for a head, and without the tip of the wooden sword beside it.
+// Finding out which part of your hero each pixel shows is the slow step. It is kept for every shape, so a new color, which moves no pixel, costs next to nothing. cut: only this piece of the picture (x, y, width, height), in a quarter of the time for a head.
 const heroShapes = new Map(), HERO_KEEP = 90, heroShape = (L, G, pose, i, cut) => [L.hair,L.beard,L.extra,L.build,L.outfit,L.helm,Object.values(G),pose,i,cut||''].join('|');
 function heroTrace(L, G, pose, i, cut){
   const key = heroShape(L, G, pose, i, cut); let F = heroShapes.get(key); if(F) heroShapes.delete(key);
   else { const M = MODELS[HERO.model(L, G, pose)], N = HERO.N, u = 100*M.fit/N, at = (v, o) => v*u+o-o*M.fit; let f = M.f;
-    if(cut){ const [x,y,w,h] = cut, B = [at(x,50),at(y,96),at(x+w,50),at(y+h,96)]; f = t => { const D = M.f(t); return { ...D, parts:D.parts.filter(p=>(h>30 || p.tag!=='wood') && p.box[0]<B[2] && p.box[2]>B[0] && p.box[1]<B[3] && p.box[3]>B[1]).map(p=>({ ...p, box:p.box.map((v,k)=>k<2 ? Math.max(v,B[k]) : Math.min(v,B[k])) })) }; }; }
+    if(cut){ const [x,y,w,h] = cut, B = [at(x,50),at(y,96),at(x+w,50),at(y+h,96)]; f = t => { const D = M.f(t); return { ...D, parts:D.parts.filter(p=>p.box[0]<B[2] && p.box[2]>B[0] && p.box[1]<B[3] && p.box[3]>B[1]).map(p=>({ ...p, box:p.box.map((v,k)=>k<2 ? Math.max(v,B[k]) : Math.min(v,B[k])) })) }; }; }
     MODELS.hero_trace = { ...M, f }; const { out, open, shut } = modelFrame('hero_trace', i); F = { out, open, shut }; delete MODELS.hero_trace; delete modFrameMemo['hero_trace|'+N+'|'+i]; }   // the store of the camp and the fights stays theirs
   heroShapes.set(key, F); if(heroShapes.size>HERO_KEEP) heroShapes.delete(heroShapes.keys().next().value); return F; }
 // Its pixels in their colors, with the eyes open or shut: [x, y, color].
@@ -29,11 +29,11 @@ function heroDots(L, G, pose, i, shut, cut){
   (shut ? F.shut : F.open).forEach(([x,y],k)=>eyes[y*99+x] = cols[k]); return F.out.map(([x,y,m,t])=>[x,y,eyes[y*99+x]||ink(m,t)]); }
 function heroCanvas(px, [x0,y0,w,h], cv=document.createElement('canvas')){
   cv.width = w; cv.height = h; const g = cv.getContext('2d'); for(let i=0;i<px.length;){ const [x,y,c] = px[i]; let j = i+1; while(j<px.length && px[j][1]===y && px[j][0]===x+j-i && px[j][2]===c) j++; g.fillStyle = c; g.fillRect(x-x0, y-y0, j-i, 1); i = j; } return cv; }
-// Its head alone, for the ring at the top of the Quests page and the Hero tab. The page is drawn again with every tap, so the last few are kept.
+// Its head alone, for the ring at the top of the Quests page and the Hero tab. At rest its sword points down and stays out of the picture. The page is drawn again with every tap, so the last few are kept.
 const headMemo = new Map();
-function heroHead(L, G={}){ G = { ...G, bramble:0 };   // a sword would only show as a strip at the edge
+function heroHead(L, G={}){
   const key = HERO.model(L, G); if(headMemo.has(key)) return headMemo.get(key); const [x0,y0,n] = G.king && L.helm!==false && HERO.HEADHELM || HERO.HEAD, cut = [x0,y0,n,n];
-  const pic = `<svg class="herohead" viewBox="${x0} ${y0} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(heroDots(L, G, 'idle', 0, false, cut).filter(([x,y])=>x>=x0&&x<x0+n&&y>=y0&&y<y0+n))}</svg>`;
+  const pic = `<svg class="herohead" viewBox="${x0} ${y0} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(heroDots(L, G, 'rest', 0, false, cut).filter(([x,y])=>x>=x0&&x<x0+n&&y>=y0&&y<y0+n))}</svg>`;
   headMemo.set(key, pic); if(headMemo.size>6) headMemo.delete(headMemo.keys().next().value); return pic; }
 // Small pieces of drawing, one after another between the frames, so a tap never waits for more than one of them. first: before the others.
 const easel = { first:[], rest:[], on:false };
@@ -74,10 +74,12 @@ function creator(root, { pet, keep }){
   const you = heroPicture(q('#f-lookyou'), 4, { bare:()=>part.id==='hair' || part.id==='face', strikes:true }); q('#f-lookyou').onclick = ()=>you.tap();
   const box = q('#f-lookpet'); if(pet){ box.hidden = false; const live = petPortrait(box, pet, true, 4); box.onclick = ()=>live.react(); }
   const picks = (k, name) => `<div class="mkpics ${k}" role="group" aria-label="${name||part.name}">${C[k].map(([id,n])=>`<button type="button" data-look="${k}" data-v="${id}"><canvas aria-hidden="true"></canvas><span>${n}</span></button>`).join('')}</div>`;
-  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
-  const mark = () => { const H = state.hero; all('[data-look]').forEach(b=>{ const k = b.dataset.look, v = b.dataset.v; b.setAttribute('aria-pressed', k==='extra' ? H.extra.includes(v) : String(H[k])===v); }); };
+  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots ${k}" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
+  // Hair colors only stay while they show: under a headscarf there may be nothing left to color.
+  const tintShows = () => { const cut = lookCut('hair'), [A,B] = [0,1].map(tint=>heroDots({ ...lookWith('tint', tint) }, {}, 'rest', 0, false, cut)); return A.some((p,i)=>p[2]!==B[i][2]); };
+  const mark = () => { const H = state.hero, tints = q('.mkdots.tint'); if(tints) tints.hidden = !tintShows(); all('[data-look]').forEach(b=>{ const k = b.dataset.look, v = b.dataset.v; b.setAttribute('aria-pressed', k==='extra' ? H.extra.includes(v) : String(H[k])===v); }); };
   // The small pictures, one after another. One that already shows the right thing is left alone.
-  const pics = () => { const mine = ++turn; all('.mkpics button').forEach(b=>later(()=>{ if(mine!==turn || !b.isConnected) return; const k = b.dataset.look, L = lookWith(k, b.dataset.v), cut = lookCut(k), cv = b.firstChild, is = HERO.model(L, {}); if(cv.dataset.is===is) return; heroCanvas(heroDots(L, {}, 'idle', 0, false, cut), cut, cv); cv.dataset.is = is; }, true)); };
+  const pics = () => { const mine = ++turn; all('.mkpics button').forEach(b=>later(()=>{ if(mine!==turn || !b.isConnected) return; const k = b.dataset.look, L = lookWith(k, b.dataset.v), cut = lookCut(k), cv = b.firstChild, is = HERO.model(L, {}); if(cv.dataset.is===is) return; heroCanvas(heroDots(L, {}, cut===FIGURE ? 'idle' : 'rest', 0, false, cut), cut, cv); cv.dataset.is = is; }, true)); };
   const changed = () => { mark(); you.show(); pics(); keep(); };
   const open = id => { part = LOOK_PARTS.find(p=>p.id===id); all('[data-lookpart]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lookpart===id));
     q('#f-lookpart').innerHTML = part.groups.map(([kind,k,name])=>`${name ? `<div class="label">${name}</div>` : ''}${kind==='pics' ? picks(k, name) : dots(k, name)}`).join('')+(id==='clothes' && helmed ? switchRow('f-lookhelm', state.hero.helm, 'Wear the helm', '') : '');
