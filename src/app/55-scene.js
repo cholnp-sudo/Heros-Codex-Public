@@ -323,7 +323,7 @@ const Camp = (()=>{
     const slot = $('#campslot'); if(!slot) return; if(cv.parentNode!==slot) slot.appendChild(cv);
     const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
     const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
-    paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
+    paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; if(id==='town') return land && { id, x:Math.round(W*.46), y:HOR-24 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
     seen = true; seenR = null; draw(performance.now()); morning(); start();
   }
   // light(): real light on or off, for the tests that compare the two. photo(): a still of the camp for the Decorate screen.
