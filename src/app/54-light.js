@@ -25,8 +25,9 @@ const Light = (()=>{
       P[(Y+1)*W+X+1] = (255<<24)|((b>255?255:b)<<16)|((g>255?255:g)<<8)|(r>255?255:r); }
   }
   function paint(B, i, L, a=0, over=[16,18,52]){ const key = keyOf(i, L, a); if(key!==B.key){ B.key = key; work(B, i, L, a, over); B.g.putImageData(B.img,0,0); } return B.cv; }
-  // The same, and the picture is kept: the campfire comes back to the same few strengths all the time.
-  function kept(B, i, L, a, over){ const M = B.kept = B.kept || new Map(), key = keyOf(i, L, a); let c = M.get(key); if(c) return c; if(M.size>=80) M.delete(M.keys().next().value); work(B, i, L, a, over); c = document.createElement('canvas'); c.width = c.height = B.W; c.getContext('2d').putImageData(B.img,0,0); M.set(key, c); return c; }
+  // The same, but the picture is kept, since the campfire comes back to the same few strengths all the time. kept() finds one again, keep() makes it.
+  const kept = (B, i, L, a) => B.kept && B.kept.get(keyOf(i, L, a));
+  function keep(B, i, L, a, over){ const M = B.kept = B.kept || new Map(), c = document.createElement('canvas'); if(M.size>=80) M.delete(M.keys().next().value); work(B, i, L, a, over); c.width = c.height = B.W; c.getContext('2d').putImageData(B.img,0,0); M.set(keyOf(i, L, a), c); return c; }
   // Things without a relief (the egg, a chest, a building) get a rounded one from their outline: the middle faces you, the sides turn away.
   function rounded(cv){ const w = cv.width, h = cv.height, D = cv.getContext('2d').getImageData(0,0,w,h), A = D.data, nx = new Float32Array(w*h), ny = new Float32Array(w*h);
     for(let y=0;y<h;y++){ let a = -1, b = -1; for(let x=0;x<w;x++) if(A[(y*w+x)*4+3]>120){ if(a<0) a = x; b = x; } for(let x=a;a>=0&&x<=b;x++) nx[y*w+x] = b>a ? ((x-a)/(b-a)*2-1)*.92 : 0; }
@@ -38,5 +39,5 @@ const Light = (()=>{
   // A pool of light on the ground, dithered, painted once for each size and colour.
   const pools = {}; function pool(g, x, y, r, c, a, flat=.36){ r = Math.max(8, Math.round(r/6)*6); const key = r+'|'+c+'|'+flat, h = Math.ceil(r*flat); let P = pools[key]; if(!P){ P = pools[key] = document.createElement('canvas'); P.width = r*2+4; P.height = h*2+4; const q = P.getContext('2d'); for(let j=-h;j<=h;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i/r,j/h))*5+DITH[(j&3)*4+(i&3)]*.7+.35); if(n>0){ q.fillStyle = `rgba(${c.join()},${n*.16})`; q.fillRect(i+r,j+h,1,1); } } }
     x = Math.round((x-r)/4)*4; y = Math.round((y-h)/4)*4; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0,Math.min(1,a)); g.drawImage(P, x, y); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { DITH, GAIN, body, paint, kept, round, rounded, pool, rgb };
+  return { DITH, GAIN, body, paint, kept, keep, round, rounded, pool, rgb };
 })();

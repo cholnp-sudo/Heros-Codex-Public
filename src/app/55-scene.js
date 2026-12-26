@@ -40,6 +40,8 @@ const Camp = (()=>{
   /* ---- Real light (54-light): the fire and the moon fall on whatever stands around them ---- */
   // owner: the line on which the thing at this pixel of the backdrop stands (0: open ground). turned: which way it faces. feet: what throws a shadow. oldPics: shown until the new ones are painted.
   const FIRELIGHT = [255,146,58], MOONLIGHT = [132,166,255], NIGHT = [14,17,54], NIGHTFALL = [30,36,80], TONE = Array.from({ length:9 }, (_,i)=>1.02*(i/8)**1.15); let owner = null, turned = null, feet = [], litPics = [], oldPics = [], litKey = '', fireLv = 1, flareAt = -1e9, moonAt = null, litMemo = {};
+  // Every picture of the camp makes at most one new thing, so none takes long. Without movement there is only one picture, so nothing waits.
+  let made = false; const busy = () => made && !STILL.matches;
   // It comes up softly at dusk: power() starts at nothing, and soft() is how far it has taken the place of the evening look (0 to 1).
   const lit = () => dark>.2 && R.camp.lit, soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
   function claim(B, x, y){
@@ -53,7 +55,7 @@ const Camp = (()=>{
       warm(A, a, v, x, y){ const s = Math.min(8, Math.floor(v*8+.5+D[(y&3)*4+(x&3)]*.44)); if(s<1) return; const G = TONE[s]/255; for(let j=0;j<3;j++) A[a+j] = Math.min(255, A[a+j]+Math.max(0,Math.min(255,(A[a+j]-NIGHTFALL[j]*n2)/(1-n2)/n1))*G*FIRELIGHT[j]); } }; }
   // The backdrop in firelight, in five strengths, each painted once: the flicker only picks one. The flame stands a little differently in each, so the shadows sway.
   function firelit(k){
-    if(litPics[k]) return litPics[k]; const was = litPics.find(Boolean) || oldPics.find(Boolean); if(made && was) return was; made = true; const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = bg.getContext('2d').getImageData(0,0,W,H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
+    if(litPics[k]) return litPics[k]; const was = litPics.find(Boolean) || oldPics.find(Boolean); if(busy() && was) return was; made = true; const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = bg.getContext('2d').getImageData(0,0,W,H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
     const all = feet.concat({ x:ax('you'), y:ay('you')-1, hw:10, h:44 }, pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
     // How much reaches the open ground, by distance, and which of it lies in a shadow: from the foot of each thing a wedge runs away from the fire, so only that is looked at.
     const up = (h+12)**2, reach = [], shadow = new Uint8Array(W*H); for(let d=16;d<W*W+(H*2.1)**2+32;d+=32) reach.push((up/(d+up))**.55*P/(1+d/R2));
@@ -66,7 +68,7 @@ const Camp = (()=>{
   // When the fire grows or something new throws a shadow, the pictures are painted again, one at a time.
   function freshLight(){ const key = [Math.round(ratio*20), campLv('fire'), !!pet, !!R.egg.hatched, chestN()].join('|'); if(key===litKey) return; litKey = key; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; }
   // The same light on what is drawn anew for every picture: the windmill, the shields, whatever you tap. One picture for each strength. foot: the line it stands on.
-  const once = (name, f, k=fireLv) => { const key = name+'|'+k; return litMemo[key] = litMemo[key] || f(); };
+  const once = (name, f, k=fireLv) => { const L = litMemo[name] = litMemo[name] || []; if(L[k]) return L[k]; const other = L.find(Boolean); if(busy() && other) return other; made = true; return L[k] = f(); };
   const litThing = (name, c, x0, y0, foot, k=fireLv) => !lit() ? c : once(name, ()=>{
     const w = c.width, h = c.height, out = document.createElement('canvas'), { A, nx } = c.round = c.round || Light.rounded(c), F = flame(k); out.width = w; out.height = h; const q = out.getContext('2d'), I = q.createImageData(w,h); I.data.set(A);
     for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++) if(A[i*4+3]>120) F.warm(I.data, i*4, F.side(x+x0, y+y0, nx[i], foot), x+x0, y+y0); q.putImageData(I,0,0); return out; }, k);
@@ -74,6 +76,8 @@ const Camp = (()=>{
   const roundLit = (name, c, x, y, near=6) => !lit() ? c : once(name, ()=>Light.round(c, [{ x:fireX(fireLv)-x, y:ay('fire')-fireH(fireLv)-y, z:near, r:44+40*ratio, c:FIRELIGHT, s:1.2*power()*SWELL[fireLv] }]));
   // The fire and the moon as seen by a creature whose picture starts at x0, y0.
   const lightsFor = (x0, y0, near, reach, s) => { const L = [{ x:fireX(fireLv)-x0, y:ay('fire')-fireH(fireLv)-y0, z:near, r:reach, c:FIRELIGHT, s:s*power()*SWELL[fireLv], cast:true }]; if(moonAt) L.push({ x:(moonAt[0]-x0)*4, y:(moonAt[1]-y0)*4, z:-130, r:1e6, c:MOONLIGHT, s:.95*dark*soft() }); return L; };
+  // A creature (m) in real light, in frame i. m.lately: the frame it shows, which is the one before until there is time for a new picture.
+  function inLight(m, i, L, a){ let c = Light.kept(m.lit, i, L, a); if(!c && !(busy() && m.last)){ c = Light.keep(m.lit, i, L, a, NIGHT); made = true; } if(c){ m.last = c; m.lately = i; } return m.last; }
   // Small movements don't move the light, so its pictures can be used again.
   const calm = v => Math.round((v||0)/4)*4;
   // How much night lies over a creature: by day as painted, in real light a little more, since the light brings its shape out.
@@ -143,8 +147,8 @@ const Camp = (()=>{
     stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
   }
 
-  // Working out a frame of movement takes a moment, so each picture makes at most one new one; until then the one before stays up. i: the frame it should be, m: who.
-  let made = false; const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };
+  // A new frame of movement waits for its turn too; until then the one before stays up. i: the frame it should be, m: who.
+  const ready = (m, i) => { if(!m.frames[m.was]) i = 0; else if(!m.frames[i]){ if(made) return m.was; made = true; } return m.was = i; };
   function loadPet(){
     const def = currentCompanion(), key = def ? [def.id, def.sprite, state.profile.starterColor||'', shines(def.id), Math.round(dark*20)].join('|') : '';
     if(key===petKey) return; petKey = key; pet = null; if(!def) return;
@@ -179,9 +183,9 @@ const Camp = (()=>{
   // The health tag floats just over its head.
   function placeTag(){ const el = $('#bosstag'); if(el) el.style.top = (boss && el.dataset.over ? Math.max(8, Math.round(bossTop()*Z)-el.dataset.over) : 8)+'px'; }
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, fi = ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0), F = bossStep(fi), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
-    const o = moving ? addPose(bossIdle(boss.move, s, R.boss.left<R.boss.hp*.3, true), tap, hurt ? hurtPose(dt, hitLen>520) : {}) : {}, put = img => drawPose(g, img, x, y, boss.maxY+1, o);
-    if(lit()){ const L = lightsFor(x+1+calm(o.x), y+1-calm(o.y), 40, 104+20*ratio, 1.6); if(hurt) L.push({ x:BN*.42, y:BN*.42, z:34, r:60, c:[255,226,176], s:(hitLen>520 ? 3.2 : 2.2)*Math.exp(-dt/130) }); put(Light[hurt ? 'paint' : 'kept'](boss.lit, fi, L, Math.round((.08+veil(.3,.16))*50)/50, NIGHT)); } else { put(F.base); put(F.shine); } if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130 && !lit()){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, fi = ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
+    const o = moving ? addPose(bossIdle(boss.move, s, R.boss.left<R.boss.hp*.3, true), tap, hurt ? hurtPose(dt, hitLen>520) : {}) : {}, put = img => drawPose(g, img, x, y, boss.maxY+1, o); let F = bossStep(fi);
+    if(lit()){ const L = lightsFor(x+1+calm(o.x), y+1-calm(o.y), 40, 104+20*ratio, 1.6); if(hurt) L.push({ x:BN*.42, y:BN*.42, z:34, r:60, c:[255,226,176], s:(hitLen>520 ? 3.2 : 2.2)*Math.exp(-dt/130) }); const a = Math.round((.08+veil(.3,.16))*50)/50; if(hurt) boss.lately = fi; put(hurt ? Light.paint(boss.lit, fi, L, a, NIGHT) : inLight(boss, fi, L, a)); F = bossStep(boss.lately); } else { put(F.base); put(F.shine); } if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130 && !lit()){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
   }
   // Decorations that move. Each step is painted the first time it is needed, and again when the light changes.
   function drawMovers(t, moving){
@@ -236,13 +240,13 @@ const Camp = (()=>{
       if(o.alpha!==0) oval(mid, ground, 16-Math.max(0,up)*.4, 2.2, '#000', .32);
       if(pet.glow) [18,13,8].forEach(r=>oval(mid, y1-up+half+1, r, r*.9, pet.glow, .1*(o.alpha==null ? 1 : o.alpha)));
       const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = asleep || o.shut || moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
-      const pi = ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0), P = petFrame(pi), put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()) put(Light.kept(pet.lit, pi, lightsFor(px0+1+calm(o.x), y1+1-calm(up), 15, 64+26*ratio, 1.8), veil(.34,.2), NIGHT)); else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
+      let pi = ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0), P = petFrame(pi); const put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()){ put(inLight(pet, pi, lightsFor(px0+1+calm(o.x), y1+1-calm(up), 15, 64+26*ratio, 1.8), veil(.34,.2))); P = petFrame(pet.lately); } else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
       const dab = (x,y,c,a=1,w=1,h=1) => { if(a<=0) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),w,h); g.globalAlpha = 1; }; if(q<1) reactBits(dab, mood, q, hopBig, px0+half, ground, ALLY_SHOT[allyKind(state.profile.pet||'')]); else if(asleep) drawZ(dab, px0+half+9, y1+8, moving ? s : 1);
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1+(o.x||0),y1+y+1-up,'#fff6b0',a); });
     }
     // you
-    { const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0), F = youFrame(yi), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
-      oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()) put(Light.kept(you.lit, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2), NIGHT)); else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
+    { const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
+      let F = youFrame(yi); oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()){ put(inLight(you, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2))); F = youFrame(you.lately); } else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
     // the companion's attack, on its way to the boss
     shots = shots.filter(o=>t < o.at+SHOT);
     for(const o of shots){ const q = (t-o.at)/SHOT; if(q<0) continue; const x0 = ax('pet')+10+petOff, y0 = ay('pet')-26-petUp, at = v => [x0+(bossX()-x0)*v, y0+(HOR-32-y0)*v];
