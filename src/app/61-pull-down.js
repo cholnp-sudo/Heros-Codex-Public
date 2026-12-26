@@ -1,6 +1,6 @@
 /* ============ Pull a pop-up down to close it ============ */
 // It follows the finger and the page behind it gets lighter. Past a third of its height, or with a flick, it slides away; otherwise it springs back.
-// A pull starts on the handle, or anywhere while what is under the finger stands at its top, so lists scroll as before. With typed text that isn't kept yet, or while a scene plays that must not be cut short (data-busy), it only gives a little.
+// A pull starts on the handle, or anywhere while what is under the finger stands at its top, so lists scroll as before. With typed text that isn't kept yet, or while it is busy (61-sheets), it only gives a little.
 const PULL = { slop:8, far:1/3, flick:.5, grip:28 };
 function pullDown(bd, out){
   const sh = bd.firstChild; let s = null;
