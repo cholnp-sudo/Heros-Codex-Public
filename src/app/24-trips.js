@@ -5,6 +5,7 @@ const TRIPS = [
   { id:'ruins', name:'Old Ruins',  icon:'home',     hours:12, cost:2, embers:20, find:.22, egg:.04 },
   { id:'peaks', name:'Far Peaks',  icon:'mountain', hours:48, cost:4, embers:46, find:.50, egg:.12 },
 ];
+const TRIP_BOND = .1, TWO_TRIPS = 2;   // what each step of loyalty adds to the embers of a trip, and the level of the tent from which two can be out
 const MAX_TRAIL_EGGS = 5, tripIds = TRIPS.map(t=>t.id), tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
 // Decorations. at: how far across the camp (0 to 1), and the ground line. Each is drawn by its id in 55-items.
 const FINDS = [
@@ -24,7 +25,7 @@ function artSVG(A, width){ const X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x
 function newTrips(){ state.trips = { from: state.camp ? state.camp.from > addDays(todayKey(),-3) ? state.camp.from : todayKey() : todayKey(), used:0, extra:0, out:[], finds:{}, away:{}, eggs:[], dry:{}, done:0 }; }
 const supplies = () => Math.max(0, R.supplies + state.trips.extra - state.trips.used);
 const tripMs = t => t.hours*36e5*(skyOn('hare', R.today) ? .85 : 1)*(1-.05*gearLv('toad'));
-const tripSlots = () => campLv('tent')>=2 ? 2 : 1;
+const tripSlots = () => campLv('tent')>=TWO_TRIPS ? 2 : 1;
 const tripFor = id => state.trips.out.find(t=>t.pet===id);
 const ownedPets = () => petDefs().filter(p=>R.pets[p.id]);
 const tripsOpen = () => state.trips.done>0 || state.trips.out.length>0 || ownedPets().length>1;
@@ -39,7 +40,7 @@ function sendTrip(pet, id){
   if(left.length) T.dry[id] = lucky ? 0 : (T.dry[id]||0)+1;
   const egg = R.egg.hatched && T.eggs.length<MAX_TRAIL_EGGS && !T.out.some(o=>o.egg) && Math.random() < t.egg;
   T.used += t.cost;
-  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+tripMs(t), e:Math.round(t.embers*(.85+Math.random()*.3)*(1+.1*bondLevel(pet))), find: lucky ? pickFind(left).id : '', egg });
+  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+tripMs(t), e:Math.round(t.embers*(.85+Math.random()*.3)*(1+TRIP_BOND*bondLevel(pet))), find: lucky ? pickFind(left).id : '', egg });
   save(); R = compute(); dataDirty = false; sfx('check'); closeSheet(); render(); toast(`${shortName(pet)} sets off`, `To the ${t.name}, back in ${leftText(tripMs(t))}.`, 'paw');
 }
 function welcomeTrip(){
@@ -65,11 +66,11 @@ function tripSheet(){
       <span class="hint" id="f-bond"></span></div>
     <div class="field"><label>Destination</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
       return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'primary':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
-    ${how(`Bronze, silver and gold days earn 1, 2 and 3 supplies. A weekly quest earns 1 each time, up to its goal, with ${WEEKLY.most} a day at most in all. A trip costs some, and brings back embers and now and then a decoration.`, `Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}`)}
+    ${how(`Bronze, silver and gold days earn 1, 2 and 3 supplies. A weekly quest earns 1 each time, up to its goal, with ${WEEKLY.most} a day at most in all. A trip costs some, and brings back embers and now and then a decoration.`, `Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}`, { guide:'trips' })}
     ${found ? `<button class="btn gold block" data-act="decorate">Decorate your camp · ${found} of ${FINDS.length} found</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
-    const bond = ()=>{ const el = root.querySelector('#f-bond'), l = bondLevel(tripPick); if(el) el.textContent = l ? `${LOYALTY[l-1][1]}: brings back ${10*l}% more embers.` : 'Companions with more loyalty bring back more embers.'; }; bond();
+    const bond = ()=>{ const el = root.querySelector('#f-bond'), l = bondLevel(tripPick); if(el) el.textContent = l ? `${LOYALTY[l-1][1]}: brings back ${Math.round(TRIP_BOND*100)*l}% more embers.` : 'Companions with more loyalty bring back more embers.'; }; bond();
     root.querySelectorAll('[data-goer]').forEach(b=>b.onclick = ()=>{ tripPick = b.dataset.goer; root.querySelectorAll('[data-goer]').forEach(x=>{ const on = x===b; x.classList.toggle('sel',on); x.setAttribute('aria-pressed',on); }); bond(); });
     root.querySelectorAll('[data-send]').forEach(b=>b.onclick = ()=>sendTrip(tripPick, b.dataset.send));
   });

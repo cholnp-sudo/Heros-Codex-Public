@@ -6,7 +6,7 @@
 // Someone who does much less than planned gets a boss to match (recentForm): ease of what the last fights show, but never under low of a normal week. It only ever makes a boss easier.
 // Streaks answer that: from three days on, a quest hits harder for every day of its streak (edge, up to edgeMax). A beaten boss never comes back. Its place rests for seven days from the win (rests), or for good once everyone there is beaten (cleared). A new quest adds nothing to health for its first weeks,
 // and beyond a full day (dayCap XP, about eight medium quests) more quests never do. After an early win, what is left of the plan fills the hoard with embers.
-const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:RULES.dayCap, form:3, ease:.75, low:.2, newDays:14, hoard:10, minHp:30, embers:80, more:10, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
+const BOSS = { weekly:2, sideCap:.25, share:.6, down:.05, least:.45, dayCap:RULES.dayCap, form:3, ease:.75, low:.2, newDays:14, hoard:10, minHp:30, embers:80, more:10, moreWins:8, tough:.05, toughMax:6, edge:.015, edgeFrom:3, edgeMax:.3, weak:.2, firm:.1 };
 const streakEdge = n => n<BOSS.edgeFrom ? 0 : Math.min(BOSS.edgeMax, n*BOSS.edge);   // the extra damage of a quest on a streak of n days
 const winsAt = (id, before) => Object.keys(state.boss.weeks).filter(k=>state.boss.weeks[k].won && state.boss.weeks[k].place===id && (!before || k<before)).length, toughAt = (id, before) => 1+BOSS.tough*Math.min(BOSS.toughMax, winsAt(id, before));
 // place: where it lives (STOPS in 29-trail). weak and firm: the attribute that hits it harder and the one it resists, with soft and hard to say why (all 120 are in BOSSES.md). kind and gift: the trophy a first win gives. fam: the boss whose crafting material it leaves (the first six leave their own). excuse: what it stands for, on its poster (25-bounty.js).
@@ -240,7 +240,9 @@ function bossState(days, today){
   let w = cur && B.weeks[cur];
   // A poster of a boss beaten since, before the first hit: other posters go up. A fight that has begun goes on.
   if(w && w.board && !w.won && w.board.some(id=>gone.has(id)) && !bossHits(cur, w, days).sum){ const L = boardFor(wk, days); if(!L.length){ delete B.weeks[cur]; w = null; } else { w.board = L; if(!L.includes(w.id)){ w.id = L[0]; w.sure = false; } } }
-  const quiet = !w && (!!T.trip.to || done || !!rests[T.at] || !!B.weeks[today]), at = w ? w.at : today, plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at, addDays(wk,6)) : 0;
+  // late: the camp came after you did quests today, or a fight took them already. The next boss comes tomorrow then, so no day counts twice and you can still choose from its posters.
+  const late = Object.values(B.weeks).some(f=>f.end===today) || !!B.weeks[today] || T.on===today && !!days[today] && days[today].xp>0;
+  const quiet = !w && (!!T.trip.to || done || !!rests[T.at] || late), at = w ? w.at : today, plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at, addDays(wk,6)) : 0;
   if(quiet) B.next = {};
   else if(!w && !plan) B.from = today;   // nobody to fight until there are quests
   else {
@@ -265,7 +267,7 @@ function bossState(days, today){
   return { wk, quiet, rests, cleared, nextDay, since, end: fightEnd(wk), restNext: w.won && (roam || done) && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(fightEnd(wk))-parseKey(today))/864e5)+1 };
 }
 const bossUse = kind => { const b = BOSSES.find(b=>b.kind===kind && b.gift===state.boss[kind]); return b && R.boss.wins[b.id] ? b.gift : ''; }, bossScene = () => bossUse('scene'), bossFrame = () => bossUse('frame');
-const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(8, R.boss.total))*(skyOn('phoenix', R.today) ? 1.5 : 1));
+const bossPay = () => Math.round((BOSS.embers + BOSS.more*Math.min(BOSS.moreWins, R.boss.total))*(skyOn('phoenix', R.today) ? 1.5 : 1));
 // A beaten boss pays out once, right away. The win stays even if a quest is un-ticked later.
 function claimBoss(){
   const k = R.boss.due[0]; if(!k) return false;

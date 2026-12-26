@@ -1,9 +1,9 @@
 /* ============ Towns: embers build one in every place on the trail ============ */
-// Once every building of the camp stands, a town can begin in any place you have found, wherever the camp is. Five steps each, bought on the town's own screen (59-town-sheet). With each step someone moves in.
-// The third step is a gate to the next road: you may choose a new place on the map, once for each town. The fifth is something nobody else has, and a title. Nothing here ever burns down, shrinks or waits for you.
+// Once every building of the camp stands, a town can begin in any place you have found, wherever the camp is. Five steps each, bought on the town's own screen (59-town-sheet). With each step someone moves in. The third is a gate, which makes the roads to and from there faster (roadHours() in 29-trail).
+// The fifth is something nobody else has, and a title. Nothing here ever burns down, shrinks or waits for you.
 // state.towns.built: every step with its place, level (l), day (k) and what it cost (c). Painted by TOWNART (54-towns), and small on the map (59-war-table).
 const TOWN = { cost:[500,1500,3500,6500,10000], gate:3, sure:3000 };   // sure: from this price on it asks once more
-const TOWN_STEP = ['The first house','Neighbors','A gate to the next road','Lamps in every street'];
+const TOWN_STEP = ['The first house','Neighbors','A gate on the road','Lamps in every street'];
 // shape, pat, wall, roof, win: how its houses look, flag: the banner on its gate, summer: its roofs once the snow is gone. top: the fifth step. who: who moves in with each step, with the companion they are drawn as.
 const TOWNS = {
   wood:{ name:'Hollowroot', flag:[232,184,84], wall:[142,98,62], roof:[[74,122,62],[96,134,58],[58,104,70]], pat:'plank', shape:'gable', win:[255,196,104], top:'The lodge in the oak',
@@ -19,16 +19,15 @@ const TOWNS = {
   keep:{ name:'Candlewick', flag:[206,66,60], wall:[206,194,172], roof:[[112,84,150],[86,74,128],[112,84,150]], pat:'timber', shape:'steep', win:[255,200,110], top:'The bell tower', who:[['bookmouse','Page','Ate half the library. Recommends the other half.'],['phantom','Lady Draft','Closes every door. Nobody has seen her open one.'],['mimic','Chester','Furnished the whole house alone. Is most of it.'],['vampire','The Count','Counts the candles every evening. The name is a coincidence.'],['werewolf','Bernard','Rings the bell every night but one.']] },
   city:{ name:'The Fairground', flag:[72,124,206], wall:[226,206,170], roof:[[206,66,60],[66,110,186],[226,166,62]], pat:'tent', shape:'tent', win:[255,212,120], top:'The grand carousel', who:[['monkey','Tumble','Sells balloons. Has been to the sea twice, both times by accident.'],['leprechaun','Mr. Farthing','Runs the ticket booth. Exact change makes him cry.'],['elephant','Nell','Remembers every visitor. Waves with the nose.'],['octowizard','The Juggler','Eight plates at once. Lunch takes a while.'],['djinn','The Carousel Master','Grants one wish a ride. It is usually another ride.']] } };
 function newTowns(){ state.towns = { built:[] }; }
-// Steps that can't be right are left out. A gate that has led nowhere yet keeps its choice: the version before the towns takes it off the list.
-function cleanTowns(T){ const seen = {}, A = state.trail; T.built = T.built.filter(b=>isObj(b) && stopById(b.place) && Number.isInteger(b.l) && b.l>0 && b.l<=TOWN.cost.length && Number.isInteger(b.c) && b.c>=0 && b.c<1e6 && typeof b.k==='string' && /^\d{4}-\d\d-\d\d$/.test(b.k) && !seen[b.place+b.l] && (seen[b.place+b.l] = 1));
-  if(unfound()) for(const b of T.built){ const k = 'town-'+b.place; if(b.l===TOWN.gate && !A.went[k]) A.owed[k] = A.owed[k] || b.k; } }
+// Steps that can't be right are left out.
+function cleanTowns(T){ const seen = {}; T.built = T.built.filter(b=>isObj(b) && stopById(b.place) && Number.isInteger(b.l) && b.l>0 && b.l<=TOWN.cost.length && Number.isInteger(b.c) && b.c>=0 && b.c<1e6 && typeof b.k==='string' && /^\d{4}-\d\d-\d\d$/.test(b.k) && !seen[b.place+b.l] && (seen[b.place+b.l] = 1)); }
 const townSteps = () => (state && state.towns || {}).built || [], townLv = (id, day) => townSteps().reduce((n,b)=>b.place===id && (!day || b.k<=day) ? Math.max(n,b.l) : n, 0), townSpent = () => townSteps().reduce((a,b)=>a+b.c, 0);
 const townsOpen = () => townSteps().length>0 || CAMP.every(b=>campLv(b.id)>0), townDone = id => townLv(id)===TOWN.cost.length;
 const townBill = id => TOWN.cost[townLv(id)], canBuildTown = id => townsOpen() && !!state.trail.found[id] && !townDone(id) && embers()>=townBill(id);
-const gateNext = id => townLv(id)+1===TOWN.gate && !state.trail.went['town-'+id] && toChoose()<STOPS.length-foundStops().length;   // whether the next step brings a choice: not when every place left can be chosen already
+const gateSays = () => `Roads to and from here take ${GATE_H} hours instead of ${ROAD_H}.`;
 const townStep = (id, l) => l<TOWN_STEP.length ? TOWN_STEP[l] : TOWNS[id].top, townName = id => TOWNS[id].name.replace(/^The/,'the'), townTitle = id => 'Founder of '+townName(id);
 // The next step, and what comes with it. False when it can't be built.
 function buildTown(id){
-  newDay(); if(!canBuildTown(id)) return false; const l = townLv(id), S = TOWNS[id], gate = gateNext(id);   // newDay: the screen may have been open past midnight
-  mutate(()=>{ state.towns.built.push({ place:id, l:l+1, k:todayKey(), c:TOWN.cost[l] }); if(gate) state.trail.owed['town-'+id] = R.today; });
-  showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${townView(id, 180, 81, 252, 20).toDataURL()}">`, what:townStep(id, l), more:[`${S.who[l][1]} moves in.`, ...(gate ? ['You can choose a new place on the map.'] : []), ...(townDone(id) ? [`New title: ${townTitle(id)}`] : [])] }); return true; }
+  newDay(); if(!canBuildTown(id)) return false; const l = townLv(id), S = TOWNS[id];   // newDay: the screen may have been open past midnight
+  mutate(()=>{ state.towns.built.push({ place:id, l:l+1, k:todayKey(), c:TOWN.cost[l] }); });
+  showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${townView(id, 180, 81, 252, 20).toDataURL()}">`, what:townStep(id, l), more:[`${S.who[l][1]} moves in.`, ...(l+1===TOWN.gate ? [gateSays()] : []), ...(townDone(id) ? [`New title: ${townTitle(id)}`] : [])] }); return true; }

@@ -15,7 +15,7 @@ function questSheet(id, year){
     <div class="pageturn"><button type="button" class="iconbtn" id="f-prev" aria-label="The year before" ${y>first?'':'disabled'}>${svg('left')}</button><span class="qyear"><b>${y}</b><span class="num">${inYear} day${inYear===1?'':'s'}</span></span><button type="button" class="iconbtn" id="f-next" aria-label="The year after" ${y<now?'':'disabled'}>${svg('right')}</button></div>
     ${questGrid(t, y)}
     <div class="stats">${facts.slice(0, facts.length-facts.length%2).join('')}</div>
-    ${isWeekly(t) ? how(weeklyHow(), 'A good week of weekly goals opens a new place on the map and lights a star.', 'A week that is at least half done keeps the streak waiting.') : ''}
+    ${isWeekly(t) ? how(weeklyHow(), 'A good week of weekly goals lights a star.', 'A week that is at least half done keeps the streak waiting.', { guide:'weekly-streaks' }) : ''}
     <div class="btnrow"><button class="btn gold" data-act="edit-task" data-id="${esc(id)}">Edit quest</button><button class="btn" id="f-cancel">Close</button></div>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-prev').onclick = ()=>questSheet(id, String(y-1)); root.querySelector('#f-next').onclick = ()=>questSheet(id, String(+y+1));
   }, { same:'quest|'+id });

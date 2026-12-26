@@ -43,7 +43,7 @@ function campSheet(go){
       <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built.`}</p>
       ${done ? `<details class="unfold"><summary><b>Active bonuses</b>${svg('right')}</summary><ul class="unfolded doesnow">${CAMP.filter(b=>campLv(b.id)).map(b=>`<li>${svg(b.icon)}<span>${b.eff(campLv(b.id))}</span></li>`).join('')}</ul></details>` : ''}</div>
     <div data-half="places">${placesHTML()}${tripsOpen() ? '' : '<p class="hint" style="margin:14px 0 0;text-align:center">Expeditions open when you have a second companion.</p>'}</div>
-    ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 90 to 150 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. The more of the day you do, the hotter it burns, today and tomorrow.`)}
+    ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 90 to 150 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. The more of the day you do, the hotter it burns, today and tomorrow.`, { guide:'embers' })}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-sitby').onclick = ()=>sitSheet(); const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); };
     const show = ()=>{ root.querySelectorAll('[data-camptab]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.camptab===campTab)); root.querySelectorAll('[data-half]').forEach(x=>x.hidden = x.dataset.half!==campTab); }; show();
     root.querySelectorAll('[data-camptab]').forEach(b=>b.onclick = ()=>{ campTab = b.dataset.camptab; show(); });
@@ -58,7 +58,7 @@ function eggSheet(){
     <p style="margin:0;text-align:center"><b class="num" style="color:var(--gold)">${E.warm} of ${EGG_DAYS} warm days</b></p>
     <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
     <p class="hint" style="margin:0;text-align:center">${E.today ? 'Today is already warm.' : 'Finish any quest to keep it warm today.'}</p>
-    ${how('A day is warm once you finish at least one quest. They don’t have to be in a row.')}
+    ${how('A day is warm once you finish at least one quest. They don’t have to be in a row.', { guide:'egg' })}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
 const SHIELD_PX = ['.ooooooooo.','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','.ogrrgrrgo.','.oggrgrggo.','..oggggg o.'.replace(' ',''),'...ogggo...','....ooo....'];
@@ -72,7 +72,7 @@ function shieldSheet(){
     ${full ? '' : `<div class="eggpips" role="img" aria-label="${S.pts} of ${S.every} medal days">${Array.from({length:S.every},(_,i)=>`<i class="${i<S.pts?'on':''}"></i>`).join('')}</div>`}
 
     ${last.length ? `<div class="field"><label>Shields used</label><div class="list">${last.map(u=>`<div><span>${esc(niceDate(u.k))}</span><span class="muted" style="font-size:13px;text-align:right">${esc(u.saved.map(x=>x[0]).join(', '))}</span></div>`).join('')}</div></div>` : ''}
-    ${how(`If you miss a quest with a streak of ${H.guard} days or more, a shield is used by itself at the end of the day. It protects all your streaks that day. They don’t grow, but they don’t end.`, `Every ${S.every} days with a bronze, silver or gold medal earn a new shield.`)}
+    ${how(`If you miss a quest with a streak of ${H.guard} days or more, a shield is used by itself at the end of the day. It protects all your streaks that day. They don’t grow, but they don’t end.`, `Every ${S.every} days with a bronze, silver or gold medal earn a new shield.`, { guide:'shields' })}
     <button class="btn gold block" data-act="away">Planned time away</button>
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
@@ -111,7 +111,7 @@ function petSheet(id){
     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches dots">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}" aria-label="${label}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span></button>`).join('')}</div></div>` : ''}
     ${got ? `<div class="field" id="f-namebox" hidden><label for="f-petname">Name your ${esc(p.name)}</label><input id="f-petname" maxlength="20" value="${esc(petNick(p))}" placeholder="e.g. Whiskers" autocomplete="off"></div>
       <div class="btnrow tight"><button class="btn gold" id="f-name">${petNick(p) ? 'Rename' : 'Name'}</button>${petNick(p) ? `<button class="btn" id="f-unname" hidden>Remove name</button>` : ''}${!tripFor(p.id) ? `<button class="btn ${isComp?'':'primary'}" id="f-comp">${isComp ? 'Stop traveling' : 'Travel together'}</button>` : ''}</div>` : ''}
-    ${got ? how('Your traveling companion rests by the campfire on your Quests page and leads your party against the boss.', `It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together, and 1 each time you do a weekly quest, up to its goal and up to ${WEEKLY.most} a day in all. More loyalty makes its boss skill stronger.`) : ''}
+    ${got ? how('Your traveling companion rests by the campfire on your Quests page and leads your party against the boss.', `It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together, and 1 each time you do a weekly quest, up to its goal and up to ${WEEKLY.most} a day in all. More loyalty makes its boss skill stronger.`, { guide:'loyalty' }) : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelectorAll('[data-color]').forEach(btn=>btn.onclick = ()=>{ const v = btn.dataset.color; if(v) state.profile.starterColor = v; else delete state.profile.starterColor; save(); R = compute(); render(); petSheet(p.id); });

@@ -1,0 +1,32 @@
+
+/* ---- The Guide (49-guide.js) ---- */
+.gb{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sheet:has(>.gb){height:100vh}   /* always as tall as a pop-up may be, so the search field stays where it is while the results change */
+.gbhead{display:flex;align-items:center;gap:14px;min-height:56px;padding-right:44px}.gbhead h2{margin:0;min-width:0}
+.gbart{flex:none;width:56px;height:56px;display:grid;place-items:center;overflow:hidden}.gbart svg,.gbart canvas{display:block;max-width:56px;max-height:56px}
+.gbland{width:56px;height:56px;object-fit:cover;object-position:50% 40%;image-rendering:pixelated;border:1px solid var(--line-hi)}
+.gblist{display:flex;flex-direction:column;border:1px solid var(--line-hi)}
+.gbrow{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:9px 12px;border-top:1px solid var(--line);background:var(--panel);text-align:left}.gbrow:first-child{border-top:0}
+.gbrow>span{flex:1;min-width:0}.gbrow b,.gbrow small{display:block;overflow-wrap:anywhere}.gbrow b{font-size:16px;line-height:1.25}.gbrow small{margin-top:2px;font-size:14px;line-height:1.35;color:var(--muted)}
+.gbrow>svg{flex:none;width:16px;height:16px;color:var(--gold)}.gbrow:active{background:var(--inset)}
+.gbchapters .gbrow{padding:6px 12px 6px 8px}.gbchapters .gbart{width:52px;height:52px}
+#f-found{display:flex;flex-direction:column;gap:10px}#f-found:empty{display:none}#f-found .hint{margin:0}
+#f-guide{appearance:none;-webkit-appearance:none}
+.gbtopic{display:flex;flex-direction:column;gap:9px;padding-top:16px;border-top:1px solid var(--line-hi)}
+.gbjump{display:flex;flex-wrap:wrap;gap:0 16px;margin:-4px 0}.gbjump .linkbtn{min-height:44px;text-align:left}
+.gbtopic h3{margin:0;font-family:var(--display);font-size:18px;line-height:1.25;color:var(--gold-hi)}
+.gbtopic p{margin:0;font-size:16px;line-height:1.45}.gbtopic.here{animation:gbhere 1.6s ease-out}
+.gbtable{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--inset)}
+.gbtable>div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}.gbtable>div:first-child{border-top:0}
+.gbtable span{flex:1;min-width:0}.gbtable b,.gbtable small{display:block}.gbtable b{font-size:15px;line-height:1.3}.gbtable small{font-size:14px;line-height:1.35;color:var(--muted)}.gbtable small .ember,.gbtable small svg{vertical-align:-2px}
+.gbtable em{flex:none;max-width:48%;font-style:normal;font-weight:700;font-size:15px;text-align:right;color:var(--gold)}
+.gbtable .ember{margin-right:7px}
+.gbpic{flex:none;width:34px;display:grid;place-items:center;color:var(--gold)}.gbpic .pxi{width:16px;height:16px}
+.gbab{color:rgb(var(--abr))}
+.gbtopic .gbsee{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:14px;color:var(--muted)}.gbsee .linkbtn{min-height:44px;text-align:left}
+.gbletter{margin:4px 0 -6px;font-family:var(--display);font-size:18px;color:var(--gold-hi)}
+.gbfoot .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:6px 10px;line-height:1.2}.gbfoot .btn svg{flex:none;width:16px;height:16px}.gbfoot #f-gbback{flex:0 0 auto}.gbfoot .btn span{min-width:0}
+.how .linkbtn.more{display:flex;align-items:center;min-height:44px;padding:0 12px}
+@keyframes gbhere{from{border-top-color:var(--gold);background:rgba(217,173,85,.13)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.gbtopic.here{animation:none}}
+.gb h2:focus, .gb h3:focus{outline:none}

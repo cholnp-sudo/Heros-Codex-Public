@@ -24,8 +24,8 @@ function openSheet(html, onMount, { leave, stay, same } = {}){
 }
 function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
 
-// The rules of a screen, folded away until someone wants them. Each argument is one paragraph.
-const how = (...lines) => { const L = lines.filter(Boolean); return L.length ? `<details class="how"><summary><i>?</i>How it works</summary>${L.map(t=>`<p>${t}</p>`).join('')}</details>` : ''; };
+// The rules of a screen, folded away until someone wants them. Each argument is one paragraph; { guide } names the topic of the guide that says more (49-guide-text.js).
+const how = (...lines) => { const L = lines.filter(x=>x && !x.guide), G = lines.find(x=>x && x.guide); return L.length ? `<details class="how"><summary><i>?</i>How it works</summary>${L.map(t=>`<p>${t}</p>`).join('')}${G ? `<button type="button" class="linkbtn more" data-act="guidebook" data-id="${G.guide}">More in the guide</button>` : ''}</details>` : ''; };
 // A label with what is chosen on the right of it.
 const lrow = (label, id, value='') => `<div class="lrow"><span class="label">${label}</span><span class="num" ${id ? `id="${id}"` : ''}>${value}</span></div>`;
 // A switch with one line saying what it does.

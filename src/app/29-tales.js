@@ -84,7 +84,7 @@ function taleSheet(){
   if(tale()) return taleNowSheet(); const L = taleQuestList();
   openSheet(`<div class="label" style="color:var(--gold)">By the firelight</div><h2>Build a habit in three weeks</h2>
     <p style="margin:0">Pick the one habit you most want to become second nature. A story opens as you keep it, and at the end you get a keepsake for your camp.</p>
-    ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t count against you.', 'Halfway through you decide how the story ends. Each one has two endings.')}
+    ${how('Each day you finish the habit counts. Every few days the next chapter opens, five in all.', 'Missed days don’t count against you.', 'Halfway through you decide how the story ends. Each one has two endings.', { guide:'stories' })}
     ${L ? `<div class="field"><span class="label">Your habit</span><div class="vowlist">${L}</div></div>` : '<p class="hint" style="margin:0">You need a daily or weekly quest first.</p><button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
     ${builtHTML()}${keepsHTML(KEEPS.filter(k=>state.tales.done[k.id]).length)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-tq]').forEach(b=>b.onclick = ()=>pickTale(b.dataset.tq)); });

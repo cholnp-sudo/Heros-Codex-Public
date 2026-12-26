@@ -95,6 +95,7 @@ document.addEventListener('click', e=>{
   else if(a==='new-skill') skillSheet(null);
   else if(a==='sync') startSync();
   else if(a==='health') setupSheet();
+  else if(a==='guidebook') openGuide(id);
   else if(a==='export') exportSheet();
   else if(a==='import') importSheet();
   else if(a==='reset-ask') resetSheet();
@@ -107,12 +108,14 @@ function newDay(){
   const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); return true;
 }
 const allNews = () => { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); };
+// The camp may arrive, or pass a place, while the app is open. True when it moved in.
+const campMoves = () => !typing() && !celebOpen && claimTrail();
 const typing = () => !!$('#sheet') || sitting() || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
 function startApp(){
   opened = true;
-  setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
+  setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay()) || campMoves()) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible'){ leftAt = Date.now(); return; } if(cameBack()) return;
-    if(!adoptOtherWindow() && !sitting() && !newDay() && view==='today'){ showPile(); showTrip(); }
+    if(!adoptOtherWindow() && !sitting() && !newDay() && !campMoves() && view==='today'){ showPile(); showTrip(); }
     backFromSync();
     checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
   window.addEventListener('online', ()=>hideCards());
