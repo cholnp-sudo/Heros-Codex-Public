@@ -20,8 +20,8 @@ function pullDown(bd, out){
 }
 // With the page zoomed in, one finger moves the view around, so it neither pulls nor swipes.
 const zoomed = () => !!window.visualViewport && visualViewport.scale>1.05;
-// How far and how fast the finger went in the last tenth of a second. was: the time and place of its last moves.
-function paceOf(was, now){ const a = was.find(w=>now-w[0]<100), far = a ? was[was.length-1][1]-a[1] : 0; return [far, a ? far/Math.max(1, now-a[0]) : 0]; }
+// How far and how fast the finger went in the last tenth of a second. was: the time and place of its last moves. A busy page hears of a quick finger only once, at the end: then the move before counts too.
+function paceOf(was, now){ const i = was.findIndex(w=>now-w[0]<100), z = was.length-1, a = was[i===z && i ? i-1 : i], far = a ? was[z][1]-a[1] : 0; return [far, a ? far/Math.max(1, now-a[0]) : 0]; }
 // Slides something from where the finger left it to where it belongs. With movement switched off it is there at once.
 function glide(el, from, to, then){
   let done = false; const go = ()=>{ if(!done){ done = true; if(then) then(); } }; el.style.transform = to; if(STILL.matches) return go();
