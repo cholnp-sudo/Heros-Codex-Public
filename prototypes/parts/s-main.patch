@@ -1,0 +1,579 @@
+diff --git a/src/app/08-sit.css b/src/app/08-sit.css
+new file mode 100644
+index 0000000..cfb7d19
+--- /dev/null
++++ b/src/app/08-sit.css
+@@ -0,0 +1,16 @@
++/* Sit by the fire (48-sit.js): the camp over the whole screen, and the pop-up to choose */
++.sitby{position:fixed;inset:0;z-index:62;background:#070814;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fade .5s ease}
++body:has(>.sitby)>:is(#app,#tabs){visibility:hidden}
++.sitscene{position:absolute;inset:0}.sitscene .campcv{position:absolute;left:0;bottom:0}
++.sithead,.sitfoot{position:absolute;left:16px;right:16px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .5s steps(6)}
++.sithead{top:calc(env(safe-area-inset-top,0px) + 22px);gap:4px;color:#e9e3d2;text-shadow:0 2px 6px #070814,0 0 2px #070814}
++.sithead b{font-family:var(--display);font-size:20px;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sithead span{font-size:16px;color:#aab2d6}
++.sitfoot{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);gap:6px}
++.sitfoot>.btn{min-width:220px}.sitfoot .btn{border-color:rgba(217,173,85,.45)}.sitfoot .btn:not(.primary){background:rgba(10,9,14,.74)}
++.sitfoot i{height:44px}.sitfoot .linkbtn{min-height:44px;padding:0 14px;color:#c9c2b2;text-shadow:0 1px 3px #000}
++.sitby.calm :is(.sithead,.sitfoot){opacity:0;pointer-events:none;transition-duration:1.6s;transition-timing-function:steps(12)}
++.sitmins{display:flex;gap:6px;width:100%}.sitmins button{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--inset);font-weight:700;color:var(--muted)}
++.sitmins button[aria-pressed=true]{border-color:var(--gold);background:#2c2316;color:var(--gold-hi)}.sitamts{display:flex;gap:8px;width:100%;max-width:380px}.sitamts .btn{flex:1 1 0;min-width:0;padding:0 6px;letter-spacing:.06em}
++.sitlist .unfold summary span{margin-left:auto}
++@media (max-height:500px) and (orientation:landscape){.sithead{align-items:flex-start;text-align:left;left:calc(env(safe-area-inset-left,0px) + 20px);right:50%;top:14px}.sitfoot{left:auto;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:46%}.sitfoot>.btn{min-width:180px}}
++@media (prefers-reduced-motion:reduce){.sitby{animation:none}.sithead,.sitfoot{transition:none}}
+diff --git a/src/app/30-saving.js b/src/app/30-saving.js
+index 00e687c..492dbd3 100644
+--- a/src/app/30-saving.js
++++ b/src/app/30-saving.js
+@@ -72,6 +72,7 @@ function demoState(){
+   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
+   s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
+   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
++  s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{ q_create:[t,12] } };
+   s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
+   s.backup = { at:addDays(t,-12), off:'' }; s.journal = { [addDays(t,-9)]:'Sketched the old bridge for an hour. The arches are harder than they look.', [addDays(t,-4)]:'Long walk by the river with Sam. We saw a heron and talked about nothing in particular.', [addDays(t,-1)]:'Finished the chapter I kept putting off.' };
+   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
+@@ -108,7 +109,8 @@ const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
+ function readSave(raw, fromBackup){
+   let s = JSON.parse(raw);
+   if(!isObj(s) || (s.tasks && !Array.isArray(s.tasks)) || (s.skills && !Array.isArray(s.skills)) || (s.log && !isObj(s.log))) throw new Error('not a save');
+-  if(fromBackup){ s = cleanBackup(s); if(isObj(s.profile) && s.profile.portrait && !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.profile.portrait)) s.profile.portrait = ''; }   // a portrait is a picture in the save, never an address
++  if(fromBackup){ s = cleanBackup(s); if(isObj(s.sit)) s.sit.min = 0;   // a sitting from the day of the backup is long over
++    if(isObj(s.profile) && s.profile.portrait && !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.profile.portrait)) s.profile.portrait = ''; }   // a portrait is a picture in the save, never an address
+   for(const k of ['tasks','skills','conditionDefs']) if(s[k]) s[k] = Array.isArray(s[k]) ? s[k].filter(x=>isObj(x) && x.id) : undefined;
+   if(s.tasks) s.tasks = s.tasks.filter(t=>t.type!=='tiers' || (Array.isArray(t.tiers) && t.tiers.length));
+   for(const k of ['log','journal','conditions','amounts','pets','petNames','petPets']){ if(s[k] && !isObj(s[k])) delete s[k]; for(const d in s[k]||{}) if(s[k][d] == null) delete s[k][d]; }
+@@ -125,8 +127,8 @@ function cleanBackup(x, free){
+ // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
+ function fillGaps(){
+   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
+-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg']){ old[k] = state[k]; state[k] = null; }
+-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg]]){
++  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg','sit']){ old[k] = state[k]; state[k] = null; }
++  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg],['sit',newSit]]){
+     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
+     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
+     state[key] = had;
+@@ -138,7 +140,7 @@ function fillGaps(){
+     if(key==='trail') cleanTrail(had);
+     if(key==='feats') cleanFeats(had);
+     if(key==='away') cleanAway(had);
+-    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had);
++    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had); if(key==='sit') cleanSit(had);
+     if(key==='camp') had.built = had.built.filter(isObj);
+     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
+     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
+diff --git a/src/app/40-quests-page.js b/src/app/40-quests-page.js
+index 3fb4257..8ccdc6b 100644
+--- a/src/app/40-quests-page.js
++++ b/src/app/40-quests-page.js
+@@ -166,7 +166,7 @@ function questRow(t, k, d, opt){
+   return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
+     <div class="sigil">${svg(s.icon)}</div>
+     <div class="qmain"><div class="qname">${esc(t.name)}</div>
+-      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
++      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${inMinutes(t) && keptMin(t.id,k) ? `<span class="tag">${fmtMin(keptMin(t.id,k))} so far</span>` : ''}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
+     ${ctrl}</div></article>`;
+ }
+ 
+diff --git a/src/app/48-sit.js b/src/app/48-sit.js
+new file mode 100644
+index 0000000..6a5ffd0
+--- /dev/null
++++ b/src/app/48-sit.js
+@@ -0,0 +1,129 @@
++/* ============ Sit by the fire: the camp fills the screen while you do something that takes time ============ */
++// state.sit: the quest (id, or '' for none), the day it belongs to (k), when you sat down (from) and for how many minutes (min, 0 while nobody sits). Everything else is worked out by the clock, so it goes on when the phone locks or the app closes.
++// last: the length you took last for each quest. kept: minutes that don't reach the first step of a quest yet, [day, minutes]. Any amount in the log counts as done, so they wait here until there are enough.
++const SIT = { lengths:[5,10,15,25,45,60], usual:15, most:180, stars:30, fade:6000,
++  pose:()=>'rest<' };   // how your hero sits. 'sit<' once 19-model-hero can draw it
++function newSit(){ state.sit = { id:'', k:'', from:0, min:0, last:{}, kept:{} }; }
++function cleanSit(S){
++  const n = (x, most) => Number.isFinite(x) && x>0 && x<=most; if(!n(S.min, SIT.most) || !n(S.from, 1e14) || !realDay(S.k)) S.min = 0; S.min = Math.round(S.min);
++  for(const id in S.last) if(!n(S.last[id], SIT.most)) delete S.last[id]; for(const id in S.kept) if(!Array.isArray(S.kept[id]) || !realDay(S.kept[id][0]) || !n(S.kept[id][1], 1440)) delete S.kept[id]; }
++function purgeSit(id){ delete state.sit.last[id]; delete state.sit.kept[id]; }
++const sitting = () => !!(state && state.sit && state.sit.min);
++
++/* ---- The clock ---- */
++let sitClock = 0;   // the time when we last looked: when the phone's clock goes back, what was sat so far stays
++function sitTime(){ const S = state.sit, now = Date.now(); if(sitClock && now<sitClock-2000) S.from -= sitClock-now; if(S.from>now) S.from = now; sitClock = now; return Math.min(S.min, (now-S.from)/6e4); }   // in minutes
++const sitDay = () => state.sit.k>todayKey() ? todayKey() : state.sit.k;
++
++/* ---- What a sitting does for a quest ---- */
++const stepsOf = t => t.type==='tiers' ? t.tiers.map(x=>x.amt).sort((a,b)=>a-b) : [t.unit];
++const keptMin = (id, k) => { const K = state.sit.kept[id]; return K && K[0]===k ? K[1] : 0; };
++const inMinutes = t => t.type!=='once' && unitOf(t)==='min';
++const minutesOf = (t, k) => ((state.log[k]||{})[t.id]||0) + keptMin(t.id, k);   // a quest in minutes: what it has that day
++// Minutes to the next step of a quest in minutes, or 0 when every step is reached.
++function toNextStep(t, k){ const have = minutesOf(t, k); if(t.type==='timed') return have>=(t.target||t.unit) ? 0 : t.unit-have%t.unit; const next = stepsOf(t).find(x=>x>have); return next ? next-have : 0; }
++// How long a quest takes, if its name says so: "10 minutes", "for an hour", "ten minutes".
++const NUMBER_WORDS = { a:1, an:1, one:1, two:2, three:3, four:4, five:5, ten:10, fifteen:15, twenty:20, thirty:30, forty:40 };
++function namedMinutes(name){ const m = /(\d+|\b(?:an?|one|two|three|four|five|ten|fifteen|twenty|thirty|forty))[\s-]*(min(?:ute)?s?|hours?)\b/i.exec(name||''); if(!m) return 0; const n = (+m[1] || NUMBER_WORDS[m[1].toLowerCase()] || 0)*(/^h/i.test(m[2]) ? 60 : 1)/(/half an hour/i.test(name) ? 2 : 1); return n<=SIT.most ? n : 0; }
++// The length to start with: what is missing to the next step, or what the name says. A shorter one you took last time comes first, and for a quest without minutes any you took.
++function sitLength(t, k){ const last = t ? state.sit.last[t.id] : 0, need = t && inMinutes(t) ? toNextStep(t, k) : 0; return Math.min(SIT.most, Math.ceil(need ? Math.min(need, last||need) : last || (t && namedMinutes(t.name)) || SIT.usual)); }
++// Today's quests that aren't finished: those in minutes first, then daily, weekly and side quests.
++function sitQuests(k){
++  const e = state.log[k] || {}, all = state.tasks.map(t=>shownAt(t,k)).filter(t=>!t.deleted && isActive(t,k)), open = t => t.type==='once' ? !e[t.id] : t.type==='timed' ? (e[t.id]||0)<(t.target||t.unit) : (e[t.id]||0)<topTier(t);
++  const rank = t => isSide(t) ? 2 : isWeekly(t) ? 1 : 0, L = all.filter(t=>open(t) && (isSide(t) ? !t.retired && (t.repeat || !R.sideDone[t.id]) : isWeekly(t) ? e[t.id] || weekTimes(t,k)<perWeek(t) : dueOn(t,k)));
++  return L.map((t,i)=>[t, (inMinutes(t) ? 0 : 10)+rank(t), i]).sort((a,b)=>a[1]-b[1] || a[2]-b[2]).map(x=>x[0]); }
++// The quest you sit with, as it was that day. Nothing when there is none, or when it was deleted, retired or finished for good meanwhile.
++function sitQuest(){ const S = state.sit, k = sitDay(), t = S.id && state.tasks.find(x=>x.id===S.id); if(!t || t.deleted || !isActive(t,k) || isSide(t) && !t.repeat && R.sideDone[t.id] && R.sideDone[t.id]!==k) return null; return cfgAt(t,k); }
++// Whether the minutes themselves go into it, so that getting up early keeps them too.
++const takesMinutes = t => !!t && (inMinutes(t) || t.type==='once' && unitOf(t)==='min' && (state.log[sitDay()]||{})[t.id]>0);
++
++/* ---- Choosing ---- */
++const lengthChips = (min, set=SIT.lengths) => [...new Set([...set, min])].sort((a,b)=>a-b).map(n=>`<button type="button" data-min="${n}" aria-pressed="${n===min}">${n}</button>`).join('');
++function sitSheet(only){
++  const k = todayKey(), one = only && state.tasks.find(x=>x.id===only), L = one ? [cfgAt(one,k)] : sitQuests(k), SHOWN = 4; let id = L.length ? L[0].id : '', min = 0;
++  const row = t => { const s = skillById(t.skill), have = inMinutes(t) ? minutesOf(t,k) : 0; return `<button type="button" data-sit="${esc(t.id)}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(s.icon)}</span><span class="vm"><b>${esc(t.name)}</b><small>${esc(s.name)}${isSide(t) ? ' · Side quest' : isWeekly(t) ? ' · Weekly' : ''}</small></span>${have ? `<em class="num">${fmtMin(have)} so far</em>` : ''}</button>`; };
++  openSheet(`<h2>${one ? esc(one.name) : 'Sit by the fire'}</h2>
++    ${one ? '' : `<div class="vowlist sitlist">${L.slice(0,SHOWN).map(row).join('')}${L.length>SHOWN ? `<details class="unfold"><summary><b>More quests</b><span class="num">${L.length-SHOWN}</span>${svg('right')}</summary><div class="unfolded vowlist">${L.slice(SHOWN).map(row).join('')}</div></details>` : ''}<button type="button" data-sit=""><span class="sigil">${svg('flame')}</span><span class="vm"><b>No quest</b><small>Just the fire for a while</small></span></button></div>`}
++    <div class="field"><span class="label">Minutes</span><div class="sitmins num" role="group" aria-label="Minutes"></div></div>
++    <button class="btn primary block" id="f-sit">Sit down</button>
++    ${how('A star lights up over the camp as the minutes pass. It goes on while the phone is locked or the app is closed.', 'A quest measured in minutes gets the time you sat, also when you get up early. Any other quest is finished at the end.')}
++    <button class="btn block" id="f-cancel">Close</button>`, root=>{
++    const mins = root.querySelector('.sitmins'), length = n => { min = n; mins.innerHTML = lengthChips(n); }, pick = x => { id = x; root.querySelectorAll('[data-sit]').forEach(b=>{ const on = b.dataset.sit===id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); length(sitLength(L.find(t=>t.id===id), k)); }; pick(id);
++    root.querySelectorAll('[data-sit]').forEach(b=>b.onclick = ()=>pick(b.dataset.sit));
++    mins.onclick = e=>{ const b = e.target.closest('[data-min]'); if(!b) return; min = +b.dataset.min; mins.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); };
++    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-sit').onclick = ()=>sitDown(id, min); });
++}
++function sitDown(id, min){
++  closeSheet(); if(adoptOtherWindow() && sitting()) return; const S = state.sit; S.id = id; S.k = todayKey(); S.from = sitClock = Date.now(); S.min = min; if(id) S.last[id] = min; save(); dataDirty = false; sitSync(); }
++
++/* ---- Getting up ---- */
++// enter: the time goes into the quest. amt: the amount chosen, for a quest measured in something else.
++function getUp(enter, amt){
++  if(adoptOtherWindow() && !sitting()) return;   // the other window was quicker
++  if(R.today!==todayKey()){ const was = viewDate===R.today; R = compute(); if(was) viewDate = R.today; newsWaits = true; }   // past midnight
++  const S = state.sit, k = sitDay(), n = Math.floor(sitTime()+1e-6), over = n>=S.min, t = sitQuest(), id = S.id; S.min = 0; S.id = ''; sitSync();
++  const gets = enter && t && (takesMinutes(t) ? n>0 : over); if(!gets){ save(); dataDirty = false; render(); return sitNews(); }
++  closeSheet(); view = 'today'; skillView = null; viewDate = k; window.scrollTo(0,0);
++  let done = true;
++  if(inMinutes(t)){ const all = minutesOf(t,k)+n; if(all<stepsOf(t)[0]){ done = false; S.kept[id] = [k, all]; for(const x in S.kept) if(S.kept[x][0]<addDays(todayKey(),-1)) delete S.kept[x]; } else { justDone = id; mutate(()=>{ delete S.kept[id]; setVal(id, all); }); } }
++  else { justDone = id; const cur = (state.log[k]||{})[id]||0; mutate(()=>{ setVal(id, t.type==='once' ? 1 : Math.max(cur, amt||0, stepsOf(t)[0])); if(t.type==='once' && unitOf(t)==='min') setAmount(k, id, loggedAmt(k,id)+n); }); }
++  if(done) questWin({ x:innerWidth/2, y:innerHeight*.4 }, id); else { save(); dataDirty = false; }
++  if(k!==R.today || !done){ viewDate = R.today; render(); }
++  if(!done) toast(t.name, `${fmtMin(keptMin(id,k))} so far. It counts from ${fmtMin(stepsOf(t)[0])} on.`, 'flame'); else if(k!==R.today) toast(t.name, `Entered for ${niceDate(k).split(',')[0]}, the day you sat down.`, 'flame');
++  if(done && t.type==='once' && t.log && t.logUnit && unitOf(t)!=='min' && !celebOpen) logSheet(id, k); else sitNews(); }
++// News that would have come up while you sat wait until you get up.
++let newsWaits = false;
++function sitNews(){ if(!newsWaits) return; newsWaits = false; const f = ()=>{ if($('#sheet')) return; roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }; if(celebOpen) afterCeleb.push(f); else f(); }
++
++/* ---- The screen ---- */
++let sitEl = null, sitTimer = 0, sitLock = null, sitOver = false, calmAt = 0, wokeUp = 0;
++// Shows the screen while someone sits and takes it away otherwise. Called whenever the save or the page may have changed.
++function sitSync(){ if(!opened || sitting()===!!sitEl) return; if(sitEl) closeSit(); else openSit(); }
++async function stayAwake(){ if(!sitEl || sitOver || sitLock || !navigator.wakeLock || document.visibilityState!=='visible') return; try{ const L = await navigator.wakeLock.request('screen'); if(!sitEl || sitOver || sitLock) return L.release(); sitLock = L; L.addEventListener('release', ()=>{ if(sitLock===L) sitLock = null; }); }catch(e){} }   // the phone lets go of it by itself when the app is left
++function letSleep(){ const L = sitLock; sitLock = null; if(L) L.release().catch(()=>{}); }
++document.addEventListener('visibilitychange', ()=>{ if(sitEl && document.visibilityState==='visible'){ stayAwake(); wakeSit(); tellSit(); } });
++function wakeSit(){ if(!sitEl) return; if(sitEl.classList.contains('calm')) wokeUp = performance.now(); sitEl.classList.remove('calm'); calmAt = performance.now()+SIT.fade; }
++function openSit(){
++  closeSheet(); const el = sitEl = document.createElement('div'); el.className = 'sitby'; el.tabIndex = -1; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); sitClock = 0; sitOver = false;
++  el.innerHTML = '<div class="sitscene"></div><div class="sithead"><b></b><span class="num"></span></div><div class="sitfoot"></div>'; holdPage(el); document.body.appendChild(el);
++  for(const ev of ['pointerdown','keydown','focusin']) el.addEventListener(ev, wakeSit); el.addEventListener('click', e=>{ if(performance.now()-wokeUp<450){ e.stopPropagation(); e.preventDefault(); } }, true);   // the touch that brings the buttons back presses none of them
++  tellSit(true); wakeSit(); Camp.sitBy(SITTING); el.focus({ preventScroll:true }); stayAwake(); sitTimer = setInterval(tellSit, 1000); }
++function closeSit(){ clearInterval(sitTimer); sitEl.remove(); sitEl = null; letSleep(); SITTING.memo = null; Camp.sitBy(); }
++// The words and buttons. They are only written anew when something in them changed.
++let sitSaid = '', sitLit = -1;
++function tellSit(first){
++  if(!sitEl || !sitting()) return; const S = state.sit, at = sitTime(), n = Math.floor(at+1e-6), over = n>=S.min, t = sitQuest(), amounts = over && t && t.type==='tiers' && !inMinutes(t), left = Math.ceil(S.min-at-1e-6);
++  if(!over) sitOver = false; else if(!sitOver){ sitOver = true; letSleep(); wakeSit(); if(!first) sfx('rest'); }
++  if(!first && !over && !STILL.matches && performance.now()>calmAt) sitEl.classList.add('calm');
++  if(STILL.matches && !first && sitLit!==litStars()) Camp.sitBy(SITTING); sitLit = litStars();
++  const mine = takesMinutes(t), keep = over ? `Add ${S.min} min` : `Get up, keep ${n} min`, main = !t ? 'Get up' : mine ? n ? keep : 'Get up' : over ? 'Finish quest' : 'Get up', other = t && (mine ? n>0 : over) ? mine ? 'Leave without adding it' : 'Leave it open' : '';
++  const said = [t ? t.name : '', left, main, other, amounts].join('|'); if(!first && said===sitSaid) return; sitSaid = said;
++  sitEl.setAttribute('aria-label', t ? t.name : 'Sit by the fire'); sitEl.querySelector('.sithead b').textContent = t ? t.name : 'By the fire'; const s = sitEl.querySelector('.sithead span'); if(over) s.setAttribute('role','status'); s.textContent = over ? `${S.min} min by the fire` : `${left} min left`;
++  const had = document.activeElement && document.activeElement.id, foot = sitEl.querySelector('.sitfoot');
++  // For a quest measured in something else, such as pages, one button for each of its amounts.
++  foot.innerHTML = `${amounts ? `<div class="sitamts">${stepsOf(t).map(x=>`<button class="btn primary" data-amt="${x}">${esc(tierLabel(t,x))}</button>`).join('')}</div>` : `<button class="btn ${over ? 'primary' : ''}" id="sit-up">${main}</button>`}${other ? `<button class="linkbtn" id="sit-leave">${other}</button>` : t ? '<i></i>' : ''}`;   // the empty line keeps the button where it is
++  foot.querySelectorAll('.btn').forEach(b=>b.onclick = ()=>getUp(true, +b.dataset.amt)); const l = foot.querySelector('#sit-leave'); if(l) l.onclick = ()=>getUp(false); if(!first && had && $('#'+had)) $('#'+had).focus(); }
++
++/* ---- The stars: one for each minute, or for two and more in a long sitting ---- */
++const starCount = () => { const m = state.sit.min; return Math.ceil(m/Math.ceil(m/SIT.stars)); }, starsAt = () => sitTime()/state.sit.min*starCount(), litStars = () => Math.floor(starsAt()+1e-6);
++// They follow a flame from its foot over the tip and back, and with twelve or more the small one inside it, so a whole flame stands over the fire at the end. Places lie in a box from -1 to 1 and from 0 (foot) to 1 (tip).
++const FLAME_UP = [[-.1,0],[-.55,.06],[-.9,.23],[-.96,.42],[-.78,.62],[-.6,.5],[-.46,.66],[-.2,.8],[.12,1]], FLAME_DOWN = [[.12,1],[.2,.8],[.5,.62],[.56,.46],[.8,.58],[.98,.38],[.88,.2],[.55,.06],[.1,0]], FLAME_IN = [[0,.09],[-.36,.17],[-.38,.3],[-.1,.42],[.02,.6],[.2,.42],[.4,.28],[.32,.15],[0,.09]];
++function along(L, n, from=0){ const D = [0]; for(let i=1;i<L.length;i++) D.push(D[i-1]+Math.hypot((L[i][0]-L[i-1][0])*.62, L[i][1]-L[i-1][1])); return Array.from({ length:n }, (_,j)=>{ const d = D[D.length-1]*(j+from)/n; let i = 1; while(i<L.length-1 && D[i]<d) i++; const q = (d-D[i-1])/(D[i]-D[i-1]); return [L[i-1][0]+(L[i][0]-L[i-1][0])*q, L[i-1][1]+(L[i][1]-L[i-1][1])*q]; }); }
++const flameRings = n => { const q = n<12 ? 0 : Math.round(n*.27); return q ? [n-q, q] : [n]; };   // how many stars the outer and the inner flame have
++const flameStars = n => { const [o, q] = flameRings(n), a = Math.max(1, Math.floor(o/2)); return [...along(FLAME_UP, a), ...along(FLAME_DOWN, o-a), ...(q ? along(FLAME_IN, q) : [])]; };
++const arcStars = n => Array.from({ length:n }, (_,i)=>{ const a = Math.PI*(i+.5)/n; return [-Math.cos(a), Math.sin(a)]; });
++// What the camp asks for while it fills the screen (sitBy in 55-scene).
++const SITTING = {
++  get el(){ return sitEl.querySelector('.sitscene'); }, memo:null,
++  zoom:(w, h) => { const d = devicePixelRatio||1; return Math.max(1, Math.round(Math.min(w/195, h/170)*d))/d; },   // a whole number of dots for each art pixel
++  below:(w, h) => h<500 ? 26 : 114,
++  stars(g, W, up, s){
++    const n = starCount(), on = starsAt(), lit = Math.floor(on+1e-6), key = [W,up,n].join();
++    if(!this.memo || this.memo.key!==key){ const cv = this.el.querySelector('canvas'), z = cv.clientWidth/W, head = sitEl.querySelector('.sithead').getBoundingClientRect().bottom/z-up+8, foot = 12, room = foot-head, tall = room>=56;
++      const h = tall ? Math.min(room, W*.72) : Math.max(16, 40-Math.max(head,-up+6)), w = tall ? h*.36 : W*.34, y0 = tall ? foot-(room-h)*.45 : 44; this.memo = { key, w:W, up, P:(tall ? flameStars(n) : arcStars(n)).map(([x,y])=>[Math.round(W/2+x*w), Math.round(y0-y*h)]), rings:tall ? flameRings(n) : [n], tall }; }
++    const { P, rings, tall:closes } = this.memo, dot = (x, y, c, a) => { if(a<=0) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(x,y,1,1); }, cross = (x, y, r, c, a) => { for(const [u,v] of [[r,0],[-r,0],[0,r],[0,-r]]) dot(x+u, y+v, c, a); };
++    let from = 0; for(const len of rings){ for(let i=0;i<len && from+i<lit;i++){ const j = (i+1)%len; if(j ? from+j<lit : closes && lit>=from+len) starLine(P[from+i], P[from+j]).forEach(([x,y])=>dot(x, y, '#9fb4ff', .36)); } from += len; }
++    P.forEach(([x,y],i)=>{ if(i<lit){ const tw = .82+.18*Math.sin(s*1.5+i*2.1), fresh = Math.max(0, 1-(on-i-1)*state.sit.min/n*60/2.4), big = i%4===1; dot(x,y,'#fffbe6',1); cross(x,y,1,'#ffe9a0',tw*(big ? .8 : .55)); if(big) cross(x,y,2,'#ffe9a0',tw*.3); if(fresh>0) for(let r=2;r<7;r++) cross(x,y,r,'#fff6d0',fresh*(1-r/8)); }
++      else if(i===lit){ const q = on-lit; dot(x,y,'#ffe9a0',.35+.4*q+.15*Math.sin(s*2.2)); cross(x,y,1,'#ffe9a0',.12+.25*q+.08*Math.sin(s*2.2)); } else { dot(x,y,'#a9b9ff',.55); cross(x,y,1,'#9fb4ff',.1); } }); g.globalAlpha = 1; } };
++// Where the stars stand on the screen, for the tests.
++const starSpots = () => { const r = SITTING.el.querySelector('canvas').getBoundingClientRect(), z = r.width/SITTING.memo.w; return SITTING.memo.P.map(([x,y])=>[r.left+x*z, r.top+(y+SITTING.memo.up)*z]); };
+diff --git a/src/app/50-render.js b/src/app/50-render.js
+index f0ffc36..2f0145e 100644
+--- a/src/app/50-render.js
++++ b/src/app/50-render.js
+@@ -48,6 +48,6 @@ function render(){
+   const tm = $('#tome'); if(tm) tm.addEventListener('toggle', ()=>{ tomeOpen = tm.open; });
+   document.querySelectorAll('.tskill').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) tomeSkills.add(d.dataset.sid); else tomeSkills.delete(d.dataset.sid); }));
+   document.querySelectorAll('details[data-g]').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
+-  if(view==='hero') mountHeroPet(); restSigns();
++  if(view==='hero') mountHeroPet(); restSigns(); sitSync();
+ }
+ 
+diff --git a/src/app/54-trail-lands.js b/src/app/54-trail-lands.js
+index 7717fc0..a0301d7 100644
+--- a/src/app/54-trail-lands.js
++++ b/src/app/54-trail-lands.js
+@@ -36,8 +36,9 @@ const LANDS = (()=>{
+       const { W, HOR } = E, R1 = seeded('understory'), L = { spring:[116,176,84], summer:[66,128,66], autumn:[196,98,42], winter:[92,118,112] }[E.season], leaf = c => ramp(mix(E.near,c,.62-E.dark*.34),E.dark), snow = E.season==='winter' && E.shade([222,230,242]), bark = mix(E.near,[112,80,58],.55-E.dark*.25);
+       for(let x=-2;x<W+6;x+=5+Math.floor(R1()*6)) ball(b,E,x,HOR-1-R1()*3,4+R1()*4.5,leaf(L.map(v=>v*(.7+R1()*.3))),snow);
+       for(const [q,th] of [[.33,30],[.47,25],[.8,27]]) Scenery.leafy(b, Math.round(W*q), HOR+3, th, mix(E.near,L,.6-E.dark*.34), E.sunX<W*q?-1:1, E.dark, q*100);
++      const wide = Math.min(W,340);   // on a wide picture the crowns stay with their trunks
+       trunk(b,E,Math.round(W*.015),19,0,HOR+6,bark); trunk(b,E,Math.round(W*.985),17,0,HOR+6,bark); trunk(b,E,Math.round(W*.255),8,10,HOR+4,mix(bark,E.far,.25));
+-      const T = leaf(L), D = leaf(L.map(v=>v*.72)); for(const [q,y,r] of [[0,2,15],[.08,-3,14],[.16,-4,11],[1,2,14],[.93,-2,13],[.86,-6,11],[.255,8,11],[.22,12,7],[.29,13,7]]) ball(b,E,W*q,y,r,r>12?D:T,snow);
++      const T = leaf(L), D = leaf(L.map(v=>v*.72)); for(const [q,y,r] of [[0,2,15],[.08,-3,14],[.16,-4,11],[1,2,14],[.93,-2,13],[.86,-6,11],[.255,8,11],[.22,12,7],[.29,13,7]]) ball(b,E,q<.2 ? q*wide : q>.8 ? W-(1-q)*wide : W*q,y,r,r>12?D:T,snow);
+       if(E.season!=='winter') for(let n=0;n<7;n++){ const x = Math.round(W*(.04+n*.15+R1()*.06)); Scenery.shroom(b,x,HOR+4,5+Math.floor(R1()*3),3,E.shade([226,214,196]),E.shade([206,66,50]),css(E.shade([255,246,232])),1,E.dark); } } };
+ 
+   const shore = { look:{ sky:[92,176,224], far:[92,132,140], near:[58,96,78], ground:[222,196,142], amt:.24 }, kind:()=>'sand', ground:{ winter:[196,190,180], autumn:[204,176,130] }, drift:'none',
+diff --git a/src/app/55-scene.js b/src/app/55-scene.js
+index 3bcf81a..e36f3bd 100644
+--- a/src/app/55-scene.js
++++ b/src/app/55-scene.js
+@@ -3,7 +3,7 @@
+ // day's medal progress, the sky follows the clock, and the weather follows the season.
+ const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
+ // A picture rests only when nothing of it can be seen: behind the book of the year, or a pop-up that hides all of it. What still shows beside a pop-up keeps moving (owner's choice).
+-const covered = cv => { if(document.querySelector('.yearbook')) return true; const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
++const covered = cv => { if(document.querySelector('.yearbook')) return true; const f = document.querySelector('.sitby'); if(f) return !f.contains(cv); const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
+ // The next picture of a moving scene. Waiting with a timer lets the phone rest in between, instead of asking at every refresh of the screen.
+ const nextPicture = (loop, fps) => setTimeout(()=>requestAnimationFrame(loop), 1000/fps-4);
+ const Camp = (()=>{
+@@ -30,6 +30,9 @@ const Camp = (()=>{
+   const SIGN = ['.ooooooo.','oyyyyyyyo','ogggkgggo','ogggkgggo','ogggkgggo','ogggggggo','odddkdddo','.ooodooo.','...odo...','....o....'], SIGNC = { o:'#100a08', y:'#ffe9a0', g:'#f2b63c', d:'#c9862a', k:'#3a1a10' };
+   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
+   let H = 158, HOR = 94;   // the picture's height and where the ground starts. picture() paints those of other screens 132 high.
++  // Sitting by the fire (48-sit) the camp fills the whole screen: sit is what 48-sit asks for (see SITTING there), up how many art pixels of sky lie above the picture. More ground lies below it, for the buttons.
++  // There it is always night, the fire always burns, you sit beside it, and neither the boss nor any sign is in sight.
++  let sit = null, up = 0; const skyCv = document.createElement('canvas'), burns = () => R.camp.lit || !!sit;
+   const down = y => Math.round(94+(y-80)*62/52);   // decorations are placed in the numbers of a camp 132 high
+   const cv = document.createElement('canvas'), g = cv.getContext('2d'), bg = document.createElement('canvas');
+   document.documentElement.style.setProperty('--camph', H*Z+'px'); cv.className = 'campcv'; cv.setAttribute('aria-hidden','true');
+@@ -45,7 +48,7 @@ const Camp = (()=>{
+   let missed = [], pausing = 0, turn = 0; const make = (have, f) => { if(!have || STILL.matches) return f(); missed.push(f); return have; };
+   function pause(){ pausing = 0; const end = performance.now()+6; while(missed.length){ missed.splice(turn++%missed.length, 1)[0](); if(performance.now()>=end) break; } }   // the list may be empty by now: the scene starts a new one when it is set up again
+   // It comes up softly at dusk: power() starts at nothing, and soft() is how far it has taken the place of the evening look (0 to 1).
+-  let unlit = false; const lit = () => !unlit && dark>.2 && R.camp.lit, soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
++  let unlit = false; const lit = () => !unlit && dark>.2 && burns(), soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
+   function claim(B, x, y){
+     if(!B.turn){ const lo = {}, hi = {}; for(const [dx,dy] of B.px){ lo[dy] = Math.min(dx, lo[dy]==null ? 99 : lo[dy]); hi[dy] = Math.max(dx, hi[dy]==null ? -99 : hi[dy]); } B.turn = B.px.map(([dx,dy])=>hi[dy]>lo[dy] ? Math.round(((dx-lo[dy])/(hi[dy]-lo[dy])*2-1)*90) : 0); }
+     B.px.forEach(([dx,dy],i)=>{ const X = x+dx, Y = y+dy; if(X>=0 && X<W && Y>=0 && Y<H){ owner[Y*W+X] = y; turned[Y*W+X] = B.turn[i]; } }); if(Math.abs(x-ax('fire'))>6) footOf(B, x, y); }
+@@ -130,8 +133,8 @@ const Camp = (()=>{
+   // Who is here and what stands where is only looked up when something was worked out anew (R), the page was drawn (paint) or five minutes have passed.
+   let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
+   function paintBackdrop(){
+-    const now = new Date(), h = awayAt(R.today) ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
+-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
++    const now = new Date(), h = awayAt(R.today) || sit ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
++    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
+     bgKey = time;
+     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
+     bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
+@@ -152,8 +155,15 @@ const Camp = (()=>{
+     [pitCv, potCv].forEach((c,i)=>{ c.width = 48; c.height = 40; stamp(i ? pit.pot : pit.front, 24, 30, c.getContext('2d'), ax('fire')); });
+     place(true);
+     stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
++    if(up) skyAbove(R2, q=>paintLand(q, q, W, campAt(), theme, h, now.getMonth()));
+   }
+ 
++  // The sky goes on above the picture, a little darker towards the top. In the cave it is the rock overhead. place: paints the land once more, for whatever reaches up here, such as the crowns of the old trees.
++  function skyAbove(rnd, place){
++    skyCv.width = W; skyCv.height = up; const q = skyCv.getContext('2d'), cave = land && land.inside, low = cave ? [58,55,97] : light.top, high = mix(low, [4,5,16], cave ? .86 : .5), C = Array.from({ length:8 }, (_,i)=>css(mix(low, high, i/7)));
++    for(let y=0;y<up;y++) for(let x=0;x<W;x++){ const v = (up-1-y)/Math.max(up,150); q.fillStyle = C[Scenery.step(cave ? v*1.1+.08+Math.sin(x*.05+Math.sin(y*.045)*2.4)*.05+Math.sin(y*.13+Math.sin(x*.03)*3)*.05 : v, 8, x, y, .8)]; q.fillRect(x,y,1,1); }
++    q.translate(0, up); place(q); for(let n=Math.round(W*up/380);n>0;n--) stars.push([Math.floor(rnd()*W), -1-Math.floor(rnd()*up), rnd()*6.28, rnd()<.06]); }
++
+   // Which frame of movement m shows: i, or the one before until i has been made. f: makes it.
+   const ready = (m, i, f) => { if(m.was==null) i = 0; if(!m.frames[i]) make(m.was!=null, ()=>f(i)); return m.was = m.frames[i] ? i : m.was; };
+   function loadPet(){
+@@ -174,12 +184,12 @@ const Camp = (()=>{
+   // You, across the fire from your companion, looking into it. Whatever you forged is on you, so no stand is needed.
+   let you = null, youKey = '';
+   // While you are away nobody stands there: your hero is in the tent.
+-  function loadYou(){ if(awayAt(R.today)){ you = null; youKey = ''; return; } const m = heroNow('rest<'), key = m+Math.round(dark*20); if(key===youKey) return; youKey = key; you = { m, frames:[], maxY:modelFrame(m, 0).maxY, ms:MODELS[m].ms, lit:Light.body(m, {}, HERO.N) }; }
++  function loadYou(){ if(awayAt(R.today) && !sit){ you = null; youKey = ''; return; } const m = heroNow(sit ? SIT.pose() : 'rest<'), key = m+Math.round(dark*20); if(key===youKey) return; youKey = key; you = { m, frames:[], maxY:modelFrame(m, 0).maxY, ms:MODELS[m].ms, lit:Light.body(m, {}, HERO.N) }; }
+   const youFrame = i => you.frames[i] = you.frames[i] || partsOf(you.m, {}, i, -1);
+ 
+   // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
+   function loadBoss(){
+-    const X = R.boss, key = X.def && !X.dead ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
++    const X = R.boss, key = X.def && !X.dead && !sit ? [X.def.id, theme, Math.round(dark*20)].join('|') : ''; if(key===bossKey) return; bossKey = key; boss = null; if(!key) return;
+     const model = 'boss_'+X.def.id; boss = { model, ms:MODELS[model].ms, maxY:modelFrame(model, 0, BN).maxY, move:bossMove(X.def.id), minY:Math.min(...modelFrame(model, 0, BN).out.map(p=>p[1])), frames:[], lit:Light.body(model, {}, BN) };
+   }
+   function bossStep(i){
+@@ -206,7 +216,7 @@ const Camp = (()=>{
+   }
+ 
+   function stepFire(){
+-    const lit = R.camp.lit, fl = campLv('fire'), up = performance.now()-flareAt<520 ? .45 : 0, tall = lit ? 9+fl*.8+(ratio+up)*(26-fl*.6) : 3, wide = lit ? 3+fl*.15+Math.min(1.1,ratio+up)*3.4 : 1.5, mid = (FW-1)/2;
++    const lit = burns(), fl = campLv('fire'), up = performance.now()-flareAt<520 ? .45 : 0, tall = lit ? 9+fl*.8+(ratio+up)*(26-fl*.6) : 3, wide = lit ? 3+fl*.15+Math.min(1.1,ratio+up)*3.4 : 1.5, mid = (FW-1)/2;
+     for(let x=0;x<FW;x++) heat[(FH-1)*FW+x] = Math.abs(x-mid)<=wide ? 36 : 0;
+     for(let y=0;y<FH-1;y++) for(let x=0;x<FW;x++){
+       const from = heat[(y+1)*FW + Math.max(0,Math.min(FW-1, x+Math.floor(Math.random()*3)-1))], edge = Math.abs(x-mid)/(wide+1);
+@@ -220,15 +230,15 @@ const Camp = (()=>{
+     if(!W) return; missed = []; if(!same()){ paintBackdrop(); loadPet(); loadYou(); loadBoss(); } freshLight();
+     const s = t/1000, fx = ax('fire'), fy = ay('fire'), moving = !STILL.matches, tick = t-fireAt >= 1000/12-4;   // flames keep their crisp 12 steps a second
+     if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); fireLv = moving ? Math.max(0,Math.min(3,Math.round(1.5+1.15*Math.sin(s*1.9)+.7*Math.sin(s*4.7+1)+(gust-.5)*1.5))) : 2; const fl = t-flareAt; if(moving && fl<900) fireLv = fl<520 ? 4 : 3; }
+-    g.imageSmoothingEnabled = false; g.drawImage(farCv,0,0);
+-    const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p)); spot(x,y,land && land.inside ? '#8ff7e0' : '#fff',a); if(big && a>.6){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
++    g.imageSmoothingEnabled = false; g.setTransform(1,0,0,1,0,up); if(up) g.drawImage(skyCv,0,-up); g.drawImage(farCv,0,0);
++    const sa = Math.max(0,(dark-.42)*2); if(sa) for(const [x,y,p,big] of stars){ const a = sa*(.45+.55*Math.sin(s*1.4+p))*(sit ? .55 : 1); spot(x,y,land && land.inside ? '#8ff7e0' : '#fff',a); if(big && a>(sit ? .33 : .6)){ spot(x-1,y,'#fff',a*.3); spot(x+1,y,'#fff',a*.3); spot(x,y-1,'#fff',a*.3); spot(x,y+1,'#fff',a*.3); } }
+     const open = !(land && land.inside); if(open && sa>.3 && moving) Scenery.fallingStar(g, W, s);
+     // the constellation you are filling, above the hills at night
+-    if(sa){ const S = R.sky, p = S.cur && S.cur.lit ? S.cur : [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur; if(p){
++    if(sa && !sit){ const S = R.sky, p = S.cur && S.cur.lit ? S.cur : [...S.plan].reverse().find(x=>x.lit===x.n) || S.cur; if(p){
+       const full = p.lit===p.n, P = starPoints(p.id).map(([x,y])=>[Math.round(W*.3+x*.58), Math.round(y*.58)+22]);
+       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
+       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
+-    if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(lit() ? firelit(fireLv) : bg,0,0); drawMovers(t, moving);
++    if(sit) sit.stars(g, W, up, s); if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(lit() ? firelit(fireLv) : bg,0,0); drawMovers(t, moving);
+     // what you just tapped stretches and shines for a moment, with its light and its flag
+     let lift = 0; if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ lift = Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4); g.globalAlpha = q>.6 ? .5 : 1; const { c, top, foot } = poked; g.drawImage(c, 0, top, W, foot-top, 0, top-lift, W, foot-top+lift); g.drawImage(c, 0, foot, W, H-foot, 0, foot, W, H-foot); g.globalAlpha = 1; } }
+     pole.forEach(([x,y,col,id],i)=>Scenery.flag(g, x, y-(poked && poked.id===id ? lift : 0), moving?s+i*1.7:0, col, 8));
+@@ -237,10 +247,10 @@ const Camp = (()=>{
+     const glow = (.07+.13*ratio)*(.35+.65*dark)*flick; { const k = lit() ? 1-soft() : 1; if(k) [[52,15],[36,10],[20,6]].forEach(([a,b])=>oval(fx,fy,a*(.6+.4*ratio),b*(.6+.4*ratio),'#ff9a3c',glow*k)); }
+     // torches, flames, and the pit around them
+     for(const [x,y] of pit.back.torch){ const f = (gust*7+x)%1<.5 ? 1 : 0; g.fillStyle = '#ec6a22'; g.fillRect(fx+x-1,fy+y-1,3,2); g.fillStyle = '#f7a531'; g.fillRect(fx+x-f,fy+y-2,2,2); g.fillStyle = '#ffe9a0'; g.fillRect(fx+x,fy+y-3-f,1,3); }
+-    if(moving && R.camp.lit) Scenery.smoke(g, fx, fy-12-ratio*13, s+3, 7, 34, .34, dark);
++    if(moving && burns()) Scenery.smoke(g, fx, fy-12-ratio*13, s+3, 7, 34, .34, dark);
+     if(moving){ if(tick) stepFire(); } else for(let i=0;i<30;i++) stepFire();
+     if(tick || !moving) paintFire(); g.drawImage(fireCv, fx-(FW-1)/2, fy-1-pit.hi-FH);
+-    g.drawImage(pitCv,fx-24,fy-30); if(moving && R.camp.lit && pit.pot.px.length) Scenery.smoke(g, fx, fy-21, s+1, 4, 14, .3, dark); g.drawImage(potCv,fx-24,fy-30);
++    g.drawImage(pitCv,fx-24,fy-30); if(moving && burns() && pit.pot.px.length) Scenery.smoke(g, fx, fy-21, s+1, 4, 14, .3, dark); g.drawImage(potCv,fx-24,fy-30);
+     // companion
+     if(pet){
+       // It moves in its own way when it is glad (27-movement), sleeps at night, and stretches when you first look in the morning.
+@@ -272,7 +282,7 @@ const Camp = (()=>{
+       g.drawImage(roundLit('nest', nestC, ex-12, ey-9),ex-12,ey-9);
+     }
+     drawChests(t, s, moving);
+-    if(R.camp.lit) Scenery.firelight(g, fx, fy-4, (.1+.5*dark)*(.5+.5*ratio)*(lit() ? 1-.5*soft() : 1)*flick);
++    if(burns()) Scenery.firelight(g, fx, fy-4, (.1+.5*dark)*(.5+.5*ratio)*(lit() ? 1-.5*soft() : 1)*flick);
+     // a sign over whatever has something waiting
+     signs.forEach((q,i)=>{ if(q.id==='chest'){ const n = chestN(); if(!n || moving && t-dropAt<FALL) return; q.x = ax('chest')+(n>1 ? 10 : 0); q.y = ay('chest')-(n>2 ? 44 : 30); } const y = q.y+(moving ? Math.round(Math.sin(s*3.2+i*1.3)) : 0); g.drawImage(signC, Math.round(q.x-4), Math.round(y)); });
+     if(!moving) return;
+@@ -282,22 +292,23 @@ const Camp = (()=>{
+     parts = parts.filter(p=>(p.life -= 1/FPS)>0);
+     for(const p of parts){ p.x += p.vx/FPS; p.y += p.vy/FPS; if(p.heart){ g.globalAlpha = Math.min(1,p.life*2); g.fillStyle = p.c; HEART.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch==='x') g.fillRect(Math.round(p.x)+i,Math.round(p.y)+j,1,1); })); g.globalAlpha = 1; } else spot(p.x,p.y,p.c,p.life); }
+     // season
++    const many = n => Math.round(n*(H+up)/H);   // as thick in a tall sky as in a low one
+     if(theme==='caps' || theme==='cinder'){   // glowing spores, or ash rising from the volcano
+-      while(drift.length < 14) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = 14;
+-      for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*(theme==='caps'?.2:.45)*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
++      const n14 = many(14); while(drift.length < n14) drift.push({ x:Math.random()*W, y:Math.random()*(H+up)-up, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = n14;
++      for(const d of drift){ d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*(theme==='caps'?.2:.45)*PACE; if(d.y<-up){ d.y = H; d.x = Math.random()*W; } spot(d.x,d.y, theme==='caps' ? (d.v>.85?'#a8fff0':'#ffc4f6') : (d.v>.85?'#f7a531':'#8d8088'), .25+.65*Math.abs(Math.sin(s*1.5+d.p))); }
+       return; }
+     const air = land && land.drift; if(air==='none'){ drift.length = 0; return; }
+     if(Array.isArray(air)){   // glowing motes, sand on the wind, or rain
+-      const many = air[2]==='rain' ? 26 : 16;
+-      while(drift.length < many) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = many;
+-      for(const d of drift){ if(air[2]==='rain'){ d.y += (4+d.v*3)*PACE; d.x -= PACE; if(d.y>H){ d.y = -4; d.x = Math.random()*(W+20); } for(let i=0;i<4;i++) spot(d.x-Math.floor(i/3),d.y+i,air[i&1],.4); continue; } const wind = air[2]==='wind'; if(wind){ d.x += d.v*1.5*PACE; d.y += Math.sin(s*1.1+d.p)*.2*PACE; if(d.x>W){ d.x = -1; d.y = HOR-24+Math.random()*(H-HOR+20); } } else { d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*.2*PACE; if(d.y<0){ d.y = H; d.x = Math.random()*W; } } const a = wind ? .4 : .25+.65*Math.abs(Math.sin(s*1.5+d.p)); spot(d.x,d.y,air[d.v>.85?0:1],a); if(wind) spot(d.x-1,d.y,air[1],a*.6); }
++      const n = many(air[2]==='rain' ? 26 : 16);
++      while(drift.length < n) drift.push({ x:Math.random()*W, y:Math.random()*(H+up)-up, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = n;
++      for(const d of drift){ if(air[2]==='rain'){ d.y += (4+d.v*3)*PACE; d.x -= PACE; if(d.y>H){ d.y = -4-up; d.x = Math.random()*(W+20); } for(let i=0;i<4;i++) spot(d.x-Math.floor(i/3),d.y+i,air[i&1],.4); continue; } const wind = air[2]==='wind'; if(wind){ d.x += d.v*1.5*PACE; d.y += Math.sin(s*1.1+d.p)*.2*PACE; if(d.x>W){ d.x = -1; d.y = HOR-24+Math.random()*(H-HOR+20); } } else { d.x += Math.sin(s*.7+d.p)*.3*PACE; d.y -= d.v*.2*PACE; if(d.y<-up){ d.y = H; d.x = Math.random()*W; } } const a = wind ? .4 : .25+.65*Math.abs(Math.sin(s*1.5+d.p)); spot(d.x,d.y,air[d.v>.85?0:1],a); if(wind) spot(d.x-1,d.y,air[1],a*.6); }
+       return; }
+     const season = air==='snow' ? 'winter' : seasonNow();
+-    const want = season==='winter' ? 30 : season==='summer' ? (dark>.4 ? 9 : 0) : 9;
+-    while(drift.length < want) drift.push({ x:Math.random()*W, y:Math.random()*H, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = Math.min(drift.length,want);
++    const want = season==='summer' ? (dark>.4 ? 9 : 0) : many(season==='winter' ? 30 : 9);
++    while(drift.length < want) drift.push({ x:Math.random()*W, y:Math.random()*(H+up)-up, p:Math.random()*6.28, v:.5+Math.random()*.7 }); drift.length = Math.min(drift.length,want);
+     for(const d of drift){
+       if(season==='summer'){ d.x += Math.sin(s*.7+d.p)*.35*PACE; d.y += Math.cos(s*.9+d.p*2)*.25*PACE; spot(d.x,HOR-14+(d.y%60),'#e8f58a',.2+.8*Math.sin(s*2+d.p)); continue; }
+-      d.y += d.v*(season==='winter'?.75:.6)*PACE; d.x += (Math.sin(s*.9+d.p)*.35-.1)*PACE; if(d.y>H){ d.y = -1; d.x = Math.random()*W; } if(d.x<0) d.x += W; if(d.x>W) d.x -= W;
++      d.y += d.v*(season==='winter'?.75:.6)*PACE; d.x += (Math.sin(s*.9+d.p)*.35-.1)*PACE; if(d.y>H){ d.y = -1-up; d.x = Math.random()*W; } if(d.x<0) d.x += W; if(d.x>W) d.x -= W;
+       spot(d.x,d.y, season==='winter' ? '#fff' : season==='spring' ? '#f4b8cc' : '#d9813a', season==='winter' ? .35+d.v*.45 : .9); }
+   }
+   // Chests from feats of strength: up to three are piled on the open ground, glowing. A new one falls from the sky and lands with a thump.
+@@ -320,10 +331,11 @@ const Camp = (()=>{
+   const drawNow = () => { if(due){ due = false; paint(); } }, withCamp = f => (...a) => { drawNow(); return f(...a); };
+   function mount(){ if(!opening) return due ? drawNow() : paint(); due = true; requestAnimationFrame(()=>setTimeout(drawNow, 0)); setTimeout(drawNow, 300); }   // no picture comes round while the app is hidden, hence the second one
+   function paint(){
+-    const slot = $('#campslot'); if(!slot) return; if(cv.parentNode!==slot) slot.appendChild(cv);
+-    const w = Math.max(120, Math.ceil(slot.clientWidth/Z)); if(w!==W){ W = w; cv.width = W; cv.height = H; cv.style.width = W*Z+'px'; bgKey = ''; drift = []; } else if(cv.height!==H) cv.height = H;
+-    const d = R.days[viewDate]; ratio = d ? Math.min(1,d.ratio) : 0;
+-    paintBackdrop(); loadBoss(); placeTag(); signs = campSigns().map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; if(id==='town') return land && { id, x:Math.round(W*.46), y:HOR-15 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
++    const slot = sit ? sit.el : $('#campslot'), z = sit ? sit.zoom(slot.clientWidth, slot.clientHeight) : Z; if(!slot) return; if(cv.parentNode!==slot) slot.prepend(cv);
++    H = sit ? 158+Math.round(sit.below(slot.clientWidth, slot.clientHeight)/z) : 158; up = sit ? Math.max(0, Math.ceil(slot.clientHeight/z)-H) : 0;
++    const w = Math.max(120, Math.ceil(slot.clientWidth/z)), size = w+'|'+(H+up)+'|'+z; if(cv.dataset.size!==size){ cv.dataset.size = size; W = w; cv.width = W; cv.height = H+up; cv.style.width = W*z+'px'; cv.style.height = sit ? (H+up)*z+'px' : ''; bgKey = ''; drift = []; litKey = ''; }
++    const d = R.days[viewDate]; ratio = Math.max(sit ? .4 : 0, d ? Math.min(1,d.ratio) : 0);
++    paintBackdrop(); loadBoss(); placeTag(); signs = (sit ? [] : campSigns()).map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; if(id==='town') return land && { id, x:Math.round(W*.46), y:HOR-15 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
+     seen = true; seenR = null; draw(performance.now()); morning(); start();
+   }
+   // light(): real light on or off, for the tests that compare the two. photo(): a still of the camp for the Decorate screen.
+@@ -339,7 +351,7 @@ const Camp = (()=>{
+   function damage(at, n, cls, col){
+     if(at.y>20){ const el = document.createElement('div'); el.className = 'floatxp dmg num '+cls; if(col) el.style.color = col; el.setAttribute('aria-hidden','true'); el.textContent = (cls==='crit' ? 'Critical! −' : '−')+fmt(n); el.style.left = at.x+'px'; el.style.top = (at.y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); } }
+   // The first look of the day, until noon: it stretches.
+-  function morning(){ const h = new Date().getHours(); if(STILL.matches || !pet || h<BEDTIME.to || h>=12 || state.look.woke===R.today) return; state.look.woke = R.today; storeQuietly(); hopKind = 'stretch'; hopBig = 1; hopAt = performance.now()+900; }
++  function morning(){ const h = new Date().getHours(); if(sit || STILL.matches || !pet || h<BEDTIME.to || h>=12 || state.look.woke===R.today) return; state.look.woke = R.today; storeQuietly(); hopKind = 'stretch'; hopBig = 1; hopAt = performance.now()+900; }
+   const eggX = () => ax('egg');
+   // What a tap landed on: the nearest thing you can use, within a finger's width. Decorations never count, so they can't get in the way.
+   function whatAt(e){
+@@ -356,6 +368,8 @@ const Camp = (()=>{
+   function pointOf(id){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(), [x,y] = AT[id]; return { x:r.left+r.width*(id==='garden' ? .06 : x), y:r.top+r.height*(y-(id==='boss' ? 30 : 12))/H }; }
+   // where the fire is on screen, so sparks from a finished quest can fly into it
+   function firePoint(){ if(!cv.isConnected) return null; const r = cv.getBoundingClientRect(); return r.bottom>40 && r.top<window.innerHeight ? { x:r.left+r.width*AT.fire[0], y:r.top+r.height*(AT.fire[1]-8)/H } : null; }
+-  return { SIGN, SIGNC, resting:()=>dozing, mount, view:picture, light:on=>{ unlit = !on; bgKey = ''; }, ...Object.fromEntries(Object.entries({ cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop }).map(([k,f])=>[k, withCamp(f)])) };
++  // on: SITTING (48-sit), or nothing to go back to its place on the Quests page.
++  function sitBy(on){ sit = on || null; drift = []; parts = []; poked = null; bgKey = ''; if(!sit){ cv.remove(); up = 0; H = 158; } paint(); }
++  return { sitBy, SIGN, SIGNC, resting:()=>dozing, mount, view:picture, light:on=>{ unlit = !on; bgKey = ''; }, ...Object.fromEntries(Object.entries({ cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop }).map(([k,f])=>[k, withCamp(f)])) };
+ })();
+ 
+diff --git a/src/app/58-effects.js b/src/app/58-effects.js
+index 86a53f3..6d27033 100644
+--- a/src/app/58-effects.js
++++ b/src/app/58-effects.js
+@@ -38,7 +38,7 @@ function sfx(name){
+   if(!soundOn()) return;
+   try{
+     if(!soundRoom()) return;
+-    const TUNES = { tap:[[587,0,.05],[784,.04,.07]], check:[[660,0,.09],[990,.07,.14]], undo:[[330,0,.1]], medal:[[523,0,.12],[659,.1,.12],[784,.2,.12],[1047,.3,.35]], level:[[392,0,.14],[523,.12,.14],[659,.24,.14],[784,.36,.14],[1047,.48,.5],[784,.48,.5]], wait:[[196,0,.25],[208,.3,.25],[220,.6,.25],[233,.9,.25]], thump:[[98,0,.1],[58,.03,.22]], rattle:[0,.16,.32,.48,.62,.74,.86,.96,1.06,1.14,1.22].map((t,i)=>[150+i*22,t,.03]), treasure:[[523,0,.1],[659,.07,.1],[784,.14,.1],[1047,.21,.6],[1319,.33,.6],[1568,.45,.8],[784,.21,.7]], reveal:[[784,0,.1],[988,.08,.1],[1175,.16,.1],[1568,.24,.5],[1175,.24,.5]] };
++    const TUNES = { rest:[[392,0,.9],[587,.35,.9],[784,.7,1.6]], tap:[[587,0,.05],[784,.04,.07]], check:[[660,0,.09],[990,.07,.14]], undo:[[330,0,.1]], medal:[[523,0,.12],[659,.1,.12],[784,.2,.12],[1047,.3,.35]], level:[[392,0,.14],[523,.12,.14],[659,.24,.14],[784,.36,.14],[1047,.48,.5],[784,.48,.5]], wait:[[196,0,.25],[208,.3,.25],[220,.6,.25],[233,.9,.25]], thump:[[98,0,.1],[58,.03,.22]], rattle:[0,.16,.32,.48,.62,.74,.86,.96,1.06,1.14,1.22].map((t,i)=>[150+i*22,t,.03]), treasure:[[523,0,.1],[659,.07,.1],[784,.14,.1],[1047,.21,.6],[1319,.33,.6],[1568,.45,.8],[784,.21,.7]], reveal:[[784,0,.1],[988,.08,.1],[1175,.16,.1],[1568,.24,.5],[1175,.24,.5]] };
+     for(const [f,at,len] of TUNES[name]||[]){ const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime+at+.01; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(.16,t+.012); v.gain.exponentialRampToValueAtTime(.001,t+len+.12); o.connect(v).connect(audio.destination); o.start(t); o.stop(t+len+.15); }
+     quietSoon();
+   }catch(e){}
+diff --git a/src/app/58-hearth.js b/src/app/58-hearth.js
+index 7a5da75..ad41e2b 100644
+--- a/src/app/58-hearth.js
++++ b/src/app/58-hearth.js
+@@ -35,7 +35,7 @@ const Hearth = (()=>{
+   function play(ctx, out, t, m, loud){ const s = ctx.createBufferSource(), v = ctx.createGain(), soft = ctx.createBiquadFilter(); s.buffer = note(ctx, m); soft.type = 'lowpass'; soft.frequency.value = 900+loud*9000; v.gain.value = loud; let to = v; if(ctx.createStereoPanner){ to = ctx.createStereoPanner(); to.pan.value = Math.max(-.45, Math.min(.45, (m-62)/50)); v.connect(to); } s.connect(soft).connect(v); to.connect(out); s.start(t); }
+   // How each place sounds. veil: how much of the fire's brightness gets through. tune, fire, all: how loud. war: the drums of a boss fight.
+   const MOODS = { camp:{ all:1, tune:1.9, fire:.55, veil:20000, war:0 }, tent:{ all:1, tune:2.15, fire:.75, veil:480, war:0 }, fight:{ all:1, tune:1.7, fire:.2, veil:3000, war:1 }, away:{ all:.5, tune:1.9, fire:.25, veil:2500, war:0 } };
+-  const moodNow = () => view==='trophies' ? 'tent' : view==='boss' ? (R.boss.def && !R.boss.dead ? 'fight' : 'camp') : view==='today' ? 'camp' : 'away';
++  const moodNow = () => sitting() ? 'camp' : view==='trophies' ? 'tent' : view==='boss' ? (R.boss.def && !R.boss.dead ? 'fight' : 'camp') : view==='today' ? 'camp' : 'away';
+   function moodTo(L, name, s = 1.6){ if(L.mood===name) return; L.mood = name; const M = MOODS[name], t = L.main.context.currentTime, go = (p, v) => { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t+s); }; go(L.main.gain, L.vol*M.all); go(L.tune.gain, M.tune); go(L.fire.gain, M.fire); go(L.war.gain, M.war); go(L.veil.frequency, M.veil); }
+   // The fight: a deep drum, and low strings that press on under the same tune. [eighth, loudness] in each bar. Both are worked out once and kept.
+   const DRUMS = [[0,1],[1.5,.4],[2,.55],[4,.85],[5.5,.4],[6,.6],[7,.35]], PRESS = [0,1,2,3,4,5,6,7], kept = {};
+diff --git a/src/app/62-quest-forms.js b/src/app/62-quest-forms.js
+index 5f57d3f..d14e21e 100644
+--- a/src/app/62-quest-forms.js
++++ b/src/app/62-quest-forms.js
+@@ -9,7 +9,8 @@ function logSheet(id, k){
+     <div class="field"><label for="f-logamt">Number of ${esc(word)}</label><input id="f-logamt" type="number" inputmode="decimal" min="0" step="any" value="${cur||''}" placeholder="e.g. ${t.type==='tiers' ? topTier(t) : 3}"></div>
+     <p class="hint" style="margin:0">${t.type==='tiers' ? `You get the full XP for this quest either way. The amount you enter goes in your Tome of Records.` : `Just for your Tome of Records. The XP stays the same.`}</p>
+     <button class="btn primary block" id="f-logsave">Save</button>
+-    <button class="btn block" id="f-cancel">${cur && t.type!=='tiers' ? 'Cancel' : 'Skip'}</button>`, root=>{
++    ${u==='min' && k===todayKey() ? `<button class="btn block" id="f-sitby">${svg('flame')}Sit by the fire</button>` : ''}
++    <button class="btn block" id="f-cancel">${cur && t.type!=='tiers' ? 'Cancel' : 'Skip'}</button>`, root=>{ const by = root.querySelector('#f-sitby'); if(by) by.onclick = ()=>sitSheet(id);
+     const inp = root.querySelector('#f-logamt'); setTimeout(()=>{ inp.focus(); inp.select(); }, 50);
+     root.querySelector('#f-cancel').onclick = closeSheet;
+     const go = ()=>{ let n = parseFloat(inp.value); n = isFinite(n) && n > 0 ? Math.round(n*100)/100 : 0; if(u==='min') n = Math.round(n);
+@@ -30,7 +31,7 @@ function purgeQuest(id){
+   for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if((!w.won || w.plan) && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
+   if(state.sky.keep == null) state.sky.keep = R.sky.lit;
+   if(state.tales.now.quest===id) taleLetGo();
+-  purgeVows(id);
++  purgeVows(id); purgeSit(id);
+   state.tasks = state.tasks.filter(x=>x.id!==id);
+   for(const k in state.log){ delete state.log[k][id]; if(!Object.keys(state.log[k]).length) delete state.log[k]; }
+   for(const k in (state.amounts||{})){ delete state.amounts[k][id]; if(!Object.keys(state.amounts[k]).length) delete state.amounts[k]; }
+diff --git a/src/app/65-camp-screens.js b/src/app/65-camp-screens.js
+index 2697a18..1d3da1d 100644
+--- a/src/app/65-camp-screens.js
++++ b/src/app/65-camp-screens.js
+@@ -34,6 +34,7 @@ function campSheet(go){
+   openSheet(`<h2>Your camp</h2>
+     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn gold" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
+     <div class="field"><div class="lrow"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit yet'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}</div>
++    <button class="btn block" id="f-sitby">${svg('flame')}Sit by the fire</button>
+     <div class="segs"><button type="button" data-camptab="build">${svg('home')}Build</button><button type="button" data-camptab="places">${svg('globe')}Places${news ? '<i class="newdot"><span>Something new</span></i>' : ''}</button></div>
+     <div data-half="build" class="subform"><div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
+       return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
+@@ -43,7 +44,7 @@ function campSheet(go){
+       ${done ? `<details class="unfold"><summary><b>Active bonuses</b>${svg('right')}</summary><ul class="unfolded doesnow">${CAMP.filter(b=>campLv(b.id)).map(b=>`<li>${svg(b.icon)}<span>${b.eff(campLv(b.id))}</span></li>`).join('')}</ul></details>` : ''}</div>
+     <div data-half="places">${placesHTML()}${tripsOpen() ? '' : '<p class="hint" style="margin:14px 0 0;text-align:center">Expeditions open when you have a second companion.</p>'}</div>
+     ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 90 to 150 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. The more of the day you do, the hotter it burns, today and tomorrow.`)}
+-    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); };
++    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-sitby').onclick = ()=>sitSheet(); const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); };
+     const show = ()=>{ root.querySelectorAll('[data-camptab]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.camptab===campTab)); root.querySelectorAll('[data-half]').forEach(x=>x.hidden = x.dataset.half!==campTab); }; show();
+     root.querySelectorAll('[data-camptab]').forEach(b=>b.onclick = ()=>{ campTab = b.dataset.camptab; show(); });
+     const row = go && root.querySelector(`[data-row=${go}]`); if(row){ row.classList.add('here'); row.scrollIntoView({ block:'center' }); } });
+diff --git a/src/app/68-settings-screens.js b/src/app/68-settings-screens.js
+index 00a257b..6459f27 100644
+--- a/src/app/68-settings-screens.js
++++ b/src/app/68-settings-screens.js
+@@ -97,7 +97,7 @@ function rescueScreen(){
+ function resetProgress(){
+   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.petNames = {}; state.achSeen = {}; state.rolled = {};
+   state.levelFloor = null; state.created = state.since = todayKey(); state.tasks.forEach(t=>{ t.created = '2000-01-01'; delete t.hist; delete t.paused; }); state.skills.forEach(s=>{ delete s.hist; });   // since: the history starts here, whatever the journal says
+-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits();
++  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit();
+   if(DEMO) state.profile.name = '';
+ }
+ function resetSheet(){
+diff --git a/src/app/80-events.js b/src/app/80-events.js
+index f74457b..7280ff6 100644
+--- a/src/app/80-events.js
++++ b/src/app/80-events.js
+@@ -105,18 +105,18 @@ function newDay(){
+   if(R.today === todayKey()) return false;
+   const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); return true;
+ }
+-const typing = () => !!$('#sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
++const typing = () => !!$('#sheet') || sitting() || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+ function startApp(){
+   opened = true;
+   setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay())) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
+   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible'){ leftAt = Date.now(); return; } if(cameBack()) return;
+-    if(!adoptOtherWindow() && !newDay() && view==='today'){ showPile(); showTrip(); }
++    if(!adoptOtherWindow() && !sitting() && !newDay() && view==='today'){ showPile(); showTrip(); }
+     backFromSync();
+     checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
+   window.addEventListener('online', ()=>hideCards());
+   window.addEventListener('storage', e=>{ if(e.key===STORE_KEY) adoptOtherWindow(); });
+   render();
+-  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }   // a sync that waits for you comes before the news, which wait for the next opening
++  if(loadIssue) loadIssueSheet(firstRun ? welcomeSheet : null); else if(firstRun) welcomeSheet(); else if(sitting()) newsWaits = true; else { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); }   // a sync that waits for you comes before the news, which wait for the next opening
+   setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
+ }
+ if(openSave()){ startApp(); note('opened'); } else rescueScreen();
+diff --git a/src/app/99-end.html b/src/app/99-end.html
+index 05782a5..b5c94da 100644
+--- a/src/app/99-end.html
++++ b/src/app/99-end.html
+@@ -1,3 +1,3 @@
+-window.__HL = { Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
++window.__HL = { SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+ })();
+ </script>
+diff --git a/tests/tests.js b/tests/tests.js
+index 89be0f0..7aba62b 100644
+--- a/tests/tests.js
++++ b/tests/tests.js
+@@ -937,3 +937,25 @@ test('The Hero tab, the tent and the fight show a new step of the town at once,
+   for(const id of ['hero','trophies','boss']){ await a.tab(id); await wait(400); if(id==='boss') eq(a.R().boss.def.id, 'crab'); n = 0; a.H.change(()=>{}); await wait(300); eq(n, 0, `${id} painted the same place again:`); l++; a.H.change(s=>{ s.towns.built = builtTo(l); }); a.d.querySelectorAll('.celebrate').forEach(x=>x.click()); await wait(400); ok(n>0, `${id} still shows the town without its step ${l}`); } eq(a.errors, []); });
+ test('The sign with the waiting embers hangs between the houses of the town and the pot over the fire', async () => { for(const width of [320,390,440]){ const s = townSave(0, { towns:{ built:builtTo(1) } }); s.camp.pile = 138; const a = await app(s, { width }); for(let i=0;i<40 && !a.q('.campslot canvas');i++) await wait(100); await wait(100); const cv = a.q('.campslot canvas').getBoundingClientRect(), sign = a.q('#firepile'), top = a.q('.firebtn').getBoundingClientRect().top-cv.top, row = px => px/cv.height*158;
+     ok(!sign.hidden && sign.offsetHeight>10, 'no sign at '+width); ok(row(top-3)>=97, `at ${width} it covers ${(97-row(top-3)).toFixed(1)} rows of the houses`); ok(row(top+sign.offsetHeight)<=122, `at ${width} it hangs in the pot, down to row ${row(top+sign.offsetHeight).toFixed(1)}`); eq(a.errors, []); a.f.remove(); } });
++/* ---- Sit by the fire ---- */
++const SITS = [{ id:'p', name:'Practice', type:'tiers', unit:'min', tiers:[{amt:15,xp:5},{amt:30,xp:10}] }, { id:'m', name:'Sit in silence for ten minutes' }, { id:'r', name:'Read', type:'tiers', unit:'pages', tiers:[{amt:10,xp:5},{amt:20,xp:10}] }, { id:'w', name:'Call home', cadence:'weekly', perWeek:2 }, { id:'s', name:'Fix the shelf', cadence:'side' }];
++const sitApp = async (log, extra, opt) => { const a = await app(save(SITS, log||{}, extra), opt), by = shift(a); a.later = async min => { by.days += min/1440; await wait(1100); }; a.words = () => a.q('.sitfoot').textContent; return a; }, logged = (k=K(0)) => saved().log[k]||{};
++test('Sitting: the pop-up lists what is open, minutes first, and starts with the length that fits', async () => { const a = await sitApp({ [K(0)]:{ p:15 } }), H = a.H, L = id => H.sitLength(SITS.find(t=>t.id===id), K(0)); await a.tap('[data-act=camp]'); await a.tap('#f-sitby'); eq([...a.d.querySelectorAll('[data-sit]')].map(b=>b.dataset.sit).sort(), ['','m','p','r','s','w']); eq(H.sitQuests(K(0)).map(t=>t.id), ['p','m','r','w','s']); eq([L('p'),L('m'),L('r')], [15,10,15]);
++  await a.tap('[data-sit=m]'); eq(a.q('.sitmins [aria-pressed=true]').textContent, '10'); await a.tap('.sitmins [data-min="25"]'); await a.tap('#f-sit'); ok(a.q('.sitby'), 'no screen'); eq([saved().sit.id, saved().sit.k, saved().sit.min], ['m',K(0),25]); eq(L('m'), 25, 'the length was forgotten:');
++  for(const [name,n] of [['Doodle for ten minutes',10],['Practice for an hour',60],['Half an hour of piano',30],['Spend two hours in nature',120],['Rest your eyes every hour',0],['Read',0],['Plank 3 min',3],['Walk 10 miles',0]]) eq(H.namedMinutes(name), n, name); eq(a.errors, []); });
++test('Getting up early keeps whole minutes, and too few for the first step wait for the next sitting', async () => { const a = await sitApp(); a.H.sitDown('p', 25); ok(!a.words().includes('keep'), 'nothing to keep yet'); await a.later(7.5); ok(a.words().includes('Get up, keep 7 min'), a.words()); await a.tap('#sit-up'); ok(!a.q('.sitby'), 'still there'); eq(logged(), {}, '7 minutes count as a quest done:'); eq(saved().sit.kept, { p:[K(0),7] }); ok(a.q('#app').textContent.includes('7m so far'), 'nowhere to be seen');
++  a.H.sitDown('p', 10); await a.later(8.2); await a.tap('#sit-up'); eq(logged(), { p:15 }); eq(saved().sit.kept, {}); a.H.sitDown('p', 10); await a.later(3); await a.tap('#sit-leave'); eq(logged(), { p:15 }, 'left without adding:'); a.H.sitDown('p', 10); await a.tap('#sit-up'); eq(logged(), { p:15 }, 'under a minute:'); eq(a.errors, []); });
++test('At the end one tap enters it: minutes are added, any other quest is ticked, and an amount can be chosen', async () => { const a = await sitApp({ [K(0)]:{ p:15 } }); a.H.sitDown('p', 15); await a.later(40); ok(a.words().includes('Add 15 min'), a.words()); await a.tap('#sit-up'); eq(logged().p, 30, 'more than was chosen, or less:');
++  a.H.sitDown('m', 10); await a.later(9); await a.tap('#sit-up'); eq(logged().m, undefined, 'ticked although you got up early:'); a.H.sitDown('m', 10); await a.later(11); await a.tap('#sit-leave'); eq(logged().m, undefined); a.H.sitDown('m', 10); await a.later(11); await a.tap('#sit-up'); eq(logged().m, 1); a.H.sitDown('r', 5); await a.later(5.1); await a.tap('.sitfoot [data-amt="20"]'); eq(logged().r, 20);
++  const xp = a.R().char.total; a.H.sitDown('', 5); await a.later(6); eq(a.q('#sit-leave'), null); await a.tap('#sit-up'); eq(a.R().char.total, xp); eq(saved().sit.min, 0); eq(a.errors, []); });
++test('A sitting goes on while the app is closed, belongs to the day it began, and survives the clock going back', async () => { const run = x => ({ sit:{ id:'p', k:K(0), from:Date.now()-5*6e4, min:20, last:{}, kept:{}, ...x } }); let a = await sitApp({}, run({})); ok(a.q('.sitby') && a.words().includes('keep 5 min'), 'not there again after opening'); await a.later(-3); ok(a.words().includes('keep 5 min'), 'the clock went back: '+a.words()); await a.later(2); ok(a.words().includes('keep 7 min'), a.words());
++  a = await sitApp({}, run({ from:Date.now()+9e6 })); ok(a.words()==='Get up', a.words()); a = await sitApp({ [K(-1)]:{ m:1 } }, run({ k:K(-1), from:Date.now()-864e5 })); ok(a.words().includes('Add 20 min'), a.words()); await a.tap('#sit-up'); eq([logged(K(-1)), logged()], [{ m:1, p:20 }, {}]); ok(a.text().toLowerCase().includes('today'), 'on another day'); ok(!a.q('.pastbar'), 'the page stays on yesterday');
++  a = await sitApp(); a.H.sitDown('p', 30); await a.later(1440); ok(a.q('.sitby'), 'gone at midnight'); await a.tap('#sit-up'); eq(logged(), { p:30 }, 'the day it began:'); eq(a.R().today, K(1)); eq(a.errors, []); });
++test('Sitting holds when the quest is gone, in another window, after a reset, and with a broken save', async () => { let a = await sitApp(); a.H.sitDown('p', 5); a.H.change(s=>{ s.tasks = s.tasks.filter(t=>t.id!=='p'); }); await a.later(6); eq(a.words(), 'Get up'); await a.tap('#sit-up'); eq(logged(), {});
++  a.H.sitDown('m', 5); await a.later(1); const other = saved(); other.log[K(0)] = { m:1 }; other.sit.min = 0; localStorage[KEY] = JSON.stringify(other); await a.tap('#sit-up'); ok(!a.q('.sitby'), 'the screen stays'); eq(logged(), { m:1 }, 'entered twice:');
++  for(const sit of [{ id:5, k:'x', from:'a', min:20 }, { id:'p', k:K(0), from:Date.now(), min:-4, last:[], kept:{ p:3 } }, { id:'p', k:'2026-99-99', from:1, min:10, last:{ p:'x' }, kept:{ p:[K(0),'9'] } }, 7]){ a = await sitApp({}, { sit }); eq(a.q('.sitby'), null); a.H.change(()=>{}); eq([saved().sit.min, saved().sit.last, saved().sit.kept], [0,{},{}]); eq(a.errors, []); }
++  a = await sitApp({}, { sit:{ id:'', k:K(0), from:Date.now(), min:5, last:{ p:25 }, kept:{} } }); await a.tap('#sit-up'); a.H.resetProgress ? a.H.resetProgress() : await a.tap('.corners [data-id=settings]').then(()=>a.tap('[data-act=reset-ask]')).then(()=>a.tap('#f-yes')); eq(saved().sit.last, {}); eq(a.errors, []); });
++test('The screen fills every phone, the stars and the buttons stay clear of each other, and the camp goes home again', async () => { for(const [w,h] of [[320,568],[375,667],[390,844],[440,956],[844,390]]){ const a = await sitApp({}, {}, { width:w }); a.f.style.height = h+'px'; await wait(120); a.H.sitDown('p', 60); await wait(500); const at = s => a.q(s).getBoundingClientRect(), cv = at('.sitscene canvas'), tall = h>w;
++  ok(cv.left<=.5 && cv.right>=w-.5 && cv.top<=.5 && Math.abs(cv.bottom-h)<1, `${w}x${h}: the picture is ${[cv.left,cv.top,cv.right,cv.bottom]}`); const P = a.H.starSpots(); eq(P.length, 30); for(const [x,y] of P) ok(x>2 && x<w-2 && y>(tall ? at('.sithead').bottom : 4) && y<at('.sitfoot').top, `${w}x${h}: a star at ${Math.round(x)}, ${Math.round(y)}`);
++  await a.later(20); ok(at('.sitfoot').bottom<=h && at('.sithead').top>=0, 'cut off'); await a.tap('#sit-leave'); await wait(150); ok(a.q('.campslot canvas'), 'no camp on the Quests page'); eq(Math.round(a.q('.campcv').getBoundingClientRect().height), Math.round(a.q('.camp-scene').clientHeight), 'its height:'); eq(a.errors, []); a.f.remove(); } });
++test('The words fade while you sit, and the touch that brings them back presses nothing', async () => { const a = await sitApp(); a.H.SIT.fade = 300; a.H.sitDown('p', 25); await a.later(3); await wait(900); const el = a.q('.sitby'); ok(el.classList.contains('calm') || a.w.matchMedia('(prefers-reduced-motion:reduce)').matches, 'they stay'); a.H.SIT.fade = 6000; el.classList.add('calm'); el.dispatchEvent(new a.w.Event('pointerdown', { bubbles:true })); ok(!el.classList.contains('calm'), 'they stay away'); a.q('#sit-up').click(); ok(a.q('.sitby'), 'the first touch got you up'); await wait(500); a.q('#sit-up').click(); ok(!a.q('.sitby'), 'the button does nothing'); eq(a.errors, []); });
