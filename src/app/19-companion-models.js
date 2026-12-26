@@ -120,7 +120,8 @@ function modelFrame(name, i, n){   // n: pixels across, for the bosses, which ar
     if(x<minX) minX = x; if(x>maxX) maxX = x; maxY = y; const z = bufZ[y*N+x]; let ao = 0; for(let k=0;k<5;k++){ const X = x+AO_X[k], Y = y+AO_Y[k]; if(ao<AO_W[k] && at(X,Y) && bufZ[Y*N+X]-z>4) ao = AO_W[k]; }   // shade where one part sits in front of another
     const tone = Math.max(0,Math.min(MOD_TONES-1,Math.floor((bufL[y*N+x]-ao*.24)*MOD_TONES+MOD_DITH[(y&3)*4+(x&3)]))); out.push([x,y,m,tone]); const k3 = (y*N+x)*3; face(x, y, m, tone, bufN[k3], bufN[k3+1], bufN[k3+2], z, ao); }
   const map = new Int16Array(N*N); for(let k=0;k<N*N;k++) map[k] = bufM[k] ? bufZ[k]/u : -999; const relief = { n:rn, keys, map }; for(const k in REL) relief[k] = REL[k].slice(0,rn);   // which way every pixel faces, for the light (54-light)
-  const open = [], shut = []; for(const e of M.eyes||[]) for(const [G,L] of [[e.px,open],[e.lid,shut]]){ const X = Math.round((e.x-ox)/u-G[0].length/2), Y = Math.round((e.y-oy)/u-e.px.length/2); G.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.') L.push([X+i,Y+j,'#'+e.col[ch].map(v=>v.toString(16).padStart(2,'0')).join('')]); })); }
+  const open = [], shut = [];   // an eye with a z is hidden by what stands in front of it
+  for(const e of M.eyes||[]) for(const [G,L] of [[e.px,open],[e.lid,shut]]){ const X = Math.round((e.x-ox)/u-G[0].length/2), Y = Math.round((e.y-oy)/u-e.px.length/2); G.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch!=='.' && !(e.z<bufZ[(Y+j)*N+X+i])) L.push([X+i,Y+j,'#'+e.col[ch].map(v=>v.toString(16).padStart(2,'0')).join('')]); })); }
   const kept = Object.keys(modFrameMemo); if(kept.length>=MOD_KEEP) delete modFrameMemo[kept[0]];   // the oldest one makes room
   return modFrameMemo[memoKey] = { out, relief, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats, N, glow };
 }
