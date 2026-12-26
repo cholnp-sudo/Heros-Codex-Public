@@ -3,3 +3,4 @@
 .backdrop{transition:background-color .2s}.backdrop.held{transition:none}
 @media (max-width:1023px){.sheet:where(:not(.welcome)){background:linear-gradient(var(--line-hi) 0 0) 50% 7px/40px 4px no-repeat,linear-gradient(180deg,#221b18,#151110)}.held>.sheet{background-image:linear-gradient(var(--gold) 0 0),linear-gradient(180deg,#221b18,#151110)}}
 #app{overflow-x:clip}.daylists{position:relative;display:flex;flex-direction:column;gap:18px}.daylists.beside{position:absolute;top:0;width:100%}
+.sheet:not(.welcome)>.mkshow::after{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border:1px solid #0c080e;box-sizing:content-box;background:var(--muted)}.held>.sheet>.mkshow::after{background:var(--gold)}/* the picture in the creator covers the handle, so it has one of its own */

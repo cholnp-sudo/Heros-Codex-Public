@@ -6,7 +6,7 @@ function pullDown(bd, out){
   const sh = bd.firstChild; let s = null;
   const typed = () => [...sh.querySelectorAll('input, textarea')].some(x=>x.value!==x.defaultValue && !x.matches('[readonly], [type=checkbox], [type=range], [type=file], #f-journal, #f-heroname'));   // the last two keep themselves
   const back = () => { const y = s.d; s = null; bd.classList.remove('held'); bd.style.backgroundColor = ''; glide(sh, `translateY(${y}px)`, ''); };
-  bd.addEventListener('touchstart', e=>{ if(s && s.on) back(); s = null; const t = e.touches[0], el = e.target; if(e.touches.length>1 || el===bd || el===document.activeElement || el.closest('.grip, select, input[type=range]')) return;
+  bd.addEventListener('touchstart', e=>{ if(s && s.on) back(); s = null; const t = e.touches[0], el = e.target; if(e.touches.length>1 || el===bd || el.closest('.grip, select, input[type=range], input:focus, textarea:focus')) return;
     if(t.clientY > sh.getBoundingClientRect().top+PULL.grip) for(let x = el; x && x!==bd; x = x.parentNode) if(x.scrollTop>0) return;
     s = { x:t.clientX, y:t.clientY, d:0, on:false, was:[[e.timeStamp, t.clientY]] }; el.addEventListener('touchend', end); el.addEventListener('touchcancel', end); }, { passive:true });   // on what was touched, which hears it even when it has been drawn anew meanwhile
   bd.addEventListener('touchmove', e=>{ if(!s) return; const t = e.touches[0], dx = t.clientX-s.x, dy = t.clientY-s.y;
