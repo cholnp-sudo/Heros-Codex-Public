@@ -4,20 +4,15 @@ For whoever carries on, also after running out of tokens. Times are UTC. Delete 
 
 ## Where things stand
 - **Live since 26 December 2026:** your hero, the creator, firelight ([pull request 42](https://github.com/cholnp-sudo/Heros-Codex-Public/pull/42)) and the towns ([pull request 43](https://github.com/cholnp-sudo/Heros-Codex-Public/pull/43)). Each was approved by the owner in the chat.
-- **First to go online: free travel** (owner, 26 December). Any place at any time, 23 hours by the clock for each road between places (the far end of the map is four roads), no medals, and you may leave in the middle of a fight (it ends without a reward, the boss waits with full health, asked once). A town with a gate makes every road to and from it take 12 hours instead of 23 (owner said yes, goes online with it). The owner said yes to putting this change online on its own as soon as all tests pass. Built in the copy `go`.
 - **Live since 19:39 UTC, 26 December: sit by the fire** (pull request 44, 411 tests and 16 update cases passed).
 - **Live since 20:19 UTC: travel anywhere, faster roads with a gate, the Guide** (pull request 45).
 - **Live since 20:30 UTC: quests open with a tap and can be removed, the campfire icon, Meditate by the fire** (pull request 46, 447 tests).
 - **Live since 20:44 UTC: your month as a short film** (pull request 47, 466 tests, version 2026.12.26-2035).
 - **Next: companions on your table** (3D, the last of the seven ideas). Draft in `prototypes/table-film-and-fire.patch`. It needs its own yes before it goes online.
-- **Third: the guide**, a book of all mechanics and terms in Settings (copy `guide`). The owner said to put it online once the tests pass (26 December). Every sentence must be checked against the code first.
 
 ## Order of what comes next (owner's choice)
-1. Sit by the fire
-2. Your month as a short film
-3. Companions on your table (3D viewer)
-
-Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
+1. Companions on your table, a 3D viewer (being built in the copy `table`, script `mine/table.js`)
+2. Then the owner picks from `PLAN.md`
 
 ## Log
 - Version `2026.12.26-1841` merged with the towns: 398 of 398 tests, 16 of 16 update cases.
@@ -54,3 +49,4 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - rows: 18 saves, last "Quest page: the year keeps its size, retired quests, tests and the notes", 875 lines new
 - 20:19 Live: travel anywhere, 12-hour roads with a gate, the Guide (pull request 45, 433 tests, version 2026.12.26-2007). In the last tests: quests open with a tap and can be removed, the campfire icon for sitting by the fire. Next: the film (reviewer at work).
 - 20:43 Everything the owner approved today is live. Not tried on a real iPhone: the film's sound, saving and sharing; sitting by the fire with the phone locked.
+- 20:44 The 3D viewer is begun.
