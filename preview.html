@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6ZOdHUhNJqXBtkui2lCailJ9eJkYPjutpkX3D4ZbeCk=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9414bvt7P12ZchSlY5bXe6sUp8Gc6We1nCoRClSLgLI=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1158,7 +1158,7 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 
 /* ---- Under the thumb: pulling a pop-up down (61-pull-down) and swiping between days (48-swipe-days) ---- */
 .backdrop{transition:background-color .2s}.backdrop.held{transition:none}
-@media (max-width:1023px){.sheet:where(:not(.welcome)){background:linear-gradient(var(--line-hi) 0 0) 50% 7px/40px 4px no-repeat,linear-gradient(180deg,#221b18,#151110)}.held>.sheet{background-image:linear-gradient(var(--gold) 0 0),linear-gradient(180deg,#221b18,#151110)}}
+@media (max-width:1023px){.sheet:where(:not(.welcome)){overscroll-behavior-y:none;background:linear-gradient(var(--line-hi) 0 0) 50% 7px/40px 4px no-repeat,linear-gradient(180deg,#221b18,#151110)}.held>.sheet{background-image:linear-gradient(var(--gold) 0 0),linear-gradient(180deg,#221b18,#151110)}}/* no bounce: a list at its top would slip away under the finger that pulls */
 #app{overflow-x:clip}.daylists{position:relative;display:flex;flex-direction:column;gap:18px}.daylists.beside{position:absolute;top:0;width:100%}
 .sheet:not(.welcome)>.mkshow::after{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border:1px solid #0c080e;box-sizing:content-box;background:var(--muted)}.held>.sheet>.mkshow::after{background:var(--gold)}/* the picture in the creator covers the handle, so it has one of its own */
 </style>
@@ -1183,7 +1183,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.26-1213';
+const APP_VERSION = '2026.12.26-1216';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
