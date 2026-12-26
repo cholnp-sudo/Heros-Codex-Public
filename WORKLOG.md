@@ -33,3 +33,4 @@ The other three ideas, in this order: companions on your table, sit by the fire,
 - 13:09 Usage limit. Looks, rules and use were checked by then, all mends saved.
 - 18:25 Carried on: the three copies joined (`8f90760`), 24 of 24 town tests pass, whole suite and two fresh reviewers running.
 - 18:36 Last check joined: snow on trees is dark at night, two small mends. The first suite run gave no result (computer too busy), so it runs again in smaller parts on the final version.
+- 18:39 Final version `2026.12.26-1832`: 398 of 398 tests, 16 of 16 update cases. Waiting for the owner's yes.
