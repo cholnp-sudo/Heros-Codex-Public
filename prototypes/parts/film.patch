@@ -325,10 +325,10 @@ index 651dc4e..8b31c97 100644
      <div class="btnrow"><button class="btn" id="f-older" ${older?'':'disabled'}>${svg('left')} ${older ? monthName(older) : 'Earlier'}</button><button class="btn" id="f-newer" ${newer?'':'disabled'}>${newer ? monthName(newer) : 'Later'} ${svg('right')}</button></div><button class="btn primary block" id="f-cancel">Close</button>`, root=>{
 diff --git a/src/app/48-film-show.js b/src/app/48-film-show.js
 new file mode 100644
-index 0000000..65b53ab
+index 0000000..b095699
 --- /dev/null
 +++ b/src/app/48-film-show.js
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,80 @@
 +/* ============ Watching the film of a month, and saving it as a video ============ */
 +// filmShow(p) fills the screen. First everything is painted, in small steps, while the holes are punched into the roll under the title; then it plays by the clock of the sound, or without sound by the clock of the phone.
 +// Saving plays it once more, this time in the size of the video, and records picture and tune. The tune goes into the video even when the sound of the app is off: then only the phone stays silent.
@@ -344,13 +344,13 @@ index 0000000..65b53ab
 +  el.innerHTML = `<div class="filmstage"><canvas aria-hidden="true"></canvas></div><p class="filmsay" aria-live="polite"></p><div class="filmsaving" role="status" hidden></div><div class="filmbox" hidden></div><button type="button" class="filmx" aria-label="Close">\u00d7</button>`;
 +  document.body.appendChild(el); holdPage(el); el.focus({ preventScroll:true }); Hearth.sync();
 +  const q = s => el.querySelector(s), cv = q('canvas'), G = cv.getContext('2d', { alpha:false }), box = q('.filmbox'), saving = q('.filmsaving'), say = q('.filmsay');
-+  let mode = 'ready', t = 0, clock = null, sound = null, asked = null, src = null, rec = null, video = null, V = {}, withName = true, timer = 0, gone = false, last = 0, reel = null, share = 0, warm = 0; const born = performance.now();   // warm: how long the title waited, so nothing jumps when the film begins
++  let mode = 'ready', t = 0, clock = null, sound = null, asked = null, src = null, rec = null, video = null, V = {}, withName = true, timer = 0, gone = false, reel = null, share = 0, warm = 0, due = 0, waits = 0; const born = performance.now();   // warm: how long the title waited, so nothing jumps when the film begins
 +
 +  /* ---- Size ---- */
 +  // On the screen it is as wide as the phone, in whole dots for each art pixel. As a video it is 9 by 16.
 +  const edge = side => parseFloat(getComputedStyle(el)[side])||0, frameW = () => Math.min(innerWidth, innerHeight*.62), dots = () => window.devicePixelRatio||1, FOOT = 74;
 +  function fit(){
-+    if(gone || rec) return; const D = dots(), w = frameW(), z = Math.max(1, Math.round(w*D/(reel ? reel.W : FILM.wide))), W = reel ? reel.W : Math.max(190, Math.min(300, Math.ceil(w*D/z))); if(!reel){ const tall = Math.max(innerHeight*D/z, W*16/9)+4; reel = filmReel(F, W, Math.ceil(tall)-158-40, still); }
++    if(gone || rec) return; const D = dots(), w = frameW(), z = (n=>n>1 && !reel && w*D/n<204 ? n-1 : n)(Math.max(1, Math.round(w*D/(reel ? reel.W : FILM.wide)))), W = reel ? reel.W : Math.max(190, Math.min(300, Math.ceil(w*D/z))); if(!reel){ const tall = Math.max(innerHeight*D/z, W*16/9)+4; reel = filmReel(F, W, Math.ceil(tall)-158-40, still); }
 +    const css = Math.abs(W*z/D-w)<z*2 ? W*z/D : w, wide = innerWidth>innerHeight, foot = Math.round((edge('paddingBottom')+(wide ? 8 : FOOT))*W/css), H = Math.min(Math.ceil(innerHeight*W/css), reel.tall+foot); V = { z, H, foot, top:Math.round(edge('paddingTop')*W/css), name:V.name };
 +    cv.width = W*z; cv.height = H*z; cv.style.width = css+'px'; cv.style.height = css*H/W+'px'; show(); }
 +  function videoSize(){ const W = reel.W, z = W*5<=1080 ? 5 : 4, w = W*z-W*z%2, h = Math.round(W*16/9*z/2)*2; V = { z, H:h/z, foot:7, top:5, name:V.name }; cv.width = w; cv.height = h; const k = Math.min(innerWidth/w, innerHeight/h); cv.style.width = w*k+'px'; cv.style.height = h*k+'px'; }
@@ -361,7 +361,8 @@ index 0000000..65b53ab
 +  const hush = () => { if(src){ try{ src.stop(); }catch(e){} src.disconnect(); src = null; } };
 +  function go(to){   // to: where a recording takes its sound
 +    hush(); clock = null; const loud = soundOn(), ctx = sound && (loud || to) && soundRoom(); if(ctx && t<sound.buffer.duration){ src = ctx.createBufferSource(); const v = ctx.createGain(); src.buffer = sound.buffer; v.gain.value = sound.gain; src.connect(v); if(loud) v.connect(ctx.destination); if(to) v.connect(to); const at = ctx.currentTime+.06; src.start(at, t); clock = { ctx, from:at-t, seen:performance.now() }; } else clock = { from:performance.now()/1000-t }; }
-+  const tune = () => asked = asked || tuneSound(F.tune, 24000, ()=>new Promise(r=>setTimeout(()=>r(!gone), 0))).then(x=>{ if(!gone) sound = x; }).catch(()=>{});
++  let strung = true, slice = 0; const breathe = async () => { if(performance.now()-slice>22){ await new Promise(r=>setTimeout(r, 0)); slice = performance.now(); } return !gone; };   // the strings come first, so the tune is worked out while the pictures are painted
++  const tune = () => { if(!asked){ strung = false; const on = () => { strung = true; }; asked = tuneSound(F.tune, 24000, breathe, on).then(x=>{ if(!gone) sound = x; }).catch(()=>{}).then(on); } return asked; };
 +
 +  /* ---- What is on ---- */
 +  const play = () => { mode = 'play'; box.hidden = true; el.classList.remove('held'); go(); el.focus({ preventScroll:true }); }, again = () => { t = 0; reel.rewind(); play(); };
@@ -375,7 +376,7 @@ index 0000000..65b53ab
 +  const drop = () => { if(video){ if(video.url) URL.revokeObjectURL(video.url); video = null; } };
 +  function stopRec(){ if(!rec) return; const r = rec; rec = null; try{ if(r.m.state!=='inactive') r.m.stop(); }catch(e){} r.stream.getTracks().forEach(x=>x.stop()); if(r.to) r.to.disconnect(); hush(); clock = null; saving.hidden = true; el.classList.remove('saves'); }
 +  async function save(){
-+    drop(); mode = 'wait'; box.hidden = true; saving.hidden = false; saving.textContent = 'Getting ready'; soundRoom(); await tune(); if(gone || mode!=='wait') return;
++    drop(); mode = 'wait'; box.hidden = true; saving.hidden = false; saving.textContent = 'Getting ready'; soundRoom(); await tune(); while(!gone && mode==='wait' && reel.jobs.length) await new Promise(r=>setTimeout(r, 40)); if(gone || mode!=='wait') return;
 +    const bits = []; try{
 +      videoSize(); t = 0; reel.rewind(); show(); const ctx = sound && soundRoom(), to = ctx && ctx.createMediaStreamDestination(), pics = cv.captureStream(FILM.fps), stream = new MediaStream([...pics.getVideoTracks(), ...(to ? to.stream.getAudioTracks() : [])]), m = new MediaRecorder(stream, { mimeType:kind, videoBitsPerSecond:FILM.video, audioBitsPerSecond:128000 }), mine = rec = { m, stream, to };
 +      m.ondataavailable = e => { if(e.data && e.data.size) bits.push(e.data); }; m.onerror = () => { if(rec===mine){ stopRec(); failed(); } };
@@ -385,18 +386,20 @@ index 0000000..65b53ab
 +  const canShare = f => { try{ return !!(navigator.share && navigator.canShare && navigator.canShare({ files:[f] })); }catch(e){ return false; } };
 +  function ready(){
 +    saving.hidden = true; fit(); mode = 'end'; const f = video.file, sends = canShare(f); if(!sends) video.url = URL.createObjectURL(f);
-+    panel(`<p>Your video is ready.${hero && withName ? ` The title says ${esc(hero)}.` : ''}</p><div class="filmrow">${sends ? '<button type="button" class="btn primary" data-film="share">Share or keep it</button>' : `<a class="btn primary" download="${f.name}" href="${video.url}">Download</a>`}<button type="button" class="btn" data-film="done">Done</button></div>`); }
++    panel(`<p>Your video is ready.${hero && withName ? ` The title says ${esc(hero)}.` : ''}</p><div class="filmrow">${sends ? '<button type="button" class="btn primary" data-film="share">Share or save</button>' : `<a class="btn primary" download="${f.name}" href="${video.url}">Download</a>`}<button type="button" class="btn" data-film="done">Done</button></div>`); }
 +  async function shareIt(){ try{ await navigator.share({ files:[video.file] }); }catch(e){ if(e && e.name==='AbortError') return; if(video && !video.url){ video.url = URL.createObjectURL(video.file); panel(`<p>Sharing did not work here.</p><div class="filmrow"><a class="btn primary" download="${video.file.name}" href="${video.url}">Download</a><button type="button" class="btn" data-film="done">Done</button></div>`); } } }
 +
 +  /* ---- Round and round ---- */
++  let cost = 0, made = 0;   // how long the last pictures took, to know when the rest fits into the title
 +  function step(){   // painting ahead
-+    if(gone || mode!=='ready') return; const end = performance.now()+22; while(reel.jobs.length && performance.now()<end){ reel.jobs.shift()(); share++; } reel.punch(share/(share+reel.jobs.length)); if(reel.jobs.length) return setTimeout(step, 0);
-+    const since = performance.now(), begin = () => { if(gone || mode!=='ready') return; if(soundOn() && !sound && performance.now()-since<9000 && asked) return setTimeout(begin, 60); warm = (performance.now()-born)/1000; play(); }; begin(); }
-+  function loop(){ if(gone) return; timer = 0; const now = performance.now(); if(now-last>1000/FILM.fps-6 || rec){ last = now;
++    if(gone || !reel.jobs.length) return; const calm = mode!=='play' && mode!=='save' && mode!=='end'; if(!strung && reel.jobs[0].rank) return setTimeout(step, 10); const end = performance.now()+(calm ? 22 : 7); while(reel.jobs.length && performance.now()<end){ const at = performance.now(), j = reel.jobs.shift(); j(); share++; if(j.rank===2){ cost += performance.now()-at; made++; } } if(mode==='ready') reel.punch(share/(share+reel.jobs.length)); else reel.punch(1);
++    if(mode==='ready' && (!reel.jobs.length || reel.jobs[0].rank===3 && cost/Math.max(1, made)*reel.jobs.length<1600) && !waits) begin(waits = performance.now()); setTimeout(step, calm ? 0 : 1000/FILM.fps); }
++  function begin(since){ if(gone || mode!=='ready') return; if(soundOn() && asked && !sound && performance.now()-since<9000) return setTimeout(()=>begin(since), 60); warm = (performance.now()-born)/1000; play(); }
++  function loop(){ if(gone) return; timer = 0; const now = performance.now(), each = 1000/(still && mode!=='save' ? 10 : FILM.fps); if(now>=due-5){ due = Math.max(due+each, now+each/2);
 +      if(mode==='play' || mode==='save' || mode==='end' && !video && !box.hidden){ if(mode!=='end') t = time(); else t = clock ? time() : t+1/FILM.fps; show(); const w = reel.spoken(Math.min(t, F.tune.length)); if(mode==='play' && say.textContent!==w) say.textContent = w; }
 +      else if(mode==='ready') show();
 +      if(mode==='save'){ const left = Math.max(0, Math.ceil(F.tune.length-t)); const w = `Saving, ${left} s`; if(saving.textContent!==w) saving.textContent = w; if(t>=F.tune.length+.15) finish(); } else if(mode==='play' && t>=F.tune.end+3) over(); }
-+    timer = setTimeout(()=>requestAnimationFrame(loop), 1000/(still && mode!=='save' ? 10 : FILM.fps)-6); }
++    timer = setTimeout(()=>requestAnimationFrame(loop), Math.max(0, due-performance.now()-14)); }
 +  const left = () => { if(document.visibilityState==='visible') return; if(mode==='play') hold(); else if(mode==='save' || mode==='wait'){ stopRec(); saving.hidden = true; fit(); t = F.tune.length; over('Saving stopped because the app was left.'); } }, resized = () => fit();
 +  function close(){
 +    if(gone) return; gone = true; clearTimeout(timer); stopRec(); hush(); drop(); clock = sound = null; document.removeEventListener('visibilitychange', left); removeEventListener('resize', resized); el.remove(); cv.width = cv.height = 1; reel = null; FILMSHOW.now = null; if(was && was.isConnected) was.focus({ preventScroll:true }); Hearth.sync(); quietSoon(); nextCelebration(); }
@@ -405,13 +408,13 @@ index 0000000..65b53ab
 +  el.addEventListener('keydown', e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key===' ' && !e.target.closest('button,a,input')){ e.preventDefault(); if(mode==='play') hold(); else if(mode==='held') play(); } });
 +  document.addEventListener('visibilitychange', left); addEventListener('resize', resized);
 +  FILMSHOW.now = { F, el, close, get mode(){ return mode; }, get t(){ return t; }, set t(v){ t = v; clock = null; if(mode==='play') go(); }, get video(){ return video; }, get rec(){ return rec; }, get src(){ return src; }, get sound(){ return sound; }, get reel(){ return reel; }, get gone(){ return gone; }, show };
-+  fit(); if(soundOn()) tune(); step(); loop(); }
++  fit(); loop(); setTimeout(()=>{ if(gone) return; if(soundOn()) tune(); step(); }, 30); }
 diff --git a/src/app/48-film-tune.js b/src/app/48-film-tune.js
 new file mode 100644
-index 0000000..1b57c61
+index 0000000..b82716c
 --- /dev/null
 +++ b/src/app/48-film-tune.js
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,44 @@
 +/* ============ The tune of a month: what the needle plays on the music roll ============ */
 +// Written in the voice of the campfire piece (58-hearth): its chords, its key and its strings, one beat for each day and four days to a bar, so a month is eight bars long.
 +// A bar brings its chord and its own few notes of melody. What was done decides how much of it is heard: every hole sounds a note that belongs to the chord, the rare quests high and the everyday ones low, and the highest hole of the day carries the melody. A day without a hole keeps one soft note.
@@ -420,13 +423,13 @@ index 0000000..1b57c61
 +const TUNE = { beat:.8, lead:3.6, tail:5.6, voices:6, home:[38,45,54], scale:[2,4,6,7,9,11,1] };
 +function monthTune(p, days, rows){
 +  const { beat, lead } = TUNE, P = Object.values(Hearth.PARTS), nr = +p.slice(0,4)*12+ +p.slice(5), one = P[nr%3], two = P[(nr+Math.floor(nr/3))%3], nb = Math.max(1, Math.ceil(days.length/4)), bars = [...one.slice(0, Math.max(0, nb-4)), ...two.slice(8-Math.min(4, nb))];
-+  const S = { beat, lead, bars:nb, notes:[], chords:[], drums:[], hits:[] }, rnd = seeded('tune'+p), near = () => (rnd()-.5)*.022, put = (t, m, v) => S.notes.push({ t:Math.max(0, t), m, v });
++  const S = { beat, lead, bars:nb, notes:[], chords:[], drums:[], hits:[] }, rnd = seeded('tune'+p), near = () => (rnd()-.5)*.022, put = (t, m, v, from) => S.notes.push({ t:Math.max(0, t), m, v, from });   // from: the strings a note may move to
 +  // before the first day: an open chord that could lead anywhere
 +  S.chords.push({ t:.05, low:[38,45,52], len:lead }); [[.1,38,.17],[.9,45,.12],[1.7,57,.12],[2.5,64,.11],[3.05,62,.08]].forEach(([t,m,v])=>put(t, m, v));
 +  const left = [[0,1,2,1],[0,2,1,2],[0,1,2,2]][nr%3];
 +  bars.forEach(([low, tune], b)=>{
 +    const t0 = lead+b*4*beat, pc = m => m%12, chord = new Set(low.map(pc)), root = pc(low[0]), sung = new Set(tune.map(x=>pc(x[1]))), rubs = (c, L) => [...L].some(x=>[1,11].includes((x-c+12)%12));
-+    if(chord.size<3) chord.add(TUNE.scale.includes((root+4)%12) ? (root+4)%12 : (root+3)%12);
++    if(![3,4].some(d=>chord.has((root+d)%12))) chord.add(TUNE.scale.includes((root+4)%12) ? (root+4)%12 : (root+3)%12);
 +    const pool = new Set([...chord].filter(c=>!rubs(c, sung))); for(const d of [2,9,7]){ const c = (root+d)%12; if(TUNE.scale.includes(c) && !rubs(c, chord) && !rubs(c, sung)) pool.add(c); }
 +    const strings = []; for(let m=55;m<=86;m++) if(pool.has(pc(m)) && !(m<60 && low.some(x=>Math.abs(x-m)<3 && x!==m))) strings.push(m);
 +    S.chords.push({ t:t0, low, len:4*beat });
@@ -441,29 +444,32 @@ index 0000000..1b57c61
 +      const own = song ? song[0]&1 ? 2 : 0 : -1, rest = voices.filter(x=>!x.lead), way = Math.floor(rnd()*3); if(way===1) rest.reverse(); if(way===2) rest.sort((a,z)=>(a.m%5)-(z.m%5)||a.m-z.m);
 +      const steps = [0,2,1,3].filter(s=>s!==own).slice(0, Math.max(1, rest.length)).sort((a,z)=>a-z);
 +      voices.filter(x=>x.lead).forEach(x=>{ x.s = own; x.v = .19; }); rest.forEach((x, j)=>{ x.s = steps[j%steps.length]; x.v = (.135-.008*Math.min(5, k-1))*(x.s ? 1 : 1.12); });
-+      for(const x of voices){ const when = t+x.s*beat/4+near(); put(when, x.m, x.v); for(const q of x.q) S.hits.push({ t:when, day:n, q }); }
-+      if(D.gold){ if(low[0]>35) put(t+.01, low[0], .12); const bell = strings.filter(m=>m>=79).pop() || strings[strings.length-1]; put(t+beat*.75+near(), bell, .055); }
++      for(const x of voices){ const when = t+x.s*beat/4+near(); put(when, x.m, x.v, x.lead ? undefined : strings); for(const q of x.q) S.hits.push({ t:when, day:n, q }); }
++      if(D.gold){ if(low[0]>35) put(t+.01, low[0], .12); const bell = strings.filter(m=>m>=79).pop() || strings[strings.length-1]; put(t+beat*.75+near(), bell, .055, strings); }
 +      if(D.boss) for(const [e, v] of [[0,.42],[.5,.2],[.75,.3]]) S.drums.push({ t:t+e*beat, v });
-+      if(D.friend) [0,1,2].forEach(j=>put(t+beat*(.5+j/6), strings.filter(m=>m>=70)[j*2] || strings[strings.length-1], .06)); } });
++      if(D.friend) [0,1,2].forEach(j=>put(t+beat*(.5+j/6), strings.filter(m=>m>=70)[j*2] || strings[strings.length-1], .06, strings)); } });
++  // Two notes a half step apart, or one and an octave, rub when they sound together, as can happen where two bars meet. The one that isn't part of the melody or the bass moves to the nearest string that fits, or stays silent.
++  const rub = (n, x) => x!==n && Math.abs(x.t-n.t)<.32 && [1,13].includes(Math.abs(x.m-n.m)); for(const n of S.notes.filter(n=>n.from).sort((a,z)=>a.t-z.t)) if(S.notes.some(x=>rub(n, x))){ const m = [...n.from].sort((a,z)=>Math.abs(a-n.m)-Math.abs(z-n.m)).find(m=>!S.notes.some(x=>rub({ ...n, m }, x) && x!==n || x!==n && x.m===m && Math.abs(x.t-n.t)<.1)); if(m) n.m = m; else n.v = 0; }
++  S.notes = S.notes.filter(n=>n.v>0).map(({ t, m, v })=>({ t, m, v }));
 +  // home: the chord the piece always wants to go to, from the lowest string to the highest
 +  S.end = lead+nb*4*beat+.12; S.chords.push({ t:S.end, low:TUNE.home, len:3.4 }); S.last = [38,45,54,57,62,66,69,74,78,81].map((m, i)=>({ t:S.end+i*.125+i*i*.006, m, v:i ? .16-.009*i : .24 })); S.last.forEach(x=>put(x.t, x.m, x.v)); put(S.end+2.5, 86, .05); put(S.end+2.5, 62, .07);
 +  S.length = S.end+TUNE.tail; S.notes.sort((a,z)=>a.t-z.t); S.hits.sort((a,z)=>a.t-z.t); return S; }
-+// The tune as sound, worked out ahead in the background and always equally loud. pause: a promise to wait for between two strings, so the screen stays quick.
-+async function tuneSound(S, rate, pause){
++// The tune as sound, worked out ahead in the background and always equally loud. pause: a promise to wait for between two strings, so the screen stays quick. begun: called when the strings are ready and the rest goes on beside the app.
++async function tuneSound(S, rate, pause, begun){
 +  const A = window.OfflineAudioContext || window.webkitOfflineAudioContext; if(!A) return null; const ctx = new A(2, Math.ceil(S.length*rate), rate); for(const m of new Set(S.notes.map(n=>n.m))){ Hearth.string(ctx, m); if(pause && await pause()===false) return null; }
-+  Hearth.perform(ctx, ctx.destination, S); const B = await ctx.startRendering(); let top = 0, sum = 0; for(let c=0;c<2;c++){ const D = B.getChannelData(c); for(let i=0;i<D.length;i++){ const v = Math.abs(D[i]); if(v>top) top = v; sum += v*v; } }
++  Hearth.perform(ctx, ctx.destination, S); const going = ctx.startRendering(); if(begun) begun(); const B = await going; let top = 0, sum = 0; for(let c=0;c<2;c++){ const D = B.getChannelData(c); for(let i=0;i<D.length;i++){ const v = Math.abs(D[i]); if(v>top) top = v; sum += v*v; } }
 +  const rms = Math.sqrt(sum/B.length/2); return { buffer:B, top, rms, gain:Math.min(FILM.loud/Math.max(rms,1e-5), .9/Math.max(top,1e-5)) }; }
 diff --git a/src/app/48-film.js b/src/app/48-film.js
 new file mode 100644
-index 0000000..2d90b03
+index 0000000..a5e3233
 --- /dev/null
 +++ b/src/app/48-film.js
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,158 @@
 +/* ============ The month as a short film: the camp day by day, and a music roll that plays what you did ============ */
 +// Opened from the page of a month (monthSheet in 44). Nothing about it is saved: filmOf(p) works out from the save what the camp looked like on each day, monthTune() (48-film-tune) writes the tune, and filmReel() paints any moment of it, so the same month is always the same film.
 +// It can be shared, so no name of a quest, a skill or anything else a person typed is in it, apart from the name of your hero, which can be left out before saving.
-+// least: days with something done before a month has a film. wide: about how many art pixels it is wide. roll: the most rows of pixels the holes may take. loud: how loud the tune is on average.
-+const FILM = { least:8, fps:24, wide:222, roll:84, loud:.075, video:6e6, hours:[7, 13, 17.7, 21.5] };
++// least: days with something done before a month has a film. wide: about how many art pixels it is wide. roll: the most rows of pixels the holes may take. loud: how loud the tune is on average. hours: the three lights of a day: its glow in the morning and in the evening, the day, and the night.
++const FILM = { least:8, fps:24, wide:222, roll:84, loud:.075, video:6e6, hours:[17.7, 15.2, 21.5] };
 +const filming = () => !!document.querySelector('.film'), hasFilm = p => !isYear(p) && recapOf(p).active>=FILM.least;
 +
 +/* ---- What the save tells about a day that is over ---- */
@@ -515,24 +521,27 @@ index 0000000..2d90b03
 +// F: filmOf(). W: art pixels across. up: how much sky lies above the camp at most. still: for people who asked their phone for less movement: one evening light, nothing in motion, soft changes from day to day.
 +// jobs: everything that has to be painted first, in small steps. After that at(g, t, view) paints the film at t seconds. view: { z, H, top, foot }: screen dots for each art pixel, the height, what stays free at the top, and the table below the roll.
 +function filmReel(F, W, up, still){
-+  const stage = makeCamp(true), { AT, H:CH, HOR, BN, NIGHT, FW, FH } = stage, N = F.days.length, S = F.tune, ax = id => Math.round(W*AT[id][0]), ay = id => AT[id][1], jobs = [], lands = {}, sets = {}, actors = {}, { mix, css } = Scenery, clamp = v => v<0 ? 0 : v>1 ? 1 : v, ease = q => { q = clamp(q); return q*q*(3-2*q); };
-+  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, month = +F.p.slice(5)-1, hours = still ? [FILM.hours[2]] : FILM.hours, LAST = hours.length-1;
++  const stage = makeCamp(true), { AT, H:CH, HOR, BN, NIGHT, FW, FH } = stage, N = F.days.length, S = F.tune, ax = id => Math.round(W*AT[id][0]), ay = id => AT[id][1], jobs = [], job = (rank, f) => { f.rank = rank; jobs.push(f); }, lands = {}, sets = {}, actors = {}, { mix, css } = Scenery, clamp = v => v<0 ? 0 : v>1 ? 1 : v, ease = q => { q = clamp(q); return q*q*(3-2*q); };
++  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, month = +F.p.slice(5)-1, hours = still ? [FILM.hours[0]] : FILM.hours, LAST = hours.length-1;
 +  const ask = D => ({ W, up, month, day:D.k, place:D.place, theme:D.theme, LV:D.LV, shown:D.shown, egg:!!D.egg, board:true, burns:true, you:!D.away, pet:!!D.pet }), actor = (name, look, n, x, foot, near, reach, s, D) => {
 +    const key = name+JSON.stringify(look); if(actors[key]) return actors[key]; const Q = ask(D), A = actors[key] = { name, N:n, frames:[], ms:MODELS[name].ms }; let first = null;
-+    for(let i=0;i<(still ? 1 : MOD_FRAMES);i++) jobs.push(()=>{ if(!first){ const M = modelFrame(name, 0, n); A.maxY = M.maxY; A.body = Light.body(name, look, n); A.glow = look.aura || look.shiny && modelPixels(name, look, 0).glowCol; first = 1; } const M = modelFrame(name, i, n), y0 = foot(A.maxY), P = A.frames[i] = { open:pixelCanvas(M.open, M.N+2, 1), shut:pixelCanvas(M.shut, M.N+2, 1) }; P.day = Light.keep(A.body, i, [], .04, NIGHT); P.night = Light.keep(A.body, i, [], .4, NIGHT); P.warm = Light.keep(A.body, i, stage.lightsAt(x+1, y0+1, near, reach, s, Q), .4, NIGHT); });
++    for(let i=0;i<(still ? 1 : MOD_FRAMES);i+=n===BN ? 2 : 1) job(i ? 3 : later.length<2 ? 0 : 2, ()=>{ if(!first){ const M = modelFrame(name, 0, n); A.maxY = M.maxY; A.body = Light.body(name, look, n); A.glow = look.aura || look.shiny && modelPixels(name, look, 0).glowCol; first = 1; } const M = modelFrame(name, i, n), y0 = foot(A.maxY), P = A.frames[i] = { open:pixelCanvas(M.open, M.N+2, 1), shut:pixelCanvas(M.shut, M.N+2, 1) }; P.day = Light.keep(A.body, i, [], .04, NIGHT); P.night = Light.keep(A.body, i, [], .4, NIGHT); P.warm = Light.keep(A.body, i, stage.lightsAt(x+1, y0+1, near, reach, s, Q), .4, NIGHT); });
 +    return A; };
-+  // Everything is asked for in the order in which it is seen.
-+  F.days.forEach(D=>{
-+    if(!sets[D.key]){ const s = sets[D.key] = []; [...hours.keys()].reverse().forEach(i=>jobs.push(()=>{ s[i] = stage.still({ ...ask(D), h:hours[i] }, lands, i===LAST); })); }
++  // Everything is asked for in the order in which it is seen: first what the title shows, then the camp of each day, one picture of every creature, and last how they move, which can still come in while the title is on.
++  const later = []; F.days.forEach((D, n)=>{ if(n) later.push(n);
++    if(!sets[D.key]){ const s = sets[D.key] = []; [...hours.keys()].reverse().forEach(i=>job(!later.length && i===LAST ? 0 : 1, ()=>{ s[i] = stage.still({ ...ask(D), h:hours[i] }, lands, i===LAST); })); }
 +    D.set = sets[D.key]; D.hero = D.away ? null : actor(HERO.model(state.hero, D.gear, 'rest<'), {}, HERO.N, ax('you')-(HERO.N+2)/2, m=>ay('you')-m-2, 15, 90, 1.8, D);
 +    D.ally = D.pet && actor(D.pet.sprite, petLook(D.pet), undefined, ax('pet')-25, m=>ay('pet')-m-2, 15, 90, 1.8, D); D.foe = D.boss && actor('boss_'+D.boss.id, {}, BN, ax('boss')-BN/2-1, m=>HOR-m+2-Math.round(MODELS['boss_'+D.boss.id].lift*1.5), 40, 124, 1.6, D); });
++
++  jobs.sort((x,y)=>x.rank-y.rank);
 +
 +  /* The sun, the moon and the egg */
 +  const disc = f => { const c = sheet(44,44); f(c.getContext('2d')); return c; }, suns = [0,.5,1].map(a=>disc(g=>Scenery.sun(g, 22, 22, a))), moon = disc(g=>Scenery.moon(g, 22, 22, [16,22,52])); let eggs = {}; const eggC = id => eggs[id] = eggs[id] || (()=>{ const c = sheet(24,24), g = c.getContext('2d'); for(const [x,y,col] of eggPixels(2, id)){ g.fillStyle = col; g.fillRect(x+5,y+2,1,1); } for(const [dx,dy,col] of ITEMS({ id:'nest' }).px){ g.fillStyle = css(col); g.fillRect(12+dx,20+dy,1,1); } return c; })();
 +
 +  /* The roll: paper between two spools, a row for each quest, a column for each day */
 +  const rh = Math.max(2, Math.min(8, Math.floor(FILM.roll/Math.max(1, F.rows)))), RH = Math.max(34, F.rows*rh+16), BOX = RH+15, cw = Math.max(4, Math.min(12, Math.floor((W-30)/N))), x0 = Math.round((W-cw*N)/2), y0 = 9+Math.round((RH-F.rows*rh)/2), holeAt = (i, q) => [x0+i*cw+1, y0+(F.rows-1-q)*rh+(rh>3 ? 1 : 0), cw-2, Math.max(1, rh-(rh>3 ? 2 : 1))];
-+  const paper = sheet(W, BOX), holes = sheet(W, BOX), lit = sheet(W, BOX); let punched = 0;
++  const table = sheet(W, 160), paper = sheet(W, BOX), holes = sheet(W, BOX), lit = sheet(W, BOX); let punched = 0;
++  table.getContext('2d').drawImage(Light.pic(W, 160, (x, y)=>{ const plank = Math.floor(y/19), e = y%19, v = Math.sin((x+plank*37)*.04+Math.sin(y*.8)*1.7+y*1.3), c = e===0 ? [24,14,12] : e===1 ? [74,46,31] : v>.8 ? [44,27,21] : v<-.9 ? [64,40,28] : [54,33,24], k = y<3 ? .55 : 1-Math.min(.35, y/300); return [...c.map(n=>n*k), 1]; }), 0, 0);
 +  (g=>{ const dot = (x,y,w,h,c)=>{ g.fillStyle = c; g.fillRect(x,y,w,h); }, wood = [[92,58,36],[74,45,30],[58,35,26],[112,72,42]].map(css), rnd = seeded('roll'); dot(0,0,W,BOX,wood[1]); for(let y=0;y<BOX;y+=1) for(let x=0;x<W;x++){ const v = Math.sin(x*.045+Math.sin(y*.9)*1.6+y*1.7); if(v>.72) dot(x,y,1,1,wood[2]); else if(v<-.86) dot(x,y,1,1,wood[0]); }
 +    dot(0,0,W,1,'#241610'); dot(0,1,W,1,wood[3]); dot(0,BOX-1,W,1,'#1a0f0c'); dot(0,BOX-2,W,1,wood[2]); const L = 6, Rr = W-6, tones = ['#c9ab70','#dcc28c','#e8d3a2','#efdcb0'];
 +    dot(L-2,7,W-8,RH+4,'#1c100c'); for(let x=L;x<Rr;x++){ const e = Math.min(x-L, Rr-1-x), t = e<3 ? 0 : e<8 ? 1 : e<16 ? 2 : 3; for(let y=9;y<9+RH;y++) dot(x,y,1,1,tones[Math.max(0, t-((x*7+y*13)%16<(e%8)/3 ? 1 : 0)-(rnd()<.02 ? 1 : 0))]); } dot(L,9,Rr-L,1,'#f8ecca'); dot(L,8+RH,Rr-L,1,'#b0925a');
@@ -550,20 +559,20 @@ index 0000000..2d90b03
 +  // u: how many days have gone by. Which two pictures are on, and how far the second has come: each night melts into the next morning.
 +  function light(u){
 +    const day = Math.max(0, Math.min(N-1, Math.floor(u))), q = u-day, d = i => F.days[Math.max(0, Math.min(N-1, i))]; if(still){ const w = u<0 || q>=1 ? 1 : ease(q/.45), was = d(day-1); return { D:d(day), q:.5, a:[was.set[0], was], b:[d(day).set[0], d(day)], w, sun:-1, night:.55 }; }
-+    const m = (i, h, j, k, w) => ({ D:d(day), q, a:[d(i).set[h], d(i)], b:[d(j).set[k], d(j)], w:ease(w), sun:(q-.02)/.72 }), X = u<-.16 || u>N-.14 ? m(day, 3, day, 3, 1) : q<.16 ? m(day-1, 3, day, 0, (q+.14)/.3) : q<.42 ? m(day, 0, day, 1, (q-.16)/.26) : q<.66 ? m(day, 1, day, 2, (q-.42)/.24) : q<.86 ? m(day, 2, day, 3, (q-.66)/.2) : m(day, 3, day+1, 0, (q-.86)/.3);
++    const m = (i, h, j, k, w) => ({ D:d(day), q, a:[d(i).set[h], d(i)], b:[d(j).set[k], d(j)], w:ease(w), sun:(q-.02)/.72 }), X = u<-.16 || u>N-.14 ? m(day, 2, day, 2, 1) : q<.16 ? m(day-1, 2, day, 0, (q+.14)/.3) : q<.42 ? m(day, 0, day, 1, (q-.16)/.26) : q<.66 ? m(day, 1, day, 0, (q-.42)/.24) : q<.86 ? m(day, 0, day, 2, (q-.66)/.2) : m(day, 2, day+1, 0, (q-.86)/.3);
 +    X.night = (X.a[0].E.dark>.7 && !X.a[0].E.up ? 1-X.w : 0)+(X.b[0].E.dark>.7 && !X.b[0].E.up ? X.w : 0); return X; }
 +  function scene(t, u, L){   // t: seconds for whatever moves by itself, u: the day
 +    const { D, q, a:[A], b:[B], w, night } = L, s = still ? 0 : t, dark = A.dark+(B.dark-A.dark)*w, two = (f, k=1) => { g.globalAlpha = k; f(A); if(A!==B && w>0){ g.globalAlpha = w*k; f(B); } g.globalAlpha = 1; }, fx = ax('fire'), fy = ay('fire'), heat = D.burns ? .3+.7*D.heat : .06, warmth = D.burns ? Math.min(1, .5+.5*D.heat)*(still ? 1 : .93+.05*Math.sin(s*9)+.03*Math.sin(s*23)) : .12, over = u>=N ? ease((u-N)/2) : 0;
 +    g.setTransform(1,0,0,1,0,0); g.imageSmoothingEnabled = false; two(X=>g.drawImage(X.sky,0,0)); g.setTransform(1,0,0,1,0,up);
 +    const open = X => !(X.land && X.land.inside), sa = Math.max(night, 0); if(sa>.05) for(const [x,y,p,big] of (B.stars.length ? B : A).stars){ const v = sa*(.45+(still ? .3 : .45*Math.sin(t*1.4+p))); dab(x, y, open(B) ? '#fff' : '#8ff7e0', v); if(big && v>.5) for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]) dab(x+i,y+j,'#fff',v*.3); }
-+    if(open(A) && open(B)){ const high = Math.min(up*.62, 150), arc = v => Math.sin(clamp(v)*Math.PI);
++    if(open(A) && open(B)){ const high = L.high, arc = v => Math.sin(clamp(v)*Math.PI);
 +      if(L.sun>=0 && L.sun<=1){ const x = W*(.04+.92*L.sun), y = 62-arc(L.sun)*(high+24), k = arc(L.sun), pic = suns[k<.45 ? 0 : k<.8 ? 1 : 2]; g.globalAlpha = Math.min(1, k*6)*(1-night); g.drawImage(pic, Math.round(x-22), Math.round(y-22)); }
-+      if(night>.02){ const m = still ? .3 : u<0 ? .5 : u>=N ? .3+Math.min(.12, (u-N)*.012) : ((q+.5)%1-.16)/.7, x = W*(.16+.7*clamp(m)), y = 44-arc(clamp(m))*high*.8; g.globalAlpha = night; g.drawImage(moon, Math.round(x-22), Math.round(y-22)); } g.globalAlpha = 1; }
++      if(night>.02){ const m = still ? .3 : u<0 ? .5 : u>=N ? .486+.42*ease((u-N)/6) : ((q+.5)%1-.16)/.7, x = W*(.16+.7*clamp(m)), y = 44-arc(clamp(m))*high*.8; g.globalAlpha = night; g.drawImage(moon, Math.round(x-22), Math.round(y-22)); } g.globalAlpha = 1; }
 +    two(X=>g.drawImage(X.far,0,-up));
 +    // clouds run across the sky, as they do when days pass in a second
 +    if(open(A) && open(B)){ const back = Scenery.keep(); [[A,cA],[B,cB]].forEach(([X,c],i)=>{ if(i && (A===B || !w)) return; const k = c.getContext('2d'); k.clearRect(0,0,W,70); X.clouds(); Scenery.clouds(k, W, still ? 9 : 20+t*13, X.dark); }); back(); g.drawImage(cA, 0, -Math.min(26, up*.2)); if(A!==B && w){ g.globalAlpha = w; g.drawImage(cB, 0, -Math.min(26, up*.2)); g.globalAlpha = 1; } }
 +    if(B.land && B.land.move){ g.save(); B.land.move(g, { ...B.E, dark }, s); g.restore(); }
-+    const put = (P, x, y, foot, o={}, shut) => { if(!P) return; const go = (img, k) => { if(k<=.02) return; drawPose(g, img, x, y, foot, { ...o, alpha:k*(o.alpha==null ? 1 : o.alpha) }); }; go(P.day, 1); go(P.night, clamp((dark-.06)/.8)); go(P.warm, clamp(night*warmth)); go(shut ? P.shut : P.open, 1); }, frame = A => A.frames[still ? 0 : Math.floor(t*1000/A.ms*MOD_FRAMES)%MOD_FRAMES] || A.frames[0];
++    const put = (P, x, y, foot, o={}, shut) => { if(!P) return; const go = (img, k) => { if(k<=.02) return; drawPose(g, img, x, y, foot, { ...o, alpha:k*(o.alpha==null ? 1 : o.alpha) }); }; go(P.day, 1); go(P.night, clamp((dark-.06)/.8)); go(P.warm, clamp(night*warmth)); go(shut ? P.shut : P.open, 1); }, frame = A => (i=>A.frames[i] || A.frames[i-i%2] || A.frames[0])(still ? 0 : Math.floor(t*1000/A.ms*MOD_FRAMES)%MOD_FRAMES);
 +    // the boss: rises behind the trees on its first day, sinks a little with every hit, and goes down for good when it is beaten
 +    if(D.foe && u<N+(D.boss.won ? 0 : 99) && u>-1){ const O = D.foe, X = D.boss, fall = X.won ? ease((q-.34)/.42) : 0, rise = X.first && !still ? 1-ease((q+.05)/.3) : 0, hurt = !still && D.on.length ? hump((q-.3)/.3) : 0, y = HOR-O.maxY+2-Math.round(MODELS[O.name].lift*1.5); put(frame(O), ax('boss')-BN/2-1, y+Math.round((1-X.left)*7+rise*46+fall*62), O.maxY+1, { ...(still ? {} : bossIdle(bossMove(X.id), t, X.left<.3, true)), x:Math.round(Math.sin(t*38)*hurt*(X.won ? 2 : 1)), alpha:still ? X.won ? .5 : 1 : Math.min(1-fall**3, u<0 ? clamp(1+u) : 1) }); }
 +    two(X=>g.drawImage(X.near,0,0)); if(night>.02){ const X = B.warm ? B : A; if(X.warm){ g.globalAlpha = clamp(night*warmth*(X===B && !A.warm ? 1 : 1)); g.drawImage(X.warm,0,0); g.globalAlpha = 1; } } if(still && B.warm){ g.globalAlpha = .7*warmth; g.drawImage(B.warm,0,0); g.globalAlpha = 1; }
@@ -586,23 +595,24 @@ index 0000000..2d90b03
 +  const first = () => { const D = F.days[0]; return !!D.set[LAST] && [D.hero, D.ally].every(A=>!A || A.frames[0]) && (!D.foe || D.foe.frames[0]); };
 +  // V.name: your hero's name, or nothing. V.bare: nothing is painted yet but the roll.
 +  function at(G, t, V){
-+    const { z, H, top=0, foot=0 } = V, rollY = H-foot-BOX+0, campY = rollY-CH+6, u = (t-S.lead)/S.beat, end = t-S.end; if(!V.bare) scene(t+(V.s||0), u, light(u));
++    const { z, H, top=0, foot=0 } = V, rollY = H-foot-BOX+0, campY = rollY-CH+6, u = (t-S.lead)/S.beat, end = t-S.end; if(!V.bare) scene(t+(V.s||0), u, Object.assign(light(u), { high:Math.max(6, Math.min(150, campY-top-48)) }));   // high: how far sun and moon may climb without touching the words
 +    // it opens close to the fire and draws back as the first morning comes
 +    const near = still ? 0 : 1-ease((t-S.lead+1.5)/2.1), k = 1+near*.6, vh = (campY+CH)/k, vw = W/k, cx = W*.49, sx = Math.max(0, Math.min(W-vw, cx-vw/2)), sy = up+CH-vh;
 +    G.setTransform(1,0,0,1,0,0); G.imageSmoothingEnabled = false; G.globalAlpha = 1; if(V.bare){ G.fillStyle = '#0e1122'; G.fillRect(0, 0, W*z, (campY+CH)*z); } else G.drawImage(cv, sx, sy, vw, vh, 0, 0, W*z, (campY+CH)*z);
-+    if(foot){ G.fillStyle = '#150d0b'; G.fillRect(0, (H-foot)*z, W*z, foot*z); }
++    if(foot) G.drawImage(table, 0, 0, W, Math.min(160, foot), 0, (H-foot)*z, W*z, Math.min(160, foot)*z);
 +    const put = c => G.drawImage(c, 0, 0, W, BOX, 0, rollY*z, W*z, BOX*z), box = (x,y,w,h,c,a=1) => { G.globalAlpha = a; G.fillStyle = c; G.fillRect(Math.round(x*z), Math.round((rollY+y)*z), Math.round(w*z), Math.round(h*z)); G.globalAlpha = 1; };
 +    put(paper); put(holes); lightUp(t); put(lit);
 +    // holes that sound just now, and at the end the whole roll once more, from the first day to the last
 +    for(let i=lamp-1;i>=0 && t-S.hits[i].t<.7;i--){ const a = 1-(t-S.hits[i].t)/.7, [x,y,w,h] = holeAt(S.hits[i].day, S.hits[i].q); box(x-1,y-1,w+2,h+2,'#ffb648',a*.45); box(x,y,w,h,'#fff0b8',a); }
-+    if(end>0){ const wave = still ? N : end/1.5*N; for(const h of S.hits){ if(h.day>wave) break; const a = Math.max(.5, 1-(wave-h.day)/(N*.8))*(still ? ease(end) : 1), [x,y,w,hh] = holeAt(h.day, h.q); box(x,y,w,hh,'#ffd470',a); } }
++    if(end>0){ const wave = still ? N : end/1.5*N; for(const h of S.hits){ if(h.day>wave) break; const a = still ? .4*ease(end) : 1-ease((wave-h.day)/(N*.45)), [x,y,w,hh] = holeAt(h.day, h.q); if(a>.02){ box(x-1,y-1,w+2,hh+2,'#ffb648',a*.5); box(x,y,w,hh,'#fff0b8',a); } } }
 +    // the needle on its rail
 +    if(u>-1.5 && end<.6){ const n = still ? Math.floor(Math.max(0, Math.min(N-1, u)))+.5 : Math.max(-.3, Math.min(N, u)), x = x0+n*cw, a = Math.min(1, (u+1.5)*2, (.6-end)*3); if(!still || u>0){ box(x-.5,7,1,RH+3,'#7a1f14',a); box(x-1,7,.5,RH+3,'#ffd98a',a*.8); box(x-3,2,6,5,'#8a6420',a); box(x-3,2,6,1.5,'#ffe9a0',a); box(x-2,3.5,3,2,'#d9ad55',a); box(x-1,RH+11,2,2,'#d9ad55',a); } }
 +    // every hole sends a spark up to the fire
 +    if(!still) for(let i=lamp-1;i>=0 && t-S.hits[i].t<1.15;i--){ const q = (t-S.hits[i].t)/1.15, h = S.hits[i], [x,y] = holeAt(h.day, h.q), e = 1-(1-q)**2, X = x+cw/2+(W*AT.fire[0]-x)*e+Math.sin(q*5+h.q*2)*6*(1-q), Y = rollY+y+(campY+AT.fire[1]-10-rollY-y)*e; if(q<.03) continue; G.globalAlpha = Math.min(1, (1-q)*2); G.fillStyle = h.q&1 ? '#ffe9a0' : '#ffb45c'; const w = q<.5 ? 1.6 : 1; G.fillRect(Math.round(X*z), Math.round(Y*z), Math.round(w*z), Math.round(w*z)); G.globalAlpha = 1; }
 +    const X = W/2*z, line = y => (top+y)*z, fade = (a, b, out, over=.35) => Math.min(clamp((t-a)/over), clamp((b-t)/out)), room = campY+top>74;
 +    // the title
-+    const T = fade(-1, S.lead-.5, .6); if(T>0){ const y = Math.max(34, (campY-top)*.36+10); words(G, F.month, X, line(y), 34*z, { a:T, max:W*z*.88 }); words(G, F.year, X, line(y+15), 12*z, { a:T, font:'small', weight:600, color:'#d8cdb4' }); if(V.name) words(G, V.name, X, line(y+33), 14*z, { a:T, color:'#fff3d6', max:W*z*.7 }); }
++    const T = fade(-1, S.lead-.5, .6); if(T>0){ const y = Math.max(34, (campY-top)*.36+10); words(G, F.month, X, line(y), 34*z, { a:T, max:W*z*(y<50 ? .66 : .88) });   // low skies: the name stays clear of the X
++      words(G, F.year, X, line(y+15), 12*z, { a:T, font:'small', weight:600, color:'#d8cdb4' }); if(V.name) words(G, V.name, X, line(y+33), 14*z, { a:T, color:'#fff3d6', max:W*z*.7 }); }
 +    // the day, and what happened
 +    if(u>-.4 && end<0){ const D = F.days[Math.max(0, Math.min(N-1, Math.floor(u)))], a = Math.min(clamp((u+.4)*2), clamp(-end*2)); words(G, String(+D.k.slice(8)), X, line(32), 30*z, { a, color:D.gold ? '#ffd977' : '#fff7e2' }); words(G, F.month, X, line(43), 9*z, { a, font:'small', weight:600, color:'#efe4cc' }); }
 +    for(const n of F.lines){ const a = fade(S.lead+(n.day+.3)*S.beat, S.lead+(n.day+3)*S.beat, .25, .2)*clamp(-end*4+.2); if(a>0) words(G, n.text, X, line(62), 14*z, { a, color:'#ffe3a0', max:W*z*.92 }); }
@@ -1112,7 +1122,7 @@ index 86a53f3..b1d4b69 100644
      quietSoon();
    }catch(e){}
 diff --git a/src/app/58-hearth.js b/src/app/58-hearth.js
-index 7a5da75..adc8e6c 100644
+index 7a5da75..f7af48a 100644
 --- a/src/app/58-hearth.js
 +++ b/src/app/58-hearth.js
 @@ -35,7 +35,7 @@ const Hearth = (()=>{
@@ -1142,7 +1152,7 @@ index 7a5da75..adc8e6c 100644
    // Fire and piano meet here. The piano also goes out into the valley and comes back softly.
    function room(ctx, vol){
      const main = ctx.createGain(), tune = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(), fire = ctx.createGain(), src = ctx.createBufferSource(), veil = ctx.createBiquadFilter(), war = ctx.createGain(); main.gain.value = 0; main.gain.setValueAtTime(0, ctx.currentTime); main.gain.linearRampToValueAtTime(vol, ctx.currentTime+2);
-@@ -74,7 +74,10 @@ const Hearth = (()=>{
+@@ -74,7 +74,13 @@ const Hearth = (()=>{
      const ahead = () => { if(live!==mine) return; if(ctx.currentTime>next-1.8){ next = Math.max(next, ctx.currentTime+.8); next += phrase(ctx, mine.tune, next, undefined, true); } drums(); timer = setTimeout(ahead, 700); }; ahead(); }
    function stop(fast){ if(!live) return; const { main, src } = live, ctx = main.context, t = ctx.currentTime, len = fast ? .05 : 2.4; live = null; clearTimeout(timer); main.gain.cancelScheduledValues(t); main.gain.setValueAtTime(main.gain.value, t); main.gain.linearRampToValueAtTime(0, t+len); src.stop(t+len+.05); setTimeout(()=>main.disconnect(), (len+.2)*1000); quietSoon(fast ? 400 : undefined); }
    // Called on every redraw and tap: starts or stops when that is what should happen, and otherwise does nothing.
@@ -1152,7 +1162,10 @@ index 7a5da75..adc8e6c 100644
 -  return { sync, playing:()=>!!live, mood:()=>live ? live.mood : '', awake:()=>!!audio && audio.state==='running', room, phrase, battle, moodTo, bars:SONG.length, seek:n=>{ bar = n; } };
 +  // The tune of a month (48-film-tune): a list of notes, chords and drums, played by the same piano in the same valley. string() works out one note ahead of time.
 +  function perform(ctx, out, S){ const main = ctx.createGain(), far = ctx.createConvolver(), back = ctx.createGain(); main.gain.value = 1.5; back.gain.value = .55; far.buffer = valley(ctx); main.connect(out); main.connect(far); far.connect(back); back.connect(out);
-+    for(const c of S.chords) hold(ctx, main, c.t, c.low, c.len); for(const n of S.notes) play(ctx, main, n.t, n.m, n.v); for(const d of S.drums) strike(ctx, main, drum(ctx), d.t, d.v); }
++    for(const c of S.chords) hold(ctx, main, c.t, c.low, c.len); 
++    const ways = {}, way = (f, p) => ways[f+'|'+p] = ways[f+'|'+p] || (()=>{ const soft = ctx.createBiquadFilter(), to = ctx.createStereoPanner(); soft.type = 'lowpass'; soft.frequency.value = f; to.pan.value = p; soft.connect(to).connect(main); return soft; })();   // as play() does it, but notes that sound alike share their way out, or working it out ahead takes five times as long
++    for(const n of S.notes){ const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = note(ctx, n.m); v.gain.value = n.v; s.connect(v).connect(way(Math.round((900+n.v*9000)/200)*200, Math.round(Math.max(-.45, Math.min(.45, (n.m-62)/50))*10)/10)); s.start(n.t); }
++    for(const d of S.drums) strike(ctx, main, drum(ctx), d.t, d.v); }
 +  return { sync, PARTS, perform, string:note, playing:()=>!!live, mood:()=>live ? live.mood : '', awake:()=>!!audio && audio.state==='running', room, phrase, battle, moodTo, bars:SONG.length, seek:n=>{ bar = n; } };
  })();
 diff --git a/src/app/60-changes.js b/src/app/60-changes.js

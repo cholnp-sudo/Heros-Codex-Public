@@ -41,3 +41,7 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
   - "Make sure a daily quest can be removed": it can (Hero, Daily quests, Edit, at the bottom), but nobody finds it. Being built in the copy `rows` (made from `guide`): a tap on a quest in the lists opens its page, with a clear way to remove it.
   - Meditate had no flame for sitting by the fire, because it is a checkbox. Same copy: quests whose name says you sit still for them get the flame, and a switch in the form of a quest turns it on or off.
   - The owner said yes to both: online once their tests pass.
+- 19:49 Work so far saved:
+  - go: 7 saves, last "Arriving after quests are done: the day counts once, and the boss comes tomorrow with its posters", 168 lines new
+  - film: 13 saves, last "Film: quicker to start, three lights a day, an even pace", 670 lines new
+  - rows: 16 saves, last "Guide: every sentence checked against the app, missing rules added, a better search", 873 lines new
