@@ -15,7 +15,7 @@ function statusSheet(k = viewDate){
   openSheet(`<div class="label" style="color:var(--gold)">${k===R.today ? 'Today' : esc(niceDate(k))}</div><h2>Conditions</h2>
     ${part('Positive', D.filter(c=>c.kind!=='bad'))}${part('Negative', D.filter(c=>c.kind==='bad'))}
     <div class="btnrow"><button class="btn gold" id="f-newcond">New condition</button><button class="btn" id="f-away">Planned time away</button></div>
-    ${how('On a rest day your streaks wait and no shield is used. Quests you finish still count.', 'Every other condition is a note for yourself. Edit them on the Hero tab.')}
+    ${how('On a rest day your streaks wait and no shield is used. Quests you finish still count.', 'Every other condition is a note for yourself. Edit them on the Hero tab.', { guide:'conditions' })}
     <button class="btn primary block" id="f-cancel">Done</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-newcond').onclick = ()=>condSheet(null); root.querySelector('#f-away').onclick = awaySheet;
     root.querySelectorAll('[data-cond]').forEach(b=>b.onclick = ()=>{ if(R.today!==todayKey()){ closeSheet(); return newDay(); } toggleCond(b.dataset.cond, k); sfx('tap'); statusSheet(k); });

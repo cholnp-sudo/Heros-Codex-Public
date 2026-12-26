@@ -39,7 +39,7 @@ function viewBoss(){
   ${X.dead ? `${hoardHTML()}<div class="bosswords"><p>${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}</div>`
     : `<div class="bosswords"><p>${b.say}</p>${foeHTML(b, X)}${spoilsHTML(b)}</div>`}
   ${crewHTML()}${damageHTML()}${bossLinksHTML(true)}
-  ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help.', X.dead ? '' : 'After seven days the boss leaves.')}`;
+  ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help.', X.dead ? '' : 'After seven days the boss leaves.', { guide:'boss-hits' })}`;
 }
 // In the tent: the newest three, and all of them by kind in a fold.
 function prizesHTML(){
@@ -58,7 +58,7 @@ function partySheet(){
   openSheet(`<div class="label" style="color:var(--gold)">Your party</div><h2>Choose two friends</h2>
     <p class="hint" style="margin:0">${esc(fighterName(lead))} leads.</p>
     ${kinds.length ? kinds.map(k=>`<div class="field"><label>${kindName(k)} · ${ALLY[k].name}</label><div class="goers">${all.filter(p=>allyKind(p.id)===k).map(p=>{ const out = tripFor(p.id); return `<button type="button" data-fighter="${p.id}" ${out ? 'disabled' : ''}>${petArt(p, 56)}<span>${esc(fighterName(p))}</span>${out ? '<small>On a trip</small>' : ''}</button>`; }).join('')}</div></div>`).join('') : '<p style="margin:0">Nobody else is here yet. New companions come with skill levels, and they join by themselves.</p>'}
-    ${how('The companion you travel with leads at full strength. The two others help at a third of theirs, each of a different kind.', 'The party you end a day with is the one that fought that day.')}
+    ${how('The companion you travel with leads at full strength. The two others help at a third of theirs, each of a different kind.', 'The party you end a day with is the one that fought that day.', { guide:'party' })}
     <div class="btnrow tight">${kinds.length ? '<button class="btn" id="f-auto">Let them decide</button>' : ''}<button class="btn primary" id="f-cancel">Done</button></div>`, root=>{
     const mark = ()=>{ const on = helpersNow().map(p=>p.id); root.querySelectorAll('[data-fighter]').forEach(x=>{ x.classList.toggle('sel', on.includes(x.dataset.fighter)); x.setAttribute('aria-pressed', on.includes(x.dataset.fighter)); }); }; mark();
     root.querySelector('#f-cancel').onclick = closeSheet; const auto = root.querySelector('#f-auto'); if(auto) auto.onclick = ()=>{ state.boss.want = []; save(); R = compute(); dataDirty = false; render(); mark(); };

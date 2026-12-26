@@ -37,6 +37,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Your own order:** daily quests can be sorted into morning, day and evening, with the current part of the day on top.
 - **A page for each quest** shows its year in squares.
 - **Friends:** create a friend card in Friends (top left) and share your code. Friends see your name, photo, title, level, companion, ability levels, up to three achievement badges you choose in the Hero tab, any quests you make public, and when the card was last updated. Nothing else is shared. Cards are kept in an online database run by the original author. To take yours down, tap **Stop sharing my card** before you delete the app.
+- **The Guide** in Settings explains every mechanic and term, with a search.
 - **Sound effects** and the campfire music are off until you turn them on in Settings.
 - **Safety copy:** the app keeps its own copy of your progress once a day and goes back to it if the main save is ever damaged. It doesn't replace making backups.
 - **Conditions** (Poisoned, Exhausted, Happy, or your own) are logged per day, beside your name. **Rest day** makes streaks wait for that day. The **journal** next to it holds a page for each day.
@@ -80,9 +81,9 @@ A boss stands behind your camp, and you have seven days to beat it. Every XP you
 
 ## The trail
 
-Your camp stands in one of nine places, each with its own land and bosses. A silver or gold week, or beating every boss in a place, lets you choose a new place on the map. You decide when to pack up and travel there.
+Your camp stands in one of nine places, each with its own land and bosses. You can set out for any of them whenever you like, even in the middle of a fight. Each road on the map takes 23 hours, so the far end is four roads and almost four days away. The camp takes the quickest way. Every place you reach or pass through is found. If you have already done quests on the day you arrive, the boss there comes the next day.
 
-**Towns:** once every building of the camp stands, embers build a town in each place you have found. Each has five steps, from 500 to 10,000 embers, and someone moves in with every one. The third step is a gate and lets you choose a new place. The fifth is different everywhere and brings a title. After dark the windows light up behind your camp.
+**Towns:** once every building of the camp stands, embers build a town in each place you have found. Each has five steps, from 500 to 10,000 embers, and someone moves in with every one. The third is a gate: roads to and from that place then take 12 hours instead of 23. The fifth is different everywhere and brings a title. After dark the windows light up behind your camp.
 
 ## The star map, stories and the road back
 

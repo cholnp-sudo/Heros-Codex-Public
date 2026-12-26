@@ -18,7 +18,7 @@ function pullDown(bd, out){
     const to = innerHeight-sh.getBoundingClientRect().top+d; bd.classList.remove('held'); bd.style.backgroundColor = 'transparent'; bd.inert = true; bd.removeAttribute('id'); glide(sh, `translateY(${d}px)`, `translateY(${to}px)`, ()=>bd.remove()); if(out!==closeSheet) out(); };   // without its name it is closed for the app at once: what slides away is only its picture
 }
 // Typed text that would be gone with the pop-up. The journal and the hero's name keep themselves.
-const unkept = sh => [...sh.querySelectorAll('input, textarea')].some(x=>x.value!==x.defaultValue && !x.matches('[readonly], [type=checkbox], [type=range], [type=file], #f-journal, #f-heroname'));
+const unkept = sh => [...sh.querySelectorAll('input, textarea')].some(x=>x.value!==x.defaultValue && !x.matches('[readonly], [type=checkbox], [type=range], [type=file], #f-journal, #f-heroname, #f-guide'));
 // With the page zoomed in, one finger moves the view around, so it neither pulls nor swipes.
 const zoomed = () => !!window.visualViewport && visualViewport.scale>1.05;
 // How far and how fast the finger went in the last tenth of a second. was: the time and place of its last moves. A busy page hears of a quick finger only once, at the end: then the move before counts too.
