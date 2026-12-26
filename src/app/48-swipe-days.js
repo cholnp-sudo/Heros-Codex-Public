@@ -15,7 +15,7 @@ function swipeDays(){
     for(let x = e.target; x && x!==document.body; x = x.parentNode) if(x.scrollWidth>x.clientWidth+1 && /auto|scroll/.test(getComputedStyle(x).overflowX)) return;
     s = { x:t.clientX, y:t.clientY, d:0, on:false, was:[[e.timeStamp, t.clientX]] }; };
   const move = e => { if(!s) return; const t = e.touches[0], dx = t.clientX-s.x, dy = t.clientY-s.y;
-    if(!s.on){ if(Math.hypot(dx, dy)<SWIPE.slop) return; if(Math.abs(dx)<Math.abs(dy)*1.5){ s = null; return; }
+    if(!s.on){ if(Math.hypot(dx, dy)<SWIPE.slop) return; if(Math.abs(dx)<Math.abs(dy)*1.5 || !e.cancelable){ s = null; return; }   // not cancelable: the page is scrolling already
       const n = dx<0 ? 1 : -1, k = addDays(viewDate, n); s.on = true; s.n = n; s.x = t.clientX; if(k<=R.today) put(s.next = dayLists(k), el, n); }
     if(e.cancelable) e.preventDefault(); const d = Math.max(0, (s.x-t.clientX)*s.n); s.d = s.next ? d : 40*(1-Math.exp(-d/120));   // tomorrow can't be opened: it only gives a little
     s.was.push([e.timeStamp, t.clientX]); if(s.was.length>6) s.was.shift(); el.style.transform = `translateX(${-s.d*s.n}px)`; };
