@@ -115,7 +115,7 @@ const arcStars = n => Array.from({ length:n }, (_,i)=>{ const a = Math.PI*(i+.5)
 // What the camp asks for while it fills the screen (sitBy in 55-scene).
 const SITTING = {
   get el(){ return sitEl.querySelector('.sitscene'); }, memo:null,
-  zoom:(w, h) => { const d = devicePixelRatio||1; return Math.max(1, Math.round(Math.min(w/195, h/170)*d))/d; },   // a whole number of dots for each art pixel
+  zoom:(w, h) => { const d = devicePixelRatio||1; return Math.max(1, Math.round(Math.min(w/195, h/(h<500 ? 170 : 300))*d))/d; },   // a whole number of dots for each art pixel
   below:(w, h) => h<500 ? 26 : 114,
   stars(g, W, up, s){
     const n = starCount(), on = starsAt(), lit = Math.floor(on+1e-6), key = [W,up,n].join();

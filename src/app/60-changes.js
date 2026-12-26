@@ -16,7 +16,7 @@ function rollRarePet(task){
     if(R.pets[base] && !state.pets[sh] && Math.random() < luck*RULES.rarePetChance) state.pets[sh] = { date: viewDate }; }
 }
 function setVal(id, val, fromHealth){
-  const k = viewDate; if(!fromHealth) byHand(id, k); const e = state.log[k] = state.log[k] || {};
+  const k = viewDate; if(!fromHealth){ byHand(id, k); if(keptMin(id, k)) delete state.sit.kept[id]; } const e = state.log[k] = state.log[k] || {};
   if(val>0 && !e[id]){ const t = state.tasks.find(x=>x.id===id); if(t && !(state.rolled||{})[k+'|'+id]) rollRarePet(t); }
   if(!(val>0) && e[id] && k===todayKey()) startToday(state.tasks.find(x=>x.id===id));
   if(!(val>0) && e[id]) (state.rolled = state.rolled || {})[k+'|'+id] = 1;   // ticking it again that day isn't another chance at a shiny
