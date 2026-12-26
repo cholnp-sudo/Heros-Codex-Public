@@ -13,7 +13,7 @@ index e33c54f..90675ef 100644
    return modFrameMemo[memoKey] = { out, relief, open, shut, minX, maxX, maxY: MODELS[name].air ? N-3 : maxY, mats:M.mats, N, glow };
  }
 diff --git a/src/app/19-model-hero.js b/src/app/19-model-hero.js
-index 439ed7d..15e9106 100644
+index 439ed7d..e1bfb19 100644
 --- a/src/app/19-model-hero.js
 +++ b/src/app/19-model-hero.js
 @@ -14,7 +14,7 @@ const HERO = (()=>{
@@ -49,7 +49,7 @@ index 439ed7d..15e9106 100644
 -      swept(){ cap(8.5,8.4,-1.1); ears(); shine(); strand([[4.6,-6],[6.5,-4],[7,-.6],[7.1,1.6]],1.8,28); strand([[4.6,-5.4],[1.4,-5.2],[-2.6,-4.2],[-5.4,-1.4]],1.6,32); strand([[4.8,-6.8],[.4,-7.1],[-4,-5.8],[-6.6,-2.6],[-7,1.6]],2.2,31); },
 +      swept(){ cap(8.5,8,-1.1); ears(); shine(); strand([[3.8,-6],[6,-4.2],[6.9,-.8],[7,1.6]],1.8,28); strand([[4.2,-5.2],[1.4,-5.1],[-2.6,-4.2],[-5.4,-1.4]],1.6,32); strand([[3.4,-6.4],[.2,-6.9],[-4,-5.8],[-6.6,-2.6],[-7,1.6]],2.1,31); },
 +      // To the jaw, curving in, with a straight fringe.
-+      bob(){ cap(9,8.5,-.6); shine(); hT([[-1,-6.6],[-5.6,-4.8],[-7.1,-.6],[-7.4,3.2],[-6.5,6]],2.2,2.7,'h',{ z:27, tag:'hair' }); hT([[1.6,-6.6],[6,-4.8],[7.7,-.6],[8,3.2],[7.2,5.8]],2.1,2.6,'h',{ z:26, tag:'hair' });
++      bob(){ cap(9,8.5,-.6); hE(.5,4,-6,6.4,5.2,3,'hd'); shine(); hT([[-1,-6.6],[-5.6,-4.8],[-7.1,-.6],[-7.4,3.2],[-6.5,6]],2.2,2.7,'h',{ z:27, tag:'hair' }); hT([[1.6,-6.6],[6,-4.8],[7.7,-.6],[8,3.2],[7.2,5.8]],2.1,2.6,'h',{ z:26, tag:'hair' });
 +        hF([[-6.2,-4.4],[-3.4,-7],[.4,-7.8],[4.2,-7],[7,-4.4],[6.6,-2],[2,-2.2],[-2,-2.2],[-5.8,-2]],31,'h',{ bev:1.6, tilt:[0,-.1], tag:'fringe' }); hM('fringe','hd',(x,y)=>y>-5.4&&(x>-3&&x<-2 || x>1&&x<2 || x>4&&x<5&&y>-4.4)); },
        long(){ cap(8.7,8.6,-.4); hT([[0,-2],[-.4,6],[-.2,10]],7,6.4,'hd',{ z:-6 }); shine();
          strand([[1,-7],[-4,-6],[-6.9,-1.4],[-7.2,4],[-7+sway(.6),9],[-6+sway(1),13.4]],2.5,29); strand([[.6,-7],[4.6,-6],[7.1,-1.4],[7.4,4],[7.2+sway(.6),8.6],[6.4+sway(1),12.4]],2.3,28); },
@@ -61,14 +61,14 @@ index 439ed7d..15e9106 100644
 -      shaved(){ ears(); hM('face','h2',(x,y)=>y<-4.6-abs(x-.4)*.06+max(0,abs(x-.4)-5.4)*2.4); }
 +      // Drawn up from all sides into a knot.
 +      bun(){ hE(-1.4,-10.5,3,4.1,3,3.4,'h',{ tag:'bun' }); hM('bun','hd',(x,y)=>{ const d = hypot((x+1)*.9,y+10.2); return d>1.7&&d<2.5&&x-y*.6>4.2; }); hM('bun','h3',(x,y)=>hypot(x+3,y+11.7)<1.1); up(); hT([[-3.2,-8.5],[-1.4,-8.8],[.5,-8.6]],.75,.75,'a',{ z:36 }); },
-+      braid(){ cap(); ears(); shine(); strand([[2.2,-6.6],[-2.4,-6.2],[-5.8,-4],[-7.3,-.6],[-7.5,3.6]],2.2,30); strand([[1.8,-6.6],[5.2,-5],[6.9,-1.8],[7.1,1.6]],1.9,29); plait(-7.3,4.4); },
++      braid(){ cap(); ears(); shine(); hT([[-5.8,1],[-4.9,5.6],[-5.2,9.4]],1.9,1.8,'hd',{ z:-6 }); strand([[2.2,-6.6],[-2.4,-6.2],[-5.8,-4],[-7.3,-.6],[-7.5,3.6]],2.2,30); strand([[1.8,-6.6],[5.2,-5],[6.9,-1.8],[7.1,1.6]],1.9,29); plait(-7.3,4.4); },
 +      curls(){ cap(8.4,8,-.9); curls([[.35,-7.8,3],[-3.3,-7.3,2.4],[4,-7.3,2.4],[-6.2,-5.5,2.4],[6.9,-5.5,2.4],[-8.3,-2.7,2.4],[9,-2.7,2.3],[-8.9,.7,2.2],[9.4,.7,2.1],[-8,4,2],[8.5,3.9,1.9]],[[.3,-4.9,2.1],[-3.6,-4.3,2.1],[4.2,-4.3,2.1],[-6.4,-1.7,1.7],[7,-1.7,1.6]]); },
-+      locs(){ hE(0,-1,8,8.6,8.2,6.6,'hd',{ tag:'hair' }); hF([[-6,-3],[-4.6,-6.6],[.4,-7.6],[5,-6.4],[6.8,-2.8],[5,-3.6],[3,-4.4],[1,-3.6],[-1.4,-3.2],[-3.6,-2.8]],24,'hd',{ bev:.4 });
++      locs(){ hE(0,-1,8,8.6,8.2,6.6,'hd',{ tag:'hair' }); hE(.3,4.4,-6,6.8,6,3,'hd'); hF([[-6,-3],[-4.6,-6.6],[.4,-7.6],[5,-6.4],[6.8,-2.8],[5,-3.6],[3,-4.4],[1,-3.6],[-1.4,-3.2],[-3.6,-2.8]],24,'hd',{ bev:.4 });
 +        locs([[[-1.6,-7.6],[-5.8,-5.8],[-8.5,-1.6],[-9,4],[-8.6+sway(.8)*.6,8.4]],[[-1,-7],[-4.6,-5],[-6.6,-1],[-6.8,4],[-6.5+sway(.6)*.6,10]],[[1.2,-7.8],[6,-5.8],[8.8,-1.6],[9.3,4],[8.9+sway(.8)*.6,8]],[[1,-7],[4.8,-5],[7,-1],[7.2,4],[7+sway(.6)*.6,9.6]],[[2,-7.6],[-1.8,-6.4],[-4.4,-3.6]],[[2.4,-7.2],[.6,-5.8],[-1.8,-3.4]],[[2.6,-7.2],[1.8,-5.4],[.8,-3.8]]]); },
-+      // Shaved at the sides, and a crest from the forehead to the back.
-+      crest(){ ears(); hM('face','h2',(x,y)=>y<-3.4-abs(x-.4)*.1+max(0,abs(x-.4)-5)*1.6); [[-5.2,-9.2],[5.8,-9.2],[-3.9,-11],[4.6,-11],[-2,-12.1],[2.7,-12.1],[.3,-12.7]].forEach(([x,y],i)=>strand([[x*.42+.2,-5.6],[x*.8,y*.72],[x,y]],i<6 ? 2 : 2.3,20+i*1.6)); strand([[-1,-7.6],[.6,-6.6],[1.4,-5],[1.2,-3]],1.9,34); },
++      // Shaved at the sides, with a narrow crest in the middle.
++      crest(){ ears(); hM('face','h2',(x,y)=>y<-4.2-abs(x-.4)*.06+max(0,abs(x-.4)-5.4)*2.4); [[-2.8,-9.8],[3.6,-9.8],[-2.4,-11.5],[3.1,-11.5],[-.9,-12.4],[1.7,-12.4],[.4,-12.9]].forEach(([x,y],i)=>strand([[x*.6+.2,-5.8],[x*.85,y*.76],[x,y]],i<6 ? 1.5 : 1.7,20+i*1.6)); strand([[-.6,-8],[.3,-6.6],[.9,-5.2],[.7,-3.8]],1.5,34); },
 +      shaved(){ ears(); hM('face','h2',(x,y)=>y<-4.6-abs(x-.4)*.06+max(0,abs(x-.4)-5.4)*2.4); },
-+      scarf(){ hE(0,-1.1,8,8.6,8,6.6,'K',{ tag:'cloth' }); hE(.2,-5.8,20,7.2,3.4,3,'K',{ tag:'cloth' }); hM('cloth','K2',(x,y)=>{ const i = Math.floor(x+40), j = Math.floor(y+40); return j%3===2&&(i+(j%2)*2)%4===0; }); knot(-8.6,2.4); hT([[-7.8,.4],[-6.8,-2.4],[-3.6,-4.3],[.4,-4.7],[4.4,-4.3],[7.4,-2.4],[8.2,.2]],1.1,1.1,'K3',{ z:30, tag:'rim' }); ears(); }
++      scarf(){ hE(0,-1.1,8,8.6,8,6.6,'K',{ tag:'cloth' }); hE(.2,-5.5,20,7,3.1,3,'K',{ tag:'cloth' }); hM('cloth','K2',(x,y)=>{ const i = Math.floor(x+40), j = Math.floor(y+40); return j%3===2&&(i+(j%2)*2)%4===0; }); knot(-8.6,2.4); hT([[-7.8,.4],[-6.8,-2.4],[-3.6,-4.3],[.4,-4.7],[4.4,-4.3],[7.4,-2.4],[8.2,.2]],1.1,1.1,'K3',{ z:30, tag:'rim' }); ears(); }
      };
 -    // lock: a flat one with edges and a point. strand: a round one that falls. shine: one band of light over all of them.
 -    function lock(pts, z, tilt){ hF(pts,z,'h',{ bev:1.5, tilt, tag:'hair' }); }
@@ -86,9 +86,9 @@ index 439ed7d..15e9106 100644
 -      else if(k==='curls') for(const [x,y,r] of [[-8.4,3.6,1.9],[-8.2,6.6,2],[-6,8.4,1.8],[9,3.6,1.7],[8.8,6.4,1.8],[7,8.2,1.6]]) hE(x,y,14,r,r,r,'h',{ tag:'hair' });
 -      else side(1.8); }
 -    // The golden helm of the forge, open at the front: crown, gem, crest, cheek plates with holes to breathe, and wings on a masterwork.
-+    function up(){ cap(); ears(); shine(); strand([[-1.4,-7.2],[-4.6,-5.8],[-6.6,-2.8],[-7,.6]],2,30); strand([[-1.4,-7.2],[3.4,-6.4],[6.3,-3.2],[7,.4]],2,29); }   // combed back from all sides
++    function up(){ cap(); ears(); shine(); strand([[-1.4,-7.2],[-4.6,-5.8],[-6.6,-2.8],[-7,.6]],2,30); strand([[-1.4,-7.2],[3.6,-6.5],[6.7,-3.4],[7.1,.2]],2,29); }   // combed back from all sides
 +    // A tail tied at x, y with a band. A plait hangs over the shoulder, and a knot has two ends of cloth.
-+    function tail(x, y){ hT([[x,y],[x-3.4,y-1.3],[x-5.4+sway(.4)*.4,y+2.4],[x-5.2+sway(.7)*.8,y+7.6],[x-5.8+sway(1.1)*1.2,y+13]],0,0,'h',{ z:4, tag:'tail', r:t=>t<.6 ? 1.3+t*2.6 : max(.5,2.9*(1-((t-.6)/.42)**1.6)) }); hT([[x-3.3,y-1.6],[x-3.6,y],[x-3.2,y+1.7]],1.15,1.15,'a',{ z:14 }); }
++    function tail(x, y){ hT([[x,y+1.6],[x-3.2,y+.6],[x-5+sway(.4)*.4,y+3.6],[x-5.2+sway(.7)*.8,y+8],[x-5.8+sway(1.1)*1.2,y+13]],0,0,'h',{ z:4, tag:'tail', r:t=>t<.6 ? 1.3+t*2.6 : max(.5,2.9*(1-((t-.6)/.42)**1.6)) }); hT([[x-3.4,y-.8],[x-3.5,y+.8],[x-2.8,y+2.6]],1.05,1.05,'a',{ z:14 }); }
 +    function plait(x, y){ const q = sway(.4)*.5; for(let i=0;i<5;i++) hE(x+(i%2 ? .95 : -.95)+q*i*.2,y+i*1.8,33-i*1.1,2.1,1.5,1.5,'h',{ rot:i%2 ? -30 : 30, tag:'plait' }); hM('plait','h3',(a,c)=>{ const i = Math.round((c-y+.5)/1.8); return i>=0&&i<5&&hypot(a-x-(i%2 ? .5 : -1.4),c-y-i*1.8+.6)<.6; }); hT([[x-1.2+q,y+9],[x+1.2+q,y+9]],.8,.8,'K',{ z:35 }); strand([[x+q,y+9.2],[x+q,y+10.4],[x-.2+q*1.3,y+12]],1.6,26); }
 +    // Curls: one row round the outside and one along the forehead, each a small ball with its own light and its own dark edge.
 +    function curls(A, B){ A.forEach(([x,y,r],i)=>hE(x,y,20+(i>>1)*.8,r,r,r,'h',{ tag:'curl' })); B.forEach(([x,y,r])=>hE(x,y,28,r,r,r,'h',{ tag:'curl' })); const at = (x,y) => { let m = null, d = 9; for(const c of B.concat(A)){ const q = hypot(x-c[0],y-c[1])/c[2]; if(q<1){ m = c; d = q; break; } } return m&&[x-m[0],y-m[1],d]; };
@@ -122,15 +122,15 @@ index 439ed7d..15e9106 100644
 +    /* ---- The face: shade, brows, beard, extras, in this order ---- */
 +    const beard = look.beard||'none', has = x => (look.extra||[]).includes(x), fierce = swing && f>.2 && f<.75;
 +    hM('face','B',(x,y)=>y>=4&&y<5&&(x>=-5&&x<-3 || x>=4&&x<6)); hM('face','ls',(x,y)=>y>6.6&&y<9 || hypot((x-.1)/7.2,(y-.2)/8)>.9&&x+y*.6>2.4);
-+    for(const [x,y,w] of fierce ? [[-5,-2,2],[-3,-1,2],[4,-2,2],[2,-1,2]] : [[-4,-2,3],[2,-2,3]]) hF([[x,y],[x+w,y],[x+w,y+1],[x,y+1]],21.6,'hb',{ bev:.1 });
-+    if(has('freckles')) paint('face',-6,3,['f...........f','.f.f.....f.f.','..f.......f..'],{ f:'fr' });
++    for(const [x,y,w] of fierce ? (q=>[[-5,q-1,2],[-3,q,2],[4,q-1,2],[2,q,2]])(has('specs') ? -2 : -1) : [[-4,-2,3],[2,-2,3]]) hF([[x,y],[x+w,y],[x+w,y+1],[x,y+1]],21.6,'hb',{ bev:.1 });
++    if(has('freckles')) paint('face',-6,3,['.f.........f.','..f.......f..','.f.f.....f.f.'],{ f:'fr' });
 +    if(beard==='stubble') paint('face',-7,2,['s.............s','ss...........ss','ss...sssss...ss','sss.ss...ss.sss','ssssss...ssssss','.sssssssssssss.'],{ s:'st' });
-+    if(beard==='moustache') paint('face',-4,4,['.hhhhhhh.','hh.....hh'],{ h:'bd' }); if(beard==='short') paint('face',-4,4,['.hhhhhhh.','hhh...hhh','hhh...hhh'],{ h:'bd' });
++    if(beard==='moustache') paint('face',-4,4,['.hhhhhhh.','hh.....hh'],{ h:'bd' }); if(beard==='short') paint('face',-4,4,['.hhhhhhh.','hhh...hhh',fierce ? 'hhhhhhhhh' : 'hhh...hhh'],{ h:'bd' });
 +    if(beard==='short') hF([[-7.3,.4],[-7.2,3.6],[-5.6,6.8],[-3,8.7],[.5,9.3],[4,8.7],[6.6,6.8],[8.2,3.6],[8.3,.4],[6.6,.6],[6.1,3.4],[4.6,5.4],[2.4,6.5],[-1.4,6.5],[-3.6,5.4],[-5.1,3.4],[-5.6,.6]],23,'bd',{ bev:.8, tilt:[.14,.1], tag:'beard' }); if(beard==='short') hM('beard','bh',(x,y)=>(Math.floor(x+40)*2+Math.floor(y+40)*3)%7===0&&x<5);
 +    if(beard==='full'){ hF([[-7.4,.4],[-7.4,4],[-6.4,7.4],[-3.8,9.8],[.5,10.6],[4.8,9.8],[7.4,7.4],[8.4,4],[8.4,.4],[6.8,.6],[6.4,3.4],[5.2,4.9],[-4.2,4.9],[-5.4,3.4],[-5.8,.6]],22,'bd',{ bev:1.2, tilt:[.1,.06], tag:'beard' });
 +      for(const [x,r] of [[-4,1.9],[4.9,1.9],[-1.9,2.1],[2.9,2.1],[.5,2.2]]) hT([[.5+x*1.1,6.6],[.4+x*.9,9],[.5+x*.45,12.6-abs(x-.5)*.35]],0,0,'bd',{ z:25-abs(x-.5)*.3, tag:'beard', r:t=>t<.5 ? r : max(.5,r*(1-((t-.5)/.56)**2)) });
 +      hE(-1.7,4.9,30,2.6,1.05,.4,'bd',{ rot:-12 }); hE(2.7,4.9,30,2.6,1.05,.4,'bd',{ rot:12 }); }
-+    if(has('scar')) paint('face',-6,2,['.c..','.c..','..c.','..c.','...c'],{ c:'sc' });
++    if(has('scar')){ hF([[-3,-3],[-2,-3],[-2,-1],[-3,-1]],22.2,'sc',{ bev:.1 }); paint('face',-5,3,['c..','.c.','.c.','..c'],{ c:'sc' }); }
 +    if(has('specs')) paint('face',-6,-1,['.ffff...ffff.','fg...f.f...gf','fg...fff...gf','fg...f.f...gf','fg...f.f...gf','.ffff...ffff.'],{ f:'gl', g:'gg' });
 +    if(has('earring')) hE(-7.9,4.7,38,.95,1,.9,'y');
      /* ---- The collar of the cloak ---- */
@@ -150,7 +150,7 @@ index 439ed7d..15e9106 100644
 -    dot(0,3,['n'],['n'],mc); dot(-2,4,['m...m','.MMM.'],['m...m','.MMM.'],mc);
 -    hM('face','B',(x,y)=>y>=4&&y<5&&(x>=-4&&x<-2||x>=4&&x<6)); hM('face','ls',(x,y)=>y>6.6&&y<9 || hypot((x-.1)/7.2,(y-.2)/8)>.9&&x+y*.6>2.4);
 +    /* ---- Eyes, nose and mouth, pixel by pixel ---- */
-+    const ink = [34,18,24], iris = EYES[L.eyes%EYES.length], light = iris.map((v,i)=>Math.round(v+((iris[0]>iris[2] ? [255,196,128] : [255,255,255])[i]-v)*.45));
++    const ink = [34,18,24], iris = EYES[L.eyes%EYES.length], warm = iris[0]>iris[2], light = iris.map((v,i)=>Math.round(v+((warm ? [255,196,128][i] : 255)-v)*(warm ? .3 : .45)));   // the light in a brown eye is brown too, not grey
 +    const dot = (x,y,px,lid,col) => { const n = px[0].length, c0 = left ? N-(CX+ix+x+n) : CX+ix+x, flip = r => left ? r.map(q=>[...q].reverse().join('')) : r; eyes.push({ x:(c0+n/2)*U+OX, y:(CY+iy+y+px.length/2)*U+OY, z:42, col, px:flip(px), lid:flip(lid) }); };
 +    const ec = { k:ink, w:[255,255,255], b:iris, c:light }, open = fierce ? ['...','kkk','kwb','.bb'] : ['kkk','kwb','kbb','.cb'], shut = ['...','...','kkk','...'];
 +    dot(-4,0,open,shut,ec); dot(2,0,open,shut,ec);
@@ -164,8 +164,8 @@ index 439ed7d..15e9106 100644
 -  const SHY = .3, headMats = (L, s, h) => ({ l:[...s,SHY], ls:[s[0]-3,s[1]*1.02,s[2]*.85,SHY], l2:[s[0]+1,s[1]*.95,s[2]*.76,SHY], n1:[s[0],s[1]*.95,s[2]*.82,SHY], B:[s[0]-8,min(78,s[1]+10),s[2]*.96,SHY], h2:[s[0]-4,s[1]*.7,s[2]*.72,SHY], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
 -    hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16] });
 +  const blend = (p, q, t) => { const [r,g,b] = rgb(p).map((v,i)=>(v+(rgb(q)[i]-v)*t)/255), hi = max(r,g,b), lo = min(r,g,b), l = (hi+lo)/2, d = hi-lo, k = d ? d/(1-abs(2*l-1)) : 0, u = !d ? 0 : hi===r ? ((g-b)/d+6)%6 : hi===g ? (b-r)/d+2 : (r-g)/d+4; return [u*60,k*100,l*100]; };   // two colours mixed
-+  const SHY = .3, headMats = (L, s, h) => ({ bd:[h[0]-3,h[1],h[2]*(h[2]<30 ? .55 : .88)], bh:[h[0],h[1],h[2]*1.02], st:[...blend(s,[h[0]-10,h[1]*.6,h[2]*.5],s[2]<35 ? .6 : .44),SHY], fr:[s[0]-6,s[1],s[2]*(s[2]>55 ? .66 : .46),SHY], sc:s[2]>55 ? [s[0]-13,s[1]*.7,s[2]*.7,SHY] : [s[0]-14,s[1]*.7,min(70,s[2]*1.6+8),SHY], gg:[...blend(s,[200,40,92],.5),SHY], gl:s[2]>55 ? [216,24,42] : [210,14,72], l:[...s,SHY], ls:[s[0]-3,s[1]*1.02,s[2]*.85,SHY], l2:[s[0]+1,s[1]*.95,s[2]*.76,SHY], n1:[s[0],s[1]*.95,s[2]*.82,SHY], B:s[2]>55 ? [s[0]-8,min(78,s[1]+10),s[2]*.96,SHY] : [s[0]-5,s[1]+3,s[2]*.97,SHY], h2:[s[0]-4,s[1]*.7,s[2]*.72,SHY], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
-+    hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16], hp:[41,76,50], hq:[47,84,70], hk:[26,60,7], ...(c=>({ K:c, K2:[c[0]+8,c[1]*.8,min(90,c[2]*1.7+14)], K3:[c[0]-4,c[1],c[2]*.8] }))(CLOTH[[5,0,3,5,1,6,5,0][L.cloth%CLOTH.length]]) });
++  const SHY = .3, headMats = (L, s, h) => ({ bd:[h[0]-3,h[1],h[2]*(h[2]<30 ? .55 : .88)], bh:[h[0],h[1],h[2]*1.02], st:[...blend(s,[h[0]-10,h[1]*.6,h[2]*.5],s[2]<35 ? .6 : .44),SHY], fr:[s[0]-6,s[1],s[2]*(s[2]>55 ? .66 : .46),SHY], sc:s[2]>55 ? [s[0]-15,s[1]*.9,s[2]*.63,SHY] : [s[0]-14,s[1]*.7,min(70,s[2]*1.6+8),SHY], gg:[...blend(s,[200,40,92],.5),SHY], gl:s[2]>55 ? [216,24,42] : [210,14,72], l:[...s,SHY], ls:[s[0]-3,s[1]*1.02,s[2]*.85,SHY], l2:[s[0]+1,s[1]*.95,s[2]*.76,SHY], n1:[s[0],s[1]*.95,s[2]*.82,SHY], B:s[2]>55 ? [s[0]-8,min(78,s[1]+10),s[2]*.96,SHY] : [s[0]-5,s[1]+3,s[2]*.97,SHY], h2:[s[0]-4,s[1]*.7,s[2]*.72,SHY], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
++    hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : h[2]>80 ? [26,16,52] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16], hp:[41,76,50], hq:[47,84,70], hk:[26,60,7], ...(c=>({ K:c, K2:[c[0]+8,c[1]*.8,min(90,c[2]*1.7+14)], K3:[c[0]-4,c[1],c[2]*.8] }))(CLOTH[[5,0,3,5,1,6,5,0][L.cloth%CLOTH.length]]) });
    const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length], c2 = CLOTH[(L.cloth+3)%CLOTH.length]; return {
      a2:[a[0],a[1],a[2]*.62], h, a, q:[44,62,62], s:[38,28,78], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
      W:[32,48,52], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
@@ -177,22 +177,26 @@ index 439ed7d..15e9106 100644
 +  return { model, CHOICES, HEAD, HEADHELM, SKIN, TINT, EYES, CLOTH, HAIR, rgb, N:64 };
  })();
 diff --git a/tests/tests.js b/tests/tests.js
-index c7c491c..dc1f394 100644
+index c7c491c..666c45a 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
-@@ -629,6 +629,17 @@ test('The plus opens the ideas on the right list, with Custom Quest underneath',
+@@ -629,6 +629,21 @@ test('The plus opens the ideas on the right list, with Custom Quest underneath',
  test('The bar of the day shows medals, bright once earned', async () => { const a = await app(save([{id:'a'},{id:'b'}], {})), hit = () => a.d.querySelectorAll('.track .pin.hit').length; eq([a.d.querySelectorAll('.track .pin svg').length, hit(), a.q('.track').textContent.trim()], [3, 0, '']); await a.tap('[data-act=toggle][data-id=a]'); eq(hit(), 1); await a.tap('[data-act=toggle][data-id=b]'); eq(hit(), 3); });
  test('The map closes with the X at the top and with the button below', async () => { const a = await app(sample()); for(const b of ['#f-x','#f-cancel']){ a.H.trailSheet(); await wait(80); await a.tap(b); await wait(900); eq(a.q('#sheet'), null, b); } eq(a.errors, []); });
  test('Constellations use the 16-bit animals, and their stars sit on them', async () => { const a = await app(save([{id:'a'}], {})); for(const c of a.H.SKY){ const F = a.H.modelFrame(c.sprite||c.id, 0), on = new Set(F.out.map(p=>p[0]+','+p[1])); ok(a.H.MODELS[c.sprite||c.id], c.id); ok(a.H.starPoints(c.id).every(p=>on.has(p.join(','))), c.id+': a star beside the animal'); } });
 +const headLook = o => ({ skin:1, hair:'short', tint:2, eyes:1, cloth:1, beard:'none', extra:[], build:'medium', outfit:'tunic', helm:true, ...o }), headX = (H, pose, x) => pose.endsWith('<') ? H.HERO.N-1-x : x;
-+test('Your hero: every hair style fits its square and has smooth top corners', async () => { const { H } = await app(save([{id:'a'}], {})), [X,Y,N] = H.HERO.HEAD, hair = ['h','hd','h3','K','K2','K3','l','l2','ls','h2'];
++test('Your hero: every hair style fits its square and has smooth top corners', async () => { const { H } = await app(save([{id:'a'}], {})), [X,Y,N] = H.HERO.HEAD, hair = ['h','hd','h3','K','K2','K3','l','l2','ls','h2','a'];
 +  for(const [style] of H.HERO.CHOICES.hair) for(const pose of ['idle','rest<']){ const rows = {}; for(const [x0,y,,m] of H.heroPixels(H.HERO.model(headLook({ hair:style }), {}, pose), 0).out){ if(!hair.includes(m) || y>28) continue; const x = headX(H, pose, x0); ok(x>=X && x<X+N && y>=Y, `${style} ${pose}: ${x},${y} is outside`); const r = rows[y] = rows[y] || [99,-1]; r[0] = Math.min(r[0],x); r[1] = Math.max(r[1],x); }
-+    const L = Object.keys(rows).map(Number).sort((a,b)=>a-b).slice(style==='bun' ? 7 : style==='crest' ? 8 : 0).slice(0, 8).map(y=>rows[y]); L.slice(1).forEach((r,i)=>{ const out = [L[i][0]-r[0], r[1]-L[i][1]]; ok(style==='bun' || style==='crest' ? out.every(v=>v<=3) : out.every(v=>v>=0&&v<=5), `${style} ${pose}, row ${i+1}: a corner or a dent of ${out}`); }); } });
++    const L = Object.keys(rows).map(Number).sort((a,b)=>a-b).slice(style==='bun' ? 7 : style==='crest' ? 8 : 0).slice(0, 8).map(y=>rows[y]); L.slice(1).forEach((r,i)=>{ const out = [L[i][0]-r[0], r[1]-L[i][1]]; ok(out.every(v=>v<=3 && (v>=0 || style==='bun' || style==='crest')), `${style} ${pose}, row ${i+1}: a corner or a dent of ${out}`); }); const [a,b] = rows[Math.min(...Object.keys(rows))]; ok(b-a<8, `${style} ${pose}: flat on top, ${b-a+1} wide`); } });
 +test('Your hero: the mouth is even and in the middle of the face, in every pose and both ways', async () => { const { H } = await app(save([{id:'a'}], {})); for(const beard of ['none','moustache','full']) for(const pose of ['idle','rest<','guard','swing','swing<']){ let seen = 0;
 +  for(let i=0;i<12;i+=beard==='none' ? 1 : 4){ const P = H.heroPixels(H.HERO.model(headLook({ beard }), { bramble:1 }, pose), i).open, top = Math.min(...P.map(p=>p[1])), mid = L => (Math.min(...L)+Math.max(...L))/2, eyes = P.filter(p=>p[1]<top+3).map(p=>p[0]), rows = {}; if(eyes.length<16) continue;   // an arm in front of the face
 +    P.filter(p=>p[1]>=top+4).forEach(p=>(rows[p[1]] = rows[p[1]] || []).push(p[0])); const mouth = Object.values(rows).filter(L=>L.length>1); if(!mouth.length) continue; seen++; for(const L of mouth) eq(mid(L), mid(eyes), `${beard} ${pose} ${i}:`); } ok(seen>=(beard==='none' ? 9 : 2), `${beard} ${pose}: only ${seen} faces`); } });
++test('Your hero: the smile goes up at both ends on every skin, and the cheeks are as far from it on both sides', async () => { const { H } = await app(save([{id:'a'}], {})), c2 = document.createElement('canvas').getContext('2d', { willReadFrequently:true }), light = c => { c2.fillStyle = c; c2.fillRect(0,0,1,1); const [r,g,b] = c2.getImageData(0,0,1,1).data; return r*.3+g*.59+b*.11; };
++  for(let skin=0;skin<H.HERO.SKIN.length;skin++) for(const pose of ['idle','idle<']){ const { open, out } = H.heroPixels(H.HERO.model(headLook({ skin, hair:'shaved' }), {}, pose), 0), top = Math.min(...open.map(p=>p[1])), up = open.filter(p=>p[1]===top+4).sort((a,b)=>a[0]-b[0]), low = open.filter(p=>p[1]===top+5).map(p=>p[0]), what = `skin ${skin} ${pose}`; eq([up.length, up[0][0], up[1][0]], [2, Math.min(...low)-1, Math.max(...low)+1], what);
++    const mid = (up[0][0]+up[1][0])/2, near = out.find(p=>p[1]===top+4 && p[0]===mid); for(const p of up) ok(light(near[2])-light(p[2])>=light(near[2])*.24, `${what}: the end of the smile is too faint, ${Math.round(light(p[2]))} on ${Math.round(light(near[2]))}`);
++    const cheeks = out.filter(p=>p[3]==='B').map(p=>p[0]); eq(Math.min(...cheeks.filter(x=>x>mid))-mid, mid-Math.max(...cheeks.filter(x=>x<mid)), what+', from mouth to cheek:'); } });
 +test('Your hero: beards and extras all show and never cover the eyes or the mouth', async () => { const { H } = await app(save([{id:'a'}], {})), pic = (o, g={}) => H.heroPixels(H.HERO.model(headLook(o), g, 'idle'), 0), key = P => new Set(P.out.map(p=>[p[0],p[1],p[2]].join())); for(const skin of [0,4,7]){ const bare = pic({ skin }), was = key(bare), eyes = P => JSON.stringify(P.open.filter(p=>p[1]<bare.open[0][1]+4));
-+  for(const [o, least] of [[{ beard:'stubble' },20],[{ beard:'moustache' },8],[{ beard:'short' },40],[{ beard:'full' },90],[{ extra:['specs'] },20],[{ extra:['freckles'] },5],[{ extra:['scar'] },4],[{ extra:['earring'] },3],[{ beard:'full', extra:['specs','freckles','scar','earring'] },110]]){ const P = pic({ skin, ...o }), n = P.out.filter(p=>!was.has([p[0],p[1],p[2]].join())).length, what = `${skin} ${JSON.stringify(o)}`; ok(n>=least, `${what}: only ${n} pixels differ`); eq(eyes(P), eyes(bare), what); ok(P.open.length>eyes(bare).length/40, what); } } });
++  for(const [o, least] of [[{ beard:'stubble' },20],[{ beard:'moustache' },8],[{ beard:'short' },40],[{ beard:'full' },90],[{ extra:['specs'] },20],[{ extra:['freckles'] },5],[{ extra:['scar'] },4],[{ extra:['earring'] },3],[{ beard:'full', extra:['specs','freckles','scar','earring'] },110]]){ const P = pic({ skin, ...o }), n = P.out.filter(p=>!was.has([p[0],p[1],p[2]].join())).length, what = `${skin} ${JSON.stringify(o)}`; ok(n>=least, `${what}: only ${n} pixels differ`); eq(eyes(P), eyes(bare), what); ok(P.open.length>eyes(bare).length/40, what); if(o.beard && !o.extra) eq(P.out.filter(p=>['bd','bh'].includes(p[3]) && p[1]<bare.open[0][1]+4 && Math.abs(p[0]-33)<5).length, 0, what+', hair above the mouth:'); } } });
 +test('Your hero: the helm leaves the face free and fits its square', async () => { const { H } = await app(save([{id:'a'}], {})), [X,Y,N] = H.HERO.HEADHELM; for(const [hair] of H.HERO.CHOICES.hair) for(const [king,pose] of [[1,'idle'],[2,'rest<'],[3,'idle']]){ const bare = H.heroPixels(H.HERO.model(headLook({ hair }), {}, pose), 0), P = H.heroPixels(H.HERO.model(headLook({ hair }), { king }, pose), 0), top = bare.open[0][1]; eq(P.open, bare.open, hair+' '+king);
 +  for(const [x0,y,,m] of P.out){ if(y>=top+12) continue; const x = headX(H, pose, x0); if(['hp','hq','hk'].includes(m)) ok(y<=top, `${hair} ${king}: gold on the face at ${x},${y}`); if(m!=='W' && m!=='d' && y<top+8 && x>14) ok(x>=X && x<X+N && y>=Y, `${hair} ${king}: ${x},${y} ${m} is outside`); } } });
  

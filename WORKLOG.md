@@ -80,3 +80,10 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - camp: 9 saves, last "Camp: tests at the real widths", 153 lines new
   - fight: 2 saves, last "Light for one figure costs about half, the lit scene is kept between two steps", 174 lines new
   - touch: 9 saves, last "Neither a pull nor a tap outside cuts short the camp setting out", 109 lines new
+- 06:08 Work so far saved:
+  - head: 14 saves, last "Grey brows under white hair", 86 lines new
+  - body: 20 saves, last "The hero's body: a still shield, planted feet, stronger shoulders, true moments in the strike", 84 lines new
+  - creator: 11 saves, last "Work in progress: closer pictures of beards and extras, a way back from a random look, the companion in full", 211 lines new
+  - fixes: 10 saves, last "Test: random changes, also on a slow computer", 245 lines new
+  - camp: 11 saves, last "Camp: no old arrangement at night, and tests for it", 162 lines new
+  - fight: 3 saves, last "A flash is worked out once and fades; tests for the battle", 177 lines new

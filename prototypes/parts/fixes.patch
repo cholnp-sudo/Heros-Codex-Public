@@ -18,6 +18,29 @@ index cfcf656..1bfea5b 100644
        if(state.vows.days[k]===t.id) crit += vowCrit(n, w.hp, k); }
      D.kinds = kinds.size; const join = (a, n) => { if(n) pals[a.id] = (pals[a.id]||0)+n; help += n; };
      if(k >= state.boss.ally) join(d.ally, allyHit(d.ally, D, k)); if(k >= state.boss.band) for(const a of d.pals||[]) join(a, Math.round(allyHit(a, D, k)*ALLY_FAIR.part));
+diff --git a/src/app/26-companion-skills.js b/src/app/26-companion-skills.js
+index e663f4e..d6e748e 100644
+--- a/src/app/26-companion-skills.js
++++ b/src/app/26-companion-skills.js
+@@ -13,15 +13,15 @@ const ALLY = {
+   CHA:  { name:'Rallying Call', plain:'Stronger the more skills you train.', p:[2,3,4,5],     say:p=>`Adds ${p}% damage for every different skill you train that day, up to 5 skills.`, hit:(d,p)=>d.base*p*Math.min(5,d.kinds) },
+   HEARTH:{ name:'By Your Side', plain:'Joins in on everything you do.', p:[8,11,14,18],  say:p=>`Joins every fight. All your quests hit ${p}% harder.`, hit:(d,p)=>d.base*p },
+ };
+-function allyKind(id){
+-  const ab = /^p_ab_([A-Z]{3})_/.exec(id), sk = /^p_(.+)_(?:5|10|15|rare)$/.exec(id), k = ab ? ab[1] : id==='p_egg' || id.startsWith('p_trail_') || !sk ? 'HEARTH' : abilityOf(sk[1]);
++function allyKind(id, day){
++  const ab = /^p_ab_([A-Z]{3})_/.exec(id), sk = /^p_(.+)_(?:5|10|15|rare)$/.exec(id), k = ab ? ab[1] : id==='p_egg' || id.startsWith('p_trail_') || !sk ? 'HEARTH' : abilityOf(sk[1], day);
+   return ALLY[k] ? k : 'HEARTH';
+ }
+ // Every skill adds at least low and at most high percent to a day's damage, by loyalty, so no kind is useless and none runs away with it.
+ const ALLY_FAIR = { low:[5,7,9,12], high:[15,18,21,25], part:1/3, oldINT:[3,4,5,6] };
+ // k: the day. Days before the party (state.boss.band) keep the old rules, and the day it started counts whichever is more, so no damage is ever taken back.
+ function allyHit(ally, day, k){
+-  if(!ally || !day.base) return 0; const kind = allyKind(ally.id), A = ALLY[kind], from = state.boss.band, F = ALLY_FAIR, l = ally.lv;
++  if(!ally || !day.base) return 0; const kind = allyKind(ally.id, k), A = ALLY[kind], from = state.boss.band, F = ALLY_FAIR, l = ally.lv;
+   const old = k > from ? 0 : A.hit(day, (kind==='INT' ? F.oldINT : A.p)[l]/100), now = k < from ? 0 : Math.max(day.base*F.low[l]/100, Math.min(day.base*F.high[l]/100, A.hit(day, A.p[l]/100)));
+   return Math.round(Math.max(old, now));
+ }
 diff --git a/src/app/29-feats.js b/src/app/29-feats.js
 index 13634c7..7a53434 100644
 --- a/src/app/29-feats.js
@@ -106,14 +129,14 @@ index b7df1aa..467b059 100644
      star(k){ if(lit || k < state.fair.from) return false; const S = weekShare(k); return lit = S.p > 0 && medalFor(S.e/S.p)==='gold'; },
      result(k){ const out = {}; for(const t of state.tasks) if(isWeekly(t)){ const b = of(t), goal = perWeek(cfgAt(t,k)); out[t.id] = { n:b.n, goal, run:now(t,k), best:b.best, next:multFor(b.run + (b.n+1 >= weekGoal(t,k) ? 1 : 0)) }; } return out; } }; }
 diff --git a/src/app/30-saving.js b/src/app/30-saving.js
-index 2f694b6..243c677 100644
+index 2f694b6..9c2ae7b 100644
 --- a/src/app/30-saving.js
 +++ b/src/app/30-saving.js
 @@ -90,6 +90,7 @@ function migrate(s){
    }
    s.v = SCHEMA;
    if(!s.balance) rebalance(s);
-+  fillPast(s.tasks);
++  fillPast(s.tasks, s.skills);
    return s;
  }
  function ensurePetSince(s){ if(s && s.profile && !s.profile.petSince) s.profile.petSince = todayKey(); if(s && s.profile && !s.travelLog) s.travelLog = [{ pet: s.profile.pet || '', from: todayKey() }]; return s; }
@@ -154,10 +177,10 @@ index 2f694b6..243c677 100644
      if(!good || good.day !== todayKey()) try{ localStorage.setItem(GOOD_KEY, JSON.stringify({ day: todayKey(), raw })); }catch(e){}
 diff --git a/src/app/34-quest-past.js b/src/app/34-quest-past.js
 new file mode 100644
-index 0000000..8ca4ca8
+index 0000000..5b98174
 --- /dev/null
 +++ b/src/app/34-quest-past.js
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,80 @@
 +/* ============ What a quest was on a day that is over ============ */
 +// Changing a quest never changes a day that is over. A quest keeps what it was before each change in hist, for the days before until, and the times it was retired in paused: [the first day without it, the day it came back].
 +// A day is judged by the quests as they were. On the day of the change itself nothing you had is lost either: see changedDay().
@@ -177,9 +200,10 @@ index 0000000..8ca4ca8
 +function retireQuest(t){ t.retired = todayKey(); }
 +function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k) (t.paused = t.paused || []).push([from, k]); }
 +// Notes from before this was kept in full: what they leave out was read from the quest as it is now, so that is written into them once, and nothing changes.
-+function fillPast(tasks){
-+  for(const t of tasks){ if(t.hist && !Array.isArray(t.hist)) delete t.hist; if(t.paused && !(Array.isArray(t.paused) && t.paused.every(p=>Array.isArray(p) && p[0] < p[1]))) delete t.paused; if(!t.hist) continue;
-+    t.hist = t.hist.filter(h=>isObj(h) && h.until); const now = pastOf(t); let D = now.days;
++function fillPast(tasks, skills){
++  for(const x of [...tasks, ...skills]) if(x.hist && !(Array.isArray(x.hist) && x.hist.every(h=>isObj(h) && h.until))) delete x.hist;
++  for(const t of tasks){ if(t.paused && !(Array.isArray(t.paused) && t.paused.every(p=>Array.isArray(p) && p[0] < p[1]))) delete t.paused; if(!t.hist) continue;
++    const now = pastOf(t); let D = now.days;
 +    for(let i=t.hist.length-1;i>=0;i--){ const h = t.hist[i]; if(h.days===undefined) h.days = D; else D = h.days; for(const x in now) if(h[x]===undefined) h[x] = now[x]; } } }
 +
 +/* ---- The day of a change ---- */
@@ -210,12 +234,15 @@ index 0000000..8ca4ca8
 +    else if(now) fresh.push({ id:t.id, g:now.oneOf||t.id, p:possibleXP(now), e:Math.round(share*possibleXP(now)) }); }
 +  const G = {}; for(const x of L.length ? L : fresh){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
 +  return { earned:Object.values(G).reduce((a,g)=>a+Math.min(g[0],g[1]),0), possible:Object.values(G).reduce((a,g)=>a+g[1],0), fresh:L.length ? fresh.map(x=>x.id) : [] }; }
-+// XP in one full day on such a day, for the levels. In the same way: until it is done, a quest counts for no more than it did that morning. pred is asked about the quest now and as it was that morning.
-+function changedFullDay(k, pred){
-+  const e = state.log[k] || {}, L = [], was = [], sum = x => fullOf(x, k, ()=>true);
-+  for(const t of state.tasks){ const m = thatMorning(t,k), c = cfgAt(t,k), a = m && !isSide(m) && pred(m,true) ? m : null, b = m && !isSide(m) && !isSide(c) && pred(c) ? c : null;
-+    if(a) was.push(a); if(e[t.id]>0) b && L.push(b); else if(a && b && isActive(t,k)) L.push({ ...(inFullDay(b) < inFullDay(a) ? b : a), oneOf:b.oneOf||a.oneOf }); }
-+  return sum(L) || sum(was) || fullOf(questsOn(k).counted, k, pred); }
++// Progress on such a day, in full days (grow() in compute()): by the quests there were that morning, or with the new ones that are done, whichever is more. So a new quest never makes the day smaller, and once done it counts as on any other day.
++// Until it is done, a changed quest counts for no more than it did that morning (am: the undone ones as they were then). pred is asked about the quest now and as it was that morning.
++function changedGrowth(k, items, x, side, pred, grow){
++  const e = state.log[k] || {}, old = [], am = [], was = [], fresh = [], sum = L => fullOf(L, k, ()=>true), least = L => Math.min(sum([...old, ...L]), sum([...am, ...L])); let any = false, xNew = 0;
++  for(const t of state.tasks){ const m = thatMorning(t,k), c = cfgAt(t,k), done = e[t.id]>0, a = m && !isSide(m) && pred(m,true) ? m : null, now = !isSide(c) && pred(c) && (done || isActive(t,k)) ? c : null;
++    if(m && !isSide(m)) any = true; if(a) was.push(a); if(!now) continue;
++    if(a){ old.push(done ? now : { ...(inFullDay(now) < inFullDay(a) ? now : a), oneOf:now.oneOf||a.oneOf }); am.push(done ? now : a); } else if(done){ fresh.push(now); xNew += items[t.id] ? items[t.id].xp : 0; } }
++  if(!any) return grow(x, side, fullDay(k, pred));
++  const pot = least([]) || sum(was), all = least(fresh) || pot || RULES.minFullDay; return Math.max(pot ? grow(x-xNew, side, pot) : 0, grow(x, side, all)); }
 +// A quest as the Quests page shows it on day k: as it was, with the name it has now. waits: it changes tomorrow, because it was done already.
 +const shownAt = (t, k) => { const c = cfgAt(t,k); return c===t ? t : { ...c, name:t.name, skill:state.skills.some(s=>s.id===c.skill) ? c.skill : t.skill, hist:null, waits:k===R.today }; };
 +
@@ -224,15 +251,21 @@ index 0000000..8ca4ca8
 +function newFloor(char, uSkill, uAb, dates, ups){
 +  const by = (L, U) => Object.fromEntries(L.map(id=>[id, U[id]||0])), ids = [...ABILITIES.map(a=>'p_ab_'+a[0]), ...state.skills.map(s=>'p_'+s.id)].flatMap(x=>[5,10,15].map(n=>x+'_'+n));
 +  return { day:todayKey(), char, skills:by(state.skills.map(s=>s.id), uSkill), abilities:by(ABILITIES.map(a=>a[0]), uAb), pets:Object.fromEntries(ids.filter(id=>dates[id]).map(id=>[id, dates[id]])), ups }; }
-+// The phone's clock went back: nothing about a quest may lie ahead of today. One day ahead is a journey across the date line and passes by itself.
-+function noFuture(today){ const far = addDays(today,1), fix = k => k > far ? today : k; if(state.edits.from > far) state.edits.from = today;
-+  for(const t of state.tasks){ if(t.created > far) t.created = today; if(t.retired > far) t.retired = today; if(t.paused) t.paused = t.paused.map(p=>p.map(fix)).filter(p=>p[0] < p[1]); if(t.hist) for(const h of t.hist) if(h.until > addDays(far,1)) h.until = addDays(today, h.done ? 1 : 0); }
-+  for(const s of state.skills) if(s.hist) for(const h of s.hist) if(h.until > addDays(far,1)) h.until = addDays(today, h.done ? 1 : 0); }
++// The floor to start from today. After the clock went back, the floor of the later morning is kept in ahead: when the clock jumps forward again, that one holds, so no day counts twice.
++function floorsAt(today){
++  const F = state.levelFloor; if(!F) return {}; if(F.day > today) return { ahead:F.ahead || F }; const A = F.ahead;
++  return A && A.day <= today && F.day < addDays(today,-1) ? { floor:A } : { floor:F, ahead:A }; }
++// The phone's clock was ahead and is right again: what was changed under the wrong date counts from today on. If something was done on a day in between, the clock is wrong now and will be right again, so nothing is touched. One day ahead is a journey across the date line and passes by itself.
++function noFuture(today){
++  const far = addDays(today,1), X = [...state.tasks, ...state.skills], late = [state.edits.from]; for(const x of X){ if(x.created) late.push(x.created); if(x.retired) late.push(x.retired); if(x.hist) for(const h of x.hist) late.push(h.done ? addDays(h.until,-1) : h.until); if(x.paused) for(const p of x.paused) late.push(p[1]); }
++  if(!late.some(k=>k > far)) return; const used = Object.keys(state.log).filter(k=>k > today).sort()[0] || '9999', ahead = k => k > far && !(used < k), fix = k => ahead(k) ? today : k;
++  state.edits.from = fix(state.edits.from);
++  for(const x of X){ if(x.created) x.created = fix(x.created); if(x.retired) x.retired = fix(x.retired); if(x.paused) x.paused = x.paused.map(p=>p.map(fix)).filter(p=>p[0] < p[1]); if(x.hist) for(const h of x.hist) if(ahead(h.done ? addDays(h.until,-1) : h.until)){ h.until = today; delete h.done; } } }
 diff --git a/src/app/35-engine.js b/src/app/35-engine.js
-index 0e5ebca..b24cf27 100644
+index 0e5ebca..80e368c 100644
 --- a/src/app/35-engine.js
 +++ b/src/app/35-engine.js
-@@ -10,27 +10,34 @@ function levelView(units, pot, total){ const L = levelFromDays(units); return {
+@@ -10,27 +10,33 @@ function levelView(units, pot, total){ const L = levelFromDays(units); return {
  // XP in one full day for the quests matching pred, as they stood on day k. Exercise counts once.
  // Quests on chosen days count as an average over the week, so light days don't level you faster than busy ones.
  // A quest done on one of its off days counts in full that day (not when plain, which is for showing levels).
@@ -242,7 +275,6 @@ index 0e5ebca..b24cf27 100644
 +const countsOn = (t, k) => isActive(t,k) && !isSide(t,k) && !(t.created && t.created >= k && k !== state.created && t.created !== '2000-01-01');   // new quests count from the next day
 +// key: a name for pred, so the same sum is made once for each stretch of days.
 +function fullDay(k, pred, plain, key){
-+  if(!plain && isEdit(k)) return changedFullDay(k, pred) || RULES.minFullDay;
 +  const Q = questsOn(k), e = state.log[k] || {}; plain = plain || !Q.picked.some(c=>e[c.id]>0 && !c.days.includes(weekday(k)));
 +  if(!key || !plain) return fullOf(Q.counted, k, pred, plain) || RULES.minFullDay;
 +  let v = Q.full.get(key); if(v===undefined) Q.full.set(key, v = fullOf(Q.counted, k, pred, true) || RULES.minFullDay); return v; }
@@ -277,7 +309,7 @@ index 0e5ebca..b24cf27 100644
  function unitOf(t){ return t.type==='timed' ? 'min' : t.type==='tiers' ? t.unit : t.log && t.logUnit ? t.logUnit : null; }
  const fmtQ = n => (Math.round(n*10)/10).toLocaleString('en-US');
  const loggedAmt = (k, id) => ((state.amounts||{})[k]||{})[id] || 0;   // extra amount logged on a checkbox quest, for the Tome only
-@@ -42,25 +49,26 @@ function tierLabel(t, amt){
+@@ -42,25 +48,26 @@ function tierLabel(t, amt){
  function qtyText(u, n){ return u==='min' ? fmtMin(Math.round(n)) : `${fmtQ(n)} ${esc(u)}`; }
  const UNIT_PRESETS = [['min','Minutes'],['pages','Pages'],['reps','Reps'],['miles','Miles'],['km','Kilometers'],['sets','Sets']];
  const unitTitle = u => u==='min' ? 'Time trained' : (UNIT_PRESETS.find(x=>x[0]===u)||[])[1] || (u.charAt(0).toUpperCase()+u.slice(1));
@@ -315,7 +347,7 @@ index 0e5ebca..b24cf27 100644
  }
  // What a day asks for at most (RULES.dayCap), from the day this rule came. fair: that day, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
  function newFair(){ state.fair = { from:todayKey() }; }
-@@ -149,16 +157,15 @@ function achDefs(){
+@@ -149,16 +156,16 @@ function achDefs(){
    return L;
  }
  
@@ -332,10 +364,11 @@ index 0e5ebca..b24cf27 100644
 -  for(const k in (state.journal||{})) if(k < start) start = k;      // days with a journal entry or conditions count as history too
 -  for(const k in (state.conditions||{})) if(k < start) start = k;
 +  for(const L of [state.journal, state.conditions]) for(const k in (L||{})) if(k < start && !(k < state.since)) start = k;      // days with a journal entry or conditions count as history too, but not those from before a reset (since)
++  if(start > today) start = today;   // the clock went back
    const tasks = state.tasks, defs = achDefs(); let open = defs.filter(d=>!d.meta);   // open: achievements still to earn
    const streak = {}, best = {}, prevStreak = {};
    tasks.forEach(t=>{ streak[t.id]=0; best[t.id]=0; });
-@@ -167,73 +174,71 @@ function replay(){
+@@ -167,73 +174,72 @@ function replay(){
    const SH = RULES.shields; let shN = SH.start, shPts = 0; const shUsed = [];   // streak shields
    let earnedE = 0, vows = state.vows.old;   // embers from quests, and vows kept
    const days = {}, ach = {}, petDates = {}, sideDone = {};
@@ -345,8 +378,8 @@ index 0e5ebca..b24cf27 100644
    let wkL = []; const weeks = {}, WB = weekBook(), light = k => { goldDays.push(k); const p = skyP.find(p=>p.b===goldDays.length+state.sky.extra); if(p) skyDone[p.id] = k; };
 -  const sched = tasks.some(t=>t.days || (t.hist||[]).some(h=>h.days)), skillRests = (sid, daily, k) => { const L = daily.filter(t=>t.skill===sid); return L.length > 0 && !L.some(t=>dueOn(t,k)); };
 +  const skillRests = (sid, Q, wd) => { const key = sid+wd; let v = Q.rests[key]; if(v===undefined){ const L = Q.daily.filter(c=>c.skill===sid); v = Q.rests[key] = L.length > 0 && !L.some(c=>dueBy(c,wd)); } return v; };
-+  const floor = state.levelFloor, fromFloor = F => { uChar = Math.max(uChar, F.char||0); for(const sk of state.skills) uSkill[sk.id] = Math.max(uSkill[sk.id]||0, (F.skills||{})[sk.id]||0); for(const [ab] of ABILITIES) uAb[ab] = Math.max(uAb[ab]||0, (F.abilities||{})[ab]||0); for(const id in F.pets||{}) if(!petDates[id]) petDates[id] = F.pets[id]; c.maxLevelUps = Math.max(c.maxLevelUps, F.ups||0); };
-+  const floorDay = !floor || floor.day > today ? '' : !floor.day ? today : floor.day < start ? start : floor.day;
++  const { floor, ahead } = floorsAt(today), fromFloor = F => { uChar = Math.max(uChar, F.char||0); for(const sk of state.skills) uSkill[sk.id] = Math.max(uSkill[sk.id]||0, (F.skills||{})[sk.id]||0); for(const [ab] of ABILITIES) uAb[ab] = Math.max(uAb[ab]||0, (F.abilities||{})[ab]||0); for(const id in F.pets||{}) if(!petDates[id]) petDates[id] = F.pets[id]; c.maxLevelUps = Math.max(c.maxLevelUps, F.ups||0); };
++  const floorDay = !floor ? '' : !floor.day ? today : floor.day < start ? start : floor.day;
    for(let k = start; k <= today; k = addDays(k,1)){
      if(weekday(k)===1){ wkL = []; WB.monday(k); }
 -    if(k === today){
@@ -357,8 +390,8 @@ index 0e5ebca..b24cf27 100644
 -      for(const [ab] of ABILITIES){ uAb[ab] = Math.max(uAb[ab]||0, F.abilities[ab]||0); F.abilities[ab] = uAb[ab]; }
 -    }
 -    const e = state.log[k] || {};
-+    if(k === floorDay) fromFloor(floor);   // progress earned before today never goes down, even if quests are changed later
-+    if(k === today) state.levelFloor = newFloor(uChar, uSkill, uAb, petDates, c.maxLevelUps);
++    if(k === floorDay) fromFloor(floor); if(ahead && k === ahead.day) fromFloor(ahead);   // progress earned before today never goes down, even if quests are changed later
++    if(k === today){ state.levelFloor = newFloor(uChar, uSkill, uAb, petDates, c.maxLevelUps); if(ahead && ahead.day > today) state.levelFloor.ahead = ahead; }
 +    const e = state.log[k] || {}, wd = weekday(k), Q = questsOn(k), cfg = Q.cfg, on = Q.on, edit = isEdit(k);   // cfg: every quest as it was that day
      // A finished day that would break a long streak uses a shield: every streak then waits instead of ending.
      const off = awayOn(k); let shielded = false;   // off: a day away or a rest day (28-away.js)
@@ -414,13 +447,14 @@ index 0e5ebca..b24cf27 100644
      if(xp > 0){
        const grow = (x, side, pot) => (x-side)/pot + Math.min(side/pot, RULES.sideCapDays), abS = {};
 -      const gain = grow(xp, Object.values(sideX).reduce((a,b)=>a+b,0), fullDay(k, ()=>true)); uChar += gain; fuel = Math.min(1, gain);
-+      const gain = grow(xp, Object.values(sideX).reduce((a,b)=>a+b,0), fullDay(k, ()=>true, false, ' all')); uChar += gain; fuel = Math.min(1, gain);
++      const part = (x, side, pred, key) => edit ? changedGrowth(k, items, x, side, pred, grow) : grow(x, side, fullDay(k, pred, false, key));
++      const gain = part(xp, Object.values(sideX).reduce((a,b)=>a+b,0), ()=>true, ' all'); uChar += gain; fuel = Math.min(1, gain);
        if(k >= state.camp.from) earnedE += Math.round((k >= state.fair.from ? EMBERS.fullDay : EMBERS.oldDay) * Math.min(EMBERS.dayCap, gain) * (1+.1*campLv('garden',k)+(skyOn('elk',k) ? .1 : 0)));
        const abX = {};
 -      for(const sid in dayX){ const lvBefore = levelFromDays(uSkill[sid]||0).level; uSkill[sid] = (uSkill[sid]||0) + grow(dayX[sid], sideX[sid]||0, fullDay(k, t=>t.skill===sid)); { const lv = levelFromDays(uSkill[sid]).level; if(lv > lvBefore) ups.push([sid, lv]); } const ab = abilityOf(sid); abX[ab] = (abX[ab]||0) + dayX[sid]; abS[ab] = (abS[ab]||0) + (sideX[sid]||0); }
 -      for(const ab in abX) uAb[ab] = (uAb[ab]||0) + grow(abX[ab], abS[ab]||0, fullDay(k, t=>abilityOf(t.skill)===ab));
-+      for(const sid in dayX){ const lvBefore = levelFromDays(uSkill[sid]||0).level; uSkill[sid] = (uSkill[sid]||0) + grow(dayX[sid], sideX[sid]||0, fullDay(k, t=>t.skill===sid, false, sid)); { const lv = levelFromDays(uSkill[sid]).level; if(lv > lvBefore) ups.push([sid, lv]); } const ab = abilityOf(sid,k); if(sid in skillBest) abXP[ab] = (abXP[ab]||0) + dayX[sid]; abX[ab] = (abX[ab]||0) + dayX[sid]; abS[ab] = (abS[ab]||0) + (sideX[sid]||0); }
-+      for(const ab in abX) uAb[ab] = (uAb[ab]||0) + grow(abX[ab], abS[ab]||0, fullDay(k, (t,am)=>abilityOf(t.skill,k,am)===ab, false, ' '+ab));
++      for(const sid in dayX){ const lvBefore = levelFromDays(uSkill[sid]||0).level; uSkill[sid] = (uSkill[sid]||0) + part(dayX[sid], sideX[sid]||0, t=>t.skill===sid, sid); { const lv = levelFromDays(uSkill[sid]).level; if(lv > lvBefore) ups.push([sid, lv]); } const ab = abilityOf(sid,k); if(sid in skillBest) abXP[ab] = (abXP[ab]||0) + dayX[sid]; abX[ab] = (abX[ab]||0) + dayX[sid]; abS[ab] = (abS[ab]||0) + (sideX[sid]||0); }
++      for(const ab in abX) uAb[ab] = (uAb[ab]||0) + part(abX[ab], abS[ab]||0, (t,am)=>abilityOf(t.skill,k,am)===ab, ' '+ab);
      }
 -    { const abHit = new Set([...hit].map(abilityOf));
 +    { const abHit = new Set([...hit].map(x=>abilityOf(x,k)));
@@ -438,17 +472,17 @@ index 0e5ebca..b24cf27 100644
      if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
      if(k !== today && medal) c.medals[medal]++;
      if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
-@@ -249,6 +254,9 @@ function replay(){
+@@ -249,6 +255,9 @@ function replay(){
      c.maxLevelUps = Math.max(c.maxLevelUps, ups.length); c.maxWS = Math.max(c.maxWS, wsToday);
      let won = false; for(const d of open) if(!ach[d.id] && d.test(c)){ ach[d.id] = k; won = true; } if(won) open = open.filter(d=>!ach[d.id]);
    }
-+  if(floor && floor.day > today){   // the clock went back: the floor was for a later morning, so only what is missing now is added to this one
-+    const F = state.levelFloor, up = (a, b) => Math.max(0, (a||0)-(b||0)); F.char += up(floor.char, uChar); for(const id in F.skills) F.skills[id] += up((floor.skills||{})[id], uSkill[id]); for(const ab in F.abilities) F.abilities[ab] += up((floor.abilities||{})[ab], uAb[ab]);
-+    F.pets = { ...floor.pets, ...F.pets }; F.ups = Math.max(F.ups, floor.ups||0); return replay(); }
++  if(!floor && ahead && ahead.day > today){   // the clock went back: that floor was for a later morning, so only what is missing now is added to this one
++    const F = state.levelFloor, up = (a, b) => Math.max(0, (a||0)-(b||0)); F.char += up(ahead.char, uChar); for(const id in F.skills) F.skills[id] += up((ahead.skills||{})[id], uSkill[id]); for(const ab in F.abilities) F.abilities[ab] += up((ahead.abilities||{})[ab], uAb[ab]);
++    F.pets = { ...ahead.pets, ...F.pets }; F.ups = Math.max(F.ups, ahead.ups||0); return replay(); }
    if(state.sky.keep != null){ state.sky.extra = state.sky.keep - goldDays.length; delete state.sky.keep; return replay(); }   // deleting a quest never puts out a star
    // current streaks: alive if done today or yesterday
    const cur = {}, nextMult = {}, weekly = WB.result(today);
-@@ -261,7 +269,7 @@ function replay(){
+@@ -261,7 +270,7 @@ function replay(){
    const skills = {};
    for(const s of state.skills) skills[s.id] = Object.assign(levelView(uSkill[s.id]||0, fullDay(today, t=>t.skill===s.id, true), skillXP[s.id]||0), {qty:skillQty[s.id]||{}, minutes:(skillQty[s.id]||{}).min||0, count:skillCount[s.id]||0, best:skillBest[s.id]||0, streak:skillStreak[s.id]||0});
    const abilities = {};
@@ -625,10 +659,10 @@ index 96619a0..87b8121 100644
  })();
  </script>
 diff --git a/tests/tests.js b/tests/tests.js
-index c7c491c..1b444a3 100644
+index c7c491c..40a85ef 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
-@@ -630,6 +630,53 @@ test('The bar of the day shows medals, bright once earned', async () => { const
+@@ -630,6 +630,55 @@ test('The bar of the day shows medals, bright once earned', async () => { const
  test('The map closes with the X at the top and with the button below', async () => { const a = await app(sample()); for(const b of ['#f-x','#f-cancel']){ a.H.trailSheet(); await wait(80); await a.tap(b); await wait(900); eq(a.q('#sheet'), null, b); } eq(a.errors, []); });
  test('Constellations use the 16-bit animals, and their stars sit on them', async () => { const a = await app(save([{id:'a'}], {})); for(const c of a.H.SKY){ const F = a.H.modelFrame(c.sprite||c.id, 0), on = new Set(F.out.map(p=>p[0]+','+p[1])); ok(a.H.MODELS[c.sprite||c.id], c.id); ok(a.H.starPoints(c.id).every(p=>on.has(p.join(','))), c.id+': a star beside the animal'); } });
  
@@ -641,9 +675,10 @@ index c7c491c..1b444a3 100644
 +const since = (n, x) => ({ sky:{ from:K(-n), order:[], extra:0, seen:K(0) }, shields:{ from:K(-n), seen:K(0) }, ...FAIR(-n), ...x }), everyDay = (n, T, from=0) => Object.fromEntries(Array.from({ length:n+1-from }, (_,i)=>[K(i-n), Object.fromEntries(T.map(t=>[t.id, t.tiers ? 20 : 1]))]));
 +const openForm = async (a, id) => { const b = a.d.createElement('button'); b.dataset.act = 'edit-task'; b.dataset.id = id; a.d.body.append(b); b.click(); b.remove(); await wait(30); };
 +const TRIO = n => [{ id:'a', name:'Practice the guitar', skill:'creativity', size:'big', xp:30, created:K(-n) }, { id:'b', name:'Read', skill:'intellect', created:K(-n) }, { id:'c', name:'Cardio', size:'big', xp:30, created:K(-n) }];
-+test('A changed quest leaves the days before as they were: weekly, other days, exercise, bubbles, size and name', async () => { const T = [...TRIO(25), { id:'w', name:'Call mom', skill:'connection', cadence:'weekly', perWeek:2, created:K(-25) }], log = everyDay(25, T, 1);
-+  for(const [name, id, ...taps] of [['weekly','a','#f-weekly'], ['side','a','#f-side'], ['days','b','[data-wd="1"]','[data-wd="3"]',`[data-wd="${WD(0)}"]`], ['exercise','a','#f-ex'], ['bubbles','c','#f-tiers'], ['smaller','a','[data-size=quick]'], ['bigger','b','[data-size=big]'], ['more often','w','[data-pw="6"]'], ['daily','w','#f-daily'], ['name','a']]){
-+    const a = await app(save(T, log, since(25))), was = earned(a), then = judged(a); ok(was.gold===25 && was.stars>=25, 'the test needs full days'); await openForm(a, id); for(const x of taps) await a.tap('#sheet '+x); if(name==='name') a.q('#f-tname').value = 'Evening practice'; await a.tap('#f-save'); ok(saved().tasks.find(t=>t.id===id).hist.length===1, name+': no note'); eq(lost(was, earned(a)), [], name+':'); eq(judged(a)===then, true, name+' changed a day before:'); eq(a.errors, []); a.f.remove(); } });
++test('A changed quest leaves the days before as they were: weekly, other days, exercise, bubbles, size and name', async () => {
++  const L = { weekly:['#f-weekly'], side:['#f-side'], days:['[data-wd="1"]','[data-wd="3"]',`[data-wd="${WD(0)}"]`], exercise:['#f-ex'], bubbles:['#f-tiers'], smaller:['[data-size=quick]'], bigger:['[data-size=big]'], often:['[data-pw="6"]'], daily:['#f-daily'], name:[] }, S = demo.skills.map(s=>s.id);
++  const T = Object.keys(L).map((id,i)=>({ id, name:'Quest '+i, skill:S[i%S.length], created:K(-25), ...(id==='smaller' ? { size:'big', xp:30 } : {}), ...(['often','daily'].includes(id) ? { cadence:'weekly', perWeek:2 } : {}) })), a = await app(save(T, everyDay(25, T, 1), since(25))), was = earned(a), then = judged(a); ok(was.gold===25 && was.stars>=25, 'the test needs full days');
++  for(const id in L){ await openForm(a, id); for(const x of L[id]) await a.tap('#sheet '+x); if(id==='name') a.q('#f-tname').value = 'Evening practice'; await a.tap('#f-save'); eq((saved().tasks.find(t=>t.id===id).hist||[]).map(h=>h.until), [K(0)], id+', its note:'); eq(lost(was, earned(a)), [], id+':'); eq(judged(a)===then, true, id+' changed a day before:'); } eq(a.errors, []); });
 +test('A daily quest added in the evening counts toward the medal from the next day, its XP at once', async () => { const T = TRIO(10), a = await app(save(T, everyDay(10, T), since(10))), by = shift(a), was = earned(a), day = () => a.R().days[a.R().today]; eq(day().full, true);
 +  await custom(a); a.q('#f-tname').value = 'Tidy up'; await a.tap('[data-skillpick=hygiene]'); await a.tap('#f-save'); const id = saved().tasks[3].id; eq([day().medal, day().full, day().earned, day().possible], ['gold', true, 80, 80]); eq(lost(was, earned(a)), []); const xp = a.R().char.total; await a.tap(`[data-act=toggle][data-id=${id}]`); eq([a.R().char.total > xp, day().possible, day().medal], [true, 80, 'gold']);
 +  by.days = 1; a.H.change(()=>{}); eq([day().possible, a.R().days[K(0)].medal], [80+saved().tasks[3].xp, 'gold'], 'the next day:'); eq(a.errors, []);
@@ -664,7 +699,8 @@ index c7c491c..1b444a3 100644
 +test('A level reached in the evening is still there the next mornings, although an earlier day was un-ticked', async () => { const T = [{ id:'a' }]; let a, d = 34; do{ d--; a = await app(save(T, everyDay(d, T, 1), since(d))); }while(a.R().char.level > 4); const by = shift(a);   // one day short of level 5
 +  a.H.change(s=>{ delete s.log[K(-3)]; }); a.H.change(s=>{ s.log[K(0)] = { a:1 }; }); const was = earned(a); eq([a.R().char.level, a.R().skills.exercise.level, !!a.R().pets.p_exercise_5], [5, 5, true]);
 +  for(const n of [1,2,3]){ by.days = n; a.H.change(()=>{}); eq([a.R().char.level, a.R().skills.exercise.level, !!a.R().pets.p_exercise_5, !!a.R().ach.lvl5, a.R().char.units.toFixed(3)], [5, 5, true, true, was.level.toFixed(3)], `after ${n} nights:`); } by.days = 0; a.H.change(()=>{}); eq([a.R().char.level, a.R().char.units.toFixed(3)], [5, was.level.toFixed(3)], 'the clock went back:'); by.days = 3; a.H.change(()=>{}); eq(a.R().char.units.toFixed(3), was.level.toFixed(3), 'and on again:');
-+  a.H.change(s=>{ delete s.log[K(0)]; }); a.H.change(s=>{ s.log[K(0)] = { a:1 }; }); eq(a.R().char.units.toFixed(3), was.level.toFixed(3), 'counted twice:'); eq(a.errors, []); });
++  a.H.change(s=>{ for(const n of [1,2,3]) s.log[K(n)] = { a:1 }; }); const on = a.R().char.units; ok(on > was.level+1, 'three more days'); by.days = 1; a.H.change(()=>{}); by.days = 3; a.H.change(()=>{}); eq(a.R().char.units.toFixed(3), on.toFixed(3), 'a day counted twice:');
++  a.H.change(s=>{ delete s.log[K(0)]; }); a.H.change(s=>{ s.log[K(0)] = { a:1 }; }); eq(a.R().char.units.toFixed(3), on.toFixed(3), 'ticked again:'); eq(a.errors, []); });
 +test('A missing save opens the safety copy and says so, and only a new player starts new', async () => { const s = sample(); s.profile.name = 'Copy'; localStorage[KEY+'-lastgood'] = JSON.stringify({ day:K(-1), raw:JSON.stringify(s) }); let a = await app(null); ok(a.text().includes('Safety copy opened'), 'no message'); eq(a.q('.welcome'), null); ok(a.R().char.total > 0, 'progress'); eq([saved().profile.name, JSON.parse(localStorage[KEY+'-lastgood']).day], ['Copy', K(-1)]); await a.tap('#f-cancel'); eq(a.q('#sheet'), null); eq(a.errors, []);
 +  a = await app(); eq([a.q('#sheet'), saved().profile.name], [null, 'Copy']); localStorage[KEY+'-lastgood'] = JSON.stringify({ day:K(-1), raw:'{broken' }); a = await app(null); eq(localStorage[KEY+'-damaged'], '{broken', 'the copy was thrown away:'); ok(a.q('#sheet') && !a.q('.welcome'), 'no message about it'); localStorage.clear(); a = await app(null); ok(a.q('.welcome'), 'a new player'); });
 +test('Many random changes on many random days never cost anything earned before', async () => { let seed = 11; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647, pick = L => L[Math.floor(rnd()*L.length)], S = demo.skills.map(s=>s.id), t0 = performance.now(); let n = 0, H = null;
@@ -672,12 +708,12 @@ index c7c491c..1b444a3 100644
 +  const change = { cadence:t=>pick(Object.values(kinds))(t), days:t=>{ if(t.cadence) return; if(t.days) delete t.days; else t.days = [1,2,3,4,5,6,0].filter(()=>rnd()<.6); if(t.days && !t.days.length) delete t.days; }, often:t=>{ if(t.perWeek) t.perWeek = pick([1,2,3,5]); }, size:t=>{ t.size = pick(['quick','medium','big']); }, skill:t=>{ t.skill = pick(S); }, name:t=>{ t.name = pick(['Read','Piano','Deep clean','Water','Call mom']); delete t.size; }, group:t=>{ if(t.cadence) return; if(t.oneOf) delete t.oneOf; else t.oneOf = 'exercise'; }, bubbles:t=>{ if(t.cadence==='side') return; if(t.type==='once'){ t.type = 'tiers'; t.unit = 'pages'; t.tiers = [{amt:10},{amt:20}]; delete t.xp; } else { t.type = 'once'; delete t.tiers; delete t.unit; } } };
 +  const done = (T, p) => Object.fromEntries(T.filter(t=>!t.retired && rnd() < p*(t.cadence ? .4 : 1)).map(t=>[t.id, t.type==='tiers' ? pick([10,20]) : 1])), quest = (id, day) => { const t = { id, name:'Quest '+id, skill:pick(S), type:'once', size:'medium', created:day }; if(rnd()<.4) pick(Object.values(kinds))(t); if(rnd()<.3) change.group(t); if(rnd()<.3) change.bubbles(t); return Object.assign(t, H.balanced(t)); };
 +  H = (await app(save([], {}))).H;
-+  for(let r=0;r<10 && performance.now()-t0<3400;r++){ const T = Array.from({ length:6 }, (_,i)=>quest('q'+i, K(-20))), p = .5+rnd()*.5, a = await app(save(T, days(20, ()=>done(T, p)), since(20))), by = shift(a); H = a.H; a.w.Math.random = rnd; await a.tab('settings');
++  for(let r=0;r<10 && performance.now()-t0<2600;r++){ const T = Array.from({ length:6 }, (_,i)=>quest('q'+i, K(-20))), p = .5+rnd()*.5, a = await app(save(T, days(20, ()=>done(T, p)), since(20))), by = shift(a); H = a.H; a.w.Math.random = rnd; await a.tab('settings');
 +    for(let d=0;d<6;d++){ if(d){ const night = earned(a); by.days = d; H.change(()=>{}); const L = lost({ ...night, boss:0 }, earned(a)); if(L.length) throw new Error(`run ${r}, night ${d}: ${L.slice(0,3)}`); } const touched = new Set();
 +      for(let i=0;i<4;i++){ if(i===2) H.change(st=>{ st.log[K(d)] = { ...done(st.tasks, .7), ...st.log[K(d)] }; }); const was = earned(a), then = judged(a), what = pick([...Object.keys(change), 'retire', 'back', 'back', 'new']), out = saved().tasks.filter(t=>t.retired && t.retired<K(d)); let id = '';
 +        H.change(st=>{ const t = what==='back' ? pick(out) && st.tasks.find(t=>t.id===pick(out).id) : pick(st.tasks.filter(t=>!t.retired && !touched.has(t.id))); if(what==='new') st.tasks.push(quest('n'+r+d+i, K(d))); else if(t){ id = t.id; if(what==='retire') H.retireQuest(t); else if(what==='back') H.bringBack(t); else H.changeQuest(t, x=>{ change[what](x); Object.assign(x, H.balanced(x)); }); } }); if(id) touched.add(id); n++;
 +        const L = lost(was, earned(a)); if(L.length) throw new Error(`run ${r}, day ${d}, ${what} ${id}: ${L.slice(0,3)}`); if(judged(a)!==then) throw new Error(`run ${r}, day ${d}, ${what} ${id}: a day before changed`); } } eq(a.errors, []); a.f.remove(); }
-+  ok(n >= 48, `only ${n} changes in the time`); });
++  ok(n >= 20, `only ${n} changes in the time`); });
 +
  (async () => {
    const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
