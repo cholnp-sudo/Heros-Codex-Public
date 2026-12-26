@@ -73,3 +73,10 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - camp: 6 saves, last "Camp: tables for the light", 127 lines new
   - fight: 1 saves, last "Work in progress: the party has a place for four, the strike follows the blade, light only for real hits", 157 lines new
   - touch: 8 saves, last "A new swipe takes over from one that is still sliding", 107 lines new
+- 05:58 Work so far saved:
+  - head: 10 saves, last "The hero's head: an unused colour removed", 82 lines new
+  - body: 17 saves, last "Work in progress: broad shoulders over a narrower waist", 81 lines new
+  - fixes: 7 saves, last "The Quests page shows a past day as it was, and says what counts or changes from tomorrow", 229 lines new
+  - camp: 9 saves, last "Camp: tests at the real widths", 153 lines new
+  - fight: 2 saves, last "Light for one figure costs about half, the lit scene is kept between two steps", 174 lines new
+  - touch: 9 saves, last "Neither a pull nor a tap outside cuts short the camp setting out", 109 lines new

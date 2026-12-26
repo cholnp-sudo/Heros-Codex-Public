@@ -154,10 +154,10 @@ index 2f694b6..243c677 100644
      if(!good || good.day !== todayKey()) try{ localStorage.setItem(GOOD_KEY, JSON.stringify({ day: todayKey(), raw })); }catch(e){}
 diff --git a/src/app/34-quest-past.js b/src/app/34-quest-past.js
 new file mode 100644
-index 0000000..d06888f
+index 0000000..8ca4ca8
 --- /dev/null
 +++ b/src/app/34-quest-past.js
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,70 @@
 +/* ============ What a quest was on a day that is over ============ */
 +// Changing a quest never changes a day that is over. A quest keeps what it was before each change in hist, for the days before until, and the times it was retired in paused: [the first day without it, the day it came back].
 +// A day is judged by the quests as they were. On the day of the change itself nothing you had is lost either: see changedDay().
@@ -216,6 +216,8 @@ index 0000000..d06888f
 +  for(const t of state.tasks){ const m = thatMorning(t,k), c = cfgAt(t,k), a = m && !isSide(m) && pred(m,true) ? m : null, b = m && !isSide(m) && !isSide(c) && pred(c) ? c : null;
 +    if(a) was.push(a); if(e[t.id]>0) b && L.push(b); else if(a && b && isActive(t,k)) L.push({ ...(inFullDay(b) < inFullDay(a) ? b : a), oneOf:b.oneOf||a.oneOf }); }
 +  return sum(L) || sum(was) || fullOf(questsOn(k).counted, k, pred); }
++// A quest as the Quests page shows it on day k: as it was, with the name it has now. waits: it changes tomorrow, because it was done already.
++const shownAt = (t, k) => { const c = cfgAt(t,k); return c===t ? t : { ...c, name:t.name, skill:state.skills.some(s=>s.id===c.skill) ? c.skill : t.skill, hist:null, waits:k===R.today }; };
 +
 +/* ---- Levels already reached ---- */
 +// What there was on the morning of day: progress in full days, the companions found through levels, and the most levels in one day. That day and the ones after it add to it, so a level reached one evening is still there the next morning, whatever was un-ticked before it.
@@ -455,6 +457,32 @@ index 0e5ebca..b24cf27 100644
    petDates[state.profile.starter || 'p_cat'] = start;
    for(const id in state.pets) if(!petDates[id]) petDates[id] = state.pets[id].date || today;
    if(!state.travelLog) state.travelLog = [{ pet: state.profile.pet || '', from: today }];
+diff --git a/src/app/40-quests-page.js b/src/app/40-quests-page.js
+index b746807..e544e67 100644
+--- a/src/app/40-quests-page.js
++++ b/src/app/40-quests-page.js
+@@ -75,9 +75,9 @@ function viewToday(){
+   const m = RULES.medals;
+   const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
+   const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.full ? 'Flawless day' : 'Gold secured';
+-  const all = state.tasks.filter(t=>isActive(t,k));
+-  const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(isWeekly);
+-  const sides = state.tasks.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
++  const T = state.tasks.map(t=>shownAt(t,k)), all = T.filter(t=>isActive(t,k));
++  const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(t=>isWeekly(t));
++  const sides = T.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
+   const sidesDone = state.tasks.filter(t=>isSide(t) && !t.repeat && !t.deleted && R.sideDone[t.id] && R.sideDone[t.id]!==k).sort((a,b)=>R.sideDone[b.id].localeCompare(R.sideDone[a.id]));
+   const e0 = state.log[k] || {};
+   const groupDone = {}; tasks.forEach(t=>{ if(t.oneOf && e0[t.id]) groupDone[t.oneOf] = true; });
+@@ -165,7 +165,7 @@ function questRow(t, k, d, opt){
+   return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''}">
+     <div class="sigil">${svg(s.icon)}</div>
+     <div class="qmain"><div class="qname">${esc(t.name)}</div>
+-      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
++      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>
+     ${ctrl}</div></article>`;
+ }
+ 
 diff --git a/src/app/44-recaps.js b/src/app/44-recaps.js
 index e5eae1e..7d7304c 100644
 --- a/src/app/44-recaps.js
@@ -565,6 +593,28 @@ index 5995a91..003eab0 100644
      <button class="btn danger block" id="f-yes">${DEMO?'Clear sample data':'Erase progress'}</button>
      <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
      root.querySelector('#f-cancel').onclick = closeSheet;
+diff --git a/src/app/80-events.js b/src/app/80-events.js
+index fd95b70..e091941 100644
+--- a/src/app/80-events.js
++++ b/src/app/80-events.js
+@@ -10,7 +10,7 @@ document.addEventListener('click', e=>{
+     mutate(()=>{ setVal(id, cur?0:1); if(cur) setAmount(k, id, 0); }, pt);
+     if(cur) sfx('undo'); else questWin(pt, id);
+     if(!cur && t && t.log && t.logUnit) logSheet(id, k); }
+-  else if(a==='tier'){ const t = state.tasks.find(x=>x.id===id), amt = +b.dataset.amt, cur = ((state.log[viewDate]||{})[id])||0, sel = tierFor(t, cur), off = sel && sel.amt===amt, pt = winPoint(b, e);
++  else if(a==='tier'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate), amt = +b.dataset.amt, cur = ((state.log[viewDate]||{})[id])||0, sel = tierFor(t, cur), off = sel && sel.amt===amt, pt = winPoint(b, e);
+     if(!off) justDone = id;
+     mutate(()=>setVal(id, off ? 0 : amt), pt);
+     if(off) sfx('undo'); else if(amt > cur) questWin(pt, id);
+@@ -75,7 +75,7 @@ document.addEventListener('click', e=>{
+   else if(a==='edit-cond') condSheet(id);
+   else if(a==='new-cond') condSheet(null);
+   else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
+-  else if(a==='step'){ const t = state.tasks.find(x=>x.id===id); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
++  else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, cur + (+b.dataset.n)*t.unit)), pt); if(up) questWin(pt, id); }
+   else if(a==='day'){ const n = addDays(viewDate, +b.dataset.n); if(n<=R.today){ viewDate = n; render(); } }
+   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
+   else if(a==='calday') daySheet(id);
 diff --git a/src/app/99-end.html b/src/app/99-end.html
 index 96619a0..87b8121 100644
 --- a/src/app/99-end.html
@@ -575,10 +625,10 @@ index 96619a0..87b8121 100644
  })();
  </script>
 diff --git a/tests/tests.js b/tests/tests.js
-index c7c491c..1b7870a 100644
+index c7c491c..1b444a3 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
-@@ -630,6 +630,50 @@ test('The bar of the day shows medals, bright once earned', async () => { const
+@@ -630,6 +630,53 @@ test('The bar of the day shows medals, bright once earned', async () => { const
  test('The map closes with the X at the top and with the button below', async () => { const a = await app(sample()); for(const b of ['#f-x','#f-cancel']){ a.H.trailSheet(); await wait(80); await a.tap(b); await wait(900); eq(a.q('#sheet'), null, b); } eq(a.errors, []); });
  test('Constellations use the 16-bit animals, and their stars sit on them', async () => { const a = await app(save([{id:'a'}], {})); for(const c of a.H.SKY){ const F = a.H.modelFrame(c.sprite||c.id, 0), on = new Set(F.out.map(p=>p[0]+','+p[1])); ok(a.H.MODELS[c.sprite||c.id], c.id); ok(a.H.starPoints(c.id).every(p=>on.has(p.join(','))), c.id+': a star beside the animal'); } });
  
@@ -604,6 +654,9 @@ index c7c491c..1b7870a 100644
 +test('A quest that moves to another skill leaves behind what the old one earned', async () => { const T = TRIO(36), a = await app(save(T, everyDay(36, T), since(36))), by = shift(a), was = earned(a), count = a.R().skills.intellect.count; ok(a.R().pets.p_intellect_5, 'the test needs a companion'); await openForm(a, 'b'); await a.tap('[data-skillpick=culture]'); await a.tap('#f-save'); eq(lost(was, earned(a)), []); eq([a.R().skills.intellect.count, a.R().skills.culture.count], [count, 0], 'done today already, so it stays there today:');
 +  by.days = 1; a.H.change(s=>{ s.log[K(1)] = { a:1, b:1, c:1 }; }); eq(lost(was, earned(a)), [], 'the next day:'); eq([a.R().skills.intellect.count, a.R().skills.culture.count, !!a.R().pets.p_culture_5], [count, 1, false]); const xp = a.R().skills.intellect.total; a.H.change(s=>a.H.changeSkill(s.skills.find(x=>x.id==='intellect'), k=>{ k.ability = 'STR'; })); eq(lost(was, earned(a)), [], 'the skill moved to another ability:'); eq(a.R().skills.intellect.total, xp); eq(a.errors, []); });
 +test('What was done today keeps its worth when the quest is changed later, and un-ticking it lets the change count at once', async () => { const T = TRIO(5), a = await app(save(T, everyDay(5, T), since(5))), was = earned(a); await openForm(a, 'a'); await a.tap('[data-size=quick]'); await a.tap('#f-save'); eq(lost(was, earned(a)), []); eq(a.R().days[K(0)].items.a.base, 30); await a.tap('[data-act=toggle][data-id=a]'); await a.tap('[data-act=toggle][data-id=a]'); eq(a.R().days[K(0)].items.a.base, 10, 'done again:'); eq([a.R().days[K(0)].medal, a.R().days[K(-1)].items.a.base], ['gold', 30]); });
++test('A past day shows its quests as they were, and ticking there works as it did', async () => { const T = [...TRIO(5), { id:'p', name:'Read pages', skill:'intellect', type:'tiers', unit:'pages', tiers:[{ amt:10, xp:15 }, { amt:20, xp:30 }], created:K(-5) }], a = await app(save(T, everyDay(5, T, 1), since(5))), was = earned(a); await openForm(a, 'p'); await a.tap('#sheet #f-side'); await a.tap('#f-save'); await openForm(a, 'b'); await a.tap('#f-weekly'); await a.tap('#f-save');
++  ok(!a.q('[data-act=tier][data-id=p]') && a.q('[data-act=toggle][data-id=p]'), 'today it is a side quest'); await a.tap('[data-act=day][data-n="-1"]'); const b = '[data-act=tier][data-id=p][data-amt="20"]'; ok(a.q(b), 'no bubbles yesterday'); ok(a.q('.daylists .quests [data-act=toggle][data-id=b], .quests [data-act=toggle][data-id=b]'), 'yesterday lost a quest'); eq(a.text().includes('Changes tomorrow'), false);
++  await a.tap(b); eq(saved().log[K(-1)].p, undefined); await a.tap(b); eq(saved().log[K(-1)].p, 20); eq(lost(was, earned(a)), []); eq(a.R().days[K(-1)].items.p.base, 30); eq(a.errors, []); });
 +test('Notes of older versions open as they were read then, and stay so', async () => { const T = TRIO(20); T[0].hist = [{ until:K(-12), type:'once', xp:10 }, { until:K(-6), type:'once', xp:20, days:[1,2,3,4,5] }]; T[1].cadence = 'weekly'; T[1].perWeek = 3; T[1].hist = [{ until:K(-9), type:'once', xp:30, perWeek:2 }]; const s = save(T, everyDay(20, T, 1), since(20)); delete s.edits; const a = await app(s), R = a.R(), base = (id, n) => R.days[K(-n)].items[id].base;
 +  eq([base('a',15), base('a',8), base('a',2), base('b',15), base('b',2)], [10, 20, 30, 30, 20]); eq(R.days[K(-15)].possible, 40, 'the older note:'); const was = earned(a), then = judged(a); await openForm(a, 'b'); await a.tap('#f-daily'); await a.tap('[data-skillpick=culture]'); await a.tap('#f-save'); await openForm(a, 'a'); await a.tap('#f-ex'); await a.tap('#f-save'); eq(lost(was, earned(a)), []); eq(judged(a)===then, true, 'a day before changed:'); });
 +test('After a reset the history starts that day, and the journal and nothing else stays', async () => { const T = TRIO(12), a = await app(save(T, everyDay(12, T), since(12, { journal:{ [K(-9)]:'A note from before.' }, petNames:{ p_cat:'Tom' } }))), by = shift(a); ok(a.R().ach.named1, 'the test needs a name'); a.H.change(s=>a.H.changeQuest(s.tasks[0], t=>{ t.xp = 10; })); await a.tab('settings'); await a.tap('[data-act=reset-ask]'); await a.tap('#f-yes'); eq([a.R().start, Object.keys(a.R().days), a.R().ach], [K(0), [K(0)], {}]); eq(Object.keys(saved().journal), [K(-9)]);

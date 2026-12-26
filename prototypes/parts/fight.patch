@@ -1,20 +1,35 @@
+diff --git a/src/app/27-movement.js b/src/app/27-movement.js
+index 624f5c8..1c5d663 100644
+--- a/src/app/27-movement.js
++++ b/src/app/27-movement.js
+@@ -67,7 +67,7 @@ const throwOf = sprite => THROW_OF[sprite] || THROW_BY[moveOf(sprite)];
+ function drawThrow(dot, name, A, B, v, ground, few){
+   if(v<=0) return; const [rows,c1,c2,many,way] = THROWS[name]||[];
+   if(name==='flame'){ if(v>1.25) return; for(let i=0;i<(few?30:44);i++){ const p = ((i*.137+v*2.4)%1)*Math.min(1,v*1.7), a = v>1 ? 1-(v-1)*4 : 1, w = p*(few?6:11), x = A[0]+(B[0]-A[0])*p, y = A[1]+(B[1]-A[1])*p+Math.sin(i*2.4+v*20)*w; dot(x, y, p<.3 ? '#fff6c8' : p<.65 ? '#ffb23a' : i%2 ? '#f0602a' : '#b83a24', a*(1.1-p*.4), p<.3||few&&i%2 ? 2 : 3, p<.3||few&&i%2 ? 2 : 3); } return; }
+-  if(name==='bolt'){ if(v<.55 || v>1.2) return; const top = [B[0]+8, few ? 0 : 4], n = 9, on = Math.floor(v*18)%2; let x0 = top[0], y0 = top[1]; for(let i=1;i<=n;i++){ const x = top[0]+(B[0]-top[0])*i/n+(i<n ? ((i*7+on*3)%5-2)*2.4 : 0), y = top[1]+(B[1]-top[1])*i/n, m = Math.ceil(Math.max(Math.abs(x-x0),Math.abs(y-y0))); for(let j=0;j<=m;j++){ dot(x0+(x-x0)*j/m-1, y0+(y-y0)*j/m, '#ffe066', 1, 3, 1); dot(x0+(x-x0)*j/m, y0+(y-y0)*j/m, '#ffffff', 1); } x0 = x; y0 = y; } return; }
++  if(name==='bolt'){ if(v<.55 || v>1.2) return; const top = [B[0]+8, few ? 0 : 4], n = 9, on = v>.85 ? 1 : 0; let x0 = top[0], y0 = top[1]; for(let i=1;i<=n;i++){ const x = top[0]+(B[0]-top[0])*i/n+(i<n ? ((i*7+on*3)%5-2)*2.4 : 0), y = top[1]+(B[1]-top[1])*i/n, m = Math.ceil(Math.max(Math.abs(x-x0),Math.abs(y-y0))); for(let j=0;j<=m;j++){ dot(x0+(x-x0)*j/m-1, y0+(y-y0)*j/m, '#ffe066', 1, 3, 1); dot(x0+(x-x0)*j/m, y0+(y-y0)*j/m, '#ffffff', 1); } x0 = x; y0 = y; } return; }
+   if(name==='claw'){ const q = (v-.72)/.55; if(q<0 || q>1) return; const u = few ? .5 : 1; for(const o of [-7,0,7]) for(let i=0;i<=22*u;i++){ const p = i/(22*u); if(p>q*2.4 || p<q*2.4-1.5) continue; const w = Math.max(1, Math.round(Math.sin(p*Math.PI)*3*u)); dot(B[0]+(o+9-p*18)*u-1, B[1]+(-11+p*22)*u, '#5a1420', 1, w+2, 1); dot(B[0]+(o+9-p*18)*u, B[1]+(-11+p*22)*u, w>1 ? '#ffffff' : '#ffd0c0', 1, w, 1); } return; }
+   const n = few ? Math.min(2,many) : many, len = 1-.09*(n-1);
+   for(let i=0;i<n;i++){ const q = (v-i*.09)/len; if(q<=0 || q>=1) continue; const side = i%2 ? 1 : -1, x0 = A[0]+(B[0]-A[0])*q; let x = x0, y = A[1]+(B[1]-A[1])*q;
 diff --git a/src/app/54-light.js b/src/app/54-light.js
-index 3ff1af6..d1fc46e 100644
+index 3ff1af6..d1ee4c0 100644
 --- a/src/app/54-light.js
 +++ b/src/app/54-light.js
-@@ -9,19 +9,19 @@ const Light = (()=>{
+@@ -8,20 +8,21 @@ const Light = (()=>{
+   // Something that can be lit: a small canvas of its own and its colours as numbers. a and over: how much night (or a dimmed scene) lies over it.
    function body(name, opts, n){
      const N = n||MODELS[name].n||MOD_N, W = N+2, cv = document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d', { willReadFrequently:true }), img = g.createImageData(W,W);
-     return { name, opts:{ ...opts, n:N }, N, W, cv, g, img, px:new Uint32Array(img.data.buffer), ink:{}, key:'' }; }
+-    return { name, opts:{ ...opts, n:N }, N, W, cv, g, img, px:new Uint32Array(img.data.buffer), ink:{}, key:'' }; }
 -  function inks(B, F, a, over){   // for each colour letter: its outline and six tones under the night, and what it gives back when lit
 -    const key = F.relief.keys.join('')+'|'+a+'|'+over; if(B.ink[key]) return B.ink[key]; const col = modelInk(B.name, B.opts, F), K = F.relief.keys, base = new Float32Array(K.length*21), own = new Float32Array(K.length*3);
 -    K.forEach((m,i)=>{ for(let t=-1;t<6;t++){ const c = rgb(col(m,t)), dim = F.glow[m] && t>=0 ? 0 : a; for(let k=0;k<3;k++) base[(i*7+t+1)*3+k] = c[k]*(1-dim)+over[k]*dim; } const c = rgb(col(m,4)); for(let k=0;k<3;k++) own[i*3+k] = c[k]/255; });
++    return { name, opts:{ ...opts, n:N }, N, W, cv, g, img, px:new Uint32Array(img.data.buffer), raw:{}, ink:{}, key:'' }; }
 +  function inks(B, F, a, over){   // for each colour letter: its outline and six tones under the night, as ready pixels, and what it gives back when lit
-+    const key = F.relief.keys.join('')+'|'+a+'|'+over; if(B.ink[key]) return B.ink[key]; const col = modelInk(B.name, B.opts, F), K = F.relief.keys, base = new Uint32Array(K.length*7), own = new Float32Array(K.length*3);
-+    K.forEach((m,i)=>{ for(let t=-1;t<6;t++){ const c = rgb(col(m,t)), dim = F.glow[m] && t>=0 ? 0 : a, v = [0,1,2].map(k=>Math.max(0,Math.min(255,c[k]*(1-dim)+over[k]*dim))|0); base[i*7+t+1] = (255<<24)|(v[2]<<16)|(v[1]<<8)|v[0]; } const c = rgb(col(m,4)); for(let k=0;k<3;k++) own[i*3+k] = c[k]/255; });
++    const K = F.relief.keys, name = K.join(''), key = name+'|'+a+'|'+over; if(B.ink[key]) return B.ink[key]; const raw = B.raw[name] = B.raw[name] || (()=>{ const col = modelInk(B.name, B.opts, F); return K.map(m=>[-1,0,1,2,3,4,5].map(t=>rgb(col(m,t)))); })(), base = new Uint32Array(K.length*7), own = new Float32Array(K.length*3);
++    K.forEach((m,i)=>{ for(let t=0;t<7;t++){ const c = raw[i][t], dim = F.glow[m] && t ? 0 : a, v = k => Math.max(0,Math.min(255,c[k]*(1-dim)+over[k]*dim))|0; base[i*7+t] = (255<<24)|(v(2)<<16)|(v(1)<<8)|v(0); } for(let k=0;k<3;k++) own[i*3+k] = raw[i][5][k]/255; });
      return B.ink[key] = { base, own }; }
 -  const O = { x:0, y:0 };
-+  // First the picture as it is, then what each light adds. Pixels that look away from a light cost next to nothing.
++  // First the picture as it is, then what each light adds. Pixels that look away from a light cost next to nothing, and on a big creature two neighbours share one look at it: only their dither differs.
    function paint(B, i, L, a=0, over=[16,18,52]){
 -    const F = modelFrame(B.name, i, B.N), R = F.relief, key = i+'|'+a+'|'+L.map(l=>[l.x,l.y,l.z,l.s].map(v=>Math.round(v*10)).join()).join(';'); if(key===B.key) return B.cv; B.key = key;
 -    const { base, own } = inks(B, F, a, over), { x, y, m, t, nx, ny, nz, z, ao, map, n } = R, P = B.px, W = B.W, N = B.N, many = L.length; P.fill(0);
@@ -24,16 +39,17 @@ index 3ff1af6..d1fc46e 100644
 -        let q = t[k]<0 ? (v*5+.2)|0 : (v*5+.5+DITH[(Y&3)*4+(X&3)]*.62)|0; if(q<1) continue; if(q>5) q = 5; const G = GAIN[q]*255, c = l.c, hot = q>4 ? 26 : 0; r += (own[M*3]*G+hot)*c[0]/255; g += (own[M*3+1]*G+hot)*c[1]/255; b += (own[M*3+2]*G+hot)*c[2]/255; }
 -      P[(Y+1)*W+X+1] = (255<<24)|((b>255?255:b)<<16)|((g>255?255:g)<<8)|(r>255?255:r); }
 +    const F = modelFrame(B.name, i, B.N), key = i+'|'+a+'|'+L.map(l=>[l.x,l.y,l.z,l.s].map(v=>Math.round(v*10)).join()).join(';'); if(key===B.key) return B.cv; B.key = key;
-+    const { base, own } = inks(B, F, a, over), { x, y, m, t, nx, ny, nz, z, ao, map, n } = F.relief, P = B.px, W = B.W, N = B.N; P.fill(0); for(let k=0;k<n;k++) P[(y[k]+1)*W+x[k]+1] = base[m[k]*7+t[k]+1];
-+    for(const l of L){ const lx = l.x, ly = l.y, lz = l.z, s = l.s/(127*255), far = 1/(l.r*l.r), c0 = l.c[0]/255, c1 = l.c[1]/255, c2 = l.c[2]/255, cast = !!l.cast;
-+      for(let k=0;k<n;k++){ const X = x[k], Y = y[k], dx = lx-X, dy = ly-Y, dz = lz-z[k], face = nx[k]*dx+ny[k]*dy+nz[k]*dz; if(face<=0) continue; const d2 = dx*dx+dy*dy+dz*dz+1; let v = s*ao[k]/(1+d2*far); if(v*127<.05) continue; const inv = 1/Math.sqrt(d2); v *= face*inv; if(v<.05) continue;
-+        if(cast){ const sx = dx*inv, sy = dy*inv, sz = dz*inv; for(let e=2;e<15;e+=e<6?2:4){ const U = (X+sx*e+.5)|0, V = (Y+sy*e+.5)|0; if(U<0||V<0||U>=N||V>=N) break; if(map[V*N+U]>z[k]+sz*e+2.2){ v *= .3; break; } } }   // something of its own stands in the way
++    const { base, own } = inks(B, F, a, over), { x, y, m, t, nx, ny, nz, z, ao, map, n } = F.relief, P = B.px, W = B.W, N = B.N, pairs = n>3000; P.fill(0); for(let k=0;k<n;k++) P[(y[k]+1)*W+x[k]+1] = base[m[k]*7+t[k]+1];
++    for(const l of L){ const lx = l.x, ly = l.y, lz = l.z, s = l.s/(127*255), far = 1/(l.r*l.r), c0 = l.c[0]/255, c1 = l.c[1]/255, c2 = l.c[2]/255, cast = !!l.cast; let v = 0, last = -9;
++      for(let k=0;k<n;k++){ const X = x[k], Y = y[k]; if(pairs && k-last===1 && X-x[last]===1){ if(v<.05) continue; }
++        else { last = k; v = 0; const dx = lx-X, dy = ly-Y, dz = lz-z[k], face = nx[k]*dx+ny[k]*dy+nz[k]*dz; if(face<=0) continue; const d2 = dx*dx+dy*dy+dz*dz+1, near = s*ao[k]/(1+d2*far); if(near<.0004) continue; const inv = 1/Math.sqrt(d2); v = near*face*inv; if(v<.05) continue;
++          if(cast){ const sx = dx*inv, sy = dy*inv, sz = dz*inv; for(let e=2;e<15;e+=e<6?2:4){ const U = (X+sx*e+.5)|0, V = (Y+sy*e+.5)|0; if(U<0||V<0||U>=N||V>=N) break; if(map[V*N+U]>z[k]+sz*e+2.2){ v *= .3; break; } } } }   // something of its own stands in the way
 +        let q = t[k]<0 ? (v*5+.2)|0 : (v*5+.5+DITH[(Y&3)*4+(X&3)]*.62)|0; if(q<1) continue; if(q>5) q = 5; const G = GAIN[q]*255, hot = q>4 ? 26 : 0, M = m[k]*3, at = (Y+1)*W+X+1, p = P[at], r = (p&255)+(own[M]*G+hot)*c0, g = (p>>8&255)+(own[M+1]*G+hot)*c1, b = (p>>16&255)+(own[M+2]*G+hot)*c2;
 +        P[at] = (255<<24)|((b>255?255:b)<<16)|((g>255?255:g)<<8)|(r>255?255:r); } }
      B.g.putImageData(B.img,0,0); return B.cv; }
    // Things without a relief (the egg, a chest, a building) get a rounded one from their outline: the middle faces you, the sides turn away.
    function rounded(cv){ const w = cv.width, h = cv.height, D = cv.getContext('2d').getImageData(0,0,w,h), A = D.data, nx = new Float32Array(w*h), ny = new Float32Array(w*h);
-@@ -31,8 +31,10 @@ const Light = (()=>{
+@@ -31,8 +32,10 @@ const Light = (()=>{
    function round(cv, L){ const { w, h, A, nx, ny } = rounded(cv), out = document.createElement('canvas'); out.width = w; out.height = h; const g = out.getContext('2d'), I = g.createImageData(w,h), Q = I.data;
      for(let y=0,p=0;y<h;y++) for(let x=0;x<w;x++,p+=4){ if(!A[p+3]) continue; const i = y*w+x; let c = [A[p],A[p+1],A[p+2]]; for(const l of L){ const dx = l.x-x, dy = l.y-y, dz = l.z, d = Math.hypot(dx,dy,dz)+.1, nz = Math.sqrt(Math.max(0,1-nx[i]**2-ny[i]**2)); const v = (nx[i]*dx+ny[i]*dy+nz*dz)/d*l.s/(1+d*d/(l.r*l.r)), q = Math.max(0,Math.min(5,Math.floor(v*5+.5+DITH[(y&3)*4+(x&3)]*.9))); if(q) c = c.map((u,k)=>u+(u*1.5+24)*GAIN[q]*l.c[k]/255); } Q[p] = clamp(c[0]); Q[p+1] = clamp(c[1]); Q[p+2] = clamp(c[2]); Q[p+3] = A[p+3]; }
      g.putImageData(I,0,0); return out; }
@@ -47,7 +63,7 @@ index 3ff1af6..d1fc46e 100644
 +  return { DITH, GAIN, body, paint, round, pool, pic, rgb };
  })();
 diff --git a/src/app/56-arena.js b/src/app/56-arena.js
-index 1889cc7..c9a3327 100644
+index 1889cc7..fdf7e3a 100644
 --- a/src/app/56-arena.js
 +++ b/src/app/56-arena.js
 @@ -3,7 +3,7 @@
@@ -226,7 +242,7 @@ index 1889cc7..c9a3327 100644
 +    else if(act && act.n && !act.hit){ const n = Math.floor((t-act.at)/BEAT), q = along(act.at+n*BEAT), G = GLOW[lightOf(act)]; key = 'a'+act.at+'|'+n;
 +      if(act.crit) dim = smooth(part(q,.04,.36));
 +      else if(G){ const p = team[act.who], v = (q-.18)/(HIT-.18), A = act.own ? startOf(p, P[act.who]) : [P[act.who][0]+9, P[act.who][1]-22], at = u => [A[0]+(T[0]-A[0])*u, A[1]+(T[1]-A[1])*u], name = lightOf(act); dim = DIM*smooth(part(q,.04,.24));
-+        if(name==='flame'){ const k = Math.min(1,v*3), far = Math.min(1,v*1.7), [x,y] = at(far*.94), [u,w] = at(far*.4); lamp(x-8, y+2, 34, G, k); lamp(u, w, 16, [G[0],G[1]*.7,40], k); }
++        if(name==='flame'){ const [x,y] = at(Math.min(1,v*1.7)*.7); lamp(x, y+2, 30, G, Math.min(1,v*3)); }   // in the middle of the fire, and steady
 +        else if(name==='bolt') lamp(T[0]+6, T[1]-30, 26, G, v<.55 ? 0 : 1);
 +        else { const u = act.own ? Math.max(0,v) : 0, [x,y] = at(u); lamp(x, y-(act.own && (THROWS[name]||[])[4]==='arc' ? hump(u)*28 : 0), 30, G, act.own ? part(v,0,.15) : part(q,0,.2)); } } }
 +    return { L, dim:Math.round(dim*6)/6*DARK, key };
@@ -275,7 +291,7 @@ index 1889cc7..c9a3327 100644
 +    g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(key ? litScene(L, dim, key, to[1]-2) : bg, 0, 0);
 +    // One figure in this light: lit again where a light reaches it, in the dusk where none does, and otherwise just its picture. m: what it is made of, F: its pictures, at: the middle of its feet, bright: it stays clear while the scene grows dark.
 +    const figure = (m, F, i, shut, x, y, o, at, half, bright) => { const img = shut ? F.shut : F.open, foot = m.maxY+1; if(!key) return drawPose(g, img, x, y, foot, o);
-+      if(!L.some(l=>l.s/(1+(Math.max(0, Math.hypot(l.x-at[0], l.y-at[1]+half)-half)/l.r)**2)>.2)) return drawPose(g, dim && !bright ? dusk(m, img, dim) : img, x, y, foot, o);
++      if(!L.some(l=>l.s/(1+(Math.max(0, Math.hypot(l.x-at[0], l.y-at[1]+half)-half)/l.r)**2)>.3)) return drawPose(g, dim && !bright ? dusk(m, img, dim) : img, x, y, foot, o);
 +      const B = m.lit = m.lit || Light.body(m.model, m.look||{}, m.n); if(B.now!==key){ B.now = key; B.key = ''; const x0 = x+1+Math.round(o.x||0), y0 = y+1-Math.round(o.y||0); Light.paint(B, i, L.map(l=>({ ...l, x:l.x-x0, y:l.y-y0 })), Math.round(dim*50)/50, DUSK); B.g.drawImage(shut ? F.es : F.eo, 0, 0); }
 +      drawPose(g, B.cv, x, y, foot, o); };
 +    const all = [], shots = [], shadow = (x, y, half) => { for(const l of L){ if(l.s<.5) continue; const w = x<l.x ? -1 : 1, far = Math.round(Math.min(34, half*1.6*Math.min(1.4,l.s))); for(let k=0;k<far;k+=2){ const n = k<far*.55 ? 1 : 0; dot(x+w*(half*.5+k)-(w<0 ? 1 : 0), y-n, '#05040f', .34*(1-k/far), 2, n*2+1); } } };
@@ -346,3 +362,36 @@ index 1889cc7..c9a3327 100644
 +  function moment(m){ held = !!m; rest(); hurtAt = lungeAt = -1e9; if(!m) return start(); const t = performance.now(); if(m.who==='boss') lungeAt = t-m.q*BOSS_BLOW; else if(m.who!=null){ act = begin({ n:0, ...m }, t); act.at = t-when(m.q, act); if(m.q>=HIT){ act.hit = true; land(act, act.at+act.len*(act.crit ? HOLD[0] : HIT)); } } draw(t); }
 +  return { mount, play, left, rest, moment, figures:()=>shownNow, strikeReady };
  })();
+diff --git a/tests/tests.js b/tests/tests.js
+index c7c491c..e26f9c3 100644
+--- a/tests/tests.js
++++ b/tests/tests.js
+@@ -282,7 +282,7 @@ test('A look at another place leaves the hills and clouds of the camp as they we
+ test('Signs rest while they are scrolled out of sight, and wake again', async () => { const a = await app(sample()); a.H.newInTent(); await a.tab('trophies'); const el = a.q('[data-act=trail] .mark'), run = () => a.f.contentWindow.getComputedStyle(el).animationPlayState; await wait(200); eq(run(), 'running'); a.f.contentWindow.scrollTo(0, 1500); await wait(300); eq(run(), 'paused'); a.f.contentWindow.scrollTo(0, 0); await wait(300); eq(run(), 'running'); eq(a.errors, []); });
+ test('The tent and the map are painted once, and again when something in them changes', async () => { const s = sample(), a = await app(s), look = () => { const c = a.q('.tentcv'), d = c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h = 0; for(let i=0;i<d.length;i+=4) h = (h*31+d[i]*7+d[i+1]*3+d[i+2])|0; return h; }; let views = 0; const v = a.H.Camp.view; a.H.Camp.view = (...x)=>{ views++; return v(...x); }; await a.tab('trophies'); const n = views; await a.tab('hero'); await a.tab('trophies'); eq(views, n, 'painted again for nothing:'); a.H.change(st=>{ st.trail.found.ember = K(0); st.camp.built.push({ id:'tent', l:3, c:1, k:K(0) }); }); ok(views>n, 'a new tent level is not painted'); ok(look(), 'empty'); eq(a.errors, []); });
+ /* ---- Movement ---- */
+-test('Every companion and boss has its own way to move, and something to throw', async () => { const a = await app(sample()), H = a.H, all = Object.keys(H.MODELS), pals = all.filter(k=>!k.startsWith('boss_')); eq(pals.filter(k=>!H.MOVE_OF[k]), [], 'without a group:'); eq(Object.keys(H.MOVE_OF).filter(k=>!H.MODELS[k]), [], 'unknown companions:'); eq(H.BOSSES.filter(b=>!H.BOSS_MOVE_OF[b.id]).map(b=>b.id), [], 'bosses without a group:'); eq(Object.keys(H.BOSS_MOVE_OF).filter(k=>!H.BOSSES.some(b=>b.id===k)), [], 'unknown bosses:'); eq(pals.filter(k=>!H.THROWS[H.throwOf(k)]), [], 'nothing to throw:'); });
++test('Every companion and boss has its own way to move, and something to throw', async () => { const a = await app(sample()), H = a.H, all = Object.keys(H.MODELS), pals = all.filter(k=>!k.startsWith('boss_') && !k.startsWith('hero_')); eq(pals.filter(k=>!H.MOVE_OF[k]), [], 'without a group:'); eq(Object.keys(H.MOVE_OF).filter(k=>!H.MODELS[k]), [], 'unknown companions:'); eq(H.BOSSES.filter(b=>!H.BOSS_MOVE_OF[b.id]).map(b=>b.id), [], 'bosses without a group:'); eq(Object.keys(H.BOSS_MOVE_OF).filter(k=>!H.BOSSES.some(b=>b.id===k)), [], 'unknown bosses:'); eq(pals.filter(k=>!H.THROWS[H.throwOf(k)]), [], 'nothing to throw:'); });
+ test('Every movement ends where it began, and stays near its place', async () => { const { H } = await app(sample()), small = p => ['x','y','lean','grow','wide'].every(k=>Math.abs(p[k]||0)<=1.6) && (p.alpha==null || p.alpha>=.99), sane = p => Object.values(p).every(v=>typeof v==='boolean' || Number.isFinite(v)) && Math.abs(p.x||0)<130 && Math.abs(p.y||0)<60 && Math.abs(p.grow||0)<=16;
+   for(const m of [...new Set(Object.values(H.MOVE_OF)), 'stretch']){ for(let q=0;q<1;q+=.02) ok(sane(H.reactPose(m,q,1.6)), m+' reacts oddly at '+q); ok(small(H.reactPose(m,.999,1)), m+' does not come back: '+JSON.stringify(H.reactPose(m,.999,1))); if(m==='stretch') continue; for(let q=0;q<1;q+=.02) ok(sane(H.fightPose(m,q,100,12,true)), m+' attacks oddly at '+q); ok(small(H.fightPose(m,.999,100,12,true)), m+' stays with the boss: '+JSON.stringify(H.fightPose(m,.999,100,12,true))); }
+   for(const m of new Set(Object.values(H.BOSS_MOVE_OF))){ for(let q=0;q<1;q+=.02) ok(sane(H.blowPose(m,q)), m+' boss at '+q); if(m!=='float') ok(small(H.blowPose(m,.999)), m+' boss does not come back: '+JSON.stringify(H.blowPose(m,.999))); } });
+@@ -629,6 +629,19 @@ test('The plus opens the ideas on the right list, with Custom Quest underneath',
+ test('The bar of the day shows medals, bright once earned', async () => { const a = await app(save([{id:'a'},{id:'b'}], {})), hit = () => a.d.querySelectorAll('.track .pin.hit').length; eq([a.d.querySelectorAll('.track .pin svg').length, hit(), a.q('.track').textContent.trim()], [3, 0, '']); await a.tap('[data-act=toggle][data-id=a]'); eq(hit(), 1); await a.tap('[data-act=toggle][data-id=b]'); eq(hit(), 3); });
+ test('The map closes with the X at the top and with the button below', async () => { const a = await app(sample()); for(const b of ['#f-x','#f-cancel']){ a.H.trailSheet(); await wait(80); await a.tap(b); await wait(900); eq(a.q('#sheet'), null, b); } eq(a.errors, []); });
+ test('Constellations use the 16-bit animals, and their stars sit on them', async () => { const a = await app(save([{id:'a'}], {})); for(const c of a.H.SKY){ const F = a.H.modelFrame(c.sprite||c.id, 0), on = new Set(F.out.map(p=>p[0]+','+p[1])); ok(a.H.MODELS[c.sprite||c.id], c.id); ok(a.H.starPoints(c.id).every(p=>on.has(p.join(','))), c.id+': a star beside the animal'); } });
++// ---- The battle: four in front of the boss ----
++const fighters = (a, b, c, boss='crab') => save([{id:'q'}], {}, { ...crew(['p_big1_5','p_big2_5','p_big3_5'], ['p_big2_5','p_big3_5']), profile:{ name:'Test', pet:'p_big1_5', starter:'p_cat', petSince:K(-1) }, travelLog:[{ pet:'p_big1_5', from:K(-1) }], skills:[...demo.skills, ...[[1,'STR',a],[2,'DEX',b],[3,'INT',c]].map(([n,ability,sprite])=>({ id:'big'+n, name:'Skill '+n, icon:'star', ability, pets:[0,1,2].map(()=>({ sprite, hue:0, name:'Friend', desc:'A friend.' })) }))], boss:{ ...crew([], ['p_big2_5','p_big3_5']).boss, weeks:{ [MON]:{ id:boss, at:SET, hp:5000 } } } });
++for(const [n, party] of [['big',['reddragon','elderdragon','titan']],['longest',['kraken','sauropod','griffin']],['small',['cat','slime','lizard']]]) test(`Battle: your hero and three ${n} companions all have a place, and nobody is cut off or hidden`, async () => { for(const [width, boss] of [[320,'crab'],[375,'fickle'],[390,'twice'],[440,'griffin']]){ const a = await app(fighters(...party, boss), { width }), A = a.H.Arena; await a.tab('boss'); eq(a.R().boss.def.id, boss); A.moment({}); const F = A.figures(), cv = a.q('.arenacv'), W = cv.width, H = cv.height, top = new Int8Array(W*H).fill(-9), all = {}, seen = {}; eq(F.map(f=>f.who), [2,1,'boss',0,-1], width+': from the back to the front:');
++  F.forEach((f,k)=>{ const w = f.img.width, D = f.img.getContext('2d').getImageData(0,0,w,w).data; all[k] = seen[k] = 0; for(let y=0;y<w;y++) for(let x=0;x<w;x++) if(D[(y*w+x)*4+3]>120){ const X = x+f.x, Y = y+f.y; ok(X>=0 && X<W && Y>=0 && Y<H, `${width}: ${f.who} is cut off at ${X},${Y}`); all[k]++; top[Y*W+X] = k; } }); top.forEach(k=>{ if(k>=0) seen[k]++; });
++  F.forEach((f,k)=>ok(seen[k]/all[k]>.6, `${width}: only ${Math.round(seen[k]/all[k]*100)}% of ${f.who} can be seen`)); for(const who of [-1,0,1,2]){ A.moment({ who, q:.5 }); eq(A.figures().slice(-1)[0].who, who, width+': whoever attacks is in front:'); } for(let q=0;q<1;q+=.05){ A.moment({ who:'boss', q }); for(const f of A.figures()) if(f.who!=='boss') ok(f.x>=-2, `${width}: ${f.who} jumps out of the picture (${f.x})`); } eq(a.errors, []); a.f.remove(); } });
++// How bright the picture is, and how often it goes from dark to bright: a rise counts once it is clearly more than a drift.
++const bright = (a, x, y, w, h) => { const D = a.q('.arenacv').getContext('2d').getImageData(x,y,w,h).data; let v = 0; for(let i=0;i<D.length;i+=4) v += D[i]*.3+D[i+1]*.59+D[i+2]*.11; return v/(D.length/4); }, rises = V => { let low = V[0], high = V[0], up = false, n = 0; const step = Math.max(...V)*.06; for(const v of V){ if(up){ high = Math.max(high,v); if(v<high-step){ up = false; low = v; } } else { low = Math.min(low,v); if(v>low+step){ up = true; high = v; n++; } } } return n; };
++test('Battle: nothing dims and nothing flashes while they spar, and a real hit is one flash that fades', async () => { const a = await app(fighters('reddragon','thunderbird','octowizard','golem')), A = a.H.Arena; await a.tab('boss'); const W = a.q('.arenacv').width, sky = () => bright(a, 0, 0, W, 24), all = () => bright(a, 0, 0, W, 132); A.moment({}); const calm = sky();
++  for(const m of [{ who:-1 },{ who:0, own:true },{ who:0, own:false },{ who:1, own:true },{ who:2, own:true },{ who:2, own:false },{ who:-1, crit:true }]){ const name = JSON.stringify(m), spar = [], hit = []; for(let i=0;i<48;i++){ const q = i/48; if(!m.crit){ A.moment({ ...m, q }); spar.push(sky()); } A.moment({ ...m, q, n:50 }); hit.push(all()); } if(!m.crit) for(const v of spar) ok(Math.abs(v-calm)<calm*.035+1, `${name}: the sky changes while they spar (${calm.toFixed(1)}, ${v.toFixed(1)})`); ok(rises(hit)<=1, `${name}: ${rises(hit)} times from dark to bright in one hit: ${hit.map(v=>v.toFixed(0)).join(' ')}`); if(m.crit) eq(rises(hit), 1, 'a critical hit lights up:'); }
++  for(let q=0;q<1;q+=.05){ A.moment({ who:'boss', q }); ok(Math.abs(sky()-calm)<calm*.035+1, 'the boss strikes and the sky changes'); } eq(a.errors, []); });
++test('Battle: with movement switched off it stands still, and hits count at once without a flash', async () => { const a = await app(fighters('reddragon','kraken','titan')), P = a.w.MediaQueryList.prototype, was = Object.getOwnPropertyDescriptor(P, 'matches'); Object.defineProperty(P, 'matches', { configurable:true, get(){ return this.media.includes('reduced-motion') || was.get.call(this); } }); await a.tab('boss'); await wait(150); const cv = a.q('.arenacv'), one = cv.toDataURL(); ok(one.length>2000, 'no picture'); a.H.Arena.play([{ who:-1, n:50, crit:true },{ who:0, n:20 }]); eq(a.H.Arena.left(), a.R().boss.left); for(let i=0;i<6;i++){ await wait(150); ok(cv.toDataURL()===one, 'something moved'); } eq(a.errors, []);
++  Object.defineProperty(P, 'matches', was); await a.tab('today'); await a.tab('boss'); a.H.Arena.play([{ who:-1, n:50, crit:true }]); await wait(400); Object.defineProperty(P, 'matches', { configurable:true, get(){ return this.media.includes('reduced-motion') || was.get.call(this); } }); await wait(250); const two = cv.toDataURL(); await wait(300); ok(cv.toDataURL()===two, 'switched off in the middle of a hit, it goes on'); eq(a.errors, []); });
++test('Battle: your feet never slide, and the slash ends at the tip of the blade', async () => { const a = await app(fighters('cat','owl','fox','golem')), A = a.H.Arena; await a.tab('boss'); for(const crit of [false,true]){ let was = null, far = 0; for(let q=0;q<1;q+=.01){ A.moment({ who:-1, q, crit }); const f = A.figures().slice(-1)[0], up = f.y; if(was){ const rest = Math.max(was.ground, up); if(Math.abs(up-rest)<1 && Math.abs(was.y-rest)<1) ok(Math.abs(f.x-was.x)<=1, `${q.toFixed(2)}: ${f.x-was.x} pixels along the ground`); was = { x:f.x, y:up, ground:rest }; } else was = { x:f.x, y:up, ground:up }; far = Math.max(far, f.x); } ok(far-A.figures()[0].x>0, 'does not go anywhere'); } eq(a.errors, []); });
+ 
+ (async () => {
+   const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
