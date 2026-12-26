@@ -1,0 +1,9 @@
+// Mouths side by side: node mouth.js <copy> <out.png>. The copy must read window.__mouth (a number).
+const { start } = require('../app.js'), [,, root, out, count] = process.argv;
+(async () => { const s = await start(root), p = await s.open({ at:'2027-05-12T13:00', width:1500, height:900, dpr:1 });
+  await p.evaluate(count => { const H = window.__HL, HERO = H.HERO, N = HERO.N, [hx,hy,hn] = HERO.HEAD, looks = [{ skin:1, hair:'short', tint:2, eyes:1, cloth:1 },{ skin:0, hair:'long', tint:5, eyes:2, cloth:3 },{ skin:5, hair:'curls', tint:0, eyes:0, cloth:0 },{ skin:7, hair:'shaved', tint:0, eyes:0, cloth:5 }];
+    const crop = (model, z, x, y, n) => H.sprSVG(model, { n:N, width:N*z }).replace(/viewBox="[^"]*"/, `viewBox="${x} ${y} ${n} ${n}"`).replace(/width="[\d.]+"/, `width="${n*z}"`).replace(/height="[\d.]+"/, `height="${n*z}"`);
+    const box = document.createElement('div'); box.id = 'm9'; box.style.cssText = 'position:absolute;left:0;top:0;z-index:99999;width:1480px;background:#39404f;color:#e8dcc0;font:15px sans-serif;display:grid;grid-template-columns:repeat('+count+',1fr);justify-items:center';
+    for(const L of looks) for(let i=0;i<count;i++){ window.__mouth = i; const look = { beard:'none', extra:[], build:'medium', outfit:'tunic', helm:true, ...L, _m:i }; const m = HERO.model(look, {}, 'idle'+(i ? '' : '')); box.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:end;gap:2px;padding:4px">${crop(m, 6, hx+2, hy+4, hn-6)}${H.sprSVG(m, { n:N, width:N*2 }).replace(/viewBox="[^"]*"/, 'viewBox="16 6 34 34"').replace(/width="[\d.]+"/,'width="68"').replace(/height="[\d.]+"/,'height="68"')}</div>`); }
+    document.body.appendChild(box); window.scrollTo(0,0); }, +count||7);
+  await p.waitForTimeout(150); await (await p.$('#m9')).screenshot({ path:out }); console.log('mouths', p.errors); await s.stop(); })().catch(e=>{ console.error(e); process.exit(1); });

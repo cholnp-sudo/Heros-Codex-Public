@@ -1,0 +1,40 @@
+# Work log
+
+A running log of the version being built on this branch, so any session can pick up from here. It is deleted before the version goes online; decisions move to `PLAN.md`.
+
+## Asked for by the owner (26 December 2026)
+1. Fix the progress bugs. Agreed with it: a new quest counts toward the medal from the next day on.
+2. Finish three things: your hero drawn in the camp and the fight, real firelight at night, pop-ups that close by pulling them down and days that turn with a swipe.
+3. A better looking hero: "the head looks especially awkward", "the hair looks awkward on the head, in particular the top left corner", "the smile looks very strange" (all three redrawn since).
+4. A light version of a character creator.
+5. Put it online when it is done: a pull request to `main`, merged once every test passes. Approved in the chat, twice.
+
+Not asked for, ideas for later: towns, a companion on your table, sit by the fire, a film of your month.
+
+## How the work is split
+Seven parts, each built in its own copy of commit `47e763d`, then attacked and mended by a second pair of eyes. The orders for each part are in `prototypes/parts/briefs.js`. Their work so far is saved every ten minutes as `prototypes/parts/<name>.patch`, to be applied to that commit:
+
+    git checkout -b part 47e763d && git apply --3way prototypes/parts/<name>.patch
+
+| Part | What it is | Files |
+|---|---|---|
+| head | six more hair styles, beards, glasses and more, a helm that looks like the one in the forge | 19-model-hero.js (head) |
+| body | three builds, four outfits, gear on top, a better strike | 19-model-hero.js (rest) |
+| creator | the character creator, in the welcome, on the Hero tab and once as a card | 41-hero-look.js, 08-creator.css, 41-hero-card.js, 67 |
+| fixes | edits never cost progress already earned | 35, 62, 68, 30 |
+| camp | a place for everyone, softer light, never darker than before | 55-scene.js, 54-light.js |
+| fight | places for hero and three companions, light only on hits | 56-arena.js |
+| touch | pull down, swipe days, four small annoyances | 61-pull-down.js, 48-swipe-days.js, 40, 25, 28 |
+
+## Still to do after the parts
+1. Join them (tests/tests.js: keep the additions of all). Order: head, body, creator, fixes, touch, camp, fight.
+2. `./build.sh`, all tests in six parts, `python3 tests/updates.py`.
+3. Look at every changed screen at 320, 375, 390 and 440 wide, by day and at night, with movement on and off, with an older save.
+4. A review of the whole change: saves, wording rules, speed.
+5. `CLAUDE.md` map and `PLAN.md`. Delete `prototypes/` and this file.
+6. Pull request to `main`, merge, check that it is live.
+
+## Log (times in UTC)
+- 05:20 Four redesigns of the hero compared. Chosen: the head of the first on the body of the third.
+- 05:23 Smile redrawn: small, centred, soft corners. Even light on the face, no red in the shade of the skin. Saved as `47e763d`.
+- 05:25 All seven parts started.
