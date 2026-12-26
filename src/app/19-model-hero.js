@@ -74,7 +74,7 @@ const HERO = (()=>{
       F([[h0+1,78],[43.4+q*.6,81.2],[51.4+q*.6,79.8],[59.6+q*.6,81.2],[h1-1,78],[60,66],[42,66]],6.4,'s',{ bev:3 });
       F([[43.4-bw,55],[59.4+bw,55],[65+BH+q*.2,64],[h1,76],[66+q*.6,79],[59.4+q*.6,79.6],[51.4+q*.6,78],[43.6+q*.6,79.6],[37+q*.7,79],[h0,76],[37.6-BH+q*.2,64]],8,'a',{ bev:7, tilt:[0,-.02], tag:'skirt' });
       line([[h0+.8,75.8],[37+q*.7,78.2],[43.6+q*.6,78.8],[51.4+q*.6,77.2],[59.4+q*.6,78.8],[66+q*.6,78.2],[h1-.8,75.8]],1.1,'q',12); mark('skirt','a2',(x,y)=>{ const t = (y-57)/22, c = 51.3+q*.6*t; return y>61 && [-.62,-.2,.24,.66].some(u=>abs(x-c-u*(8+t*11))<.8+t*.2); });
-      E(52.4,34,14.4,6.4,6.4,1.4,'l'); line([[45.8,34.6],[48.4,39.4],[52.4,41],[56.4,39.4],[59,34.6]],1.1,'q',15.6); mark('top','q',(x,y)=>y>43&&y<55&&(y-43)%4.2<2.1&&abs(x-52.6)<1.1);
+      E(52.4,34,14.4,6.4,6.4,1.4,'l'); line([[45.8,34.6],[48.4,39.4],[52.4,41],[56.4,39.4],[59,34.6]],1.1,'q',15.6); mark('top','q',(x,y)=>y>43&&y<55&&(y-43)%4.2<2.1&&abs(x-53.1)<1.05);
       line([[41.8-bw,56.6],[51,59.2],[61-0+bw,56.6]],1.9,'d',14); }
     if(!robe){ E(53.4,59.4,dress ? 16 : vest ? 11 : 14,2.8,2.6,2.4,'y'); E(53.4,59.4,dress ? 18 : vest ? 13 : 16,1.2,1.1,1,'d'); }
 
@@ -93,14 +93,15 @@ const HERO = (()=>{
 
     // A dark line on the clothes along an arm that lies over them, or the two would melt into each other.
     const away = (x, y, a, c) => { const vx = c[0]-a[0], vy = c[1]-a[1], t = max(0,min(1,((x-a[0])*vx+(y-a[1])*vy)/(vx*vx+vy*vy||1))); return hypot(x-a[0]-vx*t,y-a[1]-vy*t); };
-    const edge = (s, e, h) => { const a = [lerp(s[0],e[0],.45),lerp(s[1],e[1],.45)], r0 = 4.6*BA+1.7, r1 = (robe ? 6 : ga ? 4.4 : 3)*BA+1.7; for(const on of ['top','skirt','vest','robe']) mark(on, vest&&on==='top' ? 's2' : 'a3', (x,y)=>away(x,y,a,e)<r0 || away(x,y,e,h)<r1); };
+    const edge = (s, e, h) => { const a = [lerp(s[0],e[0],.45),lerp(s[1],e[1],.45)], w = vest ? 2.4 : 1.7, r0 = 4.6*BA+w, r1 = (robe ? 6 : ga ? 4.4 : 3)*BA+w; for(const on of ['top','skirt','vest','robe']) mark(on, vest&&on==='top' ? 'd2' : 'a3', (x,y)=>away(x,y,a,e)<r0 || away(x,y,e,h)<r1); };
 
     /* ---- The arm with the shield ---- */
     const S1 = [62.8+BC+min(0,lean)*.2,39.4], hip = !sh && pose!=='guard' && (!swing || f<.05 || f>.9), sx = hip ? 64.6+BC*.8 : 72+BC*.8+shx, sy = hip ? 57.6 : 59+shy;
     const e1 = bendAt(S1,[sx,sy],11.8,hip ? -1 : max(-1,min(.7,(53-sy)/6))); arm(S1, e1, [sx,sy], 3); if(!sh) edge(S1, e1, [sx,sy]);
-    if(sh){ const cx = sx+4, cy = sy+1, S = (k,o=0) => [[0,-17],[7,-15],[12.4,-14.6],[12.6,-3],[9.4,8],[4,15],[0,17.6],[-4,15],[-9.4,8],[-12.6,-3],[-12.4,-14.6],[-7,-15]].map(([x,y])=>[cx+x*k+o,cy+y*k]);
-      const bar = sh>1 ? 'y' : 'o'; F(S(1),18,'o',{ bev:3, tilt:[-.06,-.05] }); F(S(.76),20.5,sh>2 ? 'j' : 'S',{ bev:2, tilt:[-.02,-.04], tag:'stone' }); T([[cx,cy-12.6],[cx,cy+13]],1.4,1.4,bar,{ z:21.4 }); T([[cx-9.6,cy-2.4],[cx+9.6,cy-2.4]],1.4,1.4,bar,{ z:21.4 }); E(cx,cy-2.4,22,5,5,3.6,sh>1 ? 'y' : 'i'); E(cx,cy-2.4,25,2.7,2.7,2,sh>1 ? 'j2' : 'S'); if(sh>1) E(cx,cy-16.4,24,2.4,2.8,2,'y');
-      if(sh===2) mark('stone','j',(x,y)=>[[-5,-8.6],[5.4,-8.6],[-4.6,4.4],[5,4.4]].some(([a,c])=>abs(x-cx-a)<1.05&&abs(y-cy-c)<2.1)); if(sh>2) mark('stone','j2',(x,y)=>[[-5,-8.6],[5.4,-8.6],[-4.6,4.4],[5,4.4]].some(([a,c])=>abs(x-cx-a)<1.05&&abs(y-cy-c)<3.1)); }
+    if(sh){ const grid = (v,o) => swing ? v : Math.round((v-o)/U-.5)*U+U/2+o, still = y => swing ? y : y-dy(y);   // it doesn't move with the breath, and its cross lies in the middle of a pixel: so its pattern stays the same
+      const cx = grid(sx+4,OX), cy = grid(sy-1.4,OY)+2.4, cb = still(cy), S = (k,o=0) => [[0,-17],[7,-15],[12.4,-14.6],[12.6,-3],[9.4,8],[4,15],[0,17.6],[-4,15],[-9.4,8],[-12.6,-3],[-12.4,-14.6],[-7,-15]].map(([x,y])=>[cx+x*k+o,still(cy+y*k)]);
+      const bar = sh>1 ? 'y' : 'o'; F(S(1),18,'o',{ bev:3, tilt:[-.06,-.05] }); F(S(.76),20.5,sh>2 ? 'j' : 'S',{ bev:2, tilt:[-.02,-.04], tag:'stone' }); T([[cx,still(cy-12.6)],[cx,still(cy+13)]],1.4,1.4,bar,{ z:21.4 }); T([[cx-9.6,cb-2.4],[cx+9.6,cb-2.4]],1.4,1.4,bar,{ z:21.4 }); E(cx,cb-2.4,22,5,5,3.6,sh>1 ? 'y' : 'i'); E(cx,cb-2.4,25,2.7,2.7,2,sh>1 ? 'j2' : 'S'); if(sh>1) E(cx,cb-16.4,24,2.4,2.8,2,'y');
+      if(sh>1) mark('stone',sh>2 ? 'j2' : 'j',(x,y)=>{ const h = sh>2 ? 3.1 : 2.1, v = y-cb+2.4; return abs(v+9.4-h)<h&&abs(abs(x-cx)-3*U)<1.05 || abs(v-9.4+h)<h&&abs(abs(x-cx)-2*U)<1.05; }); }
 
     /* ---- The arm with the sword ---- */
     const S0 = [39.8-BC+max(0,lean)*.8,39.4], front = swing && f>.36, zz = front ? 30 : 12, e2 = bendAt(S0,[hx,hy],12.6,elbow); arm(S0, e2, [hx,hy], zz); edge(S0, e2, [hx,hy]);
