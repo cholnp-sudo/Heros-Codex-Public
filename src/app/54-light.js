@@ -8,21 +8,21 @@ const Light = (()=>{
   // Something that can be lit: a small canvas of its own and its colours as numbers. a and over: how much night (or a dimmed scene) lies over it.
   function body(name, opts, n){
     const N = n||MODELS[name].n||MOD_N, W = N+2, cv = document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d', { willReadFrequently:true }), img = g.createImageData(W,W);
-    return { name, opts:{ ...opts, n:N }, N, W, cv, g, img, px:new Uint32Array(img.data.buffer), ink:{}, key:'' }; }
-  function inks(B, F, a, over){   // for each colour letter: its outline and six tones under the night, and what it gives back when lit
-    const key = F.relief.keys.join('')+'|'+a+'|'+over; if(B.ink[key]) return B.ink[key]; const col = modelInk(B.name, B.opts, F), K = F.relief.keys, base = new Float32Array(K.length*21), own = new Float32Array(K.length*3);
-    K.forEach((m,i)=>{ for(let t=-1;t<6;t++){ const c = rgb(col(m,t)), dim = F.glow[m] && t>=0 ? 0 : a; for(let k=0;k<3;k++) base[(i*7+t+1)*3+k] = c[k]*(1-dim)+over[k]*dim; } const c = rgb(col(m,4)); for(let k=0;k<3;k++) own[i*3+k] = c[k]/255; });
+    return { name, opts:{ ...opts, n:N }, N, W, cv, g, img, px:new Uint32Array(img.data.buffer), raw:{}, ink:{}, key:'' }; }
+  function inks(B, F, a, over){   // for each colour letter: its outline and six tones under the night, as ready pixels, and what it gives back when lit
+    const K = F.relief.keys, name = K.join(''), key = name+'|'+a+'|'+over; if(B.ink[key]) return B.ink[key]; const raw = B.raw[name] = B.raw[name] || (()=>{ const col = modelInk(B.name, B.opts, F); return K.map(m=>[-1,0,1,2,3,4,5].map(t=>rgb(col(m,t)))); })(), base = new Uint32Array(K.length*7), own = new Float32Array(K.length*3);
+    K.forEach((m,i)=>{ for(let t=0;t<7;t++){ const c = raw[i][t], dim = F.glow[m] && t ? 0 : a, v = k => Math.max(0,Math.min(255,c[k]*(1-dim)+over[k]*dim))|0; base[i*7+t] = (255<<24)|(v(2)<<16)|(v(1)<<8)|v(0); } for(let k=0;k<3;k++) own[i*3+k] = raw[i][5][k]/255; });
     return B.ink[key] = { base, own }; }
-  const O = { x:0, y:0 };
+  // First the picture as it is, then what each light adds. Pixels that look away from a light cost next to nothing, and on a big creature two neighbours share one look at it: only their dither differs.
   const keyOf = (i, L, a) => i+'|'+a+'|'+L.map(l=>[l.x,l.y,l.z,l.s].map(v=>Math.round(v*10)).join()).join(';');
   function work(B, i, L, a, over){
-    const F = modelFrame(B.name, i, B.N), R = F.relief;
-    const { base, own } = inks(B, F, a, over), { x, y, m, t, nx, ny, nz, z, ao, map, n } = R, P = B.px, W = B.W, N = B.N, many = L.length; P.fill(0);
-    for(let k=0;k<n;k++){ const X = x[k], Y = y[k], M = m[k], q0 = (M*7+t[k]+1)*3; let r = base[q0], g = base[q0+1], b = base[q0+2];
-      for(let j=0;j<many;j++){ const l = L[j], dx = l.x-X, dy = l.y-Y, dz = l.z-z[k], d2 = dx*dx+dy*dy+dz*dz+1, inv = 1/Math.sqrt(d2); let v = (nx[k]*dx+ny[k]*dy+nz[k]*dz)*inv/127; if(v<=.02) continue; v *= l.s/(1+d2/(l.r*l.r))*ao[k]/255; if(v<.05) continue;
-        if(l.cast){ const sx = dx*inv, sy = dy*inv, sz = dz*inv; for(let e=2;e<15;e+=e<6?2:4){ const U = (X+sx*e+.5)|0, V = (Y+sy*e+.5)|0; if(U<0||V<0||U>=N||V>=N) break; if(map[V*N+U]>z[k]+sz*e+2.2){ v *= .3; break; } } }   // something of its own stands in the way
-        let q = t[k]<0 ? (v*5+.2)|0 : (v*5+.5+DITH[(Y&3)*4+(X&3)]*.62)|0; if(q<1) continue; if(q>5) q = 5; const G = GAIN[q]*255, c = l.c, hot = q>4 ? 26 : 0; r += (own[M*3]*G+hot)*c[0]/255; g += (own[M*3+1]*G+hot)*c[1]/255; b += (own[M*3+2]*G+hot)*c[2]/255; }
-      P[(Y+1)*W+X+1] = (255<<24)|((b>255?255:b)<<16)|((g>255?255:g)<<8)|(r>255?255:r); }
+    const F = modelFrame(B.name, i, B.N), { base, own } = inks(B, F, a, over), { x, y, m, t, nx, ny, nz, z, ao, map, n } = F.relief, P = B.px, W = B.W, N = B.N, pairs = n>3000; P.fill(0); for(let k=0;k<n;k++) P[(y[k]+1)*W+x[k]+1] = base[m[k]*7+t[k]+1];
+    for(const l of L){ const lx = l.x, ly = l.y, lz = l.z, s = l.s/(127*255), far = 1/(l.r*l.r), c0 = l.c[0]/255, c1 = l.c[1]/255, c2 = l.c[2]/255, cast = !!l.cast; let v = 0, last = -9;
+      for(let k=0;k<n;k++){ const X = x[k], Y = y[k]; if(pairs && k-last===1 && X-x[last]===1){ if(v<.05) continue; }
+        else { last = k; v = 0; const dx = lx-X, dy = ly-Y, dz = lz-z[k], face = nx[k]*dx+ny[k]*dy+nz[k]*dz; if(face<=0) continue; const d2 = dx*dx+dy*dy+dz*dz+1, near = s*ao[k]/(1+d2*far); if(near<.0004) continue; const inv = 1/Math.sqrt(d2); v = near*face*inv; if(v<.05) continue;
+          if(cast){ const sx = dx*inv, sy = dy*inv, sz = dz*inv; for(let e=2;e<15;e+=e<6?2:4){ const U = (X+sx*e+.5)|0, V = (Y+sy*e+.5)|0; if(U<0||V<0||U>=N||V>=N) break; if(map[V*N+U]>z[k]+sz*e+2.2){ v *= .3; break; } } } }   // something of its own stands in the way
+        let q = t[k]<0 ? (v*5+.2)|0 : (v*5+.5+DITH[(Y&3)*4+(X&3)]*.62)|0; if(q<1) continue; if(q>5) q = 5; const G = GAIN[q]*255, hot = q>4 ? 26 : 0, M = m[k]*3, at = (Y+1)*W+X+1, p = P[at], r = (p&255)+(own[M]*G+hot)*c0, g = (p>>8&255)+(own[M+1]*G+hot)*c1, b = (p>>16&255)+(own[M+2]*G+hot)*c2;
+        P[at] = (255<<24)|((b>255?255:b)<<16)|((g>255?255:g)<<8)|(r>255?255:r); } }
   }
   function paint(B, i, L, a=0, over=[16,18,52]){ const key = keyOf(i, L, a); if(key!==B.key){ B.key = key; work(B, i, L, a, over); B.g.putImageData(B.img,0,0); } return B.cv; }
   // The same, but the picture is kept, since the campfire comes back to the same few strengths all the time. kept() finds one again, keep() makes it.
@@ -36,8 +36,10 @@ const Light = (()=>{
   function round(cv, L){ const { w, h, A, nx, ny } = rounded(cv), out = document.createElement('canvas'); out.width = w; out.height = h; const g = out.getContext('2d'), I = g.createImageData(w,h), Q = I.data;
     for(let y=0,p=0;y<h;y++) for(let x=0;x<w;x++,p+=4){ if(!A[p+3]) continue; const i = y*w+x; let c = [A[p],A[p+1],A[p+2]]; for(const l of L){ const dx = l.x-x, dy = l.y-y, dz = l.z, d = Math.hypot(dx,dy,dz)+.1, nz = Math.sqrt(Math.max(0,1-nx[i]**2-ny[i]**2)); const v = (nx[i]*dx+ny[i]*dy+nz*dz)/d*l.s/(1+d*d/(l.r*l.r)), q = Math.max(0,Math.min(5,Math.floor(v*5+.5+DITH[(y&3)*4+(x&3)]*.9))); if(q) c = c.map((u,k)=>u+(u*1.5+24)*GAIN[q]*l.c[k]/255); } Q[p] = clamp(c[0]); Q[p+1] = clamp(c[1]); Q[p+2] = clamp(c[2]); Q[p+3] = A[p+3]; }
     g.putImageData(I,0,0); return out; }
+  // A canvas filled in one go: f(x, y) gives [r, g, b, alpha], or nothing where it stays empty.
+  function pic(w, h, f){ const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), I = g.createImageData(w,h), D = I.data; for(let y=0,p=0;y<h;y++) for(let x=0;x<w;x++,p+=4){ const v = f(x,y); if(!v) continue; D[p] = v[0]; D[p+1] = v[1]; D[p+2] = v[2]; D[p+3] = v[3]*255; } g.putImageData(I,0,0); return c; }
   // A pool of light on the ground, dithered, painted once for each size and colour.
-  const pools = {}; function pool(g, x, y, r, c, a, flat=.36){ r = Math.max(8, Math.round(r/6)*6); const key = r+'|'+c+'|'+flat, h = Math.ceil(r*flat); let P = pools[key]; if(!P){ P = pools[key] = document.createElement('canvas'); P.width = r*2+4; P.height = h*2+4; const q = P.getContext('2d'); for(let j=-h;j<=h;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i/r,j/h))*5+DITH[(j&3)*4+(i&3)]*.7+.35); if(n>0){ q.fillStyle = `rgba(${c.join()},${n*.16})`; q.fillRect(i+r,j+h,1,1); } } }
+  const pools = {}; function pool(g, x, y, r, c, a, flat=.36){ r = Math.max(8, Math.round(r/6)*6); const key = r+'|'+c+'|'+flat, h = Math.ceil(r*flat), P = pools[key] = pools[key] || pic(r*2+4, h*2+4, (X,Y)=>{ const i = X-r, j = Y-h, n = Math.floor((1-Math.hypot(i/r,j/h))*5+DITH[(j&3)*4+(i&3)]*.7+.35); return n>0 && [...c, n*.16]; });
     x = Math.round((x-r)/4)*4; y = Math.round((y-h)/4)*4; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0,Math.min(1,a)); g.drawImage(P, x, y); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { DITH, GAIN, body, paint, kept, keep, round, rounded, pool, rgb };
+  return { DITH, GAIN, body, paint, kept, keep, round, rounded, pool, pic, rgb };
 })();
