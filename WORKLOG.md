@@ -5,7 +5,8 @@ For whoever carries on, also after running out of tokens. Times are UTC. Delete 
 ## Where things stand
 - **Live since 26 December 2026:** your hero, the creator, firelight ([pull request 42](https://github.com/cholnp-sudo/Heros-Codex-Public/pull/42)) and the towns ([pull request 43](https://github.com/cholnp-sudo/Heros-Codex-Public/pull/43)). Each was approved by the owner in the chat.
 - **First to go online: free travel** (owner, 26 December). Any place at any time, 23 hours by the clock for each road between places (the far end of the map is four roads), no medals, and you may leave in the middle of a fight (it ends without a reward, the boss waits with full health, asked once). A town with a gate makes every road to and from it take 12 hours instead of 23 (owner said yes, goes online with it). The owner said yes to putting this change online on its own as soon as all tests pass. Built in the copy `go`.
-- **On this branch, not live: sit by the fire.** It needs its own yes before it goes online.
+- **Second: sit by the fire.** The owner saw the first pictures and said to put it online once the tests pass (26 December).
+- **Third: the guide**, a book of all mechanics and terms in Settings (copy `guide`). It needs its own yes, and every sentence must be checked against the code first.
 
 ## Order of what comes next (owner's choice)
 1. Sit by the fire
@@ -23,3 +24,4 @@ Rough drafts of all three are in `prototypes/table-film-and-fire.patch`.
 - 19:11 Sit by the fire is built and joined with the sitting hero (`s-main`), a reviewer is at work. Free travel is being built; then the gate, then its check (`mine/free-travel2.js` resumes `wf_3c59071a-b45`).
 - 19:11 Work so far saved:
   - s-main: 6 saves, last "The hero sits by the fire on a log", 280 lines new
+- 19:14 The guide is being written. Sit by the fire is approved.
