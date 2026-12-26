@@ -6,6 +6,23 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-26: your hero, firelight and pop-ups you can pull
+The first three of seven ideas the owner was shown. The owner looked at the characters and is happy with them.
+- **Your hero is drawn**, in 16-bit like the companions but bigger (64x64). It stands by the fire, stands in front in the fight with a strike of its own, and opens the Hero tab.
+  - It wears the gear you forged, over every outfit. Without a forged sword it carries a wooden one for practice. The helm is worn with its face plate pushed up (chosen out of three), and comes off while you choose hair or a face.
+  - The ring beside your name shows your photo, or your hero's head.
+- **A light character creator** (owner's idea): twelve hair styles, four beards, four extras you can wear together, three builds, four outfits with their colors.
+  - It is a page of the welcome. People who already play get one card on the Quests page, once. Everyone has a random look until they choose, and it stays. A reset keeps it.
+  - The owner's corrections: hair that sits on the head without a step at the top left, a small centered smile, a calmer head.
+- **Firelight.** After dark the fire lights everyone around it, the ground and the buildings, with shadows that sway. It is never darker than before at any hour. In a fight, a real hit lights up the boss in one flash that fades. Sparring never flashes, and there is none at all with reduced motion.
+- **Pop-ups close by pulling them down, and days change by swiping sideways over the lists.** The X and the arrows stay. Text that isn't saved can't be pulled away. The bar for an earlier day stands below the bar of the day.
+- **An edit never costs progress** (owner's rule: a new quest counts toward the medal from the next day on).
+  - Before: bringing back a retired quest turned 26 gold days into none in a made-up month, a daily quest added in the evening took back that day's gold, and moving a quest to another skill swapped companions.
+  - Now a change to a quest never touches days that are over. A quest that is new, brought back or turned into a daily one brings its XP at once and counts toward the medal from the next day ("Bonus today"). On a day with no older daily quest it counts at once. Changing a quest you already did today takes effect tomorrow ("Changes tomorrow"). The time a quest was retired stays out of the count, and what a skill earned stays with it.
+  - A reset starts the history that day and keeps the journal. If the save is missing, the app opens its safety copy and says so.
+  - Un-ticking a quest and deleting one may still lower things, as the warning says. Days the old version had already rewritten don't come back.
+- **Left out:** sliding between tabs (it swallowed quick taps), showing a tick before it counts, rolling numbers, a knock with every tap.
+
 ## Live (as of 2026-12-24)
 First-week egg, automatic XP, streak shields, growing camp, quests on chosen days, companion expeditions, weekly boss with trophies, companion skills, morning oath, star map, stories with two endings, the road back, boss relics and gear.
 
@@ -25,7 +42,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 
 ## Live since 2026-12-25, after an audit of every feature
 - **The hero's name** fits as soon as the app opens, and headings are no longer questions.
-- **A day never asks for more than 160 XP** (owner's choice, out of two ideas). Medals count from the day this came; days before it keep theirs. A perfect day is still every daily quest. A week counts the better way of the two.
+- **A day never asks for more than 160 XP** (owner's choice, out of two ideas). Medals count from the day this came; days before it keep theirs. A perfect day is still every daily quest you had that morning. A week counts the better way of the two.
 - **A boss to match.** After two fights with a hit in them, the next boss has 75% of what the last three showed, if that is less than the usual share. Never under 20% of a normal week, never more than before. In a pretend year someone who does a third wins about two fights in three, up from one in four.
 - **Embers.** Quests earn 150 for a full day (was 100). The fire makes 2 an hour at most before bonuses (was 5) and burns on what was done today or yesterday, not on streaks. For steady people, quests now bring in more than the fire.
 - **Shiny colors for embers** (owner's idea): 10,000, once a companion is bonded. It stays the same companion. Only the ones found by luck carry a star.
@@ -153,16 +170,21 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
+1. **The other four of the seven ideas**, in this order unless the owner says otherwise. Rough versions of all four ran in December 2026.
+   - **A town in each of the nine places, built with embers.** In a pretend year the camp was finished after 5 to 11 weeks, and after that embers bought little but shiny colors.
+   - **Companions on your table:** they stand in your room through the iPhone's camera.
+   - **Sit by the fire:** the camp fills the screen during a quest that takes time, and stars light up as the minutes pass.
+   - **Your month as a short film**, with a tune of its own.
+2. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
    - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
    - Workouts: others disagree on whether Shortcuts can list them, so try it on the phone. If not, exercise minutes by day, which the watch notes, or the free Actions app (Find Workout).
    - Walk 100,000 steps: the last 14 days instead of 2, and a total over two weeks.
    - Everything else among the quest ideas is quicker to tick.
-2. **An easier setup for Apple Health** (nothing is started).
+3. **An easier setup for Apple Health** (nothing is started).
    - **The description that worked for the owner** (see Steps from Apple Health, above), with a button to copy it, on phones that can build a Shortcut from one. Nobody else has tried it yet, so the four pages stay.
    - **A link to the finished Shortcut.** The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it.
    - **Without Paste:** a small online mailbox that the Shortcut writes to and the app reads (ntfy.sh can do this without an account). Then an automation on another app could keep the steps up to date with no taps at all. But the numbers leave the phone, so only if the owner wants it. Or a real iPhone app (99 dollars a year).
-3. **Boss rematches** (low priority, the owner doesn’t need them yet). Beaten bosses could be fought again for sport. Settle first how that fits with "each boss is beaten once".
+4. **Boss rematches** (low priority, the owner doesn’t need them yet). Beaten bosses could be fought again for sport. Settle first how that fits with "each boss is beaten once".
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
