@@ -1,0 +1,217 @@
+diff --git a/src/app/22-camp.js b/src/app/22-camp.js
+index ec1d53a..32378ed 100644
+--- a/src/app/22-camp.js
++++ b/src/app/22-camp.js
+@@ -21,7 +21,7 @@ function newCamp(){ const t = todayKey(), c = state.created || t; state.camp = {
+ const campLv = (id, k) => (state.camp.built||[]).reduce((n,b)=>b.id===id && (!k || b.k<=k) ? Math.max(n,b.l) : n, 0);
+ const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3) + skyOn('tortoise',k); };
+ const shieldEvery = k => RULES.shields.every - (campLv('forge',k)>=2);
+-const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent() + shineSpent();
++const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent() + shineSpent() + townSpent();
+ const fireHours = () => TENT_HOURS[campLv('tent')] + 4*gearLv('yeti');   // how long the fire can burn before it waits for you
+ const embers = () => R.camp.earned + state.camp.got - emberSpent();
+ // The fire keeps the rate it had when you left. Time only counts up to what the camp can hold.
+diff --git a/src/app/29-trail.js b/src/app/29-trail.js
+index 87442f8..5a38bb3 100644
+--- a/src/app/29-trail.js
++++ b/src/app/29-trail.js
+@@ -24,7 +24,7 @@ const stopById = id => STOPS.find(p=>p.id===id);
+ // on: the day you last arrived. trip: { to, start, days, t } while the camp is on the road. seen: the day you last looked at the map.
+ function newTrail(){ const t = todayKey(); state.trail = { from:t, at:'wood', found:{ wood:t }, went:{}, freed:{}, owed:{}, on:'', next:'', trip:{}, seen:'' }; }
+ function cleanTrail(T){
+-  for(const k in T.owed) if(!(stopById(k) || /^\d{4}-\d\d-\d\d$/.test(k)) || typeof T.owed[k]!=='string' || T.went[k] || T.freed[k]) delete T.owed[k];
++  for(const k in T.owed) if(!(stopById(k) || /^\d{4}-\d\d-\d\d$|^town-/.test(k)) || typeof T.owed[k]!=='string' || T.went[k] || T.freed[k]) delete T.owed[k];
+   for(const k in T.found) if(!stopById(k) || typeof T.found[k]!=='string') delete T.found[k]; for(const k in T.went) if(!stopById(T.went[k])) delete T.went[k]; for(const k in T.freed) if(!stopById(k) || !stopById(T.freed[k])) delete T.freed[k];
+   if(!T.found.wood) T.found.wood = T.from; if(!T.found[T.at]) T.at = 'wood'; const P = T.trip; if(P.to && !(T.found[P.to] && P.to!==T.at && typeof P.start==='string' && P.days>0 && P.days<4)) T.trip = {}; if(T.next && (!T.found[T.next] || T.next===T.at)) T.next = ''; }
+ const onRoad = () => state.trail.trip.to ? state.trail.trip : null, campAt = () => onRoad() ? 'road' : state.trail.at, foundStops = () => STOPS.filter(p=>state.trail.found[p.id]), unfound = () => STOPS.some(p=>!state.trail.found[p.id]);   // unfound: is there anything left to find?
+diff --git a/src/app/30-saving.js b/src/app/30-saving.js
+index 1abb023..8282de0 100644
+--- a/src/app/30-saving.js
++++ b/src/app/30-saving.js
+@@ -123,8 +123,8 @@ function cleanBackup(x, free){
+ // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
+ function fillGaps(){
+   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
+-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','egg']){ old[k] = state[k]; state[k] = null; }
+-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['egg',newEgg]]){
++  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','towns','egg']){ old[k] = state[k]; state[k] = null; }
++  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['egg',newEgg]]){
+     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
+     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
+     state[key] = had;
+@@ -171,7 +171,7 @@ var dataDirty = false;
+ let lastRaw = '';   // the save as this window last wrote or read it
+ function store(){ const raw = JSON.stringify(state); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; }
+ const storeOrMakeRoom = () => { try{ store(); }catch(e){ if(!makeRoom()) throw e; store(); } };   // friends' cards never stand in the way of progress
+-const storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
++let storeQuietly = () => { try{ storeOrMakeRoom(); }catch(e){} };
+ function save(){ dataDirty = true; try{ schedulePublish(); }catch(e){} try{ storeOrMakeRoom(); }catch(e){ if(!saveWarned){ saveWarned = true; toast('Not saved','This browser is blocking storage, so progress will reset when you close it.','shield'); } } }
+ // The app is open in another window too: take over what was saved there instead of overwriting it.
+ function adoptOtherWindow(){
+diff --git a/src/app/35-engine.js b/src/app/35-engine.js
+index 0e5ebca..c91aad1 100644
+--- a/src/app/35-engine.js
++++ b/src/app/35-engine.js
+@@ -151,7 +151,7 @@ function achDefs(){
+ 
+ function compute(){ CALC = { day:'', counted:null, xp:new Map(), was:new Map(), hits:new Map() }; try{ return replay(); } finally{ CALC = null; } }
+ function replay(){
+-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(state.fair.from > today) state.fair.from = today;
++  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(!state.towns) newTowns(); if(state.fair.from > today) state.fair.from = today;
+   if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps();
+   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
+   const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
+diff --git a/src/app/54-trail-towns.js b/src/app/54-trail-towns.js
+new file mode 100644
+index 0000000..93bb832
+--- /dev/null
++++ b/src/app/54-trail-towns.js
+@@ -0,0 +1,61 @@
++/* ============ Towns: embers build one in every place on the trail (a try-out, not live) ============ */
++// Five steps in each place you have found. The third one builds the road that leads on: it lets you choose a new place, once for each town. Nothing here ever burns down, shrinks or waits for you.
++// state.towns.built: { place, l, k, c } for every step, with its day and what it cost. Painted at the foot of the hills by paintLand() in 55, in front of the boss and behind the camp.
++const TOWN = { cost:[500,1500,3500,6500,10000], road:3 };
++function newTowns(){ state.towns = { built:[] }; }
++const townLv = id => ((state && state.towns || {}).built||[]).reduce((n,b)=>b.place===id ? Math.max(n,b.l) : n, 0), townSpent = () => ((state.towns||{}).built||[]).reduce((a,b)=>a+b.c, 0);
++const TOWNS = {
++  wood:{ name:'Hollowroot', wall:[142,98,62], roof:[[74,122,62],[96,134,58],[58,104,70]], pat:'plank', shape:'gable', win:[255,196,104], top:'The lodge in the oak',
++    who:[['mole','Bramwell','Dug the first cellar. Then a second one, because the first was so nice.'],['hedgehog','Aunt Tansy','Bakes on Thursdays. Nobody has dared to ask about the other days.'],['snail','Pim','Runs the post. Letters arrive in very good condition.'],['raccoon','Mr. Lint','Sells lost things back to the people who lost them.'],['owl','The Night Clerk','Keeps the book of who came home, and when, and how muddy.']] },
++  shore:{ name:'Lanternquay', wall:[224,220,206], roof:[[62,122,150],[196,84,66],[62,122,150]], pat:'board', shape:'long', win:[255,206,120], top:'The harbor',
++    who:[['hermitcrab','Old Marn','Has lived in nine shells. Complains about all of them.'],['pelican','The Porter','Carries your luggage in one go. Never ask how.'],['frog','Widow Plim','Rents out boats. Most of them come back.'],['axolotl','Dot','Paints every boat blue, then asks whose it was.'],['mermaid','The Harbormaster','Has never once used the stairs.']] },
++  dunes:{ name:'Sandhouse', wall:[214,172,118], roof:[[84,160,160],[206,120,76],[230,196,132]], pat:'clay', shape:'flat', win:[255,190,96], top:'The blue baths',
++    who:[['armadillo','Cobb','Built the first wall. The wind has been admiring it since.'],['lizard','Suli','Sells shade by the hour.'],['snail','Pim’s cousin','Set out from the Wildwood the day it was founded. Just got here.']] },
++  ember:{ name:'Smeltwick', wall:[84,76,88], roof:[[166,84,50],[120,62,52],[166,84,50]], pat:'stone', shape:'gable', win:[255,146,60], top:'The great foundry', who:[] },
++  peaks:{ name:'Highbell', wall:[150,146,158], roof:[[74,86,122],[96,80,118],[74,86,122]], pat:'stone', shape:'steep', win:[255,210,124], top:'The observatory', who:[] },
++  frost:{ name:'Snowmere', wall:[128,84,58], roof:[[222,230,242],[204,216,234],[222,230,242]], pat:'log', shape:'steep', win:[255,190,96], top:'The long hall', who:[] },
++  deep:{ name:'Glowhollow', wall:[196,186,206], roof:[[196,84,170],[74,170,190],[150,96,206]], pat:'clay', shape:'cap', win:[150,255,240], top:'The tall mushroom', who:[] },
++  keep:{ name:'Candlewick', wall:[206,194,172], roof:[[112,84,150],[86,74,128],[112,84,150]], pat:'timber', shape:'steep', win:[255,200,110], top:'The bell tower', who:[] },
++  city:{ name:'The Fairground', wall:[226,206,170], roof:[[206,66,60],[66,110,186],[226,166,62]], pat:'tent', shape:'tent', win:[255,212,120], top:'The great wheel', who:[] } };
++const TOWNART = (()=>{
++  const { css, ramp, step, rnd2, mix, glow } = Scenery, dot = (b,x,y,c,w=1,h=1) => { b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); }, lit = (E, x) => E.sunX<x ? -1 : 1;
++  const light = (b,E,x,y,col,w=1,h=2,r=6) => { const on = E.dark>.35; if(on) glow(b, Math.round(x+w/2), Math.round(y+h/2), r, col, .36*E.dark); dot(b,x,y,on ? css(mix(col,[255,250,220],.4)) : css(E.shade([52,60,82])),w,h); };
++  const pats = { plank:(i,j)=>i%3===2?-.16:0, board:(i,j)=>j%3===2?-.12:0, stone:(i,j)=>{ const r = j>>1; return (i+(r&1)*2)%4===3 || j%2===1&&rnd2(i>>2,r)>.7 ? -.17 : (rnd2((i+(r&1)*2)>>2,r)-.5)*.16; }, log:(i,j)=>j%3===2?-.2:j%3===0?.1:0, clay:(i,j)=>(rnd2(i,j)-.5)*.1, timber:()=>0, tent:()=>0 };
++  function wall(b,E,x,y,w,h,col,pat){ x = Math.round(x); y = Math.round(y); const T = ramp(E.shade(col),E.dark), B = ramp(E.shade([92,58,44]),E.dark), L = lit(E,x+w/2), f = pats[pat]||pats.clay;
++    for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const u = (i+.5)/w-.5, beam = pat==='timber' && (i===0 || i===w-1 || j===0 || j===Math.floor(h/2) || (w>10 && i===Math.floor(w/2))); dot(b,x+i,y+j,beam ? B[L*u>0?3:2] : T[step(.6+u*L*.36-j/h*.12+(j===0?-.24:0)+f(i,j),6,x+i,y+j,.3)]); } dot(b,x-1,y,T[0],1,h); dot(b,x+w,y,T[0],1,h); }
++  function roof(b,E,x,y,w,h,col,kind,over=2){ x = Math.round(x); y = Math.round(y); const T = ramp(E.shade(col),E.dark), L = lit(E,x+w/2), c = x+(w-1)/2, S = E.season==='winter' && ramp(E.shade([226,234,246]),E.dark);
++    if(kind==='long') for(let j=0;j<h;j++){ const q = j/(h-1||1), a = Math.round(x-over+(1-q)*2.4), z = Math.round(x+w-1+over-(1-q)*2.4); for(let X=a;X<=z;X++) dot(b,X,y-h+j,j===h-1 ? T[0] : (S&&j<h*.55 ? S : T)[step(j===0 ? .95 : .68-q*.2+((X+(j>>1)*2)%4===0?-.16:0)+((X-c)/w)*L*.14,6,X,j,.3)]); }
++    else if(kind==='dome') for(let j=0;j<h;j++){ const hw = Math.sqrt(1-((h-1-j)/h)**2)*(w/2+over); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1); dot(b,X,y-h+j,T[step(.56+u*L*.34-(j/h-.35)*.36+(Math.abs(u)<.12&&j<h*.4?.2:0),6,X,j,.4)]); } }
++    else if(kind==='cap') { const o = over+2; for(let j=0;j<h;j++){ const hw = Math.sqrt(1-((h-1-j)/h)**2)*(w/2+o); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1); dot(b,X,y-h+j,j===h-1 ? T[(X&1)?0:1] : T[step(.6+u*L*.32-(j/h-.35)*.4,6,X,j,.4)]); } } for(const [i,j] of [[-.5,.6],[.05,.3],[.5,.55],[-.12,.72]]) dot(b,c+i*(w/2+o),y-h+j*h,E.dark>.35?'#fff0ff':css(E.shade([250,236,250])),2,1); }
++    else if(kind==='flat'){ wall(b,E,x-1,y-2,w+2,2,mix(col,[255,240,210],.2),'clay'); for(let i=0;i<w+2;i+=3) dot(b,x-1+i,y-3,T[4],1,1); }
++    else if(kind==='tent') for(let j=0;j<h;j++){ const q = (j+1)/h, hw = Math.max(.4,q**1.25*(w/2+over)); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1), stripe = Math.floor((u+1)*3.49)%2; dot(b,X,y-h+j,stripe ? ramp(E.shade([240,230,208]),E.dark)[step(.62+u*L*.3,6,X,j,.3)] : T[step(.6+u*L*.32,6,X,j,.3)]); } }
++    else for(let j=0;j<h;j++){ const q = (j+1)/h, hw = q*(w/2+over); for(let X=Math.round(c-hw);X<=Math.round(c+hw);X++){ const u = (X-c)/(hw||1), edge = Math.abs(X-c)>hw-1.1; dot(b,X,y-h+j,j===h-1 ? T[0] : (S&&j<h*.6 ? S : T)[step((u*L>0 ? .74 : .4)+(edge?.12:0)+(j%3===2?-.14:0),6,X,j,.25)]); } } }
++  // One house: x is its middle, base the row it stands on.
++  function house(b,E,x,base,w,h,rh,S,ci,o={}){ const L = Math.round(x-w/2), kind = o.kind||S.shape, y = base-h+1; Scenery.shadow && 0; dot(b,L-2,base+1,'rgba(10,8,20,.32)',w+4,1); if(o.stack){ const C = ramp(E.shade([120,104,108]),E.dark); for(let j=0;j<rh+3;j++) dot(b,L+w-4,y-rh-1+j,C[j===0?4:2],2,1); }
++    if(kind==='tent'){ wall(b,E,L,y,w,h,S.wall,'tent'); for(let i=0;i<w;i++) if(Math.floor(i/2)%2===0) dot(b,L+i,y,css(E.shade(S.roof[ci])),1,h); } else wall(b,E,L,y,w,h,S.wall,S.pat);
++    roof(b,E,L,y,w,rh,S.roof[ci],kind,o.over==null?2:o.over); const door = css(E.shade([66,40,36])), n = o.n==null ? (w>12?2:1) : o.n, mid = Math.round(x)-1; dot(b,mid,base-4,door,3,5); if(E.dark>.35) dot(b,mid+1,base-3,css(mix(S.win,[120,50,30],.45)),1,4);
++    if(n>0) light(b,E,L+2,y+2,S.win,2,2); if(n>1) light(b,E,L+w-4,y+2,S.win,2,2); if(o.up) light(b,E,Math.round(x)-1,y-Math.round(rh*.45),S.win,2,2,5); }
++  const post = (b,E,x,base,h,col) => { const T = ramp(E.shade([108,76,52]),E.dark); dot(b,x,base-h,T[3],1,h+1); dot(b,x-1,base-h-1,css(E.shade([70,60,64])),3,1); light(b,E,x-1,base-h-3,col,3,2,8); };
++  const bulbs = (b,E,x0,y0,x1,y1,cols,sag=5) => { const n = Math.round(Math.abs(x1-x0)); for(let i=0;i<=n;i++){ const q = i/n, x = x0+(x1-x0)*q, y = y0+(y1-y0)*q+Math.sin(q*Math.PI)*sag; dot(b,x,y,css(E.shade([60,46,52]))); if(i%5===2){ const c = cols[Math.floor(i/5)%cols.length]; if(E.dark>.35) glow(b,Math.round(x),Math.round(y)+1,4,c,.3*E.dark); dot(b,x,y+1,css(E.dark>.35 ? mix(c,[255,255,240],.3) : E.shade(c)),1,2); } } };
++  const fence = (b,E,x0,x1,base) => { const T = ramp(E.shade([128,96,66]),E.dark); for(let x=Math.round(x0);x<=x1;x++){ dot(b,x,base-2,T[3]); if((x-Math.round(x0))%4===0) dot(b,x,base-4,T[4],1,5); } };
++  // The third step: an arch over the road that leads on, with a banner.
++  const gate = (b,E,x,base,S) => { const T = ramp(E.shade([126,88,58]),E.dark), F = ramp(E.shade(S.roof[0]),E.dark); for(const d of [-7,7]){ dot(b,x+d-1,base-15,T[4],1,16); dot(b,x+d,base-15,T[2],1,16); } dot(b,x-9,base-16,T[4],19,1); dot(b,x-9,base-15,T[2],19,1); for(let i=-4;i<=4;i++) dot(b,x+i,base-14,F[i<0?4:3],1,5-(Math.abs(i)%2)); light(b,E,x-8,base-19,S.win,2,2,8); light(b,E,x+7,base-19,S.win,2,2,8); };
++  // The fifth step: something nobody else has.
++  const TOP = {
++    wood(b,E,x,y,S){ Scenery.leafy(b,x+1,y-16,28,mix(E.near,[96,160,74],.6-E.dark*.3),lit(E,x)>0?1:-1,E.dark,71); wall(b,E,x-4,y-26,8,27,[96,66,48],'plank'); house(b,E,x,y,22,10,7,S,0,{ kind:'long', stack:1 }); wall(b,E,x-8,y-22,16,8,S.wall,'plank'); roof(b,E,x-8,y-22,16,6,S.roof[1],'long'); light(b,E,x-6,y-20,S.win,2,3); light(b,E,x-1,y-20,S.win,2,3); light(b,E,x+4,y-20,S.win,2,3); bulbs(b,E,x-22,y-18,x-9,y-15,[S.win],3); bulbs(b,E,x+9,y-15,x+22,y-18,[S.win],3); },
++    shore(b,E,x,y,S){ const H = ramp(E.shade([128,72,52]),E.dark), C = ramp(E.shade([238,226,200]),E.dark), M = css(E.shade([84,58,48])); for(const [m,h,w] of [[-7,33,11],[6,28,9]]){ dot(b,x+m,y-h-3,M,1,h); for(const [t,k] of [[h-1,w-3],[h-11,w]]) for(let j=0;j<8;j++) for(let i=0;i<k;i++) dot(b,x+m-Math.floor(k/2)+i+(j>1&&j<6?1:0),y-t+j-1,C[step(.72-i/k*.4-(j===7?.2:0),6,i,j,.3)]); dot(b,x+m+1,y-h-4,css(E.shade([206,66,60])),4,2); }
++      for(let j=0;j<8;j++){ const a = Math.round(x-18+j*1.1), z = Math.round(x+17-j*.8); for(let X=a;X<=z;X++) dot(b,X,y-6+j,H[j===0?5:j===3?1:step(.55-(X-x)/60-j*.03,6,X,j,.3)]); } dot(b,x+16,y-10,H[4],3,4); for(const i of [-12,-6,0,6,12]) light(b,E,x+i,y-4,S.win,1,1,4); },
++    dunes(b,E,x,y,S){ for(const d of [-17,17]){ wall(b,E,x+d-3,y-19,7,20,S.wall,'clay'); roof(b,E,x+d-3,y-19,7,6,S.roof[0],'dome',1); light(b,E,x+d,y-15,S.win,1,3); } wall(b,E,x-13,y-12,27,13,mix(S.wall,[255,236,200],.2),'clay'); wall(b,E,x-8,y-16,17,4,S.wall,'clay'); roof(b,E,x-8,y-16,17,12,S.roof[0],'dome',1); dot(b,x,y-32,css(E.shade([240,206,110])),1,4); for(const i of [-9,-3,3,9]){ light(b,E,x+i-1,y-8,S.win,2,5); } },
++    ember(b,E,x,y,S){ for(const [d,h] of [[-11,30],[-3,35],[6,27]]){ wall(b,E,x+d,y-h,5,h-10,[98,82,88],'stone'); dot(b,x+d,y-h-1,css([255,150,70]),5,1); glow(b,x+d+2,y-h-3,8,[255,120,50],.4); } wall(b,E,x-15,y-14,31,15,S.wall,'stone'); roof(b,E,x-15,y-14,31,5,S.roof[0],'long'); for(let j=0;j<9;j++) dot(b,x-4+(j<2?2-j:0),y-8+j,css(mix([255,214,110],[226,72,30],j/9)),9-(j<2?(2-j)*2:0),1); glow(b,x,y-4,15,[255,130,50],.5); light(b,E,x-12,y-9,S.win,3,3); light(b,E,x+9,y-9,S.win,3,3); },
++    peaks(b,E,x,y,S){ wall(b,E,x-8,y-19,17,20,S.wall,'stone'); wall(b,E,x-10,y-21,21,3,mix(S.wall,[255,255,255],.12),'stone'); roof(b,E,x-8,y-21,17,11,[96,150,132],'dome',1); const M = css(E.shade([226,186,92])); for(let i=0;i<13;i++) dot(b,x+1+i*.8,y-26-i*.9,i>9?'#fff0b0':M,2,2); dot(b,x-1,y-32,css(E.shade([30,30,50])),3,10); for(const [i,j] of [[-5,-15],[4,-15],[-5,-8],[4,-8]]) light(b,E,x+i,y+j,S.win,2,3); dot(b,x-1,y-5,css(E.shade([66,40,36])),4,6); },
++    frost(b,E,x,y,S){ wall(b,E,x-17,y-8,35,9,S.wall,'log'); roof(b,E,x-17,y-8,35,17,S.roof[0],'gable',4); const H = css(E.shade([150,100,62])); for(const d of [-1,1]) for(let i=0;i<6;i++) dot(b,x+d*(1+i),y-25-i,H,2,1); wall(b,E,x-6,y-14,13,8,S.wall,'log'); for(const i of [-14,-10,9,13]) light(b,E,x+i,y-5,S.win,2,3); light(b,E,x-4,y-12,S.win,3,4,9); light(b,E,x+2,y-12,S.win,3,4,9); dot(b,x-2,y-5,css(E.shade([66,40,36])),5,6); for(const d of [-21,21]){ dot(b,x+d,y-6,css(E.shade([90,80,88])),1,7); light(b,E,x+d-1,y-9,[255,170,80],3,3,9); } },
++    deep(b,E,x,y,S){ wall(b,E,x-4,y-24,9,25,[214,204,222],'clay'); roof(b,E,x-6,y-22,13,14,S.roof[0],'cap',9); glow(b,x,y-28,18,[220,110,220],.35); for(const [i,j] of [[-1,-19],[-1,-12]]) light(b,E,x+i,y+j,S.win,3,3,8); for(let i=-9;i<=9;i++) dot(b,x+i,y-9,css(E.shade([150,120,170]))); for(const i of [-9,-5,5,9]) dot(b,x+i,y-11,css(E.shade([150,120,170])),1,2); roof(b,E,x+13,y-7,6,6,S.roof[1],'cap',2); wall(b,E,x+13,y-7,6,8,S.wall,'clay'); light(b,E,x+15,y-5,S.win,2,2); },
++    keep(b,E,x,y,S){ wall(b,E,x-6,y-28,13,29,[156,148,166],'stone'); roof(b,E,x-6,y-28,13,15,S.roof[0],'gable',3); dot(b,x,y-46,css(E.shade([240,206,110])),1,4); light(b,E,x-3,y-26,S.win,7,7,15); dot(b,x-1,y-24,css(E.shade([160,110,50])),3,3); dot(b,x-2,y-21,css(E.shade([190,136,60])),5,1); light(b,E,x-1,y-15,S.win,2,4); light(b,E,x-1,y-8,S.win,2,4); },
++    city(b,E,x,y,S){ const r = 17, cy = y-r-4, F = css(E.shade([206,196,190])), D = css(E.shade([126,112,126])); for(let i=0;i<22;i++){ dot(b,x-i*.42,cy+i,D); dot(b,x+i*.42,cy+i,D); } for(let a=0;a<120;a++){ const q = a/120*6.283; dot(b,x+Math.cos(q)*r,cy+Math.sin(q)*r,F); if(a%2) dot(b,x+Math.cos(q)*(r-3),cy+Math.sin(q)*(r-3),D); } const C = [[230,80,70],[250,200,90],[90,170,220],[120,200,110]]; for(let k=0;k<8;k++){ const q = k/8*6.283+.2, X = x+Math.cos(q)*r, Y = cy+Math.sin(q)*r; for(let i=1;i<r;i+=1) if(i%2) dot(b,x+Math.cos(q)*i,cy+Math.sin(q)*i,D); if(E.dark>.35) glow(b,Math.round(X),Math.round(Y),6,C[k%4],.45); dot(b,X-1,Y,css(E.dark>.35?mix(C[k%4],[255,250,230],.35):E.shade(C[k%4])),3,3); dot(b,X-1,Y-1,F,3,1); } light(b,E,x-1,cy-1,S.win,3,3,8); } };
++  // Everything a town has at a level, back to front. Places are shares of the width, so the forge, the board and the tent of the camp leave it in view.
++  function town(b, E, id, l){ const S = TOWNS[id]; if(!S || !l) return; const { W, HOR } = E, at = q => Math.round(W*q), y = HOR+3;
++    if(l>4) TOP[id](b, E, at(.475), y-1, S); if(l>3){ house(b,E,at(.258),y,11,8,7,S,1); house(b,E,at(.735),y,14,12,8,S,0,{ up:1, stack:1 }); house(b,E,at(.79),y+1,11,7,6,S,2); }
++    if(l>1){ house(b,E,at(.553),y,13,9,8,S,1,{ stack:1 }); house(b,E,at(.408),y+1,12,8,7,S,2); } if(l>2){ house(b,E,at(.315),y+1,13,9,7,S,0,{ up:1 }); house(b,E,at(.673),y+1,12,8,7,S,1); gate(b,E,at(.612),y+4,S); }
++    if(l<5) house(b,E,at(.482),y+1,16,10,9,S,0,{ up:1, stack:1 }); fence(b,E,at(.43),at(.452),y+4); post(b,E,at(.525),y+4,9,S.win); if(l>1) post(b,E,at(.365),y+5,9,S.win); if(l>2) post(b,E,at(.655),y+6,9,S.win); if(l>3){ post(b,E,at(.29),y+6,9,S.win); post(b,E,at(.76),y+6,9,S.win); bulbs(b,E,at(.365),y-6,at(.525),y-6,[S.win,[230,110,90],[120,190,220]],5); bulbs(b,E,at(.655),y-5,at(.76),y-5,[S.win,[120,200,130],[230,130,170]],5); } }
++  return { town, house, light, wall, roof };
++})();
+diff --git a/src/app/55-scene.js b/src/app/55-scene.js
+index 74e00ed..404d59e 100644
+--- a/src/app/55-scene.js
++++ b/src/app/55-scene.js
+@@ -69,6 +69,7 @@ const Camp = (()=>{
+         Scenery.pine(b, x, base, th, near, snow, side, dark); x += 5+Math.floor(R1()*6); }
+     }
+     Scenery.ground(b, w, H, HOR, shade(L && (L.ground||{})[season] || (TH ? TH.ground : GROUND[season])), L ? L.kind(season) : scene || season, shade, dark);
++    if(L) TOWNART.town(b, E, place, townLv(place));
+     return E;
+   }
+   // A picture of a place for the map and the journey, w art pixels wide. h: the hour it shows, or now. month: 0 to 11, or this one.
+@@ -78,7 +79,7 @@ const Camp = (()=>{
+ 
+   function paintBackdrop(){
+     const now = new Date(), h = awayAt(R.today) ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
+-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
++    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + (window.__town==null ? townLv(campAt()) : window.__town) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth() + '|' + Math.floor(h*12); if(key===bgKey) return; bgKey = key;
+     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
+     bg.width = farCv.width = W; bg.height = farCv.height = H; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth());
+     // what you have built, back to front
+diff --git a/src/app/59-towns-sheet.js b/src/app/59-towns-sheet.js
+new file mode 100644
+index 0000000..46f88fa
+--- /dev/null
++++ b/src/app/59-towns-sheet.js
+@@ -0,0 +1,60 @@
++/* ============ The town screen (a try-out, not live) ============ */
++const TOWN_STEP = ['The first house','Neighbors','The gate to the next road','Lamps in every street'];
++let townAt = '';
++const townBill = id => TOWN.cost[townLv(id)], canBuildTown = id => !!state.trail.found[id] && townLv(id)<5 && embers()>=townBill(id);
++const townPips = l => `<i class="lvpips" role="img" aria-label="Step ${l} of 5">${TOWN.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</i>`;
++function buildTown(id){
++  if(!canBuildTown(id)) return false; const l = townLv(id), S = TOWNS[id]; closeSheet();
++  mutate(()=>{ state.towns.built.push({ place:id, l:l+1, k:todayKey(), c:TOWN.cost[l] }); if(l+1===TOWN.road && unfound()) state.trail.owed['town-'+id] = R.today; });
++  const w = S.who[l]; showCelebration({ kind:'gold', kicker:S.name, art:`<img class="townwin" alt="" src="${Camp.view(id, 268, 20).toDataURL()}">`, what:l<4 ? TOWN_STEP[l] : S.top, more:[...(w ? [`${w[1]} moves in.`] : []), ...(l+1===TOWN.road && toChoose() ? ['A new road is open at the war table.'] : [])] }); return true; }
++function townSheet(id){
++  townAt = id && state.trail.found[id] ? id : state.trail.found[townAt] ? townAt : state.trail.at; const S = TOWNS[townAt], l = townLv(townAt), n = Math.max(0, embers()), ok = canBuildTown(townAt), here = S.who.slice(0,l);
++  openSheet(`<div class="label" style="color:var(--gold)">${stopById(townAt).name}</div><h2>${l ? S.name : 'An empty clearing'}</h2>
++    <div class="townpic"><img alt="" src="${Camp.view(townAt, 292).toDataURL()}"></div>
++    ${l<5 ? `<div class="camprow own townnext"><span>${S.who[l] ? sprSVG(S.who[l][0],{ width:40 }) : ''}</span><div class="cm"><b>${l<4 ? TOWN_STEP[l] : S.top}</b><p>${townPips(l)}</p>${l+1===TOWN.road && unfound() ? '<p>Opens a road to a new place</p>' : ''}${S.who[l] ? `<p>${S.who[l][1]} moves in</p>` : ''}</div><button class="btn ${ok?'gold':''}" id="f-build" ${ok?'':'disabled'} aria-label="Build for ${townBill(townAt)} embers"><span>Build</span><small><i class="ember"></i>${fmt(townBill(townAt))}</small></button></div>${ok ? '' : bar('town-'+townAt, n/townBill(townAt)*100, 'goldfill')}` : ''}
++    ${here.length ? `<div class="field"><span class="label">Who lives here</span><div class="townfolk">${here.map(([sp,name,say])=>`<div>${sprSVG(sp,{ width:48 })}<span class="vm"><b>${name}</b><small>${say}</small></span></div>`).join('')}</div></div>` : ''}
++    <div class="field"><span class="label">Your towns</span><div class="towns9">${STOPS.map(p=>{ const f = state.trail.found[p.id], L = townLv(p.id); return f ? `<button type="button" class="${p.id===townAt?'on':''}" data-town="${p.id}" aria-label="${TOWNS[p.id].name}, step ${L} of 5"><img alt="" src="${Camp.view(p.id, 128).toDataURL()}"><span>${L ? TOWNS[p.id].name : p.name.replace('The ','')}</span>${townPips(L)}</button>` : '<div class="dark" aria-hidden="true"></div>'; }).join('')}</div></div>
++    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const b = root.querySelector('#f-build'); if(b) b.onclick = ()=>buildTown(townAt); root.querySelectorAll('[data-town]').forEach(x=>x.onclick = ()=>townSheet(x.dataset.town)); }, { same:'town' }); }
++document.head.insertAdjacentHTML('beforeend', `<style>.townpic{flex:none;border-radius:10px;overflow:hidden;line-height:0;border:1px solid rgba(217,173,85,.35)}.townpic img{width:100%;image-rendering:pixelated}.townpic+.townnext{margin-top:12px}.townfolk{display:grid;gap:10px}.townfolk>div{display:flex;gap:12px;align-items:center}.townfolk svg{flex:none}.townfolk small{display:block;line-height:1.35}.towns9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.towns9 button,.towns9 .dark{display:flex;flex-direction:column;gap:4px;align-items:center;padding:4px 4px 7px;border-radius:9px;border:1px solid rgba(255,240,200,.12);background:rgba(255,240,200,.04);color:inherit;font:inherit;font-size:12px;min-height:84px}.towns9 .on{border-color:var(--gold)}.towns9 img{width:100%;image-rendering:pixelated;border-radius:6px}.townwin{width:min(300px,78vw);image-rendering:pixelated;border-radius:10px}</style>`);
++
++/* ============ The stair under the camp (a picture to judge the look, not a working feature) ============ */
++// A floor has 30 steps: three flights of ten. n: how many are taken. Light comes from the lantern of whoever leads, from the candles on the steps behind you, and from under the two doors at the bottom.
++const STAIR = { perDay:8, floor:30 };
++const DEPTHS = {
++  library:{ name:'The Drowned Library', brick:[84,92,118], step:[150,154,170], edge:[206,212,222], glow:[110,190,255], items:['statue','books','jellylamp','books','orrery','books'], water:[46,96,130] },
++  roots:{ name:'Below the Oak', brick:[96,74,58], step:[150,120,88], edge:[214,180,130], glow:[255,190,96], items:['toadstools','glowcap','stumphouse','birdhouse','glowcap','statue'] },
++  forge:{ name:'The Banked Fires', brick:[92,62,64], step:[136,104,104], edge:[232,160,110], glow:[255,130,50], items:['brazier','geode','brazier','obelisk','geode','brazier'], water:[196,70,28] } };
++function stairPic(kind, n, who=['owl','cat'], W=292, H=404){
++  const { css, ramp, step, rnd2, mix } = Scenery, D = DEPTHS[kind], cv = document.createElement('canvas'), b = cv.getContext('2d'); cv.width = W; cv.height = H; const dot = (x,y,c,w=1,h=1)=>{ b.fillStyle = c; b.fillRect(Math.round(x),Math.round(y),w,h); };
++  const B = ramp(D.brick,.25), S = ramp(D.step,.1), SW = 20, SH = 8, X0 = 46, Y0 = 74, lights = [];
++  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const r = Math.floor(y/9), q = x+(r&1)*9, c = Math.floor(q/18), j = y%9, i = q%18; dot(x,y,B[j===8||i===17 ? 0 : step(.36+(rnd2(c,r)-.5)*.24+(j===0?.12:0)+(rnd2(x,y)-.5)*.08,6,x,y,.3)]); }
++  const at = k => { const f = Math.min(2,Math.floor(k/10)), i = k-f*10, dir = f%2 ? -1 : 1; return { x:dir>0 ? X0+i*SW : W-X0-i*SW, y:Y0+k*SH, dir, f }; };
++  // niches in the wall between the flights, with things that are already drawn
++  const niche = (x, y, item) => { const w = 40, h = 46; for(let j=0;j<h;j++){ const hw = j<16 ? Math.sqrt(1-((16-j)/16)**2)*w/2 : w/2; for(let i=-Math.round(hw);i<=hw;i++) dot(x+i,y-h+j,css(mix([14,12,24],D.glow,.05+.1*(j/h)))); dot(x-Math.round(hw)-1,y-h+j,B[5],1,1); dot(x+Math.round(hw)+1,y-h+j,B[1],1,1); } dot(x-w/2-2,y,B[5],w+5,2); dot(x-w/2-2,y+2,B[0],w+5,1);
++    if(item==='books'){ for(let s=0;s<3;s++){ const by = y-1-s*13; dot(x-17,by,css([96,64,44]),35,1); for(let i=-16;i<17;){ const bw = 2+Math.floor(rnd2(i+x,s)*2), bh = 7+Math.floor(rnd2(i,s+y)*4), c = [[158,60,54],[62,96,150],[198,152,72],[74,122,88],[122,80,140]][Math.floor(rnd2(x+i,s*7)*5)]; dot(x+i,by-bh,css(c),bw,bh); dot(x+i,by-bh+2,css(mix(c,[255,240,200],.45)),bw,1); i += bw+(rnd2(i,x+s)>.86?2:0); } } }
++    else { const A = ITEMS({ id:item }); for(const [dx,dy,c] of A.px) dot(x+dx,y-1+dy,css(c)); for(const [dx,dy,r] of A.lamps||[]) lights.push([x+dx,y+dy,r*2.1,.75]); } };
++  [[W-74,Y0+18],[W-124,Y0+18],[60,Y0+104],[112,Y0+104],[W-70,Y0+186],[W-122,Y0+186]].forEach(([x,y],i)=>niche(x,y,D.items[i]));
++  // the flights, back to front, each step a slab with a bright edge
++  for(let k=0;k<=30;k++){ const p = at(k), w = k%10===0 ? 46 : SW, x = k%10===0 ? (k===0 ? 0 : p.dir>0 && k<30 ? 0 : W-46) : p.dir>0 ? p.x : p.x-SW, xx = k===30 ? W-46 : k===20 ? 0 : k===10 ? W-46 : x; for(let j=0;j<SH+9;j++) for(let i=0;i<w;i++){ if(j>=SH && (i+j)%2 && j>SH+5) continue; dot(xx+i,p.y+j,j===0 ? css(D.edge) : j===1 ? S[5] : S[step((j<SH ? .5 : .24)-(i/w-.5)*.12*p.dir+(rnd2(xx+i,p.y+j)-.5)*.16,6,i,j,.3)]); } if(k && k<=n && k%3===0 && k%10){ const cx = xx+w/2; dot(cx-1,p.y-5,'#efe2c4',2,5); dot(cx-1,p.y-8,'#ffcf6a',2,3); dot(cx,p.y-9,'#fff6c8'); lights.push([cx,p.y-6,30,.85]); } }
++  // the landing with two doors
++  const fy = Y0+30*SH+76; for(let y=fy;y<H;y++) for(let x=0;x<W;x++) dot(x,y,y===fy ? css(D.edge) : S[step(.44-(y-fy)*.02+(rnd2(x>>2,y>>1)-.5)*.2,6,x,y,.3)]); for(let j=0;j<76;j+=SH) dot(W-46+Math.floor(j/2),Y0+30*SH+j,css(D.edge),46,1), dot(W-46+Math.floor(j/2),Y0+30*SH+j+1,S[2],46,7);
++  for(const [dx,c] of [[74,[255,196,110]],[164,[120,220,230]]]){ for(let j=0;j<44;j++){ const hw = j<16 ? Math.sqrt(1-((16-j)/16)**2)*16 : 16; for(let i=-Math.round(hw);i<=hw;i++) dot(dx+i,fy-44+j,css(mix([92,58,40],[40,24,24],(Math.abs(i)%6===5?.7:.2)+j/160))); dot(dx-Math.round(hw)-1,fy-44+j,B[5],2,1); dot(dx+Math.round(hw),fy-44+j,B[1],2,1); } dot(dx+9,fy-20,'#e8c070',2,3); dot(dx-15,fy-1,css(c),31,1); dot(dx-1,fy-34,css(c),3,5); lights.push([dx,fy-3,26,.8]); lights.push([dx,fy-32,14,.6]); }
++  if(D.water){ b.globalAlpha = .55; for(let y=fy+8;y<H;y++) dot(0,y,css(mix(D.water,[255,255,255],(y===fy+8)?.5:0)),W,1); b.globalAlpha = 1; }
++  // whoever walks: the leader with a lantern, the other a few steps behind
++  const paint = (id, k, lamp) => { const p = at(Math.max(0,k)), F = modelPixels(id,{},0), foot = Math.max(...F.out.map(q=>q[1])), x = Math.round(p.x+p.dir*SW/2)-24, y = p.y-foot-1; const flip = p.dir<0 ? q=>47-q : q=>q; for(const [i,j,c] of [...F.out,...F.open]) dot(x+flip(i),y+j,c); if(lamp){ const lx = x+(p.dir>0?46:1), ly = p.y-22; dot(lx-1,ly-8,'#6a5030',1,9); dot(lx-3,ly,'#3a2a1c',6,1); dot(lx-2,ly+1,'#ffe9a0',4,5); dot(lx-3,ly+6,'#3a2a1c',6,1); lights.push([lx,ly+3,88,1]); } };
++  const base = b.getImageData(0,0,W,H); if(who[1] && n>4) paint(who[1], n-4); paint(who[0], n, true); lights.push([20,Y0-20,46,.9]);
++  // darkness, in dithered steps
++  const I = b.getImageData(0,0,W,H), P = I.data, BY = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let v = .1; for(const [lx,ly,r,a] of lights){ const d = Math.hypot(x-lx,(y-ly)*1.05)/r; if(d<1) v = Math.max(v, a*(1-d*d)); } const q = Math.min(1,Math.floor(v*7+(BY[(y&3)*4+(x&3)]/16))/7), i = (y*W+x)*4; const warm = Math.max(0,q-.45); P[i] = P[i]*(.12+.88*q)+18*warm+6*(1-q); P[i+1] = P[i+1]*(.11+.89*q)+8*warm+5*(1-q); P[i+2] = P[i+2]*(.2+.78*q)+14*(1-q); } b.putImageData(I,0,0); return cv; }
++
++/* ============ A tree for every habit (a picture to judge the look, not a working feature) ============ */
++// w: weeks kept. It grows a little every kept week, and changes at 4, 12, 26 and 52.
++function keepTree(b, x, base, w, seed, E, col){
++  const { css, mix, glow, leafy, rnd2 } = Scenery, dot = (X,Y,c,W=1,H=1)=>{ b.fillStyle = c; b.fillRect(Math.round(X),Math.round(Y),W,H); }, th = Math.round(7+38*Math.min(1,(w/52))**.62), gold = w>=52;
++  if(w<4){ dot(x,base-th+2,css(mix([120,80,50],[0,0,0],E.dark*.5)),1,th-2); for(const [i,j] of [[-2,0],[-1,-1],[1,-1],[2,0],[0,-2]].slice(0,2+w)) dot(x+i,base-th+3+j,css(E.shade([120,180,84])),2,1); return; }
++  leafy(b, x, base, th, gold ? mix([236,186,78],E.shade([236,190,84]),.35) : E.shade(col), -1, E.dark, seed);
++  if(w>=12) for(let n=0;n<Math.min(26,4+w/2);n++){ const a = rnd2(seed,n)*6.283, r = Math.sqrt(rnd2(n,seed+3))*th*.46, X = x+Math.cos(a)*r*1.05, Y = base-th*.62+Math.sin(a)*r*.62; dot(X,Y,w>=26 ? css(E.shade(gold ? [255,248,210] : [232,72,60])) : css(E.shade([255,198,220])),w>=26?2:1,w>=26?2:1); }
++  if(w>=26){ const X = x-Math.round(th*.36), Y = base-Math.round(th*.34); dot(X,Y-3,css(E.shade([70,50,40])),1,3); if(E.dark>.3) glow(b,X,Y+1,10,[255,190,96],.4); dot(X-1,Y,'#ffe39a',3,3); }
++  if(gold) for(let n=0;n<5;n++) dot(x+(rnd2(n,9)-.5)*th*1.1, base-th*(.3+rnd2(9,n)*.7), '#fffbe0'); }
++function grovePic(list, W=292, H=200, h=17.6, month=5){
++  const cv = document.createElement('canvas'), src = Camp.view('road', W, h, month), b = cv.getContext('2d'); cv.width = W; cv.height = H; b.drawImage(src, 0, 0); for(let y=132,k=0;y<H;y+=34,k++) for(const m of [0,1]){ b.save(); b.translate(m ? W : 0, y); b.scale(m ? -1 : 1, 1); b.drawImage(src, 0, 96+k%2*2, W/2, 34, 0, 0, W/2, 34); b.restore(); } const dark = h>19||h<6 ? .8 : h>17 ? .32 : .05, E = { dark, shade:c=>Scenery.mix(c.map(v=>v*(1-dark*.7)),[30,36,80],dark*.22) };
++  const spots = [[.08,112],[.22,106],[.36,113],[.5,107],[.64,112],[.78,106],[.92,113],[.15,160],[.38,166],[.62,162],[.85,167]]; spots.map((s,i)=>[...s,list[i],i]).filter(s=>s[2]!=null).sort((a,c)=>a[1]-c[1]).forEach(([q,y,w,i])=>{ b.globalAlpha = .3; b.fillStyle = '#0a0814'; b.fillRect(Math.round(W*q)-9,y,20,2); b.globalAlpha = 1; keepTree(b, Math.round(W*q), y, w, 40+i*7, E, [[86,150,74],[112,168,80],[70,132,92],[136,160,70],[96,150,110]][i%5]); }); return cv; }
