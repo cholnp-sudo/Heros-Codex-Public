@@ -17,16 +17,26 @@ function changeSkill(s, fn){ const old = { ability:s.ability, name:s.name }; fn(
 function retireQuest(t){ t.retired = todayKey(); }
 function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k) (t.paused = t.paused || []).push([from, k]); }
 // Notes from before this was kept in full: what they leave out was read from the quest as it is now, so that is written into them once, and nothing changes.
+// Notes that can't be right are left out (a backup may come from anywhere): one bad number would stop the whole app.
 function fillPast(tasks, skills){
-  for(const x of [...tasks, ...skills]) if(x.hist && !(Array.isArray(x.hist) && x.hist.every(h=>isObj(h) && h.until))) delete x.hist;
-  for(const t of tasks){ if(t.paused && !(Array.isArray(t.paused) && t.paused.every(p=>Array.isArray(p) && p[0] < p[1]))) delete t.paused; if(!t.hist) continue;
+  const day = k => typeof k==='string' && /^\d{4}-\d\d-\d\d$/.test(k), num = n => n==null || typeof n==='number' && Math.abs(n) < 1e6, list = L => L==null || Array.isArray(L);
+  const keep = (x, f, ok) => { if(x[f]===undefined) return; x[f] = Array.isArray(x[f]) ? x[f].filter(ok) : []; if(!x[f].length) delete x[f]; };
+  for(const x of [...tasks, ...skills]) keep(x, 'hist', h=>isObj(h) && day(h.until));
+  for(const s of skills) keep(s, 'hist', h=>ABILITY_NAME[h.ability]);
+  for(const t of tasks){ keep(t, 'paused', p=>Array.isArray(p) && day(p[0]) && day(p[1]) && p[0] < p[1]); if(!t.hist) continue;
     const now = pastOf(t); let D = now.days;
-    for(let i=t.hist.length-1;i>=0;i--){ const h = t.hist[i]; if(h.days===undefined) h.days = D; else D = h.days; for(const x in now) if(h[x]===undefined) h[x] = now[x]; } } }
+    for(let i=t.hist.length-1;i>=0;i--){ const h = t.hist[i]; if(h.days===undefined) h.days = D; else D = h.days; for(const x in now) if(h[x]===undefined) h[x] = now[x]; }
+    keep(t, 'hist', h=>num(h.xp) && num(h.target) && num(h.perWeek) && list(h.days) && !(h.skill in {}) && (h.type==='once' || (h.type==='tiers' ? Array.isArray(h.tiers) && h.tiers.every(x=>isObj(x) && num(x.xp) && num(x.amt)) : h.unit > 0))); } }
 
 /* ---- The day of a change ---- */
-function newEdits(){ const k = todayKey(); state.edits = { from: state.tasks.some(t=>t.created===k || (t.hist||[]).some(h=>h.until===k)) ? addDays(k,1) : k }; }   // from: the first day judged this way. Days before it keep the medals they had
+function newEdits(){ const k = todayKey(); state.edits = { from: state.tasks.some(t=>t.created===k || (t.hist||[]).some(h=>h.until===k)) ? addDays(k,1) : k, gaps: [] }; }   // from: the first day judged this way. Days before it keep the medals they had, and so do the days in gaps: an older version was in use then
+const judgedNow = k => k >= state.edits.from && !(state.edits.gaps||[]).some(g=>g && g[0] <= k && k < g[1]);
+// An older version went on with this save. It raises the progress in the floor but leaves its day alone: the progress then holds for this morning, and the days since keep the medals that version gave them.
+function olderWasHere(today){
+  const F = state.levelFloor; if(!F || !F.day || F.day >= today || F.sum===undefined || F.sum===floorSum(F)) return;
+  const gaps = state.edits.gaps||[], from = state.edits.from; newEdits(); gaps.push([addDays(F.day,1), state.edits.from]); state.edits = { from, gaps }; F.day = ''; delete F.ahead; }
 // The days on which a quest was made, changed, retired or brought back.
-function editDays(){ const S = new Set(), from = state.edits.from, add = k => { if(k >= from) S.add(k); };
+function editDays(){ const S = new Set(), add = k => { if(judgedNow(k)) S.add(k); };
   for(const t of state.tasks){ add(t.created); add(t.retired); if(t.paused) for(const p of t.paused) p.forEach(add); if(t.hist) for(const h of t.hist) if(!h.done) add(h.until); }
   for(const s of state.skills) if(s.hist) for(const h of s.hist) if(!h.done) add(h.until); return S; }
 // The quests as they were on day k, as cfg, and which of them were running, as on. Between two changes nothing differs, so compute() works each stretch of days out once (turns: the days on which one begins).
@@ -67,7 +77,10 @@ const shownAt = (t, k) => { const c = cfgAt(t,k); return c===t ? t : { ...c, nam
 // What there was on the morning of day: progress in full days, the companions found through levels, and the most levels in one day. That day and the ones after it add to it, so a level reached one evening is still there the next morning, whatever was un-ticked before it.
 function newFloor(char, uSkill, uAb, dates, ups){
   const by = (L, U) => Object.fromEntries(L.map(id=>[id, U[id]||0])), ids = [...ABILITIES.map(a=>'p_ab_'+a[0]), ...state.skills.map(s=>'p_'+s.id)].flatMap(x=>[5,10,15].map(n=>x+'_'+n));
-  return { day:todayKey(), char, skills:by(state.skills.map(s=>s.id), uSkill), abilities:by(ABILITIES.map(a=>a[0]), uAb), pets:Object.fromEntries(ids.filter(id=>dates[id]).map(id=>[id, dates[id]])), ups }; }
+  const F = { day:todayKey(), char, skills:by(state.skills.map(s=>s.id), uSkill), abilities:by(ABILITIES.map(a=>a[0]), uAb), pets:Object.fromEntries(ids.filter(id=>dates[id]).map(id=>[id, dates[id]])), ups }; return { ...F, sum:floorSum(F) }; }
+// A floor that holds anything but plain numbers is dropped, and the levels are worked out from the log.
+function cleanFloor(s){ const F = s.levelFloor, good = F => isObj(F) && [F.char, F.ups, ...Object.values(F.skills||{}), ...Object.values(F.abilities||{})].every(n=>n==null || typeof n==='number' && n >= 0 && n < 1e6); if(F && !good(F)) s.levelFloor = null; else if(F && F.ahead && !good(F.ahead)) delete F.ahead; }
+const floorSum = F => [F.char, ...Object.values(F.skills||{}), ...Object.values(F.abilities||{})].reduce((a,n)=>a+n, 0);   // tells olderWasHere() whether someone else changed the floor
 // The floor to start from today. After the clock went back, the floor of the later morning is kept in ahead: when the clock jumps forward again, that one holds, so no day counts twice.
 function floorsAt(today){
   const F = state.levelFloor; if(!F) return {}; if(F.day > today) return { ahead:F.ahead || F }; const A = F.ahead;

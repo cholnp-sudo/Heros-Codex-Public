@@ -4,7 +4,7 @@
 const WEEKLY = { most:3, half:.5 };
 // The goal of a quest in the week of day k, as far as it could be done: no more than the days left after days away and days before the quest was made, when at least AWAY.least are left.
 function weekGoal(t, k, c){
-  const ws = weekStart(k), want = perWeek(c || cfgAt(t,k)), off = state.edits.from, gone = [t.retired, ...(t.paused||[]).map(p=>p[0])].some(d=>d > k && d >= off); let left = 0;   // gone: retired after day k, so on day k the whole week still lay ahead
+  const ws = weekStart(k), want = perWeek(c || cfgAt(t,k)), gone = [t.retired, ...(t.paused||[]).map(p=>p[0])].some(d=>d > k && judgedNow(d)); let left = 0;   // gone: retired after day k, so on day k the whole week still lay ahead
   for(let i=0;i<7;i++){ const d = addDays(ws,i); if((isActive(t,d) || gone && d > k) && !quietDay(d)) left++; }
   return left >= AWAY.least ? Math.min(want, left) : want; }
 const weekTimes = (t, k) => { const ws = weekStart(k); let n = 0; for(let d = ws; d <= k; d = addDays(d,1)) if(((state.log[d]||{})[t.id]||0) > 0) n++; return n; };   // from Monday up to and with day k
