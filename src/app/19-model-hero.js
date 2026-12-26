@@ -1,6 +1,6 @@
 /* ============ Your hero in 16-bit ============ */
 // A person made of the same lit shapes as the companions (19-companion-models). HERO.model(look, gear, pose) gives a model name that modelPixels() and sprSVG() can draw.
-// look: what CHOICES offers: skin, hair (style), tint (its colour), eyes, beard, extra (a list), build, outfit, cloth, and helm (false: carried, not worn). gear: the level (0 to 3) of each piece, by its id in GEAR (26-relics). pose: idle, swing, rest or guard. '<' at the end looks left.
+// look: what CHOICES offers: skin, hair (style), tint (its colour), eyes, beard, extra (a list), build, outfit, cloth, and helm (false: carried, not worn). gear: the level (0 to 3) of each piece, by its id in GEAR (26-relics). pose: idle, swing, rest, guard or sit (on a log by the fire: bare head, no shield, the sword behind the log). '<' at the end looks left.
 // Space is 100x100 with the ground near 95, as for the companions. The drawing area is a third bigger all round (HERO.N), so a blade or a cloak can reach out.
 // The head is drawn in whole pixels of that area (0 to 64) and only moves by whole pixels, so its outline and its face are the same in every pose. A new hair style is one function in HAIRS.
 const HERO = (()=>{
@@ -72,10 +72,10 @@ const HERO = (()=>{
     const top = vest ? 's3' : 'a', bw = BW-(dress ? 1.2 : 0), line = (pts, r, m, z) => T(pts, r, r, m, { z });
     E(51.2,45.6,4,12.6+BC,12.4,10,top,{ tag:'top' }); E(51.2,53.6,3.6,11+bw,8.8,9.8,top,{ tag:'top' });
     // Cloth on the lap: from the belt over the thighs, whose tops catch the light, to a hem.
-    // down: how far the cloth falls below the knees. hem: how far below them its edge runs over each leg.
-    function lap(down, hem){ ground = true; const q = stir*.4, D = down;
-      if(D) { F([[38.6-BH,69],[67.6+BH,69],[71+BH+q,D-1],[64+q,D+1.4],[53+q,D-.4],[43+q,D+1.6],[34.4-BH+q,D-.6]],6,'a',{ bev:6, tilt:[0,.12], tag:'skirt' }); line([[35-BH+q,D-1.2],[43+q,D+.8],[53+q,D-1.2],[64+q,D+.6],[70.4+BH+q,D-1.4]],1.2,'q',14); mark('skirt','a2',(x,y)=>abs(x-51.6)<1 || abs(x-55)<1&&y>78); }
-      else F([[42.4-BW,64.4],[60.8+BW,64.4],[66+BH,67],[64,77.4],[53,75.6],[43,78],[37.6-BH,68]],11,'a',{ bev:4, tilt:[0,.1], tag:'skirt' });
+    // D: the height the cloth falls to, 0 when it ends at the knees. hem: how far below them its edge then runs over each leg.
+    function lap(D, hem){ ground = true; const q = stir*.4;
+      if(D) { F([[38.6-BH,69],[67.6+BH,69],[71+BH+q,D-1],[64+q,D+1.4],[53+q,D-.4],[43+q,D+1.6],[34.4-BH+q,D-.6]],6,'a',{ bev:6, tilt:[0,.24], tag:'skirt' }); line([[35-BH+q,D-1.2],[43+q,D+.8],[53+q,D-1.2],[64+q,D+.6],[70.4+BH+q,D-1.4]],1.2,'q',D<90 ? 20 : 14); mark('skirt','a2',(x,y)=>y>77&&(abs(x-48.4-(y-77)*.05)<.9 || abs(x-58.6-(y-77)*.1)<.9)); }
+      F([[42.4-BW,64.4],[60.8+BW,64.4],[66+BH,67],[64,77.4],[53,D ? 77.4 : 75.6],[43,78],[37.6-BH,68]],11,'a',{ bev:4, tilt:[0,-.08] });
       KNEES.forEach(([x,y],i)=>{ T([HIPS[i],[x,y],[x,y+(D ? 3 : .8)]],6*BL,5.9*BL,'a',{ z:9, tag:'lap' }); }); if(hem){ const [[x0,y0],[x1,y1]] = KNEES; line([[x0-5.4*BL,y0+hem-1.6],[x0-1.6,y0+hem],[x0+3,y0+hem-.4],[53,y0+hem-2.8],[x1-3,y1+hem-.4],[x1+1.6,y1+hem],[x1+5.4*BL,y1+hem-1.8]],1.1,'q',16); } ground = false; }
     if(wear==='tunic'){
       if(sit) lap(0, 6); else { F([[42.4-BW,57],[60.4+BW,57],[63.6+BH+foot*.3+w*.3,68.4],[58.6,70.6],[51.4,69],[44.4,70.8],[38.8-BH+w*.3,68.6]],6,'a',{ bev:6, tilt:[0,.1], tag:'skirt' }); line([[39.4-BH+w*.3,68.2],[44.4,70],[51.4,68.2],[58.6,69.8],[63.2+BH+foot*.3+w*.3,67.8]],1.1,'q',10); }
@@ -244,7 +244,7 @@ const HERO = (()=>{
     hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : h[2]>80 ? [26,16,52] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16], hp:[41,76,50], hq:[47,84,70], hk:[26,60,7], ...(c=>({ K:c, K2:[c[0]+8,c[1]*.8,min(90,c[2]*1.7+14)], K3:[c[0]-4,c[1],c[2]*.8] }))(CLOTH[[5,0,3,5,1,6,5,0][L.cloth%CLOTH.length]]) });
   const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length], c2 = CLOTH[(L.cloth+3)%CLOTH.length]; return {
     a2:[a[0],a[1],a[2]*.62], h, a, q:TRIM[L.cloth%TRIM.length], p:TRIM[L.cloth%TRIM.length], s:[42,20,82], s2:[250,10,46], s3:[54,8,76], a3:[a[0]-4,a[1],a[2]*.44], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
-    w1:[34,13,43], w2:[26,16,24], w3:[28,18,17], w4:[34,42,64], w5:[28,40,46], W:[34,46,60], W2:[26,46,38], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
+    w1:[34,13,43], w2:[26,16,24], w3:[28,18,17], w4:[40,38,72], w5:[30,38,52], W:[34,46,60], W2:[26,46,38], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
     v:[248,38,52], V:[238,46,24], z:[246,46,74], u2:[248,40,42], f:[214,34,90], f2:[222,30,76], R:[8,72,40], m:[210,42,70], o:[14,56,50], S:[246,6,42], j:[166,62,44], j2:[160,76,80], J:[86,90,72], O:[34,96,62], k:[250,14,14], w:[48,60,95], ...headMats(L, s, h) }; };
   const names = {}, key = (L, G, pose) => 'hero_'+[L.skin,L.hair,L.tint,L.eyes,L.cloth,L.beard||'none',(L.extra||[]).join('+'),L.build||'medium',L.outfit||'tunic',['bramble','king','yeti','dragon','golem','toad'].map(k=>G[k]|0).join(''),pose].join('_');
   // The name of a model for this look and gear. Each one is made once, from a copy: its later frames must not follow a look that was changed meanwhile.
