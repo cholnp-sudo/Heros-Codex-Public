@@ -6,6 +6,13 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-26: companions as 3D figures
+The last of the seven ideas.
+- **On the page of every companion you have found:** 3D figure opens it on a wooden stand, over the whole screen. It turns slowly until you touch it. A finger turns it, two fingers bring it closer. It is built from the pixels of its picture, so the front is exactly the companion you know, and it has real sides and a back.
+- **On your table**, where the phone can do it: the iPhone's own viewer stands the figure in the room through the camera, about 12 cm tall, with a shadow. The phone asks first. Nothing is sent anywhere, the file is made on the phone.
+- **Only a real iPhone can tell:** whether the viewer opens from the Home Screen (Apple's published code says it should; if not, nothing happens and the page stays), how the figure looks in the light of a room, and how smoothly it turns.
+- **Left out:** your hero as a figure. From the front it works, from the side the hair and the helm stick out far too much. It would need a depth of its own for every hair style and helm.
+
 ## Live since 2026-12-26: your month as a short film
 The sixth of the seven ideas.
 - **On the page of a month in the chronicle**, once eight days have something done. Half a minute, upright: each day passes from morning to night with the camp as it stood then. A music roll has a row for each quest and a hole for each time it was done.
@@ -223,18 +230,16 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **The last of the seven ideas** (the owner put it last, 2026-12-26). A rough version ran in December 2026.
-   - **Companions on your table:** they stand in your room through the iPhone's camera.
-2. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
+1. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
    - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
    - Workouts: others disagree on whether Shortcuts can list them, so try it on the phone. If not, exercise minutes by day, which the watch notes, or the free Actions app (Find Workout).
    - Walk 100,000 steps: the last 14 days instead of 2, and a total over two weeks.
    - Everything else among the quest ideas is quicker to tick.
-3. **An easier setup for Apple Health** (nothing is started).
+2. **An easier setup for Apple Health** (nothing is started).
    - **The description that worked for the owner** (see Steps from Apple Health, above), with a button to copy it, on phones that can build a Shortcut from one. Nobody else has tried it yet, so the four pages stay.
    - **A link to the finished Shortcut.** The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it.
    - **Without Paste:** a small online mailbox that the Shortcut writes to and the app reads (ntfy.sh can do this without an account). Then an automation on another app could keep the steps up to date with no taps at all. But the numbers leave the phone, so only if the owner wants it. Or a real iPhone app (99 dollars a year).
-4. **Boss rematches** (low priority, the owner doesn’t need them yet). Beaten bosses could be fought again for sport. Settle first how that fits with "each boss is beaten once".
+3. **Boss rematches** (low priority, the owner doesn’t need them yet). Beaten bosses could be fought again for sport. Settle first how that fits with "each boss is beaten once".
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
