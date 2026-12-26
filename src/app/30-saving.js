@@ -90,6 +90,7 @@ function migrate(s){
   }
   s.v = SCHEMA;
   if(!s.balance) rebalance(s);
+  fillPast(s.tasks, s.skills);
   return s;
 }
 function ensurePetSince(s){ if(s && s.profile && !s.profile.petSince) s.profile.petSince = todayKey(); if(s && s.profile && !s.travelLog) s.travelLog = [{ pet: s.profile.pet || '', from: todayKey() }]; return s; }
@@ -100,7 +101,7 @@ const LOYALTY = [[10,'Pal'],[20,'Friend'],[30,'Bonded']];   // total points for 
 const MEDAL_POINTS = { bronze:1, silver:2, gold:3 };
 // A save that can't be read is never thrown away: it is set aside, and the last good copy (kept once a day) is used instead.
 const GOOD_KEY = STORE_KEY + '-lastgood', DAMAGED_KEY = STORE_KEY + '-damaged';
-let loadIssue = null;   // { restored: day of the copy that was used, or '' if there was none }
+let loadIssue = null;   // { restored: day of the copy that was used, or '' if there was none. missing: there was no save at all, only the copy }
 const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
 // Drops broken entries, so one bad piece can't stop the whole app from opening.
 function readSave(raw, fromBackup){
@@ -123,8 +124,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['hero',newHero],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['hero',newHero],['edits',newEdits],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -151,9 +152,13 @@ function tryOpen(s){
 function openSave(){
   let raw = null, good = null, s = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
   const fresh = ()=>{ const ok = tryOpen(DEMO ? demoState() : defaultState()); if(ok) save(); return ok; };
+  try{ good = JSON.parse(localStorage.getItem(GOOD_KEY) || 'null'); }catch(e){}
+  if(!raw && !DEMO && good && good.raw){   // the save is gone but its copy is still here: that is not a new player
+    try{ if(tryOpen(readSave(good.raw))){ loadIssue = { restored: good.day, missing: true }; save(); return true; } }catch(e){}
+    try{ localStorage.setItem(DAMAGED_KEY, good.raw); }catch(e){}
+    loadIssue = { restored: '' }; }
   if(!raw){ firstRun = !DEMO; return fresh(); }
   lastRaw = raw;
-  try{ good = JSON.parse(localStorage.getItem(GOOD_KEY) || 'null'); }catch(e){}
   try{ s = readSave(raw); }catch(e){}
   if(s && tryOpen(s)){
     if(!good || good.day !== todayKey()) try{ localStorage.setItem(GOOD_KEY, JSON.stringify({ day: todayKey(), raw })); }catch(e){}
