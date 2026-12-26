@@ -114,7 +114,7 @@ function readSave(raw, fromBackup){
   return ensurePetSince(migrate(s));
 }
 // A backup may come from someone else. Only names, notes and descriptions may hold any character: the app makes those safe when it shows them.
-const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => x.replace(/[<>"'`&]/g, '');
+const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => (x = x.replace(/[<>"'`&]/g, ''))==='__proto__' ? '' : x;   // that name would reach into every list of the app
 function cleanBackup(x, free){
   if(typeof x==='string') return free ? x : stripped(x);
   if(Array.isArray(x)) return x.map(v=>cleanBackup(v, free));
