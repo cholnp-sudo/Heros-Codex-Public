@@ -21,16 +21,16 @@ const HERO = (()=>{
 
   // The strike, one line for each of its twelve pictures: hand x and y, angle of the blade (0 right, -90 up), lean, how far the body sinks, the elbow (1 out, -1 down, between: it points at you), the front foot (how far forward, how high), the shield (x, y).
   const SWING = [
-    [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  -1,0],  [21.6,40,-124, -5,1.4, -.7, 0,0, -2,-2],  [25,28.6,-134, -7,.4, -1, 0,0, -3,-4],
-    [28.6,21.6,-142, -8,-1, -1, 2,2.2, -3.6,-5],  [62,34,-50, 4,1.6, 1, 7,.6, -1,-1],  [66,46.6,24, 9,4, 1, 8,0, 1,3],  [62,57,38, 10,4.8, 1, 8,0, 1,4],
-    [57.6,61,44, 9,4.2, 1, 8,0, 1,4],  [52,61,34, 6,2.6, 1, 7,0, 1,2],  [41,60,-34, 2.6,1.2, 1, 3,1.4, 0,1],  [30.6,58.6,-88, .4,.4, 1, 0,0, 0,0] ];
+    [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  1,-4],  [21.6,40,-124, -5,1.4, -.7, 0,0, 2,-9],  [25,28.6,-134, -7,.4, -1, 0,0, 2,-12],
+    [28.6,21.6,-142, -8,-1, -1, 2.4,2.4, 2,-13],  [64,38,-46, 5,1.8, .5, 9,.8, 1,-3],  [69,45,22, 9,4, .3, 10,0, -2,3],  [66,56,38, 10,4.8, .5, 10,0, -3,4],
+    [60,61,46, 9,4.4, .8, 10,0, -3,4],  [54,61.6,36, 6.4,3, 1, 9,0, -2,3],  [42,60.6,-30, 2.8,1.4, 1, 4,1.6, 0,1],  [27.4,60,-94, .4,.4, 1, 0,0, 0,0] ];
   // How a build differs from the medium one: the chest, the waist and the hips (in units of the space, a pixel is about two), and how thick the arms and legs are.
   const BUILDS = { slim:{ c:-2.2, w:-2.2, h:-1.6, a:.85, l:.86 }, medium:{ c:0, w:0, h:0, a:1, l:1 }, broad:{ c:2.6, w:2.2, h:1.6, a:1.2, l:1.16 } };
 
   function draw(f, look, G, pose, left){
     const L = { ...look, beard:look.beard==='full' || look.beard==='short', specs:(look.extra||[]).includes('specs') };
     const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', size = BUILDS[look.build]||BUILDS.medium, wear = CHOICES.outfit.some(o=>o[0]===look.outfit) ? look.outfit : 'tunic', reach = G.bramble ? 46 : 36;   // reach: how long the blade is
-    const K = swing ? SWING[Math.round(f*12)%12] : pose==='rest' ? [26.4,94.4-reach,90,0,0,G.bramble ? -.62 : 1,0,0,0,0] : [26.6-size.c*.8,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
+    const K = swing ? SWING[Math.round(f*12)%12] : pose==='rest' ? [26.4,95.8-reach,90,0,0,G.bramble ? -.62 : 1,0,0,0,0] : [26.6-size.c*.8,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
     const dx = y => lean*max(0,86-y)/56, X = (x,y) => { x += dx(y); return left ? 100-x : x; }, dy = y => y<70 ? b : y<82 ? b*(82-y)/12 : 0;   // the upper body breathes and leans, the feet stay
     const E = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(X(x,y),y+dy(y),z,rx,ry,rz,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
     const T = (pts,r0,r1,m,o={}) => { P.push(t0(pts.map(([x,y])=>[X(x,y),y+dy(y)]),r0,r1,m,o)); };
@@ -48,6 +48,7 @@ const HERO = (()=>{
     /* ---- Legs and feet ---- */
     const { c:BC, w:BW, h:BH, a:BA, l:BL } = size, robe = wear==='robe', dress = wear==='dress', vest = wear==='vest', sway2 = sin(f*TAU-.9)*.9-wind*.55;
     for(const [x,fx,up,z] of [[45.4-BH*.5,42.8-BH*.8,0,0],[56.8+BH*.5,59.6+BH*.8+foot,lift,2]]){ if(!robe) T([[x,66],[(x+fx)/2+.6+b*.6,77-up*.5],[fx,88-up]],5.7*BL,4.4*BL,'t',{ z });
+      if(robe){ E(fx+2.8,92.8-up,z+1,7.2*BL,3.6,5,bo ? 'n' : 'd'); if(bo) E(fx+7.8*BL,92.6-up,z+6,4,3.6,5,trim(bo)); continue; }
       if(bo){ T([[fx,81-up],[fx,90.6-up]],5.4*BL,5.6*BL,'n',{ z:z+4 }); E(fx+3,92.2-up,z+7,7.8*BL,4,8,'n'); E(fx+7.8*BL,92.6-up,z+10,4,3.6,6,trim(bo)); T([[fx-5*BL,79.6-up],[fx+.2,80.8-up],[fx+5.6*BL,79.6-up]],1.8,1.8,'u',{ z:z+8 }); if(bo>1) T([[fx-5.2*BL,83.4-up],[fx+.2,84.6-up],[fx+5.8*BL,83.4-up]],1,1,'y',{ z:z+10 }); }
       else { T([[fx,83-up],[fx,91-up]],4.8*BL,5.2*BL,'d',{ z:z+3 }); T([[fx-4.6*BL,82.2-up],[fx,83.2-up],[fx+4.8*BL,82.2-up]],1.5,1.5,'d2',{ z:z+7 }); E(fx+2.8,92.8-up,z+6,7*BL,3.4,7,'d'); } }
 
@@ -82,27 +83,31 @@ const HERO = (()=>{
     // Each outfit has its own sleeve: short with linen under it, rolled up, wide to the wrist, or a puffed shoulder and a bare arm.
     const arm = (s, e, h, z) => { const mid = (p,q,t) => [lerp(p[0],q[0],t),lerp(p[1],q[1],t)], cross = (p,q,t,r,k,m,Z) => { const n = hypot(q[0]-p[0],q[1]-p[1])||1, u = [-(q[1]-p[1])/n*r,(q[0]-p[0])/n*r], c = mid(p,q,t); T([[c[0]+u[0],c[1]+u[1]],[c[0]-u[0],c[1]-u[1]]],k,k,m,{ z:Z }); };
       if(robe){ const end = ga ? .3 : .62; T([e,mid(e,h,.5),h],3*BA,2.8*BA,'l',{ z }); E(s[0],s[1],z+3,5.4*BA,5,5.4,'a'); T([s,e,mid(e,h,end)],4.9*BA,6.2*BA,'a',{ z:z+1 }); cross(e,h,end,5.4*BA,1.3,'q',z+6); }
-      else { T([s,mid(s,e,.5),e],(dress ? 3.7 : 4.4)*BA,(dress ? 3.4 : 3.9)*BA,dress ? 'l' : 's',{ z }); T([e,mid(e,h,.5),h],3.2*BA,2.8*BA,'l',{ z:z+1 });
+      else { T([s,mid(s,e,.5),e],(vest ? 4.5 : 3.7)*BA,(vest ? 4 : 3.4)*BA,vest ? 's' : 'l',{ z }); T([e,mid(e,h,.5),h],3.2*BA,2.8*BA,'l',{ z:z+1 });
         if(vest){ E(s[0],s[1],z+3,5.2*BA,5,5.4,'s'); cross(e,h,.1,3*BA,2,'s',z+4); }
         else if(dress){ E(s[0],s[1]+.6,z+3,6*BA,5.6,6,'a'); cross(s,e,.5,3.4*BA,1.1,'q',z+5); }
-        else { E(s[0],s[1],z+3,5.4*BA,5,5.4,'a'); T([s,mid(s,e,.62)],4.9*BA,4.6*BA,'a',{ z:z+1.4 }); cross(e,h,.04,2.8*BA,1.7,'s',z+3); } }
+        else { E(s[0],s[1],z+3,5.4*BA,5,5.4,'a'); T([s,mid(s,e,.8)],4.9*BA,4.4*BA,'a',{ z:z+1.4 }); cross(s,e,.84,3.6*BA,1,'a3',z+5); } }
       if(ga){ T([mid(e,h,.2),h],4.4*BA,4.2*BA,'R',{ z:z+3 }); cross(e,h,.12,4.2*BA,1.8,trim(ga),z+7); if(ga>2) cross(e,h,.6,3.4*BA,1,'O',z+7); }
       else if(!robe) cross(e,h,.66,2.4*BA,1,'d',z+4);
       E(h[0],h[1],z+7,4*(.5+BA/2),3.8*(.5+BA/2),4,ga ? 'm' : 'l'); };
 
+    // A dark line on the clothes along an arm that lies over them, or the two would melt into each other.
+    const away = (x, y, a, c) => { const vx = c[0]-a[0], vy = c[1]-a[1], t = max(0,min(1,((x-a[0])*vx+(y-a[1])*vy)/(vx*vx+vy*vy||1))); return hypot(x-a[0]-vx*t,y-a[1]-vy*t); };
+    const edge = (s, e, h) => { const a = [lerp(s[0],e[0],.45),lerp(s[1],e[1],.45)], r0 = 4.6*BA+1.7, r1 = (robe ? 6 : ga ? 4.4 : 3)*BA+1.7; for(const on of ['top','skirt','vest','robe']) mark(on, vest&&on==='top' ? 's2' : 'a3', (x,y)=>away(x,y,a,e)<r0 || away(x,y,e,h)<r1); };
+
     /* ---- The arm with the shield ---- */
     const S1 = [62.8+BC+min(0,lean)*.2,39.4], hip = !sh && !swing && pose!=='guard', sx = hip ? 64.6+BC*.8 : 72+BC*.8+shx, sy = hip ? 57.6 : 59+shy;
-    arm(S1, bendAt(S1,[sx,sy],11.8,-1), [sx,sy], 3);
+    const e1 = bendAt(S1,[sx,sy],11.8,-1); arm(S1, e1, [sx,sy], 3); if(!sh) edge(S1, e1, [sx,sy]);
     if(sh){ const cx = sx+4, cy = sy+1, S = (k,o=0) => [[0,-17],[7,-15],[12.4,-14.6],[12.6,-3],[9.4,8],[4,15],[0,17.6],[-4,15],[-9.4,8],[-12.6,-3],[-12.4,-14.6],[-7,-15]].map(([x,y])=>[cx+x*k+o,cy+y*k]);
       const bar = sh>1 ? 'y' : 'o'; F(S(1),18,'o',{ bev:3, tilt:[-.06,-.05] }); F(S(.76),20.5,sh>2 ? 'j' : 'S',{ bev:2, tilt:[-.02,-.04], tag:'stone' }); T([[cx,cy-12.6],[cx,cy+13]],1.4,1.4,bar,{ z:21.4 }); T([[cx-9.6,cy-2.4],[cx+9.6,cy-2.4]],1.4,1.4,bar,{ z:21.4 }); E(cx,cy-2.4,22,5,5,3.6,sh>1 ? 'y' : 'i'); E(cx,cy-2.4,25,2.7,2.7,2,sh>1 ? 'j2' : 'S'); if(sh>1) E(cx,cy-16.4,24,2.4,2.8,2,'y');
       if(sh===2) mark('stone','j',(x,y)=>[[-5,-8.6],[5.4,-8.6],[-4.6,4.4],[5,4.4]].some(([a,c])=>abs(x-cx-a)<1.05&&abs(y-cy-c)<2.1)); if(sh>2) mark('stone','j2',(x,y)=>[[-5,-8.6],[5.4,-8.6],[-4.6,4.4],[5,4.4]].some(([a,c])=>abs(x-cx-a)<1.05&&abs(y-cy-c)<3.1)); }
 
     /* ---- The arm with the sword ---- */
-    const S0 = [39.8-BC+max(0,lean)*.8,39.4], front = swing && f>.36, zz = front ? 30 : 12; arm(S0, bendAt(S0,[hx,hy],12.6,elbow), [hx,hy], zz);
+    const S0 = [39.8-BC+max(0,lean)*.8,39.4], front = swing && f>.36, zz = front ? 30 : 12, e2 = bendAt(S0,[hx,hy],12.6,elbow); arm(S0, e2, [hx,hy], zz); edge(S0, e2, [hx,hy]);
     blade(hx,hy,ang,sw);
     function blade(x,y,a,l){
       const C = cos(rad(a)), D = sin(rad(a)), at = (u,v) => { const Y = y+u*D+v*C; return [x+u*C-v*D+dx(y)-dx(Y), Y]; }, z = front ? 31 : 14, n = reach;   // it leans with the hand, not with the body
-      const B = (pts,z,m,o={}) => F(pts.map(([u,v])=>at(u,v)),z,m,o), up = cos(rad(a-90)), hi = s => ({ bev:1.3, tilt:s*(left?-up:up)<0 ? [-.26,-.24] : [.24,.2] });
+      const B = (pts,z,m,o={}) => F(pts.map(([u,v])=>at(u,v)),z,m,o), up = cos(rad(a-90)), hi = s => ({ bev:1.3, tilt:s*(left?-up:up)>0 ? [-.26,-.24] : [.24,.2] });
       if(!l){ B([[4,-3.1],[n-6,-3.1],[n,0],[4,0]],z,'W',hi(-1)); B([[4,3.1],[n-6,3.1],[n,0],[4,0]],z,'W',hi(1)); T([at(5,-7),at(5,7)],2,2,'W2',{ z:z+3 }); for(const v of [-7,7]) E(...at(5,v),z+4,2.2,2.2,2,'W2'); }
       else { for(const [u,s] of l>2 ? [] : [[14,-1],[24,1]]) B([[u-2.6,s*2.6],[u+1.4,s*6.6],[u+3,s*2.6]],z-1,'g',{ bev:1 });
         B([[3,-3.4],[n-9,-3.2],[n,0],[3,0]],z,'g',{ ...hi(-1), tag:'edge' }); B([[3,3.4],[n-9,3.2],[n,0],[3,0]],z,'g',{ ...hi(1), tag:'edge' }); T([at(6,0),at(n-8,0)],.9,.7,l>2 ? 'G' : l>1 ? 'y' : 'c',{ z:z+1.4 });
@@ -163,7 +168,7 @@ const HERO = (()=>{
       hE(.4,-6,35,1.9,2.2,.8,'y'); hE(.4,-6,37,1.2,1.5,.8,l>1 ? 'r' : 'P2'); if(l>1) for(const x of [-4.6,5.4]) hE(x,-5.4,36,.95,.95,.8,'b');
     }
     /* ---- The collar of the cloak ---- */
-    if(cl){ for(const [x,y,r,z] of [[36,40.4,4.2,18],[40,37.4,4.6,17],[45.6,38.6,4.4,19],[51.4,41.2,4.2,20],[57.4,40.4,4.2,20],[62.4,38,4.4,18],[66.2,40,4,14]]) E(x,y,z,r,r*.92,r,'f',{ tag:'fur' }); mark('fur','f2',(x,y)=>((x*1.7+y+200)%5)<1.2&&((y*1.3+x*.3)%4)<2); E(54,44,24,2.6,2.8,2,cl>1 ? 'b' : 'P2'); }
+    if(cl){ for(const [x,y,r,z] of [[36-BC,40.4,4.2,18],[40-BC*.5,37.4,4.6,17],[45.6,38.6,4.4,19],[51.4,41.2,4.2,20],[57.4,40.4,4.2,20],[62.4+BC*.5,38,4.4,18],[66.2+BC,40,4,14]]) E(x,y,z,r,r*.92,r,'f',{ tag:'fur' }); mark('fur','f2',(x,y)=>((x*1.7+y+200)%5)<1.2&&((y*1.3+x*.3)%4)<2); E(54,44,24,2.6,2.8,2,cl>1 ? 'b' : 'P2'); }
     /* ---- Lights of a masterwork ---- */
     if(ga>2) for(let i=0;i<3;i++){ const q = (f+i/3)%1; E(hx-4+i*4+sin(i*3+q*5),hy-3-q*13,30,1.2*(1-q)+.5,1.2*(1-q)+.6,1,'O'); }
     if(bo>2) for(const [x,y,t] of [[33,88,.1],[72,90,.55],[51,93,.8]]){ const q = (f+t)%1; if(q<.7) E(x+sin(q*6)*2,y-q*7,26,1.4,1.4,1.2,'J'); }
@@ -184,7 +189,7 @@ const HERO = (()=>{
   const SHY = .3, headMats = (L, s, h) => ({ l:[...s,SHY], ls:[s[0]-3,s[1]*1.02,s[2]*.85,SHY], l2:[s[0]+1,s[1]*.95,s[2]*.76,SHY], n1:[s[0],s[1]*.95,s[2]*.82,SHY], B:[s[0]-8,min(78,s[1]+10),s[2]*.96,SHY], h2:[s[0]-4,s[1]*.7,s[2]*.72,SHY], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
     hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16] });
   const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length]; return {
-    a2:[a[0],a[1],a[2]*.62], h, a, q:TRIM[L.cloth%TRIM.length], p:TRIM[L.cloth%TRIM.length], s:[42,20,82], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
+    a2:[a[0],a[1],a[2]*.62], h, a, q:TRIM[L.cloth%TRIM.length], p:TRIM[L.cloth%TRIM.length], s:[42,20,82], s2:[34,26,54], a3:[a[0]-4,a[1],a[2]*.44], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
     W:[34,46,60], W2:[26,46,38], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
     v:[248,38,52], V:[238,46,24], z:[246,46,74], u2:[248,40,42], f:[214,34,90], f2:[222,30,76], R:[8,72,40], m:[210,42,70], o:[14,56,50], S:[246,6,42], j:[166,62,44], j2:[160,76,80], J:[86,90,72], O:[34,96,62], k:[250,14,14], w:[48,60,95], ...headMats(L, s, h) }; };
   const names = {}, key = (L, G, pose) => 'hero_'+[L.skin,L.hair,L.tint,L.eyes,L.cloth,L.beard||'none',(L.extra||[]).join('+'),L.build||'medium',L.outfit||'tunic',['bramble','king','yeti','dragon','golem','toad'].map(k=>G[k]|0).join(''),pose].join('_');
