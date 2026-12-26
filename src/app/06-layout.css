@@ -143,6 +143,8 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .decobtn{position:absolute;right:0;bottom:0;width:48px;height:48px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 6px 7px 0;color:var(--gold)}
 .decobtn span{display:grid;place-items:center;width:30px;height:30px;background:rgba(11,10,9,.72);border:1px solid rgba(217,173,85,.5)}
 .decobtn:active span{transform:translateY(2px)}
+/* in the camp it hangs in the sky, below the trips: the ground belongs to egg, chests and decorations */
+.campwrap .decobtn{top:54px;bottom:auto;width:44px;height:44px;align-items:center;padding-bottom:0}
 .places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .places button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:8px 4px;border:1px solid var(--line-hi);background:var(--inset);font-size:13px;font-weight:700;line-height:1.2;text-align:center}
 .places .pxi{width:21.333px;height:21.333px;color:var(--gold)}

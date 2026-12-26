@@ -8,14 +8,14 @@ const TRIPS = [
 const MAX_TRAIL_EGGS = 5, tripIds = TRIPS.map(t=>t.id), tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
 // Decorations. at: how far across the camp (0 to 1), and the ground line. Each is drawn by its id in 55-items.
 const FINDS = [
-  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.42,129], front:1 },
-  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.545,102] },
+  { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.385,129], front:1 },
+  { id:'birdhouse', name:'Birdhouse', trip:'woods', at:[.5,102] },
   { id:'garland', name:'Leaf garland', trip:'woods', at:[.32,86] },
-  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.7,114], front:1 },
-  { id:'statue', name:'Fox statue', trip:'ruins', at:[.665,101] },
+  { id:'lantern', name:'Stone lantern', trip:'ruins', at:[.71,114], front:1 },
+  { id:'statue', name:'Fox statue', trip:'ruins', at:[.725,101] },
   { id:'banner', name:'Forgotten banner', trip:'ruins', at:[.32,89] },
-  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.68,128], front:1 },
-  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.82,127], front:1 },
+  { id:'crystal', name:'Peak crystal', trip:'peaks', at:[.135,130], front:1 },
+  { id:'cairn', name:'Summit cairn', trip:'peaks', at:[.94,117], front:1 },
   { id:'kite', name:'Wind kite', trip:'peaks', at:[.2,36] },
   ...MORE_FINDS,   // from the trail, the seasons and the moving ones: 24-finds-more
 ];
