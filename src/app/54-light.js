@@ -34,5 +34,5 @@ const Light = (()=>{
   // A pool of light on the ground, dithered, painted once for each size and colour.
   const pools = {}; function pool(g, x, y, r, c, a, flat=.36){ r = Math.max(8, Math.round(r/6)*6); const key = r+'|'+c+'|'+flat, h = Math.ceil(r*flat); let P = pools[key]; if(!P){ P = pools[key] = document.createElement('canvas'); P.width = r*2+4; P.height = h*2+4; const q = P.getContext('2d'); for(let j=-h;j<=h;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i/r,j/h))*5+DITH[(j&3)*4+(i&3)]*.7+.35); if(n>0){ q.fillStyle = `rgba(${c.join()},${n*.16})`; q.fillRect(i+r,j+h,1,1); } } }
     x = Math.round((x-r)/4)*4; y = Math.round((y-h)/4)*4; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0,Math.min(1,a)); g.drawImage(P, x, y); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  return { DITH, GAIN, body, paint, round, pool, rgb };
+  return { DITH, GAIN, body, paint, round, rounded, pool, rgb };
 })();

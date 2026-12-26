@@ -14,7 +14,7 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
       { id:'stormlamp', pick:'Up to the pass', name:'Storm lamp', at:[.025,104], pages:[
         ['Into the Wind','yeti','The wind takes your matches, then your hat. Halfway up, something huge and white is sitting beside a dead lamp. It has been trying to light it with two stones and has got very good at being patient. You show it how. It carries the ladder the rest of the way.'],
         ['The Light on the Pass','wisp','On the last night you light the last lamp, right at the top. Far below, a line of travelers stops, turns, and starts walking toward it. The wisp settles into the glass and stays there. It leaves you a lamp of your own, the kind no storm can put out.'] ] },
-      { id:'paperlights', pick:'Down to the village', name:'Paper lanterns', at:[.77,128], pages:[
+      { id:'paperlights', pick:'Down to the village', name:'Paper lanterns', at:[.85,117], pages:[
         ['Closed Doors','sheep','The first night, one curtain moves. The second night, somebody has left a jar of oil on a step. By the end of the week an old sheep is knitting under the lamp by the well, because, she says, the light is better out here. She has an excellent lamp at home.'],
         ['Every Window','gnome','You light the last lamp and turn around, and there is a candle in every window behind you. Somebody has brought a table out. Somebody has brought a drum. The children have made paper lanterns, far too many, so you take a string of them home. The wisp is in the red one.'] ] } ] },
   { id:'giant', name:'The Sleeping Giant', art:'rockgolem', tint:'104,186,112', blurb:'The river has stopped. Something very large is lying in it.',
@@ -25,7 +25,7 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
       ['One Eye Open','rockgolem','The giant opens one eye. It is the color of deep water. It has been so tired, for so long, that it has forgotten how to get up. You could stay and help it stand. Or you could let it sleep, and dig the river a new way around.'] ],
     ask:'What do you do?',
     ends:[
-      { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.6,99], pages:[
+      { id:'boulder', pick:'Help the giant stand', name:'Giant’s pebble', at:[.56,98], pages:[
         ['Practice','hikerbear','On the first day it lifts a hand. On the second, only a finger. “That’s worse,” it rumbles. “That’s Tuesday,” says a bear with a walking stick, who has come to watch. By the end of the week the giant is sitting up, with a view it hasn’t had in a hundred years.'],
         ['The Long View','titan','It stands. Birds pour out of its hair. The river comes roaring down behind it, and the frog is so happy that he forgets to complain. Before it walks off, the giant bends down and gives you a pebble from its pocket. It takes you, the bear and a cart to get it home.'] ] },
       { id:'waterwheel', pick:'Dig a new way around', name:'Little waterwheel', at:[.15,107], pages:[
@@ -39,7 +39,7 @@ const TALES = [   // the keepsakes, one for each ending, are drawn by id in 55-i
       ['The Middle','owl','Halfway through, the book gets heavy. An owl lands on the tent and asks the question you’ve been avoiding. “Who is it for?” You could keep it, a book only you will ever read. Or you could read it aloud by the fire, soup stains and all.'] ],
     ask:'Who is the book for?',
     ends:[
-      { id:'openbook', pick:'It’s for me', name:'The open book', at:[.745,128], pages:[
+      { id:'openbook', pick:'It’s for me', name:'The open book', at:[.815,117], pages:[
         ['Small Print','owl','Without an audience the lines get shorter, and truer. Some days there are three words. You find a page from two weeks ago and hardly recognize who wrote it. “That one complains a lot,” says the owl. “But they kept writing,” you say. The owl has no answer to that. It is a rare day.'],
         ['The Last Page','bookmouse','You turn the last page, and there is another one behind it. You turn that, and there’s another. The mouse is trying hard not to look pleased. “Yes, well,” he says. “It’s that sort of book.” He sets it on a stump by your tent, open, where you’ll walk past it every morning.'] ] },
       { id:'paperbirds', pick:'I’ll read it aloud', name:'Paper birds', at:[.42,34], pages:[
