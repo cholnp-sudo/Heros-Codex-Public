@@ -26,7 +26,7 @@ function fillPast(tasks, skills){
   for(const t of tasks){ keep(t, 'paused', p=>Array.isArray(p) && day(p[0]) && day(p[1]) && p[0] < p[1]); if(!t.hist) continue;
     const now = pastOf(t); let D = now.days;
     for(let i=t.hist.length-1;i>=0;i--){ const h = t.hist[i]; if(h.days===undefined) h.days = D; else D = h.days; for(const x in now) if(h[x]===undefined) h[x] = now[x]; }
-    keep(t, 'hist', h=>num(h.xp) && num(h.target) && num(h.perWeek) && list(h.days) && !(h.skill in {}) && (h.type==='once' || (h.type==='tiers' ? Array.isArray(h.tiers) && h.tiers.every(x=>isObj(x) && num(x.xp) && num(x.amt)) : h.unit > 0))); } }
+    keep(t, 'hist', h=>num(h.xp) && num(h.target) && num(h.perWeek) && list(h.days) && h.skill!=='' && !(h.skill in {}) && (h.type==='once' || (h.type==='tiers' ? Array.isArray(h.tiers) && h.tiers.every(x=>isObj(x) && num(x.xp) && num(x.amt)) : h.unit > 0))); } }
 
 /* ---- The day of a change ---- */
 function newEdits(){ const k = todayKey(); state.edits = { from: state.tasks.some(t=>t.created===k || (t.hist||[]).some(h=>h.until===k)) ? addDays(k,1) : k, gaps: [] }; }   // from: the first day judged this way. Days before it keep the medals they had, and so do the days in gaps: an older version was in use then
