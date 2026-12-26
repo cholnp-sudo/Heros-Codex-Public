@@ -30,7 +30,7 @@ const HERO = (()=>{
   function draw(f, look, G, pose, left){
     const L = { ...look, beard:look.beard==='full' || look.beard==='short', specs:(look.extra||[]).includes('specs') };
     const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', size = BUILDS[look.build]||BUILDS.medium, wear = CHOICES.outfit.some(o=>o[0]===look.outfit) ? look.outfit : 'tunic', reach = G.bramble ? 46 : 36;   // reach: how long the blade is
-    const K = swing ? SWING[Math.round(f*12)%12] : pose==='rest' ? [26.4,(G.bramble>2 ? 92.8 : 95.8)-reach,90,0,0,G.bramble ? -.62 : 1,0,0,0,0] : [26.6-size.c*.8,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
+    const K = swing ? SWING[Math.round(f*12)%12] : pose==='rest' ? [26.4,G.bramble ? (G.bramble>2 ? 92.8 : 95.8)-reach : 51.6,90,0,0,-.62,0,0,0,0] : [26.6-size.c*.8,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
     const dx = y => lean*max(0,86-y)/56, X = (x,y) => { x += dx(y); return left ? 100-x : x; }, dy = y => y<70 ? b : y<82 ? b*(82-y)/12 : 0;   // the upper body breathes and leans, the feet stay
     const E = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(X(x,y),y+dy(y),z,rx,ry,rz,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
     const T = (pts,r0,r1,m,o={}) => { P.push(t0(pts.map(([x,y])=>[X(x,y),y+dy(y)]),r0,r1,m,o)); };
@@ -97,14 +97,14 @@ const HERO = (()=>{
 
     /* ---- The arm with the shield ---- */
     const S1 = [62.8+BC+min(0,lean)*.2,39.4], hip = !sh && !swing && pose!=='guard', sx = hip ? 64.6+BC*.8 : 72+BC*.8+shx, sy = hip ? 57.6 : 59+shy;
-    const e1 = bendAt(S1,[sx,sy],11.8,-1); arm(S1, e1, [sx,sy], 3); if(!sh) edge(S1, e1, [sx,sy]);
+    const e1 = bendAt(S1,[sx,sy],11.8,hip ? -1 : max(-1,min(.7,(53-sy)/6))); arm(S1, e1, [sx,sy], 3); if(!sh) edge(S1, e1, [sx,sy]);
     if(sh){ const cx = sx+4, cy = sy+1, S = (k,o=0) => [[0,-17],[7,-15],[12.4,-14.6],[12.6,-3],[9.4,8],[4,15],[0,17.6],[-4,15],[-9.4,8],[-12.6,-3],[-12.4,-14.6],[-7,-15]].map(([x,y])=>[cx+x*k+o,cy+y*k]);
       const bar = sh>1 ? 'y' : 'o'; F(S(1),18,'o',{ bev:3, tilt:[-.06,-.05] }); F(S(.76),20.5,sh>2 ? 'j' : 'S',{ bev:2, tilt:[-.02,-.04], tag:'stone' }); T([[cx,cy-12.6],[cx,cy+13]],1.4,1.4,bar,{ z:21.4 }); T([[cx-9.6,cy-2.4],[cx+9.6,cy-2.4]],1.4,1.4,bar,{ z:21.4 }); E(cx,cy-2.4,22,5,5,3.6,sh>1 ? 'y' : 'i'); E(cx,cy-2.4,25,2.7,2.7,2,sh>1 ? 'j2' : 'S'); if(sh>1) E(cx,cy-16.4,24,2.4,2.8,2,'y');
       if(sh===2) mark('stone','j',(x,y)=>[[-5,-8.6],[5.4,-8.6],[-4.6,4.4],[5,4.4]].some(([a,c])=>abs(x-cx-a)<1.05&&abs(y-cy-c)<2.1)); if(sh>2) mark('stone','j2',(x,y)=>[[-5,-8.6],[5.4,-8.6],[-4.6,4.4],[5,4.4]].some(([a,c])=>abs(x-cx-a)<1.05&&abs(y-cy-c)<3.1)); }
 
     /* ---- The arm with the sword ---- */
     const S0 = [39.8-BC+max(0,lean)*.8,39.4], front = swing && f>.36, zz = front ? 30 : 12, e2 = bendAt(S0,[hx,hy],12.6,elbow); arm(S0, e2, [hx,hy], zz); edge(S0, e2, [hx,hy]);
-    blade(hx,hy,ang,sw);
+    blade(hx,pose==='rest'&&!sw ? 95.8-reach : hy,ang,sw);   // at rest the hand lies on the pommel of the short wooden sword
     function blade(x,y,a,l){
       const C = cos(rad(a)), D = sin(rad(a)), at = (u,v) => { const Y = y+u*D+v*C; return [x+u*C-v*D+dx(y)-dx(Y), Y]; }, z = front ? 31 : 14, n = reach;   // it leans with the hand, not with the body
       const B = (pts,z,m,o={}) => F(pts.map(([u,v])=>at(u,v)),z,m,o), up = cos(rad(a-90)), hi = s => ({ bev:1.3, tilt:s*(left?-up:up)>0 ? [-.26,-.24] : [.24,.2] });
