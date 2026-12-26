@@ -41,7 +41,7 @@ function SAMPLE_TASKS(){
 }
 function demoState(){
   const s = defaultState(); const t = todayKey();
-  s.profile.name = 'Sample Hero'; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
+  s.profile.name = 'Sample Hero'; s.hero = { skin:1, hair:'short', tint:2, eyes:1, beard:'none', extra:[], build:'medium', outfit:'tunic', cloth:1, helm:true, set:addDays(t,-20), off:'' }; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const days = 26; s.created = addDays(t, -days); s.profile.petSince = addDays(t,-12); s.travelLog = [{ pet:'p_cat', from:addDays(t,-22) }];
   for(let i=days; i>=1; i--){
@@ -90,6 +90,7 @@ function migrate(s){
   }
   s.v = SCHEMA;
   if(!s.balance) rebalance(s);
+  fillPast(s.tasks, s.skills); cleanFloor(s);
   return s;
 }
 function ensurePetSince(s){ if(s && s.profile && !s.profile.petSince) s.profile.petSince = todayKey(); if(s && s.profile && !s.travelLog) s.travelLog = [{ pet: s.profile.pet || '', from: todayKey() }]; return s; }
@@ -100,7 +101,7 @@ const LOYALTY = [[10,'Pal'],[20,'Friend'],[30,'Bonded']];   // total points for 
 const MEDAL_POINTS = { bronze:1, silver:2, gold:3 };
 // A save that can't be read is never thrown away: it is set aside, and the last good copy (kept once a day) is used instead.
 const GOOD_KEY = STORE_KEY + '-lastgood', DAMAGED_KEY = STORE_KEY + '-damaged';
-let loadIssue = null;   // { restored: day of the copy that was used, or '' if there was none }
+let loadIssue = null;   // { restored: day of the copy that was used, or '' if there was none. missing: there was no save at all, only the copy }
 const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
 // Drops broken entries, so one bad piece can't stop the whole app from opening.
 function readSave(raw, fromBackup){
@@ -113,7 +114,7 @@ function readSave(raw, fromBackup){
   return ensurePetSince(migrate(s));
 }
 // A backup may come from someone else. Only names, notes and descriptions may hold any character: the app makes those safe when it shows them.
-const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => x.replace(/[<>"'`&]/g, '');
+const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => (x = x.replace(/[<>"'`&]/g, ''))==='__proto__' ? '' : x;   // that name would reach into every list of the app
 function cleanBackup(x, free){
   if(typeof x==='string') return free ? x : stripped(x);
   if(Array.isArray(x)) return x.map(v=>cleanBackup(v, free));
@@ -123,14 +124,14 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','egg']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['egg',newEgg]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','egg']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['hero',newHero],['edits',newEdits],['egg',newEgg]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
     if(key==='boss') cleanBoss(had);
     if(key==='vows') cleanVows(had);
-    if(key==='gear') cleanGear(had);
+    if(key==='gear') cleanGear(had); if(key==='hero') cleanHero(had);
     if(key==='sky') cleanSky(had);
     if(key==='tales') cleanTales(had);
     if(key==='trail') cleanTrail(had);
@@ -151,9 +152,13 @@ function tryOpen(s){
 function openSave(){
   let raw = null, good = null, s = null; try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
   const fresh = ()=>{ const ok = tryOpen(DEMO ? demoState() : defaultState()); if(ok) save(); return ok; };
+  try{ good = JSON.parse(localStorage.getItem(GOOD_KEY) || 'null'); }catch(e){}
+  if(!raw && !DEMO && good && good.raw){   // the save is gone but its copy is still here: that is not a new player
+    try{ if(tryOpen(readSave(good.raw))){ loadIssue = { restored: good.day, missing: true }; save(); return true; } }catch(e){}
+    try{ localStorage.setItem(DAMAGED_KEY, good.raw); }catch(e){}
+    loadIssue = { restored: '' }; }
   if(!raw){ firstRun = !DEMO; return fresh(); }
   lastRaw = raw;
-  try{ good = JSON.parse(localStorage.getItem(GOOD_KEY) || 'null'); }catch(e){}
   try{ s = readSave(raw); }catch(e){}
   if(s && tryOpen(s)){
     if(!good || good.day !== todayKey()) try{ localStorage.setItem(GOOD_KEY, JSON.stringify({ day: todayKey(), raw })); }catch(e){}

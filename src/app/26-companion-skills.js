@@ -13,15 +13,15 @@ const ALLY = {
   CHA:  { name:'Rallying Call', plain:'Stronger the more skills you train.', p:[2,3,4,5],     say:p=>`Adds ${p}% damage for every different skill you train that day, up to 5 skills.`, hit:(d,p)=>d.base*p*Math.min(5,d.kinds) },
   HEARTH:{ name:'By Your Side', plain:'Joins in on everything you do.', p:[8,11,14,18],  say:p=>`Joins every fight. All your quests hit ${p}% harder.`, hit:(d,p)=>d.base*p },
 };
-function allyKind(id){
-  const ab = /^p_ab_([A-Z]{3})_/.exec(id), sk = /^p_(.+)_(?:5|10|15|rare)$/.exec(id), k = ab ? ab[1] : id==='p_egg' || id.startsWith('p_trail_') || !sk ? 'HEARTH' : abilityOf(sk[1]);
+function allyKind(id, day){
+  const ab = /^p_ab_([A-Z]{3})_/.exec(id), sk = /^p_(.+)_(?:5|10|15|rare)$/.exec(id), k = ab ? ab[1] : id==='p_egg' || id.startsWith('p_trail_') || !sk ? 'HEARTH' : abilityOf(sk[1], day);
   return ALLY[k] ? k : 'HEARTH';
 }
 // Every skill adds at least low and at most high percent to a day's damage, by loyalty, so no kind is useless and none runs away with it.
 const ALLY_FAIR = { low:[5,7,9,12], high:[15,18,21,25], part:1/3, oldINT:[3,4,5,6] };
 // k: the day. Days before the party (state.boss.band) keep the old rules, and the day it started counts whichever is more, so no damage is ever taken back.
 function allyHit(ally, day, k){
-  if(!ally || !day.base) return 0; const kind = allyKind(ally.id), A = ALLY[kind], from = state.boss.band, F = ALLY_FAIR, l = ally.lv;
+  if(!ally || !day.base) return 0; const kind = allyKind(ally.id, k), A = ALLY[kind], from = state.boss.band, F = ALLY_FAIR, l = ally.lv;
   const old = k > from ? 0 : A.hit(day, (kind==='INT' ? F.oldINT : A.p)[l]/100), now = k < from ? 0 : Math.max(day.base*F.low[l]/100, Math.min(day.base*F.high[l]/100, A.hit(day, A.p[l]/100)));
   return Math.round(Math.max(old, now));
 }

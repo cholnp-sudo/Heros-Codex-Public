@@ -22,7 +22,7 @@ const relics = id => Math.max(0, famWins(id) - forged().reduce((a,m)=>a+(m.id===
 const canForge = id => { const l = gearLv(id); return l<3 && campLv('forge')>0 && relics(id)>=RELIC.need[l] && embers()>=RELIC.cost[l]; };
 function forgeGear(id){
   if(!canForge(id)) return; const g = gearById(id), l = gearLv(id)+1; closeSheet(); view = 'today'; skillView = null; window.scrollTo(0,0);
-  showCelebration({ kind:'gold', kicker:RELIC.rank[l-1], art:`${gearShow(id, l, 192)}`, what:g.name, more:[g.eff(l), ...(forged().length ? [] : ['Your gear hangs on a stand by the fire.'])] });
+  showCelebration({ kind:'gold', kicker:RELIC.rank[l-1], art:`${gearShow(id, l, 192)}`, what:g.name, more:[g.eff(l), ...(forged().length ? [] : ['You wear it from now on.'])] });
   mutate(()=>{ state.gear.made.push({ id, l, k:todayKey(), c:RELIC.cost[l-1], r:RELIC.need[l-1] }); });
 }
 
@@ -36,7 +36,7 @@ function gearArt(id, width, l){
 const gearShow = (id, l, width=128) => `<div class="gearshow l${l}">${gearArt(id, width, l)}${l>2 ? '<i></i><i></i><i></i><i></i>' : ''}</div>`;
 // The stand by the fire, drawn in 55-items. It fills up piece by piece: gold trim at level 2, a glint at level 3.
 const gearStand = () => ({ id:'stand'+GEAR.map(g=>gearLv(g.id)).join(''), at:[.72,98] });
-const standShown = () => forged().length && !state.gear.away ? [gearStand()] : [];
+const standShown = () => [];   // you wear what you forge (19-model-hero), so nothing hangs by the fire any more
 
 /* ---- Screens ---- */
 const gearCount = () => GEAR.filter(g=>gearLv(g.id)).length, readyToForge = () => GEAR.find(g=>canForge(g.id));
@@ -61,10 +61,8 @@ function relicSheet(){
         <div class="gearsay">${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p>` : ''}</div>
         ${need ? `<p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b>${have>=need ? '' : `<br>${whereOre(g.id)}`}</span></p>
         <button class="btn block ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'} <i class="ember"></i>${fmt(cost)}</button>` : ''}</div></details>`; }).join('')}</div>
-    ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', made ? 'The stand is only for show.' : '')}
-    ${made ? `<button class="btn block" id="f-stand" aria-pressed="${!state.gear.away}">${state.gear.away ? 'Set the stand by the fire' : 'Put the stand away'}</button>` : ''}
+    ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', '')}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));
-    const s = root.querySelector('#f-stand'); if(s) s.onclick = ()=>{ const G = state.gear; G.away = !G.away; save(); dataDirty = false; render(); s.textContent = G.away ? 'Set the stand by the fire' : 'Put the stand away'; s.setAttribute('aria-pressed', !G.away); };
   });
 }

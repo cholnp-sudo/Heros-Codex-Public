@@ -38,15 +38,16 @@ function render(){
   if(dataDirty && typeof snapshot === 'function'){ dataDirty = false; const before = snapshot(); R = compute(); setTimeout(()=>celebrate(before), 0); }
   fbadgeStore = [];
   const html = view==='today' ? viewToday() : view==='skills' ? viewSkills() : view==='boss' ? viewBoss() : view==='trophies' ? viewTrophies() : view==='friends' ? viewFriends() : view==='settings' ? viewSettings() : viewHero();
+  if(tall && (view!=='today' || viewDate!==tall)) freeDay();   // see goDay()
   const page = view+'|'+(skillView||''), fresh = lastPage && page!==lastPage; lastPage = page;
   $('#app').innerHTML = `${cornersHTML()}<main class="wrap ${fresh?'enter':''}">${html}</main>`;
   Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
-  campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
+  campSync(); if(view==='today'){ tidyCamp(); swipeDays(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
   const mc = $('#mycard'); if(mc) mc.addEventListener('toggle', ()=>{ myCardOpen = mc.open; });
   const tm = $('#tome'); if(tm) tm.addEventListener('toggle', ()=>{ tomeOpen = tm.open; });
   document.querySelectorAll('.tskill').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) tomeSkills.add(d.dataset.sid); else tomeSkills.delete(d.dataset.sid); }));
-  document.querySelectorAll('details.abgroup').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
+  document.querySelectorAll('details[data-g]').forEach(el=>el.addEventListener('toggle', ()=>{ el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g); }));
   if(view==='hero') mountHeroPet(); restSigns();
 }
 

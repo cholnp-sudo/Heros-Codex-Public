@@ -190,11 +190,11 @@ function addHits(k0, w, days){
   const by = {}, pals = {}; let sum = 0, help = 0, crit = 0, flow = 0, weak = 0, firm = 0, fought = 0; const foe = w.place ? bossById(w.id) : null;   // weeks from before the trail have no place, and keep their old damage
   for(let i=0, n=7+(w.wait||0);i<n;i++){ const k = addDays(k0,i), d = days[k]; if(!d || k < w.at || (w.end && k > w.end)) continue;
     const D = { base:0, top:0, small:0, steady:0, medal: MEDAL_POINTS[d.medal]||0, fought }, kinds = new Set();
-    for(const t of state.tasks){ const it = d.items[t.id]; if(!it || !(it.val>0)) continue;
-      const n = isWeekly(t) ? it.xp*BOSS.weekly : isSide(t) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n;
-      D.base += n; D.top = Math.max(D.top, n); if(it.base <= 10) D.small += n; if(it.streak >= 3) D.steady += n; kinds.add(t.skill);
+    for(const t of state.tasks){ const it = d.items[t.id]; if(!it || !(it.val>0)) continue; const c = cfgAt(t,k);   // the quest as it was that day
+      const n = isWeekly(c) ? it.xp*BOSS.weekly : isSide(c) ? Math.min(it.xp, Math.round(w.hp*BOSS.sideCap)) : it.xp; by[t.id] = (by[t.id]||0) + n; sum += n;
+      D.base += n; D.top = Math.max(D.top, n); if(it.base <= 10) D.small += n; if(it.streak >= 3) D.steady += n; kinds.add(c.skill);
       if(k >= state.boss.edge) flow += n*streakEdge(it.streak);
-      if(foe){ const ab = abilityOf(t.skill); if(ab===foe.weak) weak += n*BOSS.weak; else if(ab===foe.firm) firm += n*BOSS.firm; }
+      if(foe){ const ab = abilityOf(c.skill,k); if(ab===foe.weak) weak += n*BOSS.weak; else if(ab===foe.firm) firm += n*BOSS.firm; }
       if(state.vows.days[k]===t.id) crit += vowCrit(n, w.hp, k); }
     D.kinds = kinds.size; const join = (a, n) => { if(n) pals[a.id] = (pals[a.id]||0)+n; help += n; };
     if(k >= state.boss.ally) join(d.ally, allyHit(d.ally, D, k)); if(k >= state.boss.band) for(const a of d.pals||[]) join(a, Math.round(allyHit(a, D, k)*ALLY_FAIR.part));
@@ -281,7 +281,7 @@ function bossNews(){
   toast(`${X.def.name} approaches`, `${X.last && !X.last.beat ? 'The last boss slipped away. ' : ''}You have ${X.days===1 ? 'one day' : X.days+' days'} to beat it.`, 'skull');
 }
 // The hoard: an open chest where the boss stood, filling up in four steps. Drawn in 55-items.
-const hoardChest = () => ({ id:'hoard'+(R.boss.hoard >= R.boss.hoardMax ? 4 : 1+Math.floor(3*R.boss.hoard/R.boss.hoardMax)), at:[.62,98] });
+const hoardChest = () => ({ id:'hoard'+(R.boss.hoard >= R.boss.hoardMax ? 4 : 1+Math.floor(3*R.boss.hoard/R.boss.hoardMax)), at:[.62,84] });
 const hoardShown = () => R.boss.dead && R.boss.hoardMax ? [hoardChest()] : [];
 function hoardHTML(){
   const X = R.boss; if(!X.hoardMax) return ''; const full = X.hoard >= X.hoardMax;

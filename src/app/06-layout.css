@@ -143,6 +143,8 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .decobtn{position:absolute;right:0;bottom:0;width:48px;height:48px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 6px 7px 0;color:var(--gold)}
 .decobtn span{display:grid;place-items:center;width:30px;height:30px;background:rgba(11,10,9,.72);border:1px solid rgba(217,173,85,.5)}
 .decobtn:active span{transform:translateY(2px)}
+/* in the camp it hangs in the sky, below the trips: the ground belongs to egg, chests and decorations */
+.campwrap .decobtn{top:54px;bottom:auto;width:44px;height:44px;align-items:center;padding-bottom:0}
 .places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .places button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:8px 4px;border:1px solid var(--line-hi);background:var(--inset);font-size:13px;font-weight:700;line-height:1.2;text-align:center}
 .places .pxi{width:21.333px;height:21.333px;color:var(--gold)}
@@ -259,7 +261,7 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .heropet{position:absolute;right:22px;bottom:-2px;width:130px;height:150px}.heropet .petcv{bottom:0}
 .heroface{position:absolute;left:18px;bottom:-26px;border-radius:50%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}.herocard .heroface .portrait{width:112px;height:112px}
 .heroedit{position:absolute;left:0;top:0;padding:10px;z-index:1}.heroedit span{display:flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border:1px solid var(--line-hi);background:rgba(12,8,14,.82);color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.heroedit .pxi{width:16px;height:16px}
-.herotext{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:36px 16px 10px}.herotext h1{font-size:26px;line-height:1.15;overflow-wrap:anywhere}.herotext h1.long{font-size:20px}
+.herotext{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px 10px}.herotext h1{font-size:26px;line-height:1.15;overflow-wrap:anywhere}.herotext h1.long{font-size:20px}
 .herotitle{display:block;margin-top:4px;color:var(--rar,var(--gold));font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 .heroxp{display:grid;gap:6px;padding:0 16px 14px}.heroxp .xp-row{font-size:13px}
 .gearstrip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 16px 12px;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(236,106,34,.13),rgba(236,106,34,.03));text-align:left}.gearstrip em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.gearstrip em .pxi{width:16px;height:16px}

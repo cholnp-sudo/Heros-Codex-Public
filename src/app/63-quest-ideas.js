@@ -81,7 +81,7 @@ function ideasSheet(kind){
     root.querySelectorAll('[data-kind]').forEach(b=>b.onclick = ()=>{ kind = b.dataset.kind; draw(); });
     q('#f-own').onclick = ()=>taskSheet(null, kind);
     q('#f-addideas').onclick = ()=>{ const L = [...picked.values()]; if(!L.length) return; closeSheet();
-      mutate(()=>L.forEach(t=>state.tasks.push(Object.assign({ id:uid('t'), created:todayKey() }, t))));
+      mutate(()=>L.forEach(t=>state.tasks.push(Object.assign({ id:uid('t'), created:todayKey(), ...isLate() }, t))));
       toast(L.length===1 ? 'Quest added' : `${L.length} quests added`, L.slice(0,3).map(t=>t.name).join(' \u00b7 ')+(L.length>3 ? ` and ${L.length-3} more` : ''), 'quests'); };
     draw();
   });

@@ -18,9 +18,11 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 
 ## How it works
 
+- **Your hero** stands by the fire, fights the boss and opens the Hero tab. Choose hair, face, build and clothes there, or let the dice decide. It wears whatever you forge.
 - **Quests** come in four kinds: **daily** (count toward your day's medal), **weekly** (aim for a few times a week; XP only), **side quests** (one-time; XP only), and **bubble quests** that log an amount, like 15 / 30 / 50 pages.
 - **Exercise group:** quests marked "counts as exercise" share one slot toward the day's medal. Do one; extras still earn XP.
 - **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up, up to 160 XP: a longer list never asks for more.
+- **New and changed quests:** a new quest brings its XP at once and counts toward the medal from the next day. On your very first day everything you add before the first tick counts. Changing, retiring or bringing back a quest never changes past days.
 - **XP is set for you.** The app works out what a quest is worth from its name, how long it takes and how often you do it. Pick Quick, Medium or Big if it guesses wrong. Days already played keep the XP they earned.
 - **The camp:** quests earn embers, about 90 to 150 for finishing them all. The fire makes more while you're away, faster when you did more of your quests that day or the day before. Tap it to gather them, then build up the fire pit, tent, garden, forge and watchtower. A companion at full loyalty can get shiny colors for 10,000 embers. Missing a day never costs embers.
 - **Expeditions:** medal days earn supplies (1, 2 or 3), and so does each weekly quest you do, up to its goal and up to 3 a day in all. Spend them to send a companion you aren't traveling with on a trip of 4 hours, 12 hours or 2 days. They bring back embers, now and then an egg to hatch, and decorations for the camp. There are 45, some tied to a place or a season, and six can stand in the camp at once.
@@ -30,6 +32,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Chosen days:** a daily quest can run on any days of the week. On its other days it rests: the streak waits, the day's medal doesn't count it, and doing it anyway is bonus XP. Levels are measured against your average day, so light days don't level you faster. Changing the days never changes past days.
 - **Streak shields:** you start with one and can hold two. When a streak of 7 days or more would break, a shield is used automatically and every streak is kept for that day. Five medal days earn a new one.
 - **Skills** each belong to one of six **abilities** (Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma). Quest XP goes to the skill, its ability and your character level. Levels need 1.5x more XP each time (1.2x from level 10 on), rounded up to the nearest 50.
+- **Getting around:** swipe sideways over the lists to change the day, and pull a pop-up down to close it.
 - **Your own order:** daily quests can be sorted into morning, day and evening, with the current part of the day on top.
 - **A page for each quest** shows its year in squares.
 - **Friends:** create a friend card in Friends (top left) and share your code. Friends see your name, photo, title, level, companion, ability levels, up to three achievement badges you choose in the Hero tab, any quests you make public, and when the card was last updated. Nothing else is shared. Cards are kept in an online database run by the original author. To take yours down, tap **Stop sharing my card** before you delete the app.
