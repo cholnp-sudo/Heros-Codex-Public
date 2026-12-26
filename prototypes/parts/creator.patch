@@ -13,13 +13,13 @@ index d73b221..92fc7e1 100644
  .herotitle{display:block;margin-top:4px;color:var(--rar,var(--gold));font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 diff --git a/src/app/08-creator.css b/src/app/08-creator.css
 new file mode 100644
-index 0000000..0184eb9
+index 0000000..889c491
 --- /dev/null
 +++ b/src/app/08-creator.css
 @@ -0,0 +1,34 @@
 +/* The creator (41-hero-look): your hero on top, always in sight, one part at a time below it, the buttons at the bottom. It keeps its height, so nothing jumps when you change the part. */
 +.sheet.creator{--side:12px;--show:240px;height:calc(100vh - 62px);height:min(calc(100dvh - env(safe-area-inset-top,0px) - 10px),880px);max-height:none;gap:0;padding-top:0;padding-left:var(--side);padding-right:var(--side)}
-+.creator>*{flex:none}.creator .sheetx{top:4px;margin:4px calc(4px - var(--side)) -48px 0}
++.sheet.welcome.creator{--show:228px}.creator>*{flex:none}.creator .sheetx{top:4px;margin:4px calc(4px - var(--side)) -48px 0}
 +.creator .savebar{margin-top:auto;margin-left:calc(-1*var(--side));margin-right:calc(-1*var(--side));padding-left:var(--side);padding-right:var(--side);gap:8px}
 +.savebar #f-lucky{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;line-height:1.15}#f-lucky .pxi{width:21.333px;height:21.333px;flex:none;color:var(--gold)}
 +/* The place, your companion and your hero. A pixel of the place is 2 points wide, one of yours 4. */
@@ -40,11 +40,11 @@ index 0000000..0184eb9
 +@media (max-width:372px){.mkdots{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.creator .mkpet{display:none}.mkyou{left:calc(50% - 132px)}.mktabs button{letter-spacing:.03em}.creator #f-lucky .pxi{display:none}}
 +@media (min-width:390px){.sheet.creator{--side:16px}}
 +@media (min-width:428px) and (min-height:900px){.mkpics.hair canvas,.mkpics.extra canvas{--z:3.3333px;margin-bottom:-17px}.mkpics.beard canvas{--z:3px}}
-+@media (max-height:700px){.sheet.creator{--show:204px}}
++@media (max-height:700px){.sheet.creator,.sheet.welcome.creator{--show:212px}}
 +@media (max-height:480px){.mkshow,.mkbar{position:relative;top:0}}
 +@media (min-width:1024px){.sheet.creator{--side:26px;height:min(84vh,820px)}.creator .savebar{margin-bottom:-24px}}
 +/* The welcome shows the same creator, with a heading. */
-+.welcomepage.look{gap:0}.welcomepage.look h2{margin:0;padding:12px 0 2px;font-size:20px}.sheet.welcome.creator{--show:212px}.welcome.creator .btn{letter-spacing:.04em}.welcome.creator #f-lucky{padding:0 4px;gap:6px}.welcome.creator .guidepips{margin-top:2px}
++.welcomepage.look{gap:0}.welcomepage.look h2{margin:0;padding:12px 0 2px;font-size:20px}.welcome.creator .btn{letter-spacing:.04em}.welcome.creator #f-lucky{padding:0 4px;gap:6px}.welcome.creator .guidepips{margin-top:2px}
 +/* The card on the Quests page, once, for people who already play. */
 +.lookcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:12px 14px 8px 12px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
 +.lookcard h3{margin:0;font-family:var(--display);font-size:18px}.lookcard p{margin:3px 0 0;line-height:1.35;color:var(--muted)}.lookhead{grid-row:1/3;width:106px;height:106px;border:1px solid var(--line-hi);background:var(--inset)}.lookcard .btnrow{align-items:center;gap:6px;margin-top:6px}.lookcard .btn{min-height:44px}.lookcard .linkbtn{min-height:44px;padding:0 10px}
@@ -157,7 +157,7 @@ index 466726f..e6feee5 100644
 -function freshHeroSheet(){ const T = $('#sheet #f-titles'), F = $('#sheet #f-face'); if(T) T.innerHTML = '<label>Title</label>'+titleChipsHTML(); if(F) F.innerHTML = portraitHTML(); }
 +function freshHeroSheet(){ const T = $('#sheet #f-titles'), F = $('#sheet #f-face'); if(T) T.innerHTML = '<label>Title</label>'+titleChipsHTML(); if(F){ F.innerHTML = portraitHTML(); $('#sheet #f-nophoto').hidden = !state.profile.portrait; } }
 diff --git a/src/app/41-hero-look.js b/src/app/41-hero-look.js
-index 00e7316..f6592ce 100644
+index 00e7316..d270beb 100644
 --- a/src/app/41-hero-look.js
 +++ b/src/app/41-hero-look.js
 @@ -1,27 +1,98 @@
@@ -195,7 +195,7 @@ index 00e7316..f6592ce 100644
 +
 +/* ---- Pictures ---- */
 +// Finding out which part of your hero each pixel shows is the slow step. It is kept for every shape, so a new color, which moves no pixel, costs next to nothing. cut: only this piece of the picture (x, y, width, height), in a quarter of the time for a head.
-+const heroShapes = new Map(), HERO_KEEP = 90, heroShape = (L, G, pose, i, cut) => [L.hair,L.beard,L.extra,L.build,L.outfit,L.helm,Object.values(G),pose,i,cut||''].join('|');
++const heroShapes = new Map(), HERO_KEEP = 64, heroShape = (L, G, pose, i, cut) => [L.hair,L.beard,L.extra,L.build,L.outfit,L.helm,Object.values(G),pose,i,cut||''].join('|');
 +function heroTrace(L, G, pose, i, cut){
 +  const key = heroShape(L, G, pose, i, cut); let F = heroShapes.get(key); if(F) heroShapes.delete(key);
 +  else { const M = MODELS[HERO.model(L, G, pose)], N = HERO.N, u = 100*M.fit/N, at = (v, o) => v*u+o-o*M.fit; let f = M.f;
@@ -245,13 +245,13 @@ index 00e7316..f6592ce 100644
 +function colorWord([r,g,b]){
 +  const M = Math.max(r,g,b)/255, m = Math.min(r,g,b)/255, l = (M+m)/2, d = M-m, s = d ? d/(1-Math.abs(2*l-1)) : 0; if(s<.36 && l<.22) return 'Black'; if(s<.4 && l>.8) return 'White'; const say = w => l<.25 ? 'Dark '+w : l>.7 ? 'Light '+w : w[0].toUpperCase()+w.slice(1); if(s<.2) return say('gray');
 +  const [R,G,B] = [r,g,b].map(v=>v/255), h = (M===R ? (G-B)/d+6 : M===G ? (B-R)/d+2 : (R-G)/d+4)*60%360; return say(h<13 || h>=345 ? 'red' : h<42 ? s<.65 && l<.5 ? 'brown' : 'orange' : h<66 ? 'gold' : h<160 ? 'green' : h<195 ? 'teal' : h<255 ? 'blue' : h<290 ? 'purple' : 'pink'); }
-+const creatorHTML = land => `<div class="mkshow">${land}<button type="button" class="mkpet" id="f-lookpet" aria-label="Your companion" hidden></button><button type="button" class="mkyou" id="f-lookyou" aria-label="Your hero"></button></div>
++const creatorHTML = land => `<div class="mkshow">${land}<button type="button" class="mkpet" id="f-lookpet" hidden></button><button type="button" class="mkyou" id="f-lookyou" aria-label="Your hero"></button></div>
 +  <div class="mkbar"><div class="segs mktabs">${LOOK_PARTS.map(p=>`<button type="button" data-lookpart="${p.id}">${p.name}</button>`).join('')}</div></div><div class="mkpart" id="f-lookpart"></div>`;
 +// Fills creatorHTML() inside root. pet: who stands beside your hero. keep(): something was changed. Returns lucky(), the random look.
 +function creator(root, { pet, keep }){
 +  const q = x=>root.querySelector(x), all = x=>root.querySelectorAll(x), C = HERO.CHOICES, helmed = heroGear().king>0; let part = LOOK_PARTS[0], turn = 0;
 +  const you = heroPicture(q('#f-lookyou'), 4, { bare:()=>part.id==='hair' || part.id==='face', strikes:true }); q('#f-lookyou').onclick = ()=>you.tap();
-+  const box = q('#f-lookpet'); if(pet){ box.hidden = false; const live = petPortrait(box, pet, true, 4); box.onclick = ()=>live.react(); }
++  const box = q('#f-lookpet'); if(pet){ box.hidden = false; box.setAttribute('aria-label', petTitle(pet)); const live = petPortrait(box, pet, true, 4); box.onclick = ()=>live.react(); }
 +  const picks = (k, name) => `<div class="mkpics ${k}" role="group" aria-label="${name||part.name}">${C[k].map(([id,n])=>`<button type="button" data-look="${k}" data-v="${id}"><canvas aria-hidden="true"></canvas><span>${n}</span></button>`).join('')}</div>`;
 +  const dots = (k, name) => { const n = C[k].length, half = Math.ceil(n/2); return `<div class="mkdots ${k}" role="group" aria-label="${name||'Color'}" style="--n:${n>8 ? half : n};--m:${n>6 ? half : n}">${C[k].map((c,i)=>`<button type="button" data-look="${k}" data-v="${i}" aria-label="${k==='skin' ? 'Skin' : colorWord(k==='eyes' ? c : HERO.rgb(c))}, ${i+1} of ${n}"><i style="background:rgb(${k==='eyes' ? c : HERO.rgb(c)})"></i></button>`).join('')}</div>`; };
 +  // Hair colors only stay while they show: under a headscarf there may be nothing left to color.

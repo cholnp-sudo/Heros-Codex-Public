@@ -64,3 +64,12 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - camp: 5 saves, last "Camp: one new picture at a time", 121 lines new
   - fight: 1 saves, last "Work in progress: the party has a place for four, the strike follows the blade, light only for real hits", 142 lines new
   - touch: 7 saves, last "Test: the map can be pulled away, but not while the camp sets out", 107 lines new
+- 05:51 Looked at the creator (hair, face): good. To polish after joining: beard and extras pictures closer on the face with the label under the picture instead of over it; the companion's tail is cut at the right edge at 390 wide; the style called Mohawk looks like a quiff (narrow it, or call it Quiff).
+- 05:51 Work so far saved:
+  - head: 9 saves, last "Test helpers for the head get names of their own", 80 lines new
+  - body: 14 saves, last "Work in progress: the front foot stays planted", 77 lines new
+  - creator: 10 saves, last "The companion keeps its name in the creator", 202 lines new
+  - fixes: 5 saves, last "Work in progress: tests for changes that must not cost anything", 218 lines new
+  - camp: 6 saves, last "Camp: tables for the light", 127 lines new
+  - fight: 1 saves, last "Work in progress: the party has a place for four, the strike follows the blade, light only for real hits", 157 lines new
+  - touch: 8 saves, last "A new swipe takes over from one that is still sliding", 107 lines new
