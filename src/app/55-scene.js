@@ -43,7 +43,7 @@ const Camp = (()=>{
   // New things (a frame of movement, a creature or the ground in another strength of light) are made in the pauses between two pictures, so no picture takes long. Until then it shows what it has.
   // have: what to show meanwhile. Without it, or without movement (when no other picture follows), it is made at once.
   let missed = [], pausing = 0, turn = 0; const make = (have, f) => { if(!have || STILL.matches) return f(); missed.push(f); return have; };
-  function pause(){ pausing = 0; const end = performance.now()+6; do missed.splice(turn++%missed.length, 1)[0](); while(missed.length && performance.now()<end); }
+  function pause(){ pausing = 0; const end = performance.now()+6; while(missed.length){ missed.splice(turn++%missed.length, 1)[0](); if(performance.now()>=end) break; } }   // the list may be empty by now: the scene starts a new one when it is set up again
   // It comes up softly at dusk: power() starts at nothing, and soft() is how far it has taken the place of the evening look (0 to 1).
   let unlit = false; const lit = () => !unlit && dark>.2 && R.camp.lit, soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*campLv('fire')), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
   function claim(B, x, y){
