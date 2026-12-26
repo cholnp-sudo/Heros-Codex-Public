@@ -23,3 +23,7 @@ The other three ideas, in this order: companions on your table, sit by the fire,
 - 12:36 Branch started anew from `main`, towns brought in as one commit.
 - 12:45 Work so far saved:
   - t-looks: 1 saves, last "Towns: every house has a dark line around it like the camp, and the gate is built like the town it belongs to", 25 lines new
+- 12:55 Work so far saved:
+  - t-looks: 6 saves, last "Recaps show a town as it stood at the end of that month or year", 98 lines new
+  - t-rules: 2 saves, last "Towns: the sign beside the embers and the map know about them too", 26 lines new
+  - t-use: 1 saves, last "Towns: a sign until you have looked, embers that say Build, another town from its top, and the way to the map ", 36 lines new
