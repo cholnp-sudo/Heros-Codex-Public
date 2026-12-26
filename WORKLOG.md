@@ -98,3 +98,11 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - r-creator: 1 saves, last "Creator: whole figures in the small pictures, random looks that go together", 8 lines new
   - r-walk: 0 saves, last "Joined: the camp's pauses and a new player in the tests", 6 lines new
   - r-safe: 0 saves, last "Joined: the camp's pauses and a new player in the tests", 2 lines new
+- 12:03 Work so far saved:
+  - r-fight: 1 saves, last "The fight has a clear place for everyone beside the biggest hero, and the leap's trail follows the leap", 5 lines new
+  - r-fixes: 0 saves, last "Joined: the camp's pauses and a new player in the tests", 32 lines new
+  - r-creator: 2 saves, last "Creator: signs clear of every helm, the same photo twice", 17 lines new
+  - r-touch: 1 saves, last "A swipe never ends on an empty screen, and a quick finger counts on a busy page", 18 lines new
+  - r-walk: 2 saves, last "Mustache, spelled the American way, and an unused line of the old stand removed", 8 lines new
+  - r-safe: 1 saves, last "Late frames of your hero keep their own look; a hostile backup can't reach into every list", 6 lines new
+  - towns: 10 saves, last "Towns: no mark in the button", 193 lines new

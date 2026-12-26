@@ -13,6 +13,33 @@ index a8a78a8..5aa82da 100644
 +.heroring>.pxi{position:absolute;right:-5px;bottom:-6px;width:24px;height:24px;padding:3px;border:1px solid var(--line-hi);background:rgba(12,8,14,.92);color:var(--gold)}
  /* On a narrow phone the picture is lower: everyone in it is smaller, so a helm stays below its edge. */
  @media (max-width:372px){.heroyou .petcv,.heropet .petcv{transform-origin:50% 100%;transform:scale(.75)}.heropet .petcv{transform:translateX(-50%) scale(.75)}.lookhead{width:86px;height:86px}}
+diff --git a/src/app/19-model-hero.js b/src/app/19-model-hero.js
+index a454c86..82fa193 100644
+--- a/src/app/19-model-hero.js
++++ b/src/app/19-model-hero.js
+@@ -13,7 +13,7 @@ const HERO = (()=>{
+   // What people can choose. The creator (41-hero-look) shows exactly these, in this order: [id, name], or a colour.
+   const CHOICES = {
+     skin:SKIN, hair:[['short','Short'],['swept','Swept'],['bob','Bob'],['long','Long'],['tail','Ponytail'],['bun','Bun'],['braid','Braid'],['curls','Curls'],['locs','Locs'],['crest','Mohawk'],['shaved','Shaved'],['scarf','Headscarf']], tint:TINT, eyes:EYES,
+-    beard:[['none','None'],['stubble','Stubble'],['moustache','Moustache'],['short','Short'],['full','Full']], extra:[['specs','Glasses'],['freckles','Freckles'],['scar','Scar'],['earring','Earring']],
++    beard:[['none','None'],['stubble','Stubble'],['moustache','Mustache'],['short','Short'],['full','Full']], extra:[['specs','Glasses'],['freckles','Freckles'],['scar','Scar'],['earring','Earring']],
+     build:[['slim','Slim'],['medium','Medium'],['broad','Broad']], outfit:[['tunic','Tunic'],['vest','Vest'],['robe','Robe'],['dress','Dress']], cloth:CLOTH };
+   const HAIR = CHOICES.hair.map(h=>h[0]), HEAD = [19,8,28], HEADHELM = [17,4,32];   // HEAD: the square every head with its hair fits in, for a picture of it alone: x, y, size. HEADHELM: the same with the helm on.
+   const N = 64, U = 400/3/N, OX = 50-200/3, OY = 96-128, CX = 33, CY = 22, AY = CY*U+OY;   // N: pixels across. U: one pixel in the units of the space. The middle of the skull is at pixel CX, CY.
+diff --git a/src/app/26-relics.js b/src/app/26-relics.js
+index be93380..750fbb8 100644
+--- a/src/app/26-relics.js
++++ b/src/app/26-relics.js
+@@ -62,8 +62,7 @@ function relicSheet(){
+         ${need ? `<p class="need ${have>=need?'met':''}">${matArt(g.id, 51, !have)}<span>${g.ore} <b class="num">${have} of ${need}</b>${have>=need ? '' : `<br>${whereOre(g.id)}`}</span></p>
+         <button class="btn block ${ok?'primary':''}" data-forge="${g.id}" ${ok?'':'disabled'} aria-label="${l?'Improve':'Forge'} ${g.name} for ${need} ${g.ore} and ${cost} embers">${l?'Improve':'Forge'} <i class="ember"></i>${fmt(cost)}</button>` : ''}</div></details>`; }).join('')}</div>
+     ${how('Every boss you beat leaves something to craft with. Forge it into gear that helps you for good.', '')}
+-        <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
++    <button class="btn block" id="f-cancel">Close</button>`, root=>{ oneOpen(root, '.gearrow'); root.querySelectorAll('.gearrow').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) gearOpen = d.dataset.gear; else if(gearOpen===d.dataset.gear) gearOpen = ''; }));
+     root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-forge]').forEach(b=>b.onclick = ()=>forgeGear(b.dataset.forge));
+-    const s = root.querySelector('#f-stand'); if(s) s.onclick = ()=>{ const G = state.gear; G.away = !G.away; save(); dataDirty = false; render(); s.textContent = G.away ? 'Set the stand by the fire' : 'Put the stand away'; s.setAttribute('aria-pressed', !G.away); };
+   });
+ }
 diff --git a/src/app/41-hero-card.js b/src/app/41-hero-card.js
 index e6feee5..6eaf1f1 100644
 --- a/src/app/41-hero-card.js
@@ -27,7 +54,7 @@ index e6feee5..6eaf1f1 100644
      ${gearStripHTML()}
      <div class="stats three"><div class="stat"><b class="num">${fmt(ch.total)}</b><span>Total XP</span></div><div class="stat"><b class="num">${fmtMin(time)}</b><span>Trained</span></div><div class="stat"><b class="num">${R.c.bestStreak}</b><span>Best streak</span></div></div>
 diff --git a/src/app/41-hero-look.js b/src/app/41-hero-look.js
-index 7454712..3eb840c 100644
+index 7454712..ab252e7 100644
 --- a/src/app/41-hero-look.js
 +++ b/src/app/41-hero-look.js
 @@ -29,9 +29,9 @@ function heroDots(L, G, pose, i, shut, cut){
@@ -35,10 +62,10 @@ index 7454712..3eb840c 100644
  function heroCanvas(px, [x0,y0,w,h], cv=document.createElement('canvas')){
    cv.width = w; cv.height = h; const g = cv.getContext('2d'); for(let i=0;i<px.length;){ const [x,y,c] = px[i]; let j = i+1; while(j<px.length && px[j][1]===y && px[j][0]===x+j-i && px[j][2]===c) j++; g.fillStyle = c; g.fillRect(x-x0, y-y0, j-i, 1); i = j; } return cv; }
 -// Its head alone, for the ring at the top of the Quests page and the Hero tab. At rest its sword points down and stays out of the picture. The page is drawn again with every tap, so the last few are kept.
-+// Its head alone, for the ring at the top of the Quests page and the Hero tab. At rest its sword points down and stays out of the picture; the shield is left out, or its tip would stand there by itself. The page is drawn again with every tap, so the last few are kept.
++// Its head alone, for the ring at the top of the Quests page and the Hero tab. It wears no forged sword and shield, or the tip of one would stand there by itself. The page is drawn again with every tap, so the last few are kept.
  const headMemo = new Map();
 -function heroHead(L, G={}){
-+function heroHead(L, { golem, ...G }={}){
++function heroHead(L, { bramble, golem, ...G }={}){
    const key = HERO.model(L, G); if(headMemo.has(key)) return headMemo.get(key); const [x0,y0,n] = G.king && L.helm!==false && HERO.HEADHELM || HERO.HEAD, cut = [x0,y0,n,n];
    const pic = `<svg class="herohead" viewBox="${x0} ${y0} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(heroDots(L, G, 'rest', 0, false, cut).filter(([x,y])=>x>=x0&&x<x0+n&&y>=y0&&y<y0+n))}</svg>`;
    headMemo.set(key, pic); if(headMemo.size>6) headMemo.delete(headMemo.keys().next().value); return pic; }
