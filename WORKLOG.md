@@ -50,3 +50,5 @@ For whoever carries on, also after running out of tokens. Times are UTC. Delete 
 - 20:19 Live: travel anywhere, 12-hour roads with a gate, the Guide (pull request 45, 433 tests, version 2026.12.26-2007). In the last tests: quests open with a tap and can be removed, the campfire icon for sitting by the fire. Next: the film (reviewer at work).
 - 20:43 Everything the owner approved today is live. Not tried on a real iPhone: the film's sound, saving and sharing; sitting by the fire with the phone locked.
 - 20:44 The 3D viewer is begun.
+- 20:54 Work so far saved:
+  - table: 4 saves, last "3D figures: the file for the iPhone's own viewer", 239 lines new
