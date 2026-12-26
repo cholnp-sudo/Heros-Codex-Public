@@ -39,6 +39,6 @@ function welcomeScene(cv, who){
     const wob = Math.sin(s*9)*(s%4<.5 ? 1 : 0); for(const [x,y,c] of nest){ g.fillStyle = `rgb(${c})`; g.fillRect(118+x, HI-7+y, 1, 1); } for(const [x,y,c] of egg){ g.fillStyle = c; g.fillRect(Math.round(111+x+wob*(17-y)/17), HI-24+y, 1, 1); }
     const you = heroNow('idle', true); if(you!==hero.name) hero = { name:you, pics:[] }; const i = STILL.matches ? 0 : Math.floor(s/2.8%1*MOD_FRAMES); g.fillStyle = 'rgba(0,0,0,.34)'; g.fillRect(74, HI-7, 28, 3); g.drawImage(hero.pics[i] = hero.pics[i] || heroCanvas(heroDots(state.hero, {}, 'idle', i), [0,0,HERO.N,HERO.N]), 54, HI-67);
     if(id){ const q = STILL.matches ? 1 : Math.min(1, (s-from)/1.3), x = -20+60*q; WAR.walker(g, petFor(id), x, HI-6, s, q<1); } };
-  const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop);
+  const loop = t => { if(!cv.isConnected) return; if(!cv.hidden) draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop);
   return { enter(){ from = (performance.now()-born)/1000; if(STILL.matches) draw(performance.now()); } };
 }

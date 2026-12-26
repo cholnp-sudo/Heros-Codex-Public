@@ -92,5 +92,5 @@ function lookSheet(){
   openSheet(`${creatorHTML(stopPic(campAt()))}<div class="savebar">${luckyBtn()}<button type="button" class="btn primary" id="f-cancel">Done</button></div>`, root=>{
     root.classList.add('creator'); root.setAttribute('aria-label', 'Your look'); const c = creator(root, { pet:currentCompanion(), keep }); root.querySelector('#f-lucky').onclick = c.lucky; root.querySelector('#f-cancel').onclick = done; }, { leave:done }); }
 // For people who already play: one small card on the Quests page, until they have been to the creator or put it away.
-const lookCardHTML = () => state.hero.set || state.hero.off || !state.tasks.length ? '' : `<section class="lookcard" aria-label="Your look"><span class="lookhead">${heroHead(state.hero, heroGear())}</span><div><b>This is your hero now</b><p>Hair, face and clothes are yours to choose.</p></div>
-  <button type="button" class="btn primary" data-act="your-look">Change look</button><button type="button" class="btn" data-act="your-look-off">Hide</button></section>`;
+const lookCardHTML = () => state.hero.set || state.hero.off || !state.tasks.length ? '' : `<section class="lookcard" aria-label="Your look"><span class="lookhead">${heroHead(state.hero, heroGear())}</span><div><h3>Meet your hero</h3><p>Hair, face, build and clothes are yours to choose.</p></div>
+  <div class="btnrow"><button type="button" class="btn primary" data-act="your-look">Change look</button><button type="button" class="linkbtn" data-act="your-look-off">Hide</button></div></section>`;
