@@ -85,7 +85,7 @@ const Tent = (()=>{
   // The picture is kept, and painted again only when something in it has changed. The view through the door follows the hour, every ten minutes.
   let kept = '';
   function paint(){
-    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
+    const now = onDisplay(), key = JSON.stringify([W, campLv('tent'), campAt(), townLv(campAt()), Math.floor(Date.now()/6e5), ['bronze','silver','gold'].map(m=>!!R.c.medals[m]), Object.entries(now).map(([k,t])=>[k,t&&t.id]), forged().length ? gearStand().id : '', Object.keys(state.trail.found).sort(), !!taleReady()]); if(key===kept) return; kept = key;
     bg.width = W; bg.height = H; spots = []; lights = []; shown = now; const b = bg.getContext('2d'), l = campLv('tent'), cx = Math.round(W/2);
     roofAndWalls(b,l); door(b,l); spots.push({ id:'door', x0:cx-34, y0:56, x1:cx+34, y1:FLOOR }); rug(b,l); medals(b); plaques(b); bookcase(b,l);
     // a string of little lights, once the tent has grown

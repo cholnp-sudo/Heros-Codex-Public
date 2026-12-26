@@ -87,7 +87,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .loot>.big{flex-direction:column;gap:4px}
 .loot b{font-size:20px}
 .loot span{color:var(--muted)}
-.firebtn{position:absolute;left:47.5%;bottom:0;width:44px;height:84px;margin-left:-22px;display:flex;justify-content:center;align-items:flex-start}
+.firebtn{position:absolute;left:47.5%;bottom:0;width:44px;height:76px;margin-left:-22px;display:flex;justify-content:center;align-items:flex-start}   /* its sign hangs between the pot and the houses of a town */
 .firebtn span{padding:2px 8px;background:rgba(11,10,9,.72);border:1px solid rgba(247,165,49,.6);color:#ffe9a0;font-size:14px;font-weight:700;animation:hover 2.4s ease-in-out infinite;animation-timing-function:steps(3,jump-none)}   /* small steps, so the phone does not work out sixty positions a second */
 @keyframes hover{50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.firebtn span,.embertag b.bump{animation:none}}
