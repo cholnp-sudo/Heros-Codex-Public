@@ -33,7 +33,7 @@ function soundRoom(){
   if(audio.state!=='running') audio.resume(); return audio; }
 // The phone keeps its sound system awake for as long as we do, even in silence. So it goes to sleep a while after the last sound, and wakes with the next.
 let sleepTimer = 0;
-function quietSoon(ms = 20000){ clearTimeout(sleepTimer); sleepTimer = setTimeout(()=>{ if(audio && audio.state==='running' && !Hearth.playing()) audio.suspend().catch(()=>{}); }, ms); }
+function quietSoon(ms = 20000){ clearTimeout(sleepTimer); sleepTimer = setTimeout(()=>{ if(audio && audio.state==='running' && !Hearth.playing() && !filming()) audio.suspend().catch(()=>{}); }, ms); }
 function sfx(name){
   if(!soundOn()) return;
   try{

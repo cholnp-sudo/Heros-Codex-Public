@@ -1,0 +1,14 @@
+/* The month as a short film (48-film-show.js): over the whole screen, with a band of dark wood below the roll for the buttons */
+.film{position:fixed;inset:0;z-index:64;background:#150d0b;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);animation:fade .4s ease}
+body:has(>.film)>:is(#app,#tabs,#sheet,#toasts){visibility:hidden}
+.filmstage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}.filmstage canvas{display:block;flex:none}
+.film.saves .filmstage canvas{image-rendering:auto}
+.filmx{position:absolute;right:calc(env(safe-area-inset-right,0px) + 6px);top:calc(env(safe-area-inset-top,0px) + 6px);width:44px;height:44px;font-size:28px;line-height:1;color:#fff;text-shadow:0 1px 4px #000,0 0 2px #000;z-index:2}
+.filmsay{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.filmsaving{position:absolute;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 12px);padding:6px 11px;background:rgba(10,9,14,.78);border:1px solid var(--line-hi);color:#f3e7cc;font-weight:700;font-variant-numeric:tabular-nums;z-index:2}
+.filmbox{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:460px;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:10px;z-index:1}
+.filmbox:has(p){background:linear-gradient(transparent,#150d0b 14px);padding-top:26px}.filmbox p{margin:0;line-height:1.4;color:#e9dfca;text-align:center;text-wrap:balance}
+.filmrow{display:flex;gap:8px}.filmrow .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;letter-spacing:.05em;text-align:center;text-decoration:none}.filmbox .btn:not(.primary){background:rgba(10,9,14,.82)}
+.filmbox .checkrow{background:rgba(10,9,14,.6)}
+@media (orientation:landscape) and (max-height:560px){.filmbox{left:auto;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;padding:0;width:min(250px,calc((100vw - 62vh)/2 - 28px))}.filmbox:has(p){background:none;padding:0}.filmrow{flex-direction:column}.filmrow .btn{flex:none}}
+@media (prefers-reduced-motion:reduce){.film{animation:none}}

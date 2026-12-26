@@ -6,6 +6,14 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-26: your month as a short film
+The sixth of the seven ideas.
+- **On the page of a month in the chronicle**, once eight days have something done. Half a minute, upright: each day passes from morning to night with the camp as it stood then. A music roll has a row for each quest and a hole for each time it was done.
+- **The holes are the tune**, in the strings and chords of the campfire music, so every month sounds different and none sounds wrong.
+- **Only good news, and no names** of quests, skills or companions, because it can be shared. The hero's name can be left out.
+- **Save as video** records while it plays and then offers sharing.
+- Not tried on a real iPhone: the sound, the saved file (`FILM.video` sets how fine it is) and sharing. Only the hero's look of today is known, so past days show that.
+
 ## Live since 2026-12-26: quests you can open and remove
 The owner asked how to delete a daily quest, and missed the fire on Meditate. Both approved the same day.
 - **The page of a quest** opens from its icon and name on the Quests tab, with Edit and Remove.
@@ -215,8 +223,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-1. **The other two of the seven ideas**, in this order (owner's choice, 2026-12-26: the figures on your table come last). Rough versions of both ran in December 2026.
-   - **Your month as a short film**, with a tune of its own.
+1. **The last of the seven ideas** (the owner put it last, 2026-12-26). A rough version ran in December 2026.
    - **Companions on your table:** they stand in your room through the iPhone's camera.
 2. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
    - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
