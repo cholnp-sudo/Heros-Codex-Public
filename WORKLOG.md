@@ -114,3 +114,8 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - r-touch: 2 saves, last "A tap beside a form with typed text leaves it open, as a pull does", 24 lines new
   - r-walk: 4 saves, last "The hero stands clear of the Edit sign on the Hero tab", 12 lines new
   - towns: 32 saves, last "Towns: the mended version joined", 298 lines new
+- 12:23 Work so far saved:
+  - r-fight: 3 saves, last "Battle tests: one helper for who can be seen, and a test for small parties", 9 lines new
+  - r-touch: 3 saves, last "A list in a pop-up doesn't bounce while the pop-up is pulled", 25 lines new
+  - r-safe: 2 saves, last "Tests: a hostile look or old name does no harm", 9 lines new
+  - towns: 33 saves, last "Your hero goes along: travel, recaps, and in the tent while away", 322 lines new

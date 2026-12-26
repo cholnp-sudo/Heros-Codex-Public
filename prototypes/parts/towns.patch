@@ -446,6 +446,43 @@ index 7454712..94779ae 100644
  // The piece of your hero that shows a choice best: all of it, its head, or for beards and extras only its face, close up.
  function lookCut(k){ const [x,y,n] = HERO.HEAD, face = (up, h) => [x+(n>>1)-11, y+n-up, 22, h]; return k==='build' || k==='outfit' ? FIGURE : k==='beard' ? face(16,16) : k==='extra' ? face(18,15) : [x,y,n,n]; }
  // A color in words, for screen readers.
+diff --git a/src/app/44-recaps.js b/src/app/44-recaps.js
+index 7d7304c..cd2f7d8 100644
+--- a/src/app/44-recaps.js
++++ b/src/app/44-recaps.js
+@@ -87,8 +87,8 @@ function monthSheet(p){
+   sawRecap(p); }
+ // The place you spent the month, at sunset, with the companion who was there most.
+ function recapStrip(cv, X){
+-  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, born = performance.now();
+-  const draw = t => { const s = (t-born)/1000; g.drawImage(land,0,HI-126); WAR.tentAt(g, 74, HI-12, s); if(pet) WAR.walker(g, pet, 142, HI-9, s, false); };
++  const g = sceneStrip(cv), HI = cv.height = 112, land = Camp.view(X.place, MAPW, 17.2, +X.p.slice(5)-1), pet = X.pet ? petOn(X.pet.def) : null, you = WAR.hero(), born = performance.now();
++  const draw = t => { const s = (t-born)/1000; g.drawImage(land,0,HI-126); WAR.tentAt(g, 72, HI-12, s); WAR.walker(g, you, 106, HI-8, s, false); if(pet) WAR.walker(g, pet, 142, HI-9, s, false); };
+   const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
+ const petOn = def => { const look = petLook(def); return { model:def.sprite, look, maxY:modelPixels(def.sprite, look, 0).maxY }; };
+ 
+@@ -96,8 +96,8 @@ const petOn = def => { const look = petLook(def); return { model:def.sprite, loo
+ // A page: kick (small, on top), big (a number that counts up, or a word), what (the line under it), html (anything else), and paint(g, W, y, s): who stands on the ground at y after s seconds.
+ // fx: what drifts through the air. A page without anything to tell is left out.
+ function yearPages(X){
+-  const name = (state.profile.name||'').trim(), P = [], add = (id, o) => P.push({ id, ...o }), team = () => X.pet ? [petOn(X.pet.def)] : [], line = t => `<p>${t}</p>`, ends = lastDay(X.p);
+-  add('cover', { kick:'Hero’s Codex', word:X.p, what:name ? `The year of ${esc(name)}` : 'The story of your year', fx:'motes', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.3), y-4, s); C.forEach(p=>WAR.walker(g, p, Math.min(W*.66, -20+s*34), y+2, s, -20+s*34<W*.66)); } });
++  const name = (state.profile.name||'').trim(), P = [], add = (id, o) => P.push({ id, ...o }), team = () => X.pet ? [petOn(X.pet.def)] : [], you = WAR.hero(), line = t => `<p>${t}</p>`, ends = lastDay(X.p);
++  add('cover', { kick:'Hero’s Codex', word:X.p, what:name ? `The year of ${esc(name)}` : 'The story of your year', fx:'motes', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.2), y-4, s); C.forEach(p=>WAR.walker(g, p, Math.min(W*.76, -20+s*38), y+2, s, -20+s*38<W*.76)); WAR.walker(g, you, W*.48, y+4, s, false); } });
+   add('days', { kick:'You showed up on', n:X.active, what:X.active===1 ? 'day' : 'days', html:yearGrid(X)+(X.run>2 ? line(`The longest run was <b>${X.run} days</b> in a row.`) : ''), fx:'motes' });
+   add('quests', { kick:'You finished', n:X.quests, what:X.quests===1 ? 'quest' : 'quests', html:line(`Worth <b>${fmt(X.xp)} XP</b>.`)+(X.busy && X.busy.n>2 ? line(`<b>${X.busy.n}</b> of them on one day, ${dayMonth(X.busy.k)}.`) : ''), fx:'embers' });
+   if(X.medals.gold+X.medals.silver+X.medals.bronze){ const top = ['gold','silver','bronze'].find(m=>X.medals[m]); add('medals', { kick:'You struck', n:X.medals[top], what:`${top} ${X.medals[top]===1 ? 'day' : 'days'}`, html:`<div class="ybcoins">${['gold','silver','bronze'].filter(m=>m!==top && X.medals[m]).map(m=>`<span><i class="coin ${m}"></i>${X.medals[m]} ${m}</span>`).join('')}</div>${X.perfect ? line(`${many(X.perfect,'day')} without a single quest left over.`) : ''}`, fx:'coins', tone:top }); }
+@@ -109,8 +109,8 @@ function yearPages(X){
+   if(X.pet){ const p = X.pet, C = team(); add('pet', { kick:'Always beside you', word:esc(petNick(p.def) || p.def.name), what:`${many(p.n,'day')} together`, html:X.pets.length ? `<div class="ybpets">${X.pets.slice(0,8).map(q=>petArt(q, 48)).join('')}</div>${line(X.pets.length===1 ? 'One new companion found the camp.' : `<b>${X.pets.length}</b> new companions found the camp.`)}` : '', fx:'hearts', cast:C, paint:(g,W,y,s,C)=>{ if(!C[0]) return; g.save(); g.translate(Math.round(W/2), y+4); g.scale(2,2); WAR.walker(g, C[0], 0, 0, s, false); g.restore(); } }); }
+   { const T = [...X.feats.map(f=>featArt(f.id, 64)), ...X.keeps.map(q=>findArt(q, 64)), ...X.finds.map(q=>findArt(q, 64))], S = [[X.feats.length,'feat of strength','feats of strength'],[X.places.length,'new place','new places'],[X.keeps.length,'story finished','stories finished'],[X.sky.length,'constellation','constellations'],[X.oaths,'oath kept','oaths kept'],[X.ach.length,'achievement','achievements']].filter(s=>s[0]).slice(0,5);
+     if(T.length || S.length>1) add('haul', { kick:'You brought home', html:`${T.length ? `<div class="ybhaul">${T.slice(0,9).join('')}</div>` : ''}<ul class="yblist">${S.map(([n,a,b])=>`<li><b class="num">${fmt(n)}</b> ${n===1 ? a : b}</li>`).join('')}</ul>`, fx:'motes' }); }
+-  add('level', { kick:X.to>X.from ? `From level ${X.from} to` : 'You stand at', html:`<div class="lvl-shield xl"><span class="n num" data-n="${X.to}">${X.to}</span></div><div class="ybwhat">${esc(currentTitle(R))}</div>${X.ups ? line(`And ${many(X.ups,'skill level')} along the way.`) : ''}`, fx:'stars', cast:team(), paint:(g,W,y,s,C)=>C.forEach(p=>WAR.walker(g, p, W/2, y+2-Math.abs(Math.sin(s*3))*(s<3 ? 9 : 0), s, false)) });
+-  add('end', { kick:name ? esc(name) : 'Hero’s Codex', word:X.p, html:`<div class="ybcard">${[['Days active',fmt(X.active)],['Quests',fmt(X.quests)],['XP',fmt(X.xp)],['Gold days',fmt(X.medals.gold)],['Bosses beaten',fmt(X.bosses.length)],['Level',X.to]].map(([l,v])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>${line(ends<R.today || DEMO ? 'Thank you for keeping the fire lit.' : 'The year isn’t over yet. Come back on January 1 for the last page.')}<div class="ybend"><button class="btn" data-go="again">From the start</button><button class="btn primary" data-go="close">Back to camp</button></div>`, fx:'fireworks', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.3), y-4, s); C.forEach(p=>WAR.walker(g, p, W*.66, y+2, s, false)); } });
++  add('level', { kick:X.to>X.from ? `From level ${X.from} to` : 'You stand at', html:`<div class="lvl-shield xl"><span class="n num" data-n="${X.to}">${X.to}</span></div><div class="ybwhat">${esc(currentTitle(R))}</div>${X.ups ? line(`And ${many(X.ups,'skill level')} along the way.`) : ''}`, fx:'stars', cast:team(), paint:(g,W,y,s,C)=>{ const up = Math.abs(Math.sin(s*3))*(s<3 ? 9 : 0); C.forEach(p=>WAR.walker(g, p, W*.68, y+2-up, s, false)); WAR.walker(g, you, C.length ? W*.36 : W/2, y+4-up, s, false); } });
++  add('end', { kick:name ? esc(name) : 'Hero’s Codex', word:X.p, html:`<div class="ybcard">${[['Days active',fmt(X.active)],['Quests',fmt(X.quests)],['XP',fmt(X.xp)],['Gold days',fmt(X.medals.gold)],['Bosses beaten',fmt(X.bosses.length)],['Level',X.to]].map(([l,v])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>${line(ends<R.today || DEMO ? 'Thank you for keeping the fire lit.' : 'The year isn’t over yet. Come back on January 1 for the last page.')}<div class="ybend"><button class="btn" data-go="again">From the start</button><button class="btn primary" data-go="close">Back to camp</button></div>`, fx:'fireworks', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.2), y-4, s); C.forEach(p=>WAR.walker(g, p, W*.76, y+2, s, false)); WAR.walker(g, you, W*.48, y+4, s, false); } });
+   const road = foundStops().map(q=>q.id), last = P.length-1; P.forEach((q,i)=>{ q.hour = 6.7+i/last*15.6; q.month = Math.round(i/last*11); q.place = road[Math.min(road.length-1, Math.floor(i/P.length*road.length))]; }); return P; }
+ // Every day of the year as one square, a column for each week. Two rows, so the squares are big enough to see.
+ function yearGrid(X){
 diff --git a/src/app/48-swipe-days.js b/src/app/48-swipe-days.js
 index 9c42ebf..1fe055b 100644
 --- a/src/app/48-swipe-days.js
@@ -566,9 +603,18 @@ index 0000000..9edf41c
 +  return { town, house, light, wall, roof };
 +})();
 diff --git a/src/app/55-scene.js b/src/app/55-scene.js
-index cabb7c4..155e149 100644
+index cabb7c4..1b7b595 100644
 --- a/src/app/55-scene.js
 +++ b/src/app/55-scene.js
+@@ -61,7 +61,7 @@ const Camp = (()=>{
+   const firelit = k => litPics[k] || make(litPics.find(Boolean) || oldPics.find(Boolean), ()=>litPics[k] = litPics[k] || paintLit(k));
+   function paintLit(k){
+     const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), I = new ImageData(new Uint8ClampedArray(bgData = bgData || bg.getContext('2d').getImageData(0,0,W,H).data), W, H), A = I.data, F = flame(k), { fx, fy, h, P, R2 } = F, back = HOR+4;
+-    const all = feet.concat({ x:ax('you'), y:ay('you')-1, hw:10, h:44 }, pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
++    const all = feet.concat(you ? { x:ax('you'), y:ay('you')-1, hw:10, h:44 } : [], pet ? { x:ax('pet'), y:ay('pet')-1, hw:12, h:40 } : [], R.egg.hatched ? [] : { x:eggX(), y:ay('egg')-1, hw:8, h:13 }, PILE.slice(0,chestN()).filter(p=>!p[1]).map(([x])=>({ x:ax('chest')+x, y:ay('chest')-1, hw:9, h:14 })));
+     // How much reaches the open ground, by distance, and which of it lies in a shadow: from the foot of each thing a wedge runs away from the fire, so only that is looked at.
+     const up = (h+12)**2, reach = [], shadow = new Uint8Array(W*H); for(let d=16;d<W*W+(H*2.1)**2+32;d+=32) reach.push((up/(d+up))**.55*P/(1+d/R2));
+     for(const f of all){ const cx = f.x-fx, cz = (f.y-fy)*2.1, far = Math.hypot(cx,cz); if(far<=f.hw) continue; const half = Math.asin(f.hw/far), mid = Math.atan2(cz,cx);
 @@ -119,6 +119,7 @@ const Camp = (()=>{
          Scenery.pine(b, x, base, th, near, snow, side, dark); x += 5+Math.floor(R1()*6); }
      }
@@ -586,8 +632,31 @@ index cabb7c4..155e149 100644
      bgKey = time;
      theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
      bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
-@@ -345,6 +346,7 @@ const Camp = (()=>{
-     if(!R.egg.hatched) L.push(['egg', box(eggX()-9, ay('egg')-16, eggX()+9, ay('egg'))]); if(pet) L.push(['pet', box(ax('pet')-15, ay('pet')-40, ax('pet')+15, ay('pet'))]); L.push(['you', box(ax('you')-13, ay('you')-46, ax('you')+13, ay('you'))]); L.push(['fire', box(ax('fire')-12, ay('fire')-24, ax('fire')+12, ay('fire'))]);
+@@ -172,7 +173,8 @@ const Camp = (()=>{
+ 
+   // You, across the fire from your companion, looking into it. Whatever you forged is on you, so no stand is needed.
+   let you = null, youKey = '';
+-  function loadYou(){ const m = heroNow('rest<'), key = m+Math.round(dark*20); if(key===youKey) return; youKey = key; you = { m, frames:[], maxY:modelFrame(m, 0).maxY, ms:MODELS[m].ms, lit:Light.body(m, {}, HERO.N) }; }
++  // While you are away nobody stands there: your hero is in the tent.
++  function loadYou(){ if(awayAt(R.today)){ you = null; youKey = ''; return; } const m = heroNow('rest<'), key = m+Math.round(dark*20); if(key===youKey) return; youKey = key; you = { m, frames:[], maxY:modelFrame(m, 0).maxY, ms:MODELS[m].ms, lit:Light.body(m, {}, HERO.N) }; }
+   const youFrame = i => you.frames[i] = you.frames[i] || partsOf(you.m, {}, i, -1);
+ 
+   // The boss moves like the companions. Each frame is made when first needed: haze over the body, the parts that shine kept bright, and a pale copy for the flash when it is hit.
+@@ -251,7 +253,7 @@ const Camp = (()=>{
+       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1+(o.x||0),y1+y+1-up,'#fff6b0',a); });
+     }
+     // you
+-    { const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0, youFrame), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
++    if(you){ const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0, youFrame), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
+       let F = youFrame(yi); oval(X, Y, 14-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()){ put(inLight(you, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2))); F = youFrame(you.lately); } else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
+     // the companion's attack, on its way to the boss
+     shots = shots.filter(o=>t < o.at+SHOT);
+@@ -342,9 +344,10 @@ const Camp = (()=>{
+   // What a tap landed on: the nearest thing you can use, within a finger's width. Decorations never count, so they can't get in the way.
+   function whatAt(e){
+     const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W, y = (e.clientY-r.top)/r.height*H, box = (x0,y0,x1,y1) => Math.max(x0-x, x-x1, y0-y, y-y1, 0), L = signs.map(q=>[q.id, box(q.x-5,q.y-1,q.x+5,q.y+10)]);
+-    if(!R.egg.hatched) L.push(['egg', box(eggX()-9, ay('egg')-16, eggX()+9, ay('egg'))]); if(pet) L.push(['pet', box(ax('pet')-15, ay('pet')-40, ax('pet')+15, ay('pet'))]); L.push(['you', box(ax('you')-13, ay('you')-46, ax('you')+13, ay('you'))]); L.push(['fire', box(ax('fire')-12, ay('fire')-24, ax('fire')+12, ay('fire'))]);
++    if(!R.egg.hatched) L.push(['egg', box(eggX()-9, ay('egg')-16, eggX()+9, ay('egg'))]); if(pet) L.push(['pet', box(ax('pet')-15, ay('pet')-40, ax('pet')+15, ay('pet'))]); if(you) L.push(['you', box(ax('you')-13, ay('you')-46, ax('you')+13, ay('you'))]); L.push(['fire', box(ax('fire')-12, ay('fire')-24, ax('fire')+12, ay('fire'))]);
      PILE.slice(0,chestN()).forEach(([dx,dy])=>L.push(['chest', box(ax('chest')+dx-10, ay('chest')+dy-15, ax('chest')+dx+10, ay('chest')+dy)]));
      for(const q of things) L.push([q.id, q.B.px.reduce((m,[a,b])=>Math.min(m, Math.max(Math.abs(q.x+a-x), Math.abs(q.y+b-y))), 99)]); if(boss) L.push(['boss', box(bossX()-28, bossTop(), bossX()+28, HOR)]);
 +    if(land && townLv(campAt())) L.push(['town', box(W*.24, HOR-13, W*.81, HOR+4)+4]);   // whatever stands in front of the houses comes first
@@ -673,7 +742,7 @@ index 0000000..43101d3
 +  if(!townsOpen()) return ''; const id = state.trail.at, l = townLv(id), c = townBill(id), step = c && townStep(id,l);
 +  return `<div class="camprow own"><div class="sigil">${svg('home')}</div><div class="cm"><b>${TOWNS[id].name}</b>${townPips(id)}<p>${c ? `A town in ${inText(id)}. Next is ${step[0].toLowerCase()+step.slice(1)}.` : 'The town is finished.'}</p></div><button class="btn ${c && embers()>=c ? 'primary' : ''}" data-act="town" data-id="${id}">View${c ? `<small><i class="ember"></i>${fmt(c)}</small>` : ''}</button></div>`; }
 diff --git a/src/app/59-war-table.js b/src/app/59-war-table.js
-index ecc2850..5b9bc2b 100644
+index ecc2850..721d9f7 100644
 --- a/src/app/59-war-table.js
 +++ b/src/app/59-war-table.js
 @@ -29,10 +29,13 @@ const WAR = (()=>{
@@ -701,7 +770,24 @@ index ecc2850..5b9bc2b 100644
      // worn edges, folds and a compass
      for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const d = Math.min(x,W-1-x,y+6,H+5-y)+rnd(x>>1,y>>1)*3; if(d<4) { b.fillStyle = d<2 ? Pr[1] : Pr[3]; b.fillRect(x,y,1,1); } } b.fillStyle = 'rgba(70,40,26,.1)'; for(const x of [Math.round(W/3),Math.round(W*2/3)]) b.fillRect(x,0,1,H); b.fillStyle = 'rgba(255,246,220,.14)'; for(const x of [Math.round(W/3)+1,Math.round(W*2/3)+1]) b.fillRect(x,0,1,H); }
    /* ---- The camp on the map: a small tent with a flag, or a covered wagon ---- */
-@@ -86,7 +89,7 @@ function stopInfoHTML(id){
+@@ -56,12 +59,14 @@ const WAR = (()=>{
+   let madeAt = 0; const lastShot = {};
+   const shots = {}; function sprite(model, look, i, n){ const k = [model,n,i,look.shiny?1:0,look.hue||0,JSON.stringify(look.pal||'')].join(); const one = model+(n||''); if(shots[k]) return lastShot[one] = shots[k]; const now = performance.now(); if(lastShot[one] && now-madeAt<60) return lastShot[one]; const P = modelPixels(model, { ...look, ...(n ? { n } : {}) }, i), c = pixelCanvas(P.out.concat(P.open), n || MOD_N); madeAt = performance.now(); return lastShot[one] = shots[k] = c; }
+   const frameAt = (model, s) => STILL.matches ? 0 : Math.floor(s*1000/MODELS[model].ms*MOD_FRAMES)%MOD_FRAMES, bossOn = (b, id, x, y, s) => { const m = 'boss_'+id, i = frameAt(m, s); b.fillStyle = 'rgba(20,8,14,.34)'; b.fillRect(Math.round(x)-15,Math.round(y)-1,30,3); b.drawImage(sprite(m,{},i,48), Math.round(x)-24, Math.round(y)-46); };
+-  const friends = () => partyNow().map(p=>({ model:p.sprite, look:petLook(p), maxY:modelPixels(p.sprite, petLook(p), 0).maxY })), walker = (b, p, x, y, s, moving) => b.drawImage(sprite(p.model, p.look, frameAt(p.model, s)), Math.round(x)-24, Math.round(y)-p.maxY-(moving ? Math.round(Math.abs(Math.sin(s*7+x*.02))*2) : 0));
++  const friends = () => partyNow().map(p=>({ model:p.sprite, look:petLook(p), maxY:modelPixels(p.sprite, petLook(p), 0).maxY })), walker = (b, p, x, y, s, moving) => b.drawImage(sprite(p.model, p.look, frameAt(p.model, s), p.n), Math.round(x)-(p.n||MOD_N)/2, Math.round(y)-p.maxY-(moving ? Math.round(Math.abs(Math.sin(s*7+x*.02))*2) : 0));
++  // Your hero as it looks today, for a walker: it goes ahead of the wagon.
++  const hero = () => { const model = heroNow('rest'); return { model, look:{}, n:HERO.N, maxY:modelFrame(model, 0).maxY }; };
+   const puff = (b, x, y, q, n, c) => { for(let i=0;i<n;i++){ const a = i/n*3.14, r = q*(9+rnd(i,2)*9); b.globalAlpha = Math.max(0,1-q)*.8; b.fillStyle = c||'#e8dcc4'; const z = 2+Math.floor(rnd(i,5)*3); b.fillRect(Math.round(x+Math.cos(a)*r*1.5), Math.round(y-Math.sin(a)*r*.7), z, z); } b.globalAlpha = 1; };
+   // A signpost where the road forks, with the places it could lead to.
+   function fork(cv, L){ const W = cv.width = 236, H = cv.height = 104, b = cv.getContext('2d'), Q = ramp(PAPER,0); for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const e = Math.min(x,W-1-x,y,H-1-y), v = .56+(rnd(x>>2,y>>1)-.5)*.16; b.fillStyle = Q[e<3 ? 1 : Math.max(1,Math.min(5,Math.floor(v*6+DITH[(y&3)*4+(x&3)])))]; b.fillRect(x,y,1,1); }
+     const n = L.length, y1 = H-10; L.forEach((p,i)=>{ const x = Math.round(W*(i+.5)/n), n1 = Math.hypot(x-W/2,40); for(let k=0;k<n1;k+=6){ const t = k/n1; b.fillStyle = '#5a2c22'; b.fillRect(Math.round(W/2+(x-W/2)*t*(2-t)), Math.round(y1-34*t), 2, 2); } stamp(b, landmark(p.id,'#5c4034'), x, 54); }); wagon(b, W/2, H-6, 0, false); }
+-  return { fork, leg, paper, road, wagon, tentAt, bossOn, friends, walker, puff };
++  return { fork, leg, paper, road, wagon, tentAt, bossOn, friends, hero, walker, puff };
+ })();
+ 
+ /* ---- The map screen ---- */
+@@ -86,7 +91,7 @@ function stopInfoHTML(id){
    const s = stopState(id), b = bossIn(id) && bossById(bossIn(id)), days = here || P ? 0 : tripDays(T.at, id);
    return `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">${here ? 'Your camp is here' : P && P.to===id ? `You get there ${whenArrive(P)}` : `${days || tripDays(T.at,id) || 1} ${(days || tripDays(T.at,id) || 1)===1 ? 'day' : 'days'} away`}</small><h2>${p.name}</h2><p>${p.say}</p>
      <p class="who">${svg('skull')}<span>${b ? `<b>${b.name}</b> ${s==='here' ? 'is fighting you' : here && R.boss.dead ? `is here, and the fight starts ${whenDay(R.boss.nextDay)}` : 'is waiting here'}. ${here && lurking() ? `<br>${lurkText}` : ''}${winsAt(id) ? `Tougher by ${Math.round((toughAt(id)-1)*100)}% after your ${winsAt(id)===1 ? 'win' : winsAt(id)+' wins'} here.` : ''}<br>Weak to ${ABILITY_NAME[b.weak]}, resists ${ABILITY_NAME[b.firm]}.` : cleared(id) ? `All ${localsOf(id).length} bosses here are beaten. It is peaceful now.` : `Beaten. It is quiet here ${untilDay(R.boss.rests[id] || R.boss.nextDay)}.`}</span></p></div>
@@ -710,7 +796,7 @@ index ecc2850..5b9bc2b 100644
  function trailSheet(){
    const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = toChoose() ? '' : mapPick && stopById(mapPick) ? mapPick : onRoad() ? onRoad().to : T.at; if(onRoad() && !toChoose()) mapPick = onRoad().to;
    openSheet(`<button type="button" class="mapx" id="f-x" aria-label="Close the map">\u00d7</button><div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && onHorizon(p.id), x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f?'':'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : next ? `${p.name}, not found yet` : 'A place far away'}"><span>${f ? p.name.replace('The ','') : next ? toChoose() ? p.name.replace('The ','')+'?' : '?' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
-@@ -109,6 +112,7 @@ function trailSheet(){
+@@ -109,6 +114,7 @@ function trailSheet(){
      const pick = id => { if(busy) return; mapPick = id; root.querySelectorAll('[data-stop]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.stop===id)); info.innerHTML = stopInfoHTML(id)+(toChoose() && id && !onHorizon(id) ? '<button class="btn block" id="f-fork">Choose a new place to explore</button>' : ''); if(still) draw(performance.now());
        info.querySelectorAll('[data-way]').forEach(x=>x.onclick = ()=>{ sfx('tap'); pick(x.dataset.way); const b = info.querySelector(`[data-way=${x.dataset.way}]`); if(b) b.focus({ preventScroll:true }); }); const way = info.querySelector('#f-way'), fork = info.querySelector('#f-fork'); if(way){ way.onclick = ()=>{ if(!busy) shut(()=>explore(id)); }; way.scrollIntoView({ behavior:still ? 'auto' : 'smooth', block:'nearest' }); } if(fork) fork.onclick = ()=>{ sfx('tap'); pick(''); };
        const pic = info.querySelector('#stopview'), go = info.querySelector('#f-go'), back = info.querySelector('#f-back'); if(pic) stopScene(pic, id);
@@ -718,6 +804,31 @@ index ecc2850..5b9bc2b 100644
        if(back) back.onclick = ()=>{ if(busy) return; busy = true; shut(()=>{ turnBack(); toast('Back at camp', `${stopById(T.at).name} is just as you left it.`, 'home'); }); };
        const plan = info.querySelector('#f-plan'), un = info.querySelector('#f-unplan'); if(plan) plan.onclick = ()=>{ sfx('medal'); planTrip(id); pick(id); }; if(un) un.onclick = ()=>{ sfx('tap'); planTrip(''); pick(id); };
        if(go) go.onclick = ()=>{ if(busy) return; busy = true; root.dataset.busy = 1; const from = T.at, way = WAR.road(routeTo(from, id)); info.innerHTML = `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">Breaking camp</small><h2>To ${inText(id)}</h2></div>`; root.scrollTop = 0; sfx('level');
+@@ -122,12 +128,12 @@ const viewMemo = {}; function placeView(id){ const now = Math.floor(Date.now()/6
+ function stopScene(cv, id){ const g = sceneStrip(cv), land = placeView(id), boss = bossIn(id), born = performance.now(), draw = t => { const s = (t-born)/1000; g.drawImage(land,0,-22); if(boss) WAR.bossOn(g, boss, MAPW*.7, SCENEH-8, s); if(id===campAt()) WAR.tentAt(g, Math.round(MAPW*.28), SCENEH-10, s); }; const loop = t => { if(!cv.isConnected) return; draw(t); nextPicture(loop, 14); }; draw(born); if(!STILL.matches) requestAnimationFrame(loop); }
+ // Breaking camp: the tent comes down, bundles hop into the wagon, and everybody walks off. each(seconds) runs along with it.
+ function breakCamp(cv, from, each, done){
+-  const g = sceneStrip(cv), land = Camp.view(from, MAPW), T = BUILD('tent', campLv('tent')), team = WAR.friends(), y0 = SCENEH-9, tx = 84, wx = 142, born = performance.now(), END = 5.2, ease = q => q<0 ? 0 : q>1 ? 1 : q*q*(3-2*q), BITS = ['#c8372a','#e8d09a','#8a5a34','#5a6ea8','#d9a550']; let ended = false;
++  const g = sceneStrip(cv), land = Camp.view(from, MAPW), T = BUILD('tent', campLv('tent')), team = WAR.friends(), you = WAR.hero(), y0 = SCENEH-9, tx = 84, wx = 142, born = performance.now(), END = 5.2, ease = q => q<0 ? 0 : q>1 ? 1 : q*q*(3-2*q), BITS = ['#c8372a','#e8d09a','#8a5a34','#5a6ea8','#d9a550']; let ended = false;
+   const px = T.px.map(([x,y,c])=>[x,y,`rgb(${c.map(Math.round).join()})`]);
+   const draw = s => {
+     g.globalAlpha = 1; g.drawImage(land,0,-22); const fold = ease((s-.5)/.8), roll = Math.max(0,s-3)**1.6*34, shake = s>.2 && s<.6 ? Math.round(Math.sin(s*60)) : 0;
+     if(fold<1) for(const [x,y,c] of px){ g.fillStyle = c; g.fillRect(tx+x+shake+Math.round(x*fold*.35), y0+Math.round(y*(1-fold)), 1, 1); } if(s>1.05 && s<1.9) WAR.puff(g, tx, y0, (s-1.05)/.85, 16);
+-    team.forEach((p,i)=>WAR.walker(g, p, 40-i*24+ease((s-1.6)/1)*10+roll, y0+3+(i&1 ? 2 : 0), s, s>3)); const drop = s<.9 ? 0 : 1; if(s>.7){ const q = Math.min(1,(s-.7)/.35); WAR.wagon(g, wx+roll, y0+2-Math.round((1-q)*30)+(s>1.4 && s<2.9 && Math.sin((s-1.4)*12.5)>.75 ? 1 : 0), s, s>3); if(drop && s<1.6) WAR.puff(g, wx, y0+2, Math.min(1,(s-1.05)/.5), s>1.05 ? 10 : 0); }
++    team.forEach((p,i)=>WAR.walker(g, p, 40-i*24+ease((s-1.6)/1)*10+roll, y0+3+(i&1 ? 2 : 0), s, s>3)); WAR.walker(g, you, wx+40+roll, y0+4, s, s>3); const drop = s<.9 ? 0 : 1; if(s>.7){ const q = Math.min(1,(s-.7)/.35); WAR.wagon(g, wx+roll, y0+2-Math.round((1-q)*30)+(s>1.4 && s<2.9 && Math.sin((s-1.4)*12.5)>.75 ? 1 : 0), s, s>3); if(drop && s<1.6) WAR.puff(g, wx, y0+2, Math.min(1,(s-1.05)/.5), s>1.05 ? 10 : 0); }
+     for(let i=0;i<5;i++){ const q = (s-1.35-i*.28)/.5; if(s>1.1 && q<0){ g.fillStyle = '#1a0d10'; g.fillRect(tx-13+i*6,y0-5,7,6); g.fillStyle = BITS[i]; g.fillRect(tx-12+i*6,y0-4,5,4); } else if(q>=0 && q<1){ const x = tx-13+i*6+(wx-6-tx+13-i*6)*q, y = y0-5-Math.sin(q*3.14)*30-q*8; g.fillStyle = '#1a0d10'; g.fillRect(Math.round(x),Math.round(y),7,6); g.fillStyle = BITS[i]; g.fillRect(Math.round(x)+1,Math.round(y)+1,5,4); } }
+     if(s>3) for(let i=0;i<4;i++){ const q = (s*1.6+i/4)%1; g.globalAlpha = (1-q)*.6; g.fillStyle = '#e8dcc4'; g.fillRect(Math.round(wx+roll-14-q*16), Math.round(y0-q*6), 3, 3); } g.globalAlpha = 1; };
+   const loop = t => { const s = (t-born)/1000; if(!cv.isConnected) return; if(s>=END){ if(!ended){ ended = true; done(); } return; } draw(s); each(s); nextPicture(loop, 20); }; draw(0); requestAnimationFrame(loop); }
+@@ -135,7 +141,7 @@ function breakCamp(cv, from, each, done){
+ function arrive(way, o){
+   const id = way[way.length-1], p = stopById(id), P = onRoad(), b = !o.far && R.boss.def && !R.boss.dead ? R.boss.def : null, from = o.far ? id : 'road';
+   showCelebration({ kind:'trail', kicker:o.kicker, art:'<canvas class="arrival" aria-hidden="true"></canvas>', what:p.name, more:[p.say, ...(o.news ? [o.far ? `A new place on your map. ${P ? `The camp keeps its course for ${inText(P.to)}.` : held() ? 'Your camp stays for its fight, but you can plan ahead at the war table.' : 'Set out from the war table whenever you like.'}` : 'A new place on the trail.'] : []), ...(o.passed && o.passed.length ? [`Also on your map: ${o.passed.map(x=>stopById(x).name).join(', ')}`] : []), ...(b ? [`${b.name} is here.`] : [])], run:el=>{
+-    const cv = el.querySelector('.arrival'), g = cv.getContext('2d'), W = 236, H = 104, a = Camp.view(from, W), z = Camp.view(id, W), all = document.createElement('canvas'), q = all.getContext('2d'), team = WAR.friends(), born = performance.now(), D = o.far ? 0 : 3.4; cv.width = W; cv.height = H; all.width = W*2; all.height = H; q.drawImage(z,W,-14); q.drawImage(a,0,-14);
++    const cv = el.querySelector('.arrival'), g = cv.getContext('2d'), W = 236, H = 104, a = Camp.view(from, W), z = Camp.view(id, W), all = document.createElement('canvas'), q = all.getContext('2d'), team = WAR.friends(), you = WAR.hero(), born = performance.now(), D = o.far ? 0 : 3.4; cv.width = W; cv.height = H; all.width = W*2; all.height = H; q.drawImage(z,W,-14); q.drawImage(a,0,-14);
+     const A = z.getContext('2d'); for(let y=0;y<H;y++) for(let x=0;x<56;x++) if((x/56)*16>[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(y&3)*4+(x&3)]+.5){ const d = A.getImageData(0,0,1,1); if(d) q.clearRect(W-56+x,y,1,1); } q.globalCompositeOperation = 'destination-over'; q.save(); q.translate(W,0); q.scale(-1,1); q.drawImage(z,0,-14); q.restore();   // the old view gives way to the new one, pixel by pixel
+-    const draw = s => { const k = D ? Math.min(1,s/D) : 1, e = k*k*(3-2*k); g.drawImage(all,-Math.round(W*e),0); if(o.far) return; const on = k<1; if(on || STILL.matches===false && s<D+.5) WAR.wagon(g, W*.62, H-9, s, on); else WAR.tentAt(g, Math.round(W*.64), H-10, s); if(s>D+.5 && s<D+1.1) WAR.puff(g, W*.64, H-10, (s-D-.5)/.6, 14); team.forEach((c,i)=>WAR.walker(g, c, W*.42-i*30, H-7+(i&1?2:0), s, on)); };
++    const draw = s => { const k = D ? Math.min(1,s/D) : 1, e = k*k*(3-2*k); g.drawImage(all,-Math.round(W*e),0); if(o.far) return; const on = k<1; if(on || STILL.matches===false && s<D+.5) WAR.wagon(g, W*.62, H-9, s, on); else WAR.tentAt(g, Math.round(W*.64), H-10, s); if(s>D+.5 && s<D+1.1) WAR.puff(g, W*.64, H-10, (s-D-.5)/.6, 14); team.forEach((c,i)=>WAR.walker(g, c, W*.42-i*30, H-7+(i&1?2:0), s, on)); WAR.walker(g, you, W*.62+38, H-6, s, on); };
+     if(STILL.matches) return draw(99); const loop = t => { if(!cv.isConnected) return; draw((t-born)/1000); nextPicture(loop, 20); }; draw(0); requestAnimationFrame(loop); } }); }
 diff --git a/src/app/61-pull-down.js b/src/app/61-pull-down.js
 index f543d15..81d16d8 100644
 --- a/src/app/61-pull-down.js
@@ -822,16 +933,16 @@ index c3a32bf..f74457b 100644
    else if(a==='egg') eggSheet();
    else if(a==='pet'){ if(R.eggs.some(x=>x.id===id && !x.hatched)) eggSheet(); else petSheet(id); }
 diff --git a/src/app/99-end.html b/src/app/99-end.html
-index 87b8121..5cd57a6 100644
+index 87b8121..05782a5 100644
 --- a/src/app/99-end.html
 +++ b/src/app/99-end.html
 @@ -1,3 +1,3 @@
 -window.__HL = { Light, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
-+window.__HL = { Light, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
++window.__HL = { Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, horizon, toChoose, routeTo, explore, claimTrail, setOut, planTrip, held, turnBack, routeTo, bossIn, stopState, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
  })();
  </script>
 diff --git a/tests/tests.js b/tests/tests.js
-index c1f167d..f0bef1e 100644
+index c1f167d..f7e5979 100644
 --- a/tests/tests.js
 +++ b/tests/tests.js
 @@ -740,9 +740,9 @@ test('Many random changes on many random days never cost anything earned before'
@@ -889,7 +1000,7 @@ index c1f167d..f0bef1e 100644
  
  (async () => {
    const out = document.getElementById('out'); if(!LOCAL){ out.textContent = 'Not on localhost, so nothing ran.'; return; }
-@@ -824,3 +860,24 @@ test('Battle: your feet never slide, and the slash ends at the tip of the blade'
+@@ -824,3 +860,29 @@ test('Battle: your feet never slide, and the slash ends at the tip of the blade'
    localStorage.clear(); sessionStorage.clear();
    window.result = `${good} passed, ${bad.length} failed (${Math.round((performance.now()-t0)/1000)} s)` + bad.map(x=>'\n'+x).join('') + (Q.has('slow') ? '\nSlowest: '+times.sort((a,b)=>b[0]-a[0]).slice(0,4).map(([t,n])=>`${(t/1000).toFixed(1)} s ${n.slice(0,60)}`).join('; ') : ''); out.textContent = window.result; report(); if(PART && window.top!==window) parent.postMessage({ part:PART, good, bad }, '*');
  })();
@@ -914,3 +1025,8 @@ index c1f167d..f0bef1e 100644
 +test('The screen of a town fits every phone, and the camp, the map and the houses lead there', async () => { const s = townSave(20000, { towns:{ built:[['wood',1],['wood',2],['wood',3],['wood',4],['city',1]].map(([place,l])=>({ place, l, c:0, k:K(-1) })) } }); s.trail.found = Object.fromEntries(['wood','shore','dunes','ember','peaks','frost','deep','keep','city'].map(id=>[id,K(-3)]));
 +  for(const width of [320,375,390,440]){ const a = await app(s, { width }); a.H.townSheet('wood'); for(let i=0;i<60 && a.d.querySelectorAll('.sheet [data-pic] canvas').length<10;i++) await wait(100); const S = a.q('.sheet'); ok(S.scrollWidth<=S.clientWidth, `${width}: ${S.scrollWidth-S.clientWidth} too wide`); eq(a.d.querySelectorAll('.sheet [data-pic] canvas').length, 10, 'pictures:'); for(const b of a.d.querySelectorAll('.towns9 button, #f-build')){ const r = b.getBoundingClientRect(); ok(r.width>=44 && r.height>=44 && b.scrollWidth<=b.clientWidth+1, `${width}: ${b.textContent}`); } await a.tap('.towns9 [data-town=city]'); eq(a.q('.sheet h2').textContent, 'The Fairground'); eq(a.errors, []); a.f.remove(); }
 +  const a = await app(s); a.H.trailSheet(); await wait(60); await a.tap('[data-stop=city]'); eq(a.q('#f-town').textContent, 'Visit The Fairground'); await a.tap('[data-stop=shore]'); eq(a.q('#f-town').textContent, 'Start a town here'); await a.tap('#f-town'); await wait(900); eq(a.q('.sheet h2').textContent, 'Lanternquay'); });
++test('Your hero goes along: ahead of the wagon, by the tent in a recap, and it stays in the tent while you are away', async () => {
++  const a = await app(sample()), H = a.H, seen = [], walk = H.WAR.walker, mine = H.HERO.model(saved().hero, Object.fromEntries(H.GEAR.map(g=>[g.id, H.gearLv(g.id)])), 'rest'); H.WAR.walker = (g, p, x, ...z) => { seen.push([p.model, Math.round(x)]); walk(g, p, x, ...z); };
++  const cv = a.d.createElement('canvas'); a.d.body.append(cv); H.breakCamp(cv, saved().trail.at, ()=>{}, ()=>{}); await wait(60); cv.remove(); const me = seen.find(s=>s[0]===mine), pet = seen.find(s=>s[0]!==mine); ok(me && pet && me[1]>pet[1], 'breaking camp: '+JSON.stringify(seen.slice(0,3)));
++  seen.length = 0; H.arrive([saved().trail.at, saved().trail.at], { kicker:'You have arrived' }); await wait(120); ok(seen.some(s=>s[0]===mine), 'arriving'); a.d.querySelectorAll('.celebrate').forEach(x=>x.click()); seen.length = 0; H.monthSheet(K(0).slice(0,7)); await wait(80); ok(seen.some(s=>s[0]===mine), 'the month'); H.closeSheet(); H.WAR.walker = walk;
++  await a.tab('today'); const C = H.Camp, at = () => { const p = C.pointOf('you'); return C.whatAt({ clientX:p.x, clientY:p.y }); }; a.q('.campcv').scrollIntoView({ block:'center' }); eq(at(), 'you'); H.change(s=>s.away.list.push({ from:K(0), to:'', why:'' })); await wait(200); a.q('.campcv').scrollIntoView({ block:'center' }); ok(at()!=='you', 'still at the fire while away'); H.change(s=>{ s.away.list = []; }); await wait(200); a.q('.campcv').scrollIntoView({ block:'center' }); eq(at(), 'you', 'back again:'); eq(a.errors, []); });
