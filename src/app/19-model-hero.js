@@ -14,7 +14,7 @@ const HERO = (()=>{
     skin:SKIN, hair:[['short','Short'],['swept','Swept'],['bob','Bob'],['long','Long'],['tail','Ponytail'],['bun','Bun'],['braid','Braid'],['curls','Curls'],['locs','Locs'],['crest','Mohawk'],['shaved','Shaved'],['scarf','Headscarf']], tint:TINT, eyes:EYES,
     beard:[['none','None'],['stubble','Stubble'],['moustache','Moustache'],['short','Short'],['full','Full']], extra:[['specs','Glasses'],['freckles','Freckles'],['scar','Scar'],['earring','Earring']],
     build:[['slim','Slim'],['medium','Medium'],['broad','Broad']], outfit:[['tunic','Tunic'],['vest','Vest'],['robe','Robe'],['dress','Dress']], cloth:CLOTH };
-  const HAIR = CHOICES.hair.map(h=>h[0]), HEAD = [20,10,26];   // HEAD: the square the head with its hair fits in, for a picture of it alone: x, y, size
+  const HAIR = CHOICES.hair.map(h=>h[0]), HEAD = [19,8,28], HEADHELM = [17,4,32];   // HEAD: the square every head with its hair fits in, for a picture of it alone: x, y, size. HEADHELM: the same with the helm on.
   const N = 64, U = 400/3/N, OX = 50-200/3, OY = 96-128, CX = 33, CY = 22, AY = CY*U+OY;   // N: pixels across. U: one pixel in the units of the space. The middle of the skull is at pixel CX, CY.
   const rgb = ([h,s,l]) => { s /= 100; l /= 100; const a = s*min(l,1-l), k = n => (n+h/30)%12, q = n => Math.round(255*(l-a*max(-1,min(k(n)-3,9-k(n),1)))); return [q(0),q(8),q(4)]; };
 
@@ -82,12 +82,14 @@ const HERO = (()=>{
     /* ---- Head ---- */
     // It is drawn in its own pixels: (0,0) is the middle of the skull, x grows to where the hero looks, y down, and radii are pixels too. It only moves by whole pixels, so it is the same crisp head in every frame.
     // An arm or a blade that crosses the face is lifted in front of all hair, so it hides the eyes and the mouth too.
-    for(const p of P) if(p.z>=28){ p.z += 16; p.top += 16; }
+    for(const p of P) if(p.z>=28){ p.z += 28; p.top += 28; }
     const ix = Math.round(dx(24)/U), iy = Math.round((swing ? b : b-.5)/U), ax = 100/2+U+ix*U, ay = AY+iy*U, hX = x => left ? 100-ax-x*U : ax+x*U;
     const hE = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(hX(x),ay+y*U,z,rx*U,ry*U,rz*U,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
     const hT = (pts,r0,r1,m,o={}) => { const r = o.r; P.push(t0(pts.map(([x,y])=>[hX(x),ay+y*U]),r0*U,r1*U,m,r ? { ...o, r:t=>r(t)*U } : o)); };
     const hF = (pts,z,m,o={}) => { const t = o.tilt||[0,0]; P.push(f0(pts.map(([x,y])=>[hX(x),ay+y*U]),z,m,{ ...o, bev:(o.bev||1.4)*U, tilt:left ? [-t[0],t[1]] : t })); };
     const hM = (on,m,test) => decals.push({ on, m, test:(x,y)=>test((left ? 100-x-ax : x-ax)/U,(y-ay)/U) });
+    // paint: a pattern on a part, pixel by pixel, lit like the part itself. x0, y0: its first pixel. key: the colour of each letter.
+    const paint = (on, x0, y0, rows, key) => Object.keys(key).forEach(c=>hM(on, key[c], (x,y)=>{ const r = rows[Math.floor(y)-y0]; return !!r && r[Math.floor(x)-x0]===c; }));
     const sway = k => sin(f*TAU-k)*.5-wind*.22;
     // The skull under every hair: a face that is flat like the fairy's, so its light is even.
     hF([[-2,5],[3,5],[3.2,9],[4.4,11.6],[-3.2,11.6],[-2.2,9]],1,'n1',{ tilt:[-.06,-.1], bev:1 });
@@ -105,14 +107,14 @@ const HERO = (()=>{
       tail(){ cap(); ears(); shine(); tail(-5,-2.8);
         strand([[2,-6.4],[-2.6,-6.3],[-6,-4],[-7.6,-1.4]],2.1,30); strand([[1.6,-6.4],[5.2,-5],[6.9,-1.8],[7.1,1.8],[6.8,3.6]],1.9,29); strand([[1.8,-5.6],[-1.6,-5.1],[-5,-2.8]],1.4,31); },
       // Drawn up from all sides into a knot.
-      bun(){ hE(-1.4,-11.1,3,4,3.3,3.4,'h',{ tag:'bun' }); hM('bun','hd',(x,y)=>{ const d = hypot((x+1)*.9,y+10.7); return d>1.8&&d<2.6&&x-y*.6>4.4; }); hM('bun','h3',(x,y)=>hypot(x+3,y+12.4)<1.1); cap(); ears(); shine(); hT([[-3.2,-8.5],[-1.4,-8.8],[.5,-8.6]],.75,.75,'a',{ z:36 });
+      bun(){ hE(-1.4,-10.5,3,4.1,3,3.4,'h',{ tag:'bun' }); hM('bun','hd',(x,y)=>{ const d = hypot((x+1)*.9,y+10.2); return d>1.7&&d<2.5&&x-y*.6>4.2; }); hM('bun','h3',(x,y)=>hypot(x+3,y+11.7)<1.1); cap(); ears(); shine(); hT([[-3.2,-8.5],[-1.4,-8.8],[.5,-8.6]],.75,.75,'a',{ z:36 });
         strand([[-1.4,-7.2],[-4.6,-5.8],[-6.6,-2.8],[-7,.6]],2,30); strand([[-1.4,-7.2],[3.4,-6.4],[6.3,-3.2],[7,.4]],2,29); },
       braid(){ cap(); ears(); shine(); strand([[2.2,-6.6],[-2.4,-6.2],[-5.8,-4],[-7.3,-.6],[-7.5,3.6]],2.2,30); strand([[1.8,-6.6],[5.2,-5],[6.9,-1.8],[7.1,1.6]],1.9,29); plait(-7.3,4.4); },
       curls(){ cap(8.4,8,-.9); curls([[.3,-8.5,2.4],[-3.3,-8,2.4],[3.9,-8,2.4],[-6.6,-5.8,2.4],[7.1,-5.8,2.4],[-8.6,-2.7,2.3],[9,-2.7,2.2],[-8.8,.9,2.2],[9.1,.9,2.1],[-7.9,4.2,2],[8.2,4.1,1.9]],[[.2,-5.2,2.1],[-3.7,-4.5,2.1],[4.1,-4.5,2.1],[-6.4,-1.7,1.7],[7,-1.7,1.6]]); },
       locs(){ hE(0,-1,8,8.6,8.2,6.6,'hd',{ tag:'hair' }); hF([[-5.6,-3.6],[-4,-6.6],[.4,-7.6],[4.8,-6.4],[6.6,-3.4],[4.6,-3.8],[2.6,-5],[1,-4],[-1.4,-3.4],[-3.6,-3]],24,'hd');
         locs([[[-1.6,-7.6],[-5.8,-5.8],[-8.5,-1.6],[-9,4],[-8.6+sway(.8)*.6,8.4]],[[-1,-7],[-4.6,-5],[-6.6,-1],[-6.8,4],[-6.5+sway(.6)*.6,10]],[[1.2,-7.8],[6,-5.8],[8.8,-1.6],[9.3,4],[8.9+sway(.8)*.6,8]],[[1,-7],[4.8,-5],[7,-1],[7.2,4],[7+sway(.6)*.6,9.6]],[[2,-7.6],[-1.8,-6.4],[-4.4,-3.6]],[[2.4,-7.2],[.6,-5.8],[-1.8,-3.4]],[[2.6,-7.2],[1.8,-5.4],[.8,-3.8]]]); },
       // Shaved at the sides, and a crest from the forehead to the back.
-      crest(){ ears(); hM('face','h2',(x,y)=>y<-3.4-abs(x-.4)*.1+max(0,abs(x-.4)-5)*1.6); [[-5.4,-9.8],[6,-9.8],[-4,-11.7],[4.6,-11.7],[-1.9,-13],[2.6,-13],[.3,-13.7]].forEach(([x,y],i)=>strand([[x*.42+.2,-5.6],[x*.8,y*.72],[x,y]],2-i*.05,20+i*1.6)); strand([[-1,-7.6],[.6,-6.6],[1.4,-5],[1.2,-3]],1.9,34); },
+      crest(){ ears(); hM('face','h2',(x,y)=>y<-3.4-abs(x-.4)*.1+max(0,abs(x-.4)-5)*1.6); [[-5.2,-9.2],[5.8,-9.2],[-3.9,-11],[4.5,-11],[-1.9,-12.2],[2.5,-12.2],[.3,-12.7]].forEach(([x,y],i)=>strand([[x*.42+.2,-5.6],[x*.8,y*.72],[x,y]],2-i*.05,20+i*1.6)); strand([[-1,-7.6],[.6,-6.6],[1.4,-5],[1.2,-3]],1.9,34); },
       shaved(){ ears(); hM('face','h2',(x,y)=>y<-4.6-abs(x-.4)*.06+max(0,abs(x-.4)-5.4)*2.4); },
       scarf(){ hE(0,-1.1,8,8.6,8,6.6,'K',{ tag:'cloth' }); hE(.2,-5.8,20,7.2,3.4,3,'K',{ tag:'cloth' }); hM('cloth','K2',(x,y)=>{ const i = Math.floor(x+40), j = Math.floor(y+40); return j%3===2&&(i+(j%2)*2)%4===0; }); knot(-8.6,2.4); hT([[-7.8,.4],[-6.8,-2.4],[-3.6,-4.3],[.4,-4.7],[4.4,-4.3],[7.4,-2.4],[8.2,.2]],1.1,1.1,'K3',{ z:30, tag:'rim' }); ears(); }
     };
@@ -123,7 +125,7 @@ const HERO = (()=>{
     function ears(){ hE(-7.6,2,20,1.3,1.9,.6,'l'); hE(-7.3,2.2,22.2,.6,.9,.2,'l2'); hE(8,2,19,.9,1.7,.5,'ls'); }
     function shine(){ hM('hair','h3',(x,y)=>{ const d = hypot(x*.96+.4,y); return d>5.9&&d<7.1&&y<-3.6&&x<3.4&&x>-6; }); }
     // A tail tied at x, y with a band. A plait hangs over the shoulder, and a knot has two ends of cloth.
-    function tail(x, y){ hT([[x,y],[x-4,y-1.4],[x-6.6+sway(.4)*.5,y+2.4],[x-6.4+sway(.7),y+7.6],[x-7.2+sway(1.1)*1.5,y+13]],0,0,'h',{ z:4, tag:'tail', r:t=>t<.6 ? 1.3+t*2.9 : max(.5,3.1*(1-((t-.6)/.42)**1.6)) }); hT([[x-2.7,y-2.6],[x-3.3,y-.8],[x-2.9,y+1.2]],.95,.95,'a',{ z:14 }); }
+    function tail(x, y){ hT([[x,y],[x-3.4,y-1.3],[x-5.4+sway(.4)*.4,y+2.4],[x-5.2+sway(.7)*.8,y+7.6],[x-5.8+sway(1.1)*1.2,y+13]],0,0,'h',{ z:4, tag:'tail', r:t=>t<.6 ? 1.3+t*2.6 : max(.5,2.9*(1-((t-.6)/.42)**1.6)) }); hT([[x-2.7,y-2.6],[x-3.3,y-.8],[x-2.9,y+1.2]],.95,.95,'a',{ z:14 }); }
     function plait(x, y){ const q = sway(.4)*.5; for(let i=0;i<5;i++) hE(x+(i%2 ? .95 : -.95)+q*i*.2,y+i*1.8,33-i*1.1,2.1,1.5,1.5,'h',{ rot:i%2 ? -30 : 30, tag:'plait' }); hM('plait','h3',(a,c)=>{ const i = Math.round((c-y+.5)/1.8); return i>=0&&i<5&&hypot(a-x-(i%2 ? .5 : -1.4),c-y-i*1.8+.6)<.6; }); hT([[x-1.2+q,y+9],[x+1.2+q,y+9]],.8,.8,'K',{ z:35 }); strand([[x+q,y+9.2],[x+q,y+10.4],[x-.2+q*1.3,y+12]],1.6,26); }
     // Curls: one row round the outside and one along the forehead, each a small ball with its own light and its own dark edge.
     function curls(A, B){ A.forEach(([x,y,r],i)=>hE(x,y,20+(i>>1)*.8,r,r,r,'h',{ tag:'curl' })); B.forEach(([x,y,r])=>hE(x,y,28,r,r,r,'h',{ tag:'curl' })); const at = (x,y) => { let m = null, d = 9; for(const c of B.concat(A)){ const q = hypot(x-c[0],y-c[1])/c[2]; if(q<1){ m = c; d = q; break; } } return m&&[x-m[0],y-m[1],d]; };
@@ -132,29 +134,22 @@ const HERO = (()=>{
     function knot(x, y){ hT([[x,y],[x-1.6,y+3.4],[x-2.6+sway(.6),y+8]],1.3,1.5,'K',{ z:2, tag:'cloth' }); hT([[x+.8,y],[x+.8,y+4],[x+.4+sway(.9),y+9.6]],1.3,1.5,'K3',{ z:0 }); hE(x-.3,y,16,1.7,1.7,1.6,'K'); }
     (HAIRS[he ? 'none' : L.hair] || HAIRS.short)();
     if(he){ under(L.hair); helm(he); }
-    // What shows below a helm: the ends of the hair, in its own colour.
-    function under(k){ if(k==='shaved' || k==='crest') return; const side = r => { strand([[-6,-3],[-7.6,1],[-8.2,5],[-7.2,7.8]],r,14); strand([[7,-3],[8.2,1],[8.6,5],[7.6,7.6]],r-.2,12); };
-      if(k==='long'){ hT([[0,-2],[-.4,6],[-.2,10]],7,6.4,'hd',{ z:-6 }); strand([[-6,0],[-8,4],[-7.8+sway(.6),9],[-6.4+sway(1),13.4]],2.4,16); strand([[7,0],[8.4,4],[8+sway(.6),8.6],[6.8+sway(1),12.4]],2.2,15); }
-      else if(k==='tail') hT([[-6,3],[-9.6,3.6],[-10.8+sway(.6)*.6,7.4],[-12+sway(1.1)*1.5,11.6]],0,0,'h',{ z:2, tag:'tail', r:t=>t<.45 ? 1.5+t*2 : max(.4,2.4*(1-(t-.45)/.57)) });
-      else if(k==='curls') for(const [x,y,r] of [[-8.4,3.6,1.9],[-8.2,6.6,2],[-6,8.4,1.8],[9,3.6,1.7],[8.8,6.4,1.8],[7,8.2,1.6]]) hE(x,y,14,r,r,r,'h',{ tag:'hair' });
-      else side(1.8); }
-    // The golden helm of the forge, open at the front: crown, gem, crest, cheek plates with holes to breathe, and wings on a masterwork.
+    // Under a helm: the same hair, without what stands above the head.
+    function under(k){ if(k==='bun'){ cap(); ears(); strand([[-1.4,-7.2],[-4.6,-5.8],[-6.6,-2.8],[-7,.6]],2,30); strand([[-1.4,-7.2],[3.4,-6.4],[6.3,-3.2],[7,.4]],2,29); } else if(k==='crest') HAIRS.shaved(); else (HAIRS[k] || HAIRS.short)(); }
+    // The helm of the forge, its golden face plate pushed up so the face is free: the opening in the shape of a T, small holes to breathe, a crown with a plume behind it, and wings on a masterwork.
     function helm(l){
       const C = trim(l), p = sin(f*TAU-.6)*.5-wind*.2;
-      [[-9,-9.4,1.7],[-9.4,-13,1.9],[-6.6,-16.4,2],[-2,-17.4,1.9]].forEach(([x,y,r],i)=>{ const q = p*(1-i*.2); hT([[.4,-7],[lerp(.4,x,.5)+i*.5,y*.66-2.4],[x+q,y+q*.5]],0,0,i%2 ? 'P2' : 'P',{ z:4+i, r:t=>t<.55 ? r*(.6+t*.75) : max(.4,r*1.02*(1-((t-.55)/.48)**2)) }); });
-      if(l>2) for(const e of [-1,1]) [[14.2,-13],[16,-9],[15.6,-4.8]].forEach(([x,y],i)=>hT([[.4+e*7.6,-1.4+i*1.1],[.4+e*(x-3.4),y*.45-.6+i*.8],[.4+e*x,y]],0,0,i%2 ? 'y3' : 'y2',{ z:(e<0 ? 24 : 12)+i*2, r:t=>t<.5 ? 1.5+t*.6 : max(.35,1.85*(1-((t-.5)/.53)**1.6)) }));
-      hE(.2,-1,8,9.4,9,6,'Y',{ tag:'bowl' });
-      hF([[-9.2,-3.4],[-6,-3.2],[-5.5,-.4],[-5.7,3],[-4.2,5.8],[-2.6,8.6],[-5,8],[-7.6,5.6],[-9.1,1.8]],27,'Y',{ bev:1.3, tilt:[-.12,-.06], tag:'plate' }); hF([[9.6,-3.4],[6.8,-3.2],[6.3,-.4],[6.5,3],[5,5.8],[3.4,8.6],[5.8,8],[8.2,5.6],[9.5,1.8]],26,'Y',{ bev:1.3, tilt:[.16,.02], tag:'plate' });
-      hM('plate','k2',(x,y)=>[[-7.5,1.5],[-7.5,3.5],[-6.5,5.5],[7.5,1.5],[7.5,3.5],[6.5,5.5]].some(([a,c])=>abs(x-a)<.5&&abs(y-c)<.5));
-      hF([[-9.4,-4],[-9.8,-10.4],[-7,-7.4],[-5,-11.6],[-2.4,-7.8],[.4,-13.4],[3.2,-7.8],[5.8,-11.6],[7.8,-7.4],[10.4,-10.4],[10,-4],[5.6,-2.8],[.4,-2.4],[-4.8,-2.8]],31,C,{ bev:1.1, tilt:[-.08,-.08], tag:'crown' });
-      hT([[-9.4,-3.8],[-4.6,-2.9],[.4,-2.6],[5.4,-2.9],[10,-3.8]],.8,.8,C,{ z:33 }); hF([[-.6,-2.6],[1.4,-2.6],[.9,-.6],[-.1,-.6]],34,C,{ bev:.8 });
-      for(const [x,y] of [[-9.8,-10.6],[-5,-11.8],[.4,-13.6],[5.8,-11.8],[10.4,-10.6]]) hE(x,y,35,.95,.95,.9,l>1 ? 'r' : C);
-      hE(.4,-6,35,1.9,2.2,.8,'y'); hE(.4,-6,37,1.2,1.5,.8,l>1 ? 'r' : 'P2'); if(l>1) for(const x of [-4.6,5.4]) hE(x,-5.4,36,.95,.95,.8,'b');
+      [[-8.4,-10,1.6],[-8.4,-12.4,1.8],[-5.8,-14.4,1.8],[-2,-15.1,1.7]].forEach(([x,y,r],i)=>{ const q = p*(1-i*.2); hT([[.4,-8.4],[lerp(.4,x,.5)+i*.5,y*.66-2.9],[x+q,y+q*.5]],0,0,i%2 ? 'P2' : 'P',{ z:4+i, r:t=>t<.55 ? r*(.6+t*.75) : max(.4,r*1.02*(1-((t-.55)/.48)**2)) }); });
+      if(l>2) for(const e of [-1,1]) [[12.8,-14.6],[14.6,-10.8],[14.2,-6.8]].forEach(([x,y],i)=>hT([[.5+e*8,-3.4+i*1.1],[.5+e*(x-3.2),y*.45-1.7+i*.8],[.5+e*x,y]],0,0,i%2 ? 'y3' : 'y2',{ z:(e<0 ? 24 : 12)+i*2, r:t=>t<.5 ? 1.5+t*.6 : max(.35,1.85*(1-((t-.5)/.53)**1.6)) }));
+      hF([[-8.2,-10],[9,-10],[9.7,-5.6],[9.4,-3.4],[4.6,-2.2],[.5,-.8],[-3.8,-2.2],[-8.6,-3.4],[-8.9,-5.6]],41,'hp',{ bev:1.1, tilt:[-.08,-.12], tag:'plate' });
+      hF([[-6.4,-8.6],[7.4,-8.6],[7.4,-6],[6,-5],[2,-5],[2,-2],[-1,-2],[-1,-5],[-5,-5],[-6.4,-6]],43.4,'hk',{ bev:.3, tilt:[0,.6] });
+      paint('plate',-6,-5,['yyyyy...yyyyy','.k.k.....k.k.'],{ k:'k2', y:'hq' }); for(const e of [-1,1]) hE(.5+e*8.4,-2.6,43,1.3,1.5,1,'y');
+      hF([[-8.4,-9.1],[-8.8,-13.3],[-6.3,-11.3],[-4.5,-14.1],[-2.1,-11.6],[.4,-15.3],[2.9,-11.6],[5.3,-14.1],[7.1,-11.3],[9.4,-13.3],[9,-9.1],[5.1,-8.3],[.4,-8],[-4.3,-8.3]],45,C,{ bev:1.1, tilt:[-.08,-.08], tag:'crown' });
+      hT([[-8.4,-8.9],[-4.1,-8.3],[.4,-8.1],[4.9,-8.3],[9,-8.9]],.8,.8,C,{ z:47 }); for(const [x,y] of [[-8.8,-13.4],[-4.5,-14.2],[.4,-15.4],[5.3,-14.2],[9.4,-13.4]]) hE(x,y,49,.95,.95,.9,l>1 ? 'r' : C);
+      hE(.4,-10.4,49,1.9,2,.8,'y'); hE(.4,-10.4,51,1.2,1.3,.8,l>1 ? 'r' : 'P2'); if(l>1) for(const x of [-4.1,4.9]) hE(x,-10,50,.95,.95,.8,'b');
     }
     /* ---- The face: shade, brows, beard, extras, in this order ---- */
     const beard = look.beard||'none', has = x => (look.extra||[]).includes(x), fierce = swing && f>.2 && f<.75;
-    // paint: a pattern on a part, pixel by pixel, lit like the part itself. x0, y0: its first pixel. key: the colour of each letter.
-    const paint = (on, x0, y0, rows, key) => Object.keys(key).forEach(c=>hM(on, key[c], (x,y)=>{ const r = rows[Math.floor(y)-y0]; return !!r && r[Math.floor(x)-x0]===c; }));
     hM('face','B',(x,y)=>y>=4&&y<5&&(x>=-4&&x<-2 || x>=4&&x<6)); hM('face','ls',(x,y)=>y>6.6&&y<9 || hypot((x-.1)/7.2,(y-.2)/8)>.9&&x+y*.6>2.4);
     paint('face',-5,-2,fierce ? ['bb.......bb','..bb...bb..'] : ['.bbb...bbb.'],{ b:'hb' });
     if(has('freckles')) paint('face',-6,3,['f...........f','.f.f.....f.f.','..f.......f..'],{ f:'fr' });
@@ -187,7 +182,7 @@ const HERO = (()=>{
   // The colours of the head: skin (l and its shades), cheek, hair and brows, the holes in the helm. SHY: skin keeps its own warmth in the shade instead of turning red (modelTone).
   const blend = (p, q, t) => { const [r,g,b] = rgb(p).map((v,i)=>(v+(rgb(q)[i]-v)*t)/255), hi = max(r,g,b), lo = min(r,g,b), l = (hi+lo)/2, d = hi-lo, k = d ? d/(1-abs(2*l-1)) : 0, u = !d ? 0 : hi===r ? ((g-b)/d+6)%6 : hi===g ? (b-r)/d+2 : (r-g)/d+4; return [u*60,k*100,l*100]; };   // two colours mixed
   const SHY = .3, headMats = (L, s, h) => ({ bd:[h[0]-3,h[1],h[2]*(h[2]<30 ? .62 : .88)], st:[...blend(s,[h[0]-10,h[1]*.6,h[2]*.5],.44),SHY], fr:[s[0]-6,s[1],s[2]*(s[2]>55 ? .66 : .46),SHY], sc:[s[0]-20,s[1]*(s[2]>55 ? 1.05 : .8),s[2]>55 ? s[2]*.6 : min(70,s[2]*1.7+8),SHY], gg:[...blend(s,[200,40,92],.5),SHY], gl:s[2]>74 ? [38,84,43] : [42,80,48], l:[...s,SHY], ls:[s[0]-3,s[1]*1.02,s[2]*.85,SHY], l2:[s[0]+1,s[1]*.95,s[2]*.76,SHY], n1:[s[0],s[1]*.95,s[2]*.82,SHY], B:[s[0]-8,min(78,s[1]+10),s[2]*.96,SHY], h2:[s[0]-4,s[1]*.7,s[2]*.72,SHY], h3:[h[0]+6,h[1],min(94,h[2]*1.24+11)], hd:[h[0]-5,h[1],h[2]*.74],
-    hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16], ...(c=>({ K:c, K2:[c[0]+8,c[1]*.8,min(90,c[2]*1.7+14)], K3:[c[0]-4,c[1],c[2]*.8] }))(CLOTH[[5,0,3,5,1,6,5,0][L.cloth%CLOTH.length]]) });
+    hb:L.hair==='shaved'||L.hair==='scarf' ? [20,30,16] : [h[0]-4,min(64,h[1]),max(13,min(52,h[2]*.7))], k2:[30,60,16], hp:[41,76,50], hq:[47,84,70], hk:[26,60,7], ...(c=>({ K:c, K2:[c[0]+8,c[1]*.8,min(90,c[2]*1.7+14)], K3:[c[0]-4,c[1],c[2]*.8] }))(CLOTH[[5,0,3,5,1,6,5,0][L.cloth%CLOTH.length]]) });
   const mats = L => () => { const s = SKIN[L.skin%SKIN.length], h = TINT[L.tint%TINT.length], a = CLOTH[L.cloth%CLOTH.length], c2 = CLOTH[(L.cloth+3)%CLOTH.length]; return {
     a2:[a[0],a[1],a[2]*.62], h, a, q:[44,62,62], s:[38,28,78], t:[226,16,30], d:[22,44,27], d2:[24,44,36],
     W:[32,48,52], n:[20,48,29], u:[34,40,58], i:[222,12,58], y:[42,82,54], y2:[48,60,86], y3:[40,66,60], Y:[36,78,46], g:[158,58,40], c:[150,50,70], G:[130,80,92], Q:[158,70,46], r:[354,72,46], P:[274,50,44], P2:[278,58,64], b:[206,80,58],
@@ -195,5 +190,5 @@ const HERO = (()=>{
   const names = {}, key = (L, G, pose) => 'hero_'+[L.skin,L.hair,L.tint,L.eyes,L.cloth,L.beard||'none',(L.extra||[]).join('+'),L.build||'medium',L.outfit||'tunic',['bramble','king','yeti','dragon','golem','toad'].map(k=>G[k]|0).join(''),pose].join('_');
   // The name of a model for this look and gear. Each one is made once.
   function model(L, G={}, pose='idle'){ if(L.helm===false) G = { ...G, king:0 }; const k = key(L, G, pose); if(!names[k]){ names[k] = 1; const left = pose.endsWith('<'), p = left ? pose.slice(0,-1) : pose, col = mats(L)(); MODELS[k] = { f:f=>({ ...draw(f, L, G, p, left), mats:mats(L) }), ms:p==='swing' ? 1050 : 2800, n:64, fit:4/3 }; SPR[k] = { pal:{ a:col.a } }; } return k; }
-  return { model, CHOICES, HEAD, SKIN, TINT, EYES, CLOTH, HAIR, rgb, N:64 };
+  return { model, CHOICES, HEAD, HEADHELM, SKIN, TINT, EYES, CLOTH, HAIR, rgb, N:64 };
 })();
