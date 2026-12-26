@@ -97,7 +97,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.petNames = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = state.since = todayKey(); state.tasks.forEach(t=>{ t.created = '2000-01-01'; delete t.hist; delete t.paused; }); state.skills.forEach(s=>{ delete s.hist; });   // since: the history starts here, whatever the journal says
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit();
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){

@@ -34,6 +34,7 @@ function campSheet(go){
   openSheet(`<h2>Your camp</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn gold" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
     <div class="field"><div class="lrow"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit yet'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}</div>
+    <button class="btn block" id="f-sitby">${svg('flame')}Sit by the fire</button>
     <div class="segs"><button type="button" data-camptab="build">${svg('home')}Build</button><button type="button" data-camptab="places">${svg('globe')}Places${news ? '<i class="newdot"><span>Something new</span></i>' : ''}</button></div>
     <div data-half="build" class="subform"><div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
       return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
@@ -43,7 +44,7 @@ function campSheet(go){
       ${done ? `<details class="unfold"><summary><b>Active bonuses</b>${svg('right')}</summary><ul class="unfolded doesnow">${CAMP.filter(b=>campLv(b.id)).map(b=>`<li>${svg(b.icon)}<span>${b.eff(campLv(b.id))}</span></li>`).join('')}</ul></details>` : ''}</div>
     <div data-half="places">${placesHTML()}${tripsOpen() ? '' : '<p class="hint" style="margin:14px 0 0;text-align:center">Expeditions open when you have a second companion.</p>'}</div>
     ${how(`${C.lit ? '' : 'Finish any quest to light the fire. '}Quests earn embers, and bigger ones earn more: about 90 to 150 a day for all of them, before bonuses.`, `The fire makes embers too, for ${hrs} hours. Then it waits for you to gather them. The more of the day you do, the hotter it burns, today and tomorrow.`)}
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); };
+    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-sitby').onclick = ()=>sitSheet(); const g = root.querySelector('#f-gather'); if(g) g.onclick = ()=>{ closeSheet(); gather(); };
     const show = ()=>{ root.querySelectorAll('[data-camptab]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.camptab===campTab)); root.querySelectorAll('[data-half]').forEach(x=>x.hidden = x.dataset.half!==campTab); }; show();
     root.querySelectorAll('[data-camptab]').forEach(b=>b.onclick = ()=>{ campTab = b.dataset.camptab; show(); });
     const row = go && root.querySelector(`[data-row=${go}]`); if(row){ row.classList.add('here'); row.scrollIntoView({ block:'center' }); } });

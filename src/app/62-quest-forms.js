@@ -9,7 +9,8 @@ function logSheet(id, k){
     <div class="field"><label for="f-logamt">Number of ${esc(word)}</label><input id="f-logamt" type="number" inputmode="decimal" min="0" step="any" value="${cur||''}" placeholder="e.g. ${t.type==='tiers' ? topTier(t) : 3}"></div>
     <p class="hint" style="margin:0">${t.type==='tiers' ? `You get the full XP for this quest either way. The amount you enter goes in your Tome of Records.` : `Just for your Tome of Records. The XP stays the same.`}</p>
     <button class="btn primary block" id="f-logsave">Save</button>
-    <button class="btn block" id="f-cancel">${cur && t.type!=='tiers' ? 'Cancel' : 'Skip'}</button>`, root=>{
+    ${u==='min' && k===todayKey() ? `<button class="btn block" id="f-sitby">${svg('flame')}Sit by the fire</button>` : ''}
+    <button class="btn block" id="f-cancel">${cur && t.type!=='tiers' ? 'Cancel' : 'Skip'}</button>`, root=>{ const by = root.querySelector('#f-sitby'); if(by) by.onclick = ()=>sitSheet(id);
     const inp = root.querySelector('#f-logamt'); setTimeout(()=>{ inp.focus(); inp.select(); }, 50);
     root.querySelector('#f-cancel').onclick = closeSheet;
     const go = ()=>{ let n = parseFloat(inp.value); n = isFinite(n) && n > 0 ? Math.round(n*100)/100 : 0; if(u==='min') n = Math.round(n);
@@ -30,7 +31,7 @@ function purgeQuest(id){
   for(const k in state.boss.weeks){ const w = state.boss.weeks[k]; if((!w.won || w.plan) && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
   if(state.sky.keep == null) state.sky.keep = R.sky.lit;
   if(state.tales.now.quest===id) taleLetGo();
-  purgeVows(id);
+  purgeVows(id); purgeSit(id);
   state.tasks = state.tasks.filter(x=>x.id!==id);
   for(const k in state.log){ delete state.log[k][id]; if(!Object.keys(state.log[k]).length) delete state.log[k]; }
   for(const k in (state.amounts||{})){ delete state.amounts[k][id]; if(!Object.keys(state.amounts[k]).length) delete state.amounts[k]; }

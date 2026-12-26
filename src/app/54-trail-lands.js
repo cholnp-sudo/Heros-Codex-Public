@@ -36,8 +36,9 @@ const LANDS = (()=>{
       const { W, HOR } = E, R1 = seeded('understory'), L = { spring:[116,176,84], summer:[66,128,66], autumn:[196,98,42], winter:[92,118,112] }[E.season], leaf = c => ramp(mix(E.near,c,.62-E.dark*.34),E.dark), snow = E.season==='winter' && E.shade([222,230,242]), bark = mix(E.near,[112,80,58],.55-E.dark*.25);
       for(let x=-2;x<W+6;x+=5+Math.floor(R1()*6)) ball(b,E,x,HOR-1-R1()*3,4+R1()*4.5,leaf(L.map(v=>v*(.7+R1()*.3))),snow);
       for(const [q,th] of [[.33,30],[.47,25],[.8,27]]) Scenery.leafy(b, Math.round(W*q), HOR+3, th, mix(E.near,L,.6-E.dark*.34), E.sunX<W*q?-1:1, E.dark, q*100);
+      const wide = Math.min(W,340);   // on a wide picture the crowns stay with their trunks
       trunk(b,E,Math.round(W*.015),19,0,HOR+6,bark); trunk(b,E,Math.round(W*.985),17,0,HOR+6,bark); trunk(b,E,Math.round(W*.255),8,10,HOR+4,mix(bark,E.far,.25));
-      const T = leaf(L), D = leaf(L.map(v=>v*.72)); for(const [q,y,r] of [[0,2,15],[.08,-3,14],[.16,-4,11],[1,2,14],[.93,-2,13],[.86,-6,11],[.255,8,11],[.22,12,7],[.29,13,7]]) ball(b,E,W*q,y,r,r>12?D:T,snow);
+      const T = leaf(L), D = leaf(L.map(v=>v*.72)); for(const [q,y,r] of [[0,2,15],[.08,-3,14],[.16,-4,11],[1,2,14],[.93,-2,13],[.86,-6,11],[.255,8,11],[.22,12,7],[.29,13,7]]) ball(b,E,q<.2 ? q*wide : q>.8 ? W-(1-q)*wide : W*q,y,r,r>12?D:T,snow);
       if(E.season!=='winter') for(let n=0;n<7;n++){ const x = Math.round(W*(.04+n*.15+R1()*.06)); Scenery.shroom(b,x,HOR+4,5+Math.floor(R1()*3),3,E.shade([226,214,196]),E.shade([206,66,50]),css(E.shade([255,246,232])),1,E.dark); } } };
 
   const shore = { look:{ sky:[92,176,224], far:[92,132,140], near:[58,96,78], ground:[222,196,142], amt:.24 }, kind:()=>'sand', ground:{ winter:[196,190,180], autumn:[204,176,130] }, drift:'none',
