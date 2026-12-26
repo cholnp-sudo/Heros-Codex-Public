@@ -11,8 +11,8 @@ For whoever carries on, also after running out of tokens. Times are UTC. Delete 
 - Your hero walks ahead of the wagon when the camp travels, stands in the month and year recaps, and is not at the fire during planned time away.
 
 ## Towns: what is left
-1. Three reviewers: looks, rules and saves, using it and speed. Join what they mend.
-2. The whole test suite and `tests/updates.py` (about 5 minutes, four parts at a time).
+1. Two reviewers look at the joined version (code, screens). Join what they mend from `t-code` and `t-eyes`.
+2. The whole test suite and `tests/updates.py` once more on the final version.
 3. Pictures for the owner, then ask whether it may go online.
 
 ## After that
@@ -30,3 +30,5 @@ The other three ideas, in this order: companions on your table, sit by the fire,
 - 13:05 Work so far saved:
   - t-looks: 9 saves, last "The sign with the waiting embers hangs lower, so the first house of a town can be seen", 106 lines new
   - t-use: 4 saves, last "Leave out code nobody uses", 39 lines new
+- 13:09 Usage limit. Looks, rules and use were checked by then, all mends saved.
+- 18:25 Carried on: the three copies joined (`8f90760`), 24 of 24 town tests pass, whole suite and two fresh reviewers running.

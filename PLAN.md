@@ -8,12 +8,15 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 ## Built, not live yet: towns
 The fourth of the seven ideas. The owner hasn't seen it yet, so it waits on the work branch.
-- **Embers build a town in each of the nine places.** Five steps each: the first house, neighbors, a gate, lamps in every street, and one thing nobody else has, such as a harbor or a great wheel. The town stands at the foot of the hills behind the camp and lights up after dark. Small houses show it on the map.
+- **Embers build a town in each of the nine places.** Five steps each: the first house, neighbors, a gate, lamps in every street, and one thing nobody else has, such as a harbor or a carousel. The town stands at the foot of the hills behind the camp and lights up after dark. Small houses show it on the map.
 - **Someone moves in with every step.** 45 people, each with one dry line, drawn as companions.
 - **It begins once every building of the camp stands**, so the first weeks stay as simple as they are. After that it can be reached from the Camp screen, the map and the houses themselves. You can build in any place you have found, wherever the camp is.
 - **The gate lets you choose a new place** on the map, once for each town. That is a third way to find one, besides a good week and beating everyone in a place. A finished town brings a title, such as Founder of Hollowroot.
-- **Prices:** 500, 1,500, 3,500, 6,500 and 10,000 embers. In pretend years someone who does half of their quests built three towns, someone who does three in four built six, and someone who does nearly all of them built all nine. Without towns the camp was finished after 5 to 11 weeks.
+- **Prices:** 500, 1,500, 3,500, 6,500 and 10,000 embers. In pretend years someone who does half of their quests could pay for three and a half towns, someone who does three in four for six, and someone who does nearly all of them for eight. Without towns the camp was finished after 5 to 11 weeks.
 - Nothing in a town burns down, shrinks or waits. Three achievements: Someone Moved In, On the Map, Nine Lights.
+- **Heard of in time:** a sign stands in the camp until the town screen has been opened once, so people whose camp was finished long ago hear of it too. "Build" beside the embers also counts the next step of the town where the camp stands.
+- **Your hero goes along:** it walks ahead of the wagon when the camp travels, stands in the month and year recaps, and is not at the fire during planned time away. Recaps show a town as it stood then.
+- **Checked:** pretend years of people who do half, three quarters and nearly all of their quests, year-long saves taken to the live version and back, opening and drawing speed (no clear difference), memory (levels off near 17 MB). Going back to a version without towns shows the embers as unspent and keeps the towns.
 
 ## Live since 2026-12-26: your hero, firelight and pop-ups you can pull
 The first three of seven ideas the owner was shown. The owner looked at the characters and is happy with them.
@@ -33,7 +36,6 @@ The first three of seven ideas the owner was shown. The owner looked at the char
   - Checked with 320 made-up saves of one day to three years, played in the version before: all open with the same numbers. About 3,300 edits cost nothing earned before that day. If the app ever has to go back to the older version for a while, no day counts twice afterwards.
 - **Speed**, with the processor slowed four times and compared with the version before: a tick on a save of three years 0.60 s (0.73), the camp busy 42% by day (40) and 44% at night (46), memory level near 33 MB. The page grew from 1.67 to 1.80 MB (605 KB zipped). Friend cards stay the same to the letter: the hero's look, old quest names and reasons for time away never leave the phone.
 - **Left out:** sliding between tabs (it swallowed quick taps), showing a tick before it counts, rolling numbers, a knock with every tap.
-- **Wishes from the last check, not done:** your hero walks along when the camp travels, and is in the recaps and in your tent, where only companions are now. It sleeps or is gone during planned time away, when the camp sleeps.
 
 ## Live (as of 2026-12-24)
 First-week egg, automatic XP, streak shields, growing camp, quests on chosen days, companion expeditions, weekly boss with trophies, companion skills, morning oath, star map, stories with two endings, the road back, boss relics and gear.
