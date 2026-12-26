@@ -38,6 +38,7 @@ function render(){
   if(dataDirty && typeof snapshot === 'function'){ dataDirty = false; const before = snapshot(); R = compute(); setTimeout(()=>celebrate(before), 0); }
   fbadgeStore = [];
   const html = view==='today' ? viewToday() : view==='skills' ? viewSkills() : view==='boss' ? viewBoss() : view==='trophies' ? viewTrophies() : view==='friends' ? viewFriends() : view==='settings' ? viewSettings() : viewHero();
+  if(tall && (view!=='today' || viewDate!==tall)){ tall = ''; $('#app').style.minHeight = ''; }   // see goDay()
   const page = view+'|'+(skillView||''), fresh = lastPage && page!==lastPage; lastPage = page;
   $('#app').innerHTML = `${cornersHTML()}<main class="wrap ${fresh?'enter':''}">${html}</main>`;
   Hearth.sync(); deskLayout();
