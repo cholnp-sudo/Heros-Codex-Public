@@ -41,7 +41,7 @@ function SAMPLE_TASKS(){
 }
 function demoState(){
   const s = defaultState(); const t = todayKey();
-  s.profile.name = 'Sample Hero'; s.hero = { skin:1, hair:'short', tint:2, eyes:1, beard:'none', extra:[], build:'medium', outfit:'tunic', cloth:1, helm:true, set:addDays(t,-20) }; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
+  s.profile.name = 'Sample Hero'; s.hero = { skin:1, hair:'short', tint:2, eyes:1, beard:'none', extra:[], build:'medium', outfit:'tunic', cloth:1, helm:true, set:addDays(t,-20), off:'' }; s.tasks = SAMPLE_TASKS(); s.tasks.forEach(x=>Object.assign(x, balanced(x)));
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const days = 26; s.created = addDays(t, -days); s.profile.petSince = addDays(t,-12); s.travelLog = [{ pet:'p_cat', from:addDays(t,-22) }];
   for(let i=days; i>=1; i--){

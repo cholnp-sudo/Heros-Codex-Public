@@ -85,6 +85,7 @@ document.addEventListener('click', e=>{
   else if(a==='skills-back'){ skillView = null; render(); }
   else if(a==='title'){ state.profile.title = id; save(); render(); freshHeroSheet(); }
   else if(a==='edit-hero') heroSheet();
+  else if(a==='your-look') lookSheet(); else if(a==='your-look-off'){ state.hero.off = R.today; storeQuietly(); render(); }
   else if(a==='edit-task') taskSheet(id);
   else if(a==='new-daily') taskSheet(null, 'daily');
   else if(a==='ideas') ideasSheet(id);

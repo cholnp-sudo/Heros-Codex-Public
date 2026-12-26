@@ -23,7 +23,7 @@ function portraitHTML(){
   const p = state.profile;
   const init = esc((p.name||'?').trim().charAt(0).toUpperCase() || '?');
   const fr = bossFrame(), open = `<div class="portrait ${fr?'framed':''}">`, ring = fr ? ringArt(fr) : '';
-  return p.portrait ? `${open}<div style="background-image:url('${p.portrait}')" role="img" aria-label="Portrait"></div>${ring}</div>` : `${open}<div aria-hidden="true">${heroHead(state.hero, '100%', heroGear())}</div>${ring}</div>`;
+  return p.portrait ? `${open}<div style="background-image:url('${p.portrait}')" role="img" aria-label="Portrait"></div>${ring}</div>` : `${open}<div aria-hidden="true">${heroHead(state.hero, heroGear())}</div>${ring}</div>`;
 }
 function currentCompanion(){ const id = state.profile.pet; if(!id || !R.pets[id]) return null; return petDefs().find(p=>p.id===id) || null; }
 function topbarHTML(camp){
@@ -100,7 +100,7 @@ function viewToday(){
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
     </div>
   </div></section>
-  ${isToday ? awayHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
+  ${isToday ? awayHTML() + lookCardHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? `${slotN ? ' \u00b7 ' : ''}<b>+${fmt(d.xp)} XP</b>` : ''}</span>${orderBtn(tasks.length+resting.length)}${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? rows : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}

@@ -1,0 +1,33 @@
+/* The creator (41-hero-look): your hero on top, always in sight, one part at a time below it, the buttons at the bottom. It keeps its height, so nothing jumps when you change the part. */
+.sheet.creator{--side:12px;--show:240px;height:calc(100vh - 62px);height:min(calc(100dvh - env(safe-area-inset-top,0px) - 10px),840px);max-height:none;gap:0;padding-top:0;padding-left:var(--side);padding-right:var(--side)}
+.creator>*{flex:none}.creator .sheetx{top:4px;margin:4px calc(4px - var(--side)) -48px 0}
+.creator .savebar{margin-top:auto;margin-left:calc(-1*var(--side));margin-right:calc(-1*var(--side));padding-left:var(--side);padding-right:var(--side);gap:8px}
+.savebar #f-lucky{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;line-height:1.15}#f-lucky .pxi{width:21.333px;height:21.333px;flex:none;color:var(--gold)}
+/* The place, your companion and your hero. A pixel of the place is 2 points wide, one of yours 4. */
+.mkshow{position:sticky;top:0;z-index:3;height:var(--show);margin:0 calc(-1*var(--side));overflow:hidden;background:#1b2238;border-bottom:1px solid var(--gold)}
+.mkshow .stoppic{position:absolute;left:50%;bottom:0;width:536px;min-width:100%;max-width:none;height:auto;transform:translateX(-50%)}
+.mkyou{position:absolute;left:calc(33% - 132px);bottom:-4px;width:256px;height:280px}.mkyou .petcv{left:0;bottom:0;transform:none}
+.mkpet{position:absolute;left:calc(77% - 85px);bottom:-10px;width:170px;height:200px}.mkpet .petcv{bottom:0}
+.mkbar{position:sticky;top:var(--show);z-index:3;margin:0 calc(-1*var(--side));padding:10px var(--side);background:#1f1815}.mktabs{grid-template-columns:repeat(4,1fr)}.mktabs button{letter-spacing:.08em}
+.mkpart{display:grid;gap:8px;align-content:start;padding:2px 0 14px}.mkpart .label{margin-top:4px}.mkpart .checkrow{margin-top:6px}
+/* Small pictures of your own hero. The chosen one has a gold frame and a gold corner. */
+.mkpics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mkpics.beard{grid-template-columns:repeat(5,minmax(0,1fr))}.mkpics.build{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mkpics button{position:relative;display:grid;justify-items:center;align-content:end;gap:1px;min-height:76px;padding:4px 0 5px;overflow:hidden;border:1px solid var(--line-hi);background:var(--inset);font-size:13px;line-height:1.2;color:var(--muted)}
+.mkpics canvas{width:52px;height:52px;image-rendering:pixelated}.mkpics.outfit canvas{width:84px;height:110px}.mkpics.build canvas{width:auto;max-width:126px;height:165px}
+.mkpics [aria-pressed=true]{border-color:var(--gold);background:rgba(217,173,85,.16);box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold-hi);font-weight:700}
+.mkpics [aria-pressed=true]::after{content:"";position:absolute;right:0;top:0;border:6px solid;border-color:var(--gold) var(--gold) transparent transparent}
+.mkdots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0 -4px}.mkdots button{height:46px;padding:4px}
+.mkdots i{display:block;height:100%;border:2px solid #0c080e;outline:1px solid var(--line-hi)}.mkdots [aria-pressed=true] i{border-width:3px;outline:3px solid var(--gold-hi)}
+@media (max-width:372px){.mkdots{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.creator .mkpet{display:none}.mkyou{left:calc(50% - 132px)}.mktabs button{letter-spacing:.03em}.creator #f-lucky .pxi{display:none}}
+@media (min-width:390px){.sheet.creator{--side:16px}}
+@media (min-width:428px) and (min-height:880px){.mkpics.hair canvas{width:78px;height:78px}}
+@media (max-height:700px){.sheet.creator{--show:204px}}
+@media (min-width:1024px){.sheet.creator{--side:26px;height:min(84vh,840px)}.creator .savebar{margin-bottom:-24px}}
+/* The welcome shows the same creator, with a heading. */
+.welcomepage.look{gap:0}.welcomepage.look h2{margin:0;padding:12px 0 2px;font-size:20px}.welcome.creator{--show:212px}.welcome.creator .guidepips{margin-top:2px}
+/* The card on the Quests page, once, for people who already play. */
+.lookcard{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;padding:12px 14px 14px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
+.lookcard b{font-family:var(--display);font-size:18px}.lookcard p{margin:3px 0 0;line-height:1.35;color:var(--muted)}.lookhead{width:72px;height:72px;border:1px solid var(--line-hi);background:var(--inset)}.lookcard .btn{min-height:44px}
+/* Your hero on the Hero tab, and its head in the ring beside the name. */
+.herohead{display:block;width:100%;height:100%}.heroyou{position:absolute;left:8px;bottom:1px;width:171px;height:187px}.heroyou .petcv{left:0;bottom:0;transform:none}
+.herotext{grid-template-columns:auto minmax(0,1fr) auto}.herotext .portrait{width:68px;height:68px}.herotext h1{font-size:22px}.herotext h1.long{font-size:18px}.heroring{border-radius:50%}.heroname{cursor:pointer}.heroname .pxi{width:16px;height:16px;margin-left:8px;color:var(--muted);vertical-align:-2px}
