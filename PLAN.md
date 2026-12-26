@@ -12,7 +12,7 @@ The first three of seven ideas the owner was shown. The owner looked at the char
   - It wears the gear you forged, over every outfit. Without a forged sword it carries a wooden one for practice. The helm is worn with its face plate pushed up (chosen out of three), and comes off while you choose hair or a face.
   - The ring beside your name shows your photo, or your hero's head.
 - **A light character creator** (owner's idea): twelve hair styles, four beards, four extras you can wear together, three builds, four outfits with their colors.
-  - It is a page of the welcome. People who already play get one card on the Quests page, once. Everyone has a random look until they choose, and it stays. A reset keeps it.
+  - It is a page of the welcome. People who already play get one card on the Quests page, once. Everyone has a random look until they choose, and it stays. A reset keeps it. Random looks go together: dyed hair is rare and comes with cool colors, and neither it nor a dress comes with a beard. In the creator everything can be combined, and every change can be taken back.
   - The owner's corrections: hair that sits on the head without a step at the top left, a small centered smile, a calmer head.
 - **Firelight.** After dark the fire lights everyone around it, the ground and the buildings, with shadows that sway. It is never darker than before at any hour. In a fight, a real hit lights up the boss in one flash that fades. Sparring never flashes, and there is none at all with reduced motion.
 - **Pop-ups close by pulling them down, and days change by swiping sideways over the lists.** The X and the arrows stay. Text that isn't saved can't be pulled away. The bar for an earlier day stands below the bar of the day.
