@@ -87,7 +87,7 @@ function medalDrop(m){
 const celebQueue = [], afterCeleb = []; let celebOpen = false;   // small notices wait until the big moments are over
 function showCelebration(o){ celebQueue.push(o); if(!celebOpen) nextCelebration(); }
 function nextCelebration(){
-  const o = celebQueue.shift(); if(!o){ celebOpen = false; afterCeleb.splice(0).forEach((f,i)=>setTimeout(f, i*350)); return; } celebOpen = true;
+  const o = celebQueue.shift(); if(!o){ celebOpen = false; rowsRest(); afterCeleb.splice(0).forEach((f,i)=>setTimeout(f, i*350)); return; } celebOpen = true;
   const el = document.createElement('div'), born = performance.now(), mid = ()=>{ const r = el.querySelector('.stage').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; };
   el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1; holdPage(el);
   const p = o.pet, titles = o.titles && o.titles.length ? `<div class="chip gold"><span class="dot"></span>New title: ${esc(o.titles.join(', '))}</div>` : '';
@@ -104,12 +104,13 @@ function nextCelebration(){
   else if(o.kind==='trail') sfx('medal');
   else { sfx(o.kind==='gold' ? 'medal' : 'level'); setTimeout(()=>{ if(el.isConnected){ const [x,y] = mid(); Fx.burst(x, y, GOLD_SPARKS, 40, 400); } }, 180); }
 }
-function toast(head, text, icon){
-  if(celebOpen){ afterCeleb.push(()=>toast(head, text, icon)); return; }
+function toast(head, text, icon, undo){   // undo: what its button does. It then stays a little longer
+  if(celebOpen){ afterCeleb.push(()=>toast(head, text, icon, undo)); return; }
   const el = document.createElement('div'); el.className='toast';
-  el.innerHTML = `<div class="badge">${svg(icon||'star')}</div><div><b>${esc(head)}</b><span>${esc(text)}</span></div>`;
+  el.innerHTML = `<div class="badge">${svg(icon||'star')}</div><div><b>${esc(head)}</b><span>${esc(text)}</span></div>${undo ? '<button type="button" class="linkbtn">Undo</button>' : ''}`;
+  if(undo){ el.setAttribute('role','status'); el.querySelector('button').onclick = ()=>{ el.remove(); undo(); }; }
   $('#toasts').appendChild(el);
-  setTimeout(()=>{ el.style.transition='opacity .4s'; el.style.opacity='0'; setTimeout(()=>el.remove(),400); }, 3200);
+  setTimeout(()=>{ el.style.transition='opacity .4s'; el.style.opacity='0'; setTimeout(()=>el.remove(),400); }, undo ? 6000 : 3200);
 }
 function floatXP(x, y, n){
   if(!n) return;

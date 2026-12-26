@@ -6,6 +6,12 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-26: quests you can open and remove
+The owner asked how to delete a daily quest, and missed the fire on Meditate. Both approved the same day.
+- **The page of a quest** opens from its icon and name on the Quests tab, with Edit and Remove.
+- **Remove** offers Retire (keeps the XP, with an Undo) and Delete, each with the real numbers. A quest that never earned anything is deleted with one confirmation.
+- **The sign of Sit by the fire** is now a small campfire, because the owner asked what the flame means: the flame is the sign of a streak. It is also on quests done sitting still, told by their name (Meditate, Read, Journal, Practice a language). It is small and dim, so long lists stay calm. A switch in the form, under More options, turns it on or off. Stretching and yoga don't have it by themselves, because they are done moving.
+
 ## Live since 2026-12-26: travel anywhere
 Asked for by the owner: nobody should need medals to travel.
 - **Any of the nine places can be chosen on the map at any time**, found or not. The old ways to earn one are gone: a silver or gold week, beating every boss in a place, the gate of a town. Everything already found stays found.
@@ -26,7 +32,7 @@ Asked for by the owner: a book on all terms and mechanics, in Settings.
 ## Live since 2026-12-26: sit by the fire
 The fifth of the seven ideas; the owner saw the pictures and said yes.
 - **The camp fills the screen at night** while you do a quest that takes time. Your hero sits on a log, and the stars light up as the minutes pass until they form a flame. Words and buttons fade after a few seconds.
-- **Three ways in:** the small flame on the row of a quest in minutes, the Camp screen, and the pop-up for its amount. Any quest can be chosen, or none.
+- **Three ways in:** the small campfire on the row of a quest in minutes, the Camp screen, and the pop-up for its amount. Any quest can be chosen, or none.
 - **At the end** the minutes go into the quest, or it is ticked. It earns exactly what entering it by hand earns. Whoever gets up early keeps the minutes so far. Too few for the first step wait until the next sitting that day, because any amount would count as done.
 - **By the clock:** it goes on while the phone is locked or the app closed. No sound can be played then, an iPhone doesn't let a web app do that. After midnight the time belongs to the day you sat down.
 - Not tried on a real iPhone: whether the screen stays on and the sound at the end plays.

@@ -9,7 +9,7 @@ function logSheet(id, k){
     <div class="field"><label for="f-logamt">Number of ${esc(word)}</label><input id="f-logamt" type="number" inputmode="decimal" min="0" step="any" value="${cur||''}" placeholder="e.g. ${t.type==='tiers' ? topTier(t) : 3}"></div>
     <p class="hint" style="margin:0">${t.type==='tiers' ? `You get the full XP for this quest either way. The amount you enter goes in your Tome of Records.` : `Just for your Tome of Records. The XP stays the same.`}</p>
     <button class="btn primary block" id="f-logsave">Save</button>
-    ${u==='min' && k===todayKey() ? `<button class="btn block" id="f-sitby">${svg('flame')}Sit by the fire</button>` : ''}
+    ${u==='min' && k===todayKey() ? `<button class="btn block" id="f-sitby">${svg('campfire')}Sit by the fire</button>` : ''}
     <button class="btn block" id="f-cancel">${cur && t.type!=='tiers' ? 'Cancel' : 'Skip'}</button>`, root=>{ const by = root.querySelector('#f-sitby'); if(by) by.onclick = ()=>sitSheet(id);
     const inp = root.querySelector('#f-logamt'); setTimeout(()=>{ inp.focus(); inp.select(); }, 50);
     root.querySelector('#f-cancel').onclick = closeSheet;
@@ -56,8 +56,19 @@ function confirmDelete(title, body, onYes){
     <button class="btn block" id="f-no">Keep it</button>`, root=>{
     root.querySelector('#f-no').onclick = closeSheet;
     root.querySelector('#f-yes').onclick = ()=>{ closeSheet(); mutate(onYes); renewCopy(); };
-  });
+  }, { calm:true });
 }
+// Taking a quest away, from its page and from its form. One that earned something can be retired, apart from a side quest done once.
+const isOnce = t => isSide(t) && !t.repeat, everDone = id => Object.values(state.log).some(e=>e[id]>0), canRetire = t => !isOnce(t) && everDone(t.id);
+const removeWord = t => t.retired ? 'Bring back or delete' : canRetire(t) ? 'Retire or delete' : 'Delete';
+function removeSheet(id){
+  const t = state.tasks.find(x=>x.id===id && !x.deleted); if(!t) return; const xp = questXP(id), its = xp ? `${fmt(xp)} XP` : 'past days';
+  const del = ()=>confirmDelete(`Delete “${t.name}”`, xp ? `It takes its <b>${fmt(xp)} XP</b> away. Levels and medals can go down, and companions and achievements it helped you earn can go too.` : 'It hasn’t earned any XP.', ()=>purgeQuest(id)); if(!t.retired && !canRetire(t)) return del();
+  const row = (act, icon, name, text) => `<button type="button" id="${act}"><span class="sigil">${svg(icon)}</span><span class="vm"><b>${name}</b><small>${text}</small></span>${svg('right')}</button>`;
+  openSheet(`<h2>${esc(t.name)}</h2><div class="vowlist removes">${t.retired ? row('f-retire', 'sync', 'Bring back', xp ? `On your lists again, with its ${its}.` : 'On your lists again.') : row('f-retire', 'hourglass', 'Retire', `Off your lists. It keeps its ${its} and waits on the Hero tab, under Retired quests.`)}${row('f-del', 'skull', 'Delete', xp ? `Gone for good. It takes its ${its} away.` : 'Gone for good.')}</div>
+    <button class="btn block" id="f-cancel">Cancel</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-del').onclick = del;
+    root.querySelector('#f-retire').onclick = ()=>{ const back = !!t.retired, now = () => state.tasks.find(x=>x.id===id); closeSheet(); mutate(()=>back ? bringBack(t) : retireQuest(t));
+      if(back) toast('Back on your lists', t.name, 'sync'); else toast('Retired', t.name, 'hourglass', ()=>{ const x = now(); if(x && x.retired) mutate(()=>bringBack(x)); }); }; }, { calm:true }); }
 function taskSheet(id, preset){
   const t = id ? state.tasks.find(x=>x.id===id) : {name:'', skill: state.skills[0] ? state.skills[0].id : '__new', type:'once', xp: preset==='side' ? 50 : 30, cadence: preset==='daily' ? undefined : preset};
   let size = t.size || '', type = t.type==='once' ? 'once' : 'tiers', icon = 'star', cadence = isSide(t) ? 'side' : isWeekly(t) ? 'weekly' : 'daily'; const on = new Set(t.days || WEEK);
@@ -98,17 +109,18 @@ function taskSheet(id, preset){
       ${switchRow('f-log', t.log, 'Log how much you did', '', 'f-log-hint')}
       <div id="f-log-unit-wrap"><div class="field"><label for="f-lunit">Log it in</label><select id="f-lunit">${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===(t.logUnit||'miles')?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${customLog?'selected':''}>Custom…</option></select></div>
         <div class="field" id="f-lcunit-wrap"><input id="f-lcunit" maxlength="20" value="${customLog?esc(t.logUnit):''}" placeholder="e.g. laps, songs" aria-label="Custom unit" autocomplete="off"></div></div>
+      ${switchRow('f-fire', byFire(t), 'Sit by the fire', 'A small campfire on its row starts a timer at the camp.')}
     </div></details>
-    ${id ? `<details class="unfold"><summary><b>${side && !t.repeat ? 'Delete' : t.retired ? 'Bring back or delete' : 'Retire or delete'}</b>${svg('right')}</summary><div class="unfolded subform">
-      ${!side || t.repeat ? `<p class="hint">${t.retired ? 'It is retired: hidden from your list, with its XP kept.' : 'Retiring hides a quest from your list and keeps the XP it earned. Deleting takes that XP away.'}</p>` : ''}
-      <div class="btnrow">${!side || t.repeat ? `<button class="btn gold" id="f-retire">${t.retired?'Bring back':'Retire'}</button>` : ''}<button class="btn danger" id="f-del">Delete</button></div></div></details>` : ''}
+    ${id ? `<button type="button" class="linkbtn dangerlink" id="f-remove">${removeWord(t)}</button>` : ''}
     <div class="savebar"><p class="hint" id="f-err" role="alert" hidden></p><span class="worthy"><b class="num" id="f-worth"></b></span><button class="btn primary" id="f-save">${id?'Save quest':'Add quest'}</button></div>`, root=>{
     const q = x=>root.querySelector(x);
     // The quest as filled in so far, and what the app says it is worth.
     const unitNow = ()=> q('#f-unit').value==='__custom' ? q('#f-cunit').value.trim().replace(/\s+/g,' ').slice(0,20) : q('#f-unit').value;
     const draft = ()=>({ name:q('#f-tname').value.trim(), type, unit:unitNow(), size: size || undefined, cadence: cadence==='daily' ? undefined : cadence, repeat: cadence==='side' && q('#f-rep').checked || undefined });
     const amounts = ()=>[0,1,2].map(i=>({ amt:parseInt(q('#f-amt'+i).value,10), i })).filter(x=>x.amt>0).sort((a,b)=>a.amt-b.amt);
+    let fire = t.fire; q('#f-fire').onchange = ()=>{ fire = q('#f-fire').checked; };   // until someone uses the switch it follows the name
     const worth = ()=>{
+      if(typeof fire!=='boolean') q('#f-fire').checked = byFire({ ...draft(), log:type==='once' && q('#f-log').checked, logUnit:q('#f-lunit').value, oneOf:cadence==='daily' && q('#f-ex').checked ? 'exercise' : undefined });
       const d = draft(), timed = type==='tiers' && !!unitMinutes(d.unit, d.name), sz = sizeOf(d), one = cadence==='side' && !d.repeat; let xp = 0;
       [0,1,2].forEach(i=>q('#f-xp'+i).textContent = '');
       if(type==='tiers'){ const A = amounts(); if(A.length) balancedTiers(Object.assign(d, {tiers:A})).forEach(x=>{ q('#f-xp'+x.i).textContent = x.xp; xp = Math.max(xp, x.xp); }); }
@@ -153,9 +165,7 @@ function taskSheet(id, preset){
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };
     root.querySelectorAll('[data-wd]').forEach(b=>b.onclick = ()=>{ const d = +b.dataset.wd; on.has(d) ? on.delete(d) : on.add(d); sync(); });
-    const del = q('#f-del');
-    if(del) del.onclick = ()=>{ const xp = questXP(id);
-      confirmDelete(`Delete \u201c${t.name}\u201d?`, `This permanently deletes the quest and <b>all ${fmt(xp)} XP</b> it has earned. Your levels may go down, and companions and achievements it helped you earn can go too.${isSide(t) ? '' : ' To hide it but keep its XP, retire it instead.'}`, ()=>purgeQuest(id)); };
+    if(id) q('#f-remove').onclick = ()=>removeSheet(id);
     q('#f-daily').onclick = ()=>{ cadence='daily'; sync(); };
     q('#f-weekly').onclick = ()=>{ cadence='weekly'; sync(); };
     q('#f-once').onclick = ()=>{ type='once'; sync(); };
@@ -167,8 +177,6 @@ function taskSheet(id, preset){
     q('#f-unit').onchange = ()=>{ const u = q('#f-unit').value, def = unitMinutes('miles', q('#f-tname').value)===4 && { miles:[10,20,40], km:[15,30,60] }[u] || TIER_AMOUNTS[u]; if(def && !touched) def.forEach((n,i)=>q('#f-amt'+i).value = n); sync(); };
     q('#f-log').onchange = sync; q('#f-lunit').onchange = sync;
     wireIcons(root, i=>{ icon = i; sync(); });
-    const ret = q('#f-retire');
-    if(ret) ret.onclick = ()=>{ mutate(()=>t.retired ? bringBack(t) : retireQuest(t)); closeSheet(); };
     q('#f-save').onclick = ()=>{
       const err = q('#f-err'), fail = m=>{ err.textContent=m; err.hidden=false; };
       const name = q('#f-tname').value.trim();
@@ -194,8 +202,9 @@ function taskSheet(id, preset){
         if(skill==='__new'){ const s = {id:uid('s'), name:newName, icon, ability:newAb, titles:[]}; s.pets = generatePets(s); state.skills.push(s); skill = s.id; companionsToast(s); }
         Object.assign(fields, cadence!=='daily' ? {cadence} : {}, cadence==='weekly' ? {perWeek: times} : {}, cadence==='daily' && q('#f-ex').checked ? {oneOf:'exercise'} : {}, cadence==='daily' && on.size<7 ? {days:WEEK.filter(d=>on.has(d))} : {}, cadence==='side' && q('#f-rep').checked ? {repeat:true} : {}, size ? {size} : {}, when ? {when} : {});
         Object.assign(fields, balanced(Object.assign({name}, fields)));
+        if(id && typeof fire==='boolean') t.fire = fire;
         if(id) changeQuest(t, ()=>{ ['xp','unit','tiers','target','cadence','oneOf','perWeek','repeat','log','logUnit','size','days','when'].forEach(k=>delete t[k]); Object.assign(t, {name, skill}, fields); });
-        else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey(), ...isLate()}, fields));
+        else state.tasks.push(Object.assign({id:uid('t'), name, skill, created: todayKey(), ...isLate(), ...(typeof fire==='boolean' ? {fire} : {})}, fields));
       });
       closeSheet();
     };

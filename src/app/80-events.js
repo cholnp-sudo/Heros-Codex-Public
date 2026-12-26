@@ -23,7 +23,8 @@ document.addEventListener('click', e=>{
   else if(a==='away') awaySheet();
   else if(a==='away-back') awayBack();
   else if(a==='arrange') arrangeSheet();
-  else if(a==='quest-page') questSheet(id);
+  else if(a==='quest-page'){ if(!b.matches('.qopen') || performance.now()>=rowsFrom) questSheet(id); }
+  else if(a==='remove') removeSheet(id);
   else if(a==='backup-off'){ state.backup.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='guide-off'){ state.guide.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='gather') gather();

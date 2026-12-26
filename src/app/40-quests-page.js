@@ -125,6 +125,9 @@ const SIDE_SHOWN = 5;
 function sidesHTML(list, k, d){
   const L = ABILITIES.flatMap(([ab])=>list.filter(t=>abilityOf(t.skill)===ab)), at = t => state.tasks.indexOf(t), newest = new Set(L.length<=SIDE_SHOWN+1 ? L : L.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||'') || at(b)-at(a)).slice(0,SIDE_SHOWN)), more = L.filter(t=>!newest.has(t)), done = more.filter(t=>(state.log[k]||{})[t.id]).length, rows = X => `<div class="quests">${X.map(t=>questRow(t, k, d, {side:true})).join('')}</div>`;
   return (L.length ? rows(L.filter(t=>newest.has(t))) : '') + (more.length ? `<details class="abgroup" data-g="side-more" ${openGroups.has('side-more')?'open':''}><summary><span class="abname">More side quests</span><span class="abcount">${more.length} quests${done ? ` \u00b7 <b>${done} done</b>` : ''}</span>${svg('chevron','chev')}</summary>${rows(more)}</details>` : ''); }
+// The left part of a row opens the page of its quest (.qopen lies over it). Right after a celebration or a sitting it doesn't: that tap was meant for what just went away.
+let rowsFrom = 0;
+const rowsRest = () => { rowsFrom = performance.now()+600; };
 function questRow(t, k, d, opt){
   opt = opt || {};
   const it = d.items[t.id] || {val:0, xp:0, streak:0, mult:1};
@@ -163,7 +166,8 @@ function questRow(t, k, d, opt){
     const amt = t.type==='once' ? loggedAmt(k, t.id) : (t.type==='tiers' && it.val >= topTier(t) ? it.val : 0);
     if(t.type==='once' || amt) logTag = `<button class="tag logtag" data-act="log-amt" data-id="${t.id}">${amt ? 'Logged '+qtyText(unitOf(t), amt) : 'Log '+(unitOf(t)==='min'?'minutes':esc(unitOf(t)))}</button>`;
   }
-  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''} ${sit && t.type==='tiers'?'withsit':''}">
+  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''} ${sit?'withsit':''}">
+    <button type="button" class="qopen" data-act="quest-page" data-id="${esc(t.id)}" aria-label="${esc(t.name)}: its page"></button>
     <div class="sigil">${svg(s.icon)}</div>
     <div class="qmain"><div class="qname">${esc(t.name)}</div>
       <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${keptTag(t,k)}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side ? '' : streakHTML+bonusHTML}</div></div>

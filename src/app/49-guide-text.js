@@ -54,9 +54,10 @@ const BOOK = [
       `Daily quests can also be sorted into parts of the day. The current part stands on top of the list.`,
       gbTable(PARTS.map(([,name,icon,h])=>[name, 'from '+hourOf(h), '', svg(icon)]))], see:['streaks-daily'] },
     { id:'quest-change', name:'Changing and retiring', find:'edit delete remove archive restore bring back new add', say:()=>[
+      'The icon and name of a quest on the Quests tab lead to its page, with its year and the buttons Edit and Remove.',
       'Changing a quest never changes a day that is over. A quest already done today changes from tomorrow. A new quest earns XP at once and counts toward the medal from the next day.',
-      'Retiring takes a quest off your lists and keeps its XP. It waits under Retired quests on the Hero tab and can be brought back.',
-      'Deleting a quest takes its XP away, so levels can go down, and companions and achievements that needed it can go too. Embers, supplies and stars stay.'], see:['medals','levels'] },
+      'Remove offers two ways. Retiring takes a quest off your lists and keeps its XP. It waits under Retired quests on the Hero tab and can be brought back.',
+      'Deleting a quest takes its XP away, so levels and medals can go down, and companions and achievements that needed it can go too. Embers, supplies and stars stay. A quest that has never been done, and a side quest done only once, can only be deleted.'], see:['medals','levels'] },
     { id:'quest-past', name:'Earlier days', find:'forgot yesterday past backfill history missed tick late undo untick mistake wrong', say:()=>[
       'Quests can still be ticked on days that are over. Medals, streaks and levels are worked out again as if you had done it that day. On any day, ticking a finished quest again takes it back.'], see:['tabs'] } ] },
 
@@ -124,8 +125,9 @@ const BOOK = [
     { id:'egg', name:'The egg', find:'hatch warm pet baby', say:()=>[
       `An egg becomes warmer on every day with a finished quest and hatches after ${nw(EGG_DAYS)} of them. They don’t have to be in a row, and missed days do it no harm.`,
       `Who is inside stays a secret until then. Later, companions sometimes bring another egg home from an expedition, up to ${nw(MAX_TRAIL_EGGS)} more.`], see:['finding','trips'] },
-    { id:'sit', name:'Sitting by the fire', find:'timer focus pomodoro clock minutes meditate concentrate', say:()=>[
+    { id:'sit', name:'Sitting by the fire', find:'timer focus pomodoro clock minutes meditate concentrate bench log flame campfire icon', say:()=>[
       'The camp fills the screen while you do something that takes time. You choose a quest and a number of minutes, and stars light up over the camp as they pass. It goes on while the phone is locked or the app is closed.',
+      'It starts from the Camp screen, or from the small campfire on the row of a quest. Quests in minutes have it, and so do those done sitting still, such as reading, writing or meditating. The switch for it is in the form of a quest, under More options.',
       'A quest measured in minutes gets the time you sat, also when you get up early. If that is less than its first bubble, it waits for your next sitting that day. Any other quest is finished at the end. You can also sit without a quest.'], see:['quest-amounts'] } ] },
 
   { id:'companions', name:'Companions', about:'Finding them, loyalty, expeditions', pic:()=>{ const c = currentCompanion(); return c ? petArt(c, 56) : sprSVG('cat', { width:56 }); }, topics:[
