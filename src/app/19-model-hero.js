@@ -13,7 +13,7 @@ const HERO = (()=>{
   // What people can choose. The creator (41-hero-look) shows exactly these, in this order: [id, name], or a colour.
   const CHOICES = {
     skin:SKIN, hair:[['short','Short'],['swept','Swept'],['bob','Bob'],['long','Long'],['tail','Ponytail'],['bun','Bun'],['braid','Braid'],['curls','Curls'],['locs','Locs'],['crest','Mohawk'],['shaved','Shaved'],['scarf','Headscarf']], tint:TINT, eyes:EYES,
-    beard:[['none','None'],['stubble','Stubble'],['moustache','Moustache'],['short','Short'],['full','Full']], extra:[['specs','Glasses'],['freckles','Freckles'],['scar','Scar'],['earring','Earring']],
+    beard:[['none','None'],['stubble','Stubble'],['moustache','Mustache'],['short','Short'],['full','Full']], extra:[['specs','Glasses'],['freckles','Freckles'],['scar','Scar'],['earring','Earring']],
     build:[['slim','Slim'],['medium','Medium'],['broad','Broad']], outfit:[['tunic','Tunic'],['vest','Vest'],['robe','Robe'],['dress','Dress']], cloth:CLOTH };
   const HAIR = CHOICES.hair.map(h=>h[0]), HEAD = [19,8,28], HEADHELM = [17,4,32];   // HEAD: the square every head with its hair fits in, for a picture of it alone: x, y, size. HEADHELM: the same with the helm on.
   const N = 64, U = 400/3/N, OX = 50-200/3, OY = 96-128, CX = 33, CY = 22, AY = CY*U+OY;   // N: pixels across. U: one pixel in the units of the space. The middle of the skull is at pixel CX, CY.
