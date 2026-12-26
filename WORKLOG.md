@@ -91,3 +91,5 @@ Seven parts, each built in its own copy of commit `47e763d`, then attacked and m
   - creator: 13 saves, last "Tests for the way back, the close pictures, an older backup and the room beside your hero", 218 lines new
   - fight: 3 saves, last "A flash is worked out once and fades; tests for the battle", 180 lines new
   - touch: 10 saves, last "The page keeps its place after a tick on a short day; a zoomed page and a pinch are left to the fingers", 111 lines new
+- 11:45 Going on after a pause. All seven parts are joined on this branch (three small clashes solved: viewToday in 40, two lines in 80, the light in 54 where the fight's faster code now sits inside the camp's `work()`). The patches in `prototypes/parts/` are no longer needed. The owner looked at the characters: "The characters look great". Said to go on to the next thing after merging.
+  Next: all tests, a second pair of eyes on camp, fight, creator, progress fixes and touch, then docs, pull request, merge.
