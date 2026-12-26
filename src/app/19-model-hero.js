@@ -24,13 +24,15 @@ const HERO = (()=>{
     [26.6,58,-98,  0,0,    1,  0,0,   0,0],  [23,51,-112, -2.6,1.6, .3, 0,0,  1,-4],  [21.6,40,-124, -5,1.4, -.7, 0,0, 2,-9],  [25.6,28.6,-124, -7,.4, -1, 0,0, 2,-12],
     [28,21.8,-128, -8,-1, -1, 2.4,2.4, 2,-13],  [64,38,-46, 5,1.8, .5, 9,.8, 1,-3],  [66.4,45.6,30, 8,4, .3, 10,0, -2,3],  [64.4,56,42, 9,4.8, .5, 10,0, -3,4],
     [59.4,60.6,46, 8.4,4.4, .8, 10,0, -3,4],  [54,61.6,36, 6.4,3, 1, 10,0, -2,3],  [42,60.6,-30, 2.8,1.4, 1, 4,1.6, 0,1],  [27.4,60,-94, .4,.4, 1, 0,0, 0,0] ];
+  // A moment between two of them, for the arena (56), which shows a few more while the blade comes down. There the hand goes over in an arc.
+  const moment = v => { v = Math.round(v*100)/100; const i = Math.floor(v), t = v-i, A = SWING[i%12], B = SWING[(i+1)%12]; return t ? A.map((a,k)=>lerp(a,B[k],t)+(i===4&&k<2 ? [4,-11][k]*sin(t*PI) : 0)) : A; };
   // How a build differs from the medium one: the chest, the waist and the hips (in units of the space, a pixel is about two), and how thick the arms and legs are.
   const BUILDS = { slim:{ c:-2.2, w:-2.2, h:-1.6, a:.85, l:.86 }, medium:{ c:0, w:0, h:0, a:1, l:1 }, broad:{ c:3, w:1.2, h:1.4, a:1.2, l:1.16 } };
 
   function draw(f, look, G, pose, left){
     const L = { ...look, beard:look.beard==='full' || look.beard==='short', specs:(look.extra||[]).includes('specs') };
     const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', size = BUILDS[look.build]||BUILDS.medium, wear = CHOICES.outfit.some(o=>o[0]===look.outfit) ? look.outfit : 'tunic', reach = G.bramble ? 46 : 36;   // reach: how long the blade is
-    const K = swing ? SWING[Math.round(f*12)%12] : pose==='rest' ? [26.4,G.bramble ? (G.bramble>2 ? 92.8 : 95.8)-reach : 51.6,90,0,0,-.62,0,0,0,0] : [26.6,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx0,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, hx = hx0-(hx0<40 ? size.c*.8 : 0), b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
+    const K = swing ? moment(f*12) : pose==='rest' ? [26.4,G.bramble ? (G.bramble>2 ? 92.8 : 95.8)-reach : 51.6,90,0,0,-.62,0,0,0,0] : [26.6,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx0,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, hx = hx0-(hx0<40 ? size.c*.8 : 0), b = swing ? bend : w*.7, wind = swing ? lean*.9 : 0;
     const dx = y => lean*max(0,86-y)/56, X = (x,y) => { x += dx(y); return left ? 100-x : x; }, dy = y => y<70 ? b : y<82 ? b*(82-y)/12 : 0;   // the upper body breathes and leans, the feet stay
     const E = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(X(x,y),y+dy(y),z,rx,ry,rz,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
     const T = (pts,r0,r1,m,o={}) => { P.push(t0(pts.map(([x,y])=>[X(x,y),y+dy(y)]),r0,r1,m,o)); };
