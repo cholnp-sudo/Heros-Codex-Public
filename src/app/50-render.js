@@ -42,7 +42,7 @@ function render(){
   $('#app').innerHTML = `${cornersHTML()}<main class="wrap ${fresh?'enter':''}">${html}</main>`;
   Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
-  campSync(); if(view==='today'){ tidyCamp(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
+  campSync(); if(view==='today'){ tidyCamp(); swipeDays(); Camp.mount(); showPile(); dropChests(); endGuide(); } if(view==='trophies'){ Tent.mount(); markTent(); } if(view==='boss') Arena.mount(); else Arena.rest();
   const mc = $('#mycard'); if(mc) mc.addEventListener('toggle', ()=>{ myCardOpen = mc.open; });
   const tm = $('#tome'); if(tm) tm.addEventListener('toggle', ()=>{ tomeOpen = tm.open; });
   document.querySelectorAll('.tskill').forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) tomeSkills.add(d.dataset.sid); else tomeSkills.delete(d.dataset.sid); }));

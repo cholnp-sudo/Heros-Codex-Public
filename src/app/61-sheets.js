@@ -18,7 +18,7 @@ function openSheet(html, onMount, { leave, stay, same } = {}){
   bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
   bd.addEventListener('click', e=>{ if(e.target===bd && !stay) out(); });
   const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
-  holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
+  if(!stay) pullDown(bd, out); holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
 }
 function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
 
