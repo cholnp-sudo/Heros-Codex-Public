@@ -25,7 +25,7 @@ const Camp = (()=>{
   // Scenes won from bosses: what they do to the sky, hills, trees and ground.
   const THEMES = { caps:{ sky:[98,58,150], far:[78,58,124], near:[44,36,74], ground:[70,88,92], amt:.42 }, aurora:{ sky:[26,66,104], far:[70,100,140], near:[26,50,70], ground:[204,214,228], amt:.3, season:'winter' }, cinder:{ sky:[140,48,34], far:[74,44,48], near:[36,24,28], ground:[84,66,64], amt:.45 } };
   // Where everything stands: how far across, and the line it stands on. Two rows with open ground between them, and a clearing for the boss.
-  const AT = { tower:[.09,110], board:[.195,90], forge:[.385,111], boss:[.62,94], tent:[.865,115], garden:[0,151], pet:[.255,151], fire:[.475,144], you:[.625,152], egg:[.76,147], chest:[.845,155] };
+  const AT = { tower:[.09,110], board:[.195,90], forge:[.37,111], boss:[.62,94], tent:[.865,115], garden:[0,151], pet:[.255,151], fire:[.475,144], you:[.625,152], egg:[.76,147], chest:[.845,155] };
   const ax = id => Math.round(W*AT[id][0]), ay = id => AT[id][1];
   const SIGN = ['.ooooooo.','oyyyyyyyo','ogggkgggo','ogggkgggo','ogggkgggo','ogggggggo','odddkdddo','.ooodooo.','...odo...','....o....'], SIGNC = { o:'#100a08', y:'#ffe9a0', g:'#f2b63c', d:'#c9862a', k:'#3a1a10' };
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
