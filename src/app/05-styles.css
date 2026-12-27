@@ -10,7 +10,7 @@
   --display:"Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
   --body:"Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --tab-h:64px;
-  --abr:217,173,85;
+  --abr:217,173,85; --glow:150,32,18; --gilt:none;   /* 51-place-look.js sets these and the dark colors above to those of the place */
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -19,7 +19,7 @@ html{background:var(--bg)}
 @media (display-mode:standalone),(display-mode:fullscreen){html{min-height:calc(100vh + 1px)}}
 body{
   margin:0; background:
-    radial-gradient(140% 50% at 50% -8%, rgba(150,32,18,.38) 0%, rgba(150,32,18,0) 62%),
+    radial-gradient(140% 50% at 50% -8%, rgba(var(--glow),.38) 0%, rgba(var(--glow),0) 62%),
     repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 2px, rgba(0,0,0,0) 2px 6px),
     var(--bg);
   background-attachment:fixed;
@@ -39,12 +39,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .frame{position:relative;background:linear-gradient(180deg,var(--panel-hi),var(--panel));
   border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.28)}
 /* Two kinds of boxes, no more: the gilt frame (.gold) once at the top of a screen or on a friend card, and one plain box for everything else (.vow, .fold, .mlist, .mycard, .banner). Gold on a plain box means that something waits there. One heading (.rule, .qhead h2), and one red button on a screen. Nothing below 12px but the word on a level shield and the letter on a coin (a test checks). */
-/* The filigree is kept for special things only (.gold): your hero, a skill's page, friend cards. */
-.frame.gold::after{content:"";position:absolute;inset:-2px;pointer-events:none;z-index:1;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc96'/%3E%3Cstop offset='.45' stop-color='%23c9973f'/%3E%3Cstop offset='.7' stop-color='%23f2cd78'/%3E%3Cstop offset='1' stop-color='%238a6326'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='' fill='none' stroke='url(%23g)'%3E%3Cpath d='M1.5 31V9.5L9.5 1.5H31' stroke-width='2'/%3E%3Cpath d='M5.5 26V12L12 5.5H26' stroke-width='.9' opacity='.75'/%3E%3Cpath d='M10 10l4.5-4.5L19 10l-4.5 4.5zM10 10l-4.5 4.5L10 19l4.5-4.5z' fill='url(%23g)' stroke='none' opacity='.0'/%3E%3Cpath d='M9.5 9.5l3.5-3.5 3.5 3.5-3.5 3.5z' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='22' cy='4' r='1.3' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='4' cy='22' r='1.3' fill='url(%23g)' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top left/30px 30px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc96'/%3E%3Cstop offset='.45' stop-color='%23c9973f'/%3E%3Cstop offset='.7' stop-color='%23f2cd78'/%3E%3Cstop offset='1' stop-color='%238a6326'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(32 0) scale(-1 1)' fill='none' stroke='url(%23g)'%3E%3Cpath d='M1.5 31V9.5L9.5 1.5H31' stroke-width='2'/%3E%3Cpath d='M5.5 26V12L12 5.5H26' stroke-width='.9' opacity='.75'/%3E%3Cpath d='M10 10l4.5-4.5L19 10l-4.5 4.5zM10 10l-4.5 4.5L10 19l4.5-4.5z' fill='url(%23g)' stroke='none' opacity='.0'/%3E%3Cpath d='M9.5 9.5l3.5-3.5 3.5 3.5-3.5 3.5z' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='22' cy='4' r='1.3' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='4' cy='22' r='1.3' fill='url(%23g)' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top right/30px 30px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc96'/%3E%3Cstop offset='.45' stop-color='%23c9973f'/%3E%3Cstop offset='.7' stop-color='%23f2cd78'/%3E%3Cstop offset='1' stop-color='%238a6326'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(0 32) scale(1 -1)' fill='none' stroke='url(%23g)'%3E%3Cpath d='M1.5 31V9.5L9.5 1.5H31' stroke-width='2'/%3E%3Cpath d='M5.5 26V12L12 5.5H26' stroke-width='.9' opacity='.75'/%3E%3Cpath d='M10 10l4.5-4.5L19 10l-4.5 4.5zM10 10l-4.5 4.5L10 19l4.5-4.5z' fill='url(%23g)' stroke='none' opacity='.0'/%3E%3Cpath d='M9.5 9.5l3.5-3.5 3.5 3.5-3.5 3.5z' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='22' cy='4' r='1.3' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='4' cy='22' r='1.3' fill='url(%23g)' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom left/30px 30px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc96'/%3E%3Cstop offset='.45' stop-color='%23c9973f'/%3E%3Cstop offset='.7' stop-color='%23f2cd78'/%3E%3Cstop offset='1' stop-color='%238a6326'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(32 32) scale(-1 -1)' fill='none' stroke='url(%23g)'%3E%3Cpath d='M1.5 31V9.5L9.5 1.5H31' stroke-width='2'/%3E%3Cpath d='M5.5 26V12L12 5.5H26' stroke-width='.9' opacity='.75'/%3E%3Cpath d='M10 10l4.5-4.5L19 10l-4.5 4.5zM10 10l-4.5 4.5L10 19l4.5-4.5z' fill='url(%23g)' stroke='none' opacity='.0'/%3E%3Cpath d='M9.5 9.5l3.5-3.5 3.5 3.5-3.5 3.5z' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='22' cy='4' r='1.3' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='4' cy='22' r='1.3' fill='url(%23g)' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom right/30px 30px no-repeat}
 .frame>.in{position:relative;z-index:2}
-.frame.gold{border-color:rgba(242,205,120,.7);box-shadow:0 6px 18px rgba(0,0,0,.35);background:radial-gradient(120% 80% at 50% 0%,rgba(217,173,85,.10),rgba(0,0,0,0) 60%),linear-gradient(180deg,var(--panel-hi),var(--panel))}
-.frame.gold::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,var(--gold-hi),#8a6326);border:2px solid var(--bg);z-index:3}
 .frame.done{border-color:rgba(var(--abr),.55);background:linear-gradient(90deg,rgba(var(--abr),.24),rgba(var(--abr),.05) 75%),var(--panel)}
 
 .label{font-size:13px;font-weight:700;color:var(--muted)}
@@ -129,7 +124,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .skymap button.on{border-color:rgba(159,180,255,.45);background:rgba(120,150,255,.08)}
 .skymap button>span:not(.skyart){font-family:var(--display);font-size:15px;line-height:1.15;color:#dfe6ff}
 .skymap small{font-size:13px;color:#9fb0e0}
-.skyinfo{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line-hi);background:#151110;position:sticky;bottom:0;z-index:2}
+.skyinfo{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line-hi);background:var(--panel);position:sticky;bottom:0;z-index:2}
 .skyinfo>b{font-family:var(--display);font-size:18px;color:var(--gold-hi)}
 .skyinfo p{margin:0;font-size:14px;line-height:1.4}
 .gearpic{flex:none;image-rendering:pixelated}
@@ -421,7 +416,7 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .cal button.d:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .calnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calnav .iconbtn{width:44px;height:44px}
-.pastbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:linear-gradient(180deg,#2a1d18,#1d1512);border:1px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45);font-size:14px}
+.pastbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:linear-gradient(180deg,var(--panel-hi),var(--panel));border:1px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45);font-size:14px}
 .pastbar b{color:var(--gold-hi)}
 .pastbar .btn{min-height:38px;padding:0 14px;flex:none}
 .jentry{margin:0;padding:10px 12px;background:var(--inset);border-left:2px solid var(--gold);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
@@ -583,7 +578,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 
 /* Sheets & celebrations */
 .backdrop{position:fixed;inset:0;z-index:40;background:rgba(5,3,2,.72);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
-.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#221b18,#151110);border-top:1px solid var(--gold);
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,var(--panel-hi),var(--panel));border-top:1px solid var(--gold);
   padding:20px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   display:flex;flex-direction:column;gap:14px;animation:rise .25s cubic-bezier(.2,.8,.2,1)}
 .sheet h2{font-size:20px}
@@ -631,7 +626,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .medaldrop b{font-family:var(--display);font-size:22px;padding:6px 18px;background:rgba(11,10,9,.92);border:1px solid var(--gold);animation:fade .3s ease .2s both}
 .fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:64;pointer-events:none}
 .toasts{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top, 0px));z-index:70;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px}
-.toast{max-width:420px;width:100%;display:flex;gap:12px;align-items:center;padding:10px 14px;background:linear-gradient(180deg,#2a201b,#171211);border:1px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.6);animation:drop .35s cubic-bezier(.2,1.2,.4,1)}
+.toast{max-width:420px;width:100%;display:flex;gap:12px;align-items:center;padding:10px 14px;background:linear-gradient(180deg,var(--panel-hi),var(--panel));border:1px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.6);animation:drop .35s cubic-bezier(.2,1.2,.4,1)}
 .toast .badge{width:34px;height:38px;flex:none;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--gold);color:#1b130b}
 .toast .badge svg{width:18px;height:18px}
 .toast b{display:block;font-size:13px;color:var(--gold)}
@@ -654,7 +649,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 @media (min-width:1024px){
   :root{--side-w:236px}
   body{padding-left:var(--side-w)}
-  .tabs{top:0;bottom:0;right:auto;width:var(--side-w);border-top:0;border-right:1px solid var(--line-hi);background:linear-gradient(90deg,#120e0d,#1b1513);padding:0}
+  .tabs{top:0;bottom:0;right:auto;width:var(--side-w);border-top:0;border-right:1px solid var(--line-hi);background:linear-gradient(90deg,var(--bg),var(--panel));padding:0}
   .tabs::before{top:0;bottom:0;left:auto;right:-1px;width:1px;height:auto;background:linear-gradient(180deg,transparent,var(--gold),transparent)}
   .tabs nav{max-width:none;margin:0;display:flex;flex-direction:column;gap:4px;height:auto;padding:24px 16px}
   .tabs nav::before{content:"Hero\2019s Codex";display:block;padding:10px 12px 26px;margin-bottom:10px;border-bottom:1px solid var(--line);font-family:var(--display);font-size:24px;letter-spacing:.04em;color:var(--gold);text-align:center}

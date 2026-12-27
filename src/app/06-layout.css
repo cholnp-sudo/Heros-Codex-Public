@@ -71,7 +71,7 @@
 .idea[aria-pressed="true"] i{border-color:rgb(var(--abr));background:rgb(var(--abr))}
 .idea[aria-pressed="true"] i svg{opacity:1}
 .idea:active{transform:translateY(2px)}
-.ideabar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:3fr 2fr;gap:8px;padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));background:#151110;border-top:1px solid var(--line-hi)}
+.ideabar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:3fr 2fr;gap:8px;padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line-hi)}
 .ideabar .btn{padding:0 8px}
 .ideabar .btn:disabled{opacity:.5}
 .ideaslink{align-self:flex-start;min-height:44px}
@@ -177,7 +177,7 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .rolling .mapinfo,.rolling>.guide,.rolling>.btn{opacity:0;transition:opacity .25s}
 .celebrate.k-trail{background:radial-gradient(circle at 50% 45%,rgba(40,70,78,.95),rgba(4,6,8,.98) 70%)}.k-trail .rays{display:none}.arrival{display:block;width:min(340px,86vw);border:2px solid var(--gold);image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){.paper{transition:none}}
-.foe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foe span{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:1px solid var(--line-hi);border-left:4px solid rgb(var(--abr));background:var(--inset);font-size:14px;line-height:1.25;text-align:left}.foe small{color:var(--muted);font-size:13px}.foe .weak small{color:var(--gold)}
+.foe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foe span{display:flex;flex-direction:column;gap:1px;padding:8px;border:1px solid var(--line-hi);border-left:4px solid rgb(var(--abr));background:var(--inset);font-size:14px;line-height:1.25;text-align:left}.foe small{color:var(--muted);font-size:13px}.foe .weak small{color:var(--gold)}
 .slots>button{cursor:pointer}.finds [disabled]{opacity:.45}
 .shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;justify-items:center;padding:8px 4px;border:1px solid var(--line);background:var(--inset)}
 /* Feats of strength: the chest landing, its opening, and the haul in the tent */
@@ -261,7 +261,7 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .herotext{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px 10px}.herotext h1{font-size:26px;line-height:1.15;overflow-wrap:anywhere}.herotext h1.long{font-size:20px}
 .herotitle{display:block;margin-top:4px;color:var(--rar,var(--gold));font-size:14px;}
 .heroxp{display:grid;gap:6px;padding:0 16px 14px}.heroxp .xp-row{font-size:13px}
-.gearstrip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 16px 12px;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(236,106,34,.13),rgba(236,106,34,.03));text-align:left}.gearstrip em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:14px;color:var(--gold)}.gearstrip em .pxi{width:16px;height:16px}
+.gearstrip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 16px 12px;border-top:2px solid var(--line);background:var(--inset);text-align:left}.gearstrip em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:14px;color:var(--gold)}.gearstrip em .pxi{width:16px;height:16px}
 .gearrow6{grid-column:1/-1;display:flex;justify-content:space-between}.gearrow6 .none{filter:brightness(1.7)}.gearstrip:active{transform:translateY(2px)}
 .stats.three{grid-template-columns:repeat(3,minmax(0,1fr));border-width:1px 0 0}.stats.three .stat{padding:10px 6px 12px;align-items:center;text-align:center}.stats.three .stat span{}
 .herochange{display:flex;align-items:center;gap:20px;padding:10px 10px 6px}.herochange .portrait{width:84px;height:84px}

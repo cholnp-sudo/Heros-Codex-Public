@@ -1,9 +1,9 @@
 
 /* ---- Pop-ups: the parts they share (61-sheets.js) ---- */
-.sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,rgba(24,19,17,.94) 48%,rgba(24,19,17,0) 70%)}
+.sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,var(--panel-hi) 48%,transparent 70%)}
 .sheetx:active{color:var(--gold-hi)}
 .sheetx~h2,.sheetx~.label{padding-right:44px}
-.savebar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#151110;border-top:1px solid var(--line-hi)}
+.savebar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line-hi)}
 .savebar .btn{flex:1;min-height:48px}.savebar .hint{flex:1 0 100%;margin:0;color:var(--err)}
 .worthy b{font-size:24px;color:var(--gold-hi);white-space:nowrap}.worthy small{font-size:13px;font-weight:700;color:var(--gold)}
 .lrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lrow .num{font-size:13px;color:var(--gold);text-align:right}

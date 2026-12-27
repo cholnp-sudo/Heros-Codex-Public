@@ -198,7 +198,7 @@ const BOOK = [
 
   { id:'trail', name:'The trail and the towns', about:'Travel, places, building towns', pic:()=>`<img class="gbland" alt="" src="${Camp.view(campAt(), 132).toDataURL()}">`, topics:[
     { id:'places', name:'Places', find:'map world location region land biome', say:()=>[
-      `The camp stands in one of ${nw(STOPS.length)} places. Each has its own land, its own bosses and decorations found nowhere else. The wagon in the camp and the war table in the tent show the map.`,
+      `The camp stands in one of ${nw(STOPS.length)} places. Each has its own land, its own bosses and decorations found nowhere else, and the app takes on its colors. The wagon in the camp and the war table in the tent show the map.`,
       'After a win a place is quiet for up to seven days. Once everyone there is beaten, it stays at peace.'], see:['roads','bounties'] },
     { id:'roads', name:'Traveling', find:'travel move go leave road gate hours map distance set out', say:()=>{ const { hours, gate } = GUIDE_ROADS; return [
       `Every place on the map can be chosen at any time. A road between two neighboring places takes ${hours} hours. A place further away takes one road after the other, at most ${nw(farRoads())} of them. You find a place when you pass through or arrive.`,
@@ -239,9 +239,9 @@ const BOOK = [
     { id:'titles', name:'Titles', find:'name rank honor under', say:()=>[
       'The title stands under your hero’s name. You choose one from those you have. They come from your level, from skills, a few achievements, feats of strength and finished towns.'], see:['feats','towns'] },
     { id:'conditions', name:'Conditions', find:'mood feeling sick happy tired status symptom', say:()=>[
-      'Below each page of the journal you can mark how you were that day. Conditions are notes for yourself and change nothing. You can add your own and edit them there.'], see:['rest-days'] },
+      'On the page of a day you can mark how you were. The five you use most are in sight, and More shows the others. Conditions are notes for yourself and change nothing. You can add your own and edit them there.'], see:['rest-days'] },
     { id:'journal', name:'The journal', find:'diary notes write entry', say:()=>[
-      'The book beside your name has a page for each day, with a switch for a rest day and your conditions below it. When you open one, it also shows what you wrote on the same day in earlier years. It stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
+      'The book beside your name opens the page of the day. It has the medal, a place to write, your conditions, the quests you did, and a switch for a rest day. The medals at the top lead to the days around it, and the calendar in the tent to any other. What you wrote on the same day in earlier years is there too. The journal stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
     { id:'letter', name:'A letter to yourself', find:'write seal sealed envelope wax future december open year end', say:()=>[
       `In January you can write one on the Quests page, and until ${letterDay(LETTER.last)} in the tent. Once sealed, it can’t be read or changed before ${letterDay(LETTER.opens)}, only burned. Old letters stay in the tent. They are never on a friend card.`], see:['journal','recaps'] },
     { id:'records', name:'Records', find:'statistics stats tome history total best chart graph', say:()=>[

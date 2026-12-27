@@ -1,26 +1,3 @@
-function daySheet(k){
-  const d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
-  const done = state.tasks.filter(t=>((d.items[t.id]||{}).val||0) > 0);
-  const kind = t => isSide(t) ? 'Side' : isWeekly(t) ? 'Weekly' : 'Daily';
-  const conds = (state.conditions[k]||[]).map(id=>state.conditionDefs.find(c=>c.id===id)).filter(Boolean);
-  const achs = R.defs.filter(x=>R.ach[x.id]===k), pets = petDefs().filter(x=>R.pets[x.id]===k && !x.starter);
-  openSheet(`<div class="label" style="color:var(--gold)">${k===R.today ? 'Today' : 'Looking back'}</div><h2>${esc(niceDate(k))}</h2>
-    <div class="stats">
-      <div class="stat"><b class="num">${d.medal ? d.medal[0].toUpperCase()+d.medal.slice(1) : '\u2013'}</b><span>Day medal</span></div>
-      <div class="stat"><b class="num">${d.possible ? Math.round(d.ratio*100)+'%' : '\u2013'}</b><span>Of the day’s goal</span></div>
-      <div class="stat"><b class="num">${fmt(d.xp)}</b><span>XP earned</span></div>
-      <div class="stat"><b class="num">${done.length}</b><span>Quests done</span></div>
-    </div>
-    ${done.length ? `<div class="list">${done.map(t=>{ const it = d.items[t.id]; return `<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${kind(t)} \u00b7 ${esc(skillById(t.skill).name)}${t.type==='tiers' ? ' \u00b7 '+esc(tierLabel(t, it.val)) : ''}</span></span><b class="num" style="color:var(--gold)">+${fmt(it.xp)}</b></div>`; }).join('')}</div>` : `<p class="hint" style="margin:0">${awayAt(k) ? 'Time away.' : d.rest ? 'A rest day. No daily quests were due.' : 'No quests were completed this day.'}</p>`}
-    ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks.</span></div>` : ''}
-    ${conds.length ? `<div class="field"><label>Conditions</label><div class="condchips">${conds.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('')}</div></div>` : ''}
-    ${achs.length ? `<div class="field"><label>Achievements earned</label><div class="condchips">${achs.map(a=>`<span class="cond good">${svg(a.icon)}${esc(a.name)}</span>`).join('')}</div></div>` : ''}
-    ${pets.length ? `<div class="field"><label>Companions found</label><div class="condchips">${pets.map(x=>`<span class="cond good">${svg('paw')}${esc(petTitle(x))}</span>`).join('')}</div></div>` : ''}
-    ${(state.journal||{})[k] ? `<div class="field"><label>Journal</label><p class="jentry">${esc(state.journal[k])}</p></div>` : ''}
-    ${(state.petPets||{})[k] ? `<p class="hint" style="margin:0">You petted your companion (+1 XP).</p>` : ''}
-    <button class="btn primary block" data-act="goday" data-id="${k}">Open this day on the Quests tab</button>
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
-}
 function loyaltyHTML(p){
   const pts = R.loyalty[p.id] || 0; let name = 'New companion', from = 0, next = LOYALTY[0];
   for(let i=0;i<LOYALTY.length;i++) if(pts >= LOYALTY[i][0]){ name = LOYALTY[i][1]; from = LOYALTY[i][0]; next = LOYALTY[i+1] || null; }

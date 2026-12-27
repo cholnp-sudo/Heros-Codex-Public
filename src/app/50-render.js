@@ -40,7 +40,7 @@ function render(){
   fbadgeStore = []; const page = view+'|'+(skillView||''), fresh = lastPage && page!==lastPage; if(page!==lastPage && view==='today') foldSet = null; if(view!=='camp') atPlace = '';
   const html = view==='today' ? viewToday() : view==='camp' ? viewCamp() : view==='boss' ? viewBoss() : view==='trophies' ? viewTrophies() : view==='friends' ? viewFriends() : view==='settings' ? viewSettings() : skillView ? viewSkill(skillView) : viewHero();
   if(tall && (view!=='today' || viewDate!==tall)) freeDay();   // see goDay()
-  lastPage = page;
+  lastPage = page; placeLook();
   $('#app').innerHTML = `${cornersHTML()}<main class="${view==='camp' ? 'campmain' : 'wrap'} ${fresh?'enter':''}">${html}</main>`;
   Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';

@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0wv6AIATT0DhUFsFIfItate4EshJK3/T7Fp3vqijh70=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mok5dY3mNvgBtBmiOrHDc1OnHy8S89f864xshd3XO/c=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -24,7 +24,7 @@
   --display:"Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
   --body:"Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --tab-h:64px;
-  --abr:217,173,85;
+  --abr:217,173,85; --glow:150,32,18; --gilt:none;   /* 51-place-look.js sets these and the dark colors above to those of the place */
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -33,7 +33,7 @@ html{background:var(--bg)}
 @media (display-mode:standalone),(display-mode:fullscreen){html{min-height:calc(100vh + 1px)}}
 body{
   margin:0; background:
-    radial-gradient(140% 50% at 50% -8%, rgba(150,32,18,.38) 0%, rgba(150,32,18,0) 62%),
+    radial-gradient(140% 50% at 50% -8%, rgba(var(--glow),.38) 0%, rgba(var(--glow),0) 62%),
     repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 2px, rgba(0,0,0,0) 2px 6px),
     var(--bg);
   background-attachment:fixed;
@@ -53,12 +53,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .frame{position:relative;background:linear-gradient(180deg,var(--panel-hi),var(--panel));
   border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.28)}
 /* Two kinds of boxes, no more: the gilt frame (.gold) once at the top of a screen or on a friend card, and one plain box for everything else (.vow, .fold, .mlist, .mycard, .banner). Gold on a plain box means that something waits there. One heading (.rule, .qhead h2), and one red button on a screen. Nothing below 12px but the word on a level shield and the letter on a coin (a test checks). */
-/* The filigree is kept for special things only (.gold): your hero, a skill's page, friend cards. */
-.frame.gold::after{content:"";position:absolute;inset:-2px;pointer-events:none;z-index:1;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc96'/%3E%3Cstop offset='.45' stop-color='%23c9973f'/%3E%3Cstop offset='.7' stop-color='%23f2cd78'/%3E%3Cstop offset='1' stop-color='%238a6326'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='' fill='none' stroke='url(%23g)'%3E%3Cpath d='M1.5 31V9.5L9.5 1.5H31' stroke-width='2'/%3E%3Cpath d='M5.5 26V12L12 5.5H26' stroke-width='.9' opacity='.75'/%3E%3Cpath d='M10 10l4.5-4.5L19 10l-4.5 4.5zM10 10l-4.5 4.5L10 19l4.5-4.5z' fill='url(%23g)' stroke='none' opacity='.0'/%3E%3Cpath d='M9.5 9.5l3.5-3.5 3.5 3.5-3.5 3.5z' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='22' cy='4' r='1.3' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='4' cy='22' r='1.3' fill='url(%23g)' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top left/30px 30px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc96'/%3E%3Cstop offset='.45' stop-color='%23c9973f'/%3E%3Cstop offset='.7' stop-color='%23f2cd78'/%3E%3Cstop offset='1' stop-color='%238a6326'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(32 0) scale(-1 1)' fill='none' stroke='url(%23g)'%3E%3Cpath d='M1.5 31V9.5L9.5 1.5H31' stroke-width='2'/%3E%3Cpath d='M5.5 26V12L12 5.5H26' stroke-width='.9' opacity='.75'/%3E%3Cpath d='M10 10l4.5-4.5L19 10l-4.5 4.5zM10 10l-4.5 4.5L10 19l4.5-4.5z' fill='url(%23g)' stroke='none' opacity='.0'/%3E%3Cpath d='M9.5 9.5l3.5-3.5 3.5 3.5-3.5 3.5z' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='22' cy='4' r='1.3' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='4' cy='22' r='1.3' fill='url(%23g)' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top right/30px 30px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc96'/%3E%3Cstop offset='.45' stop-color='%23c9973f'/%3E%3Cstop offset='.7' stop-color='%23f2cd78'/%3E%3Cstop offset='1' stop-color='%238a6326'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(0 32) scale(1 -1)' fill='none' stroke='url(%23g)'%3E%3Cpath d='M1.5 31V9.5L9.5 1.5H31' stroke-width='2'/%3E%3Cpath d='M5.5 26V12L12 5.5H26' stroke-width='.9' opacity='.75'/%3E%3Cpath d='M10 10l4.5-4.5L19 10l-4.5 4.5zM10 10l-4.5 4.5L10 19l4.5-4.5z' fill='url(%23g)' stroke='none' opacity='.0'/%3E%3Cpath d='M9.5 9.5l3.5-3.5 3.5 3.5-3.5 3.5z' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='22' cy='4' r='1.3' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='4' cy='22' r='1.3' fill='url(%23g)' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom left/30px 30px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc96'/%3E%3Cstop offset='.45' stop-color='%23c9973f'/%3E%3Cstop offset='.7' stop-color='%23f2cd78'/%3E%3Cstop offset='1' stop-color='%238a6326'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(32 32) scale(-1 -1)' fill='none' stroke='url(%23g)'%3E%3Cpath d='M1.5 31V9.5L9.5 1.5H31' stroke-width='2'/%3E%3Cpath d='M5.5 26V12L12 5.5H26' stroke-width='.9' opacity='.75'/%3E%3Cpath d='M10 10l4.5-4.5L19 10l-4.5 4.5zM10 10l-4.5 4.5L10 19l4.5-4.5z' fill='url(%23g)' stroke='none' opacity='.0'/%3E%3Cpath d='M9.5 9.5l3.5-3.5 3.5 3.5-3.5 3.5z' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='22' cy='4' r='1.3' fill='url(%23g)' stroke='none'/%3E%3Ccircle cx='4' cy='22' r='1.3' fill='url(%23g)' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom right/30px 30px no-repeat}
 .frame>.in{position:relative;z-index:2}
-.frame.gold{border-color:rgba(242,205,120,.7);box-shadow:0 6px 18px rgba(0,0,0,.35);background:radial-gradient(120% 80% at 50% 0%,rgba(217,173,85,.10),rgba(0,0,0,0) 60%),linear-gradient(180deg,var(--panel-hi),var(--panel))}
-.frame.gold::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,var(--gold-hi),#8a6326);border:2px solid var(--bg);z-index:3}
 .frame.done{border-color:rgba(var(--abr),.55);background:linear-gradient(90deg,rgba(var(--abr),.24),rgba(var(--abr),.05) 75%),var(--panel)}
 
 .label{font-size:13px;font-weight:700;color:var(--muted)}
@@ -143,7 +138,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .skymap button.on{border-color:rgba(159,180,255,.45);background:rgba(120,150,255,.08)}
 .skymap button>span:not(.skyart){font-family:var(--display);font-size:15px;line-height:1.15;color:#dfe6ff}
 .skymap small{font-size:13px;color:#9fb0e0}
-.skyinfo{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line-hi);background:#151110;position:sticky;bottom:0;z-index:2}
+.skyinfo{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line-hi);background:var(--panel);position:sticky;bottom:0;z-index:2}
 .skyinfo>b{font-family:var(--display);font-size:18px;color:var(--gold-hi)}
 .skyinfo p{margin:0;font-size:14px;line-height:1.4}
 .gearpic{flex:none;image-rendering:pixelated}
@@ -435,7 +430,7 @@ span.fthumb{border-color:transparent;background:none;padding:0 4px}
 .cal button.d:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .calnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calnav .iconbtn{width:44px;height:44px}
-.pastbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:linear-gradient(180deg,#2a1d18,#1d1512);border:1px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45);font-size:14px}
+.pastbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:linear-gradient(180deg,var(--panel-hi),var(--panel));border:1px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45);font-size:14px}
 .pastbar b{color:var(--gold-hi)}
 .pastbar .btn{min-height:38px;padding:0 14px;flex:none}
 .jentry{margin:0;padding:10px 12px;background:var(--inset);border-left:2px solid var(--gold);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
@@ -597,7 +592,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 
 /* Sheets & celebrations */
 .backdrop{position:fixed;inset:0;z-index:40;background:rgba(5,3,2,.72);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
-.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#221b18,#151110);border-top:1px solid var(--gold);
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,var(--panel-hi),var(--panel));border-top:1px solid var(--gold);
   padding:20px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   display:flex;flex-direction:column;gap:14px;animation:rise .25s cubic-bezier(.2,.8,.2,1)}
 .sheet h2{font-size:20px}
@@ -645,7 +640,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .medaldrop b{font-family:var(--display);font-size:22px;padding:6px 18px;background:rgba(11,10,9,.92);border:1px solid var(--gold);animation:fade .3s ease .2s both}
 .fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:64;pointer-events:none}
 .toasts{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top, 0px));z-index:70;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px}
-.toast{max-width:420px;width:100%;display:flex;gap:12px;align-items:center;padding:10px 14px;background:linear-gradient(180deg,#2a201b,#171211);border:1px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.6);animation:drop .35s cubic-bezier(.2,1.2,.4,1)}
+.toast{max-width:420px;width:100%;display:flex;gap:12px;align-items:center;padding:10px 14px;background:linear-gradient(180deg,var(--panel-hi),var(--panel));border:1px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.6);animation:drop .35s cubic-bezier(.2,1.2,.4,1)}
 .toast .badge{width:34px;height:38px;flex:none;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--gold);color:#1b130b}
 .toast .badge svg{width:18px;height:18px}
 .toast b{display:block;font-size:13px;color:var(--gold)}
@@ -668,7 +663,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 @media (min-width:1024px){
   :root{--side-w:236px}
   body{padding-left:var(--side-w)}
-  .tabs{top:0;bottom:0;right:auto;width:var(--side-w);border-top:0;border-right:1px solid var(--line-hi);background:linear-gradient(90deg,#120e0d,#1b1513);padding:0}
+  .tabs{top:0;bottom:0;right:auto;width:var(--side-w);border-top:0;border-right:1px solid var(--line-hi);background:linear-gradient(90deg,var(--bg),var(--panel));padding:0}
   .tabs::before{top:0;bottom:0;left:auto;right:-1px;width:1px;height:auto;background:linear-gradient(180deg,transparent,var(--gold),transparent)}
   .tabs nav{max-width:none;margin:0;display:flex;flex-direction:column;gap:4px;height:auto;padding:24px 16px}
   .tabs nav::before{content:"Hero\2019s Codex";display:block;padding:10px 12px 26px;margin-bottom:10px;border-bottom:1px solid var(--line);font-family:var(--display);font-size:24px;letter-spacing:.04em;color:var(--gold);text-align:center}
@@ -766,7 +761,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .idea[aria-pressed="true"] i{border-color:rgb(var(--abr));background:rgb(var(--abr))}
 .idea[aria-pressed="true"] i svg{opacity:1}
 .idea:active{transform:translateY(2px)}
-.ideabar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:3fr 2fr;gap:8px;padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));background:#151110;border-top:1px solid var(--line-hi)}
+.ideabar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:3fr 2fr;gap:8px;padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line-hi)}
 .ideabar .btn{padding:0 8px}
 .ideabar .btn:disabled{opacity:.5}
 .ideaslink{align-self:flex-start;min-height:44px}
@@ -872,7 +867,7 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .rolling .mapinfo,.rolling>.guide,.rolling>.btn{opacity:0;transition:opacity .25s}
 .celebrate.k-trail{background:radial-gradient(circle at 50% 45%,rgba(40,70,78,.95),rgba(4,6,8,.98) 70%)}.k-trail .rays{display:none}.arrival{display:block;width:min(340px,86vw);border:2px solid var(--gold);image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){.paper{transition:none}}
-.foe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foe span{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:1px solid var(--line-hi);border-left:4px solid rgb(var(--abr));background:var(--inset);font-size:14px;line-height:1.25;text-align:left}.foe small{color:var(--muted);font-size:13px}.foe .weak small{color:var(--gold)}
+.foe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foe span{display:flex;flex-direction:column;gap:1px;padding:8px;border:1px solid var(--line-hi);border-left:4px solid rgb(var(--abr));background:var(--inset);font-size:14px;line-height:1.25;text-align:left}.foe small{color:var(--muted);font-size:13px}.foe .weak small{color:var(--gold)}
 .slots>button{cursor:pointer}.finds [disabled]{opacity:.45}
 .shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;justify-items:center;padding:8px 4px;border:1px solid var(--line);background:var(--inset)}
 /* Feats of strength: the chest landing, its opening, and the haul in the tent */
@@ -956,7 +951,7 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .herotext{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px 10px}.herotext h1{font-size:26px;line-height:1.15;overflow-wrap:anywhere}.herotext h1.long{font-size:20px}
 .herotitle{display:block;margin-top:4px;color:var(--rar,var(--gold));font-size:14px;}
 .heroxp{display:grid;gap:6px;padding:0 16px 14px}.heroxp .xp-row{font-size:13px}
-.gearstrip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 16px 12px;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(236,106,34,.13),rgba(236,106,34,.03));text-align:left}.gearstrip em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:14px;color:var(--gold)}.gearstrip em .pxi{width:16px;height:16px}
+.gearstrip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 16px 12px;border-top:2px solid var(--line);background:var(--inset);text-align:left}.gearstrip em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:14px;color:var(--gold)}.gearstrip em .pxi{width:16px;height:16px}
 .gearrow6{grid-column:1/-1;display:flex;justify-content:space-between}.gearrow6 .none{filter:brightness(1.7)}.gearstrip:active{transform:translateY(2px)}
 .stats.three{grid-template-columns:repeat(3,minmax(0,1fr));border-width:1px 0 0}.stats.three .stat{padding:10px 6px 12px;align-items:center;text-align:center}.stats.three .stat span{}
 .herochange{display:flex;align-items:center;gap:20px;padding:10px 10px 6px}.herochange .portrait{width:84px;height:84px}
@@ -976,10 +971,10 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .quest .qname,.sheet>h2{overflow-wrap:anywhere}
 
 /* ---- Pop-ups: the parts they share (61-sheets.js) ---- */
-.sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,rgba(24,19,17,.94) 48%,rgba(24,19,17,0) 70%)}
+.sheetx{position:sticky;top:-8px;z-index:5;align-self:flex-end;flex:none;width:44px;height:44px;margin:-8px -8px -50px 0;color:var(--muted);font-size:28px;line-height:1;background:radial-gradient(circle,var(--panel-hi) 48%,transparent 70%)}
 .sheetx:active{color:var(--gold-hi)}
 .sheetx~h2,.sheetx~.label{padding-right:44px}
-.savebar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#151110;border-top:1px solid var(--line-hi)}
+.savebar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line-hi)}
 .savebar .btn{flex:1;min-height:48px}.savebar .hint{flex:1 0 100%;margin:0;color:var(--err)}
 .worthy b{font-size:24px;color:var(--gold-hi);white-space:nowrap}.worthy small{font-size:13px;font-weight:700;color:var(--gold)}
 .lrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lrow .num{font-size:13px;color:var(--gold);text-align:right}
@@ -1183,7 +1178,10 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 /* Shiny colours for embers (22-shine.js), and the star on a shiny one found by luck */
 .shinebox{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);background:var(--panel)}.shinebox .cm{display:flex;flex-direction:column;gap:5px;min-width:0}.shinebox p{margin:0;font-size:14px;line-height:1.35;color:var(--muted)}.shinebox .btn{flex-direction:column;gap:3px;min-width:88px;padding:6px 12px}.shinebox small{display:flex;align-items:center;gap:7px;font-size:14px}.shinebox small .ember{width:8px;height:8px}.shinebox .btn:disabled{opacity:.55}.shinebox.dim>svg{opacity:.55}
 .pet{position:relative}.pet .luck{position:absolute;top:6px;right:6px;color:var(--gold-hi)}.pet .luck .pxi{width:16px;height:16px;display:block}
-/* Under a page of the journal: a rest day, time away and conditions */
+/* The page of a day: medal and date, seven days in a row, the page to write on, conditions */
+.dayhead~.page textarea{min-height:112px}.dayhead~.unfold>summary{min-height:44px;padding-block:0}
+.dayhead{display:flex;align-items:center;gap:14px;min-height:44px;padding-right:44px}.dayhead svg{flex:none;width:33px;height:auto}.dayhead h2{margin:0}.dayhead p{margin:3px 0 0;color:var(--muted)}.dayhead p b{color:var(--gold-hi)}
+.daystrip{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.daystrip button{display:grid;justify-items:center;align-content:end;gap:5px;min-height:58px;padding:6px 0;font-size:13px;color:var(--muted)}.daystrip svg{width:22px;height:auto}.daystrip i{width:12px;height:12px;margin-bottom:7px;border:2px solid var(--line-hi)}.daystrip [aria-current]{background:rgba(var(--glow),.4);color:var(--fg);box-shadow:inset 0 -2px 0 var(--gold)}.daystrip button:disabled{opacity:.4}
 .feel{display:grid;gap:12px}.feelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:-8px}
 .awayrow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;text-align:left}.awayrow .pxi{width:16px;height:16px;color:var(--muted)}
 .cchips{display:flex;flex-wrap:wrap;gap:8px}.cchip{display:flex;align-items:center;gap:6px;min-height:40px;max-width:100%;padding:0 11px 0 8px;border:1px solid var(--line);background:var(--inset);color:var(--muted);font-size:15px;text-align:left;overflow-wrap:anywhere}.cchip .pxi{flex:none;width:16px;height:16px}
@@ -1209,6 +1207,27 @@ body:has(>.film)>:is(#app,#tabs,#sheet,#toasts){visibility:hidden}
 .filmbox .checkrow{background:rgba(10,9,14,.6)}
 @media (orientation:landscape) and (max-height:560px){.filmbox{left:auto;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;padding:0;width:min(250px,calc((100vw - 62vh)/2 - 28px))}.filmbox:has(p){background:none;padding:0}.filmrow{flex-direction:column}.filmrow .btn{flex:none}}
 @media (prefers-reduced-motion:reduce){.film{animation:none}}
+/* ============ Pixel frames ============
+   Every box and button has a line two pixels wide with its corners cut out, like everything drawn in the camp. Only the gilt frame at the top of a screen and the edge of a pop-up are pictures (51-place-look.js), with a gem in the color of the place.
+   A box is cut along its edge, so nothing may stick out of one: give such a thing a box around both. */
+:root{--cut:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px),0 2px,2px 2px)}
+.frame:not(.gold),.vow,.fold,.mlist,.mycard,.banner,.abgroup,.bosslinks,.shieldbar,.roadcard,.camplist,.stats,.list,.poster,.spoils,.guide,.lookcard,.awaycard,.placecard,.abox,.pet,.ach:not(.achbig),.triprow,.unfold,.arow,.shinebox,.letterlist,.ytlist,.pastbar,.codebox,.pqrow,.toast,.vowlist button,.firstquests button,.finds>*,.haul>*,.rcshelf>*,.towns9>*,.skymap,.skyinfo,.starter,.fq,.companion,.loyal,.tskill,.tchip,.ideas details,.idea,.hoard,.segs,.mate,.foe span,.featbig,.rcrows,.campphoto,.stopview,.townpic,.ytscene,.sblock,.gbland,.gblist,.gbtable,.stepper,.bubble,.bub,.cond,.chip,.tag,.field input,.field select,.field textarea,.addfriend input,.tierrow input{border-width:2px;border-radius:0;clip-path:var(--cut)}
+.frame:not(.gold),.vow,.fold,.mycard,.placecard,.guide,.lookcard{box-shadow:inset 0 2px 0 rgba(255,255,255,.045),inset 0 -2px 0 rgba(0,0,0,.3)}
+.btn,.iconbtn,.cchip,.plusbtn i,.orderbtn b,.how>summary i{border-width:2px;border-radius:0;clip-path:var(--cut)}
+.btn{box-shadow:inset 0 2px 0 rgba(255,255,255,.07),inset 0 -3px 0 rgba(0,0,0,.38)}
+:is(.btn,.iconbtn,.cchip,.vow,.pet,.ach,.poster,.pqrow,.vowlist button,.firstquests button):focus-visible{clip-path:none}
+.mate{border-top-width:4px}.foe span{border-left-width:4px}
+:is(.field input,.field select,.field textarea,.addfriend input,.tierrow input,.starter,.idea,.finds>*,.haul>*,.bubble,.companion):focus-visible{clip-path:none}
+/* Inside another box there is no second frame */
+.bosslinks .vow,.pagefold .mlist,.vow.trailbar,.stats.three{clip-path:none;box-shadow:none}.stats.three{border-width:2px 0 0}.bosslinks .vow+.vow,.vow.trailbar{border-top-width:2px}
+.quest::before{left:0;top:0;bottom:0;width:4px;opacity:1}
+/* The gilt frame lies over its box, a little outside of it. Its border must not be fully see-through: over a moving picture Safari would take it for empty and leave the frame out */
+.frame.gold{border:4px solid transparent;border-radius:0;background:linear-gradient(180deg,var(--panel-hi),var(--panel)) padding-box;box-shadow:none}
+.frame.gold::after{content:"";position:absolute;inset:-8px;z-index:3;pointer-events:none;border:20px solid rgba(0,0,0,.02);border-image:var(--gilt) 40/20px}
+.sheet{border:0 solid rgba(0,0,0,.02);border-top-width:8px;border-image:var(--gilt) 40/20px 20px 0}
+.bar{border:2px solid #0a0807;box-shadow:0 0 0 2px var(--line)}.abox .bar,.fab .bar,.bosstag .bar{box-shadow:none}
+.tabs{border-top:2px solid var(--line-hi);background:linear-gradient(180deg,var(--panel),var(--bg))}.tabs::before{display:none}
+@media (min-width:1024px){.tabs{border-top:0;border-right:2px solid var(--line-hi)}.sheet{border-width:8px;border-image:var(--gilt) 40/20px}}
 
 /* ---- The Guide (49-guide.js) ---- */
 .gb{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -1277,7 +1296,7 @@ body:has(>.sitby)>:is(#app,#tabs){visibility:hidden}
 
 /* ---- Under the thumb: pulling a pop-up down (61-pull-down) and swiping between days (48-swipe-days) ---- */
 .backdrop{transition:background-color .2s}.backdrop.held{transition:none}
-@media (max-width:1023px){.sheet:where(:not(.welcome)){overscroll-behavior-y:none;background:linear-gradient(var(--line-hi) 0 0) 50% 7px/40px 4px no-repeat,linear-gradient(180deg,#221b18,#151110)}.held>.sheet{background-image:linear-gradient(var(--gold) 0 0),linear-gradient(180deg,#221b18,#151110)}}/* no bounce: a list at its top would slip away under the finger that pulls */
+@media (max-width:1023px){.sheet:where(:not(.welcome)){overscroll-behavior-y:none;background:linear-gradient(var(--line-hi) 0 0) 50% 7px/40px 4px no-repeat,linear-gradient(180deg,var(--panel-hi),var(--panel))}.held>.sheet{background-image:linear-gradient(var(--gold) 0 0),linear-gradient(180deg,var(--panel-hi),var(--panel))}}/* no bounce: a list at its top would slip away under the finger that pulls */
 #app{overflow-x:clip}.daylists{position:relative;display:flex;flex-direction:column;gap:14px}.wrap:has(>.daylists){gap:12px}.daylists.beside{position:absolute;top:0;width:100%}
 .sheet:not(.welcome)>.mkshow::after{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border:1px solid #0c080e;box-sizing:content-box;background:var(--muted)}.held>.sheet>.mkshow::after{background:var(--gold)}/* the picture in the creator covers the handle, so it has one of its own */
 /* ============ Towns ============ */
@@ -1329,7 +1348,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-1535';
+const APP_VERSION = '2026.12.27-1616';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -9031,13 +9050,19 @@ function journalBtnHTML(k){
 function toggleCond(id, k){
   const flip = ()=>{ const on = state.conditions[k] || []; const i = on.indexOf(id); if(i>=0) on.splice(i,1); else on.push(id); if(on.length) state.conditions[k] = on; else delete state.conditions[k]; };
   mutate(()=>id===REST ? awayEdit(flip) : flip()); }
-// Under the page of a day: a rest day, time away, and how you were.
-function feelHTML(k){
-  const on = state.conditions[k] || [], D = state.conditionDefs, rest = D.find(c=>c.id===REST), chip = c => `<button type="button" class="cchip ${c.kind==='bad'?'bad':'good'} ${on.includes(c.id)?'on':''}" data-cond="${esc(c.id)}" aria-pressed="${on.includes(c.id)}">${svg(c.icon)}${esc(c.name)}</button>`, L = D.filter(c=>c.id!==REST);
-  return `<div class="feel">${rest ? switchRow('f-rest', on.includes(REST), esc(rest.name), 'Streaks wait and no shield is used. Quests still count.') : ''}
-    <button type="button" class="awayrow" id="f-away"><b>Planned time away</b>${svg('right')}</button>
-    <div class="feelhead"><span class="label">Conditions</span><button type="button" class="linkbtn" id="f-conds">Edit</button></div>
-    <div class="cchips">${[...L.filter(c=>c.kind!=='bad'), ...L.filter(c=>c.kind==='bad')].map(chip).join('')}<button type="button" class="cchip add" id="f-newcond">New</button></div></div>`; }
+// Under the page of a day: how you were, with the five conditions you use most and the rest behind More. condsShown keeps them where they are while the page is open.
+let condsShown = { k:'', ids:[], all:false };
+function fewConds(k){
+  const D = state.conditionDefs.filter(c=>c.id!==REST), n = {}; if(condsShown.k!==k){ for(const d in state.conditions) if(d!==k) state.conditions[d].forEach(id=>{ n[id] = (n[id]||0)+1; });
+    condsShown = { k, all:false, ids:D.map(c=>c.id).sort((x,y)=>(n[y]||0)-(n[x]||0)).slice(0,5) }; }
+  for(const id of state.conditions[k]||[]) if(!condsShown.ids.includes(id)) condsShown.ids.push(id);
+  return condsShown.all || D.length<=6 ? null : D.filter(c=>condsShown.ids.includes(c.id)); }
+function condsHTML(k){
+  const on = state.conditions[k] || [], few = fewConds(k), L = few || state.conditionDefs.filter(c=>c.id!==REST), chip = c => `<button type="button" class="cchip ${c.kind==='bad'?'bad':'good'} ${on.includes(c.id)?'on':''}" data-cond="${esc(c.id)}" aria-pressed="${on.includes(c.id)}">${svg(c.icon)}${esc(c.name)}</button>`;
+  return `<div class="feel"><div class="feelhead"><span class="label">Conditions</span>${few ? '' : '<button type="button" class="linkbtn" id="f-conds">Edit</button>'}</div>
+    <div class="cchips">${[...L.filter(c=>c.kind!=='bad'), ...L.filter(c=>c.kind==='bad')].map(chip).join('')}<button type="button" class="cchip add" id="${few ? 'f-morecond' : 'f-newcond'}">${few ? 'More' : 'New'}</button></div></div>`; }
+function restHTML(k){ const rest = state.conditionDefs.find(c=>c.id===REST);
+  return `<div class="feel">${rest ? switchRow('f-rest', (state.conditions[k]||[]).includes(REST), esc(rest.name), 'Streaks wait and no shield is used. Quests still count.') : ''}<button type="button" class="awayrow" id="f-away"><b>Planned time away</b>${svg('right')}</button></div>`; }
 // The list of your own conditions, to change them.
 function condsSheet(k){
   openSheet(`<h2>Conditions</h2><div class="mlist">${state.conditionDefs.map(c=>`<div class="mrow"><div class="sigil cond-${c.kind==='bad'?'bad':'good'}">${svg(c.icon)}</div><div class="mm"><b>${esc(c.name)}</b><span>${c.kind==='bad'?'Negative':'Positive'}${c.desc?' · '+esc(c.desc):''}</span></div><button type="button" class="btn" data-editcond="${esc(c.id)}">Edit</button></div>`).join('')}</div>
@@ -9050,28 +9075,40 @@ const journalDays = () => Object.keys(state.journal||{}).filter(k=>realDay(k) &&
 const longDate = k => `${niceDate(k)}, ${k.slice(0,4)}`;
 // The same day in earlier years, the latest first.
 const yearsAgo = k => journalDays().filter(d=>d<k && d.slice(5)===k.slice(5)).reverse().map(d=>{ const n = k.slice(0,4)-d.slice(0,4); return [d, n===1 ? 'A year ago' : `${n} years ago`]; });
+// The page of a day: its medal, the days around it, what you wrote, how you were, and what you did. From the book beside your name, the calendar and the tent.
+function dayStrip(k){
+  const near = k>addDays(R.today,-7), end = near ? R.today : addDays(k,3);
+  return `<div class="daystrip">${[-6,-5,-4,-3,-2,-1,0].map(i=>{ const d = addDays(end,i), m = (R.days[d]||{}).medal, wrote = !!(state.journal||{})[d];
+    return `<button type="button" data-day="${d}" ${d===k ? 'aria-current="date"' : ''} ${d>R.today || d<R.start && !wrote ? 'disabled' : ''} aria-label="${esc(niceDate(d))}${m ? ', '+m : ''}${wrote ? ', written' : ''}">${m ? medalArt(m) : '<i></i>'}<span>${esc(niceDate(d).slice(0,3))}</span></button>`; }).join('')}</div>`; }
+function didHTML(k, d){
+  const kind = t => isSide(t) ? 'Side' : isWeekly(t, k) ? 'Weekly' : 'Daily', done = state.tasks.filter(t=>((d.items[t.id]||{}).val||0)>0), chips = (name, L) => L.length ? `<div class="field"><label>${name}</label><div class="condchips">${L.join('')}</div></div>` : '';
+  return `${done.length ? `<details class="unfold" id="f-did"><summary><b>Quests done</b><span class="num">${done.length}</span>${svg('right')}</summary><div class="unfolded"><div class="list">${done.map(t=>{ const it = d.items[t.id]; return `<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${kind(t)} \u00b7 ${esc(skillById(t.skill).name)}${t.type==='tiers' ? ' \u00b7 '+esc(tierLabel(t, it.val)) : ''}</span></span><b class="num" style="color:var(--gold)">+${fmt(it.xp)}</b></div>`; }).join('')}</div>${(state.petPets||{})[k] ? '<p class="hint" style="margin:0">You petted your companion (+1 XP).</p>' : ''}</div></details>` : ''}
+    ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks.</span></div>` : ''}
+    ${chips('Achievements earned', R.defs.filter(x=>R.ach[x.id]===k).map(a=>`<span class="cond good">${svg(a.icon)}${esc(a.name)}</span>`))}
+    ${chips('Companions found', petDefs().filter(x=>R.pets[x.id]===k && !x.starter).map(x=>`<span class="cond good">${svg('paw')}${esc(petTitle(x))}</span>`))}`; }
 function journalSheet(k = R.today){
-  const L = journalDays(), text = (state.journal||{})[k]||'', prev = L.filter(d=>d<k).pop(), next = L.find(d=>d>k) || (k<R.today ? R.today : ''), d = R.days[k]||{}, old = yearsAgo(k);
-  const months = [...new Set(L.map(x=>x.slice(0,7)))].reverse();
-  openSheet(`<div class="bookhead">${bookArt(42, true)}<div><div class="label" style="color:var(--gold)">Journal</div><h2>${k===R.today ? 'Today' : esc(niceDate(k))}</h2></div></div>
-    <div class="page"><div class="pagetop"><span>${esc(longDate(k))}</span>${d.medal ? `<span class="chip ${d.medal}"><span class="dot"></span>${d.medal}</span>` : ''}</div>
-      <textarea id="f-journal" maxlength="1000" aria-label="Journal, ${esc(longDate(k))}" placeholder="How did the day go?">${esc(text)}</textarea><span class="jsaved" id="f-jsaved" role="status"></span></div>
-    <div class="pageturn"><button type="button" class="iconbtn" id="f-prev" aria-label="Earlier page" ${prev?'':'disabled'}>${svg('left')}</button><span class="num">${L.length} page${L.length===1?'':'s'} written</span><button type="button" class="iconbtn" id="f-next" aria-label="Later page" ${next?'':'disabled'}>${svg('right')}</button></div>
-    ${feelHTML(k)}
+  const L = journalDays(), text = (state.journal||{})[k]||'', d = R.days[k] || { earned:0, possible:0, xp:0, medal:'', items:{} }, old = yearsAgo(k), months = [...new Set(L.map(x=>x.slice(0,7)))].reverse(), here = k===viewDate && view==='today';
+  const what = d.medal ? d.medal[0].toUpperCase()+d.medal.slice(1) : awayAt(k) ? 'Time away' : d.rest ? 'Rest day' : k===R.today ? 'No medal yet' : 'No medal';
+  openSheet(`<div class="dayhead">${d.medal ? medalArt(d.medal) : ''}<div><h2>${k===R.today ? 'Today' : esc(k.slice(0,4)===R.today.slice(0,4) ? niceDate(k) : longDate(k))}</h2><p><b>${what}</b>${d.possible ? ` \u00b7 ${fmt(d.earned)} of ${fmt(d.possible)} XP` : ''}</p></div></div>
+    ${dayStrip(k)}
+    <div class="page"><textarea id="f-journal" maxlength="1000" aria-label="Journal, ${esc(longDate(k))}" placeholder="How did the day go?">${esc(text)}</textarea><span class="jsaved" id="f-jsaved" role="status"></span></div>
+    ${condsHTML(k)}
+    ${didHTML(k, d)}
     ${old.map(([y, name])=>`<button type="button" class="oldpage" data-page="${y}"><span class="label">${name}</span><span class="jentry">${esc(state.journal[y])}</span></button>`).join('')}
-    ${months.length ? `<details class="unfold" id="f-pages"><summary><b>All pages</b>${svg('right')}</summary><div class="unfolded ideas">${months.map(m=>`<details data-month="${m}"><summary><b>${monthName(m)} ${m.slice(0,4)}</b><span class="num">${L.filter(x=>x.startsWith(m)).length}</span>${svg('right')}</summary><div class="pagelist"></div></details>`).join('')}</div></details>` : ''}
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{
-    const q = x=>root.querySelector(x), box = q('#f-journal'), go = day => journalSheet(day); let timer = 0;
+    ${months.length ? `<details class="unfold" id="f-pages"><summary><b>All pages</b><span class="num">${L.length}</span>${svg('right')}</summary><div class="unfolded ideas">${months.map(m=>`<details data-month="${m}"><summary><b>${monthName(m)} ${m.slice(0,4)}</b><span class="num">${L.filter(x=>x.startsWith(m)).length}</span>${svg('right')}</summary><div class="pagelist"></div></details>`).join('')}</div></details>` : ''}
+    ${restHTML(k)}
+    ${here || k<R.start ? '' : `<button type="button" class="btn block" data-act="goday" data-id="${k}">Open on the Quests page</button>`}`, root=>{
+    const q = x=>root.querySelector(x), box = q('#f-journal'), go = day => { condsShown.k = ''; journalSheet(day); }; let timer = 0;
     box.addEventListener('input', ()=>{ const v = box.value.slice(0,1000), had = !!(state.journal||{})[k]; state.journal = state.journal || {}; if(v.trim()) state.journal[k] = v; else delete state.journal[k]; storeQuietly();
       const s = q('#f-jsaved'); s.textContent = 'Saving\u2026'; clearTimeout(timer); timer = setTimeout(()=>{ s.textContent = 'Saved'; }, 500);
       if(had !== !!v.trim()){ const b = $('.bookbtn'); if(b && k===viewDate) b.innerHTML = bookArt(28, !!v.trim()); } });
-    const flip = id => { if(R.today!==todayKey()){ closeSheet(); return newDay(); } toggleCond(id, k); sfx('tap'); journalSheet(k); }, rest = q('#f-rest');
-    if(rest) rest.onchange = ()=>flip(REST); root.querySelectorAll('[data-cond]').forEach(b=>b.onclick = ()=>flip(b.dataset.cond)); q('#f-away').onclick = awaySheet; q('#f-conds').onclick = ()=>condsSheet(k); q('#f-newcond').onclick = ()=>condSheet(null, ()=>journalSheet(k));
-    q('#f-prev').onclick = ()=>go(prev); q('#f-next').onclick = ()=>go(next); q('#f-cancel').onclick = closeSheet;
-    root.querySelectorAll('.oldpage').forEach(b=>b.onclick = ()=>go(b.dataset.page));
+    const flip = id => { if(R.today!==todayKey()){ closeSheet(); return newDay(); } toggleCond(id, k); sfx('tap'); journalSheet(k); }, on = (s, f) => { const b = q(s); if(b) b.onclick = f; }, rest = q('#f-rest');
+    if(rest) rest.onchange = ()=>flip(REST); root.querySelectorAll('[data-cond]').forEach(b=>b.onclick = ()=>flip(b.dataset.cond));
+    on('#f-away', awaySheet); on('#f-conds', ()=>condsSheet(k)); on('#f-newcond', ()=>condSheet(null, ()=>journalSheet(k))); on('#f-morecond', ()=>{ condsShown.all = true; journalSheet(k); });
+    root.querySelectorAll('[data-day]').forEach(b=>b.onclick = ()=>{ if(b.dataset.day!==k) go(b.dataset.day); }); root.querySelectorAll('.oldpage').forEach(b=>b.onclick = ()=>go(b.dataset.page));
     root.querySelectorAll('[data-month]').forEach(x=>x.addEventListener('toggle', ()=>{ const list = x.querySelector('.pagelist'); if(!x.open || list.firstChild) return;
       list.innerHTML = L.filter(y=>y.startsWith(x.dataset.month)).reverse().map(y=>`<button type="button" data-page="${y}"><b>${esc(shortDay(y))}</b><span>${esc((state.journal[y]||'').replace(/\s+/g,' ').slice(0,80))}</span></button>`).join(''); list.querySelectorAll('button').forEach(b=>b.onclick = ()=>go(b.dataset.page)); }));
-  }, { same:'journal|'+k });
+  }, { same:'journal' });
 }
 // The way to it from the tent.
 function journalShelfHTML(){ const L = journalDays(), old = yearsAgo(R.today)[0]; return `<button class="vow bookbar" data-act="journal" data-id="${R.today}">${bookArt(28, true)}<span class="vm"><b>Your journal</b><small>${old ? `${old[1]} today, you wrote something` : L.length ? `${L.length} page${L.length===1?'':'s'} written` : 'The first page is empty'}</small></span><em>Open${svg('right')}</em></button>`; }
@@ -10905,7 +10942,7 @@ const BOOK = [
 
   { id:'trail', name:'The trail and the towns', about:'Travel, places, building towns', pic:()=>`<img class="gbland" alt="" src="${Camp.view(campAt(), 132).toDataURL()}">`, topics:[
     { id:'places', name:'Places', find:'map world location region land biome', say:()=>[
-      `The camp stands in one of ${nw(STOPS.length)} places. Each has its own land, its own bosses and decorations found nowhere else. The wagon in the camp and the war table in the tent show the map.`,
+      `The camp stands in one of ${nw(STOPS.length)} places. Each has its own land, its own bosses and decorations found nowhere else, and the app takes on its colors. The wagon in the camp and the war table in the tent show the map.`,
       'After a win a place is quiet for up to seven days. Once everyone there is beaten, it stays at peace.'], see:['roads','bounties'] },
     { id:'roads', name:'Traveling', find:'travel move go leave road gate hours map distance set out', say:()=>{ const { hours, gate } = GUIDE_ROADS; return [
       `Every place on the map can be chosen at any time. A road between two neighboring places takes ${hours} hours. A place further away takes one road after the other, at most ${nw(farRoads())} of them. You find a place when you pass through or arrive.`,
@@ -10946,9 +10983,9 @@ const BOOK = [
     { id:'titles', name:'Titles', find:'name rank honor under', say:()=>[
       'The title stands under your hero’s name. You choose one from those you have. They come from your level, from skills, a few achievements, feats of strength and finished towns.'], see:['feats','towns'] },
     { id:'conditions', name:'Conditions', find:'mood feeling sick happy tired status symptom', say:()=>[
-      'Below each page of the journal you can mark how you were that day. Conditions are notes for yourself and change nothing. You can add your own and edit them there.'], see:['rest-days'] },
+      'On the page of a day you can mark how you were. The five you use most are in sight, and More shows the others. Conditions are notes for yourself and change nothing. You can add your own and edit them there.'], see:['rest-days'] },
     { id:'journal', name:'The journal', find:'diary notes write entry', say:()=>[
-      'The book beside your name has a page for each day, with a switch for a rest day and your conditions below it. When you open one, it also shows what you wrote on the same day in earlier years. It stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
+      'The book beside your name opens the page of the day. It has the medal, a place to write, your conditions, the quests you did, and a switch for a rest day. The medals at the top lead to the days around it, and the calendar in the tent to any other. What you wrote on the same day in earlier years is there too. The journal stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
     { id:'letter', name:'A letter to yourself', find:'write seal sealed envelope wax future december open year end', say:()=>[
       `In January you can write one on the Quests page, and until ${letterDay(LETTER.last)} in the tent. Once sealed, it can’t be read or changed before ${letterDay(LETTER.opens)}, only burned. Old letters stay in the tent. They are never on a friend card.`], see:['journal','recaps'] },
     { id:'records', name:'Records', find:'statistics stats tome history total best chart graph', say:()=>[
@@ -11146,7 +11183,7 @@ function render(){
   fbadgeStore = []; const page = view+'|'+(skillView||''), fresh = lastPage && page!==lastPage; if(page!==lastPage && view==='today') foldSet = null; if(view!=='camp') atPlace = '';
   const html = view==='today' ? viewToday() : view==='camp' ? viewCamp() : view==='boss' ? viewBoss() : view==='trophies' ? viewTrophies() : view==='friends' ? viewFriends() : view==='settings' ? viewSettings() : skillView ? viewSkill(skillView) : viewHero();
   if(tall && (view!=='today' || viewDate!==tall)) freeDay();   // see goDay()
-  lastPage = page;
+  lastPage = page; placeLook();
   $('#app').innerHTML = `${cornersHTML()}<main class="${view==='camp' ? 'campmain' : 'wrap'} ${fresh?'enter':''}">${html}</main>`;
   Hearth.sync(); deskLayout();
   renderTabs(); settleBars(); fitNames(); justDone = '';
@@ -11158,6 +11195,32 @@ function render(){
   if(view==='hero') mountHeroPet(); restSigns(); sitSync();
 }
 
+/* ============ The colors of the place your camp is in ============ */
+// Boxes, lines and the ground behind them take on the color of the place. Gold stays gold everywhere: it says that something waits. On the road the app wears its own brown.
+// Each place: gem, line, upper and lower tone of a box, inside of a field, background, thin line.
+const PLACE_LOOK = {
+  road:  ['#e8705a','#5c4a3e','#231d1a','#191514','#0b0a09','#0f0d0c','#3a302b'],
+  wood:  ['#9ec07a','#40582f','#1a2115','#171c13','#0d100a','#0c0f0a','#2e3a25'],
+  shore: ['#83cdca','#2f5f64','#122124','#111c1f','#091113','#0a1012','#233d41'],
+  dunes: ['#e09a68','#6f432c','#281d16','#1f1712','#120c09','#110d0a','#473225'],
+  ember: ['#e8795a','#6e2f26','#2a1b19','#1d1312','#100909','#110a0a','#4a2723'],
+  peaks: ['#a3b2de','#444e79','#1b1e2d','#151823','#0c0e16','#0c0d14','#30364d'],
+  frost: ['#b8e2ee','#476c7a','#152027','#131b21','#0a1014','#0a0f12','#2c4550'],
+  deep:  ['#b391ea','#513b7d','#211b30','#171323','#0d0a16','#0d0a14','#392c54'],
+  keep:  ['#c0b2bd','#5a4e5e','#221d24','#1a161c','#0f0c11','#0f0c10','#3e3542'],
+  city:  ['#eaa0c0','#743c5b','#291b25','#1d131a','#110a0f','#110b0f','#49293c'],
+};
+// The gilt frame, 24x24: a bright and a dark gold line, and in each corner a square with a gem. It is written large, so no browser blurs it when it stretches the sides.
+function giltFrame(gem, dark){
+  const N = 24, o = '#060504', G = '#f2cd78', g = '#b98a3a', k = '#6b4a1c', R = [[0,0,24,3,o],[0,21,24,3,o],[0,0,3,24,o],[21,0,3,24,o]], ring = (i,c)=>R.push([i,i,N-2*i,1,c],[i,N-1-i,N-2*i,1,c],[i,i,1,N-2*i,c],[N-1-i,i,1,N-2*i,c]);
+  ring(1,g); R.push([1,1,22,1,G],[1,1,1,22,G]); ring(2,k);
+  for(const X of [0,1]) for(const Y of [0,1]) for(const [x,y,w,h,c] of [[0,0,8,8,o],[1,1,6,6,g],[1,1,6,1,G],[1,1,1,6,G],[2,2,4,4,k],[3,2,2,4,dark],[2,3,4,2,dark],[3,3,2,2,gem],[8,3,2,1,g],[3,8,1,2,g]]) R.push([X ? N-x-w : x, Y ? N-y-h : y, w, h, c]);
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" shape-rendering="crispEdges">${R.map(([x,y,w,h,c])=>`<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/>`).join('')}</svg>`)}`; }
+let lookOf = '';
+function placeLook(){
+  const at = PLACE_LOOK[campAt()] ? campAt() : 'road'; if(at===lookOf) return; lookOf = at;
+  const [gem, line, hi, panel, inset, bg, thin] = PLACE_LOOK[at], S = document.documentElement.style, rgb = [1,3,5].map(i=>parseInt(line.slice(i,i+2),16)).join(',');
+  for(const [k, v] of Object.entries({ gem, 'line-hi':line, 'panel-hi':hi, panel, inset, bg, line:thin, glow:at==='road' ? '150,32,18' : rgb, gilt:`url("${giltFrame(gem, line)}")` })) S.setProperty('--'+k, v); }
 /* ============ Real light ============ */
 // Every companion and boss is worked out from shapes, so modelFrame() (19) knows which way each of its pixels faces and how far it stands out: its relief.
 // Light.paint() uses that to light the finished picture again, pixel by pixel: the same pixels, five steps of light, dithered where two steps meet. No WebGL: a creature has 1,000 to 5,000 pixels.
@@ -14560,29 +14623,6 @@ function setupSheet(){
     const c = q('#f-new'); if(c) c.onclick = ()=>{ if(navigator.clipboard) navigator.clipboard.writeText(SYNC_NAME).catch(()=>{}); runShortcut('shortcuts://create-shortcut'); };   // Apple's address for a new, empty Shortcut. The name to type stands below
   }, { same:'setup' });
 }
-function daySheet(k){
-  const d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
-  const done = state.tasks.filter(t=>((d.items[t.id]||{}).val||0) > 0);
-  const kind = t => isSide(t) ? 'Side' : isWeekly(t) ? 'Weekly' : 'Daily';
-  const conds = (state.conditions[k]||[]).map(id=>state.conditionDefs.find(c=>c.id===id)).filter(Boolean);
-  const achs = R.defs.filter(x=>R.ach[x.id]===k), pets = petDefs().filter(x=>R.pets[x.id]===k && !x.starter);
-  openSheet(`<div class="label" style="color:var(--gold)">${k===R.today ? 'Today' : 'Looking back'}</div><h2>${esc(niceDate(k))}</h2>
-    <div class="stats">
-      <div class="stat"><b class="num">${d.medal ? d.medal[0].toUpperCase()+d.medal.slice(1) : '\u2013'}</b><span>Day medal</span></div>
-      <div class="stat"><b class="num">${d.possible ? Math.round(d.ratio*100)+'%' : '\u2013'}</b><span>Of the day’s goal</span></div>
-      <div class="stat"><b class="num">${fmt(d.xp)}</b><span>XP earned</span></div>
-      <div class="stat"><b class="num">${done.length}</b><span>Quests done</span></div>
-    </div>
-    ${done.length ? `<div class="list">${done.map(t=>{ const it = d.items[t.id]; return `<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${kind(t)} \u00b7 ${esc(skillById(t.skill).name)}${t.type==='tiers' ? ' \u00b7 '+esc(tierLabel(t, it.val)) : ''}</span></span><b class="num" style="color:var(--gold)">+${fmt(it.xp)}</b></div>`; }).join('')}</div>` : `<p class="hint" style="margin:0">${awayAt(k) ? 'Time away.' : d.rest ? 'A rest day. No daily quests were due.' : 'No quests were completed this day.'}</p>`}
-    ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks.</span></div>` : ''}
-    ${conds.length ? `<div class="field"><label>Conditions</label><div class="condchips">${conds.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('')}</div></div>` : ''}
-    ${achs.length ? `<div class="field"><label>Achievements earned</label><div class="condchips">${achs.map(a=>`<span class="cond good">${svg(a.icon)}${esc(a.name)}</span>`).join('')}</div></div>` : ''}
-    ${pets.length ? `<div class="field"><label>Companions found</label><div class="condchips">${pets.map(x=>`<span class="cond good">${svg('paw')}${esc(petTitle(x))}</span>`).join('')}</div></div>` : ''}
-    ${(state.journal||{})[k] ? `<div class="field"><label>Journal</label><p class="jentry">${esc(state.journal[k])}</p></div>` : ''}
-    ${(state.petPets||{})[k] ? `<p class="hint" style="margin:0">You petted your companion (+1 XP).</p>` : ''}
-    <button class="btn primary block" data-act="goday" data-id="${k}">Open this day on the Quests tab</button>
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
-}
 function loyaltyHTML(p){
   const pts = R.loyalty[p.id] || 0; let name = 'New companion', from = 0, next = LOYALTY[0];
   for(let i=0;i<LOYALTY.length;i++) if(pts >= LOYALTY[i][0]){ name = LOYALTY[i][1]; from = LOYALTY[i][0]; next = LOYALTY[i+1] || null; }
@@ -14953,7 +14993,7 @@ document.addEventListener('click', e=>{
   else if(a==='sound'){ state.settings = Object.assign({}, state.settings, { sound: !soundOn() }); save(); render(); sfx('medal'); }
   else if(a==='hearth'){ state.settings = Object.assign({}, state.settings, { hearth: !hearthOn() }); save(); render(); sfx('tap'); }
   else if(a==='log-amt'){ logSheet(id, viewDate); }
-  else if(a==='journal') journalSheet(realDay(id) ? id : viewDate);
+  else if(a==='journal' || a==='calday'){ condsShown.k = ''; journalSheet(realDay(id) ? id : viewDate); }
   else if(a==='away') awaySheet();
   else if(a==='away-back') awayBack();
   else if(a==='arrange') arrangeSheet();
@@ -15016,7 +15056,6 @@ document.addEventListener('click', e=>{
   else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, t.unit*(up ? Math.floor(cur/t.unit)+1 : Math.ceil(cur/t.unit)-1))), pt); if(up) questWin(pt, id); }
   else if(a==='day') goDay(+b.dataset.n);
   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
-  else if(a==='calday') daySheet(id);
   else if(a==='calpage'){ calPage = Math.max(0, calPage + (+b.dataset.n)); render(); }
   else if(a==='goday'){ closeSheet(); viewDate = id; view = 'today'; skillView = null; render(); window.scrollTo(0,0); }
   else if(a==='skill'){ view = 'hero'; skillView = id; render(); window.scrollTo(0,0); }

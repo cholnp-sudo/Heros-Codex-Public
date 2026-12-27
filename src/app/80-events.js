@@ -18,7 +18,7 @@ document.addEventListener('click', e=>{
   else if(a==='sound'){ state.settings = Object.assign({}, state.settings, { sound: !soundOn() }); save(); render(); sfx('medal'); }
   else if(a==='hearth'){ state.settings = Object.assign({}, state.settings, { hearth: !hearthOn() }); save(); render(); sfx('tap'); }
   else if(a==='log-amt'){ logSheet(id, viewDate); }
-  else if(a==='journal') journalSheet(realDay(id) ? id : viewDate);
+  else if(a==='journal' || a==='calday'){ condsShown.k = ''; journalSheet(realDay(id) ? id : viewDate); }
   else if(a==='away') awaySheet();
   else if(a==='away-back') awayBack();
   else if(a==='arrange') arrangeSheet();
@@ -81,7 +81,6 @@ document.addEventListener('click', e=>{
   else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, t.unit*(up ? Math.floor(cur/t.unit)+1 : Math.ceil(cur/t.unit)-1))), pt); if(up) questWin(pt, id); }
   else if(a==='day') goDay(+b.dataset.n);
   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
-  else if(a==='calday') daySheet(id);
   else if(a==='calpage'){ calPage = Math.max(0, calPage + (+b.dataset.n)); render(); }
   else if(a==='goday'){ closeSheet(); viewDate = id; view = 'today'; skillView = null; render(); window.scrollTo(0,0); }
   else if(a==='skill'){ view = 'hero'; skillView = id; render(); window.scrollTo(0,0); }
