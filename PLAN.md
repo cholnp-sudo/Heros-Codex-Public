@@ -6,14 +6,14 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Built, not online yet: the camp on its own page (step 1 of the redesign)
+## Live since 2026-12-27: the camp on its own page (step 1 of the redesign)
 - **Tabs:** Quests, Camp, Boss, Hero. Skills live on the Hero page, together with your abilities. Friends and Settings are in the top corners of Boss and Hero. A golden dot on a tab means something waits there.
 - **Camp:** the whole camp on one screen, from the hills down to the wagon, with a name under each place. Golden: something waits. Buildings, the companion and the hero show a card first; everything else opens at once. Ground with pegs and a rope is where a building can go. Small lanterns light the paths at night. Ten decorations instead of six; the film still shows six.
 - **Quests:** a low strip of the camp, one line for each quest with its amounts in it, and finished quests in a fold. A tick doesn't move anything while you look: a quest goes into the fold the next time the page is opened.
-- The polish and the battery round should go online before this. Both end with commit 619cb7c.
+- Went online together with the polish and the battery round, when the owner said to go ahead.
 
-## Built, not online yet: the polish
-Asked for by the owner on 2026-12-27 to make it feel like a professional app. Goes online together with the battery round, after New Year's, when the owner says so.
+## Live since 2026-12-27: the polish
+Asked for by the owner on 2026-12-27 to make it feel like a professional app. Went online together with the battery round.
 - **While the app opens** a tent and a fire at night are there at once, instead of black for most of a second. It is part of the page, so it also works for an app that is installed already. The iPhone's own opening picture is there too, but the phone probably only takes it when the app is added to the Home Screen anew. **Never delete the app for this: that deletes the progress.** Not tried on a real iPhone.
 - **One look:** two kinds of boxes instead of four, one kind of heading, one red button on a screen. Gold on a box means that something waits there.
 - **Easier to read:** nothing below 12 pixels but the word on the level shield and the letter on a coin. Normal letters instead of capitals. The faintest grey is lighter.
@@ -304,7 +304,7 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - With it, the old 40-pixel companion drawings went. Friend cards show the 16-bit companions now, in the same card format, so friends on another version see them too.
 - **Third round done** (December 2026). On a slowed-down test computer the tent went from about 70% busy to 6%, the camp from 21% to 13%, the camp behind a tall pop-up from 22% to 4%. Most of it was one shadow that changed all the time (`glowpulse`): animate only `opacity` and `transform`.
 - **Fourth round done** (live since 2026-12-24), after the tabs, the web of roads and the new tent. Compared with the third round, nothing in the camp, on the Boss tab or in the tent had become heavier. Put right: the first visit to the Hero tab drew all the gear in one go (now 2.5 times faster), a place picture made the camp paint itself again, the map asked for a picture 60 times a second to show 12, and signs and glows kept moving out of sight. The glow around a waiting chapter swells in small steps now, a quarter less work in the tent. The gear, the places and the number of pictures a second are the same as before.
-- **Fifth round done** (2026-12-27, not online yet: after New Year's, owner's choice), after the hero, towns, the film, 3D figures, New Year's night and the tree. Compared with the fourth round the camp had become about a tenth heavier, the fight at night more, and opening about a quarter (on a slowed-down computer the page showed after 1.05 s instead of 0.83). After half a minute nothing is painted twice anywhere, and going back to a tab costs next to nothing.
+- **Fifth round done** (2026-12-27, live), after the hero, towns, the film, 3D figures, New Year's night and the tree. Compared with the fourth round the camp had become about a tenth heavier, the fight at night more, and opening about a quarter (on a slowed-down computer the page showed after 1.05 s instead of 0.83). After half a minute nothing is painted twice anywhere, and going back to a tab costs next to nothing.
   - Changed: flags, flames, and the tent and wagon on the map go down in larger strokes (camp by day 1,760 strokes a second instead of 3,340, map 650 instead of 6,430). Whether a pop-up hides a scene is no longer found out by searching the page for every picture. Commas in numbers are set by hand. At most 300 painted glows are kept, which matters on a night of fireworks.
   - Gained: 10 to 20% of the app's own work in the camp and on the map, about 2% on opening. The number of pictures a second is the same. Twelve screens at five frozen moments each are the same dot for dot; on the map only the smoke beside the tent was a few milliseconds out of step, also when a version is compared with itself.
   - Tried and left out: working out the frames of companions with prepared numbers. Same pictures, not faster.
@@ -334,7 +334,7 @@ One-of-a-kind items for doing something truly impressive, once. They sit above a
 **The running list is in `FEATS.md`.** Add to it whenever the owner names something.
 
 ## Redesign (2026-12-27)
-Asked for by the owner, down to the buttons at the bottom and whether to use menus or tap things in the scene. Step 1 is built on the branch (above); the other steps are shown as pictures first.
+Asked for by the owner, down to the buttons at the bottom and whether to use menus or tap things in the scene. Step 1 is live (above); the other steps are shown as pictures first.
 - **What was found:** the app has two ways of getting around at once, tabs by subject and places in the camp. The forge and the tent can each be reached in four ways. Thirteen things can be tapped in a camp picture 360 points wide. The camp takes half of the Quests page, and the Skills tab has nothing to do in it.
 - **A (recommended):** tabs Quests, Camp, Boss, Hero. Quests gets a low strip of the camp and one-line rows. The camp fills its own page; a tap opens a small card with one or two buttons while the place stays in sight. Skills move into Hero. Rule: you do things in lists and play in the scene, and everything has one home.
 - **The owner likes all of these ideas** and is fine with A, but the camp was far too zoomed in: zoom out, and use the room to space out what can be tapped. Second drawing: the camp keeps about the size it has today, and the ground runs down the whole screen instead. Everything is in sight without swiping, each place has its name under it, and a path joins them. Tried with the real painter in the Wildwood, Long Shore, Frostgate and Restless City, by day, dusk and night.
