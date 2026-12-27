@@ -135,13 +135,14 @@ const makeCamp = stage => {
     paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month, day); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; back(); return c; }
 
   // Everything that stands in the camp: buildings, decorations, the fire pit.
-  function furnish(b, { LV, shown, egg, board }){
+  function furnish(b, { LV, shown, egg, board, tree }){
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const spots = decoSpots(shown, W, egg ? [[eggX()-10, 105, eggX()+10, 124]] : []).map(q=>({ ...q, y:down(q.y), front:q.f.moves || roams(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
+    const treeX = Math.round((ax('board')+ax('forge'))/2), spots = decoSpots(shown, W, [...(egg ? [[eggX()-10, 105, eggX()+10, 124]] : []), ...(tree ? [[treeX-10, 60, treeX+10, 86]] : [])]).map(q=>({ ...q, y:down(q.y), front:q.f.moves || roams(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
     const place = front => { for(const { f, x, y, front:near } of spots) if(near===front){ if(!f.moves || past) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
+    if(tree){ Scenery.shadow(b, treeX, 100, 3+tree[0]); stand('tree', YEARTREE.get(...tree), treeX, 100); }   // the tree of the year (41-year-tree)
     if(board) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
     const flags = [], raise = (id,B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col), id]); };
     if(LV.tower){ const x = ax('tower'), y = ay('tower'), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, y+1, 11); stand('tower', B, x, y); raise('tower', B, x, y, [214,70,52]); }
@@ -157,11 +158,11 @@ const makeCamp = stage => {
   let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
   function paintBackdrop(){
     const now = new Date(), h = awayAt(R.today) || sit ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...FEST_KEEPS.filter(f=>state.fests.won[f.id] && !state.fests.away[f.id]), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...FEST_KEEPS.filter(f=>state.fests.won[f.id] && !state.fests.away[f.id]), ...standShown(), ...hoardShown(), ...mountShown()], size = campAt()==='road' ? -1 : treeSize(treeYear(now)), tree = size<0 ? null : [size, seasonOf(now.getMonth())], key = W + bossScene() + '|' + tree + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
     bgKey = time;
     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
     bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
-    furnish(b, { LV, shown, egg:!R.egg.hatched, board:R.boss.def || R.boss.quiet });
+    furnish(b, { LV, shown, egg:!R.egg.hatched, board:R.boss.def || R.boss.quiet, tree });
     stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
     if(up) skyAbove(R2, q=>paintLand(q, q, W, campAt(), theme, h, now.getMonth()));
   }

@@ -1,0 +1,10 @@
+
+/* The quest for the year (41-year-tree) */
+.ythead{display:flex;align-items:flex-end;gap:12px;padding-right:44px}.ythead svg{flex:none}.ythead .label{color:var(--gold)}.ythead h2{margin:2px 0 0}
+.ytlist{border:1px solid var(--line);background:var(--panel)}.ytlist button{display:flex;width:100%;align-items:center;gap:12px;min-height:56px;padding:8px 14px;text-align:left}.ytlist button+button{border-top:1px solid var(--line)}.ytlist svg{flex:none}.ytlist svg:first-child{color:rgb(var(--abr))}.ytlist span{flex:1;min-width:0;overflow-wrap:anywhere}.ytlist b{display:block}.ytlist small{color:var(--muted);font-size:13px}.fold .ytlist{margin:0 0 4px}
+.ytgoals{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.ytgoals button{border:1px solid var(--line-hi);background:var(--inset);padding:13px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}.ytgoals b{font-family:var(--display);font-size:23px}.ytgoals span{font-size:13px;color:var(--muted)}.ytgoals [aria-pressed=true]{border-color:var(--gold);background:rgba(217,173,85,.14)}.ytgoals [aria-pressed=true] b{color:var(--gold-hi)}
+.ytown{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center}
+.ytrow{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #4a3324}.ytrow svg{display:block;flex:0 1 auto;min-width:0}
+.ytscene{width:100%;aspect-ratio:140/92;image-rendering:pixelated;border:1px solid var(--line-hi);display:block}
+.ytnum{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}.ytnum b{font-family:var(--display);font-size:28px;color:var(--gold-hi)}
+.ytquiet{align-self:center;min-height:44px;padding:0 16px;color:var(--muted)}

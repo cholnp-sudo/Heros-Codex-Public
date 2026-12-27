@@ -3,7 +3,7 @@
 const PLACES = {
   you:{ name:'Your hero', icon:'hero', go:()=>{ view = 'hero'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }, pet:{ name:'Companion', icon:'paw', go:()=>{ const c = currentCompanion(); if(c) petSheet(c.id); } }, egg:{ name:'The egg', icon:'heart', go:()=>eggSheet() }, fire:{ name:'Fire', icon:'flame', go:()=>gather() },
   boss:{ name:'Boss', icon:'skull', go:()=>openBoss() }, board:{ name:'Bounty board', icon:'quests', go:()=>{ openBoss(); boardSheet(); } }, forge:{ name:'Relic forge', icon:'sword', go:()=>relicSheet() },
-  tower:{ name:'Star map', icon:'star', go:()=>skySheet() }, sky:{ name:'Star map', icon:'star', go:()=>skySheet() }, tent:{ name:'Your tent', icon:'home', go:()=>openTent() }, garden:{ name:'Garden', icon:'leaf', go:()=>campSheet('garden') }, town:{ name:'Town', icon:'home', go:()=>townSheet(state.trail.at) }, chest:{ name:'A chest', icon:'trophy', go:()=>openChest() } };
+  tower:{ name:'Star map', icon:'star', go:()=>skySheet() }, sky:{ name:'Star map', icon:'star', go:()=>skySheet() }, tent:{ name:'Your tent', icon:'home', go:()=>openTent() }, garden:{ name:'Garden', icon:'leaf', go:()=>campSheet('garden') }, tree:{ name:'Your tree', icon:'leaf', go:()=>openYear() }, town:{ name:'Town', icon:'home', go:()=>townSheet(state.trail.at) }, chest:{ name:'A chest', icon:'trophy', go:()=>openChest() } };
 let visiting = 0;
 function tapCamp(e){
   if(!e || !e.clientX) return campSheet();   // opened with a keyboard or a screen reader: the Camp screen lists every place

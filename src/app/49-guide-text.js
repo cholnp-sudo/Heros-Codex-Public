@@ -109,6 +109,9 @@ const BOOK = [
       'Embers pay for everything you build and forge. They come from many sides:',
       gbTable([['Quests', 'up to '+gbEmber(EMBERS.fullDay), 'For everything you planned for the day, before bonuses. Smaller bubbles earn less'],['The fire', gbEmber(`${num1(EMBERS.base)} to ${num1(EMBERS.base+EMBERS.heat)}`), 'Every hour, before upgrades'],['A kept oath', gbEmber(VOW.embers)],['Expeditions', gbEmber(`${TRIPS[0].embers} to ${TRIPS[TRIPS.length-1].embers}`), 'About'],['A beaten boss', gbEmber(`${BOSS.embers} to ${BOSS.embers+BOSS.more*BOSS.moreWins}`), 'And its hoard'],['A chapter of a story', gbEmber(TALE.chapter), `An ending: ${TALE.ending}`]]),
       `Doing more than you planned brings more embers too, up to ${num1(EMBERS.dayCap)} full days’ worth in one day. Embers only go down when you spend them.`], see:['fire','buildings'] },
+    { id:'year', name:'A quest for the year', find:'tree acorn goal yearly resolution big grow plant 2027 target', say:()=>[
+      `Pick one of your quests, or a whole skill, and a goal for the year. You can plant the acorn on the Camp screen until ${letterDay(YEAR.last)}. Everything since New Year’s Day counts by itself.`,
+      `The tree grows ${nw(YEAR_FULL)} times and is full grown at the goal, which also brings a title. You can change the goal all year, and what has grown stays. On New Year’s Day there is room for a new acorn.`], see:['letter','titles','recaps'] },
     { id:'fire', name:'The fire', find:'campfire heat hot burn gather collect idle', say:()=>[
       'Any finished quest lights the fire, and it burns through the next day. The more of your quests you did today or the day before, the hotter it burns and the more embers it makes. Days off don’t put it out.',
       `It holds the embers of ${TENT_HOURS[0]} hours and then waits until you gather them. A better tent lets it hold up to ${TENT_HOURS[TENT_HOURS.length-1]} hours.`], see:['embers','buildings'] },

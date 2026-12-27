@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WittKRhcMdQS/Y0IlyQyOsKWhg1JxtDdit25IiGjmTg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OIO/bXcUBXfr8OdCd2FucL2aLwSXoEJWEIkZJYucRVU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1267,6 +1267,16 @@ body:has(>.sitby)>:is(#app,#tabs){visibility:hidden}
 .towns9 .lvpips{gap:3px}.towns9 .lvpips i{width:12px}
 .townwin{display:block;width:min(340px,86vw);border:2px solid var(--gold);image-rendering:pixelated}
 .node.built span{margin-bottom:-6px}   /* below the small houses on the map */
+
+/* The quest for the year (41-year-tree) */
+.ythead{display:flex;align-items:flex-end;gap:12px;padding-right:44px}.ythead svg{flex:none}.ythead .label{color:var(--gold)}.ythead h2{margin:2px 0 0}
+.ytlist{border:1px solid var(--line);background:var(--panel)}.ytlist button{display:flex;width:100%;align-items:center;gap:12px;min-height:56px;padding:8px 14px;text-align:left}.ytlist button+button{border-top:1px solid var(--line)}.ytlist svg{flex:none}.ytlist svg:first-child{color:rgb(var(--abr))}.ytlist span{flex:1;min-width:0;overflow-wrap:anywhere}.ytlist b{display:block}.ytlist small{color:var(--muted);font-size:13px}.fold .ytlist{margin:0 0 4px}
+.ytgoals{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.ytgoals button{border:1px solid var(--line-hi);background:var(--inset);padding:13px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}.ytgoals b{font-family:var(--display);font-size:23px}.ytgoals span{font-size:13px;color:var(--muted)}.ytgoals [aria-pressed=true]{border-color:var(--gold);background:rgba(217,173,85,.14)}.ytgoals [aria-pressed=true] b{color:var(--gold-hi)}
+.ytown{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center}
+.ytrow{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #4a3324}.ytrow svg{display:block;flex:0 1 auto;min-width:0}
+.ytscene{width:100%;aspect-ratio:140/92;image-rendering:pixelated;border:1px solid var(--line-hi);display:block}
+.ytnum{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}.ytnum b{font-family:var(--display);font-size:28px;color:var(--gold-hi)}
+.ytquiet{align-self:center;min-height:44px;padding:0 16px;color:var(--muted)}
 </style>
 
 <div id="app"></div>
@@ -1289,7 +1299,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-0257';
+const APP_VERSION = '2026.12.27-0426';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -2986,8 +2996,8 @@ const HERO = (()=>{
 
   function draw(f, look, G, pose, left){
     const L = { ...look, beard:look.beard==='full' || look.beard==='short', specs:(look.extra||[]).includes('specs') };
-    const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', sit = pose==='sit', size = BUILDS[look.build]||BUILDS.medium, wear = CHOICES.outfit.some(o=>o[0]===look.outfit) ? look.outfit : 'tunic', reach = G.bramble ? 46 : 36;   // reach: how long the blade is
-    const K = swing ? moment(f*12) : sit ? [42-size.h,60.4-w*.7,0,2,0,.5,0,0,0,0] : pose==='rest' ? [26.4,G.bramble ? (G.bramble>2 ? 92.8 : 95.8)-reach : 51.6,90,0,0,-.62,0,0,0,0] : [26.6,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx0,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, hx = hx0-(hx0<40 ? size.c*.8 : 0), b = swing ? bend : w*.7+(sit ? SEAT : 0), wind = swing ? lean*.9 : 0;
+    const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', sit = pose==='sit', size = BUILDS[look.build]||BUILDS.medium, wear = CHOICES.outfit.some(o=>o[0]===look.outfit) ? look.outfit : 'tunic', reach = G.bramble ? pose==='rest' ? G.bramble>2 ? 38 : 41 : 46 : 36;   // reach: how long the blade is. At rest the tip of the long one is in the ground
+    const K = swing ? moment(f*12) : sit ? [42-size.h,60.4-w*.7,0,2,0,.5,0,0,0,0] : pose==='rest' ? [26.4,G.bramble ? 46.6 : 51.6,90,0,0,-.62,0,0,0,0] : [26.6,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx0,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, hx = hx0-(hx0<40 ? size.c*.8 : 0), b = swing ? bend : w*.7+(sit ? SEAT : 0), wind = swing ? lean*.9 : 0;
     let ground = false; const dx = y => ground ? 0 : lean*max(0,86-y)/56, X = (x,y) => { x += dx(y); return left ? 100-x : x; }, dy = y => sit ? (ground ? 0 : b) : y<70 ? b : y<82 ? b*(82-y)/12 : 0;   // the upper body breathes and leans, the feet stay
     const E = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(X(x,y),y+dy(y),z,rx,ry,rz,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
     const T = (pts,r0,r1,m,o={}) => { P.push(t0(pts.map(([x,y])=>[X(x,y),y+dy(y)]),r0,r1,m,o)); };
@@ -3082,7 +3092,7 @@ const HERO = (()=>{
 
     /* ---- The arm with the sword ---- */
     const S0 = [39.8-BC+max(0,lean)*.8,39.4], front = swing && f>.36, zz = front ? 30 : 12, e2 = bendAt(S0,[hx,hy],12.6,elbow); arm(S0, e2, [hx,hy], zz); edge(S0, e2, [hx,hy]);
-    if(sit){ ground = true; blade(33-reach*.26,91-reach*.96,75,sw); ground = false; } else blade(hx,pose==='rest'&&!sw ? 95.8-reach : hy,ang,sw);   // at rest the hand lies on the pommel of the short wooden sword
+    if(sit){ ground = true; blade(33-reach*.26,91-reach*.96,75,sw); ground = false; } else blade(hx,pose==='rest' ? (sw>2 ? 92.8 : 95.8)-reach : hy,ang,sw);   // at rest the hand lies on top of the hilt, so all of the sword can be seen
     function blade(x,y,a,l){
       const C = cos(rad(a)), D = sin(rad(a)), at = (u,v) => { const Y = y+u*D+v*C; return [x+u*C-v*D+dx(y)-dx(Y), Y]; }, z = front ? 31 : sit ? -9 : 14, n = reach;   // it leans with the hand, not with the body
       const B = (pts,z,m,o={}) => F(pts.map(([u,v])=>at(u,v)),z,m,o), up = cos(rad(a-90)), hi = s => ({ bev:1.3, tilt:s*(left?-up:up)>0 ? [-.26,-.24] : [.24,.2] });
@@ -7980,6 +7990,7 @@ function demoState(){
   s.look = { day:'', seen:{}, stars:-1 }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
   s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{} };
+  { const y = t.slice(0,4), on = [y+'-01-01', addDays(t,-20)].sort().pop(); s.year = { list:{ [y]:{ quest:'q_read', skill:'', u:'pages', goal:1000, on, grew:{ 1:on, 2:on } } } }; }
   s.letters = { list:{ [addDays(t,-20).slice(0,4)]:{ letter:'By now the book on the nightstand is hopefully finished. The one with the bus ticket on page 40.', on:addDays(t,-20), read:'' } }, draft:'', off:'' };
   s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
   s.backup = { at:addDays(t,-12), off:'' }; s.journal = { [addDays(t,-9)]:'Sketched the old bridge for an hour. The arches are harder than they look.', [addDays(t,-4)]:'Long walk by the river with Sam. We saw a heron and talked about nothing in particular.', [addDays(t,-1)]:'Finished the chapter I kept putting off.' };
@@ -8035,8 +8046,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg','sit','fests','letters']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg],['sit',newSit],['fests',newFests],['letters',newLetters]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg','sit','fests','letters','year']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg],['sit',newSit],['fests',newFests],['letters',newLetters],['year',newYear]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -8048,7 +8059,7 @@ function fillGaps(){
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
     if(key==='away') cleanAway(had);
-    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had); if(key==='sit') cleanSit(had); if(key==='fests') cleanFests(had); if(key==='letters') cleanLetters(had);
+    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had); if(key==='sit') cleanSit(had); if(key==='fests') cleanFests(had); if(key==='letters') cleanLetters(had); if(key==='year') cleanYear(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
@@ -8487,7 +8498,7 @@ function replay(){
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
   const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, towns: townSteps().length, townsDone: STOPS.filter(p=>townDone(p.id)).length, trips: state.trips.done, finds: FINDS.filter(f=>f.trip && state.trips.finds[f.id]).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, gear: gearCount(), masters: GEAR.filter(g=>gearLv(g.id)===3).length, vows, sky: res.sky.n, tales: Object.keys(state.tales.done).length, roads: state.road.n, places: Object.keys(state.trail.found).length };
-  meta.titles = titleDefs(res).filter(t=>t.ok && !t.feat && !t.town).length;   // titles from feats and towns don't count: those achievements stay as hard as they were
+  meta.titles = titleDefs(res).filter(t=>t.ok && !t.feat && !t.town && !t.year).length;   // titles from feats, towns and a tree don't count: those achievements stay as hard as they were
   state.achSeen = state.achSeen || {};
   // Once a day has passed it is yours for good, also when you travel with someone else or a friend leaves. On the day itself it goes again if you take back what earned it.
   for(const d of defs) if(d.meta && !ach[d.id]){ const since = state.achSeen[d.id]; if(d.test(meta) || since < today) state.achSeen[d.id] = ach[d.id] = since || today; else if(since===today) delete state.achSeen[d.id]; }
@@ -8523,6 +8534,7 @@ function titleDefs(R){
   T.push({id:'A_perfect', name:'the Flawless', how:'A 100% day', ok:!!R.ach.perfect});
   T.push({id:'A_all', name:'of Many Talents', how:'5 skills in one day', ok:!!R.ach.allskills});
   for(const p of STOPS) T.push({id:'town_'+p.id, name:townTitle(p.id), how:`Finish ${TOWNS[p.id].name}`, ok:townDone(p.id), town:p.id});
+  T.push({id:'Y_tree', name:YEAR_TITLE, how:'Reach the goal of a quest for the year', ok:yearWon(), year:1});
   for(const f of FEATS) T.push({id:featTitle(f), name:f.title, how:f.feat, ok:!!(state.feats.won[f.id] && state.feats.open[f.id]), feat:f});   // a chest that is still closed keeps its title secret
   return T;
 }
@@ -8760,7 +8772,7 @@ function mountHeroPet(){ const you = $('#f-heroyou'); if(you) heroPicture(you, 2
 
 function titleChipsHTML(){
   const T = titleDefs(R), cur = currentTitle(R), chip = t => `<button type="button" class="tchip got ${t.feat ? 'rar'+t.feat.rank : ''} ${t.name===cur?'sel':''}" aria-pressed="${t.name===cur}" data-act="title" data-id="${t.id}">${esc(t.name)}</button>`, own = T.filter(t=>t.ok && !t.feat), won = T.filter(t=>t.ok && t.feat);
-  return `<div class="titlechips">${own.map(chip).join('')}</div>${won.length ? `<label>From feats of strength</label><div class="titlechips">${won.map(chip).join('')}</div>` : ''}<span class="hint">${T.filter(t=>!t.ok && (!t.town || townsOpen())).length} more titles to unlock through levels, skills, achievements${townsOpen() ? ', towns' : ''} and feats of strength.</span>`; }
+  return `<div class="titlechips">${own.map(chip).join('')}</div>${won.length ? `<label>From feats of strength</label><div class="titlechips">${won.map(chip).join('')}</div>` : ''}<span class="hint">${T.filter(t=>!t.ok && !t.year && (!t.town || townsOpen())).length} more titles to unlock through levels, skills, achievements${townsOpen() ? ', towns' : ''} and feats of strength.</span>`; }
 function heroSheet(){
   const keep = root => { const v = root.querySelector('#f-heroname').value.trim().slice(0,40); if(v===state.profile.name) return; state.profile.name = v; save(); render(); };
   openSheet(`<h2>Your hero</h2><div class="herochange"><span id="f-face">${portraitHTML()}</span><div><button type="button" class="btn gold" data-act="your-look">Change look</button><label class="btn" for="f-photo">Use a photo</label><button type="button" class="btn" id="f-nophoto" ${state.profile.portrait ? '' : 'hidden'}>Remove photo</button></div><input type="file" id="f-photo" accept="image/*" hidden></div>
@@ -8926,8 +8938,8 @@ function writeLetter(){
   }); }
 function sealedSheet(y, fresh){
   openSheet(`<div class="letterbig ${fresh ? 'fresh' : ''}">${envelopeArt(192)}</div><h2 class="mid">${fresh ? 'Sealed' : 'A sealed letter'}</h2><p style="margin:0;text-align:center">${fresh ? '' : `Sealed on ${dayMonth(letterOf(y).on)}. `}It opens on ${longDay(y+LETTER.opens)}.</p>
-    <button class="btn ${fresh ? 'primary' : ''} block" id="f-cancel">${fresh ? 'Done' : 'Close'}</button>${fresh ? '' : '<button class="linkbtn burn" id="f-burn">Burn it</button>'}`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; const b = root.querySelector('#f-burn'); if(b) b.onclick = ()=>burnSheet(y);
+    <button class="btn ${fresh ? 'primary' : ''} block" id="f-cancel">${fresh ? 'Done' : 'Close'}</button>${fresh && yearOpen() ? '<button class="btn gold block" id="f-year">Choose a quest for the year</button>' : ''}${fresh ? '' : '<button class="linkbtn burn" id="f-burn">Burn it</button>'}`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; const go = root.querySelector('#f-year'); if(go) go.onclick = yearPick; const b = root.querySelector('#f-burn'); if(b) b.onclick = ()=>burnSheet(y);
     if(fresh) setTimeout(()=>{ const el = root.querySelector('.wax'); if(!el || !root.isConnected) return; const r = el.getBoundingClientRect(); sfx('level'); Fx.burst(r.left+r.width/2, r.top+r.height/2, ['#ef6a55','#c8322c','#f2cd78'], 22, 200); }, STILL.matches ? 0 : 480); }); }
 function readLetter(y){
   const q = letterOf(y), first = !q.read, year = yearReady(y) && recapOf(y).active>=RECAP.year; if(first){ q.read = R.today; save(); dataDirty = false; render(); }
@@ -9025,6 +9037,105 @@ function journalSheet(k = R.today){
 }
 // The way to it from the tent.
 function journalShelfHTML(){ const L = journalDays(), old = yearsAgo(R.today)[0]; return `<button class="vow bookbar" data-act="journal" data-id="${R.today}">${bookArt(28, true)}<span class="vm"><b>Your journal</b><small>${old ? `${old[1]} today, you wrote something` : L.length ? `${L.length} page${L.length===1?'':'s'} written` : 'The first page is empty'}</small></span><em>Open${svg('right')}</em></button>`; }
+/* ============ The quest for the year: a big goal for one quest, and a tree in the camp that grows with it ============ */
+// state.year.list: year -> { quest or skill (one of them is empty), u: the unit it counts, or '' for how often, goal (minutes for time), on: the day it was planted, grew: step -> the day the tree reached it }.
+// What was done is counted from the log, since January 1. A step stays for good once its day is over, whatever happens to the goal or the quest. On the day itself it goes again when you take back what brought it, so a slip of the finger doesn't.
+const YEAR = { grows:[0,.03,.15,.3,.5,.75,1], last:'-11-30', first:4, look:56, sure:14, shown:6 };   // grows: how much of the goal each size needs. last: until when one can be planted. first: the day of use it is offered from. look, sure: the days your pace is worked out from, and how many it takes
+const YEAR_FULL = YEAR.grows.length-1, YEAR_TITLE = 'Oakheart';
+function newYear(){ state.year = { list:{} }; }
+function cleanYear(Y){ for(const y in Y.list){ const q = Y.list[y]; if(!/^\d{4}$/.test(y) || !isObj(q) || !(q.goal>0 && q.goal<=1e7) || !realDay(q.on)){ delete Y.list[y]; continue; }
+  for(const f of ['quest','skill','u']) if(typeof q[f]!=='string') q[f] = ''; if(!isObj(q.grew)) q.grew = {}; for(const s in q.grew) if(!(+s>0 && YEAR.grows[+s]) || !realDay(q.grew[s])) delete q.grew[s]; } }
+const yearNow = () => R.today.slice(0,4), yearOf = y => state.year.list[y], yearWon = () => Object.values(state.year.list).some(q=>q.grew[YEAR_FULL]);
+const yearOpen = () => !yearOf(yearNow()) && R.today <= yearNow()+YEAR.last && opensOn(YEAR.first) && yearQuests().length>0;
+
+/* ---- Counting ---- */
+let yearMemo = new WeakMap();
+// How much of it was done in a year so far. q: { quest or skill, u }.
+function yearCount(q, y, from = y+'-01-01'){
+  let M = yearMemo.get(R); if(!M) yearMemo.set(R, M = {}); const key = JSON.stringify([q.quest, q.skill, q.u, y, from]); if(key in M) return M[key];
+  const t = q.quest && state.tasks.find(x=>x.id===q.quest), task = q.skill ? Object.fromEntries(state.tasks.map(x=>[x.id,x])) : null; let n = 0;
+  for(const k in R.days){ if(k<from || k.slice(0,4)>y || k>R.today) continue; const I = R.days[k].items;
+    if(q.skill){ if(Object.keys(I).some(id=>I[id].val>0 && task[id] && cfgAt(task[id],k).skill===q.skill)) n++; } else { const it = t && I[t.id]; if(it && it.val>0) n += !q.u ? 1 : unitAt(cfgAt(t,k))===q.u ? it.qty||0 : 0; } }
+  return M[key] = Math.round(n*10)/10; }
+const yearSize = share => YEAR.grows.reduce((a,x,i)=>share>=x ? i : a, 0);
+// How big the tree of a year is, or was on a day. -1: nothing planted.
+function treeSize(y, day = R.today){ const q = yearOf(y); return !q || q.on>day ? -1 : Object.keys(q.grew).reduce((a,s)=>q.grew[s]<=day ? Math.max(a,+s) : a, 0); }
+// On New Year's night last year's tree still stands under the fireworks. It goes with the lanterns.
+function treeYear(now = new Date()){ const y = yearNow(), was = String(y-1); return !yearOf(y) && R.today===y+'-01-01' && now.getHours()<FEST.morning && yearOf(was) ? was : y; }
+// The steps reached since the last look. quiet: right after planting, when what was done before counts at once.
+function claimYear(quiet){
+  const y = yearNow(), q = yearOf(y); if(!q) return; const size = treeSize(y), now = yearSize(yearCount(q,y)/q.goal), won = yearWon(); let changed = false;
+  for(let s=1;s<=YEAR_FULL;s++){ const k = q.grew[s]; if(s<=now ? !k || k>R.today : k===R.today){ if(s<=now) q.grew[s] = R.today; else delete q.grew[s]; changed = true; } }
+  if(!changed) return; storeQuietly(); if(view==='today') render(); if(treeSize(y)<=size) return;
+  if(now===YEAR_FULL) showCelebration({ kind:'gold', kicker:`Your quest for ${y}`, art:`<div class="keepart">${YEARTREE.svg(YEAR_FULL, seasonOf(new Date().getMonth()), 150)}</div>`, what:'The tree is full grown', more:[`${yearName(q)}: ${yearAmt(q, yearCount(q,y))}.`], titles:won ? [] : [YEAR_TITLE] });
+  else if(!quiet) toast('Your tree has grown', `${yearName(q)}: ${yearAmt(q, yearCount(q,y))}`, 'leaf'); }
+
+/* ---- Words and numbers ---- */
+const yearName = q => q.skill ? (state.skills.find(s=>s.id===q.skill)||{}).name || '' : (state.tasks.find(t=>t.id===q.quest)||{}).name || '';
+const yearUnit = (q, n) => q.skill ? n===1 ? 'day' : 'days' : !q.u ? n===1 ? 'time' : 'times' : q.u==='min' ? n===60 ? 'hour' : 'hours' : n===1 && /s$/.test(q.u) ? q.u.slice(0,-1) : q.u;
+const yearNum = (q, n) => fmtQ(q.u==='min' ? n/60 : n), yearAmt = (q, n) => `${yearNum(q,n)} ${yearUnit(q,n)}`;
+// What can be chosen: every quest that comes back, the ones you do most on top, and skills with more than one of them.
+function yearQuests(){
+  const T = state.tasks.filter(t=>isActive(t,R.today) && !t.deleted && (!isSide(t) || t.repeat)), often = {}, from = addDays(R.today,-YEAR.look); for(const k in R.days) if(k>from) for(const id in R.days[k].items) if(R.days[k].items[id].val>0) often[id] = (often[id]||0)+1;
+  return T.map(t=>({ quest:t.id, skill:'', u:unitOf(t)||'' })).sort((a,b)=>(often[b.quest]||0)-(often[a.quest]||0)); }
+const yearSkills = () => state.skills.filter(s=>yearQuests().filter(q=>state.tasks.find(t=>t.id===q.quest).skill===s.id).length>1).map(s=>({ quest:'', skill:s.id, u:'' }));
+const daysLeft = () => Math.round((parseKey(yearNow()+'-12-31')-parseKey(R.today))/864e5)+1;
+const roundish = n => { const ten = 10**Math.floor(Math.log10(Math.max(1,n))), step = Math.max(1, ten*(n<2*ten ? .1 : n<4*ten ? .25 : .5)); return Math.max(1, Math.round(n/step)*step); };
+// Three goals: from your own pace, or for a new quest from its first step.
+function yearGoals(q){
+  const y = yearNow(), had = yearCount(q,y), left = daysLeft(), t = state.tasks.find(x=>x.id===q.quest), a = addDays(R.today,1-YEAR.look), from = [a, R.start, t ? t.created||'' : ''].sort().pop(), span = Math.round((parseKey(R.today)-parseKey(from))/864e5)+1, sum = span>=YEAR.sure ? yearCount(q, y, from) : 0, h = q.u==='min' ? 60 : 1;
+  const first = !q.u ? 1 : t && t.type==='tiers' && t.tiers && t.tiers[0] ? t.tiers[0].amt : q.u==='min' ? 30 : 10, mine = sum>0 ? [.7,1.1,1.5].map(f=>had+sum/span*left*f) : [2,4,6].map(w=>had+first*(t && isWeekly(t) ? w/4*perWeek(t)*.7 : w)*left/7), most = q.u ? 1e7 : had+left, out = [];
+  for(const g of mine){ let n = Math.min(most, roundish(g/h)*h); while(n<=Math.max(had, out[out.length-1]||0) && n<most) n = Math.min(most, n+Math.max(1, roundish(n/h/5))*h); if(!out.includes(n) && n>had) out.push(n); }
+  return out; }
+function yearPace(q, goal){
+  const day = Math.max(0, goal-yearCount(q,yearNow()))/daysLeft(); if(!day) return 'Reached'; if(q.u==='min') return day>=1 ? `${Math.ceil(day)} min a day` : `${Math.ceil(day*7)} min a week`;
+  if(!q.u && day>.93) return 'Every day'; return day>=1 ? `${fmt(Math.ceil(day))} a day` : day*7>=1 ? `${Math.ceil(day*7)} a week` : `${Math.max(1, Math.ceil(day*30))} a month`; }
+
+/* ---- The screens ---- */
+function openYear(){ const y = treeYear(); yearOf(y) ? treeSheet(y) : yearOpen() ? yearPick() : null; }
+// Its line on the Camp screen.
+function treeRow(){
+  const y = treeYear(), q = yearOf(y); if(!q) return yearOpen() ? `<div class="camprow"><div class="sigil">${svg('leaf')}</div><div class="cm"><b>A quest for the year</b><p>One big goal, and a tree that grows with it.</p></div><button class="btn" data-act="year">Choose</button></div>` : '';
+  return `<div class="camprow own"><div class="sigil">${svg('leaf')}</div><div class="cm"><b>Your quest for ${y}</b><p>${esc(yearName(q) || 'A tree')} \u00b7 ${yearNum(q,yearCount(q,y))} of ${yearAmt(q,q.goal)}</p>${bar('year-'+y, Math.min(100, yearCount(q,y)/q.goal*100), 'goldfill')}</div><button class="btn" data-act="year">View</button></div>`; }
+function yearPick(){
+  const S = yearSkills(), T = yearQuests(), all = [...T, ...S], row = q => { const s = skillById(q.skill || state.tasks.find(t=>t.id===q.quest).skill), i = all.indexOf(q); return `<button type="button" data-pick="${i}" style="${abVar(s.ability)}">${svg(s.icon)}<span><b>${esc(yearName(q))}</b><small>${q.skill ? 'Counts days with any of its quests' : `Counts ${esc(yearUnit(q,0))}`}</small></span>${svg('right')}</button>`; }, fold = (name, icon, L) => L.length ? `<details class="fold"><summary>${svg(icon)}<b>${name}</b><span class="num">${L.length}</span>${svg('right')}</summary><div class="ytlist">${L.map(row).join('')}</div></details>` : '';
+  openSheet(`<div class="ythead">${YEARTREE.svg(1, 'summer', 64, [20,16])}<div><div class="label">${yearNow()}</div><h2>A quest for the year</h2></div></div><p style="margin:0">A big goal for one of your quests. A tree in the camp grows with it.</p>
+    <div class="ytlist">${T.slice(0,YEAR.shown).map(row).join('')}</div>${fold('More quests','quests',T.slice(YEAR.shown))}${fold('A whole skill','star',S)}<button class="btn block" id="f-cancel">Close</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-pick]').forEach(b=>b.onclick = ()=>yearGoal(all[b.dataset.pick])); }); }
+// Choosing the goal, for a new tree or for the one that stands.
+function yearGoal(q){
+  const y = yearNow(), own = yearOf(y), same = own && own.quest===q.quest && own.skill===q.skill, G = yearGoals(q), had = yearCount(q,y), h = q.u==='min' ? 60 : 1; let goal = same ? own.goal : G[Math.min(1,G.length-1)] || roundish((had+1)/h)*h;
+  const other = same && !G.includes(goal), size = own ? treeSize(y) : 0, tall = [16,16,26,42,56,66,72], wide = [18,18,18,28,38,46,56];
+  openSheet(`<div><div class="label" style="color:var(--gold)">A quest for the year</div><h2>${esc(yearName(q))}</h2></div>
+    <div class="field"><span class="label">${esc(yearUnit(q,0))} in ${y}</span><div class="ytgoals">${G.map(g=>`<button type="button" data-goal="${g}"><b class="num">${yearNum(q,g)}</b><span>${yearPace(q,g)}</span></button>`).join('')}</div></div>
+    <button type="button" class="btn block" id="f-other" ${other ? 'hidden' : ''}>Another number</button><div class="field" id="f-own" ${other ? '' : 'hidden'}><label for="f-goal">Your own goal</label><div class="ytown"><input id="f-goal" inputmode="decimal" autocomplete="off" maxlength="8" value="${other ? goal/h : ''}"><span id="f-pace" class="hint" role="status"></span></div></div>
+    <div class="ytrow" aria-hidden="true">${YEAR.grows.map((_,i)=>i===5 ? '' : YEARTREE.svg(i, 'summer', wide[i]*1.5, [wide[i],tall[i]])).join('')}</div>
+    <p class="hint" style="margin:0">${had>0 ? `${yearAmt(q,had)} since January 1 already ${had===h ? 'counts' : 'count'}. ` : ''}The goal can be changed all year. What has grown stays.</p>
+    <button class="btn primary block" id="f-plant">${own ? 'Save' : 'Plant the acorn'}</button><button class="btn block" id="f-cancel">Back</button>`, root=>{
+    const el = x=>root.querySelector(x), inp = el('#f-goal'), show = ()=>{ const typing = !el('#f-own').hidden; root.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed', !typing && +b.dataset.goal===goal)); el('#f-pace').textContent = typing && goal ? yearPace(q,goal) : ''; el('#f-plant').disabled = !goal; };
+    root.querySelectorAll('[data-goal]').forEach(b=>b.onclick = ()=>{ goal = +b.dataset.goal; el('#f-own').hidden = true; el('#f-other').hidden = false; show(); });
+    el('#f-other').onclick = ()=>{ el('#f-own').hidden = false; el('#f-other').hidden = true; inp.value = goal ? String(goal/h) : ''; inp.focus(); inp.select(); show(); };
+    inp.addEventListener('input', ()=>{ const n = parseFloat(inp.value.replace(/[\s,](?=\d{3}(\D|$))/g,'').replace(',','.')); goal = n>0 ? Math.min(1e7, Math.round(n*h*10)/10) : 0; if(!q.u && goal) goal = Math.max(1, Math.round(goal)); show(); });
+    el('#f-cancel').onclick = ()=>same ? treeSheet(y) : yearPick();
+    el('#f-plant').onclick = ()=>{ if(!goal) return; if(yearNow()!==y || todayKey().slice(0,4)!==y || !own && yearOf(y)) return closeSheet();   // the year may have ended meanwhile, or another window was faster
+      const old = yearOf(y); state.year.list[y] = { quest:q.quest, skill:q.skill, u:q.u, goal, on:old ? old.on : R.today, grew:old ? old.grew : {} }; save(); dataDirty = false; claimYear(true); render(); sfx(old ? 'tap' : 'level'); treeSheet(y); };
+    show(); }); }
+function treeSheet(y){
+  const q = yearOf(y); if(!q) return; const n = yearCount(q,y), size = treeSize(y), next = YEAR.grows[size+1], name = yearName(q), now = y===yearNow(), M = {}, stat = (v, l) => `<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`;
+  for(let m=1;m<=12;m++){ const p = `${y}-${String(m).padStart(2,'0')}`; if(p<=R.today.slice(0,7)) M[p] = yearMonth(q,p); } const best = Object.keys(M).sort((a,b)=>M[b]-M[a] || (a<b ? -1 : 1))[0], full = q.grew[YEAR_FULL];
+  openSheet(`<div><div class="label" style="color:var(--gold)">Your quest for ${y}</div><h2>${esc(name || 'A tree')}</h2></div><canvas class="ytscene" id="f-tree" role="img" aria-label="Your tree"></canvas>
+    <div><div class="ytnum"><b class="num">${yearNum(q,n)}</b><span>of ${esc(yearAmt(q,q.goal))}</span></div>${bar('yeartree-'+y, Math.min(100, n/q.goal*100), 'goldfill')}</div>
+    ${next && now ? `<p class="hint" style="margin:0">It grows again at ${esc(yearAmt(q, Math.ceil(next*q.goal/(q.u==='min' ? 6 : 1)-1e-9)*(q.u==='min' ? 6 : 1)))}.</p>` : ''}
+    <div class="stats">${stat(dayMonth(q.on), 'Planted')}${full ? stat(dayMonth(full), 'Full grown') : M[best]>0 ? stat(monthName(best), 'Best month') : stat(fmt(size), 'Times grown')}</div>
+    <button class="btn block" id="f-cancel">Close</button>${now ? `<button class="linkbtn ytquiet" id="f-change">Change the goal</button>` : ''}`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; const c = root.querySelector('#f-change'); if(c) c.onclick = ()=>yearChange(q); treeScene(root.querySelector('#f-tree'), size); }); }
+const yearMonth = (q, p) => { const y = p.slice(0,4), m = +p.slice(5), a = p+'-01', b = m===12 ? '' : `${y}-${String(m+1).padStart(2,'0')}-01`; return yearCount(q,y,a) - (b && b<=R.today ? yearCount(q,y,b) : 0); };
+// Another number, or another quest. If the quest is gone, only another one.
+function yearChange(q){ if(!yearName(q)) return yearPick(); yearGoal(q); const b = $('#sheet #f-cancel'); if(b) b.insertAdjacentHTML('afterend', '<button class="linkbtn ytquiet" id="f-switch">Choose another quest</button>'); const s = $('#sheet #f-switch'); if(s) s.onclick = yearPick; }
+// The tree where the camp is, by day.
+function treeScene(cv, size){
+  const W = cv.width = 140, H = cv.height = 92, g = cv.getContext('2d'), m = new Date().getMonth(), at = campAt()==='road' ? 'wood' : campAt(); g.drawImage(Camp.view(at, W, 11, m), 0, -12); g.fillStyle = 'rgba(20,12,16,.28)'; g.fillRect(W/2-12, 84, 25, 2);
+  for(const [x,y,c] of YEARTREE.get(size, seasonOf(m)).px){ g.fillStyle = Scenery.css(c); g.fillRect(W/2+x, 84+y, 1, 1); } }
 function viewSkills(){
   if(skillView) return viewSkill(skillView);
   const card = s=>{
@@ -9381,6 +9492,7 @@ function yearPages(X){
   if(X.medals.gold+X.medals.silver+X.medals.bronze){ const top = ['gold','silver','bronze'].find(m=>X.medals[m]); add('medals', { kick:'You struck', n:X.medals[top], what:`${top} ${X.medals[top]===1 ? 'day' : 'days'}`, html:`<div class="ybcoins">${['gold','silver','bronze'].filter(m=>m!==top && X.medals[m]).map(m=>`<span><i class="coin ${m}"></i>${X.medals[m]} ${m}</span>`).join('')}</div>${X.perfect ? line(`${many(X.perfect,'day')} without a single quest left over.`) : ''}`, fx:'coins', tone:top }); }
   if(X.skills.length) add('skills', { kick:X.skills.length>1 ? 'You grew most in' : 'You grew in', word:esc(skillById(X.skills[0].id).name), html:skillBars(X, 5), fx:'motes' });
   if(X.tasks.length && X.tasks[0].n>2){ const q = X.tasks[0]; add('quest', { kick:'One quest above all', word:esc(q.t.name), html:`<div class="ybtimes"><b class="num" data-n="${q.n}">${fmt(q.n)}</b> times</div>${q.streak>2 ? line(`Up to <b>${q.streak}</b> in a row.`) : ''}`, fx:'embers' }); }
+  { const q = yearOf(X.p), size = q ? treeSize(X.p) : -1, n = q ? yearCount(q, X.p) : 0; if(size>0) add('tree', { kick:'Your quest for the year', word:esc(yearName(q) || 'A tree'), html:`${YEARTREE.svg(size, size===YEAR_FULL ? 'winter' : 'summer', 174)}${n ? line(`<b>${esc(yearAmt(q,n))}</b> in all.`) : ''}${size===YEAR_FULL ? line('The tree is full grown.') : ''}`, fx:'motes' }); }
   { const U = Object.entries(X.units).sort((a,b)=>(b[0]==='min')-(a[0]==='min') || b[1]-a[1]).slice(0,3); if(U.length) add('sums', { kick:'It all adds up', html:`<div class="ybsums">${U.map(([u,q])=>`<div><b class="num">${u==='min' && q>=60 ? fmt(Math.floor(q/60)) : fmtQ(q)}</b><span>${u==='min' ? q>=120 ? 'hours of practice' : q>=60 ? 'hour of practice' : 'minutes of practice' : esc(u)}</span></div>`).join('')}</div>`, fx:'motes' }); }
   if(X.best){ const m = X.months.length>1 ? [...X.months].sort((a,b)=>b.xp-a.xp)[0] : null, did = state.tasks.filter(t=>((R.days[X.best.k].items[t.id]||{}).val||0)>0 && !t.deleted).slice(0,5); add('best', { kick:'Your best day', word:dayMonth(X.best.k), what:`${fmt(X.best.xp)} XP`, html:`<ul class="ybdid">${did.map(t=>`<li>${svg('check')}${esc(t.name)}</li>`).join('')}</ul>${m ? line(`Your best month was <b>${monthName(m.p)}</b>${X.weekday ? `, and your best days were <b>${X.weekday}s</b>` : ''}.`) : ''}`, fx:'motes' }); }
   if(X.bosses.length){ const B = X.bosses, kinds = [...new Set(B.map(b=>b.def.id))].slice(0,3); add('bosses', { kick:'You sent home', n:B.length, what:B.length===1 ? 'boss' : 'bosses', html:line(B.length>1 ? `The toughest was <b>${B[0].def.name}</b>.` : `Farewell, <b>${B[0].def.name}</b>.`), fx:'embers', paint:(g,W,y,s)=>kinds.map((id,i)=>[id,i]).reverse().forEach(([id,i])=>WAR.bossOn(g, id, W*[.5,.18,.82][i], y+(i ? -9 : 3), s+i*.3)) }); }   // the toughest stands in front
@@ -10264,9 +10376,9 @@ function filmOf(p){
   const rows = Object.keys(count).sort((x,y)=>count[y]-count[x] || (x<y ? -1 : 1)), rowOf = Object.fromEntries(rows.map((id,i)=>[id,i])); let was = '';
   for(let k=a; k<=z; k=addDays(k,1)){
     const d = R.days[k] || { items:{} }, on = Object.keys(d.items).filter(id=>d.items[id].val>0).map(id=>rowOf[id]).sort((x,y)=>x-y), place = campOn(k), theme = sceneOn(k, place), boss = place==='road' ? null : bossOn(k), away = !!awayAt(k), eggs = [state.egg, ...state.trips.eggs], n = R.eggs.findIndex((g,i)=>(eggs[i]||{}).from<=k && !(R.pets[g.id]<=k));
-    const D = { k, on, place, theme, boss, away, board:k>=state.boss.from, medal:d.medal||'', gold:d.medal==='gold', heat:Math.min(1, d.ratio||0), burns:on.length>0 || !!d.shielded, pet:d.ally && defs.find(q=>q.id===d.ally.id) || null, egg:n>=0 && place!=='road' ? R.eggs[n].sprite : '', gear:Object.fromEntries(GEAR.map(g=>[g.id, gearLv(g.id, k)])),
+    const D = { k, on, place, theme, boss, away, board:k>=state.boss.from, medal:d.medal||'', gold:d.medal==='gold', heat:Math.min(1, d.ratio||0), burns:on.length>0 || !!d.shielded, pet:d.ally && defs.find(q=>q.id===d.ally.id) || null, egg:n>=0 && place!=='road' ? R.eggs[n].sprite : '', tree:place==='road' || treeSize(k.slice(0,4), k)<0 ? null : [treeSize(k.slice(0,4), k), seasonOf(+k.slice(5,7)-1)], gear:Object.fromEntries(GEAR.map(g=>[g.id, gearLv(g.id, k)])),
       LV:Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id, k)])), shown:[...decos.filter(q=>q.day<=k).map(q=>q.f), ...(mount && mountFrom<=k ? [mountPole(mount)] : [])] };
-    D.news = newsOn(k, place, was, boss); D.friend = defs.some(q=>!q.starter && R.pets[q.id]===k && q.id!==(state.profile.starter||'p_cat')); D.key = [place, theme, townLv(place, k), JSON.stringify(D.LV), D.shown.map(f=>f.id), !!D.egg, D.board].join('|'); days.push(D); was = place; }
+    D.news = newsOn(k, place, was, boss); D.friend = defs.some(q=>!q.starter && R.pets[q.id]===k && q.id!==(state.profile.starter||'p_cat')); D.key = [place, theme, townLv(place, k), JSON.stringify(D.LV), D.shown.map(f=>f.id), !!D.egg, D.board, D.tree].join('|'); days.push(D); was = place; }
   // A line needs two days to be read, so what matters most goes first and the others have to leave it room.
   const said = []; for(const [i, D] of [...days.entries()].filter(x=>x[1].news).sort((x,y)=>y[1].news.rank-x[1].news.rank || x[0]-y[0])) if(said.every(j=>Math.abs(j-i)>=3)) said.push(i); const lines = said.sort((x,y)=>x-y).map(i=>({ day:i, text:days[i].news.text }));
   const nums = [[X.quests, X.quests===1 ? 'quest done' : 'quests done'], [X.active, X.active===1 ? 'day by the fire' : 'days by the fire'], X.bosses.length ? [X.bosses.length, X.bosses.length===1 ? 'boss beaten' : 'bosses beaten'] : X.medals.gold ? [X.medals.gold, X.medals.gold===1 ? 'gold day' : 'gold days'] : X.to>X.from ? [X.to, 'your new level'] : X.pets.length ? [X.pets.length, X.pets.length===1 ? 'new companion' : 'new companions'] : null].filter(Boolean);
@@ -10278,7 +10390,7 @@ function filmOf(p){
 function filmReel(F, W, up, still){
   let day = 0; const stage = makeCamp(true), { AT, H:CH, HOR, BN, NIGHT, FW, FH } = stage, N = F.days.length, S = F.tune, ax = id => Math.round(W*AT[id][0]), ay = id => AT[id][1], jobs = [], job = (rank, cost, f) => { Object.assign(f, { rank, cost, day }); jobs.push(f); return f; }, lands = {}, sets = {}, asked = {}, actors = {}, { mix, css } = Scenery, clamp = v => v<0 ? 0 : v>1 ? 1 : v, ease = q => { q = clamp(q); return q*q*(3-2*q); };
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, month = +F.p.slice(5)-1, hours = still ? [FILM.hours[0]] : FILM.hours, LAST = hours.length-1;
-  const ask = D => ({ W, up, month, day:D.k, place:D.place, theme:D.theme, LV:D.LV, shown:D.shown, egg:!!D.egg, board:D.board, burns:true, you:!D.away, pet:!!D.pet }), actor = (name, look, n, x, foot, near, reach, s, D) => {
+  const ask = D => ({ W, up, month, day:D.k, place:D.place, theme:D.theme, LV:D.LV, shown:D.shown, egg:!!D.egg, board:D.board, tree:D.tree, burns:true, you:!D.away, pet:!!D.pet }), actor = (name, look, n, x, foot, near, reach, s, D) => {
     const key = name+JSON.stringify(look); if(actors[key]) return actors[key]; const Q = ask(D), A = actors[key] = { name, N:n, frames:[], wait:0, ms:MODELS[name].ms }; let first = null;
     for(let i=0;i<(still ? 1 : MOD_FRAMES);i+=n===BN ? 2 : 1){ const odd = i%2===1; job(i ? 1 : 0, i ? 8 : 25, ()=>{ if(!first){ const M = modelFrame(name, 0, n); A.maxY = M.maxY; A.body = Light.body(name, look, n); A.glow = look.aura || look.shiny && modelPixels(name, look, 0).glowCol; first = 1; } const M = modelFrame(name, i, n), y0 = foot(A.maxY), P = A.frames[i] = { open:pixelCanvas(M.open, M.N+2, 1), shut:pixelCanvas(M.shut, M.N+2, 1) }; P.day = Light.keep(A.body, i, [], .04, NIGHT); P.night = Light.keep(A.body, i, [], .4, NIGHT); P.warm = Light.keep(A.body, i, stage.lightsAt(x+1, y0+1, near, reach, s, Q), .4, NIGHT); if(!odd) A.ready = !--A.wait; }).odd = odd; if(!odd) A.wait++; }
     return A; };
@@ -10667,6 +10779,9 @@ const BOOK = [
       'Embers pay for everything you build and forge. They come from many sides:',
       gbTable([['Quests', 'up to '+gbEmber(EMBERS.fullDay), 'For everything you planned for the day, before bonuses. Smaller bubbles earn less'],['The fire', gbEmber(`${num1(EMBERS.base)} to ${num1(EMBERS.base+EMBERS.heat)}`), 'Every hour, before upgrades'],['A kept oath', gbEmber(VOW.embers)],['Expeditions', gbEmber(`${TRIPS[0].embers} to ${TRIPS[TRIPS.length-1].embers}`), 'About'],['A beaten boss', gbEmber(`${BOSS.embers} to ${BOSS.embers+BOSS.more*BOSS.moreWins}`), 'And its hoard'],['A chapter of a story', gbEmber(TALE.chapter), `An ending: ${TALE.ending}`]]),
       `Doing more than you planned brings more embers too, up to ${num1(EMBERS.dayCap)} full days’ worth in one day. Embers only go down when you spend them.`], see:['fire','buildings'] },
+    { id:'year', name:'A quest for the year', find:'tree acorn goal yearly resolution big grow plant 2027 target', say:()=>[
+      `Pick one of your quests, or a whole skill, and a goal for the year. You can plant the acorn on the Camp screen until ${letterDay(YEAR.last)}. Everything since New Year’s Day counts by itself.`,
+      `The tree grows ${nw(YEAR_FULL)} times and is full grown at the goal, which also brings a title. You can change the goal all year, and what has grown stays. On New Year’s Day there is room for a new acorn.`], see:['letter','titles','recaps'] },
     { id:'fire', name:'The fire', find:'campfire heat hot burn gather collect idle', say:()=>[
       'Any finished quest lights the fire, and it burns through the next day. The more of your quests you did today or the day before, the hotter it burns and the more embers it makes. Days off don’t put it out.',
       `It holds the embers of ${TENT_HOURS[0]} hours and then waits until you gather them. A better tent lets it hold up to ${TENT_HOURS[TENT_HOURS.length-1]} hours.`], see:['embers','buildings'] },
@@ -12518,13 +12633,14 @@ const makeCamp = stage => {
     paintLand(c.getContext('2d'), n.getContext('2d'), w, place, '', h==null ? now.getHours()+now.getMinutes()/60 : h, month==null ? now.getMonth() : month, day); c.getContext('2d').drawImage(n,0,0); [dark, season, H, HOR] = was; back(); return c; }
 
   // Everything that stands in the camp: buildings, decorations, the fire pit.
-  function furnish(b, { LV, shown, egg, board }){
+  function furnish(b, { LV, shown, egg, board, tree }){
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const spots = decoSpots(shown, W, egg ? [[eggX()-10, 105, eggX()+10, 124]] : []).map(q=>({ ...q, y:down(q.y), front:q.f.moves || roams(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
+    const treeX = Math.round((ax('board')+ax('forge'))/2), spots = decoSpots(shown, W, [...(egg ? [[eggX()-10, 105, eggX()+10, 124]] : []), ...(tree ? [[treeX-10, 60, treeX+10, 86]] : [])]).map(q=>({ ...q, y:down(q.y), front:q.f.moves || roams(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
     const place = front => { for(const { f, x, y, front:near } of spots) if(near===front){ if(!f.moves || past) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
+    if(tree){ Scenery.shadow(b, treeX, 100, 3+tree[0]); stand('tree', YEARTREE.get(...tree), treeX, 100); }   // the tree of the year (41-year-tree)
     if(board) stand('board', ITEMS({ id:'board' }), ax('board'), ay('board'));
     const flags = [], raise = (id,B,x,y,col)=>{ if(B.flag) flags.push([x+B.flag[0]+1, y+B.flag[1], shade(col), id]); };
     if(LV.tower){ const x = ax('tower'), y = ay('tower'), B = BUILD('tower', LV.tower); Scenery.shadow(b, x, y+1, 11); stand('tower', B, x, y); raise('tower', B, x, y, [214,70,52]); }
@@ -12540,11 +12656,11 @@ const makeCamp = stage => {
   let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
   function paintBackdrop(){
     const now = new Date(), h = awayAt(R.today) || sit ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...FEST_KEEPS.filter(f=>state.fests.won[f.id] && !state.fests.away[f.id]), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...FEST_KEEPS.filter(f=>state.fests.won[f.id] && !state.fests.away[f.id]), ...standShown(), ...hoardShown(), ...mountShown()], size = campAt()==='road' ? -1 : treeSize(treeYear(now)), tree = size<0 ? null : [size, seasonOf(now.getMonth())], key = W + bossScene() + '|' + tree + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
     bgKey = time;
     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
     bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
-    furnish(b, { LV, shown, egg:!R.egg.hatched, board:R.boss.def || R.boss.quiet });
+    furnish(b, { LV, shown, egg:!R.egg.hatched, board:R.boss.def || R.boss.quiet, tree });
     stars = []; const R2 = seeded('stars'); for(let n=0;n<70;n++) { const p = [Math.floor(R2()*W), Math.floor(R2()*66), R2()*6.28, R2()<.2]; if(p[1]<Scenery.skyline(p[0])+HOR-61) stars.push(p); }   // in the cave these are glowworms
     if(up) skyAbove(R2, q=>paintLand(q, q, W, campAt(), theme, h, now.getMonth()));
   }
@@ -12790,6 +12906,43 @@ const makeCamp = stage => {
   return { sitBy, SIGN, SIGNC, resting:()=>dozing, mount, view:picture, light:on=>{ unlit = !on; bgKey = ''; }, ...Object.fromEntries(Object.entries({ cheer, hit, strike, whatAt, poke, photo, firePoint, pointOf, drop }).map(([k,f])=>[k, withCamp(f)])) };
 };
 const Camp = makeCamp();
+/* ============ The tree of the year in 16-bit: seven sizes, four seasons ============ */
+// YEARTREE.get(size, season): the same kind of pixel list as the buildings (55-buildings), standing on y 0, for stamp() in 55-scene. size: 0 the acorn, 6 full grown with lanterns.
+// In the camp it stands between the bounty board and the forge. Its roots stay within 8 pixels to each side, and whatever is wider starts 24 above the ground, so it never touches them or their signs (a test checks).
+const YEARTREE = (()=>{
+  const { sheet, rnd } = BUILD, { clamp } = DECO_KIT, memo = {}, art = {};
+  // What the leaves are made of in each season: their colour, how light they are, and blossoms or yellow leaves in between: colour, how many, how much lighter.
+  const LEAVES = { spring:['leaf',0,'rose',.16,.3], summer:['leaf',0], autumn:['pump',0,'straw',.13,.04], winter:['leaf',-.12] };
+  const clump = (S, [cx,cy,rx,ry], [m,light,spot,many,more]) => { for(let y=Math.ceil(cy-ry);y<=cy+ry;y++) for(let x=Math.ceil(cx-rx);x<=cx+rx;x++){ const nx = (x-cx)/rx, ny = (y-cy)/ry, d = nx*nx+ny*ny; if(d>1 || d>.8 && rnd(x*3,y*7)<.34) continue;
+    const row = Math.floor((y+Math.floor(x/3)%2)/2), leaf = rnd(Math.floor((x+row)/3), row), t = .56+light-nx*.26-ny*.36+(leaf-.5)*.36-(d>.82 ? .1 : 0), on = spot && d<.86 && rnd(x*5+1,y*3+2)<many; S.put(x, y, on ? spot : m, clamp(on ? t+more : t)); } };
+  const snow = (S, [cx,cy,rx,ry]) => { for(let x=-Math.round(rx*.72);x<=rx*.6;x++) for(let j=0;j<3+(rnd(x,cy)>.5);j++) S.put(cx+x, cy-Math.sqrt(1-(x/rx)**2)*ry+j, 'white', .95-j*.1-(x+rx)/(2*rx)*.2); };
+  const limb = (S, x0, y0, x1, y1, w0, w1) => { const n = Math.ceil(Math.hypot(x1-x0,y1-y0))*2; for(let i=0;i<=n;i++){ const q = i/n, x = x0+(x1-x0)*q, y = y0+(y1-y0)*q, w = w0+(w1-w0)*q; for(let j=0;j<Math.max(1,Math.round(w));j++){ const X = Math.round(x-w/2+j), Y = Math.round(y); S.put(X,Y,'wood',clamp(.78-j/Math.max(1,w)*.5-(rnd(X,Math.floor(Y/3))>.72 ? .14 : 0))); } } };
+  // The clumps of leaves of each size: middle and radii.
+  const CROWN = [,, [[0,-15,5,4.5]], [[-4,-28,6.4,4.8],[5,-29,6.4,5],[0,-34,7,6]],
+    [[-8,-35,7,5],[8,-36,7.4,5.4],[-4,-43,8,6.4],[6,-44,7,6],[0,-38,8,6]],
+    [[-12,-34,8,6],[12,-35,8.4,6.4],[-8,-44,9,7.4],[8,-46,9,7.4],[0,-52,8.6,7],[0,-38,10,7]],
+    [[-16,-37,9,7],[16,-38,9.4,7.4],[-12,-48,10,8],[12,-50,10,8.2],[0,-58,10.6,8.4],[0,-48,8,6],[-7,-41,10,7],[8,-42,10,7]]], TRUNK = [,,1.6,3,4.6,6.2,7.4];
+  const LAMPS = [[-18,-34],[-10,-36],[1,-36],[11,-36],[19,-35],[-6,-49],[8,-51]];
+  function make(l, season){
+    const S = sheet(), w = l<2 ? 6 : Math.min(7, 4+l);
+    S.part(()=>{ for(let x=-w;x<=w;x++) for(let y=-Math.round(Math.sqrt(1-(x/(w+.5))**2)*(l<2 ? 3 : 2));y<=0;y++) S.put(x,y,'soil',.66-(x+w)/(2*w)*.4-(y===0 ? .12 : 0)); });
+    if(l<2){ S.part(()=>S.box(5,-9,1,9,'wood',.7)); S.part(()=>{ S.box(3,-11,6,4,'cream',(u,v)=>.9-u*.3-v*.16); S.put(5,-9,'leaf',.6); S.put(6,-10,'leaf',.6); }); }   // a little sign
+    if(l===2){ S.part(()=>S.box(6,-17,1,17,'wood',.7)); S.part(()=>S.line(1,-9,6,-9,'cream',.7), true); }   // a stake holds it
+    if(l===0) S.part(()=>{ S.box(-2,-6,4,3,'wood',(u,v)=>.92-u*.4-v*.1); S.box(-1,-3,2,1,'wood',.4); S.box(-2,-7,4,1,'soil',.36); S.put(0,-8,'soil',.4); });
+    if(l===1){ S.part(()=>S.box(-1,-9,1,7,'leaf',.6)); S.part(()=>[[-5,-10,.9],[-4,-11,.95],[-3,-11,.8],[-4,-10,.7],[-3,-10,.7],[-2,-9,.6],[1,-12,.7],[2,-12,.8],[0,-11,.7],[1,-11,.6],[2,-11,.5],[0,-10,.5]].forEach(([x,y,t])=>S.put(x,y,'leaf',t))); }
+    if(l<2) return S.done();
+    const C = CROWN[l], h = -Math.min(...C.map(c=>c[1])), t = TRUNK[l], leaves = LEAVES[season] || LEAVES.summer;
+    // The trunk and the branches go on into the leaves, which are painted over them.
+    S.part(()=>{ limb(S,0,-1,0,-h*.8,t,t*.55); if(l>3) for(const [i,f] of [[0,.36],[1,.41]]) limb(S, 0, -h*f, C[i][0]*.8, C[i][1], t*.55, 1.8); if(l===3){ limb(S,0,-17,-4,-27,1.8,1); limb(S,0,-19,4,-28,1.8,1); } if(l>2) for(const s of [-1,1]) limb(S, s*t*.3, -3, s*Math.min(5.6,t*.5+2.6), 0, 2.4, 1.4); });
+    if(l>4) S.part(()=>{ for(let j=0;j<3;j++){ S.put(-1,-13+j,'wood',j===1 ? .06 : .1); S.put(0,-13+j,'wood',j===1 ? .06 : .1); } });   // someone lives here
+    for(const c of C.slice().sort((a,b)=>a[1]-b[1])) S.part(()=>clump(S, c, leaves)); if(season==='winter') for(const c of C) S.part(()=>snow(S, c), true);
+    if(l===YEAR_FULL) for(const [x,y] of LAMPS){ S.part(()=>S.box(x,y-3,1,3,'wood',.3), true); S.part(()=>{ S.box(x-1,y,3,3,'sun',(u,v)=>.98-u*.16-v*.12,2); S.box(x-1,y-1,3,1,'gold',.6); }); S.lamps.push([x,y+1,9]); }
+    return S.done(); }
+  const get = (l, season) => memo[l+season] = memo[l+season] || make(l, season);
+  // For a screen. box: how many pixels wide and high the picture is.
+  const pic = (l, season, width, [w,h] = [58,72]) => { const k = [l,season,width,w].join('|'); return art[k] = art[k] || `<svg width="${width}" height="${Math.round(width*h/w)}" viewBox="${-Math.floor(w/2)} ${2-h} ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(get(l,season).px.map(([x,y,c])=>[x,y,Scenery.css(c)]))}</svg>`; };
+  return { get, svg:pic };
+})();
 /* ============ The arena: the battle on the Boss tab ============ */
 // A pixel canvas (2 screen pixels to one art pixel). The boss stands on the right, the party on the left. play(hits) shows hits you have not seen yet, one after another,
 // and the health bar drops with each. Between hits the party keeps sparring, without numbers. A beaten boss sleeps.
@@ -13269,7 +13422,7 @@ function celebrate(before){
   for(const d of R.defs) if(R.ach[d.id] && !before.ach.has(d.id)) toast('Achievement', d.name, d.icon);
   weeklyCheer(before); skyCheer(before.sky);
   if(!claimRoad() && !claimBoss() && !claimTrail()){ bossNews(); claimFeats(); }
-  claimFests();
+  claimFests(); claimYear();
 }
 const shieldArt = n => `<div class="lvl-shield xl"><span class="n num">${n}</span></div>`;
 function medalDrop(m){
@@ -13408,7 +13561,7 @@ const Hearth = (()=>{
 const PLACES = {
   you:{ name:'Your hero', icon:'hero', go:()=>{ view = 'hero'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }, pet:{ name:'Companion', icon:'paw', go:()=>{ const c = currentCompanion(); if(c) petSheet(c.id); } }, egg:{ name:'The egg', icon:'heart', go:()=>eggSheet() }, fire:{ name:'Fire', icon:'flame', go:()=>gather() },
   boss:{ name:'Boss', icon:'skull', go:()=>openBoss() }, board:{ name:'Bounty board', icon:'quests', go:()=>{ openBoss(); boardSheet(); } }, forge:{ name:'Relic forge', icon:'sword', go:()=>relicSheet() },
-  tower:{ name:'Star map', icon:'star', go:()=>skySheet() }, sky:{ name:'Star map', icon:'star', go:()=>skySheet() }, tent:{ name:'Your tent', icon:'home', go:()=>openTent() }, garden:{ name:'Garden', icon:'leaf', go:()=>campSheet('garden') }, town:{ name:'Town', icon:'home', go:()=>townSheet(state.trail.at) }, chest:{ name:'A chest', icon:'trophy', go:()=>openChest() } };
+  tower:{ name:'Star map', icon:'star', go:()=>skySheet() }, sky:{ name:'Star map', icon:'star', go:()=>skySheet() }, tent:{ name:'Your tent', icon:'home', go:()=>openTent() }, garden:{ name:'Garden', icon:'leaf', go:()=>campSheet('garden') }, tree:{ name:'Your tree', icon:'leaf', go:()=>openYear() }, town:{ name:'Town', icon:'home', go:()=>townSheet(state.trail.at) }, chest:{ name:'A chest', icon:'trophy', go:()=>openChest() } };
 let visiting = 0;
 function tapCamp(e){
   if(!e || !e.clientX) return campSheet();   // opened with a keyboard or a screen reader: the Camp screen lists every place
@@ -14297,7 +14450,7 @@ function campSheet(go){
     <div class="field"><div class="lrow"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit yet'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}</div>
     <button class="btn block" id="f-sitby">${svg('campfire')}Sit by the fire</button>
     <div class="segs"><button type="button" data-camptab="build">${svg('home')}Build</button><button type="button" data-camptab="places">${svg('globe')}Places${news ? '<i class="newdot"><span>Something new</span></i>' : ''}</button></div>
-    <div data-half="build" class="subform"><div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
+    <div data-half="build" class="subform"><div class="camplist">${treeRow()}${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
       return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
         <p>${b.eff(c ? l+1 : l)}</p>${c && !ok ? bar('cb-'+b.id, n/c*100, 'goldfill') : ''}</div>
         ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}${shineRow()}${townRow()}</div>
@@ -14577,7 +14730,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.petNames = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = state.since = todayKey(); state.tasks.forEach(t=>{ t.created = '2000-01-01'; delete t.hist; delete t.paused; }); state.skills.forEach(s=>{ delete s.hist; });   // since: the history starts here, whatever the journal says
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit(); newFests();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit(); newFests(); newYear();
   state.guide.calm = todayKey();   // the first days are simple again
   if(DEMO) state.profile.name = '';
 }
@@ -14691,6 +14844,7 @@ document.addEventListener('click', e=>{
   else if(a==='feat') featSheet(id);
   else if(a==='feat-open') openChest();
   else if(a==='letter') openLetter(id);
+  else if(a==='year') openYear();
   else if(a==='decorate') decorateSheet();
   else if(a==='put') putDecoration(id);
   else if(a==='check-update'){ checkForUpdate(true); }
@@ -14738,9 +14892,9 @@ document.addEventListener('click', e=>{
 // Roll over to a new day if the app stays open past midnight. True when the day changed.
 function newDay(){
   if(R.today === todayKey()) return false;
-  const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); claimFests(); return true;
+  const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); claimFests(); claimYear(); return true;
 }
-const allNews = () => { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); claimFests(); };
+const allNews = () => { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); claimFests(); claimYear(); };
 // The camp may arrive, or pass a place, while the app is open. True when it moved in.
 const campMoves = () => !typing() && !celebOpen && claimTrail();
 const typing = () => !!$('#sheet') || sitting() || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
@@ -14763,7 +14917,7 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+window.__HL = { YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
 })();
 </script>
 

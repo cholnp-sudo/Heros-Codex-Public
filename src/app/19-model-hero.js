@@ -32,8 +32,8 @@ const HERO = (()=>{
 
   function draw(f, look, G, pose, left){
     const L = { ...look, beard:look.beard==='full' || look.beard==='short', specs:(look.extra||[]).includes('specs') };
-    const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', sit = pose==='sit', size = BUILDS[look.build]||BUILDS.medium, wear = CHOICES.outfit.some(o=>o[0]===look.outfit) ? look.outfit : 'tunic', reach = G.bramble ? 46 : 36;   // reach: how long the blade is
-    const K = swing ? moment(f*12) : sit ? [42-size.h,60.4-w*.7,0,2,0,.5,0,0,0,0] : pose==='rest' ? [26.4,G.bramble ? (G.bramble>2 ? 92.8 : 95.8)-reach : 51.6,90,0,0,-.62,0,0,0,0] : [26.6,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx0,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, hx = hx0-(hx0<40 ? size.c*.8 : 0), b = swing ? bend : w*.7+(sit ? SEAT : 0), wind = swing ? lean*.9 : 0;
+    const P = [], eyes = [], decals = [], w = sin(f*TAU), swing = pose==='swing', sit = pose==='sit', size = BUILDS[look.build]||BUILDS.medium, wear = CHOICES.outfit.some(o=>o[0]===look.outfit) ? look.outfit : 'tunic', reach = G.bramble ? pose==='rest' ? G.bramble>2 ? 38 : 41 : 46 : 36;   // reach: how long the blade is. At rest the tip of the long one is in the ground
+    const K = swing ? moment(f*12) : sit ? [42-size.h,60.4-w*.7,0,2,0,.5,0,0,0,0] : pose==='rest' ? [26.4,G.bramble ? 46.6 : 51.6,90,0,0,-.62,0,0,0,0] : [26.6,58+w*.5,-98+w*1.2,0,0,1,0,0,0,0], [hx0,hy,ang,lean,bend,elbow,foot,lift,shx,shy] = K, hx = hx0-(hx0<40 ? size.c*.8 : 0), b = swing ? bend : w*.7+(sit ? SEAT : 0), wind = swing ? lean*.9 : 0;
     let ground = false; const dx = y => ground ? 0 : lean*max(0,86-y)/56, X = (x,y) => { x += dx(y); return left ? 100-x : x; }, dy = y => sit ? (ground ? 0 : b) : y<70 ? b : y<82 ? b*(82-y)/12 : 0;   // the upper body breathes and leans, the feet stay
     const E = (x,y,z,rx,ry,rz,m,o={}) => { P.push(e0(X(x,y),y+dy(y),z,rx,ry,rz,m,left&&o.rot ? { ...o, rot:-o.rot } : o)); };
     const T = (pts,r0,r1,m,o={}) => { P.push(t0(pts.map(([x,y])=>[X(x,y),y+dy(y)]),r0,r1,m,o)); };
@@ -128,7 +128,7 @@ const HERO = (()=>{
 
     /* ---- The arm with the sword ---- */
     const S0 = [39.8-BC+max(0,lean)*.8,39.4], front = swing && f>.36, zz = front ? 30 : 12, e2 = bendAt(S0,[hx,hy],12.6,elbow); arm(S0, e2, [hx,hy], zz); edge(S0, e2, [hx,hy]);
-    if(sit){ ground = true; blade(33-reach*.26,91-reach*.96,75,sw); ground = false; } else blade(hx,pose==='rest'&&!sw ? 95.8-reach : hy,ang,sw);   // at rest the hand lies on the pommel of the short wooden sword
+    if(sit){ ground = true; blade(33-reach*.26,91-reach*.96,75,sw); ground = false; } else blade(hx,pose==='rest' ? (sw>2 ? 92.8 : 95.8)-reach : hy,ang,sw);   // at rest the hand lies on top of the hilt, so all of the sword can be seen
     function blade(x,y,a,l){
       const C = cos(rad(a)), D = sin(rad(a)), at = (u,v) => { const Y = y+u*D+v*C; return [x+u*C-v*D+dx(y)-dx(Y), Y]; }, z = front ? 31 : sit ? -9 : 14, n = reach;   // it leans with the hand, not with the body
       const B = (pts,z,m,o={}) => F(pts.map(([u,v])=>at(u,v)),z,m,o), up = cos(rad(a-90)), hi = s => ({ bev:1.3, tilt:s*(left?-up:up)>0 ? [-.26,-.24] : [.24,.2] });

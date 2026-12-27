@@ -49,8 +49,8 @@ function writeLetter(){
   }); }
 function sealedSheet(y, fresh){
   openSheet(`<div class="letterbig ${fresh ? 'fresh' : ''}">${envelopeArt(192)}</div><h2 class="mid">${fresh ? 'Sealed' : 'A sealed letter'}</h2><p style="margin:0;text-align:center">${fresh ? '' : `Sealed on ${dayMonth(letterOf(y).on)}. `}It opens on ${longDay(y+LETTER.opens)}.</p>
-    <button class="btn ${fresh ? 'primary' : ''} block" id="f-cancel">${fresh ? 'Done' : 'Close'}</button>${fresh ? '' : '<button class="linkbtn burn" id="f-burn">Burn it</button>'}`, root=>{
-    root.querySelector('#f-cancel').onclick = closeSheet; const b = root.querySelector('#f-burn'); if(b) b.onclick = ()=>burnSheet(y);
+    <button class="btn ${fresh ? 'primary' : ''} block" id="f-cancel">${fresh ? 'Done' : 'Close'}</button>${fresh && yearOpen() ? '<button class="btn gold block" id="f-year">Choose a quest for the year</button>' : ''}${fresh ? '' : '<button class="linkbtn burn" id="f-burn">Burn it</button>'}`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; const go = root.querySelector('#f-year'); if(go) go.onclick = yearPick; const b = root.querySelector('#f-burn'); if(b) b.onclick = ()=>burnSheet(y);
     if(fresh) setTimeout(()=>{ const el = root.querySelector('.wax'); if(!el || !root.isConnected) return; const r = el.getBoundingClientRect(); sfx('level'); Fx.burst(r.left+r.width/2, r.top+r.height/2, ['#ef6a55','#c8322c','#f2cd78'], 22, 200); }, STILL.matches ? 0 : 480); }); }
 function readLetter(y){
   const q = letterOf(y), first = !q.read, year = yearReady(y) && recapOf(y).active>=RECAP.year; if(first){ q.read = R.today; save(); dataDirty = false; render(); }
