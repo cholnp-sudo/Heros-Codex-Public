@@ -6,13 +6,13 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Built on 2026-12-27, on the branch, not online yet: eggs, expeditions, pictures and movement
-All asked for by the owner. Goes online when they say so.
+## Live since 2026-12-27: eggs, expeditions, pictures and movement
+All asked for by the owner.
 - **Three kinds of eggs:** spotted (3 warm days, 70 in 100), veined (6 days, 25 in 100, companions of the level 10 group) and golden (10 days, 5 in 100, legendary ones). The first one is always spotted. Up to ten eggs from the trail instead of five. An egg that was already there needs 3 days from now on, and one that had 3 or 4 hatches with the next quest. Companions that had hatched keep their day.
 - **Expeditions cost embers** (10, 20 and 40), supplies are gone. A medal pays 20, 40 or 60 embers, a weekly quest 20 each time, 60 a day at most in all. Trips bring decorations and eggs, no embers, and find something more often than before (15, 30 and 65 in 100, more after every empty trip and with loyalty). Where nothing is left to find, nobody can be sent. Supplies that were left became 20 embers each.
-- **Pictures:** all bosses, companions, buildings, decorations, trophies and items for feats were looked at. Most were fine. Drawn anew because it was hard to see what they are: seven bosses (thrones, the great bird, the hermit crab, the spinning skeleton, the winter rider, the fog dragon, the mother of webs), garden, forge (with an anvil now), hedgehog, jar of fireflies, geode, water wheel, three trophies, the wolf helm and the spear.
+- **Pictures:** all bosses, companions, buildings, decorations, trophies and items for feats were looked at. Most were fine. Drawn anew because it was hard to see what they are: seven bosses (thrones, the great bird, the hermit crab, the spinning skeleton, the winter rider, the fog dragon, the mother of webs), garden, forge (with an anvil now), hedgehog, jar of fireflies, water wheel, three trophies, the wolf helm and the spear. A new geode was tried; the owner prefers the old one.
 - **Movement:** slow companions and bosses changed their picture only two to five times a second. They have twice as many pictures now, wherever they move. Pop-ups slide away instead of vanishing, folds open softly, and the companion in the camp stretches or hops by itself about once a minute. Work for the phone: a little more in the first seconds, the same after that.
-- Ideas left: the crown of a tree that sways in the wind.
+- Ideas left: the crown of a tree that sways in the wind, a clearer bony finger.
 
 ## Taken back on 2026-12-27 after a day: the camp on its own page (step 1 of the redesign)
 - **Tabs:** Quests, Camp, Boss, Hero. Skills live on the Hero page, together with your abilities. Friends and Settings are in the top corners of Boss and Hero. A golden dot on a tab means something waits there.
