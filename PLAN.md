@@ -253,7 +253,18 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 
 ## Next (the owner picks; one feature at a time)
 **Chosen by the owner on 2026-12-27**, in this order:
-- **More festival nights**, one at a time (owner's choice). New Year's night is the first.
+- **Three more festival nights**, chosen by the owner. With New Year's that makes four a year, about one for each season, and it stays at four: they are special by being rare. Each is built a few weeks ahead, one at a time, with a mock-up first. All work like New Year's night (`28-festivals.js`, `55-nights.js`): the camp dresses up, a quest done that day leaves a keepsake, and nothing is said about a night that was missed.
+
+  | Night | Mock-up | Online by | In the camp | Keepsake |
+  |---|---|---|---|---|
+  | April Fools, April 1 | early March 2027 | March 31 | The boss wears a party hat and a fake mustache, and is as serious as ever. The companion's hat is too big | A garden gnome that faces another way each day |
+  | Falling stars, August 12 | mid-July 2027 | August 11 | Stars streak across the sky all night, best seen from Sit by the fire. In the cave, which has no sky, something else has to fall or glow | A fallen star in a bowl, still glowing |
+  | Halloween, October 31 | early October 2027 | October 30 | Fog on the ground, bats across the moon, eyes between the trees, companions in costume | A bubbling cauldron (trips already bring pumpkins) |
+
+  - To solve first: hats have to sit right on every companion and boss, whatever its shape, also while it moves. That is the biggest part of April Fools, and Halloween can use it again.
+  - Until now a festival always means strings of lanterns and fireworks. Each night needs its own look, so `FESTS` has to say which.
+  - The Guide keeps these nights a surprise.
+  - Left out for now: Midsummer on June 21 (the first spare) and the longest night on December 21 (too close to New Year's).
 
 **Everything about Apple Health rests for 2027** (owner's choice): points 1 and 2 below.
 
