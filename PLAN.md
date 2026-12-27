@@ -12,6 +12,7 @@ The owner asked whether it is getting too much. Finding: every day is fine, but 
 - **Journal:** the only button beside the name. Rest day, planned time away and conditions stand under the page of the day.
 - **Hero tab:** the lists of quests, the choice of companion and the conditions are gone, because each has its place elsewhere. Retired quests stay here.
 - **Calmer first days, only for people who come in through the welcome from now on** (`state.guide.calm`): boss, journal and shields from day two, the oath from day three, the order button with a fourth daily quest, the brush with the first decoration. Everyone who has started before keeps everything.
+- **First steps in other places:** the same card as on the first day, at most one in a place, gone once done or hidden. Boss tab: land the first hit, swear an oath (from day three), beat the boss. Camp, once there is a second companion: send one out. War table, once the first boss is beaten or gone: set out for a new place. Not in the tent, on Skills or on Hero: they explain themselves.
 
 ## Live since 2026-12-26: companions as 3D figures
 The last of the seven ideas.
@@ -252,8 +253,6 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 2. **An easier setup for Apple Health** (nothing is started).
    - **The description that worked for the owner** (see Steps from Apple Health, above), with a button to copy it, on phones that can build a Shortcut from one. Nobody else has tried it yet, so the four pages stay.
    - **A link to the finished Shortcut.** The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it.
-
-**First steps for other places** (the owner likes the card of the first day; approved on 2026-12-27, being built): the same card, at most one in a place, gone once done or hidden. Boss tab: land the first hit, swear an oath, beat it. Camp, once there is a second companion: send one out. War table, once the first boss is beaten or gone: set out for a new place. Not in the tent, on Skills or on Hero: they explain themselves.
 
 **For every new idea:** no new currency, no new tab, no extra chore for every day. No more achievements, feats or bosses for now, there are plenty.
 

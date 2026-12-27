@@ -89,7 +89,7 @@ const leaveHTML = id => `<div class="cm"><small class="ptag">To ${inText(id)}</s
 function trailSheet(){
   const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = onRoad() ? onRoad().to : stopById(mapPick) ? mapPick : T.at;
   openSheet(`<button type="button" class="mapx" id="f-x" aria-label="Close the map">\u00d7</button><div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && onHorizon(p.id), x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f ? townLv(p.id) ? 'built' : '' : 'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : `${p.name}, not found yet`}"><span>${f ? p.name.replace('The ','') : next ? '?' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
-    <div class="mapinfo" id="mapinfo"></div><button class="btn block" id="f-cancel">Roll up the map</button>`, root=>{
+    ${stepsHTML('map')}<div class="mapinfo" id="mapinfo"></div><button class="btn block" id="f-cancel">Roll up the map</button>`, root=>{
     root.classList.add('mapsheet'); root.setAttribute('aria-label','The war table'); const box = root.querySelector('#scroll'), roll = root.querySelector('.paper'), inner = root.querySelector('.paperin'), cv = root.querySelector('#trailmap'), info = root.querySelector('#mapinfo'), base = document.createElement('canvas'), g = cv.getContext('2d'), born = performance.now(); let gone = null, busy = false;
     cv.width = MAPW; cv.height = MAPH; WAR.paper(base);
     const open = on => { roll.style.height = on ? inner.offsetHeight+'px' : '0px'; box.classList.toggle('open', on); };

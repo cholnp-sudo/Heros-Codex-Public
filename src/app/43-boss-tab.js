@@ -37,7 +37,7 @@ function viewBoss(){
   return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
       ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
     <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
-  ${X.dead ? `${hoardHTML()}<div class="bosswords"><p>${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}</div>`
+  ${stepsHTML('boss')}${X.dead ? `${hoardHTML()}<div class="bosswords"><p>${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}</div>`
     : `<div class="bosswords"><p>${b.say}</p>${foeHTML(b, X)}${spoilsHTML(b)}</div>`}
   ${crewHTML()}${damageHTML()}${bossLinksHTML(true)}
   ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help.', X.dead ? '' : 'After seven days the boss leaves.', { guide:'boss-hits' })}`;

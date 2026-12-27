@@ -25,7 +25,7 @@ document.addEventListener('click', e=>{
   else if(a==='quest-page'){ if(!b.matches('.qopen') || performance.now()>=rowsFrom) questSheet(id); }
   else if(a==='remove') removeSheet(id);
   else if(a==='backup-off'){ state.backup.off = R.today; save(); dataDirty = false; render(); }
-  else if(a==='guide-off'){ state.guide.off = R.today; save(); dataDirty = false; render(); }
+  else if(a==='guide-off') hideSteps(id, b);
   else if(a==='gather') gather();
   else if(a==='camp') campSheet();
   else if(a==='sit') sitSheet(id);
