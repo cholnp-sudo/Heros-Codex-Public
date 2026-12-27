@@ -128,7 +128,7 @@ const BOOK = [
       `Up to ${nw(MAX_DECO)} stand in the camp at once, and you choose which.`], see:['trips','stories'] },
     { id:'egg', name:'The egg', find:'hatch warm pet baby', say:()=>[
       'An egg becomes warmer on every day with a finished quest. The days don’t have to be in a row, and missed days do it no harm.',
-      gbTable(EGGS.map(x=>[x.name, `${x.days} warm days`, `${x.luck} in 100 eggs from the trail`])),
+      gbTable(EGGS.map(x=>[x.name, `${x.days} warm days`, `${pct(x.luck/100)} of those from the trail`])),
       `The first one is always spotted. The rarer the egg, the rarer who is inside, and that stays a secret until it hatches. Later, companions sometimes bring another egg home from an expedition, up to ${nw(MAX_TRAIL_EGGS)} more.`], see:['finding','trips'] },
     { id:'sit', name:'Sitting by the fire', find:'timer focus pomodoro clock minutes meditate concentrate bench log flame campfire icon', say:()=>[
       'The camp fills the screen while you do something that takes time. You choose a quest and a number of minutes, and stars light up over the camp as they pass. It goes on while the phone is locked or the app is closed.',

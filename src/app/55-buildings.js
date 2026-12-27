@@ -65,9 +65,9 @@ const BUILD = (()=>{
     S.part(()=>{ for(let y=-8;y<=-1;y++){ const w = y===-8 ? 1 : y===-7 ? 2 : 3; for(let x=-w;x<=w;x++){ const q = (y+8)/7; S.put(x-1,y, q>.72 ? 'sun' : 'hot', q>.72 ? .55+rnd(x,y)*.4 : q<.3 ? .16 : .3+q*.45-Math.abs(x)*.05, 1); } } });
     S.lamps.push([-1,-3,15]);
     // the anvil on its stump, with the hammer on it: without them this could be a bread oven
-    S.part(()=>{ S.box(-10,9,7,3,'wood',(u,v,i)=>(v ? .62 : .9)-u*.34-(i%3===2?.12:0)); });
-    S.part(()=>['ccccccccccb','.ccaaaaaaab','...caaaab..','....aab....','...caaabb..'].forEach((r,y)=>[...r].forEach((c,x)=>{ if(c!=='.') S.put(x-13,y+4,'steel',{ c:.96, a:.62, b:.36 }[c]); })));
-    S.part(()=>S.box(-7,2,6,1,'wood',.86)); S.part(()=>S.box(-10,1,3,3,l>2?'gold':'iron',(u,v)=>.92-u*.3-v*.3));
+    S.part(()=>{ S.box(-10,7,7,3,'wood',(u,v,i)=>(v ? .62 : .9)-u*.34-(i%3===2?.12:0)); });
+    S.part(()=>['ccccccccccb','.ccaaaaaaab','...caaaab..','....aab....','...caaabb..'].forEach((r,y)=>[...r].forEach((c,x)=>{ if(c!=='.') S.put(x-13,y+2,'steel',{ c:.96, a:.62, b:.36 }[c]); })));
+    S.part(()=>S.box(-7,0,6,1,'wood',.86)); S.part(()=>S.box(-10,-1,3,3,l>2?'gold':'iron',(u,v)=>.92-u*.3-v*.3));
     return S.done({ stack: l>1 ? [4,-21] : null }); }
 
   /* ---- Garden: a raised bed w pixels wide ---- */
