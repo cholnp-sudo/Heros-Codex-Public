@@ -126,7 +126,7 @@ function taskSheet(id, preset){
       if(type==='tiers'){ const A = amounts(); if(A.length) balancedTiers(Object.assign(d, {tiers:A})).forEach(x=>{ q('#f-xp'+x.i).textContent = x.xp; xp = Math.max(xp, x.xp); }); }
       else xp = balanced(d).xp;
       q('#f-size-wrap').hidden = timed;
-      q('#f-type-hint').hidden = type==='once'; q('#f-type-hint').textContent = type==='once' ? '' : timed ? 'Each amount earns what its time is worth.' : 'More done, more XP. The biggest one is the most it gives in a day.';
+      q('#f-type-hint').hidden = type==='once'; q('#f-type-hint').textContent = type==='once' ? '' : timed ? `Each amount earns what its time is worth.${effortOf(d.name)>1 ? ' Hard exercise counts for more.' : ''}` : 'More done, more XP. The biggest one is the most it gives in a day.';
       root.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.size===sz));
       q('#f-worth').innerHTML = xp ? `${type==='tiers'?'<small>up to</small> ':''}${xp} <small>XP</small>` : '';
       q('#f-size-note').textContent = (one ? SIDE_HINT : SIZE_HINT)[sz].replace(/\.$/,'');

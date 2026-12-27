@@ -6,11 +6,28 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Live since 2026-12-27: the camp on its own page (step 1 of the redesign)
+## Taken back on 2026-12-27 after a day: the camp on its own page (step 1 of the redesign)
 - **Tabs:** Quests, Camp, Boss, Hero. Skills live on the Hero page, together with your abilities. Friends and Settings are in the top corners of Boss and Hero. A golden dot on a tab means something waits there.
 - **Camp:** the whole camp on one screen, from the hills down to the wagon, with a name under each place. Golden: something waits. Buildings, the companion and the hero show a card first; everything else opens at once. Ground with pegs and a rope is where a building can go. Small lanterns light the paths at night. Ten decorations instead of six; the film still shows six.
 - **Quests:** a low strip of the camp, one line for each quest with its amounts in it, and finished quests in a fold. A tick doesn't move anything while you look: a quest goes into the fold the next time the page is opened.
 - Went online together with the polish and the battery round, when the owner said to go ahead.
+
+## Live since 2026-12-27: back to the old layout
+The owner used the new layout for a day and likes the old one more. The camp is at the top of the Quests page again, with everything in it to tap, the tabs are Quests, Skills, Boss and Hero, and quest rows are larger with the amounts below. Step 2 of the redesign stays on top of it. Nothing saved depends on the layout. The new layout with step 2 is commit 8b1d4ef.
+
+## Live since 2026-12-27: XP weighed again
+Asked for by the owner: does what a quest earns fit the time and the effort it takes?
+- **Hard exercise counts for more.** Its minutes, miles and kilometers count one and a half times. Half an hour of running earns 25 instead of 20, and half an hour of reading still 20. Walks and stretching count as they are.
+- **Names are read better.** "Lift weights", "Work out, no phone" and "Study without my phone" were taken for quick quests.
+- **22 quest ideas have another size.** What can be done again was sized on the scale for things done once, so a concert or a hike paid too little. Visiting a museum paid as much as days of work. A film pays less than an hour of real practice.
+- Left as it was: 10, 20 and 30 for a day, 30, 60 and 100 for things done once, and 10 for a habit of one minute. Small habits are how people begin.
+- Quests people already have keep their value until they are edited.
+
+## Live since 2026-12-27: pixel frames, colors of the place, one page for a day (step 2 of the redesign)
+- **Frames:** every box and button has a line two pixels wide with its corners cut out. The box at the top of a screen and the pop-ups have a gold frame with a gem in the corners.
+- **Colors:** boxes, lines and background follow the place the camp is in, nine sets. On the road the app keeps its brown. Gold still means that something waits.
+- **One page for a day,** from the book, the calendar and the tent: medal, the last seven days, journal, the five conditions used most with More for the rest, quests done, all pages, rest day and time away. It replaces the journal page and the calendar's page of a day.
+- Safari's own engine can be run here for a look (package `webkit2gtk-driver`). It showed the gold frame missing on the Quests page, which Chrome never did.
 
 ## Live since 2026-12-27: the camp sits right on an iPhone
 On the owner's iPhone the Camp page sat too high, with an empty strip at the bottom. An app opened from the Home Screen starts one status bar (59 points) too short, and by reports online only fills the screen once the page is at least that tall. Every other page is longer than the screen, the Camp page wasn't. Now every page is (`min-height` on `html` in 05), and the camp paints itself again whenever its room changes. This can't be tried away from an iPhone: ask the owner whether it worked.
@@ -343,7 +360,10 @@ Asked for by the owner, down to the buttons at the bottom and whether to use men
 - **The owner likes all of these ideas** and is fine with A, but the camp was far too zoomed in: zoom out, and use the room to space out what can be tapped. Second drawing: the camp keeps about the size it has today, and the ground runs down the whole screen instead. Everything is in sight without swiping, each place has its name under it, and a path joins them. Tried with the real painter in the Wildwood, Long Shore, Frostgate and Restless City, by day, dusk and night.
   - Its numbers: 5/3 points for each art pixel (sharp on an iPhone), 46 rows of sky above, the horizon stays at 94. Places (share of the width, row they stand on, for a screen 852 high): tower .13/152, board .85/146, tree .5/190, forge .2/238, tent .8/236, pet .26/316, fire .5/300, you .74/316, garden .05/378, egg .5/372, chest .88/372, the wagon for the map .72/412. The rows have to follow the height of the screen, because shorter iPhones and the strip at the bottom leave less.
 - **Order proposed:** first the new layout with one-line quests and the fold for done ones; then one page for a day, pixel frames and the colors of the place; then habits that graduate; then the morning choice and supplies into embers; the book look last.
-- **Step 2, drawn on 2026-12-27, the owner said to build it:** pixel frames (gold with a gem in the corners at the top of a screen, one plain frame for the rest), colors for boxes, lines and background from the place the camp is in (nine sets, gold still means that something waits), and one page for a day: medal, the last seven days, journal, five conditions with More, quests done, rest day, time away. It replaces the journal page and the page of a day from the calendar.
+- **Step 2, built on 2026-12-27 (above), as drawn:** pixel frames (gold with a gem in the corners at the top of a screen, one plain frame for the rest), colors for boxes, lines and background from the place the camp is in (nine sets, gold still means that something waits), and one page for a day: medal, the last seven days, journal, five conditions with More, quests done, rest day, time away. It replaces the journal page and the page of a day from the calendar.
+- **Going back to the old layout doesn't end the redesign** (owner, 2026-12-27): expeditions paid with embers and other rule changes are still wanted.
+  - **Expeditions, proposed:** no more supplies. Medal days and weekly quests give embers instead, a trip costs embers and brings decorations and eggs. Whoever sends companions out as often as now should come out about even. Supplies that are left become embers.
+  - **Eggs, asked for by the owner:** all take five days now and hold the same group of companions. Proposed: spotted (3 days, most of them), veined (6 days, bigger companions), golden (10 days, very rare, legendary ones). The first egg is spotted. An egg already by the fire never takes longer than it does now.
 - **B:** one screen without tabs, the list is pulled up or down over the camp. **C:** the list as a page of a book, with A or B.
 - **Rules of the game:** habits that graduate (kept for months, a quest leaves the list), one card out of three each morning in place of the oath, supplies folded into embers.
 - **Small and medium:** done quests go into a fold, amounts on one line, one page for a day (medal, journal, conditions), pixel frames instead of smooth gold ones, colors of the place the camp is at.

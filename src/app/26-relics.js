@@ -21,7 +21,7 @@ const gearSpent = () => forged().reduce((a,m)=>a+m.c, 0);
 const relics = id => Math.max(0, famWins(id) - forged().reduce((a,m)=>a+(m.id===id ? m.r : 0), 0));
 const canForge = id => { const l = gearLv(id); return l<3 && campLv('forge')>0 && relics(id)>=RELIC.need[l] && embers()>=RELIC.cost[l]; };
 function forgeGear(id){
-  if(!canForge(id)) return; const g = gearById(id), l = gearLv(id)+1; closeSheet(); view = 'camp'; skillView = null; window.scrollTo(0,0);
+  if(!canForge(id)) return; const g = gearById(id), l = gearLv(id)+1; closeSheet(); view = 'today'; skillView = null; window.scrollTo(0,0);
   showCelebration({ kind:'gold', kicker:RELIC.rank[l-1], art:`${gearShow(id, l, 192)}`, what:g.name, more:[g.eff(l), ...(forged().length ? [] : ['You wear it from now on.'])] });
   mutate(()=>{ state.gear.made.push({ id, l, k:todayKey(), c:RELIC.cost[l-1], r:RELIC.need[l-1] }); });
 }
@@ -55,7 +55,7 @@ function relicSheet(){
   const first = readyToForge(), open = gearOpen || (first ? first.id : '');
   openSheet(`<div class="label" style="color:var(--gold)">At the forge</div><h2>Relic gear</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
-    ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="go-camp" data-id="forge">Go to your camp</button></div>`}
+    ${forge ? '' : `<div class="field"><p style="margin:0">You need a <b>Forge</b> at your camp before you can craft.</p><button class="btn gold block" data-act="camp">Go to your camp</button></div>`}
     <div class="gearlist">${GEAR.map(g=>{ const l = gearLv(g.id), have = relics(g.id), need = RELIC.need[l], cost = RELIC.cost[l], ok = canForge(g.id);
       return `<details class="unfold gearrow ${ok?'ready':''}" data-gear="${g.id}" ${g.id===open?'open':''}><summary>${gearArt(g.id, 64, l)}<b>${g.name}<i class="lvpips" role="img" aria-label="Level ${l} of 3">${RELIC.need.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</i></b><span class="${ok || !need ? 'on' : ''}">${ok ? l ? 'Can improve' : 'Can be forged' : !need ? 'Masterwork' : have<need ? `${have} of ${need} ${g.ore.toLowerCase()}` : forge ? 'Needs embers' : 'Needs a forge'}</span>${svg('right')}</summary><div class="unfolded subform">${gearShow(g.id, l)}
         <div class="gearsay">${l ? `<p>${g.eff(l)}</p>` : ''}${need ? `<p><b>${l?'Next':'Gives'}:</b> ${g.eff(l+1)}</p>` : ''}</div>

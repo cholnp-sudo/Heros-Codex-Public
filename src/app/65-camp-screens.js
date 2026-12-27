@@ -1,26 +1,3 @@
-function daySheet(k){
-  const d = R.days[k] || {earned:0, possible:0, xp:0, ratio:0, medal:'', items:{}};
-  const done = state.tasks.filter(t=>((d.items[t.id]||{}).val||0) > 0);
-  const kind = t => isSide(t) ? 'Side' : isWeekly(t) ? 'Weekly' : 'Daily';
-  const conds = (state.conditions[k]||[]).map(id=>state.conditionDefs.find(c=>c.id===id)).filter(Boolean);
-  const achs = R.defs.filter(x=>R.ach[x.id]===k), pets = petDefs().filter(x=>R.pets[x.id]===k && !x.starter);
-  openSheet(`<div class="label" style="color:var(--gold)">${k===R.today ? 'Today' : 'Looking back'}</div><h2>${esc(niceDate(k))}</h2>
-    <div class="stats">
-      <div class="stat"><b class="num">${d.medal ? d.medal[0].toUpperCase()+d.medal.slice(1) : '\u2013'}</b><span>Day medal</span></div>
-      <div class="stat"><b class="num">${d.possible ? Math.round(d.ratio*100)+'%' : '\u2013'}</b><span>Of the day’s goal</span></div>
-      <div class="stat"><b class="num">${fmt(d.xp)}</b><span>XP earned</span></div>
-      <div class="stat"><b class="num">${done.length}</b><span>Quests done</span></div>
-    </div>
-    ${done.length ? `<div class="list">${done.map(t=>{ const it = d.items[t.id]; return `<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${kind(t)} \u00b7 ${esc(skillById(t.skill).name)}${t.type==='tiers' ? ' \u00b7 '+esc(tierLabel(t, it.val)) : ''}</span></span><b class="num" style="color:var(--gold)">+${fmt(it.xp)}</b></div>`; }).join('')}</div>` : `<p class="hint" style="margin:0">${awayAt(k) ? 'Time away.' : d.rest ? 'A rest day. No daily quests were due.' : 'No quests were completed this day.'}</p>`}
-    ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks.</span></div>` : ''}
-    ${conds.length ? `<div class="field"><label>Conditions</label><div class="condchips">${conds.map(c=>`<span class="cond ${c.kind}">${svg(c.icon)}${esc(c.name)}</span>`).join('')}</div></div>` : ''}
-    ${achs.length ? `<div class="field"><label>Achievements earned</label><div class="condchips">${achs.map(a=>`<span class="cond good">${svg(a.icon)}${esc(a.name)}</span>`).join('')}</div></div>` : ''}
-    ${pets.length ? `<div class="field"><label>Companions found</label><div class="condchips">${pets.map(x=>`<span class="cond good">${svg('paw')}${esc(petTitle(x))}</span>`).join('')}</div></div>` : ''}
-    ${(state.journal||{})[k] ? `<div class="field"><label>Journal</label><p class="jentry">${esc(state.journal[k])}</p></div>` : ''}
-    ${(state.petPets||{})[k] ? `<p class="hint" style="margin:0">You petted your companion (+1 XP).</p>` : ''}
-    <button class="btn primary block" data-act="goday" data-id="${k}">Open this day on the Quests tab</button>
-    <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
-}
 function loyaltyHTML(p){
   const pts = R.loyalty[p.id] || 0; let name = 'New companion', from = 0, next = LOYALTY[0];
   for(let i=0;i<LOYALTY.length;i++) if(pts >= LOYALTY[i][0]){ name = LOYALTY[i][1]; from = LOYALTY[i][0]; next = LOYALTY[i+1] || null; }
@@ -29,8 +6,8 @@ function loyaltyHTML(p){
     <span class="hint">${pts} point${pts===1?'':'s'} \u00b7 ${next ? `${next[0]-pts} more to ${next[1]}` : 'As close as companions get'}</span></div>`;
 }
 let campTab = 'build';   // the half you looked at last
-function campSheet(go, half){
-  const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length, news = campSigns().length; campTab = half || (go ? 'build' : campTab);
+function campSheet(go){
+  const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length, news = campSigns().length || trailNews(); if(go) campTab = 'build';
   openSheet(`<h2>Your camp</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn primary" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
     ${stepsHTML('camp')}
@@ -108,11 +85,11 @@ function petSheet(id){
     ${got ? `<button type="button" class="petbig petpet ${p.form}" id="f-petpet" aria-label="${esc(petTitle(p))}" style="align-self:center">${petArt(p, 200)}</button>` : `<div class="petbig ${p.form}" style="align-self:center">${petArt(p, 200, true)}</div>`}
     ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>${figureButton(p)}` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
     ${got ? loyaltyHTML(p) + allyHTML(p) + shineHTML(p) : ''}
-    ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home in the camp.'}</p>` : ''}
+    ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home from the Quests page.'}</p>` : ''}
     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches dots">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}" aria-label="${label}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span></button>`).join('')}</div></div>` : ''}
     ${got ? `<div class="field" id="f-namebox" hidden><label for="f-petname">Name your ${esc(p.name)}</label><input id="f-petname" maxlength="20" value="${esc(petNick(p))}" placeholder="e.g. Whiskers" autocomplete="off"></div>
       <div class="btnrow tight"><button class="btn gold" id="f-name">${petNick(p) ? 'Rename' : 'Name'}</button>${petNick(p) ? `<button class="btn" id="f-unname" hidden>Remove name</button>` : ''}${!tripFor(p.id) ? `<button class="btn ${isComp?'':'primary'}" id="f-comp">${isComp ? 'Stop traveling' : 'Travel together'}</button>` : ''}</div>` : ''}
-    ${got ? how('Your traveling companion rests by the campfire and leads your party against the boss.', `It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together, and 1 each time you do a weekly quest, up to its goal and up to ${WEEKLY.most} a day in all. More loyalty makes its boss skill stronger.`, { guide:'loyalty' }) : ''}
+    ${got ? how('Your traveling companion rests by the campfire on your Quests page and leads your party against the boss.', `It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together, and 1 each time you do a weekly quest, up to its goal and up to ${WEEKLY.most} a day in all. More loyalty makes its boss skill stronger.`, { guide:'loyalty' }) : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelectorAll('[data-color]').forEach(btn=>btn.onclick = ()=>{ const v = btn.dataset.color; if(v) state.profile.starterColor = v; else delete state.profile.starterColor; save(); R = compute(); render(); petSheet(p.id); });

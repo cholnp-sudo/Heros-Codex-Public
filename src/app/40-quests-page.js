@@ -1,7 +1,7 @@
 /* ============ UI state ============ */
 let R = null;   // everything worked out from the save: see compute()
 let view = 'today', viewDate = todayKey(), skillView = null;
-try{ const v = sessionStorage.getItem('hcp-view'); if(v && ['today','camp','boss','trophies','friends','hero','settings'].includes(v)) view = v; }catch(e){}
+try{ const v = sessionStorage.getItem('hcp-view'); if(v && ['today','skills','boss','trophies','friends','hero','settings'].includes(v)) view = v; }catch(e){}
 const barMem = {};
 
 function bar(id, pct, cls){
@@ -33,34 +33,33 @@ function topbarHTML(camp){
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
-  return `<div class="campwrap">${sceneHTML()}${bossTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button></div>${R.camp.lit || guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button>${opensOn(0) || decoOwned().length ? `<button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button>` : ''}</div>${R.camp.lit || guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 // Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
 function emberTagHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }) || canBuildTown(state.trail.at), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
-  return `<button class="embertag" data-act="camp" aria-label="Embers and buildings: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="tag2"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b>${can?'<em>Build</em>':''}</span></button>`;
+  return `<button class="embertag" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="tag2"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b>${can?'<em>Build</em>':''}</span></button>`;
 }
 // Streak shields, next to your title.
 function shieldsHTML(){ const n = R.shield.n; return `<span class="badges"><button data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}">${svg('shield')}<b>${n}</b></button></span>`; }
 const rateText = () => fmtQ(R.camp.rate);
-function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); if(el.dataset.name){ el.textContent = n<1 ? el.dataset.name : `Gather ${fmt(n)}`; el.parentNode.classList.toggle('new', n>=1); } else { el.hidden = n<1; el.textContent = '+' + fmt(n); } }
+function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
 function gather(){
-  const n = campSync(); if(n<1) return openCamp('fire');
+  const n = campSync(); if(n<1) return campSheet();
   const from = Camp.firePoint(), ico = $('#emberico'), r = ico && ico.getBoundingClientRect(), c = state.camp; c.got += n; c.pile -= n; c.hours = 0; save(); dataDirty = false;
   if(from){ Fx.burst(from.x, from.y, ['#f7a531','#ffe9a0','#ec6a22'], 14, 160); if(r) Fx.flyTo(from.x, from.y, { x:r.left+r.width/2, y:r.top+r.height/2 }, ['#f7a531','#ffe9a0'], Math.min(16, 5+Math.floor(n/12))); }
-  if(from && !r){ const el = document.createElement('div'); el.className = 'floatxp num'; el.setAttribute('role','status'); el.innerHTML = `<i class="ember"></i> +${fmt(n)}`; el.style.left = from.x+'px'; el.style.top = from.y-24+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(), 1200); }   // on the Quests page your embers aren't in sight
-  sfx('check'); setTimeout(()=>{ if(onScene()) render(); }, STILL.matches ? 0 : 520);
+  sfx('check'); setTimeout(()=>{ if(view==='today') render(); }, STILL.matches ? 0 : 520);
 }
 function buildCamp(id){
   const b = CAMP.find(x=>x.id===id), l = campLv(id)+1, c = b.cost[l-1]; if(!c || c > embers()) return; newDay();   // the screen may have been open past midnight
-  const had = townsOpen(); closeSheet(); view = 'camp'; atPlace = id; skillView = null; mutate(()=>{ state.camp.built.push({ id, l, k:todayKey(), c }); }); window.scrollTo(0,0);
+  const had = townsOpen(); closeSheet(); view = 'today'; skillView = null; mutate(()=>{ state.camp.built.push({ id, l, k:todayKey(), c }); }); window.scrollTo(0,0);
   const p = Camp.pointOf(id); if(p) Fx.burst(p.x, p.y, ['#d9ad55','#ffe9a0','#b98a5a','#ffffff'], 40, 300); Camp.cheer(); sfx('level');
   toast(l===1 ? `${b.name} built` : `${b.name} upgraded`, b.eff(l), b.icon); if(!had && townsOpen()) toast('Room for a town', 'Every building stands. Someone would like to live here.', 'home');
 }
 function sceneHTML(){
   const def = currentCompanion(), slot = '<span class="campslot" id="campslot"></span>';
-  return `<button class="camp-scene" data-act="tab" data-id="camp" aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}</button>`;
+  return `<button class="camp-scene" data-act="scene" ${def ? `data-id="${def.id}"` : ''} aria-label="Your camp${def ? `, with ${esc(petTitle(def))} resting by the campfire` : ''}">${slot}</button>`;
 }
 
 /* ============ Views ============ */
@@ -84,8 +83,7 @@ function viewToday(){
   const wk = weekStart(k), weekCount = id => { let n=0; for(let i=0;i<7;i++){ const kk = addDays(wk,i); if(kk<=R.today && (state.log[kk]||{})[id]) n++; } return n; };
   const slots = {}; tasks.forEach(t=>{ const g = t.oneOf || t.id; slots[g] = slots[g] || !!e0[t.id]; });   // quests that share a slot (exercise) count once
   const slotN = Object.keys(slots).length, doneN = Object.values(slots).filter(Boolean).length;
-  const away = isToday ? foldedNow(tasks) : new Set(), one = t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]}), folded = inOrder(tasks).filter(t=>away.has(t.id));
-  const rows = dailyHTML(tasks, k, one, away) + (folded.length ? `<details class="abgroup donefold" data-g="done" ${openGroups.has('done')?'open':''}><summary><span class="abname">Done today</span><span class="abcount">${folded.length} quest${folded.length>1?'s':''}</span>${svg('chevron','chev')}</summary><div class="quests">${folded.map(one).join('')}</div></details>` : '');
+  const rows = dailyHTML(tasks, k, t=>questRow(t, k, d, {dim: t.oneOf && groupDone[t.oneOf] && !e0[t.id]}));
   return `
   ${DEMO ? `<div class="banner"><span>You’re viewing <b>sample progress</b>.</span><button class="linkbtn" data-act="reset-ask">Start fresh</button></div>` : ''}
   <section class="frame gold hero camp ${d.medal ? 'm-'+d.medal : ''}"><div class="in">
@@ -115,9 +113,6 @@ function viewToday(){
     <div class="list">${sidesDone.map(t=>`<div><span>${esc(t.name)}<br><span class="muted" style="font-size:13px">${esc(skillById(t.skill).name)} \u00b7 ${esc(niceDate(R.sideDone[t.id]))}</span></span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="color:var(--gold)">+${fmt(t.xp)}</b><button class="linkbtn" data-act="side-undo" data-id="${t.id}">Undo</button></span></div>`).join('')}</div></details>` : ''}</div>`;
 }
 // Weekly quests, ready to tick. One that has reached its number for the week folds away, but never on the day you tick it.
-// Finished daily quests wait in a fold under the others. A tick never moves a quest while you look: one goes there when the page is opened anew (render) or you come back to the app.
-let foldSet = null, foldDay = '';
-function foldedNow(tasks){ const e = state.log[R.today]||{}; if(!foldSet || foldDay!==R.today){ foldDay = R.today; foldSet = new Set(tasks.filter(t=>e[t.id]).map(t=>t.id)); } return new Set([...foldSet].filter(id=>e[id])); }
 function weeklyHTML(list, count, k, d){
   const e = state.log[k] || {}, L = ABILITIES.flatMap(([ab])=>list.filter(t=>abilityOf(t.skill)===ab)), rested = t => !e[t.id] && count(t.id)>=perWeek(t), met = L.filter(rested), open = L.filter(t=>!rested(t)), rows = X => `<div class="quests">${X.map(t=>questRow(t, k, d, {week:count(t.id)})).join('')}</div>`;
   return (open.length ? rows(open) : '') + (met.length ? `<details class="abgroup" data-g="weekly-met" ${openGroups.has('weekly-met')?'open':''}><summary><span class="abname">Done for ${weekStart(k)===weekStart(R.today) ? 'this' : 'that'} week</span><span class="abcount">${met.length} quest${met.length>1?'s':''}</span>${svg('chevron','chev')}</summary>${rows(met)}</details>` : ''); }
@@ -132,8 +127,6 @@ function sidesHTML(list, k, d){
 // The left part of a row opens the page of its quest (.qopen lies over it). Right after a celebration or a sitting it doesn't: that tap was meant for what just went away.
 let rowsFrom = 0;
 const rowsRest = () => { rowsFrom = performance.now()+600; };
-// Up to three short amounts stand in the row itself, as plain numbers. Longer ones (names of your own, large numbers) get a line below, as big bubbles.
-const shortAmt = x => x.name || fmtQ(x.amt), fitsRow = t => t.tiers.length<4 && t.tiers.reduce((n,x)=>n+Math.max(2, shortAmt(x).length), 0)<=9;
 function questRow(t, k, d, opt){
   opt = opt || {};
   const it = d.items[t.id] || {val:0, xp:0, streak:0, mult:1};
@@ -146,10 +139,10 @@ function questRow(t, k, d, opt){
   const streakHTML = run>=0 ? (run ? `<span class="streak ${run>=7?'hot':''}">${svg('flame')}<span class="num">${run}-week</span></span>` : '') : streakN>0 ? `<span class="streak ${streakN>=7?'hot':''}">${svg('flame')}<span class="num">${daysAt(t,k) ? streakN+' in a row' : streakN+'-day'}</span></span>` : '';
   const bonusHTML = bonusPct && (done || isToday) ? `<span class="bonus">+${bonusPct}%</span>` : '';
   const shownXP = done ? it.xp : Math.round((t.type==='once'?t.xp:t.xp)*mult);
-  let ctrl; const sit = sitButton(t, k), short = t.type==='tiers' && fitsRow(t);
+  let ctrl; const sit = sitButton(t, k);
   if(t.type==='tiers'){
     const sel = tierFor(t, it.val);
-    ctrl = short ? `<div class="ctrlcol amts${sit ? ' withsit' : ''}">${sit}<div class="bubbles">${t.tiers.map(tr=>{ const on = sel && sel.amt===tr.amt, under = sel && tr.amt<sel.amt, name = tierLabel(t,tr.amt); return `<button class="bubble ${on?'on':''} ${under?'under':''}" data-act="tier" data-id="${t.id}" data-amt="${tr.amt}" aria-pressed="${!!on}" aria-label="${esc(name)}, ${fmt(Math.round(tr.xp*mult))} XP"><span>${esc(shortAmt(tr))}</span></button>`; }).join('')}</div></div>` : sit + `<div class="bubbles" style="grid-template-columns:repeat(${t.tiers.length},minmax(0,1fr))">${t.tiers.map(tr=>{
+    ctrl = sit + `<div class="bubbles" style="grid-template-columns:repeat(${t.tiers.length},minmax(0,1fr))">${t.tiers.map(tr=>{
       const on = sel && sel.amt===tr.amt, under = sel && tr.amt < sel.amt;
       return `<button class="bubble ${on?'on':''} ${under?'under':''}" data-act="tier" data-id="${t.id}" data-amt="${tr.amt}" aria-pressed="${!!on}"><span>${esc(tierLabel(t,tr.amt))}</span><small class="num">${fmt(Math.round(tr.xp*mult))} XP</small></button>`;
     }).join('')}</div>`;
@@ -162,7 +155,7 @@ function questRow(t, k, d, opt){
       <button data-act="step" data-id="${t.id}" data-n="1" aria-label="More time">+</button></div>${sit}</div>`;
   }
   const meta = t.type==='tiers'
-    ? `<span class="xpchip num">${done ? fmt(it.xp) : short && t.tiers.length>1 ? `${fmt(Math.round(Math.min(...t.tiers.map(x=>x.xp))*mult))} to ${fmt(Math.round(possibleXP(t)*mult))}` : 'up to '+fmt(Math.round(possibleXP(t)*mult))}<small> XP</small></span>`
+    ? `<span class="xpchip num">${done ? fmt(it.xp) : 'up to '+fmt(Math.round(possibleXP(t)*mult))}<small> XP</small></span>`
     : t.type==='once'
     ? `<span class="xpchip num">${fmt(shownXP)}<small> XP</small></span>`
     : `<span class="xpchip num">${done ? fmt(it.xp) : fmt(Math.round(t.xp*mult))}<small> XP${done?'':' / '+t.unit+'m'}</small></span>`;
@@ -172,11 +165,11 @@ function questRow(t, k, d, opt){
     const amt = t.type==='once' ? loggedAmt(k, t.id) : (t.type==='tiers' && it.val >= topTier(t) ? it.val : 0);
     if(t.type==='once' || amt) logTag = `<button class="tag logtag" data-act="log-amt" data-id="${t.id}">${amt ? 'Logged '+qtyText(unitOf(t), amt) : 'Log '+(unitOf(t)==='min'?'minutes':esc(unitOf(t)))}</button>`;
   }
-  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers' && !short ? 'tiered' : ''} ${sit?'withsit':''}">
+  return `<article class="frame quest ${done?'done is-done':''} ${opt.dim?'dim':''} ${justDone===t.id?'pop':''}" style="${abVar(abilityOf(t.skill))}"><div class="in ${t.type==='tiers'?'tiered':''} ${sit?'withsit':''}">
     <button type="button" class="qopen" data-act="quest-page" data-id="${esc(t.id)}" aria-label="${esc(t.name)}: its page"></button>
     <div class="sigil">${svg(s.icon)}</div>
     <div class="qmain"><div class="qname">${esc(t.name)}</div>
-      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${short && !t.tiers.some(x=>x.name) ? unitOf(t)==='min' ? 'minutes' : esc(unitOf(t)) : esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${keptTag(t,k)}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side || !(streakHTML+bonusHTML) ? '' : `<span class="runs">${streakHTML+bonusHTML}</span>`}</div></div>
+      <div class="qmeta">${meta}${state.vows.days[k]===t.id ? '<span class="tag vowtag">Oath</span>' : ''}${isToday && state.tales.now.quest===t.id ? '<span class="tag taletag">Story</span>' : ''}<span>${esc(s.name)}</span>${goal}${t.oneOf && !opt.dim && (GROUP_NAME[t.oneOf]||t.oneOf)!==s.name ? `<span class="tag">${esc(GROUP_NAME[t.oneOf]||t.oneOf)}</span>` : ''}${opt.dim ? `<span class="tag">Bonus only</span>` : isToday && (d.fresh||[]).includes(t.id) ? '<span class="tag">Bonus today</span>' : ''}${keptTag(t,k)}${t.waits ? '<span class="tag">Changes tomorrow</span>' : ''}${opt.off ? `<span class="tag">Due ${nextDue(t,k)}</span>` : !noMedal(t) && daysAt(t,k) ? `<span class="tag">${daysLabel(daysAt(t,k))}</span>` : ''}${isWeekly(t) ? weekGems(opt.week||0, perWeek(t)) : ''}${opt.side && t.repeat ? `<span class="tag">Repeatable${sideTimes(t.id) ? ' \u00b7 done '+sideTimes(t.id)+'\u00d7' : ''}</span>` : ''}${logTag}${opt.side || !(streakHTML+bonusHTML) ? '' : `<span class="runs">${streakHTML+bonusHTML}</span>`}</div></div>
     ${ctrl}</div></article>`;
 }
 

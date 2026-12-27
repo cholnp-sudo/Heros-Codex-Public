@@ -2,9 +2,9 @@
 let dimTimer = 0;   // Skills tab: a tapped ability lights up its own skills for a moment
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
-  const a = b.dataset.act, id = b.matches('.corner') && b.dataset.id===view ? 'hero' : b.dataset.id;   // Friends or Settings, tapped again: back to the Hero page
+  const a = b.dataset.act, id = b.matches('.corner') && b.dataset.id===view ? 'today' : b.dataset.id;   // Friends or Settings, tapped again: back to the Quests page
   if(opened && !$('#sheet') && (adoptOtherWindow() || newDay())) return toast('Page refreshed', 'Tap again to continue.', 'sun');   // the page was out of date, so this tap could have gone to the wrong day
-  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='camp') return openCamp(); if(id==='friends'){ soc().unread = false; storeQuietly(); hideCards(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today'){ viewDate = R.today; freeDay(); } try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
+  if(a==='tab'){ if(id==='trophies') return openTent(); if(id==='friends'){ soc().unread = false; storeQuietly(); hideCards(); refreshFriends(true); pullThumbs(); } view = id; skillView = null; if(id==='today'){ viewDate = R.today; freeDay(); } try{ sessionStorage.setItem('hcp-view', id); }catch(_){} render(); window.scrollTo(0,0); }
   else if(a==='toggle'){ const t = state.tasks.find(x=>x.id===id), cur = ((state.log[viewDate]||{})[id])||0, k = viewDate, pt = winPoint(b, e);
     if(!cur) justDone = id;
     mutate(()=>{ setVal(id, cur?0:1); if(cur) setAmount(k, id, 0); }, pt);
@@ -18,7 +18,7 @@ document.addEventListener('click', e=>{
   else if(a==='sound'){ state.settings = Object.assign({}, state.settings, { sound: !soundOn() }); save(); render(); sfx('medal'); }
   else if(a==='hearth'){ state.settings = Object.assign({}, state.settings, { hearth: !hearthOn() }); save(); render(); sfx('tap'); }
   else if(a==='log-amt'){ logSheet(id, viewDate); }
-  else if(a==='journal') journalSheet(realDay(id) ? id : viewDate);
+  else if(a==='journal' || a==='calday'){ condsShown.k = ''; journalSheet(realDay(id) ? id : viewDate); }
   else if(a==='away') awaySheet();
   else if(a==='away-back') awayBack();
   else if(a==='arrange') arrangeSheet();
@@ -27,8 +27,7 @@ document.addEventListener('click', e=>{
   else if(a==='backup-off'){ state.backup.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='guide-off') hideSteps(id, b);
   else if(a==='gather') gather();
-  else if(a==='camp') campSheet('', 'build'); else if(a==='places') campSheet('', 'places'); else if(a==='go-camp') openCamp(id||'');
-  else if(a==='place') goPlace(id); else if(a==='place-off') showPlace(''); else if(a==='sitby') sitSheet();
+  else if(a==='camp') campSheet();
   else if(a==='sit') sitSheet(id);
   else if(a==='boss') openBoss();
   else if(a==='board'){ if(view!=='boss') openBoss(); boardSheet(); }
@@ -77,15 +76,14 @@ document.addEventListener('click', e=>{
   else if(a==='badge'){ const cur = (state.profile.showcase||[]).filter(x=>R.ach[x]); const i = cur.indexOf(id);
     if(i>=0) cur.splice(i,1); else if(cur.length>=3){ toast('Badges','You can show up to 3. Tap one to remove it first.','star'); return; } else cur.push(id);
     state.profile.showcase = cur; save(); render(); }
-  else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet.', 'skills'); }
+  else if(a==='ability'){ e.preventDefault(); const L = [...document.querySelectorAll('.skillcard')], mine = L.filter(x=>x.dataset.ab===id); if(mine.length){ L.forEach(x=>x.classList.toggle('dim', !mine.includes(x))); clearTimeout(dimTimer); dimTimer = setTimeout(()=>L.forEach(x=>x.classList.remove('dim')), 1600); mine[0].scrollIntoView({behavior:'smooth', block:'center'}); } else toast(ABILITY_NAME[id], 'No skills here yet. Add one from the Hero tab.', 'skills'); }
   else if(a==='step'){ const t = cfgAt(state.tasks.find(x=>x.id===id), viewDate); const cur = ((state.log[viewDate]||{})[id])||0, up = +b.dataset.n > 0, pt = winPoint(b, e); mutate(()=>setVal(id, Math.max(0, t.unit*(up ? Math.floor(cur/t.unit)+1 : Math.ceil(cur/t.unit)-1))), pt); if(up) questWin(pt, id); }
   else if(a==='day') goDay(+b.dataset.n);
   else if(a==='today'){ viewDate = R.today; render(); window.scrollTo(0,0); }
-  else if(a==='calday') daySheet(id);
   else if(a==='calpage'){ calPage = Math.max(0, calPage + (+b.dataset.n)); render(); }
   else if(a==='goday'){ closeSheet(); viewDate = id; view = 'today'; skillView = null; render(); window.scrollTo(0,0); }
-  else if(a==='skill'){ view = 'hero'; skillView = id; render(); window.scrollTo(0,0); }
-  else if(a==='skills-back'){ skillView = null; render(); const el = $('#skills'); if(el) el.scrollIntoView({ block:'start' }); }
+  else if(a==='skill'){ skillView = id; render(); window.scrollTo(0,0); }
+  else if(a==='skills-back'){ skillView = null; render(); }
   else if(a==='title'){ state.profile.title = id; save(); render(); freshHeroSheet(); }
   else if(a==='edit-hero') heroSheet();
   else if(a==='your-look') lookSheet(); else if(a==='your-look-off'){ state.hero.off = R.today; storeQuietly(); render(); }
@@ -117,9 +115,9 @@ function launched(){ const e = $('#boot'); if(!e) return; requestAnimationFrame(
 const typing = () => !!$('#sheet') || sitting() || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
 function startApp(){
   opened = true;
-  setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay()) || campMoves()) return; if(onScene()){ showPile(); showTrip(); renderTabs(); } }, 10000);
+  setInterval(()=>{ if(document.visibilityState!=='visible' || (!typing() && newDay()) || campMoves()) return; if(view==='today'){ showPile(); showTrip(); } }, 10000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible'){ leftAt = Date.now(); return; } if(cameBack()) return;
-    if(!adoptOtherWindow() && !sitting() && !newDay() && !campMoves() && onScene()){ if(view==='today' && foldSet && !$('#sheet') && !celebOpen){ foldSet = null; render(); } showPile(); showTrip(); }
+    if(!adoptOtherWindow() && !sitting() && !newDay() && !campMoves() && view==='today'){ showPile(); showTrip(); }
     backFromSync();
     checkForUpdate(false); hideCards(); refreshFriends(false); pullThumbs(); schedulePublish(); });
   window.addEventListener('online', ()=>hideCards());
