@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nBXy1kHG3/9gBgJhrEHxxbMpsUjnnh1hVK4oCLcxZNE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wN3OTXkqF0EQTMV5XgoDMWSrlbTPeDHZo/hNvpWIfTQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1149,7 +1149,7 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .namerow{display:flex;align-items:center;gap:4px;min-width:0}.namerow h1{flex:0 1 auto;min-width:0}.namerow h1.two{white-space:normal;line-height:1.1;max-height:2.2em;overflow:hidden}
 .statusbar{display:flex;align-items:center;flex:none;margin:-10px 0 -8px auto}.statusbar button{display:flex;align-items:center;justify-content:center;min-width:36px;height:44px}.statusbar button:active{transform:translateY(2px)}
 .awaycard{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:1px solid #46569a;background:linear-gradient(90deg,#1a2350,#121736)}.awaycard>svg{flex:none}.awaycard .vm{flex:1;min-width:0;text-align:left;display:grid;gap:2px}.awaycard .vm b{font-size:16px}.awaycard .vm small{color:var(--muted);font-size:14px;overflow-wrap:anywhere;line-height:1.3}.awaycard .btn{flex:none;padding-inline:14px}
-.backupcard{border-color:var(--line-hi);background:var(--panel);padding-right:4px;gap:10px}.notex{flex:none;width:44px;height:44px;margin-left:-8px;font-size:22px;color:var(--muted)}
+.backupcard,.xpcard{border-color:var(--line-hi);background:var(--panel);padding-right:4px;gap:10px}.notex{flex:none;width:44px;height:44px;margin-left:-8px;font-size:22px;color:var(--muted)}
 .awaydates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.awaydates input{min-width:0;-webkit-appearance:none;appearance:none;color-scheme:dark}
 .bookhead{display:flex;align-items:center;gap:14px}.bookhead h2{margin:0}
 .page{display:flex;flex-direction:column;gap:8px;padding:14px 16px 10px;color:#3a2a1a;border:2px solid #6b4a2a;background:linear-gradient(90deg,rgba(90,60,30,.28),transparent 14px),repeating-linear-gradient(transparent 0 27px,rgba(120,90,50,.16) 27px 28px),#ecdfc0;box-shadow:inset -4px -4px 0 rgba(120,90,50,.18)}
@@ -1178,6 +1178,7 @@ button.linkbtn,button.back:not(.triptag){position:relative}button.linkbtn::after
 .awayrow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;text-align:left}.awayrow .pxi{width:16px;height:16px;color:var(--muted)}
 .cchips{display:flex;flex-wrap:wrap;gap:8px}.cchip{display:flex;align-items:center;gap:6px;min-height:40px;max-width:100%;padding:0 11px 0 8px;border:1px solid var(--line);background:var(--inset);color:var(--muted);font-size:15px;text-align:left;overflow-wrap:anywhere}.cchip .pxi{flex:none;width:16px;height:16px}
 .cchip.on{color:var(--fg);border-color:var(--gold);background:rgba(217,173,85,.12)}.cchip.on .pxi{color:var(--gold-hi)}.cchip.on.bad{border-color:#6f9a3a;background:rgba(80,120,40,.22)}.cchip.on.bad .pxi{color:#9fd36b}.cchip.add{padding:0 14px;color:var(--gold)}
+.xplist{display:grid}.xplist .checkrow{padding:8px 0;border-top:1px solid var(--line)}.xplist .checkrow:first-child{border-top:0}.xplist em{font-style:normal;font-weight:700;color:var(--gold)}
 /* A companion as a figure (48-figure-show.js): the whole screen, with light falling on the middle of a dark room */
 .film.figure{background:radial-gradient(ellipse 75% 52% at 46% 46%,#5a4335 0,#3a2a22 42%,#1d1310 78%,#150d0b 100%)}
 .figstage{position:absolute;inset:0;touch-action:none;cursor:grab}.figstage:active{cursor:grabbing}
@@ -1341,7 +1342,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-1708';
+const APP_VERSION = '2026.12.27-1712';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -8721,7 +8722,7 @@ function viewToday(){
   <div class="daylists">
   ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
   ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
-  ${isToday ? awayHTML() + lookCardHTML() + guideHTML() + roadHTML() + recapBannerHTML() + letterHTML() + backupNoteHTML() + (!opensOn(3) || firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
+  ${isToday ? awayHTML() + lookCardHTML() + guideHTML() + roadHTML() + recapBannerHTML() + letterHTML() + backupNoteHTML() + xpCardHTML() + (!opensOn(3) || firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? `${slotN ? ' \u00b7 ' : ''}<b>+${fmt(d.xp)} XP</b>` : ''}</span>${orderBtn(tasks.length+resting.length)}${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? rows : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}
@@ -9377,7 +9378,7 @@ function viewSettings(){
   return `${guideRowHTML()}${healthBanner()}<div class="rule">Sound</div>
   <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div>${switchBtn('sound', soundOn(), 'Sound effects')}</div>
     <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano that follow you around the app, with drums in a boss fight' : 'Turn on sound effects first'}</span></div>${switchBtn('hearth', hearthOn(), 'Campfire music', !soundOn())}</div></div>
-  <div class="rule">Backup</div>
+  ${xpRowHTML()}<div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <p id="backupline" style="margin:0;font-weight:700">${backupLine()}</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
@@ -10801,6 +10802,7 @@ const BOOK = [
       'All of them earn XP and embers. Weekly and side quests are not part of the day’s medal, but weekly goals can lift the medal of the week.'], see:['weeks','weekly-streaks'] },
     { id:'quest-size', name:'Size and XP', find:'worth points quick medium big value difficulty', say:()=>[
       'The app works out what a quest is worth from its name and how it counts. When it guesses wrong, choose another size.',
+      'When a new version weighs quests differently, yours keep their XP. A card on the Quests page and a row in Settings then show the new values, and you pick which quests take them. Earlier days keep what they earned.',
       gbTable(SIZES.map(([id,name])=>[name, SIZE_XP[id]+' XP', SIZE_HINT[id].replace(/\.$/,'')])),
       'A side quest you do only once is measured in larger steps.',
       gbTable(SIZES.map(([id,name])=>[name, SIDE_XP[id]+' XP', SIDE_HINT[id].replace(/\.$/,'')]))], see:['xp','quest-amounts'] },
@@ -14407,6 +14409,39 @@ function ideasSheet(kind){
     draw();
   });
 }
+/* ============ New XP for quests from before ============ */
+// A quest keeps the XP it was made with until someone edits it. When the app weighs quests differently, this finds the ones that would get another value today and changes those people pick.
+// Only from now on: changeQuest() (34) keeps every day that is over, and a quest that was done today changes tomorrow.
+// Ideas that got another size on 2026-12-27: their size before. The new one is in IDEAS (63).
+const WEIGHED = '2026-12-27', RESIZED = {   // the day of the last weighing: a card hidden before it comes back
+  daily:{ quick:['Go to bed on time'] },
+  weekly:{ quick:['Go over your money','Call family'], medium:['Sprint or hill session'], big:['Take an afternoon to rest','Watch a documentary or talk','Watch a film you chose on purpose','Watch a film in another language'] },
+  side:{ quick:['Get a haircut','Write a letter by hand'], medium:['Hike a trail you\u2019ve never walked','Repair or upcycle something','Go to a talk or lecture','Plan the next three months','Do something that scares you a little','Go to a concert','Go to a local festival','Visit a historic site','Make someone\u2019s birthday special'], big:['Visit a museum or gallery','See a live show','Explore a town you don\u2019t know'] },
+};
+function newSize(t){ const kind = isSide(t) ? 'side' : isWeekly(t) ? 'weekly' : 'daily', was = RESIZED[kind][t.size]; if(!was || !was.some(n=>sameName(n, t.name))) return t.size;
+  for(const S of Object.values(IDEAS)){ const i = (S[kind]||[]).find(x=>sameName(x[0], t.name)); if(i) return i[1] || t.size; } return t.size; }
+const xpText = x => x.type==='tiers' ? x.tiers.map(y=>y.xp).join(' \u00b7 ') : String(x.xp);
+// What a quest would get today, or null when that is what it has.
+function newXP(t){ if(t.retired || t.deleted || t.type!=='once' && !(t.type==='tiers' && t.tiers && t.tiers.length) || isSide(t) && !t.repeat && R.sideDone[t.id]) return null;
+  const size = newSize(t), now = { type:t.type, ...balanced({ ...t, size }) }, from = xpText({ type:t.type, xp:t.xp, tiers:t.type==='tiers' && [...t.tiers].sort((a,b)=>a.amt-b.amt) }), to = xpText(now);
+  return from===to ? null : { t, size, now, from, to }; }
+const newXPs = () => state.tasks.map(newXP).filter(Boolean);
+const questsN = n => `${n} quest${n===1 ? '' : 's'}`;
+function takeXP(ids){ const L = newXPs().filter(x=>ids.includes(x.t.id)); if(L.length) mutate(()=>{ for(const x of L) changeQuest(x.t, t=>{ if(x.size) t.size = x.size; if(t.type==='tiers') t.tiers = x.now.tiers; else t.xp = x.now.xp; }); state.balance.off = todayKey(); }); return L.length; }
+// The card on the Quests page, until it is hidden or the XP is taken over. The row in Settings stays while a quest has an older value.
+function xpCardHTML(){ const n = state.balance.off>=WEIGHED || backupDue() || awayAt(R.today) ? 0 : newXPs().length; return n ? `<div class="awaycard xpcard">${svg('star')}<span class="vm"><b>New XP for ${questsN(n)}</b><small>Time and effort were weighed again.</small></span><button type="button" class="btn gold" data-act="xp-new">Look</button><button type="button" class="notex" data-act="xp-off" aria-label="Hide">\u00d7</button></div>` : ''; }
+function xpRowHTML(){ const n = newXPs().length; return n ? `<div class="rule">XP</div><div class="mlist"><div class="mrow"><div class="sigil">${svg('star')}</div><div class="mm"><b>New XP for ${questsN(n)}</b><span>Made before the app weighed quests again</span></div><button type="button" class="btn" data-act="xp-new">Look</button></div></div>` : ''; }
+function xpSheet(){ const L = newXPs(); if(!L.length) return;
+  openSheet(`<h2>New XP for your quests</h2>
+    <p style="margin:0">From now on these quests earn what new ones do. What you have earned stays.</p>
+    <div class="xplist">${L.map((x,i)=>switchRow('f-xpn'+i, true, esc(x.t.name), `${x.from} \u2192 <em class="num">${x.to} XP</em>`)).join('')}</div>
+    ${L.some(x=>doneToday(x.t.id)) ? '<p class="hint" style="margin:0">Quests you finished today change tomorrow.</p>' : ''}
+    <div class="savebar"><button class="btn primary" id="f-xpgo"></button></div>`, root=>{
+    const go = root.querySelector('#f-xpgo'), on = () => L.filter((x,i)=>root.querySelector('#f-xpn'+i).checked).map(x=>x.t.id), show = () => { const n = on().length; go.disabled = !n; go.textContent = `Update ${questsN(n)}`; };
+    root.querySelectorAll('input').forEach(x=>x.onchange = show); show();
+    go.onclick = () => { const n = takeXP(on()); closeSheet(); if(n) toast('XP updated', questsN(n), 'star'); };
+  });
+}
 /* ============ Apple Health: an iPhone Shortcut reads the steps and copies them, and the app takes them over ============ */
 // A web app can't read Health, and an iPhone opens an installed web app without what a Shortcut puts behind its address. So the numbers come over the clipboard, with one tap on Paste.
 // The Shortcut copies a part for each kind of data: its name, then the days, then a number for each day. So far there is one, and sleep or exercise can follow as further parts of the same Shortcut:
@@ -14929,6 +14964,8 @@ document.addEventListener('click', e=>{
   else if(a==='arrange') arrangeSheet();
   else if(a==='quest-page'){ if(!b.matches('.qopen') || performance.now()>=rowsFrom) questSheet(id); }
   else if(a==='remove') removeSheet(id);
+  else if(a==='xp-new') xpSheet();
+  else if(a==='xp-off'){ state.balance.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='backup-off'){ state.backup.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='guide-off') hideSteps(id, b);
   else if(a==='gather') gather();
@@ -15038,7 +15075,7 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { comma, YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, EGGS, EMBERS, eggArt, frameOf, layEgg, drawEgg, eggSheet, tripSheet, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+window.__HL = { comma, newXPs, takeXP, RESIZED, IDEAS, balanced, YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, EGGS, EMBERS, eggArt, frameOf, layEgg, drawEgg, eggSheet, tripSheet, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
 })();
 </script>
 

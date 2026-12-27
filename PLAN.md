@@ -6,6 +6,12 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-27: new XP for older quests
+Asked for by the owner. Quests keep the XP they were made with until they are edited, so after XP was weighed again the older ones stayed behind.
+- A card on the Quests page says how many quests would earn something else today. Its list shows the old and the new value with a switch for each quest, all on. The 22 resized ideas are in it too, if they still have their old size.
+- Only from now on: past days, levels and medals keep what they were, and a quest done today changes tomorrow.
+- The card goes away once it is used or hidden. A row in Settings stays as long as a quest has an older value.
+
 ## Live since 2026-12-27: eggs, expeditions, pictures and movement
 All asked for by the owner.
 - **Three kinds of eggs:** spotted (3 warm days, 70 in 100), veined (6 days, 25 in 100, companions of the level 10 group) and golden (10 days, 5 in 100, legendary ones). The first one is always spotted. Up to ten eggs from the trail instead of five. An egg that was already there needs 3 days from now on, and one that had 3 or 4 hatches with the next quest. Companions that had hatched keep their day.
