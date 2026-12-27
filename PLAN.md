@@ -6,7 +6,7 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Built on 2026-12-27, not online yet: a tidier app
+## Live since 2026-12-27: a tidier app
 The owner asked whether it is getting too much. Finding: every day is fine, but quests began too low on the page, some things stood in two places, and everything showed on day one. All four parts were approved from pictures.
 - **Quests page:** three quests can be seen without scrolling (two while the oath is open). The camp picture kept its size. The oath is one thin line until the first quest of the day settles it; after that only the tag on its quest is left. Gone: the Sync button (syncing lives in Settings), the count of stars, today's date and the line about places.
 - **Journal:** the only button beside the name. Rest day, planned time away and conditions stand under the page of the day.
@@ -253,7 +253,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
    - **The description that worked for the owner** (see Steps from Apple Health, above), with a button to copy it, on phones that can build a Shortcut from one. Nobody else has tried it yet, so the four pages stay.
    - **A link to the finished Shortcut.** The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it.
 
-**First steps for other places** (the owner likes the card of the first day; mock-ups shown on 2026-12-27, waiting for a yes): the same card, at most one in a place, gone once done or hidden. Boss tab: land the first hit, swear an oath, beat it. Camp, once there is a second companion: send one out. War table, once the first boss is beaten or gone: set out for a new place. Not in the tent, on Skills or on Hero: they explain themselves.
+**First steps for other places** (the owner likes the card of the first day; approved on 2026-12-27, being built): the same card, at most one in a place, gone once done or hidden. Boss tab: land the first hit, swear an oath, beat it. Camp, once there is a second companion: send one out. War table, once the first boss is beaten or gone: set out for a new place. Not in the tent, on Skills or on Hero: they explain themselves.
 
 **For every new idea:** no new currency, no new tab, no extra chore for every day. No more achievements, feats or bosses for now, there are plenty.
 
