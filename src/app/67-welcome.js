@@ -1,19 +1,20 @@
-/* ============ The welcome: four short pages the first time the app is opened ============ */
-// A name, a look (the creator of 41-hero-look; Next keeps the random one), a companion, the first quests. Nothing is saved before the last button, so closing the app halfway starts over.
+/* ============ The welcome: four short pages the first time the app is opened, and after a reset ============ */
+// A name, a look (the creator of 41-hero-look; Next keeps the random one), a companion, the first quests. Nothing is saved before the last button, so closing the app halfway starts over. After a reset it begins with what you had, and the last page lists your own quests: what you leave out is retired. Closed halfway then, everything stays as it was.
 const WELCOME_IDEAS = [['exercise','Go for a walk'],['health','Drink enough water'],['intellect','Read'],['pliability','Stretch'],['selfconcept','Journal or reflect'],['hygiene','Tidy up for 10 minutes'],['connection','Check in with someone'],['creativity','Creative practice']];   // all from IDEAS, one for each skill
 const welcomeQuests = () => WELCOME_IDEAS.map(([id,name])=>{ const s = state.skills.find(x=>x.id===id), x = s && IDEAS[id].daily.find(q=>q[0]===name); return x && { s, t:ideaQuest(id, 'daily', x) }; }).filter(Boolean);
 function welcomeSheet(){
-  let page = 0, pet = 'p_cat', name = '', land = ''; const L = welcomeQuests(), picked = new Set(), sprite = () => STARTERS.find(x=>x[0]===pet)[1];
+  const own = state.tasks.filter(t=>!t.deleted && !t.retired), L = own.length ? own.map(t=>({ s:skillById(t.skill), t })) : welcomeQuests(), picked = new Set(own.keys());
+  let page = 0, pet = STARTERS.some(x=>x[0]===state.profile.starter) ? state.profile.starter : 'p_cat', name = state.profile.name || '', land = ''; const sprite = () => STARTERS.find(x=>x[0]===pet)[1];
   const P = [
     { kick:'Hero’s Codex', title:'A new story begins', html:()=>`<p>Do good things in real life. Your hero and your camp grow with you.</p>
       <div class="field"><label for="f-wname">Name your hero</label><input id="f-wname" class="bigname" placeholder="Your name" maxlength="40" value="${esc(name)}" autocomplete="off"></div>`, next:'Next' },
     { look:true, html:()=>creatorHTML(`<img class="stoppic" alt="" src="${land = land || Camp.view('wood', 268, 17.4, new Date().getMonth()).toDataURL()}">`, 'Choose a look'), next:'Next' },
     { kick:'Hero’s Codex', title:'Choose a companion', html:()=>`<div class="starters">${STARTERS.map(([id,sp,n])=>`<button type="button" class="starter ${id===pet?'sel':''}" data-starter="${id}" aria-pressed="${id===pet}">${sprSVG(sp,{width:96})}<span>${n}</span></button>`).join('')}</div><p>Many more will find you on the way. One of them is still in that egg.</p>`, next:'Next' },
-    { kick:'Hero’s Codex', title:'Your first quests', html:()=>`<p>Pick two or three for every day. You can change them later.</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
+    { kick:'Hero’s Codex', title:own.length ? 'Your quests' : 'Your first quests', html:()=>`<p>${own.length ? 'What you leave out waits under Retired quests on the Hero tab.' : 'Pick two or three for every day. You can change them later.'}</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
   ];
   const begin = ()=>{
     state.met = 1; state.hero.set = state.guide.calm = todayKey(); state.profile.name = name.trim().slice(0,40); state.profile.starter = pet; setCompanion(pet);
-    [...picked].sort((a,b)=>a-b).forEach(i=>state.tasks.push(Object.assign({ id:uid('t'), created:todayKey() }, L[i].t)));
+    if(own.length) own.forEach((t,i)=>{ if(!picked.has(i)) retireQuest(t); }); else [...picked].sort((a,b)=>a-b).forEach(i=>state.tasks.push(Object.assign({ id:uid('t'), created:todayKey() }, L[i].t)));
     save(); R = compute(); dataDirty = false; closeSheet(); render(); window.scrollTo(0,0); sfx('level'); };
   openSheet(`<canvas class="welcomeland" id="f-land" aria-hidden="true"></canvas><div class="welcomepage" id="f-page"></div>
     <div class="savebar"><button type="button" class="btn" id="f-prev" aria-label="Back">${svg('left')}</button>${luckyBtn()}<button class="btn primary" id="f-next"></button><span class="guidepips" id="f-pips" role="img"></span></div>`, root=>{
