@@ -93,17 +93,17 @@ function rescueScreen(){
     <p class="hint" style="margin:0">Copy your save to a note first. Then check for a newer version.</p>
     <button class="btn primary block" data-act="copy-damaged">Copy my save</button><button class="btn gold block" data-act="check-update">Check for updates</button></main>`;
 }
-// Everything earned goes. Quests, skills, profile, friends and the journal stay.
+// Everything earned goes. Quests, skills, profile, friends, the journal and letters stay.
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.petNames = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = state.since = todayKey(); state.tasks.forEach(t=>{ t.created = '2000-01-01'; delete t.hist; delete t.paused; }); state.skills.forEach(s=>{ delete s.hist; });   // since: the history starts here, whatever the journal says
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit(); newFests();
   state.guide.calm = todayKey();   // the first days are simple again
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
   openSheet(`<h2>${DEMO?'Start fresh?':'Reset all progress?'}</h2>
-    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear, your camp and towns, and found companions with their names. Your quests, skills, profile, friends and journal stay. This can’t be undone unless you saved a backup. The welcome comes next.'}</p>
+    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear, your camp and towns, and found companions with their names. Your quests, skills, profile, friends, journal and letters stay. This can’t be undone unless you saved a backup. The welcome comes next.'}</p>
     <button class="btn danger block" id="f-yes">${DEMO?'Clear sample data':'Erase progress'}</button>
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;

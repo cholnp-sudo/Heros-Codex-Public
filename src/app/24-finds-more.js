@@ -31,8 +31,9 @@ function findKinds(){
   return [...TRIPS.map(t=>kind(t.id, t.name, t.icon, `Trips to the ${t.name}`, f=>f.trip===t.id)), ...STOPS.filter(know).map(p=>kind(p.id, p.name, 'globe', 'Any trip while you camp here', f=>f.place===p.id, campAt()!==p.id)),
     ...Object.entries(SEASONS).map(([s,n])=>kind(s, n, 'leaf', `Any trip in ${n.toLowerCase()}, every year`, f=>f.season===s, seasonOf(new Date().getMonth())!==s)), kind('moves', 'Ones that move', 'star', 'Any trip, now and then', f=>!!f.moves)]; }
 // Where everything stands: those with a fixed place first, then each new one on the spot it likes, or else the one where it covers the least. W: the width of the camp. avoid: boxes to keep clear. Returns { f, x, y } for each.
+const roams = f => !!f.fest || MORE_FINDS.includes(f);   // has no fixed place
 function decoSpots(shown, W, avoid=[]){
   const at = (f, [ax,ay], keepIn) => { const s = thingSize(f.id), x = keepIn ? Math.max(1-s.x0, Math.min(W-1-s.x0-s.w, Math.round(W*ax))) : Math.round(W*ax); return { f, x, y:ay, box:[x+s.x0, ay+s.y1-s.h+1, x+s.x0+s.w, ay+s.y1+1] }; };
-  const over = (a, b) => Math.max(0, Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0, Math.min(a[3],b[3])-Math.max(a[1],b[1])), isNew = f => MORE_FINDS.includes(f), out = shown.filter(f=>!isNew(f)).map(f=>at(f, f.at)), taken = [...avoid, ...out.map(q=>q.box)];
-  for(const f of shown.filter(isNew)){ let best = null, low = 1e9; for(const p of [f.at, ...(f.tall ? [...BACK_SPOTS, ...FRONT_SPOTS] : [...FRONT_SPOTS, ...BACK_SPOTS])]){ const q = at(f, p, true), n = taken.reduce((m,b)=>m+over(b,q.box),0); if(n<low){ low = n; best = q; } if(!n) break; } taken.push(best.box); out.push(best); }
+  const over = (a, b) => Math.max(0, Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0, Math.min(a[3],b[3])-Math.max(a[1],b[1])), out = shown.filter(f=>!roams(f)).map(f=>at(f, f.at)), taken = [...avoid, ...out.map(q=>q.box)];
+  for(const f of shown.filter(roams)){ let best = null, low = 1e9; for(const p of [f.at, ...(f.tall ? [...BACK_SPOTS, ...FRONT_SPOTS] : [...FRONT_SPOTS, ...BACK_SPOTS])]){ const q = at(f, p, true), n = taken.reduce((m,b)=>m+over(b,q.box),0); if(n<low){ low = n; best = q; } if(!n) break; } taken.push(best.box); out.push(best); }
   return out; }

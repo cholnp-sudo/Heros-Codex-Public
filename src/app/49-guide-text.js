@@ -119,8 +119,9 @@ const BOOK = [
       'Most things in the camp open something. The Camp screen, behind the ember count, lists the same places as buttons.',
       gbTable([['Tent','','Trophies, chronicle, stories and the war table'],['Fire','','Gathers the embers it made'],['Forge','','Relic gear'],['Watchtower, night sky','','The star map'],['Notice board','','The bounty board'],['Boss','','The fight'],['Your companion','','Its loyalty, its boss skill and its name'],['Houses of a town','','The town of this place']]),
       'A sign over a place means something is waiting there. The sky follows the clock, and the weather follows the season.'], see:['tent-room','stars'] },
-    { id:'decorations', name:'Decorations', find:'decorate ornament item find collect season', say:()=>[
+    { id:'decorations', name:'Decorations', find:'decorate ornament item find collect season festival holiday new year', say:()=>[
       `Companions bring decorations home from expeditions. There are ${FINDS.length}. Some are only found while the camp is in a certain place, or in a certain season. Every ending of a story leaves one more, called a keepsake.`,
+      'On New Year’s Eve the camp dresses up, and a quest finished that day leaves a keepsake too.',
       `Up to ${nw(MAX_DECO)} stand in the camp at once, and you choose which.`], see:['trips','stories'] },
     { id:'egg', name:'The egg', find:'hatch warm pet baby', say:()=>[
       `An egg becomes warmer on every day with a finished quest and hatches after ${nw(EGG_DAYS)} of them. They don’t have to be in a row, and missed days do it no harm.`,
@@ -235,7 +236,9 @@ const BOOK = [
     { id:'conditions', name:'Conditions', find:'mood feeling sick happy tired status symptom', say:()=>[
       'Below each page of the journal you can mark how you were that day. Conditions are notes for yourself and change nothing. You can add your own and edit them there.'], see:['rest-days'] },
     { id:'journal', name:'The journal', find:'diary notes write entry', say:()=>[
-      'The book beside your name has a page for each day, with a switch for a rest day and your conditions below it. When you open one, it also shows what you wrote on the same day in earlier years. It stays on this phone and is never on a friend card.'], see:['recaps','conditions'] },
+      'The book beside your name has a page for each day, with a switch for a rest day and your conditions below it. When you open one, it also shows what you wrote on the same day in earlier years. It stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
+    { id:'letter', name:'A letter to yourself', find:'write seal sealed envelope wax future december open year end', say:()=>[
+      `In January you can write one on the Quests page, and until ${letterDay(LETTER.last)} in the tent. Once sealed, it can’t be read or changed before ${letterDay(LETTER.opens)}, only burned. Old letters stay in the tent. They are never on a friend card.`], see:['journal','recaps'] },
     { id:'records', name:'Records', find:'statistics stats tome history total best chart graph', say:()=>[
       'The Tome of Records on the Hero tab adds up everything you did, by skill and by quest. Every quest also has a page of its own with its year in squares.'], see:['quest-amounts'] },
     { id:'friends', name:'Friend cards', find:'share social code multiplayer thumbs up public privacy online', say:()=>[
@@ -247,7 +250,7 @@ const BOOK = [
     { id:'saving', name:'Where everything is kept', find:'save storage privacy account cloud sync phone data password login', say:()=>[
       'All of your progress is on this phone, without an account. Deleting the app deletes it too. Once a day the app also makes a safety copy for itself, in case the save is ever damaged. It is on the same phone, so it doesn’t replace a backup.'], see:['backup','friends'] },
     { id:'backup', name:'Backups', find:'export import restore new phone transfer move copy file lost broken', say:()=>[
-      `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and change your friend card.`,
+      `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and letters and change your friend card.`,
       `A small card reminds you ${BACKUP.first} days after your first quest, and then ${BACKUP.again} days after the last backup.`], see:['reset'] },
     { id:'health', name:'Steps from Apple Health', find:'iphone watch walk sync shortcut pedometer fitness', say:()=>[
       'On an iPhone, Sync now in Settings fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and the setup there shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
@@ -258,7 +261,7 @@ const BOOK = [
     { id:'sound', name:'Sound and music', find:'audio volume mute quiet noise piano', say:()=>[
       'Sound effects and the campfire music are off until you turn them on in Settings. The music needs the sound effects. It sounds different in the tent, and a boss fight has drums.'], see:['sit'] },
     { id:'reset', name:'Starting over', find:'reset erase delete clear restart fresh', say:()=>[
-      'Reset all progress is at the bottom of Settings. It erases XP, medals, achievements, history, the camp and towns, trophies, gear and the companions you found. Your quests, skills, name, look, friends and journal stay. Only a backup can bring the rest back.',
+      'Reset all progress is at the bottom of Settings. It erases XP, medals, achievements, history, the camp and towns, trophies, gear and the companions you found. Your quests, skills, name, look, friends, journal and letters stay. Only a backup can bring the rest back.',
       'The welcome comes next. There you can change your name, look and companion, and leave out quests you no longer want. The first days are simple again.'], see:['backup'] } ] },
 
   { id:'words', name:'Words', about:'Every term from A to Z', pic:()=>bookArt(40, true), topics:[] },

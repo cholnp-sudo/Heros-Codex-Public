@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6caJOEi8plndqceZWdkwMyRuozQOQgQOCAnbnQ6IXxI=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WittKRhcMdQS/Y0IlyQyOsKWhg1JxtDdit25IiGjmTg=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1203,6 +1203,16 @@ body:has(>.film)>:is(#app,#tabs,#sheet,#toasts){visibility:hidden}
 @keyframes gbhere{from{border-top-color:var(--gold);background:rgba(217,173,85,.13)}to{background:transparent}}
 @media (prefers-reduced-motion:reduce){.gbtopic.here{animation:none}}
 .gb h2:focus, .gb h3:focus{outline:none}
+
+/* A letter to yourself (41-letter) */
+.vow.letterbar{border:1px solid rgba(232,220,196,.4);background:linear-gradient(90deg,rgba(232,220,196,.16),rgba(232,220,196,.03))}
+.letterhead{display:flex;align-items:center;gap:14px;padding-right:40px}.letterhead svg{flex:none}.letterhead .label{color:var(--gold)}.letterhead h2{margin:2px 0 0}
+.letterpage textarea{min-height:252px;overflow:hidden}.lettertext{font:17px/28px var(--body);white-space:pre-wrap;overflow-wrap:anywhere;min-height:140px;padding-bottom:8px}
+#sheet .sheet h2.mid{margin:0;padding:0;text-align:center}.waxnote{margin:0;text-wrap:balance}
+.letterbig{display:grid;place-items:center;padding:28px 0 6px}.letterbig .wax{transform-box:fill-box;transform-origin:center}.letterbig.fresh .wax{animation:stamp .4s .35s cubic-bezier(.3,1.5,.5,1) backwards}
+.letterpage.unfolds{animation:unfolds .7s cubic-bezier(.2,.9,.3,1)}@keyframes unfolds{from{opacity:0;transform:translateY(48px)}}
+.burn{align-self:center;min-height:44px;padding:0 16px;color:var(--muted)}.letterlist{border:1px solid var(--line);background:var(--panel)}.letterlist button:first-child{border-top:0}
+@media (prefers-reduced-motion:reduce){.letterbig.fresh .wax,.letterpage.unfolds{animation:none}}
 /* Sit by the fire (48-sit.js): the camp over the whole screen, and the pop-up to choose */
 .sitby{position:fixed;inset:0;z-index:62;background:#070814;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fade .5s ease}
 body:has(>.sitby)>:is(#app,#tabs){visibility:hidden}
@@ -1267,7 +1277,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-0237';
+const APP_VERSION = '2026.12.27-0257';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6166,10 +6176,11 @@ function findKinds(){
   return [...TRIPS.map(t=>kind(t.id, t.name, t.icon, `Trips to the ${t.name}`, f=>f.trip===t.id)), ...STOPS.filter(know).map(p=>kind(p.id, p.name, 'globe', 'Any trip while you camp here', f=>f.place===p.id, campAt()!==p.id)),
     ...Object.entries(SEASONS).map(([s,n])=>kind(s, n, 'leaf', `Any trip in ${n.toLowerCase()}, every year`, f=>f.season===s, seasonOf(new Date().getMonth())!==s)), kind('moves', 'Ones that move', 'star', 'Any trip, now and then', f=>!!f.moves)]; }
 // Where everything stands: those with a fixed place first, then each new one on the spot it likes, or else the one where it covers the least. W: the width of the camp. avoid: boxes to keep clear. Returns { f, x, y } for each.
+const roams = f => !!f.fest || MORE_FINDS.includes(f);   // has no fixed place
 function decoSpots(shown, W, avoid=[]){
   const at = (f, [ax,ay], keepIn) => { const s = thingSize(f.id), x = keepIn ? Math.max(1-s.x0, Math.min(W-1-s.x0-s.w, Math.round(W*ax))) : Math.round(W*ax); return { f, x, y:ay, box:[x+s.x0, ay+s.y1-s.h+1, x+s.x0+s.w, ay+s.y1+1] }; };
-  const over = (a, b) => Math.max(0, Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0, Math.min(a[3],b[3])-Math.max(a[1],b[1])), isNew = f => MORE_FINDS.includes(f), out = shown.filter(f=>!isNew(f)).map(f=>at(f, f.at)), taken = [...avoid, ...out.map(q=>q.box)];
-  for(const f of shown.filter(isNew)){ let best = null, low = 1e9; for(const p of [f.at, ...(f.tall ? [...BACK_SPOTS, ...FRONT_SPOTS] : [...FRONT_SPOTS, ...BACK_SPOTS])]){ const q = at(f, p, true), n = taken.reduce((m,b)=>m+over(b,q.box),0); if(n<low){ low = n; best = q; } if(!n) break; } taken.push(best.box); out.push(best); }
+  const over = (a, b) => Math.max(0, Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0, Math.min(a[3],b[3])-Math.max(a[1],b[1])), out = shown.filter(f=>!roams(f)).map(f=>at(f, f.at)), taken = [...avoid, ...out.map(q=>q.box)];
+  for(const f of shown.filter(roams)){ let best = null, low = 1e9; for(const p of [f.at, ...(f.tall ? [...BACK_SPOTS, ...FRONT_SPOTS] : [...FRONT_SPOTS, ...BACK_SPOTS])]){ const q = at(f, p, true), n = taken.reduce((m,b)=>m+over(b,q.box),0); if(n<low){ low = n; best = q; } if(!n) break; } taken.push(best.box); out.push(best); }
   return out; }
 /* ============ Expeditions: companions away on trips, and what they bring back ============ */
 // Supplies come from medal days (1, 2 or 3). What a trip brings back is settled when it sets off, so reopening the app never rerolls it.
@@ -7232,6 +7243,23 @@ function awaySheet(){
       const x = awayAt(R.today); toast(x || from>R.today ? 'Time away is set' : 'Those days are covered', from>R.today ? `It starts on ${shortDay(from)}.` : x ? 'The fire keeps burning low until you’re back.' : 'Streaks from that time go on.', 'moon'); };
   });
 }
+/* ============ Festival nights: a few evenings a year the camp dresses up, and a quest done that day leaves a keepsake ============ */
+// md: the day. keep: what it leaves behind, a decoration drawn by its id in 55-nights, where the lights and the fireworks are too.
+// state.fests: won: keepsake and the day it was earned. away: the ones put back into the tent.
+const FESTS = [{ id:'newyear', md:'12-31', name:'New Year\u2019s Eve', keep:{ id:'yearlantern', name:'New Year\u2019s lantern', fest:1, tall:1, at:[.725,101] }, line:'Lit on the last night of the year, and still burning.' }];
+const FEST = { morning:5, dusk:17.5, late:26, midnight:.2 };   // hours. The lights hang until five the next morning, the fireworks go from dusk until two, thickest in the first minutes after midnight
+const FEST_KEEPS = FESTS.map(f=>f.keep), festOf = day => FESTS.find(f=>f.md===String(day).slice(5));
+function newFests(){ state.fests = { won:{}, away:{} }; }
+function cleanFests(F){ for(const k in F.won) if(!FEST_KEEPS.some(x=>x.id===k) || !realDay(F.won[k])) delete F.won[k]; }
+// What the camp wears at this moment: nothing, or the festival, whether there are fireworks, and whether it is just past midnight.
+function festNow(now = new Date()){
+  const h = now.getHours()+now.getMinutes()/60, early = h<FEST.morning, f = festOf(early ? addDays(keyOf(now),-1) : keyOf(now)); if(!f) return null; const at = early ? h+24 : h;
+  return { f, sky:at>=FEST.dusk && at<FEST.late, peak:at>=24 && at<24+FEST.midnight }; }
+// The keepsake of today, or of yesterday when that is only entered now. Un-ticking later never takes it back.
+function claimFests(){
+  for(const k of [addDays(R.today,-1), R.today]){ const f = festOf(k); if(!f || state.fests.won[f.keep.id] || !didAny(k)) continue;
+    state.fests.won[f.keep.id] = k; tidyCamp(f.keep.id); storeQuietly(); if(view==='today') render();
+    showCelebration({ kind:'gold', kicker:f.name, art:`<div class="keepart">${findArt(f.keep,150)}</div>`, what:f.keep.name, more:[f.line] }); } }
 /* ============ The star map: every gold day lights a star, every finished constellation gives a small gift ============ */
 // Gold days are counted from the log, so days from before the map count too. Gifts work from the day after the last star, and never before the map arrived.
 const SKY = [
@@ -7940,6 +7968,7 @@ function demoState(){
   s.look = { day:'', seen:{}, stars:-1 }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
   s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{} };
+  s.letters = { list:{ [addDays(t,-20).slice(0,4)]:{ letter:'By now the book on the nightstand is hopefully finished. The one with the bus ticket on page 40.', on:addDays(t,-20), read:'' } }, draft:'', off:'' };
   s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };
   s.backup = { at:addDays(t,-12), off:'' }; s.journal = { [addDays(t,-9)]:'Sketched the old bridge for an hour. The arches are harder than they look.', [addDays(t,-4)]:'Long walk by the river with Sam. We saw a heron and talked about nothing in particular.', [addDays(t,-1)]:'Finished the chapter I kept putting off.' };
   s.conditions[t] = ['happy']; s.conditions[addDays(t,-3)] = ['exhausted'];
@@ -7984,7 +8013,7 @@ function readSave(raw, fromBackup){
   return ensurePetSince(migrate(s));
 }
 // A backup may come from someone else. Only names, notes and descriptions may hold any character: the app makes those safe when it shows them.
-const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why'], stripped = x => (x = x.replace(/[<>"'`&]/g, ''))==='__proto__' ? '' : x;   // that name would reach into every list of the app
+const FREE_TEXT = ['name','desc','titles','journal','petNames','news','why','letter','draft'], stripped = x => (x = x.replace(/[<>"'`&]/g, ''))==='__proto__' ? '' : x;   // that name would reach into every list of the app
 function cleanBackup(x, free){
   if(typeof x==='string') return free ? x : stripped(x);
   if(Array.isArray(x)) return x.map(v=>cleanBackup(v, free));
@@ -7994,8 +8023,8 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg','sit']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg],['sit',newSit]]){
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg','sit','fests','letters']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg],['sit',newSit],['fests',newFests],['letters',newLetters]]){
     const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
@@ -8007,7 +8036,7 @@ function fillGaps(){
     if(key==='trail') cleanTrail(had);
     if(key==='feats') cleanFeats(had);
     if(key==='away') cleanAway(had);
-    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had); if(key==='sit') cleanSit(had);
+    if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had); if(key==='sit') cleanSit(had); if(key==='fests') cleanFests(had); if(key==='letters') cleanLetters(had);
     if(key==='camp') had.built = had.built.filter(isObj);
     if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
@@ -8594,7 +8623,7 @@ function viewToday(){
   <div class="daylists">
   ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
   ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
-  ${isToday ? awayHTML() + lookCardHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (!opensOn(3) || firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
+  ${isToday ? awayHTML() + lookCardHTML() + guideHTML() + roadHTML() + recapBannerHTML() + letterHTML() + backupNoteHTML() + (!opensOn(3) || firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? `${slotN ? ' \u00b7 ' : ''}<b>+${fmt(d.xp)} XP</b>` : ''}</span>${orderBtn(tasks.length+resting.length)}${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? rows : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}
@@ -8834,6 +8863,73 @@ function lookSheet(){
 // For people who already play: one small card on the Quests page, until they have been to the creator or put it away.
 const lookCardHTML = () => state.hero.set || state.hero.off || !state.tasks.length ? '' : `<section class="lookcard" aria-label="Your look"><span class="lookhead">${heroHead(state.hero, heroGear())}</span><div><h3>Meet your hero</h3><p>Hair, face, build and clothes are yours to choose.</p></div>
   <div class="btnrow"><button type="button" class="btn primary" data-act="your-look">Change look</button><button type="button" class="linkbtn" data-act="your-look-off">Hide</button></div></section>`;
+/* ============ A letter to yourself: written early in the year, sealed, and opened on its last day ============ */
+// state.letters: list: year -> { letter, on: the day it was sealed, read: the day it was opened, or '' }. draft: what is being written. off: the year whose invitation was turned down.
+// Nobody can read a sealed one, not even you: only sealedSheet() shows it, without a word of it. A reset keeps letters, as it keeps the journal. They are never on a friend card.
+const LETTER = { opens:'-12-31', first:4, asks:'-01-21', last:'-11-30', max:4000 };   // the invitation on the Quests page comes on the fourth day of use, after the oath, and until January 21. In the tent one can be written until the end of November
+function newLetters(){ state.letters = { list:{}, draft:'', off:'' }; }
+function cleanLetters(L){ L.draft = L.draft.slice(0, LETTER.max); for(const y in L.list){ const q = L.list[y]; if(!/^\d{4}$/.test(y) || !isObj(q) || typeof q.letter!=='string' || !q.letter.trim() || !realDay(q.on)) delete L.list[y]; else if(!realDay(q.read)) q.read = ''; } }
+const letterOf = y => state.letters.list[y], letterDue = y => !!letterOf(y).read || R.today >= y+LETTER.opens, letterName = y => `Your letter from ${monthName(monthOf(letterOf(y).on))}`;
+const mayWrite = (y = R.today.slice(0,4)) => !letterOf(y) && R.today <= y+LETTER.last;
+const unreadLetter = () => Object.keys(state.letters.list).sort().find(y=>!letterOf(y).read && letterDue(y)) || '';
+const lettersAsk = () => { const y = R.today.slice(0,4); return mayWrite(y) && R.today <= y+LETTER.asks && state.letters.off!==y && opensOn(LETTER.first); };
+
+const WAX_PX = ['..rrrrrr..','.rhhrrrrd.','rhhrrrrrdd','rhrrggrrdd','rrrggggrdd','rrrggggrdd','rrrrggrrdd','rrrrrrrddd','.drrrrddd.','..dddddd..'], WAX = { r:'#c8322c', h:'#ef6a55', d:'#8a1a1c', g:'#f2cd78' };
+// state: 'shut', 'open' or 'new' (no wax on it yet).
+function envelopeArt(width, how='shut'){
+  const px = [], box = (x,y,w,h,c)=>{ for(let j=0;j<h;j++) for(let i=0;i<w;i++) px.push([x+i,y+j,c]); }, open = how==='open', [A,B,C,H] = ['#efe3c4','#dccba0','#c2ab78','#fbf4de'];
+  box(1,8,46,27,'#5a3d22'); box(2,9,44,25,A); box(2,32,44,2,B);
+  if(open){ box(7,-6,34,16,'#6b4a2a'); box(8,-5,32,15,H); for(const y of [-2,1,4,7]) box(11,y,y===7 ? 16 : 26,1,'#b99f72'); box(2,10,44,24,A); for(let i=0;i<12;i++){ box(2+Math.floor(i*1.83),33-i,1,1,C); box(45-Math.floor(i*1.83),33-i,1,1,C); } }
+  else { for(let i=0;i<13;i++) box(4+Math.round(i*1.6),9+i,Math.max(0,40-2*Math.round(i*1.6)),1,i<2 ? H : '#e8dab6'); for(let i=0;i<14;i++){ const x = 2+Math.round(i*1.6); box(x,9+i,2,1,C); box(46-x,9+i,2,1,C); } for(let i=0;i<9;i++){ const x = Math.round(i*1.6); box(2+x,33-i,1,1,C); box(45-x,33-i,1,1,C); } }
+  const at = {}; px.forEach(([x,y,c])=>{ at[x+','+y] = [x,y,c]; }); const [sx,sy] = open ? [4,25] : [19,17], wax = how==='new' ? [] : WAX_PX.flatMap((r,y)=>[...r].map((q,x)=>[sx+x,sy+y,WAX[q]])).filter(p=>p[2]), y0 = open ? -7 : 7, h = open ? 43 : 29;
+  return `<svg class="envelope" width="${width}" height="${Math.round(width*h/48)}" viewBox="0 ${y0} 48 ${h}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(Object.values(at))}<g class="wax">${pixelPaths(wax)}</g></svg>`; }
+
+/* ---- Its line on the Quests page and in the tent ---- */
+const letterBar = (id, art, name, small, go) => `<button type="button" class="vow letterbar" data-act="letter" data-id="${id}">${envelopeArt(48, art)}<span class="vm"><b>${name}</b><small>${small}</small></span><em>${go}${svg('right')}</em></button>`;
+const dueBar = y => letterBar(y, 'shut', letterName(y), `Sealed on ${dayMonth(letterOf(y).on)}`, 'Open'), writeBar = () => letterBar('', 'new', 'A letter to yourself', `For December 31`, state.letters.draft.trim() ? 'Finish' : 'Write');
+function letterHTML(){ const y = unreadLetter(); return y ? dueBar(y) : lettersAsk() ? writeBar() : ''; }
+// At most two lines, however many years go by: the one that matters now, and the old ones together.
+function letterShelfHTML(){
+  const now = R.today.slice(0,4), due = unreadLetter(), y = due || (letterOf(now) ? now : ''), old = Object.keys(state.letters.list).filter(x=>x!==y && letterOf(x).read).sort(), out = [];
+  if(due) out.push(dueBar(due)); else if(y) out.push(letterOf(y).read ? letterBar(y, 'open', letterName(y), `Opened ${dayMonth(letterOf(y).read)}`, 'Read') : letterBar(y, 'shut', 'A sealed letter', `Opens ${longDay(y+LETTER.opens)}`, '')); else if(mayWrite()) out.push(writeBar());
+  if(old.length) out.push(old.length>1 ? letterBar('old', 'open', 'Old letters', `${old[0]} to ${old[old.length-1]}`, 'Read') : letterBar(old[0], 'open', `Your letter from ${old[0]}`, `Opened ${longDay(letterOf(old[0]).read)}`, 'Read'));
+  return out.join(''); }
+const letterDay = end => dayMonth(R.today.slice(0,4)+end), longDay = k => `${dayMonth(k)}, ${k.slice(0,4)}`;
+
+/* ---- The screens ---- */
+function openLetter(id){ if(id==='old') return oldLetters(); if(!id) return mayWrite() ? writeLetter() : null; if(!letterOf(id)) return; letterDue(id) ? readLetter(id) : sealedSheet(id); }
+const letterHead = (art, label, title) => `<div class="letterhead">${envelopeArt(72, art)}<div><div class="label">${label}</div><h2>${title}</h2></div></div>`;
+function writeLetter(){
+  const L = state.letters, y = R.today.slice(0,4), asked = lettersAsk();
+  openSheet(`${letterHead('new', `For ${longDay(y+LETTER.opens)}`, 'A letter to yourself')}
+    <div class="page letterpage"><div class="pagetop"><span>${longDay(R.today)}</span></div><textarea id="f-letter" maxlength="${LETTER.max}" aria-label="A letter to yourself" placeholder="What you hope for, what worries you, what\u2019s on the nightstand.">${esc(L.draft)}</textarea><span class="jsaved" id="f-jsaved" role="status"></span></div>
+    <p class="hint waxnote">Once sealed, it stays shut until December\u00a031. The wax doesn\u2019t take bribes.</p>
+    <button class="btn primary block" id="f-seal">Seal the letter</button><button class="btn block" id="f-cancel">Close</button>${asked ? '<button class="linkbtn burn" id="f-notnow">Not this year</button>' : ''}`, root=>{
+    const q = x=>root.querySelector(x), box = q('#f-letter'); let timer = 0, bar = !!L.draft.trim();
+    const fit = ()=>{ box.style.height = 'auto'; box.style.height = box.scrollHeight+'px'; q('#f-seal').disabled = !box.value.trim(); }; fit();
+    box.addEventListener('input', ()=>{ const at = root.scrollTop; fit(); root.scrollTop = at; state.letters.draft = box.value.slice(0, LETTER.max); storeQuietly(); q('#f-jsaved').textContent = 'Saving\u2026'; clearTimeout(timer); timer = setTimeout(()=>{ q('#f-jsaved').textContent = 'Saved'; }, 500); if(bar !== !!box.value.trim()){ bar = !bar; render(); } });
+    q('#f-cancel').onclick = closeSheet; if(asked) q('#f-notnow').onclick = ()=>{ state.letters.off = y; save(); dataDirty = false; closeSheet(); render(); };
+    q('#f-seal').onclick = ()=>{ const text = box.value.trim().slice(0, LETTER.max), k = todayKey(); if(!text) return; if(letterOf(y) || k<y || k>y+LETTER.last) return closeSheet();   // the year may have ended meanwhile, or another window was faster
+      state.letters.list[y] = { letter:text, on:k, read:'' }; state.letters.draft = ''; save(); dataDirty = false; render(); sealedSheet(y, true); };
+  }); }
+function sealedSheet(y, fresh){
+  openSheet(`<div class="letterbig ${fresh ? 'fresh' : ''}">${envelopeArt(192)}</div><h2 class="mid">${fresh ? 'Sealed' : 'A sealed letter'}</h2><p style="margin:0;text-align:center">${fresh ? '' : `Sealed on ${dayMonth(letterOf(y).on)}. `}It opens on ${longDay(y+LETTER.opens)}.</p>
+    <button class="btn ${fresh ? 'primary' : ''} block" id="f-cancel">${fresh ? 'Done' : 'Close'}</button>${fresh ? '' : '<button class="linkbtn burn" id="f-burn">Burn it</button>'}`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; const b = root.querySelector('#f-burn'); if(b) b.onclick = ()=>burnSheet(y);
+    if(fresh) setTimeout(()=>{ const el = root.querySelector('.wax'); if(!el || !root.isConnected) return; const r = el.getBoundingClientRect(); sfx('level'); Fx.burst(r.left+r.width/2, r.top+r.height/2, ['#ef6a55','#c8322c','#f2cd78'], 22, 200); }, STILL.matches ? 0 : 480); }); }
+function readLetter(y){
+  const q = letterOf(y), first = !q.read, year = yearReady(y) && recapOf(y).active>=RECAP.year; if(first){ q.read = R.today; save(); dataDirty = false; render(); }
+  openSheet(`${letterHead('open', `Opened ${longDay(q.read)}`, letterName(y))}
+    <div class="page letterpage ${first ? 'unfolds' : ''}"><div class="pagetop"><span>${longDay(q.on)}</span></div><div class="lettertext">${esc(q.letter)}</div></div>
+    ${year ? `<button class="btn primary block" data-act="recap" data-id="${y}">Open your ${y}</button>` : ''}<button class="btn block" id="f-cancel">Close</button><button class="linkbtn burn" id="f-burn">Burn it</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-burn').onclick = ()=>burnSheet(y); if(first) sfx('reveal'); }); }
+function oldLetters(){
+  const L = Object.keys(state.letters.list).filter(y=>letterOf(y).read).sort().reverse();
+  openSheet(`<h2>Old letters</h2><div class="pagelist letterlist">${L.map(y=>`<button type="button" data-letter="${y}"><b>${y}</b><span>${esc(letterOf(y).letter.replace(/\s+/g,' ').slice(0,80))}</span></button>`).join('')}</div><button class="btn block" id="f-cancel">Close</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelectorAll('[data-letter]').forEach(b=>b.onclick = ()=>readLetter(b.dataset.letter)); }); }
+function burnSheet(y){
+  openSheet(`<h2>Burn this letter?</h2><p style="margin:0">${letterOf(y).read ? 'It' : 'Nobody will have read it, and it'} can\u2019t be brought back.</p><button class="btn danger block" id="f-yes">Burn it</button><button class="btn block" id="f-cancel">Keep it</button>`, root=>{
+    root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-yes').onclick = ()=>{ delete state.letters.list[y]; save(); renewCopy(); dataDirty = false; closeSheet(); render(); }; }, { calm:true }); }
 /* ============ Long lists on a page fold into groups ============ */
 // foldHTML(id, icon, name, count, body, open): one line that says how much is in a group, and opens it. body is a function, called once the group is open for the first time, so a page full of closed groups opens quickly.
 // pageOpen remembers which ones you opened or closed, until the app closes.
@@ -9002,7 +9098,7 @@ function viewTrophies(){
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
     ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. A day never asks for more than ${RULES.dayCap} XP, however long your list is. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
-  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${journalShelfHTML()}
+  return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${letterShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
   ${featsHTML()}
@@ -9201,7 +9297,7 @@ function recapOf(p){
   X.bosses = Object.values(state.boss.weeks).filter(w=>inside(w.won) && BOSSES.some(b=>b.id===w.id)).sort((x,y)=>(y.hp||0)-(x.hp||0)).map(w=>({ def:BOSSES.find(b=>b.id===w.id), k:w.won, hp:w.hp||0, place:w.place }));
   X.pets = petDefs().filter(q=>!q.starter && q.id!==(state.profile.starter||'p_cat') && inside(R.pets[q.id]));
   X.feats = featsOwned().filter(f=>inside(state.feats.won[f.id])).sort((x,y)=>y.rank-x.rank);   // a chest that is still closed stays a surprise
-  X.keeps = KEEPS.filter(q=>inside(state.tales.done[q.id])); X.finds = FINDS.filter(f=>inside(state.trips.finds[f.id])); X.sky = SKY.filter(c=>inside(R.sky.done[c.id]));
+  X.keeps = KEEPS.filter(q=>inside(state.tales.done[q.id])); X.finds = FINDS.filter(f=>inside(state.trips.finds[f.id])); X.nights = FEST_KEEPS.filter(f=>inside(state.fests.won[f.id])); X.sky = SKY.filter(c=>inside(R.sky.done[c.id]));
   X.places = STOPS.filter(q=>inside(state.trail.found[q.id]) && !(q.id==='wood' && state.trail.found.wood===state.trail.from)); X.ach = R.defs.filter(d=>inside(R.ach[d.id])); X.built = state.camp.built.filter(b=>inside(b.k)).length;
   X.place = (X.bosses[0]||{}).place || (X.bosses[0] ? X.bosses[0].def.place : '') || state.trail.at; if(!state.trail.found[X.place] || !stopById(X.place)) X.place = 'wood';
   return M[p] = X; }
@@ -9238,7 +9334,7 @@ function monthLine(X){
   return 'Small things, done again and again.'; }
 const petTile = q => `<div class="got">${petArt(q, 56)}<span>${esc(petNick(q) || q.name)}</span><small>Companion</small></div>`;
 function recapHaul(X, max){
-  const L = [...X.feats.map(f=>`<div class="got">${featArt(f.id, 56)}<span>${f.name}</span><small>Feat of strength</small></div>`), ...X.bosses.map(b=>`<div class="got">${sprSVG('boss_'+b.def.id, { width:56 })}<span>${b.def.name}</span><small>Beaten</small></div>`), ...X.pets.map(petTile), ...X.keeps.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>Story finished</small></div>`), ...X.finds.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>From a trip</small></div>`)];
+  const L = [...X.feats.map(f=>`<div class="got">${featArt(f.id, 56)}<span>${f.name}</span><small>Feat of strength</small></div>`), ...X.bosses.map(b=>`<div class="got">${sprSVG('boss_'+b.def.id, { width:56 })}<span>${b.def.name}</span><small>Beaten</small></div>`), ...X.pets.map(petTile), ...X.keeps.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>Story finished</small></div>`), ...X.nights.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>${festOf(state.fests.won[q.id]).name}</small></div>`), ...X.finds.map(q=>`<div class="got">${findArt(q, 56)}<span>${q.name}</span><small>From a trip</small></div>`)];
   return L.length ? `<div class="finds rchaul">${L.slice(0,max).join('')}</div>${L.length>max ? `<p class="hint" style="margin:0;text-align:center">And ${L.length-max} more.</p>` : ''}` : ''; }
 function skillBars(X, n){ const L = X.skills.slice(0,n); return `<div class="rcskills">${L.map((s,i)=>{ const q = skillById(s.id); return `<div style="${abVar(q.ability)};--i:${i}"><div class="sigil">${svg(q.icon)}</div><b>${esc(q.name)}</b><span class="num">${fmt(s.xp)} XP</span><div class="bar thin abfill"><i style="width:${Math.max(4, s.xp/Math.max(1,L[0].xp)*100)}%"></i></div></div>`; }).join('')}</div>`; }
 function monthSheet(p){
@@ -9277,7 +9373,7 @@ function yearPages(X){
   if(X.best){ const m = X.months.length>1 ? [...X.months].sort((a,b)=>b.xp-a.xp)[0] : null, did = state.tasks.filter(t=>((R.days[X.best.k].items[t.id]||{}).val||0)>0 && !t.deleted).slice(0,5); add('best', { kick:'Your best day', word:dayMonth(X.best.k), what:`${fmt(X.best.xp)} XP`, html:`<ul class="ybdid">${did.map(t=>`<li>${svg('check')}${esc(t.name)}</li>`).join('')}</ul>${m ? line(`Your best month was <b>${monthName(m.p)}</b>${X.weekday ? `, and your best days were <b>${X.weekday}s</b>` : ''}.`) : ''}`, fx:'motes' }); }
   if(X.bosses.length){ const B = X.bosses, kinds = [...new Set(B.map(b=>b.def.id))].slice(0,3); add('bosses', { kick:'You sent home', n:B.length, what:B.length===1 ? 'boss' : 'bosses', html:line(B.length>1 ? `The toughest was <b>${B[0].def.name}</b>.` : `Farewell, <b>${B[0].def.name}</b>.`), fx:'embers', paint:(g,W,y,s)=>kinds.map((id,i)=>[id,i]).reverse().forEach(([id,i])=>WAR.bossOn(g, id, W*[.5,.18,.82][i], y+(i ? -9 : 3), s+i*.3)) }); }   // the toughest stands in front
   if(X.pet){ const p = X.pet, C = team(); add('pet', { kick:'Always beside you', word:esc(petNick(p.def) || p.def.name), what:`${many(p.n,'day')} together`, html:X.pets.length ? `<div class="ybpets">${X.pets.slice(0,8).map(q=>petArt(q, 48)).join('')}</div>${line(X.pets.length===1 ? 'One new companion found the camp.' : `<b>${X.pets.length}</b> new companions found the camp.`)}` : '', fx:'hearts', cast:C, paint:(g,W,y,s,C)=>{ if(!C[0]) return; g.save(); g.translate(Math.round(W/2), y+4); g.scale(2,2); WAR.walker(g, C[0], 0, 0, s, false); g.restore(); } }); }
-  { const T = [...X.feats.map(f=>featArt(f.id, 64)), ...X.keeps.map(q=>findArt(q, 64)), ...X.finds.map(q=>findArt(q, 64))], S = [[X.feats.length,'feat of strength','feats of strength'],[X.places.length,'new place','new places'],[X.keeps.length,'story finished','stories finished'],[X.sky.length,'constellation','constellations'],[X.oaths,'oath kept','oaths kept'],[X.ach.length,'achievement','achievements']].filter(s=>s[0]).slice(0,5);
+  { const T = [...X.feats.map(f=>featArt(f.id, 64)), ...X.keeps.map(q=>findArt(q, 64)), ...X.nights.map(q=>findArt(q, 64)), ...X.finds.map(q=>findArt(q, 64))], S = [[X.feats.length,'feat of strength','feats of strength'],[X.places.length,'new place','new places'],[X.keeps.length,'story finished','stories finished'],[X.sky.length,'constellation','constellations'],[X.oaths,'oath kept','oaths kept'],[X.ach.length,'achievement','achievements']].filter(s=>s[0]).slice(0,5);
     if(T.length || S.length>1) add('haul', { kick:'You brought home', html:`${T.length ? `<div class="ybhaul">${T.slice(0,9).join('')}</div>` : ''}<ul class="yblist">${S.map(([n,a,b])=>`<li><b class="num">${fmt(n)}</b> ${n===1 ? a : b}</li>`).join('')}</ul>`, fx:'motes' }); }
   add('level', { kick:X.to>X.from ? `From level ${X.from} to` : 'You stand at', html:`<div class="lvl-shield xl"><span class="n num" data-n="${X.to}">${X.to}</span></div><div class="ybwhat">${esc(currentTitle(R))}</div>${X.ups ? line(`And ${many(X.ups,'skill level')} along the way.`) : ''}`, fx:'stars', cast:team(), paint:(g,W,y,s,C)=>{ const up = Math.abs(Math.sin(s*3))*(s<3 ? 9 : 0); C.forEach(p=>WAR.walker(g, p, W*.68, y+2-up, s, false)); WAR.walker(g, you, C.length ? W*.36 : W/2, y+4-up, s, false); } });
   add('end', { kick:name ? esc(name) : 'Hero’s Codex', word:X.p, html:`<div class="ybcard">${[['Days active',fmt(X.active)],['Quests',fmt(X.quests)],['XP',fmt(X.xp)],['Gold days',fmt(X.medals.gold)],['Bosses beaten',fmt(X.bosses.length)],['Level',X.to]].map(([l,v])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>${line(ends<R.today || DEMO ? 'Thank you for keeping the fire lit.' : 'The year isn’t over yet. Come back on January 1 for the last page.')}<div class="ybend"><button class="btn" data-go="again">From the start</button><button class="btn primary" data-go="close">Back to camp</button></div>`, fx:'fireworks', cast:team(), paint:(g,W,y,s,C)=>{ WAR.tentAt(g, Math.round(W*.2), y-4, s); C.forEach(p=>WAR.walker(g, p, W*.76, y+2, s, false)); WAR.walker(g, you, W*.48, y+4, s, false); } });
@@ -9624,7 +9720,7 @@ function dropDamaged(){ confirmDelete('Delete the damaged save?', 'This erases t
 const cardFacts = 'Your card shows your name, photo, title, level, companion and abilities, up to three achievements you choose with the day you earned them, and when it was last updated. Quests are only on it if you make them public.';
 const privacyHTML = () => `<div class="rule">Privacy</div>
   <details class="how"><summary><i>?</i>What stays on this phone</summary>
-    <p>Your quests, steps, journal, conditions and progress are kept on this phone. There is no account, no ads and no tracking.</p>
+    <p>Your quests, steps, journal, letters, conditions and progress are kept on this phone. There is no account, no ads and no tracking.</p>
     <p>Only the Friends page sends anything, and only once you add a friend or create a card. Cards are kept in an online database run by the maker of the original Hero\u2019s Codex, who could read them. So can anyone with your code.</p>
     <p>Anyone who can open this phone, or who has a backup of yours, can read everything in it.</p>
     <p>Stop sharing your card before you delete the app. Without the app it can\u2019t be taken down.</p></details>`;
@@ -10569,8 +10665,9 @@ const BOOK = [
       'Most things in the camp open something. The Camp screen, behind the ember count, lists the same places as buttons.',
       gbTable([['Tent','','Trophies, chronicle, stories and the war table'],['Fire','','Gathers the embers it made'],['Forge','','Relic gear'],['Watchtower, night sky','','The star map'],['Notice board','','The bounty board'],['Boss','','The fight'],['Your companion','','Its loyalty, its boss skill and its name'],['Houses of a town','','The town of this place']]),
       'A sign over a place means something is waiting there. The sky follows the clock, and the weather follows the season.'], see:['tent-room','stars'] },
-    { id:'decorations', name:'Decorations', find:'decorate ornament item find collect season', say:()=>[
+    { id:'decorations', name:'Decorations', find:'decorate ornament item find collect season festival holiday new year', say:()=>[
       `Companions bring decorations home from expeditions. There are ${FINDS.length}. Some are only found while the camp is in a certain place, or in a certain season. Every ending of a story leaves one more, called a keepsake.`,
+      'On New Year’s Eve the camp dresses up, and a quest finished that day leaves a keepsake too.',
       `Up to ${nw(MAX_DECO)} stand in the camp at once, and you choose which.`], see:['trips','stories'] },
     { id:'egg', name:'The egg', find:'hatch warm pet baby', say:()=>[
       `An egg becomes warmer on every day with a finished quest and hatches after ${nw(EGG_DAYS)} of them. They don’t have to be in a row, and missed days do it no harm.`,
@@ -10685,7 +10782,9 @@ const BOOK = [
     { id:'conditions', name:'Conditions', find:'mood feeling sick happy tired status symptom', say:()=>[
       'Below each page of the journal you can mark how you were that day. Conditions are notes for yourself and change nothing. You can add your own and edit them there.'], see:['rest-days'] },
     { id:'journal', name:'The journal', find:'diary notes write entry', say:()=>[
-      'The book beside your name has a page for each day, with a switch for a rest day and your conditions below it. When you open one, it also shows what you wrote on the same day in earlier years. It stays on this phone and is never on a friend card.'], see:['recaps','conditions'] },
+      'The book beside your name has a page for each day, with a switch for a rest day and your conditions below it. When you open one, it also shows what you wrote on the same day in earlier years. It stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
+    { id:'letter', name:'A letter to yourself', find:'write seal sealed envelope wax future december open year end', say:()=>[
+      `In January you can write one on the Quests page, and until ${letterDay(LETTER.last)} in the tent. Once sealed, it can’t be read or changed before ${letterDay(LETTER.opens)}, only burned. Old letters stay in the tent. They are never on a friend card.`], see:['journal','recaps'] },
     { id:'records', name:'Records', find:'statistics stats tome history total best chart graph', say:()=>[
       'The Tome of Records on the Hero tab adds up everything you did, by skill and by quest. Every quest also has a page of its own with its year in squares.'], see:['quest-amounts'] },
     { id:'friends', name:'Friend cards', find:'share social code multiplayer thumbs up public privacy online', say:()=>[
@@ -10697,7 +10796,7 @@ const BOOK = [
     { id:'saving', name:'Where everything is kept', find:'save storage privacy account cloud sync phone data password login', say:()=>[
       'All of your progress is on this phone, without an account. Deleting the app deletes it too. Once a day the app also makes a safety copy for itself, in case the save is ever damaged. It is on the same phone, so it doesn’t replace a backup.'], see:['backup','friends'] },
     { id:'backup', name:'Backups', find:'export import restore new phone transfer move copy file lost broken', say:()=>[
-      `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and change your friend card.`,
+      `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and letters and change your friend card.`,
       `A small card reminds you ${BACKUP.first} days after your first quest, and then ${BACKUP.again} days after the last backup.`], see:['reset'] },
     { id:'health', name:'Steps from Apple Health', find:'iphone watch walk sync shortcut pedometer fitness', say:()=>[
       'On an iPhone, Sync now in Settings fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and the setup there shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
@@ -10708,7 +10807,7 @@ const BOOK = [
     { id:'sound', name:'Sound and music', find:'audio volume mute quiet noise piano', say:()=>[
       'Sound effects and the campfire music are off until you turn them on in Settings. The music needs the sound effects. It sounds different in the tent, and a boss fight has drums.'], see:['sit'] },
     { id:'reset', name:'Starting over', find:'reset erase delete clear restart fresh', say:()=>[
-      'Reset all progress is at the bottom of Settings. It erases XP, medals, achievements, history, the camp and towns, trophies, gear and the companions you found. Your quests, skills, name, look, friends and journal stay. Only a backup can bring the rest back.',
+      'Reset all progress is at the bottom of Settings. It erases XP, medals, achievements, history, the camp and towns, trophies, gear and the companions you found. Your quests, skills, name, look, friends, journal and letters stay. Only a backup can bring the rest back.',
       'The welcome comes next. There you can change your name, look and companion, and leave out quests you no longer want. The first days are simple again.'], see:['backup'] } ] },
 
   { id:'words', name:'Words', about:'Every term from A to Z', pic:()=>bookArt(40, true), topics:[] },
@@ -12215,6 +12314,61 @@ draw.nest = S => { S.part(()=>{ for(let i=-10;i<=10;i++){ const a = Math.abs(i),
     if(draw[id]) draw[id](S); else if(DECO_ART[id]) DECO_ART[id](S, step/MOVE_STEPS); else if(id.startsWith('hoard')) hoard(S, +id.slice(5)); else if(id.startsWith('mount-')) mount(S, id.slice(6)); else if(id.startsWith('head-')){ const M = HEADS[id.slice(5)]; S.part(()=>grid(S,-6,-M.rows.length,M.rows,M.ch)); } else if(id.startsWith('tome-')) tome(S, id.slice(5)); else if(id.startsWith('feat-')) FEAT_ART[id.slice(5)](S); else stand(S, Object.fromEntries(GEAR.map((g,i)=>[g.id, +id[5+i]||0])));
     return memo[key] = S.done(); };
 })();
+/* ============ Festival nights in the camp: strings of lanterns, fireworks, and the keepsakes ============ */
+// NIGHTS.strings() hangs the lights, NIGHTS.fireworks() paints one moment of the sky. Both only depend on the time s, so nothing is kept between two pictures but the painted strings. Called by draw() in 55-scene.
+const NIGHTS = (()=>{
+  const { rnd } = BUILD, TAU = Math.PI*2, FIRE = [['#fff0b8','#f7c04a','#b8641c'],['#ffe0ec','#f0609a','#8a2a5c'],['#dcfbff','#58c8e8','#1f6a96'],['#e6ffd8','#7ad86a','#2a7a3c'],['#f0e4ff','#a88af0','#553a9c'],['#ffe2cc','#f2683c','#94281a']];
+  const PAPER = [['#ffe9a0','#f7a531','#a8480f',[255,170,70]],['#ffd0c0','#e8523c','#8a1a1c',[255,110,80]],['#d8f6ff','#6fb8e8','#24508a',[120,190,255]]];
+  const OPEN = [[.37,17,.12,12],[.07,31,.22,9],[.77,26,.09,12]];   // the open sky between the numbers on the left, the boss and the hills: x and y, and how much they may differ
+  const RISE = .9, BLOOM = 2.6, LANES = 3, STEPS = 8;   // seconds a rocket climbs, seconds its flower lasts, how many shoot at once, how many pictures the strings swing through
+
+  // One flower of fire. q: 0 to 1. Every spark draws a short tail; gold ones (willow) hang down at the end. dot(x, y, colour, strength).
+  function bloom(dot, x, y, q, r, C, n, willow){
+    const out = 1-(1-q)**3, fade = q<.55 ? 1 : (1-q)/.45;
+    for(let i=0;i<n;i++){ const a = (i+.5*(i&1))/n*TAU, far = r*(i&1 ? .62 : 1);
+      if(q>.6 && rnd(i, Math.floor(q*14))>.72) continue;   // they go out one by one
+      for(let k=3;k>=0;k--){ const v = out-k*.07; if(v<.06) continue; const fall = (willow ? 13 : 5)*q*q*(1-k*.12); dot(x+Math.cos(a)*far*v, y+Math.sin(a)*far*v*.94+fall, C[Math.min(2,k)], fade*(1-k*.16)); if(!k && q<.72 && !(i&1)) dot(x+Math.cos(a)*far*v+1, y+Math.sin(a)*far*v*.94+fall, C[0], fade); } }
+    if(q<.14) for(const [i,j] of [[0,0],[1,0],[0,1],[-1,0],[0,-1]]) dot(x+i, y+j, C[0], 1-q*4); }
+  // up: art pixels of sky above the picture. HOR: the horizon. still: one quiet moment, for phones that ask for less movement.
+  function fireworks(g, W, up, HOR, s, { still, peak }={}){
+    const clear = (x,y) => y<Scenery.skyline(x)+HOR-61, dot = (x,y,c,a) => { x = Math.round(x); y = Math.round(y); if(a<=0 || x<0 || x>=W || !clear(x,y)) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(x,y,1,1); };
+    for(let j=0;j<(peak ? LANES*2 : LANES);j++){
+      const P = 4.4+j*.55, t = still ? RISE+BLOOM*.42 : (s+j*1.7)%P, n = still ? j : Math.floor((s+j*1.7)/P); if(!still && !peak && rnd(n+3,j+1)<.18) continue;   // now and then one stays out
+      const [ax,ay,bx,by] = OPEN[j%3], x = Math.round(W*(up ? .08+(j%3+rnd(n,j+7))*.28 : ax+rnd(n,j+7)*bx)), y = Math.round(ay+rnd(n,j+13)*by-(up ? rnd(n,j+19)*up*.8 : 0)), r = 18+Math.round(rnd(n,j+23)*8), c = Math.floor(rnd(n,j+29)*FIRE.length), C = FIRE[c];
+      if(t<RISE){ const q = 1-(1-t/RISE)**2, y0 = HOR-30, yy = y0+(y-y0)*q; for(let k=0;k<6;k++) dot(x+Math.sin(t*9-k*.5)*.7, yy+k*1.6, k<2 ? '#fff6d8' : '#d98a3a', (1-k/6)*(1-q*.35)); continue; }
+      const q = (t-RISE)/BLOOM; if(q>=1) continue; const rgb = [1,3,5].map(i=>parseInt(C[1].slice(i,i+2),16));
+      Scenery.glowing(g, x, y, r+8, rgb, .3*Math.sin(Math.min(1,q*3)*Math.PI/2)*(1-q)); bloom(dot, x, y, q, r, C, 26+(r&3)*2, c===0); }
+    g.globalAlpha = 1; }
+
+  /* ---- The strings: from the left edge to a pole behind the fire, and on to the right edge ---- */
+  const TOP = 56, TALL = 48; let hung = {}, key = '';
+  function paper(b, x, y, P, dark){ const lit = dark>.3; if(lit) Scenery.glow(b, x, y+3, 9, P[3], .5*dark);
+    const box = (i,j,w,h,c) => { b.fillStyle = c; b.fillRect(x+i,y+j,w,h); }; box(-1,0,3,1,'#3a2214'); box(-2,1,5,5,P[1]); box(-3,2,7,3,P[1]); box(2,2,2,3,P[2]); box(-2,5,5,1,P[2]); box(-1,lit?2:1,2,lit?3:1,P[0]); box(-1,6,3,1,'#3a2214'); box(0,7,1,2,P[2]); }
+  function paint(W, dark, step){
+    const c = document.createElement('canvas'); c.width = W; c.height = TALL; const b = c.getContext('2d'), mid = Math.round(W*.47), night = v => v.map(x=>Math.round(x*(1-dark*.45)));
+    [[-1,[122,80,48]],[0,[92,58,34]],[1,[58,34,22]]].forEach(([i,v])=>{ b.fillStyle = `rgb(${night(v)})`; b.fillRect(mid+i, 3, 1, TALL-5); }); b.fillStyle = `rgb(${night([226,176,80])})`; b.fillRect(mid-1,1,3,2); b.fillRect(mid,0,1,1);
+    let n = 0; for(const [x0,y0,x1,y1] of [[0,6,mid,5],[mid,5,W,2]]){ const len = x1-x0, L = Math.max(3, Math.round(len/15)), rope = x => { const t = (x-x0)/len; return Math.round(y0+(y1-y0)*t+Math.sin(t*Math.PI)*9); };
+      b.fillStyle = dark>.5 ? '#1a1012' : '#4a2e1c'; for(let x=x0;x<x1;x++) b.fillRect(x, rope(x), 1, 1);
+      for(let i=0;i<L;i++,n++){ const x = Math.round(x0+(i+.5)*len/L); paper(b, x+Math.round(Math.sin(step/STEPS*TAU+n*1.3)*.75), rope(x)+1, PAPER[n%3], dark); } }
+    return c; }
+  function strings(g, W, dark, s){ const k = W+'|'+Math.round(dark*12); if(k!==key){ key = k; hung = {}; } const i = Math.floor(s*2)%STEPS; g.drawImage(hung[i] = hung[i] || paint(W, dark, i), 0, TOP); }
+  return { strings, fireworks, bloom, FIRE, TOP, TALL };
+})();
+
+Object.assign(DECO_ART, (()=>{
+  const { blob, dots, pole } = DECO_KIT;
+  return {
+    yearlantern(S){
+      S.part(()=>{ dots(S,'white',[[-10,0,.8],[-9,0,.9],[-8,-1,.95],[-7,-1,.9],[-4,-1,.8],[-3,-1,.7],[-2,0,.6],[-1,0,.5]]); S.box(-8,0,6,1,'white',(u)=>.86-u*.3); });
+      S.part(()=>pole(S,-7,-1,29,2)); S.part(()=>{ S.box(-9,-31,5,1,'gold',(u)=>.95-u*.4); S.box(-7,-32,2,1,'gold',.8); });
+      S.part(()=>{ S.line(-5,-28,3,-28,'wood',(u)=>.76-u*.3); S.line(-5,-24,-2,-27,'wood',.5); S.put(4,-27,'wood',.5); });
+      S.part(()=>S.box(3,-26,1,3,'gold',.7), true);
+      S.part(()=>blob(S,3,-16,6.6,6,'red',(nx,ny,t,x,y)=>[Math.abs(nx)<.42 && Math.abs(ny)<.72 ? 'hot' : 'red', (Math.abs(nx)<.42 ? .72 : t+.12)-((x+20)%3===0 ? .16 : 0), 2])); S.lamps.push([3,-16,17]);
+      S.part(()=>{ S.box(0,-23,7,2,'gold',(u)=>.95-u*.4); S.box(0,-10,7,1,'gold',(u)=>.85-u*.4); });
+      S.part(()=>{ dots(S,'sun',[[3,-19,.98],[2,-18,.95],[3,-18,.98],[4,-18,.9],[1,-17,.9],[2,-17,.98],[3,-17,.99],[4,-17,.95],[5,-17,.85],[2,-16,.95],[3,-16,.98],[4,-16,.9],[2,-15,.9],[4,-15,.86],[1,-14,.8],[5,-14,.76]],1); }, true);   // a star
+      S.part(()=>{ S.box(3,-9,1,2,'gold',.7); S.box(2,-7,3,4,'berry',(u,v,i,j)=>.86-u*.3-(j===3&&i===1?.3:0)); });
+    },
+  }; })());
 /* ============ Campfire scene ============ */
 // A small pixel-art canvas. One art pixel is Z screen pixels, a whole number of dots on the phone's screen. The fire grows with the
 // day's medal progress, the sky follows the clock, and the weather follows the season.
@@ -12265,7 +12419,7 @@ const makeCamp = stage => {
   const FIRELIGHT = [255,146,58], MOONLIGHT = [132,166,255], NIGHT = [14,17,54], NIGHTFALL = [30,36,80], TONE = Array.from({ length:9 }, (_,i)=>1.02*(i/8)**1.15); let owner = null, turned = null, feet = [], litPics = [], oldPics = [], litKey = '', fireLv = 1, flareAt = -1e9, moonAt = null, litMemo = {}, bgData = null;
   // New things (a frame of movement, a creature or the ground in another strength of light) are made in the pauses between two pictures, so no picture takes long. Until then it shows what it has.
   // have: what to show meanwhile. Without it, or without movement (when no other picture follows), it is made at once.
-  let missed = [], pausing = 0, turn = 0; const make = (have, f) => { if(!have || STILL.matches) return f(); missed.push(f); return have; };
+  let fest = null, missed = [], pausing = 0, turn = 0; const make = (have, f) => { if(!have || STILL.matches) return f(); missed.push(f); return have; };
   function pause(){ pausing = 0; const end = performance.now()+6; while(missed.length){ missed.splice(turn++%missed.length, 1)[0](); if(performance.now()>=end) break; } }   // the list may be empty by now: the scene starts a new one when it is set up again
   // It comes up softly at dusk: power() starts at nothing, and soft() is how far it has taken the place of the evening look (0 to 1).
   let unlit = false; const lit = () => !unlit && dark>.2 && burns(), soft = () => Math.max(0,Math.min(1,(dark-.2)/.3)), power = () => Math.min(1,Math.max(0,(dark-.2)/.5))*(.62+.5*ratio+.02*fireLevel()), SWELL = [.76,.92,1.07,1.22,1.75], fireX = k => ax('fire')+[-1,1,0,-1,0][k], fireH = k => 13+k+ratio*9;
@@ -12355,7 +12509,7 @@ const makeCamp = stage => {
   function furnish(b, { LV, shown, egg, board }){
     // what you have built, back to front
     const box = (x,y,w,h,c,raw)=>{ b.fillStyle = raw ? c : css(shade(c)); b.fillRect(Math.round(x),Math.round(y),w,h); }, WOOD2 = [88,56,34], GOLD = [217,173,85];
-    const spots = decoSpots(shown, W, egg ? [[eggX()-10, 105, eggX()+10, 124]] : []).map(q=>({ ...q, y:down(q.y), front:q.f.moves || MORE_FINDS.includes(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
+    const spots = decoSpots(shown, W, egg ? [[eggX()-10, 105, eggX()+10, 124]] : []).map(q=>({ ...q, y:down(q.y), front:q.f.moves || roams(q.f) ? q.y>104 : !!q.f.front })); movers = spots.filter(q=>q.f.moves).map(q=>({ ...q, frames:[] })); movers.forEach(q=>footOf(ITEMS(q.f), q.x, q.y));
     const place = front => { for(const { f, x, y, front:near } of spots) if(near===front){ if(!f.moves || past) stamp(ITEMS(f), x, y); else if(dark>=.4) for(const [dx,dy,r] of ITEMS(f).lamps) Scenery.glow(b, x+dx, y+dy, r, [255,170,80], .3*dark); } };   // the ones that move are drawn every frame, by drawMovers
     place(false);
     const stand = (id, B, x, y) => { stamp(B, x, y); things.push({ id, B, x, y, top:y+Math.min(...B.px.map(p=>p[1])) }); };   // something you can tap
@@ -12374,7 +12528,7 @@ const makeCamp = stage => {
   let seenR = null, seenAt = -1; const same = () => { const now = Math.floor(Date.now()/3e5); if(seenR===R && seenAt===now) return true; seenR = R; seenAt = now; return false; };
   function paintBackdrop(){
     const now = new Date(), h = awayAt(R.today) || sit ? 22.5 : now.getHours() + now.getMinutes()/60;   // the camp sleeps under the stars while you are away
-    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
+    const LV = Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id)])), shown = [...FINDS.filter(f=>state.trips.finds[f.id] && !state.trips.away[f.id]), ...keepsShown(), ...FEST_KEEPS.filter(f=>state.fests.won[f.id] && !state.fests.away[f.id]), ...standShown(), ...hoardShown(), ...mountShown()], key = W + bossScene() + '|' + campAt() + '|' + townLv(campAt()) + '|' + !!R.egg.hatched + JSON.stringify(LV) + shown.map(f=>f.id) + '|' + now.getMonth(), time = key + '|' + up + '|' + Math.floor(h*12) + (awayAt(R.today) ? 'away' : ''); if(time===bgKey) return; if(!bgKey.startsWith(key+'|')) litPics = oldPics = [];   // something else stands there: the old pictures would still show what was
     bgKey = time;
     theme = bossScene(); land = !theme && LANDS[campAt()] || null; things = [];
     bg.width = farCv.width = W; bg.height = farCv.height = H; owner = new Int16Array(W*H); turned = new Int8Array(W*H); feet = []; if(litPics.length) oldPics = litPics; litPics = []; litMemo = {}; bgData = null; const b = bg.getContext('2d'); light = paintLand(farCv.getContext('2d'), b, W, campAt(), theme, h, now.getMonth()); moonAt = light.up || land && land.inside ? null : [light.sunX, light.moonY];
@@ -12454,7 +12608,7 @@ const makeCamp = stage => {
   const spot = (x,y,c,a)=>{ g.globalAlpha = a==null?1:Math.max(0,Math.min(1,a)); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),1,1); g.globalAlpha = 1; };
 
   function draw(t){
-    if(!W) return; missed = []; if(!same()){ paintBackdrop(); loadPet(); loadYou(); loadBoss(); } freshLight();
+    if(!W) return; missed = []; if(!same()){ fest = festNow(); paintBackdrop(); loadPet(); loadYou(); loadBoss(); } freshLight();
     const s = t/1000, fx = ax('fire'), fy = ay('fire'), moving = !STILL.matches, tick = t-fireAt >= 1000/12-4;   // flames keep their crisp 12 steps a second
     if(tick){ fireAt = t; flick = .9+Math.random()*.2; gust = Math.random(); fireLv = moving ? Math.max(0,Math.min(3,Math.round(1.5+1.15*Math.sin(s*1.9)+.7*Math.sin(s*4.7+1)+(gust-.5)*1.5))) : 2; const fl = t-flareAt; if(moving && fl<900) fireLv = fl<520 ? 4 : 3; }
     g.imageSmoothingEnabled = false; g.setTransform(1,0,0,1,0,up); if(up) g.drawImage(skyCv,0,-up); g.drawImage(farCv,0,0);
@@ -12465,9 +12619,11 @@ const makeCamp = stage => {
       const full = p.lit===p.n, P = starPoints(p.id).map(([x,y])=>[Math.round(W*.3+x*.58), Math.round(y*.58)+22]);
       for(let i=0;i<P.length;i++){ const j = (i+1)%P.length; if(full || (j && j<p.lit)) starLine(P[i],P[j]).forEach(([x,y])=>spot(x,y,'#9fb4ff',sa*.4)); }
       P.forEach(([x,y],i)=>{ const on = i<p.lit, a = sa*(on ? .8+.2*Math.sin(s*1.7+i) : .3); spot(x,y,on?'#fff6d0':'#9fb4ff',a); if(on) for(const [q,r] of [[1,0],[-1,0],[0,1],[0,-1]]) spot(x+q,y+r,'#ffe9a0',a*.35); }); } }
+    if(fest && fest.sky && open) NIGHTS.fireworks(g, W, up, HOR, s, { still:!moving, peak:fest.peak });
     if(sit) sit.stars(g, W, up, s); if(theme==='aurora') aurora(s); if(theme==='cinder' && moving) Scenery.smoke(g, volcanoX(), HOR-42, s*.6, 9, 17, .42, dark); if(open) Scenery.clouds(g, W, s, dark); if(land && land.move) land.move(g, light, moving ? s : 0); if(open && moving && dark<.4) Scenery.birds(g, W, s); drawBoss(t, s, moving); g.drawImage(lit() ? firelit(fireLv) : bg,0,0); drawMovers(t, moving);
     // what you just tapped stretches and shines for a moment, with its light and its flag
     let lift = 0; if(poked){ const q = (t-poked.at)/420; if(q>=1) poked = null; else if(q>=0){ lift = Math.round(Math.sin(Math.min(1,q*1.4)*Math.PI)*4); g.globalAlpha = q>.6 ? .5 : 1; const { c, top, foot } = poked; g.drawImage(c, 0, top, W, foot-top, 0, top-lift, W, foot-top+lift); g.drawImage(c, 0, foot, W, H-foot, 0, foot, W, H-foot); g.globalAlpha = 1; } }
+    if(fest) NIGHTS.strings(g, W, dark, moving ? s : 0);
     pole.forEach(([x,y,col,id],i)=>Scenery.flag(g, x, y-(poked && poked.id===id ? lift : 0), moving?s+i*1.7:0, col, 8));
     if(stack && moving) Scenery.smoke(g, stack[0], stack[1], s, 6, 30, .5, dark);
     // firelight on the ground
@@ -13101,6 +13257,7 @@ function celebrate(before){
   for(const d of R.defs) if(R.ach[d.id] && !before.ach.has(d.id)) toast('Achievement', d.name, d.icon);
   weeklyCheer(before); skyCheer(before.sky);
   if(!claimRoad() && !claimBoss() && !claimTrail()){ bossNews(); claimFeats(); }
+  claimFests();
 }
 const shieldArt = n => `<div class="lvl-shield xl"><span class="n num">${n}</span></div>`;
 function medalDrop(m){
@@ -13254,7 +13411,7 @@ function placesHTML(){
 
 /* ---- What you have not looked at yet ---- */
 function newLook(){ state.look = { day:'', seen:{}, stars:-1, town:false }; }
-const tentThings = () => [...FINDS.filter(f=>state.trips.finds[f.id]).map(f=>['f_'+f.id, f.name]), ...KEEPS.filter(k=>state.tales.done[k.id]).map(k=>['k_'+k.id, k.name]), ...featsOwned().map(f=>['s_'+f.id, f.name]), ...BOSSES.filter(b=>R.boss.wins[b.id]).map(b=>['b_'+b.id, b.prize]),
+const tentThings = () => [...FINDS.filter(f=>state.trips.finds[f.id]).map(f=>['f_'+f.id, f.name]), ...KEEPS.filter(k=>state.tales.done[k.id]).map(k=>['k_'+k.id, k.name]), ...FEST_KEEPS.filter(f=>state.fests.won[f.id]).map(f=>['n_'+f.id, f.name]), ...featsOwned().map(f=>['s_'+f.id, f.name]), ...BOSSES.filter(b=>R.boss.wins[b.id]).map(b=>['b_'+b.id, b.prize]),
   ...R.defs.filter(d=>R.ach[d.id]).map(d=>['a_'+d.id, d.name]), ...ownedPets().map(p=>['p_'+p.id, petNick(p) || p.name])];
 const seeTent = () => { state.look.seen = Object.fromEntries(tentThings().map(([id])=>[id,1])); };
 function newInTent(){
@@ -13268,7 +13425,7 @@ function campSigns(){
 
 /* ---- Decorations: a few at a time, so the camp stays easy to read ---- */
 const MAX_DECO = 6;
-const decoOwned = () => [...FINDS.filter(f=>state.trips.finds[f.id]).map(f=>({ f, day:state.trips.finds[f.id], away:state.trips.away })), ...KEEPS.filter(k=>state.tales.done[k.id]).map(k=>({ f:k, day:state.tales.done[k.id], away:state.tales.away }))];
+const decoOwned = () => [...FINDS.filter(f=>state.trips.finds[f.id]).map(f=>({ f, day:state.trips.finds[f.id], away:state.trips.away })), ...KEEPS.filter(k=>state.tales.done[k.id]).map(k=>({ f:k, day:state.tales.done[k.id], away:state.tales.away })), ...FEST_KEEPS.filter(f=>state.fests.won[f.id]).map(f=>({ f, day:state.fests.won[f.id], away:state.fests.away }))];
 const decoShown = () => decoOwned().filter(x=>!x.away[x.f.id]);
 // A new one takes the place of the oldest. keep: the one you just set out.
 function tidyCamp(keep){
@@ -13285,6 +13442,7 @@ function decorateSheet(){
     const on = out.includes(f); return `<button type="button" class="got ${on?'on':''}" data-act="put" data-id="${f.id}" aria-pressed="${on}">${thingPic(f.id, 44)}<span>${f.name}</span><small>${on ? 'In camp' : f.moves ? 'It moves' : 'In the tent'}</small></button>`; };
   const G = [['trips','Woods, ruins and peaks','paw','Each trip has three of its own.', FINDS.filter(f=>f.trip), f=>tripById(f.trip).name], ['places','Places on the trail','globe','Send a companion on any trip while you camp in a place. Each has two.', FINDS.filter(f=>f.place), f=>state.trail.found[f.place] ? stopById(f.place).name : 'Not on your map yet'],
     ['seasons','The four seasons','leaf','Any trip can find these, each in its own season. They come back every year.', FINDS.filter(f=>f.season), f=>SEASONS[f.season]], ['moves','Ones that move','star','Rare. Any trip can find one.', FINDS.filter(f=>f.moves), ()=>'Any trip'], ['tales','From stories','quests','Every story you finish leaves a keepsake.', KEEPS, f=>TALES.find(t=>t.ends.includes(f)).name]];
+  if(FEST_KEEPS.some(f=>own.has(f.id))) G.push(['fests','From festival nights','star','A quest finished on a festival day leaves one.', FEST_KEEPS.filter(f=>own.has(f.id)), ()=>'']);   // the others stay a surprise
   if(!decoOpen){ const first = G.find(q=>q[4].some(f=>own.has(f.id) && !out.includes(f))); decoOpen = new Set(first ? [first[0]] : []); }
   openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>Decorate your camp</h2><canvas class="campphoto" id="f-photo-camp" aria-hidden="true"></canvas>
     <div class="worth"><span class="label">In camp</span><b class="num">${out.length} of ${MAX_DECO}</b></div>
@@ -13303,7 +13461,7 @@ function tentTopHTML(){
 /* ============ What is new in the tent: a small sign on each thing, and a list at the top that leads there ============ */
 // The sign over the tent in the camp stays until you have really seen what it stands for: a new thing counts as seen once it (or the group it is folded in) was on the screen.
 // The war table, a story and a recap have a memory of their own. ids are those of tentThings() in 59-camp-places: a letter for the kind, then the thing.
-const TENT_PARTS = { shelf:{ kinds:'fk', many:'things for your shelves' }, feats:{ kinds:'s', many:'feats of strength' }, boss:{ kinds:'b', many:'boss trophies' }, pets:{ kinds:'p', many:'companions' }, achs:{ kinds:'a', many:'achievements' } };
+const TENT_PARTS = { shelf:{ kinds:'fkn', many:'things for your shelves' }, feats:{ kinds:'s', many:'feats of strength' }, boss:{ kinds:'b', many:'boss trophies' }, pets:{ kinds:'p', many:'companions' }, achs:{ kinds:'a', many:'achievements' } };
 let tentNew = [], tentWatch = null, tentTimer = 0; const partOf = id => Object.keys(TENT_PARTS).find(k=>TENT_PARTS[k].kinds.includes(id[0]));
 const markHTML = () => `<i class="mark" role="img" aria-label="New"><svg viewBox="0 0 9 10" width="18" height="20" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(Camp.SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x, y, Camp.SIGNC[ch]])).filter(p=>p[2]))}</svg></i>`;
 // Everything new since you came in stays marked until you leave.
@@ -13557,7 +13715,7 @@ function pullDown(bd, out){
     const to = innerHeight-sh.getBoundingClientRect().top+d; bd.classList.remove('held'); bd.style.backgroundColor = 'transparent'; bd.inert = true; bd.removeAttribute('id'); glide(sh, `translateY(${d}px)`, `translateY(${to}px)`, ()=>bd.remove()); if(out!==closeSheet) out(); };   // without its name it is closed for the app at once: what slides away is only its picture
 }
 // Typed text that would be gone with the pop-up. The journal and the hero's name keep themselves.
-const unkept = sh => [...sh.querySelectorAll('input, textarea')].some(x=>x.value!==x.defaultValue && !x.matches('[readonly], [type=checkbox], [type=range], [type=file], #f-journal, #f-heroname, #f-guide'));
+const unkept = sh => [...sh.querySelectorAll('input, textarea')].some(x=>x.value!==x.defaultValue && !x.matches('[readonly], [type=checkbox], [type=range], [type=file], #f-journal, #f-letter, #f-heroname, #f-guide'));
 // With the page zoomed in, one finger moves the view around, so it neither pulls nor swipes.
 const zoomed = () => !!window.visualViewport && visualViewport.scale>1.05;
 // How far and how fast the finger went in the last tenth of a second. was: the time and place of its last moves. A busy page hears of a quick finger only once, at the end: then the move before counts too.
@@ -14403,17 +14561,17 @@ function rescueScreen(){
     <p class="hint" style="margin:0">Copy your save to a note first. Then check for a newer version.</p>
     <button class="btn primary block" data-act="copy-damaged">Copy my save</button><button class="btn gold block" data-act="check-update">Check for updates</button></main>`;
 }
-// Everything earned goes. Quests, skills, profile, friends and the journal stay.
+// Everything earned goes. Quests, skills, profile, friends, the journal and letters stay.
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.petNames = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = state.since = todayKey(); state.tasks.forEach(t=>{ t.created = '2000-01-01'; delete t.hist; delete t.paused; }); state.skills.forEach(s=>{ delete s.hist; });   // since: the history starts here, whatever the journal says
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit(); newFests();
   state.guide.calm = todayKey();   // the first days are simple again
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
   openSheet(`<h2>${DEMO?'Start fresh?':'Reset all progress?'}</h2>
-    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear, your camp and towns, and found companions with their names. Your quests, skills, profile, friends and journal stay. This can’t be undone unless you saved a backup. The welcome comes next.'}</p>
+    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear, your camp and towns, and found companions with their names. Your quests, skills, profile, friends, journal and letters stay. This can’t be undone unless you saved a backup. The welcome comes next.'}</p>
     <button class="btn danger block" id="f-yes">${DEMO?'Clear sample data':'Erase progress'}</button>
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
@@ -14520,6 +14678,7 @@ document.addEventListener('click', e=>{
   else if(a==='figure') figureShow(id);
   else if(a==='feat') featSheet(id);
   else if(a==='feat-open') openChest();
+  else if(a==='letter') openLetter(id);
   else if(a==='decorate') decorateSheet();
   else if(a==='put') putDecoration(id);
   else if(a==='check-update'){ checkForUpdate(true); }
@@ -14567,9 +14726,9 @@ document.addEventListener('click', e=>{
 // Roll over to a new day if the app stays open past midnight. True when the day changed.
 function newDay(){
   if(R.today === todayKey()) return false;
-  const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); return true;
+  const wasToday = viewDate===R.today; R = compute(); if(wasToday) viewDate = R.today; render(); roadNews(); shieldNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); claimFests(); return true;
 }
-const allNews = () => { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); };
+const allNews = () => { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); claimFests(); };
 // The camp may arrive, or pass a place, while the app is open. True when it moved in.
 const campMoves = () => !typing() && !celebOpen && claimTrail();
 const typing = () => !!$('#sheet') || sitting() || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
@@ -14592,6 +14751,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+window.__HL = { FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
 })();
 </script>

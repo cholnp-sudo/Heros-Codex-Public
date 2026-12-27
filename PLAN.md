@@ -6,6 +6,11 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Built on 2026-12-27, not online yet: New Year's night and a letter to yourself
+Both approved from mock-ups. **New Year's night has to be online by December 31.**
+- **New Year's night.** Strings of lanterns hang over the camp all day on December 31 and until five the next morning. Fireworks go from dusk until two, thickest just after midnight. A quest done that day leaves the New Year's lantern, also when it is entered the next day. (A story already had a keepsake called Paper lanterns, hence the single red one.)
+- **A letter to yourself.** A card on the Quests page asks for it in January, from the fourth day of use until the 21st, and "Not this year" puts it away. In the tent one can be written until the end of November. Once sealed it can only be burned. On December 31 the card comes back to open it, and leads on to the year. A reset keeps letters.
+
 ## Live since 2026-12-27: a fresh start
 "Reset all progress" goes on with the welcome. Name, look and companion are filled in and can be changed. The last page lists your own quests, all picked: whatever is left out is retired. The first days are simple again, as for anyone new. Closed halfway, everything stays as it was.
 
@@ -242,8 +247,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 
 ## Next (the owner picks; one feature at a time)
 **Chosen by the owner on 2026-12-27**, in this order:
-- **A letter to yourself**, written at the start of the year and sealed. It opens on the last day of the year (owner's idea). Mock-up shown on 2026-12-27: a card on the Quests page in January, a page to write on, the sealed letter in the chronicle, and on December 31 the card to open it.
-- **Festival nights:** a few evenings a year the camp dresses up, and a quest done that day leaves a keepsake. The first is New Year's night, with a mock-up shown on 2026-12-27: fireworks and strings of lanterns.
+- **More festival nights**, one at a time (owner's choice). New Year's night is the first.
 - **A quest for the year:** one big goal that your quests add to, shown as something that grows in the camp.
 
 **Everything about Apple Health rests for 2027** (owner's choice): points 1 and 2 below.
