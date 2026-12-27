@@ -24,7 +24,7 @@ const BOOK = [
       'Finishing a quest earns XP for your hero and embers for the camp. Everything you add before your first tick counts toward that day’s medal. Whatever comes later counts from the next day.'], see:['quest-kinds','medals'] },
     { id:'first-camp', name:'The next days', find:'beginner build first', say:()=>[
       `The first embers go into the camp. The fire pit costs ${CAMP[0].cost[0]} embers and makes the fire earn more.`,
-      `An egg lies by the fire. It hatches after ${nw(EGG_DAYS)} days on which you finish a quest, and they don’t have to be in a row. The companion you picked at the start is with you from the first day.`], see:['buildings','egg'] },
+      `An egg lies by the fire. It hatches after ${nw(EGGS[0].days)} days on which you finish a quest, and they don’t have to be in a row. The companion you picked at the start is with you from the first day.`], see:['buildings','egg'] },
     { id:'first-boss', name:'The first boss', find:'beginner enemy monster', say:()=>[
       'From the second day on, with a daily or weekly quest on your list, a boss comes to the camp. Its health fits your quests. Every quest you finish is a hit, and you have seven days to beat it.'], see:['boss-hits','boss-time'] },
     { id:'opens-later', name:'Things that open later', find:'unlock locked when missing', say:()=>[
@@ -57,7 +57,7 @@ const BOOK = [
       'The icon and name of a quest on the Quests tab lead to its page, with its year and the buttons Edit and Remove.',
       'Changing a quest never changes a day that is over. A quest already done today changes from tomorrow. A new quest earns XP at once and counts toward the medal from the next day.',
       'Remove offers two ways. Retiring takes a quest off your lists and keeps its XP. It waits under Retired quests on the Hero tab and can be brought back.',
-      'Deleting a quest takes its XP away, so levels and medals can go down, and companions and achievements that needed it can go too. Embers, supplies and stars stay. A quest that has never been done, and a side quest done only once, can only be deleted.'], see:['medals','levels'] },
+      'Deleting a quest takes its XP away, so levels and medals can go down, and companions and achievements that needed it can go too. Embers and stars stay. A quest that has never been done, and a side quest done only once, can only be deleted.'], see:['medals','levels'] },
     { id:'quest-past', name:'Earlier days', find:'forgot yesterday past backfill history missed tick late undo untick mistake wrong', say:()=>[
       'Quests can still be ticked on days that are over. Medals, streaks and levels are worked out again as if you had done it that day. On any day, ticking a finished quest again takes it back.'], see:['tabs'] } ] },
 
@@ -67,8 +67,8 @@ const BOOK = [
       `Petting your companion for the first time in a day earns your hero ${1} XP.`], see:['quest-size','streaks-daily'] },
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
       'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses.',
-      gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]} ${MEDAL_POINTS[m]===1 ? 'supply' : 'supplies'} and as much loyalty`, medalArt(m)])),
-      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`], see:['supplies','loyalty','stars'] },
+      gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
+      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`], see:['embers','loyalty','stars'] },
     { id:'weeks', name:'The medal of the week', find:'monday sunday weekly goals calendar', say:()=>[
       'A week runs from Monday to Sunday and has the same marks as a day. Weekly goals are added in when that makes the medal better.',
       'Days away and rest days are left out of it, unless they earned a medal themselves.'], see:['quest-kinds','away'] },
@@ -107,7 +107,7 @@ const BOOK = [
   { id:'camp', name:'The camp', about:'Embers, fire, buildings, egg', pic:()=>artSVG(BUILD('tower', 3), 56), topics:[
     { id:'embers', name:'Embers', find:'money currency coins gold cash earn spend income', say:()=>[
       'Embers pay for everything you build and forge. They come from many sides:',
-      gbTable([['Quests', 'up to '+gbEmber(EMBERS.fullDay), 'For everything you planned for the day, before bonuses. Smaller bubbles earn less'],['The fire', gbEmber(`${num1(EMBERS.base)} to ${num1(EMBERS.base+EMBERS.heat)}`), 'Every hour, before upgrades'],['A kept oath', gbEmber(VOW.embers)],['Expeditions', gbEmber(`${TRIPS[0].embers} to ${TRIPS[TRIPS.length-1].embers}`), 'About'],['A beaten boss', gbEmber(`${BOSS.embers} to ${BOSS.embers+BOSS.more*BOSS.moreWins}`), 'And its hoard'],['A chapter of a story', gbEmber(TALE.chapter), `An ending: ${TALE.ending}`]]),
+      gbTable([['Quests', 'up to '+gbEmber(EMBERS.fullDay), 'For everything you planned for the day, before bonuses. Smaller bubbles earn less'],['The fire', gbEmber(`${num1(EMBERS.base)} to ${num1(EMBERS.base+EMBERS.heat)}`), 'Every hour, before upgrades'],['A kept oath', gbEmber(VOW.embers)],['A medal', gbEmber(['bronze','silver','gold'].map(m=>MEDAL_POINTS[m]*EMBERS.point).join(', ')), 'For a bronze, silver and gold day'],['A weekly quest', gbEmber(EMBERS.point), `Each time, up to its goal. With the medal ${WEEKLY.most*EMBERS.point} a day at most`],['A beaten boss', gbEmber(`${BOSS.embers} to ${BOSS.embers+BOSS.more*BOSS.moreWins}`), 'And its hoard'],['A chapter of a story', gbEmber(TALE.chapter), `An ending: ${TALE.ending}`]]),
       `Doing more than you planned brings more embers too, up to ${num1(EMBERS.dayCap)} full days’ worth in one day. Embers only go down when you spend them.`], see:['fire','buildings'] },
     { id:'year', name:'A quest for the year', find:'tree acorn goal yearly resolution big grow plant 2027 target', say:()=>[
       `Pick one of your quests, or a whole skill, and a goal for the year. You can plant the acorn on the Camp screen until ${letterDay(YEAR.last)}. Everything since New Year’s Day counts by itself.`,
@@ -127,8 +127,9 @@ const BOOK = [
       'On New Year’s Eve the camp dresses up, and a quest finished that day leaves a keepsake too.',
       `Up to ${nw(MAX_DECO)} stand in the camp at once, and you choose which.`], see:['trips','stories'] },
     { id:'egg', name:'The egg', find:'hatch warm pet baby', say:()=>[
-      `An egg becomes warmer on every day with a finished quest and hatches after ${nw(EGG_DAYS)} of them. They don’t have to be in a row, and missed days do it no harm.`,
-      `Who is inside stays a secret until then. Later, companions sometimes bring another egg home from an expedition, up to ${nw(MAX_TRAIL_EGGS)} more.`], see:['finding','trips'] },
+      'An egg becomes warmer on every day with a finished quest. The days don’t have to be in a row, and missed days do it no harm.',
+      gbTable(EGGS.map(x=>[x.name, `${x.days} warm days`, `${pct(x.luck/100)} of those from the trail`])),
+      `The first one is always spotted. The rarer the egg, the rarer who is inside, and that stays a secret until it hatches. Later, companions sometimes bring another egg home from an expedition, up to ${nw(MAX_TRAIL_EGGS)} more.`], see:['finding','trips'] },
     { id:'sit', name:'Sitting by the fire', find:'timer focus pomodoro clock minutes meditate concentrate bench log flame campfire icon', say:()=>[
       'The camp fills the screen while you do something that takes time. You choose a quest and a number of minutes, and stars light up over the camp as they pass. It goes on while the phone is locked or the app is closed.',
       'It starts from the Camp screen, or from the small campfire on the row of a quest. Quests in minutes have it, and so do those done sitting still, such as reading, writing or meditating. The switch for it is in the form of a quest, under More options.',
@@ -148,14 +149,11 @@ const BOOK = [
     { id:'loyalty', name:'Loyalty', find:'friendship bond bonded pal friend hearts', say:()=>[
       `The companion that travels with you earns loyalty points at the end of a day: ${nw(MEDAL_POINTS.bronze)}, ${nw(MEDAL_POINTS.silver)} or ${nw(MEDAL_POINTS.gold)} for a bronze, silver or gold day, and one each time you do a weekly quest, up to its goal. ${Nw(WEEKLY.most)} points a day are the most.`,
       gbTable(LOYALTY.map(([n,name])=>[name, n+' points'])),
-      `Each step makes its boss skill stronger and lets it bring ${pct(TRIP_BOND)} more embers home from expeditions. The highest one opens the way to shiny colors.`], see:['party','shiny-colors'] },
-    { id:'supplies', name:'Supplies', find:'food pack bag backpack', say:()=>[
-      'Supplies pay for expeditions. They are earned the same way as loyalty.',
-      gbTable([...['bronze','silver','gold'].map(m=>[medalName(m)+' day', MEDAL_POINTS[m], '', medalArt(m)]), ['A weekly quest','','One supply each time, up to its goal'], ['Most in one day', WEEKLY.most]])], see:['trips','medals'] },
-    { id:'trips', name:'Expeditions', find:'trip adventure send journey explore away', say:()=>[
+      `Each step makes its boss skill stronger and lets it find something on an expedition ${pct(TRIP_BOND)} more often. The highest one opens the way to shiny colors.`], see:['party','shiny-colors'] },
+    { id:'trips', name:'Expeditions', find:'supplies supply food pack bag trip adventure send journey explore away', say:()=>[
       `A companion that doesn’t travel with you can go on a trip. A tent of level ${TWO_TRIPS} makes room for two trips at a time. Whoever is away can’t help against the boss.`,
-      gbTable(TRIPS.map(t=>[t.name, `${t.hours} hours`, `${t.cost} ${t.cost===1 ? 'supply' : 'supplies'}, about ${t.embers} embers`, svg(t.icon)])),
-      'Any trip may bring a decoration, and the longer ones sometimes an egg. After a trip without a find, the next one to the same destination is more likely to have one.'], see:['decorations','supplies'] },
+      gbTable(TRIPS.map(t=>[t.name, `${t.hours} hours`, `${t.cost} embers`, svg(t.icon)])),
+      'Any trip may bring a decoration, the longer ones more often. They sometimes bring an egg too, while none lies by your fire. After a trip without a find, the next one to the same destination is more likely to have one.'], see:['decorations','egg'] },
     { id:'shiny-colors', name:'Shiny colors', find:'buy color recolor shiny price', say:()=>[
       `A companion with the highest loyalty can get the colors of a shiny one for ${fmt(SHINE.cost)} embers, for good. It stays the same companion, with its name, loyalty and boss skill, and you can switch the colors off.`], see:['loyalty','embers'] },
     { id:'figures', name:'3D figures', find:'figure statue model turn rotate camera room table augmented reality ar', say:()=>[
@@ -290,7 +288,7 @@ const WORDS = [
   ['Critical hit', 'oath', ()=>'The stronger hit of a kept oath.', 'crit'],
   ['Decoration', 'decorations', ()=>'Something for the camp, found on expeditions.', 'ornament'],
   ['Display', 'tent-room', ()=>'A place in the tent where you put something on show.', 'shelf'],
-  ['Egg', 'egg', ()=>`Hatches after ${nw(EGG_DAYS)} days with a finished quest.`, 'hatch'],
+  ['Egg', 'egg', ()=>`Hatches after ${nw(EGGS[0].days)} to ${nw(EGGS[2].days)} days with a finished quest, depending on its kind.`, 'hatch'],
   ['Embers', 'embers', ()=>'What you build and forge with. Quests and the fire earn them.', 'money currency coins'],
   ['Exercise', 'quest-exercise', ()=>'Quests that share one place in the day’s medal.', 'workout sport'],
   ['Expedition', 'trips', ()=>'A trip for a companion that isn’t traveling with you.', 'adventure'],
@@ -329,7 +327,6 @@ const WORDS = [
   ['Star', 'stars', ()=>'Lit by a gold day or by your weekly goals.', ''],
   ['Story', 'stories', ()=>'A tale that opens chapter by chapter as you keep a habit.', 'tale'],
   ['Streak', 'streaks-daily', ()=>'Days in a row with the same quest finished. For weekly quests, weeks.', 'row chain'],
-  ['Supplies', 'supplies', ()=>'What an expedition costs. Medals and weekly quests earn them.', 'food'],
   ['Time away', 'away', ()=>'Days off you plan ahead.', 'vacation holiday'],
   ['Title', 'titles', ()=>'The words under your hero’s name.', ''],
   ['Tome of Records', 'records', ()=>'Your numbers since the first day, on the Hero tab.', 'statistics'],

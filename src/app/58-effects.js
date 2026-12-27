@@ -50,7 +50,7 @@ function winPoint(b, e){ const r = b.getBoundingClientRect(); return e && e.clie
 function questWin(pt, id){ const t = state.tasks.find(x=>x.id===id), c = `rgb(${AB_RGB[abilityOf(t && t.skill)]})`; Fx.burst(pt.x, pt.y, [c,c,'#ffe9a0'], 16); Fx.flyTo(pt.x, pt.y, Camp.firePoint(), ['#f7a531','#ffe9a0'], 6); Camp.cheer(); sfx('check'); }
 
 /* ============ Celebrations ============ */
-function snapshot(){ return { weekly:R.weekly, supplies:R.supplies, lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, vows:R.vows, sky:{ lit:R.sky.lit, done:R.sky.done }, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead, help:R.boss.help, crit:R.boss.crit }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
+function snapshot(){ return { weekly:R.weekly, lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, vows:R.vows, sky:{ lit:R.sky.lit, done:R.sky.done }, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead, help:R.boss.help, crit:R.boss.crit }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
 function celebrate(before){
   const after = snapshot(), T = titleDefs(R);
   if(!before.boss.dead && after.boss.k===before.boss.k && after.boss.dmg>before.boss.dmg && view==='today'){   // your hit first, then the companion's
@@ -93,7 +93,7 @@ function nextCelebration(){
   el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1; holdPage(el);
   const p = o.pet, titles = o.titles && o.titles.length ? `<div class="chip gold"><span class="dot"></span>New title: ${esc(o.titles.join(', '))}</div>` : '';
   el.innerHTML = `${p ? '<div class="flash"></div>' : ''}<div class="box"><div class="kicker">${esc(o.kicker)}</div>
-    <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4, p.sprite) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
+    <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4, p.sprite, (R.eggs.find(x=>x.id===p.id)||{}).kind) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
     <div class="tail"><div class="what">${esc(o.what)}</div>${p ? `<p class="petdesc">${esc(p.desc)}</p>` : ''}${(o.more||[]).map(x=>`<div class="more">${esc(x)}</div>`).join('')}${titles}<div class="tap">Tap to continue</div></div></div>`;
   let open = !p, timer = 0;
   const reveal = ()=>{ if(open) return; open = true; clearTimeout(timer); el.classList.add('open'); el.querySelector('.kicker').textContent = o.opened; sfx('reveal'); const [x,y] = mid(); Fx.burst(x, y, p.rare ? ['#fff6b0','#a0d2ff','#ffffff'] : p.form==='legend' ? GOLD_SPARKS : ['#9fb4ff','#ffe9a0','#ffffff'], 46, 420); };

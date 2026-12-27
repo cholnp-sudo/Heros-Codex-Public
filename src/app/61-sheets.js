@@ -16,7 +16,7 @@ function holdPage(el){
 }
 // calm: for a moment it takes no taps, so the second tap of a double tap never presses what has just appeared under the finger (keys and tests, which have no detail, do).
 function openSheet(html, onMount, { leave, stay, same, calm } = {}){
-  const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; closeSheet();
+  const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; if(old) old.remove(); document.querySelectorAll('.backdrop.going').forEach(x=>x.remove());
   const bd = document.createElement('div'), out = leave || closeSheet; bd.className = 'backdrop'+(old ? ' over' : '')+(again ? ' again' : ''); bd.id='sheet'; bd.dataset.same = same||'';
   bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
   bd.addEventListener('click', e=>{ const sh = bd.firstChild; if(e.target!==bd || stay || sh.dataset.busy) return; if(unkept(sh)) glide(sh, 'translateY(12px)', ''); else out(); });
@@ -24,7 +24,9 @@ function openSheet(html, onMount, { leave, stay, same, calm } = {}){
   const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
   if(!stay) pullDown(bd, out); holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
 }
-function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
+// Closed for the app at once; what is left of it slides away without its name and takes no taps.
+function closeSheet(){ const s = $('#sheet'); if(!s) return; if(STILL.matches || document.hidden) return s.remove();
+  if(s.contains(document.activeElement)) document.activeElement.blur(); s.removeAttribute('id'); s.inert = true; s.classList.add('going'); const o = { duration:150, easing:'ease-in', fill:'forwards' }; s.firstChild.animate([{ transform:'none' }, { transform:'translateY(36px)' }], o); s.animate([{ opacity:1 }, { opacity:0 }], o); setTimeout(()=>s.remove(), 150); }
 
 // The rules of a screen, folded away until someone wants them. Each argument is one paragraph; { guide } names the topic of the guide that says more (49-guide-text.js).
 const how = (...lines) => { const L = lines.filter(x=>x && !x.guide), G = lines.find(x=>x && x.guide); return L.length ? `<details class="how"><summary><i>?</i>How it works</summary>${L.map(t=>`<p>${t}</p>`).join('')}${G ? `<button type="button" class="linkbtn more" data-act="guidebook" data-id="${G.guide}">More in the guide</button>` : ''}</details>` : ''; };
@@ -40,3 +42,7 @@ function iconPicker(sel){ return `<div class="icons" id="f-icons">${SKILL_ICONS.
 function wireIcons(root, cb){ root.querySelectorAll('[data-icon]').forEach(b=>b.addEventListener('click',()=>{ root.querySelectorAll('[data-icon]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); cb(b.dataset.icon); })); }
 const abilityPicker = sel => `<div class="abpick">${ABILITIES.map(([ab,n])=>`<button type="button" data-ab="${ab}" style="${abVar(ab)}" aria-pressed="${ab===sel}">${n}</button>`).join('')}</div>`;
 function wireAbility(root, cb){ const L = root.querySelectorAll('[data-ab]'); L.forEach(b=>b.onclick = ()=>{ L.forEach(x=>x.setAttribute('aria-pressed', x===b)); cb(b.dataset.ab); }); }
+// What you unfold by hand comes in softly. One that is drawn open again after a tap doesn't.
+document.addEventListener('toggle', e=>{ const d = e.target; if(!d.open || STILL.matches || d!==tappedFold) return; tappedFold = null;
+  for(const x of d.children) if(x.tagName!=='SUMMARY') x.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:180, easing:'ease-out' }); }, true);
+let tappedFold = null; document.addEventListener('click', e=>{ const s = e.target.closest && e.target.closest('summary'); tappedFold = s ? s.parentNode : null; }, true);

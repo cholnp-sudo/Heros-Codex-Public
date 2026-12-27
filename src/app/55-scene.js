@@ -210,12 +210,13 @@ const makeCamp = stage => {
     const it = boss.frames[i] = { get base(){ return part('base', ()=>{ const c = layer(out()), q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(18,18,48,${.08+dark*.3})`; q.fillRect(0,0,N,N); return c; }); },
       get shine(){ return part('shine', ()=>layer(out().filter(p=>F.glow[p[3]] && p[4]>=0))); }, get eyes(){ return part('eyes', ()=>layer(F.open)); }, get pale(){ return part('pale', ()=>layer(F.out, '#ffd9c8')); } }; it.eyes; if(!lit()) it.base && it.shine; return it;
   }
+  const WHIM = [25000,60000]; let whimAt = 0;
   const BN = 72, volcanoX = () => Math.round(W*.45), bossX = () => ax('boss');   // the boss is drawn with more pixels, so it still towers over the camp
   const bossY = () => HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8), bossTop = () => Math.max(0, bossY()+boss.minY);   // it sinks behind the trees as it weakens
   // The health tag floats just over its head.
   function placeTag(){ const el = $('#bosstag'); if(el) el.style.top = (boss && el.dataset.over ? Math.max(8, Math.round(bossTop()*Z)-el.dataset.over) : 8)+'px'; }
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, fi = ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0, bossStep), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, fi = ready(boss, moving ? frameOf(boss.ms, t/boss.ms) : 0, bossStep), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
     const o = moving ? addPose(bossIdle(boss.move, s, R.boss.left<R.boss.hp*.3, true), tap, hurt ? hurtPose(dt, hitLen>520) : {}) : {}, put = img => drawPose(g, img, x, y, boss.maxY+1, o); let F = bossStep(fi);
     if(lit()){ const L = lightsFor(x+1+calm(o.x), y+1-calm(o.y), 40, 104+20*ratio, 1.6); if(hurt) L.push({ x:BN*.42, y:BN*.42, z:34, r:60, c:[255,226,176], s:(hitLen>520 ? 3.2 : 2.2)*Math.exp(-dt/130) }); const a = Math.round((.08+veil(.3,.16))*50)/50; if(hurt) boss.lately = fi; put(hurt ? Light.paint(boss.lit, fi, L, a, NIGHT) : inLight(boss, fi, L, a)); F = bossStep(boss.lately); } else { put(F.base); put(F.shine); } if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130 && !lit()){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
   }
@@ -270,16 +271,17 @@ const makeCamp = stage => {
     // companion
     if(pet){
       // It moves in its own way when it is glad (27-movement), sleeps at night, and stretches when you first look in the morning.
+      if(moving && t>whimAt){ if(whimAt && !sit && t-hopAt>9000 && !(nightNow() && t-wokeAt>BEDTIME.awake)){ hopAt = t; hopKind = Math.random()<.4 ? 'stretch' : ''; hopBig = .6; } whimAt = t+WHIM[0]+Math.random()*(WHIM[1]-WHIM[0]); }   // now and then it does something just because
       const half = 25, px0 = ax('pet')-half, ground = ay('pet'), dt = t-hopAt, mood = hopKind || pet.move, q = moving ? dt/(MOVE_MS[mood]*(hopBig>1 ? 1.25 : 1)) : 2, asleep = q>=1 && nightNow() && t-wokeAt>BEDTIME.awake, o = q<1 ? reactPose(mood, q, hopBig) : asleep ? moving ? sleepPose(s) : { grow:-6, wide:3 } : {}, y1 = ground-(pet.maxY+2), up = o.y||0, mid = px0+half+(o.x||0); if(q>=1) hopKind = ''; dozing = asleep; petUp = up; petOff = o.x||0;
       if(o.alpha!==0) oval(mid, ground, 16-Math.max(0,up)*.4, 2.2, '#000', .32);
       if(pet.glow) [18,13,8].forEach(r=>oval(mid, y1-up+half+1, r, r*.9, pet.glow, .1*(o.alpha==null ? 1 : o.alpha)));
       const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = asleep || o.shut || moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
-      let pi = ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0, petFrame), P = petFrame(pi); const put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()){ put(inLight(pet, pi, lightsFor(px0+1+calm(o.x), y1+1-calm(up), 15, 64+26*ratio, 1.8), veil(.34,.2))); P = petFrame(pet.lately); } else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
+      let pi = ready(pet, moving ? frameOf(pet.ms, (t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0)) : 0, petFrame), P = petFrame(pi); const put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()){ put(inLight(pet, pi, lightsFor(px0+1+calm(o.x), y1+1-calm(up), 15, 64+26*ratio, 1.8), veil(.34,.2))); P = petFrame(pet.lately); } else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
       const dab = (x,y,c,a=1,w=1,h=1) => { if(a<=0) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),w,h); g.globalAlpha = 1; }; if(q<1) reactBits(dab, mood, q, hopBig, px0+half, ground, ALLY_SHOT[allyKind(state.profile.pet||'')]); else if(asleep) drawZ(dab, px0+half+9, y1+8, moving ? s : 1);
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1+(o.x||0),y1+y+1-up,'#fff6b0',a); });
     }
     // you
-    if(you){ const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0, youFrame), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
+    if(you){ const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? frameOf(you.ms, t/you.ms) : 0, youFrame), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
       let F = youFrame(yi); oval(X, Y, (sit ? 17 : 14)-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()){ put(inLight(you, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2))); F = youFrame(you.lately); } else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
     // the companion's attack, on its way to the boss
     shots = shots.filter(o=>t < o.at+SHOT);
@@ -289,10 +291,10 @@ const makeCamp = stage => {
     for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = ay('tent')-1; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(litThing('shield'+i, shC, x, y-12, y), x, y-12); }
     // the egg, rocking more often the closer it is to hatching
     if(!R.egg.hatched){
-      const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
-      if(key!==eggKey){ eggKey = key; eggC = document.createElement('canvas'); eggC.width = 14; eggC.height = 17; const c = eggC.getContext('2d'); for(const [x,y,col] of eggPixels(R.egg.warm)){ c.fillStyle = col; c.fillRect(x,y,1,1); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(16,18,52,${dark*.3})`; c.fillRect(0,0,14,17); }
+      const stage = eggStage(R.egg), key = [R.egg.sprite, R.egg.kind, stage, Math.round(dark*10)].join('|');
+      if(key!==eggKey){ eggKey = key; eggC = document.createElement('canvas'); eggC.width = 14; eggC.height = 17; const c = eggC.getContext('2d'); for(const [x,y,col] of eggPixels(stage, '', R.egg.kind)){ c.fillStyle = col; c.fillRect(x,y,1,1); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(16,18,52,${dark*.3})`; c.fillRect(0,0,14,17); }
       if(nestDark!==Math.round(dark*10)){ nestDark = Math.round(dark*10); nestC.width = 24; nestC.height = 14; stamp(ITEMS({ id:'nest' }), 12, 11, nestC.getContext('2d'), eggX()); }
-      const ex = eggX(), ey = ay('egg'), beat = 7-R.egg.warm*1.2, ph = t-eggAt<900 ? (t-eggAt)/1000 : R.egg.warm ? s%beat : 9, rock = moving && ph<.9 ? Math.round(Math.sin(ph*21)) : 0;
+      const ex = eggX(), ey = ay('egg'), beat = 7-stage*1.2, ph = t-eggAt<900 ? (t-eggAt)/1000 : R.egg.warm ? s%beat : 9, rock = moving && ph<.9 ? Math.round(Math.sin(ph*21)) : 0;
       oval(ex, ey, 7, 1.6, '#000', .32); if(R.egg.today) oval(ex, ey-6, 11, 10, '#ff9a3c', .13*flick);
       const eC = roundLit('egg'+eggKey, eggC, ex-7, ey-16); g.drawImage(eC,0,0,14,9,ex-7+rock,ey-16,14,9); g.drawImage(eC,0,9,14,8,ex-7,ey-7,14,8);
       g.drawImage(roundLit('nest', nestC, ex-12, ey-9),ex-12,ey-9);

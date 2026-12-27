@@ -27,7 +27,7 @@ const Light = (()=>{
   function paint(B, i, L, a=0, over=[16,18,52]){ const key = keyOf(i, L, a); if(key!==B.key){ B.key = key; work(B, i, L, a, over); B.g.putImageData(B.img,0,0); } return B.cv; }
   // The same, but the picture is kept, since the campfire comes back to the same few strengths all the time. kept() finds one again, keep() makes it.
   const kept = (B, i, L, a) => B.kept && B.kept.get(keyOf(i, L, a));
-  function keep(B, i, L, a, over){ const M = B.kept = B.kept || new Map(), c = document.createElement('canvas'); if(M.size>=80) M.delete(M.keys().next().value); work(B, i, L, a, over); c.width = c.height = B.W; c.getContext('2d').putImageData(B.img,0,0); M.set(keyOf(i, L, a), c); return c; }
+  function keep(B, i, L, a, over){ const M = B.kept = B.kept || new Map(), c = document.createElement('canvas'); if(M.size>=160) M.delete(M.keys().next().value); work(B, i, L, a, over); c.width = c.height = B.W; c.getContext('2d').putImageData(B.img,0,0); M.set(keyOf(i, L, a), c); return c; }
   // Things without a relief (the egg, a chest, a building) get a rounded one from their outline: the middle faces you, the sides turn away.
   function rounded(cv){ const w = cv.width, h = cv.height, D = cv.getContext('2d').getImageData(0,0,w,h), A = D.data, nx = new Float32Array(w*h), ny = new Float32Array(w*h);
     for(let y=0;y<h;y++){ let a = -1, b = -1; for(let x=0;x<w;x++) if(A[(y*w+x)*4+3]>120){ if(a<0) a = x; b = x; } for(let x=a;a>=0&&x<=b;x++) nx[y*w+x] = b>a ? ((x-a)/(b-a)*2-1)*.92 : 0; }

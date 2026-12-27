@@ -78,10 +78,14 @@ Object.assign(DECO_ART, (()=>{
       S.part(()=>grid(S,5,-23,['.kk..','ykkk.','.kkkk','..kkk','..k.k'],{ k:['navy',.3], y:['sun',.9] })); 
     },
     hedgehog(S){
-      const M = ['pump','red','gold','pump','wood']; S.part(()=>{ for(let y=-9;y<=0;y++){ const w = Math.round(11.4*Math.sqrt(1-((-y)/10)**2)); for(let i=-w;i<=w;i++) S.put(i,y,M[Math.floor(rnd((i+20)>>1,(y+20)>>1)*5)],.84-(i+w)/(2*w)*.3+(rnd(i,y)-.5)*.4); } });
-      S.part(()=>blob(S,2,-5,7,5.6,'wood',(nx,ny,t,x,y)=>['wood',(x+y*2+60)%3===0 ? t+.3 : t-.2]));
-      S.part(()=>{ grid(S,-9,-6,['...aab','..aaab','.akaab','naaabb','.aabb.'],{ a:['cream',.92], b:['cream',.62], k:['dim',.05], n:['dim',.1] }); }); S.part(()=>S.put(-4,-7,'cream',.7)); S.part(()=>dots(S,'cream',[[-4,0,.6],[-3,0,.5],[5,0,.5],[6,0,.4]]), true);
-      const leaf = (x,y,m)=>S.part(()=>grid(S,x,y,['.a.','abc','.c.'],{ a:[m,.95], b:[m,.7], c:[m,.45] })); leaf(2,-13,'red'); leaf(7,-9,'gold'); leaf(-10,-1,'red'); leaf(8,-2,'pump'); leaf(-1,-2,'gold');
+      const leaf = (x,y,m)=>S.part(()=>grid(S,x,y,['.a.','abc','.c.'],{ a:[m,.95], b:[m,.7], c:[m,.45] }));
+      [[-12,-3,'red'],[-6,-4,'gold'],[0,-4,'pump'],[6,-4,'red'],[9,-3,'gold']].forEach(q=>leaf(...q));
+      S.part(()=>{ S.box(-6,-3,3,2,'cream',.5); S.box(3,-3,3,2,'cream',.4); });
+      // a round back full of spines, dark at the root and light at the tip
+      S.part(()=>{ for(let y=-15;y<=-3;y++){ const w = 9*Math.sqrt(Math.max(0,1-((y+4.5)/11)**2)); for(let i=Math.round(-w);i<=w;i++){ const s = (i+y*2+80)%4; S.put(i+2,y,s===0?'straw':'wood',s===0?.86-(i+w)*.02:s===1?.5:.24); } } for(let i=0;i<8;i++){ const a = -2.75+i*.37; S.put(2+Math.cos(a)*10,-4.5+Math.sin(a)*12,'straw',.8); } });
+      // face: a pointed nose, one eye, a round ear
+      S.part(()=>grid(S,-12,-9,['....aab.','...aaaab','..akaaab','naaaaabb','.aaabbb.'],{ a:['cream',.92], b:['cream',.66], k:['dim',.02], n:['dim',.05] })); S.part(()=>S.box(-6,-11,2,2,'cream',(u,v)=>.7-v*.24)); S.part(()=>S.put(-8,-5,'rose',.7),true);
+      leaf(-9,-1,'pump'); leaf(-2,-1,'red'); leaf(4,-1,'gold'); leaf(9,-1,'pump'); leaf(4,-17,'red');
     },
     /* ---- The ones that move ---- */
     windchime(S, q=0){
@@ -107,8 +111,8 @@ Object.assign(DECO_ART, (()=>{
     fireflies(S, q=0){
       S.part(()=>stack(S,0,-1,[7,7],'wood'));
       S.part(()=>{ for(let y=-16;y<=-2;y++){ const w = y<-14 ? 5 : y<-13 ? 6 : 7; for(let i=-w;i<=w;i++){ const e = Math.abs(i)===w || y===-2; S.put(i,y,e?'ice':'navy',e ? (i<0?.95:.6) : .3+(y+16)*.014,e?0:2); } } });
-      S.part(()=>{ for(const [x,h] of [[-4,5],[-2,8],[1,6],[3,9],[5,4],[-5,3]]) for(let j=0;j<h;j++) S.put(x+(j>h*.6?(x>0?1:-1):0),-3-j,'leaf',.5+j*.05); }, true);
-      [[0,-9,4.6,3.6,1],[.3,-7,3.4,3,-1],[.55,-10,3.8,2.6,1],[.8,-8,4.4,3.8,-1]].forEach(([p,y,a,b,d],k)=>{ const x = Math.round(Math.cos((q*d+p)*TAU)*a), yy = Math.round(y+Math.sin((q*d+p)*2*TAU)*b*.6), on = .5+.5*Math.sin((q*2+p*3)*TAU); S.part(()=>{ if(on>.3) dots(S,'sun',[[x-1,yy,.5],[x+1,yy,.5],[x,yy-1,.5],[x,yy+1,.5]],1); S.put(x,yy,on>.3?'sun':'straw',on>.3?.99:.5,1); }, true); });
+      S.part(()=>{ for(const [x,h] of [[-5,3],[-3,2],[-1,3],[2,2],[4,3],[5,2]]) for(let j=0;j<h;j++) S.put(x+(j>h*.6?(x>0?1:-1):0),-3-j,'leaf',.5+j*.05); }, true);
+      [[0,-11,4.2,2,1],[.36,-8,3.8,2,-1],[.7,-10,3.4,3,1]].forEach(([p,y,a,b,d],k)=>{ const x = Math.round(Math.cos((q*d+p)*TAU)*a), yy = Math.round(y+Math.sin((q*d+p)*2*TAU)*b*.6), on = .5+.5*Math.sin((q*2+p*3)*TAU); S.part(()=>{ if(on>.3) dots(S,'sun',[[x-1,yy,.5],[x+1,yy,.5],[x,yy-1,.5],[x,yy+1,.5]],1); S.put(x,yy,on>.3?'sun':'straw',on>.3?.99:.5,1); }, true); });
       S.part(()=>dots(S,'white',[[-5,-13,.99],[-6,-12,.95],[-6,-11,.95],[-6,-10,.9]]), true); S.part(()=>{ S.box(-6,-19,13,3,'gold',(u,v)=>.95-u*.44-v*.2); }); S.part(()=>dots(S,'red',[[-7,-16,.7],[-8,-15,.8],[-8,-17,.8],[-9,-14,.6]])); S.lamps.push([0,-9,17]);
     },
     orrery(S, q=0){

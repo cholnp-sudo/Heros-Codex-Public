@@ -8,6 +8,9 @@ const drawPose = (g, img, x, y, foot, p) => {
     for(let r=0;r<n;){ const o = off(r); let e = r+1; while(e<n && off(e)===o && (e<=a)===(r<a) && (e>=b)===(r>=b)) e++; const y0 = at(r), h = at(e)-y0; if(h>0) g.drawImage(img, 0, r, w, e-r, X+o, Y+y0, w+wide, h); r = e; } }
   g.globalAlpha = was; };
 
+// Which picture of its movement a creature shows. turns: how often it has gone round. A slow one gets pictures in between (their numbers end in a half), or it would change only three times a second.
+const SLOW = 1300, frameOf = (ms, turns) => { const n = ms>SLOW ? MOD_FRAMES*2 : MOD_FRAMES; return Math.floor((turns%1+1)%1*n)%n*MOD_FRAMES/n; };
+
 /* ---- Companions: eight ways to move ---- */
 const MOVES = {
   wing: 'parrot phoenix reddragon bee wyvern dragonfly pegasus thunderbird griffin elderdragon wingedeye bat butterfly fairy finch owl pelican tengu',

@@ -8,7 +8,7 @@ const GUIDE = [
   { id:'pick',  done:()=>state.tasks.length>0,                             name:'Pick your first quests', say:'Two or three is a good start.', act:['ideas','See the quest ideas'] },
   { id:'tick',  done:()=>Object.keys(state.log).length>0,                  name:'Finish a quest',   say:'It earns XP and lights your campfire.' },
   { id:'build', done:()=>state.camp.built.length>0,                        name:'Build something',        say:'Quests earn embers, and embers build your camp. The fire pit is a good first one.', poor:'Quests earn embers, and embers build your camp.', act:['camp','Open your camp'] },
-  { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:'Finish a quest on a second day to warm the egg again. Five warm days and it hatches. They don’t have to be in a row.', act:['egg','Look at the egg'] },
+  { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:`Finish a quest on a second day to warm the egg again. It hatches after ${nw(EGGS[0].days)} warm days, and they don’t have to be in a row.`, act:['egg','Look at the egg'] },
 ];
 const guideStep = () => state.guide.off ? null : GUIDE.find(s=>!s.done()) || null;
 // On the very first day, until a first quest is ticked, the oath waits: the quests should be the first thing to see.
@@ -29,7 +29,7 @@ const GUIDE_AT = {
     { id:'oath', done:()=>Object.keys(state.vows.days).length>0 || state.vows.old>0, wait:()=>!opensOn(3), name:'Swear an oath', say:'Promise one quest of today. Keep it, and it lands a critical hit.', act:()=>canVow(R.today).length ? ['vow','Choose a quest'] : null },
     { id:'win',  done:()=>R.boss.total>0, name:'Beat the boss', say:'You have seven days. A win brings embers, a trophy and material for relic gear.' } ] },
   camp:{ on:()=>ownedPets().length>1, steps:[
-    { id:'trip', done:()=>state.trips.done>0 || state.trips.out.length>0, name:'Send a companion out', say:'It comes back with embers, and sometimes with a decoration.', act:['trips','Choose a trip'] } ] },
+    { id:'trip', done:()=>state.trips.done>0 || state.trips.out.length>0, name:'Send a companion out', say:'It may bring back a decoration for the camp, or an egg.', act:['trips','Choose a trip'] } ] },
   map:{ on:()=>R.boss.total>0 || Object.keys(state.boss.weeks).some(k=>k<R.today && fightEnd(k)<R.today), steps:[
     { id:'road', done:()=>!!onRoad() || foundStops().length>1, name:'Set out for a new place', say:`A road takes ${ROAD_H} hours. Every place has bosses of its own.` } ] },
 };

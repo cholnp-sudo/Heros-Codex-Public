@@ -107,10 +107,11 @@ Object.assign(FEAT_ART, (()=>{
       S.part(()=>{ hoop(S,0,-16,10.4,3,.3,'gold',(v)=>.96-v*.5,0,.5); hoop(S,0,-16,4.4,10.4,.3,'gold',()=>.6,-.25,.25); hoop(S,0,-16,4.4,10.4,.3,'gold',()=>.9,.25,.75); }, true);
       S.part(()=>{ S.box(-1,-29,3,3,'gold',(u,v)=>.98-u*.3-v*.2); }); S.lamps.push([0,-16,20]); },
     // Older than the camp, cracked down one side, with one bright eye.
-    duskhelm(S){
-      S.part(()=>{ const T = [[-9,-22],[-8,-25],[-7,-24],[-5,-21],[-3,-23],[-2,-26],[-1,-24],[1,-21],[3,-22],[5,-25],[7,-28],[8,-26],[9,-22]]; for(let x=-10;x<=10;x++){ let top = -19; for(let i=0;i<T.length-1;i++) if(x>=T[i][0] && x<=T[i+1][0]) top = T[i][1]+(T[i+1][1]-T[i][1])*(x-T[i][0])/(T[i+1][0]-T[i][0]); const low = Math.abs(x)>8 ? -5 : Math.abs(x)>5 ? -1 : Math.abs(x)>3 ? -3 : -6; for(let y=Math.round(top);y<=low;y++) S.put(x,y,'ash',.68-(x+10)*.022-(y+26)*.006+(rnd(x>>1,y>>1)-.5)*.1); } });
-      S.part(()=>{ ball(S,-4,-12,3.2,2.6,'dim',()=>['dim',.03]); }, true); S.part(()=>{ ball(S,4,-12,3,2.8,'hot',(nx,ny)=>[Math.hypot(nx,ny)<.42?'dim':'hot',Math.hypot(nx,ny)<.42?.1:.9-ny*.2,1]); }); S.lamps.push([4,-12,11]);
-      S.part(()=>{ const P = [[-8,-17],[-7,-18],[-6,-18],[-5,-17],[-4,-17],[-4,-18],[-4,-19],[-3,-20],[1,-17],[2,-18],[3,-18],[4,-17],[5,-18],[6,-19],[6,-20],[6,-21],[-8,-9],[-7,-8],[-6,-8],[-7,-7],[-7,-6],[7,-8],[6,-7],[6,-6],[7,-5],[7,-4]]; dots(S,'teal',P.map(([x,y])=>[x,y,.8]),2); dots(S,'dim',[[0,-21,.02],[0,-20,.02],[-1,-19,.02],[0,-18,.02],[0,-17,.02],[1,-16,.02],[0,-15,.02],[0,-14,.02],[-1,-13,.02],[0,-12,.02]]); }, true); },
+    duskhelm(S){   // a wolf's head to wear: ears, two eyes with one of them lit, a snout with teeth
+      const R = ['.c.........','.cc........','.cac.......','.ckac......','.ckkac.....','.cakkaacccc','.caakaaaaat','ccaaaaaataa','caaataaaata','catttaaaaat','cakkkkaaaaa','cakeekkaaaa','caakeekaaac','cbaakkkaacc','cbaaaaaacca','.bbaaaacaaa','.bbtaacaakk','..btacaakkk','..bbacabaaa','...bbaakwkw','....bbakkkk','....bbbakwk','.....bbaaaa','......bbbbb'];
+      S.part(()=>R.forEach((r,j)=>{ for(let x=-10;x<=10;x++){ const c = r[10-Math.abs(x)], far = x>0 ? .2 : 0; if(c==='.') continue; const y = j-R.length+1;
+        if(c==='e') S.put(x,y,x>0?'hot':'dim',x>0?.95:.06,x>0?2:0); else if(c==='t') S.put(x,y,'teal',.8,2); else if(c==='w') S.put(x,y,'bone',.95-far); else if(c==='k') S.put(x,y,'dim',.04); else S.put(x,y,'iron',{ c:.92, a:.62, b:.36 }[c]-far+(rnd(x,y)-.5)*.1); } }));
+      S.lamps.push([5,-12,11]); },
     // Glowflies against the glass, all leaning the same way.
     jar(S){
       S.part(()=>{ for(let y=-19;y<=0;y++){ const w = y<-16 ? 6 : y<-14 ? 7 : y>-2 ? 7 : 8; for(let x=-w;x<=w;x++){ const rim = Math.abs(x)===w || y===0; S.put(x,y, rim?'ice':'teal', rim ? .74-(x+w)*.02 : .2+y*-.004, 0); } } });
@@ -186,11 +187,12 @@ Object.assign(FEAT_ART, (()=>{
       S.part(()=>{ for(let x=-12;x<=12;x++){ const c = Math.sqrt(1-(x/12.8)**2)*3.4, top = Math.round(-9+c-tip(x)*9), low = Math.round(-4+c); for(let y=top;y<=low;y++){ if(x===10 && y<-9 || x===11 && y<-7) continue; const fold = ((x+44)%8)<4; S.put(x,y,'pink',(fold?.74:.5)-(x+12)*.006-(y===low?.14:0)); } } });
       S.part(()=>{ for(let x=-12;x<=12;x++){ const c = Math.sqrt(1-(x/12.8)**2)*3.4; if((x+44)%4!==0) S.put(x,Math.round(-6+c),'sun',.95-(x+12)*.012); } for(const x of [-8,0]) S.put(x+0,Math.round(-10+Math.sqrt(1-(x/12.8)**2)*3.4),'white',.99,2); }, true); S.part(()=>dots(S,'storm',[[-12,-17,.95],[-3,-19,.8],[5,-18,.9],[12,-15,.8]],2), true); S.lamps.push([0,-8,12]); },
     // Thrown every day for a year, and never once gone.
-    spear(S){
-      const shaft = (y,h) => S.part(()=>S.box(-1,y,3,h,'soil',(u,v,i,j)=>.62-u*.3-(j%3===2?.16:0)));
-      S.part(()=>hoop(S,.4,-8,7,2.4,.8,'gold',()=>.5,.5,1)); shaft(-27,27); S.part(()=>hoop(S,.4,-8,7,2.4,.8,'gold',(v)=>v<.25 ? .74 : .98,0,.5));
-      S.part(()=>{ for(let y=-37;y<=-26;y++){ const q = (y+37)/11, w = Math.round(q<.7 ? q/.7*3.8 : 3.8-(q-.7)/.3*2.4); for(let x=-w;x<=w;x++) S.put(x,y, x===0 ? 'hot' : 'gold', x===0 ? .8 : x<0 ? .96-q*.1 : .56-q*.1, x===0?2:0); } });
-      for(const [y,w] of [[-25,3],[-22,4],[-19,4],[-16,3]]) S.part(()=>S.box(-w,y,w*2+1,2,'gold',(u,v)=>.98-u*.46-v*.2)); S.part(()=>S.box(-2,-1,5,2,'gold',(u)=>.9-u*.4)); S.part(()=>dots(S,'hot',[[6,-31,.9],[-6,-33,.8],[-6,-28,.7],[5,-36,.8]],2), true); S.lamps.push([0,-32,14]); },
+    spear(S){   // held at a slant: a long shaft, a leaf of a blade, and the rings it is named for
+      const at = (d,w) => [-13+d*.55+w*.835, -1-d*.835+w*.55], bar = (a,b,w,m,f) => S.part(()=>{ for(let d=a;d<=b;d+=.4) for(let i=-w;i<=w;i+=.4){ const [x,y] = at(d,i); S.put(x,y,...f((d-a)/(b-a||1),i/(w||1),m)); } });
+      bar(0,26,1,'wood',(q,s,m)=>[m,(Math.floor(q*16)%4===0?.5:.7)-s*.2]); bar(-1,1.5,1.7,'gold',(q,s,m)=>[m,.8-s*.26]);
+      S.part(()=>{ for(let d=24;d<=41;d+=.35){ const q = (d-24)/17, w = q<.3 ? 1.2+q/.3*3 : 4.2*(1-(q-.3)/.7); for(let i=-w;i<=w;i+=.35){ const [x,y] = at(d,i); S.put(x,y,Math.abs(i)<.6?'hot':'gold',Math.abs(i)<.6 ? .95 : i<0 ? .97 : .56,Math.abs(i)<.6?1:0); } } });
+      for(const d of [22.6,18.6,14.6]) bar(d-.6,d+.6,3.9,'gold',(q,s,m)=>[m,.9-s*.34-(1-q)*.12]);
+      S.part(()=>dots(S,'hot',[[2,-34,.9],[13,-20,.8],[-4,-25,.7]],2),true); S.lamps.push([8,-32,14]); },
     // Plain gold, no stone, and heavier than it looks.
     ring(S){
       S.part(()=>hoop(S,0,-10,10,7.8,2.8,'gold',(v,s)=>{ const top = Math.max(0,-Math.sin(v*2*PI)), left = Math.max(0,-Math.cos(v*2*PI)); return .6-top*.24*(s<0?-.3:1)-Math.abs(s-.1)*.2+left*.2; }));

@@ -27,7 +27,6 @@ function logSheet(id, k){
 const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{}).xp||0), 0);
 function purgeQuest(id){
   if(state.camp && state.camp.keep == null) state.camp.keep = embers();
-  if(state.trips && state.trips.keep == null) state.trips.keep = R.supplies + state.trips.extra;
   const left = state.trail.trip.fight, fights = left ? { ...state.boss.weeks, [left.k]:left.w } : state.boss.weeks;   // left: one the camp may turn back to
   for(const k in fights){ const w = fights[k]; if((!w.won || w.plan) && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
   if(state.sky.keep == null) state.sky.keep = R.sky.lit;
@@ -160,7 +159,7 @@ function taskSheet(id, preset){
       root.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.pw===times)); q('#f-pw-note').textContent = 'Roughly how often';
       if(cadence==='side' && type!=='once'){ type='once'; return sync(); }
       q('#f-type-wrap').hidden = cadence==='side';
-      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. Each time earns a supply and loyalty, up to your goal, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-cad-hint').textContent = cadence==='weekly' ? `Any day you like. Each time earns ${EMBERS.point} embers and loyalty, up to your goal, but no day medals.` : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
       q('#f-more-note').textContent = [type==='tiers' && 'Bubbles', cadence==='daily' && q('#f-ex').checked && 'Exercise', q('#f-log').checked && 'Logs'].filter(Boolean).join(' · ');
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };
