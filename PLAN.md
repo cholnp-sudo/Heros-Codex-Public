@@ -6,16 +6,24 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Live since 2026-12-27: the camp on its own page (step 1 of the redesign)
+## Taken back on 2026-12-27 after a day: the camp on its own page (step 1 of the redesign)
 - **Tabs:** Quests, Camp, Boss, Hero. Skills live on the Hero page, together with your abilities. Friends and Settings are in the top corners of Boss and Hero. A golden dot on a tab means something waits there.
 - **Camp:** the whole camp on one screen, from the hills down to the wagon, with a name under each place. Golden: something waits. Buildings, the companion and the hero show a card first; everything else opens at once. Ground with pegs and a rope is where a building can go. Small lanterns light the paths at night. Ten decorations instead of six; the film still shows six.
 - **Quests:** a low strip of the camp, one line for each quest with its amounts in it, and finished quests in a fold. A tick doesn't move anything while you look: a quest goes into the fold the next time the page is opened.
 - Went online together with the polish and the battery round, when the owner said to go ahead.
 
-## Built, not online yet: back to the old layout
-The owner used the new layout for a day and likes the old one more (2026-12-27). On the branch the old one is back: the camp at the top of the Quests page, with everything in it to tap, the tabs Quests, Skills, Boss and Hero, and larger quest rows with the amounts below. Step 2 stays on top of it. Nothing saved depends on the layout, so both ways are safe. The new layout with step 2 is commit 8b1d4ef.
+## Live since 2026-12-27: back to the old layout
+The owner used the new layout for a day and likes the old one more. The camp is at the top of the Quests page again, with everything in it to tap, the tabs are Quests, Skills, Boss and Hero, and quest rows are larger with the amounts below. Step 2 of the redesign stays on top of it. Nothing saved depends on the layout. The new layout with step 2 is commit 8b1d4ef.
 
-## Built, not online yet: pixel frames, colors of the place, one page for a day (step 2 of the redesign)
+## Live since 2026-12-27: XP weighed again
+Asked for by the owner: does what a quest earns fit the time and the effort it takes?
+- **Hard exercise counts for more.** Its minutes, miles and kilometers count one and a half times. Half an hour of running earns 25 instead of 20, and half an hour of reading still 20. Walks and stretching count as they are.
+- **Names are read better.** "Lift weights", "Work out, no phone" and "Study without my phone" were taken for quick quests.
+- **22 quest ideas have another size.** What can be done again was sized on the scale for things done once, so a concert or a hike paid too little. Visiting a museum paid as much as days of work. A film pays less than an hour of real practice.
+- Left as it was: 10, 20 and 30 for a day, 30, 60 and 100 for things done once, and 10 for a habit of one minute. Small habits are how people begin.
+- Quests people already have keep their value until they are edited.
+
+## Live since 2026-12-27: pixel frames, colors of the place, one page for a day (step 2 of the redesign)
 - **Frames:** every box and button has a line two pixels wide with its corners cut out. The box at the top of a screen and the pop-ups have a gold frame with a gem in the corners.
 - **Colors:** boxes, lines and background follow the place the camp is in, nine sets. On the road the app keeps its brown. Gold still means that something waits.
 - **One page for a day,** from the book, the calendar and the tent: medal, the last seven days, journal, the five conditions used most with More for the rest, quests done, all pages, rest day and time away. It replaces the journal page and the calendar's page of a day.

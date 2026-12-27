@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CGgZOEamgUcwQ0WJsbLJWLRlVWeRijcsZhHPVSyyh90=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g88zoAVB/GCpM4yFRKE1lBiYjielIFWMUrt+6ikpMtw=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1312,7 +1312,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-1620';
+const APP_VERSION = '2026.12.27-1630';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -6068,14 +6068,17 @@ const TIME_XP = [[0,0],[5,5],[10,10],[20,15],[30,20],[60,30],[90,35],[120,40]];
 const TIER_AMOUNTS = { min:[30,60,90], pages:[15,30,50], reps:[10,20,30], miles:[1,3,5], km:[2,5,8], sets:[1,2,3] };
 function xpForMinutes(m){ let i = 1; while(i < TIME_XP.length-1 && TIME_XP[i][0] < m) i++; const [a,x] = TIME_XP[i-1], [b,y] = TIME_XP[i]; return Math.min(40, x + (y-x)*Math.max(0,m-a)/(b-a)); }
 const sizeForMinutes = m => m<=12 ? 'quick' : m<45 ? 'medium' : 'big';
-const QUICK_WORDS = /\b(brush\w*|floss\w*|teeth|water|hydrat\w*|vitamins?|meds?|medicine|medication|pills?|supplements?|creatine|journal\w*|reflect\w*|gratitude|grateful|stretch\w*|weigh\w*|shower\w*|skin ?care|sunscreen|make (my |the |your )?bed|call|text|email|reach out|pray\w*|breath\w*|posture|wake up|bedtime|go to bed|no|avoid|skip|without|(?:track|log) (?:my |the )?(?:calories|food|meals?|macros|spending|water|sleep|mood|weight)|protein|dishes|tidy)\b/;
-const BIG_WORDS = /\b(work ?outs?|gym|strength|weights?|weight ?lifting|lift\w*|cardio|run|runs|running|jog\w*|rides?|riding|cycl\w*|bik(e|es|ing)|peloton|swim\w*|row|rowing|hik(e|es|ing)|climb\w*|spin|crossfit|martial arts|soccer|basketball|tennis|deep clean\w*|study|studying|homework|project|marathon)\b/;
+const QUICK_WORDS = /^(?:no|avoid|skip)\b|\b(brush\w*(?! up)|floss\w*|teeth|water|hydrat\w*|vitamins?|meds?|medicine|medication|pills?|supplements?|creatine|journal\w*|reflect\w*|gratitude|grateful|stretch\w*|weigh(?:ing|-?in)?|shower\w*|skin ?care|sunscreen|make (my |the |your )?bed|call|text|email|reach out|pray\w*|breath\w*|posture|wake up|(?:track|log) (?:my |the )?(?:calories|food|meals?|macros|spending|water|sleep|mood|weight)|protein|dishes|tidy)\b/;
+const BIG_WORDS = /\b(work ?outs?|gym|strength|weights?|weight ?lifting|lift\w*|cardio|runs?(?! errands)|running|jog\w*|rides?|riding|cycl\w*|bik(e|es|ing)|peloton|swim\w*|row|rowing|hik(e|es|ing)|climb\w*|spin|crossfit|martial arts|soccer|basketball|tennis|deep clean\w*|study|studying|homework|project|marathon)\b/;
+// Hard exercise asks more of you than sitting still for as long, so its minutes count one and a half times. Walks and stretching count as they are.
+const HARD = 1.5, HARD_WORDS = /\b(work ?outs?|gym|strength|weights?|weight ?lifting|lift\w*|cardio|hiit|sprint\w*|runs?(?! errands)|running|jog\w*|rides?|riding|cycl\w*|bik(e|es|ing)|peloton|swim\w*|row|rowing|hik(e|es|ing)|climb\w*|spin|crossfit|martial arts|boxing|soccer|basketball|tennis|push-?ups?|squats?)\b/;
+const effortOf = name => { const n = String(name||'').toLowerCase(); return HARD_WORDS.test(n) && !/^(?:no|avoid|skip)\b|\b(stretch\w*|walk\w*|read\w*|watch\w*)\b/.test(n) ? HARD : 1; };
 const BIG_SIDE = /\b(projects?|finish\w*|trips?|travel\w*|build\w*|renovat\w*|paint|garage|basement|move|moving|novel|course|exam|certif\w*|marathon|race|century|website|essay|thesis|paper|taxes)\b/;
 // A quest's size from its name. '' when the name gives nothing away.
 function sizeFromName(name, side){
   const n = String(name||'').toLowerCase(), hr = n.match(/(\d+(?:\.\d+)?)\s*-?\s*(?:h|hrs?|hours?)\b/), mi = n.match(/(\d+)\s*-?\s*(?:m|mins?|minutes?)\b/), pg = n.match(/(\d+)\s*-?\s*pages?\b/);
   if(side) return BIG_SIDE.test(n) ? 'big' : /\b(call|text|email|book an?|schedule|return|buy|order|mail|cancel|renew|print)\b/.test(n) ? 'quick' : '';
-  if(hr || mi || pg) return sizeForMinutes((hr ? hr[1]*60 : 0) + (mi ? +mi[1] : 0) + (pg ? pg[1]*2 : 0));
+  if(hr || mi || pg) return sizeForMinutes(((hr ? hr[1]*60 : 0) + (mi ? +mi[1] : 0))*effortOf(n) + (pg ? pg[1]*2 : 0));
   return QUICK_WORDS.test(n) ? 'quick' : BIG_WORDS.test(n) ? 'big' : '';
 }
 const sizeOf = t => t.size || sizeFromName(t.name, t.cadence==='side') || 'medium';
@@ -6083,7 +6086,7 @@ const sizeOf = t => t.size || sizeFromName(t.name, t.cadence==='side') || 'mediu
 function unitMinutes(unit, name){ const n = String(name||'').toLowerCase(), wheels = /\b(rides?|riding|cycl\w*|bik\w*|peloton|spin)\b/.test(n), walk = /\b(walk\w*|hik\w*)\b/.test(n), mile = wheels ? 4 : walk ? 19 : 11;
   return { min:1, pages:2, sets:4, miles:mile, km:mile/1.609 }[unit] || 0; }
 function balancedTiers(t){
-  const L = t.tiers.map(x=>({...x})).sort((a,b)=>a.amt-b.amt), per = unitMinutes(t.unit, t.name), top = L[L.length-1].amt, cap = SIZE_XP[sizeOf(t)];
+  const L = t.tiers.map(x=>({...x})).sort((a,b)=>a.amt-b.amt), per = unitMinutes(t.unit, t.name)*effortOf(t.name), top = L[L.length-1].amt, cap = SIZE_XP[sizeOf(t)];
   const r5 = v => Math.max(5, Math.round(v/5)*5); L.forEach(x=>{ x.xp = r5(per ? xpForMinutes(x.amt*per) : cap*(.4+.6*x.amt/top)); });
   for(let i=L.length-2;i>=0;i--) L[i].xp = Math.max(5, Math.min(L[i].xp, L[i+1].xp-5));   // every bigger bubble is worth more
   for(let i=1;i<L.length;i++) L[i].xp = Math.max(L[i].xp, L[i-1].xp+5);
@@ -10746,7 +10749,7 @@ const BOOK = [
       gbTable(SIZES.map(([id,name])=>[name, SIDE_XP[id]+' XP', SIDE_HINT[id].replace(/\.$/,'')]))], see:['xp','quest-amounts'] },
     { id:'quest-amounts', name:'Amounts', find:'bubbles tiers steps minutes pages reps miles kilometers units count log number', say:()=>[
       `A quest can have up to three bubbles, such as ${TIER_AMOUNTS.pages.slice(0,2).join(', ')} and ${TIER_AMOUNTS.pages[2]} pages. The more you do, the more XP, and the biggest bubble is the most it gives in a day.`,
-      'Minutes, pages, miles, kilometers and sets earn what their time is worth. The first minutes are worth the most.',
+      'Minutes, pages, miles, kilometers and sets earn what their time is worth. The first minutes are worth the most. Hard exercise, such as a run or strength training, counts as more minutes than it took.',
       gbTable(TIME_XP.filter(x=>x[0]).map(([m,x])=>[fmtMin(m), x+' XP'])),
       'For reps and units of your own, the biggest bubble earns the XP of the quest’s size and smaller ones a part of it. A checkbox can also ask how much you did, for the Tome of Records only.'], see:['records','sit'] },
     { id:'quest-exercise', name:'Exercise', find:'workout gym sport training group', say:()=>[
@@ -12584,7 +12587,7 @@ const makeCamp = stage => {
   // Scenes won from bosses: what they do to the sky, hills, trees and ground.
   const THEMES = { caps:{ sky:[98,58,150], far:[78,58,124], near:[44,36,74], ground:[70,88,92], amt:.42 }, aurora:{ sky:[26,66,104], far:[70,100,140], near:[26,50,70], ground:[204,214,228], amt:.3, season:'winter' }, cinder:{ sky:[140,48,34], far:[74,44,48], near:[36,24,28], ground:[84,66,64], amt:.45 } };
   // Where everything stands: how far across, and the line it stands on. Two rows with open ground between them, and a clearing for the boss.
-  const AT = { tower:[.09,110], board:[.195,90], forge:[.37,111], boss:[.62,94], tent:[.865,115], garden:[0,151], pet:[.255,151], fire:[.475,144], you:[.625,152], egg:[.76,147], chest:[.845,155] };
+  const AT = { tower:[.09,110], board:[.195,90], forge:[.37,111], boss:[.62,94], tent:[.865,115], garden:[0,151], pet:[.255,151], fire:[.475,144], you:[.625,152], egg:[.757,147], chest:[.845,155] };
   const ax = id => Math.round(W*AT[id][0]), ay = id => AT[id][1];
   const SIGN = ['.ooooooo.','oyyyyyyyo','ogggkgggo','ogggkgggo','ogggkgggo','ogggggggo','odddkdddo','.ooodooo.','...odo...','....o....'], SIGNC = { o:'#100a08', y:'#ffe9a0', g:'#f2b63c', d:'#c9862a', k:'#3a1a10' };
   const HEART = ['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
@@ -14123,7 +14126,7 @@ function taskSheet(id, preset){
       if(type==='tiers'){ const A = amounts(); if(A.length) balancedTiers(Object.assign(d, {tiers:A})).forEach(x=>{ q('#f-xp'+x.i).textContent = x.xp; xp = Math.max(xp, x.xp); }); }
       else xp = balanced(d).xp;
       q('#f-size-wrap').hidden = timed;
-      q('#f-type-hint').hidden = type==='once'; q('#f-type-hint').textContent = type==='once' ? '' : timed ? 'Each amount earns what its time is worth.' : 'More done, more XP. The biggest one is the most it gives in a day.';
+      q('#f-type-hint').hidden = type==='once'; q('#f-type-hint').textContent = type==='once' ? '' : timed ? `Each amount earns what its time is worth.${effortOf(d.name)>1 ? ' Hard exercise counts for more.' : ''}` : 'More done, more XP. The biggest one is the most it gives in a day.';
       root.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.size===sz));
       q('#f-worth').innerHTML = xp ? `${type==='tiers'?'<small>up to</small> ':''}${xp} <small>XP</small>` : '';
       q('#f-size-note').textContent = (one ? SIDE_HINT : SIZE_HINT)[sz].replace(/\.$/,'');
@@ -14243,6 +14246,7 @@ const PET_SOUNDS = ['Moo!','Meow!','Bark!','Caw!','Woof!','Purr\u2026','Quack!',
 let calPage = 0;
 /* ============ Quest ideas: a list to pick from, by skill ============ */
 // The owner approved this list on 2026-12-23 and the longer one on 2026-12-24, and asked for more the same day (the last ones in each row). Ask before adding or removing anything.
+// Sizes were weighed again on 2026-12-27, by time and effort: what can be done again uses the daily scale (45 minutes or more is big), what happens by itself, such as a film, is one size smaller.
 // Each idea is [name, size, extra fields]. Quests people already have never change when this list does.
 const IDEAS = (()=>{
   const ex = { oneOf:'exercise' }, mins = { type:'tiers', unit:'min', tiers:TIME_TIERS() }, pages = { type:'tiers', unit:'pages', tiers:PAGE_TIERS() }, again = { repeat:true };
@@ -14250,8 +14254,8 @@ const IDEAS = (()=>{
   return {
     exercise: {
       daily:[['Cardio','big',ex],['Strength training','big',ex],['Go for a walk','medium',ex],['10,000 steps','big',steps],['Play a sport','big',ex],['Two quick stair climbs','quick'],['Dance to three songs','quick'],['Swim','big',ex],['Bike ride','big',ex],['Ten push-ups','quick'],['Hold a plank','quick'],['Take the stairs','quick']],
-      weekly:[['Long run, ride or hike','big'],['Full-body strength','big',{ perWeek:2 }],['Try a new sport or class','big'],['Exercise with someone','big'],['Sprint or hill session','medium'],['Walk somewhere you\u2019d usually drive','medium']],
-      side:[['Finish a race','big'],['Walk 10 km in one go','medium'],['Do your first pull-up','big'],['Walk 100,000 steps in two weeks','big'],['Run 5 km without stopping','big'],['Hike a trail you\u2019ve never walked','medium',again],['Learn a new swimming stroke','big'],['Get your bike ready to ride','quick']] },
+      weekly:[['Long run, ride or hike','big'],['Full-body strength','big',{ perWeek:2 }],['Try a new sport or class','big'],['Exercise with someone','big'],['Sprint or hill session','big'],['Walk somewhere you\u2019d usually drive','medium']],
+      side:[['Finish a race','big'],['Walk 10 km in one go','medium'],['Do your first pull-up','big'],['Walk 100,000 steps in two weeks','big'],['Run 5 km without stopping','big'],['Hike a trail you\u2019ve never walked','big',again],['Learn a new swimming stroke','big'],['Get your bike ready to ride','quick']] },
     pliability: {
       daily:[['Stretch','quick'],['Yoga','medium'],['Mobility work','quick'],['Balance practice','quick'],['Loosen your neck and shoulders','quick'],['Stretch your tightest spot for 4 minutes','quick'],['Stretch your hips','quick'],['Stretch your wrists and hands','quick'],['Sit in a deep squat for 2 minutes','quick'],['Stand up and move every hour','quick']],
       weekly:[['Foam roll','quick'],['Take a yoga, Pilates or tai chi class','big'],['Do a long stretching session','medium'],['Take a dance class','big'],['Massage your sore spots','quick']],
@@ -14259,31 +14263,31 @@ const IDEAS = (()=>{
     creativity: {
       daily:[['Creative practice','',mins],['Practice an instrument','',mins],['Write or sketch','medium'],['Make something with your hands','medium'],['Take a photo you like','quick'],['Sing or play a song','quick'],['Write 200 words','medium'],['Doodle for ten minutes','quick'],['Write down one idea','quick'],['Edit something you made','medium']],
       weekly:[['Share something you made','quick'],['Follow a tutorial','medium'],['Work on a long project','big'],['Go on a photo walk','medium'],['Try a new technique','medium'],['Make music with someone','big']],
-      side:[['Finish a creative project','big'],['Make a gift by hand','medium'],['Learn a whole song','big'],['Fill a sketchbook or notebook','big'],['Write a short story','big'],['Make a photo album','medium'],['Repair or upcycle something','medium',again],['Decorate a corner of your home','medium']] },
+      side:[['Finish a creative project','big'],['Make a gift by hand','medium'],['Learn a whole song','big'],['Fill a sketchbook or notebook','big'],['Write a short story','big'],['Make a photo album','medium'],['Repair or upcycle something','big',again],['Decorate a corner of your home','medium']] },
     hygiene: {
       daily:[['Brush and floss','quick'],['Shower','quick'],['Skincare','quick'],['Put on sunscreen','quick'],['Make the bed','quick'],['Wash the dishes','quick'],['Tidy up for 10 minutes','quick'],['Wash your face','quick'],['Clear your desk','quick'],['Take out the trash','quick'],['Leave the kitchen clean at night','medium'],['Lay out tomorrow\u2019s clothes','quick']],
       weekly:[['Deep clean your space','big'],['Do the laundry','medium'],['Clean the bathroom','medium'],['Change the sheets','quick'],['Clear out the fridge','quick'],['Water the plants','quick'],['Vacuum or mop the floors','medium'],['Dust the shelves','quick'],['Trim your nails','quick']],
-      side:[['Book a dentist visit','quick'],['Swap your toothbrush','quick',again],['Clear out one messy drawer','quick',again],['Sort out your wardrobe','medium'],['Get a haircut','quick',again],['Give away things you don\u2019t use','medium',again],['Clean the windows','medium',again],['Clean out the car','medium',again],['Sort your papers','medium']] },
+      side:[['Book a dentist visit','quick'],['Swap your toothbrush','quick',again],['Clear out one messy drawer','quick',again],['Sort out your wardrobe','medium'],['Get a haircut','medium',again],['Give away things you don\u2019t use','medium',again],['Clean the windows','medium',again],['Clean out the car','medium',again],['Sort your papers','medium']] },
     health: {
-      daily:[['Take medication','quick'],['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Eat beans or whole grains','quick'],['No caffeine after lunch','quick'],['Get outside for 15 minutes','medium'],['Wind down for 30 minutes before bed','medium'],['Go to bed on time','quick'],['Get up at your usual time','quick'],['Eat a meal away from screens','quick'],['Pack a healthy lunch','quick'],['Five minutes of slow breathing','quick'],['Rest your eyes every hour','quick'],['No screens in the hour before bed','medium']],
-      weekly:[['Cook a healthy meal','big'],['Prepare meals for the week','big'],['Spend two hours in nature','big'],['Shop for groceries with a list','medium'],['Try a vegetable you rarely eat','quick'],['Take an afternoon to rest','big']],
+      daily:[['Take medication','quick'],['Drink enough water','quick'],['Eat fruit and vegetables','quick'],['Eat beans or whole grains','quick'],['No caffeine after lunch','quick'],['Get outside for 15 minutes','medium'],['Wind down for 30 minutes before bed','medium'],['Go to bed on time','medium'],['Get up at your usual time','quick'],['Eat a meal away from screens','quick'],['Pack a healthy lunch','quick'],['Five minutes of slow breathing','quick'],['Rest your eyes every hour','quick'],['No screens in the hour before bed','medium']],
+      weekly:[['Cook a healthy meal','big'],['Prepare meals for the week','big'],['Spend two hours in nature','big'],['Shop for groceries with a list','medium'],['Try a vegetable you rarely eat','quick'],['Take an afternoon to rest','medium']],
       side:[['Book a check-up','quick'],['Book an eye test','quick'],['Get your vaccines up to date','quick'],['Learn three healthy recipes','big'],['Take a first aid course','big'],['Restock your first aid kit','quick'],['Write down your medical history','quick'],['Keep the same bedtime for a month','big']] },
     intellect: {
       daily:[['Read','',pages],['Study','',mins],['Practice a language','medium'],['Do one lesson of a course','medium'],['Quiz yourself on what you learned','quick'],['Do a puzzle','quick'],['Listen to a podcast that teaches you something','medium'],['Read a long article','medium'],['Learn five new words','quick'],['Play chess or another strategy game','medium'],['Write down one thing you learned','quick']],
-      weekly:[['Watch a documentary or talk','big'],['Visit the library','medium'],['Go over your notes','medium'],['Explain something you learned to someone','quick'],['Practice a hard skill for an hour','big']],
-      side:[['Finish a book','big'],['Finish a course','big'],['Learn a poem by heart','medium'],['Hold a conversation in a new language','big'],['Go to a talk or lecture','medium',again],['Learn a new program or tool','big'],['Read a book you\u2019ve owned for ages','big'],['Learn every country on the map','big']] },
+      weekly:[['Watch a documentary or talk','medium'],['Visit the library','medium'],['Go over your notes','medium'],['Explain something you learned to someone','quick'],['Practice a hard skill for an hour','big']],
+      side:[['Finish a book','big'],['Finish a course','big'],['Learn a poem by heart','medium'],['Hold a conversation in a new language','big'],['Go to a talk or lecture','big',again],['Learn a new program or tool','big'],['Read a book you\u2019ve owned for ages','big'],['Learn every country on the map','big']] },
     selfconcept: {
       daily:[['Journal or reflect','quick'],['Meditate','quick'],['Name three good things','quick'],['Write tomorrow\u2019s to-do list','quick'],['Do something you\u2019ve been putting off','medium'],['Look back on the day','quick'],['Sit in silence for five minutes','quick'],['Say something kind to yourself','quick'],['Leave your phone outside the bedroom','quick'],['Say no to something you don\u2019t want to do','quick']],
-      weekly:[['Plan the week','medium'],['Go over your money','quick'],['Spend time on your own','medium'],['Take a walk and look for wonders','medium'],['Three hours without your phone','big'],['Look back on the week','medium'],['Do something just for fun','medium'],['Clear your inbox','medium'],['Put some money aside','quick']],
-      side:[['Write a letter to your future self','quick'],['Write down what matters most to you','quick'],['Write your bucket list','quick'],['Make a budget','medium'],['Plan the next three months','medium',again],['List what you\u2019re proud of','quick'],['Cancel a subscription you don\u2019t use','quick',again],['Do something that scares you a little','medium',again]] },
+      weekly:[['Plan the week','medium'],['Go over your money','medium'],['Spend time on your own','medium'],['Take a walk and look for wonders','medium'],['Three hours without your phone','big'],['Look back on the week','medium'],['Do something just for fun','medium'],['Clear your inbox','medium'],['Put some money aside','quick']],
+      side:[['Write a letter to your future self','quick'],['Write down what matters most to you','quick'],['Write your bucket list','quick'],['Make a budget','medium'],['Plan the next three months','big',again],['List what you\u2019re proud of','quick'],['Cancel a subscription you don\u2019t use','quick',again],['Do something that scares you a little','big',again]] },
     culture: {
       daily:[['Listen to a new album','medium'],['Read a poem','quick'],['Learn about one place in the world','quick'],['Read about a moment in history','quick'],['Look closely at one artwork','quick'],['Read the news for ten minutes','quick'],['Listen to music from another country','quick'],['Learn a phrase in another language','quick']],
-      weekly:[['Experience something new','big'],['Watch a film you chose on purpose','big'],['Cook a dish from another culture','big'],['Try a food you\u2019ve never had','quick'],['Read a short story','medium'],['Watch a film in another language','big'],['Visit a market, park or landmark','medium'],['Read about a tradition you don\u2019t know','medium']],
-      side:[['Visit a museum or gallery','big'],['See a live show','big'],['Explore a town you don\u2019t know','big'],['Read a book from another country','big'],['Go to a concert','medium',again],['Go to a local festival','medium',again],['Visit a historic site','medium',again],['Read a classic','big'],['Learn three dishes from one country','big']] },
+      weekly:[['Experience something new','big'],['Watch a film you chose on purpose','medium'],['Cook a dish from another culture','big'],['Try a food you\u2019ve never had','quick'],['Read a short story','medium'],['Watch a film in another language','medium'],['Visit a market, park or landmark','medium'],['Read about a tradition you don\u2019t know','medium']],
+      side:[['Visit a museum or gallery','medium'],['See a live show','medium'],['Explore a town you don\u2019t know','medium'],['Read a book from another country','big'],['Go to a concert','big',again],['Go to a local festival','big',again],['Visit a historic site','big',again],['Read a classic','big'],['Learn three dishes from one country','big']] },
     connection: {
       daily:[['Check in with someone','quick'],['Do something kind','quick'],['Thank someone','quick'],['Chat with someone you don\u2019t know well','quick'],['Share a phone-free meal','medium'],['Play with a child or a pet','medium'],['Give someone a real compliment','quick'],['Listen without interrupting','quick'],['Send someone a photo or a joke','quick'],['Do a chore nobody asked you to do','quick']],
-      weekly:[['Reach out to a friend','quick'],['Call family','quick'],['Play a game together','medium'],['Spend time with friends','big'],['Go for a walk with someone','medium'],['Have a date night','big'],['Cook for someone','big'],['Ask someone how they really are','quick']],
-      side:[['Meet someone new','big',again],['Reconnect with an old friend','quick'],['Host a dinner','medium'],['Start a regular get-together','medium'],['Volunteer','medium'],['Plan a trip with people you love','big'],['Write a letter by hand','quick',again],['Make someone\u2019s birthday special','medium',again],['Ask an older relative for a story','medium',again],['Invite a neighbor over','medium']] },
+      weekly:[['Reach out to a friend','quick'],['Call family','medium'],['Play a game together','medium'],['Spend time with friends','big'],['Go for a walk with someone','medium'],['Have a date night','big'],['Cook for someone','big'],['Ask someone how they really are','quick']],
+      side:[['Meet someone new','big',again],['Reconnect with an old friend','quick'],['Host a dinner','medium'],['Start a regular get-together','medium'],['Volunteer','medium'],['Plan a trip with people you love','big'],['Write a letter by hand','medium',again],['Make someone\u2019s birthday special','big',again],['Ask an older relative for a story','medium',again],['Invite a neighbor over','medium']] },
   };
 })();
 const IDEA_KINDS = [['daily','Daily'],['weekly','Weekly'],['side','Side quest']];

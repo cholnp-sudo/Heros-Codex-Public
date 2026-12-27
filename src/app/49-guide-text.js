@@ -44,7 +44,7 @@ const BOOK = [
       gbTable(SIZES.map(([id,name])=>[name, SIDE_XP[id]+' XP', SIDE_HINT[id].replace(/\.$/,'')]))], see:['xp','quest-amounts'] },
     { id:'quest-amounts', name:'Amounts', find:'bubbles tiers steps minutes pages reps miles kilometers units count log number', say:()=>[
       `A quest can have up to three bubbles, such as ${TIER_AMOUNTS.pages.slice(0,2).join(', ')} and ${TIER_AMOUNTS.pages[2]} pages. The more you do, the more XP, and the biggest bubble is the most it gives in a day.`,
-      'Minutes, pages, miles, kilometers and sets earn what their time is worth. The first minutes are worth the most.',
+      'Minutes, pages, miles, kilometers and sets earn what their time is worth. The first minutes are worth the most. Hard exercise, such as a run or strength training, counts as more minutes than it took.',
       gbTable(TIME_XP.filter(x=>x[0]).map(([m,x])=>[fmtMin(m), x+' XP'])),
       'For reps and units of your own, the biggest bubble earns the XP of the quest’s size and smaller ones a part of it. A checkbox can also ask how much you did, for the Tome of Records only.'], see:['records','sit'] },
     { id:'quest-exercise', name:'Exercise', find:'workout gym sport training group', say:()=>[
