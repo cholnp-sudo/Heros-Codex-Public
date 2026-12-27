@@ -86,7 +86,7 @@
 .guidepips{display:flex;gap:8px}.guidepips i{width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--gold)}.guidepips .on{background:var(--gold)}.guidepips .now{background:var(--red-hi);border-color:var(--gold-hi)}
 .guide{display:flex;flex-direction:column;gap:2px;padding:6px 14px 10px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(217,173,85,.16),rgba(217,173,85,.05)),var(--panel)}
 .guidetop{display:flex;align-items:center;gap:12px}.guidetop .label{color:var(--gold)}.guidetop .linkbtn{margin-left:auto;min-height:44px;margin-block:-8px;padding-left:16px}
-.guide h3{margin:0;font-family:var(--display);font-size:16px}.guide p{margin:0;line-height:1.4}.guide .btn{margin-top:8px}
+.guide h3{margin:0;font-family:var(--display);font-size:16px}.guide p{margin:0;line-height:1.4}.guide .btn{margin-top:8px}.guide .bar{margin-top:6px}
 @media (prefers-reduced-motion:reduce){.welcomepage.in>*{animation:none}}
 @media (min-width:1024px){.welcomeland{width:calc(100% + 52px);margin:0 -26px}}
 .bub input::-webkit-inner-spin-button,.bub input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bub input{appearance:textfield;-moz-appearance:textfield}
