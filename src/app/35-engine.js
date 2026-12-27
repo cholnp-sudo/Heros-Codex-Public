@@ -38,7 +38,7 @@ function possibleXP(t){ if(!CALC) return possibleOf(t); let v = CALC.xp.get(t); 
 function possibleOf(t){ if(t.type==='once') return t.xp; if(t.type==='tiers') return Math.max(0, ...t.tiers.map(x=>x.xp)); return Math.floor((t.target||t.unit)/t.unit)*t.xp; }
 const unitAt = c => c.u !== undefined ? c.u : unitOf(c);   // for a quest as it was on some day
 function unitOf(t){ return t.type==='timed' ? 'min' : t.type==='tiers' ? t.unit : t.log && t.logUnit ? t.logUnit : null; }
-const fmtQ = n => (Math.round(n*10)/10).toLocaleString('en-US');
+const fmtQ = n => comma(Math.round(n*10)/10);
 const loggedAmt = (k, id) => ((state.amounts||{})[k]||{})[id] || 0;   // extra amount logged on a checkbox quest, for the Tome only
 function tierLabel(t, amt){
   const named = (t.tiers||[]).find(x=>x.amt===amt && x.name); if(named) return named.name;

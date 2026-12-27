@@ -25,4 +25,4 @@ function makeShiny(id){
 // A line under the buildings of the camp, as soon as someone is loyal enough.
 function shineRow(){
   const L = ownedPets().filter(canShine); if(!L.length) return ''; const p = L.find(q=>q.id===state.profile.pet) || L.sort((a,b)=>R.loyalty[b.id]-R.loyalty[a.id])[0];
-  return `<div class="camprow own"><div class="sigil">${svg('star')}</div><div class="cm"><b>Shiny colors</b><p>${esc(petNick(p) || p.name)} is as loyal as companions get${L.length>1 ? `, and ${many(L.length-1,'other')} too` : ''}.</p></div><button class="btn ${embers()>=SHINE.cost ? 'primary' : ''}" data-act="pet" data-id="${esc(p.id)}">View<small><i class="ember"></i>${fmt(SHINE.cost)}</small></button></div>`; }
+  return `<div class="camprow own"><div class="sigil">${svg('star')}</div><div class="cm"><b>Shiny colors</b><p>${esc(petNick(p) || p.name)} is as loyal as companions get${L.length>1 ? `, and ${many(L.length-1,'other')} too` : ''}.</p></div><button class="btn ${embers()>=SHINE.cost ? 'gold' : ''}" data-act="pet" data-id="${esc(p.id)}">View<small><i class="ember"></i>${fmt(SHINE.cost)}</small></button></div>`; }

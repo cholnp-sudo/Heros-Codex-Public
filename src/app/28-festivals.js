@@ -13,5 +13,5 @@ function festNow(now = new Date()){
 // The keepsake of today, or of yesterday when that is only entered now. Un-ticking later never takes it back.
 function claimFests(){
   for(const k of [addDays(R.today,-1), R.today]){ const f = festOf(k); if(!f || state.fests.won[f.keep.id] || !didAny(k)) continue;
-    state.fests.won[f.keep.id] = k; tidyCamp(f.keep.id); storeQuietly(); if(view==='today') render();
+    state.fests.won[f.keep.id] = k; tidyCamp(f.keep.id); storeQuietly(); if(onScene()) render();
     showCelebration({ kind:'gold', kicker:f.name, art:`<div class="keepart">${findArt(f.keep,150)}</div>`, what:f.keep.name, more:[f.line] }); } }

@@ -1,6 +1,5 @@
 
 /* A letter to yourself (41-letter) */
-.vow.letterbar{border:1px solid rgba(232,220,196,.4);background:linear-gradient(90deg,rgba(232,220,196,.16),rgba(232,220,196,.03))}
 .letterhead{display:flex;align-items:center;gap:14px;padding-right:40px}.letterhead svg{flex:none}.letterhead .label{color:var(--gold)}.letterhead h2{margin:2px 0 0}
 .letterpage textarea{min-height:252px;overflow:hidden}.lettertext{font:17px/28px var(--body);white-space:pre-wrap;overflow-wrap:anywhere;min-height:140px;padding-bottom:8px}
 #sheet .sheet h2.mid{margin:0;padding:0;text-align:center}.waxnote{margin:0;text-wrap:balance}

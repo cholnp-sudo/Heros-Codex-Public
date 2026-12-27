@@ -6,6 +6,20 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-27: the camp on its own page (step 1 of the redesign)
+- **Tabs:** Quests, Camp, Boss, Hero. Skills live on the Hero page, together with your abilities. Friends and Settings are in the top corners of Boss and Hero. A golden dot on a tab means something waits there.
+- **Camp:** the whole camp on one screen, from the hills down to the wagon, with a name under each place. Golden: something waits. Buildings, the companion and the hero show a card first; everything else opens at once. Ground with pegs and a rope is where a building can go. Small lanterns light the paths at night. Ten decorations instead of six; the film still shows six.
+- **Quests:** a low strip of the camp, one line for each quest with its amounts in it, and finished quests in a fold. A tick doesn't move anything while you look: a quest goes into the fold the next time the page is opened.
+- Went online together with the polish and the battery round, when the owner said to go ahead.
+
+## Live since 2026-12-27: the polish
+Asked for by the owner on 2026-12-27 to make it feel like a professional app. Went online together with the battery round.
+- **While the app opens** a tent and a fire at night are there at once, instead of black for most of a second. It is part of the page, so it also works for an app that is installed already. The iPhone's own opening picture is there too, but the phone probably only takes it when the app is added to the Home Screen anew. **Never delete the app for this: that deletes the progress.** Not tried on a real iPhone.
+- **One look:** two kinds of boxes instead of four, one kind of heading, one red button on a screen. Gold on a box means that something waits there.
+- **Easier to read:** nothing below 12 pixels but the word on the level shield and the letter on a coin. Normal letters instead of capitals. The faintest grey is lighter.
+- **Sound and music** are switches, like everywhere else.
+- **The name** is "Hero's Codex" everywhere, and a shared link shows the camp.
+
 ## Live since 2026-12-27: a quest for the year, and the hand on the sword
 - **A quest for the year.** One quest, or a whole skill, with a big goal. A tree in the camp grows with it in six steps and changes with the seasons. Offered right after sealing the letter and on the Camp screen, until the end of November. Everything since January 1 counts by itself.
 - Owner's choices: one quest a year; the goal brings a title (Oakheart) but no XP or embers; on January 1 the tree goes into the year recap at the size it reached. The goal can be changed all year and what has grown stays.
@@ -253,7 +267,18 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 
 ## Next (the owner picks; one feature at a time)
 **Chosen by the owner on 2026-12-27**, in this order:
-- **More festival nights**, one at a time (owner's choice). New Year's night is the first.
+- **Three more festival nights**, chosen by the owner. With New Year's that makes four a year, about one for each season, and it stays at four: they are special by being rare. Each is built a few weeks ahead, one at a time, with a mock-up first. All work like New Year's night (`28-festivals.js`, `55-nights.js`): the camp dresses up, a quest done that day leaves a keepsake, and nothing is said about a night that was missed.
+
+  | Night | Mock-up | Online by | In the camp | Keepsake |
+  |---|---|---|---|---|
+  | April Fools, April 1 | early March 2027 | March 31 | The boss wears a party hat and a fake mustache, and is as serious as ever. The companion's hat is too big | A garden gnome that faces another way each day |
+  | Falling stars, August 12 | mid-July 2027 | August 11 | Stars streak across the sky all night, best seen from Sit by the fire. In the cave, which has no sky, something else has to fall or glow | A fallen star in a bowl, still glowing |
+  | Halloween, October 31 | early October 2027 | October 30 | Fog on the ground, bats across the moon, eyes between the trees, companions in costume | A bubbling cauldron (trips already bring pumpkins) |
+
+  - To solve first: hats have to sit right on every companion and boss, whatever its shape, also while it moves. That is the biggest part of April Fools, and Halloween can use it again.
+  - Until now a festival always means strings of lanterns and fireworks. Each night needs its own look, so `FESTS` has to say which.
+  - The Guide keeps these nights a surprise.
+  - Left out for now: Midsummer on June 21 (the first spare) and the longest night on December 21 (too close to New Year's).
 
 **Everything about Apple Health rests for 2027** (owner's choice): points 1 and 2 below.
 
@@ -279,6 +304,11 @@ Asked for by the owner, as a step that comes back: lighter on processor, memory 
 - With it, the old 40-pixel companion drawings went. Friend cards show the 16-bit companions now, in the same card format, so friends on another version see them too.
 - **Third round done** (December 2026). On a slowed-down test computer the tent went from about 70% busy to 6%, the camp from 21% to 13%, the camp behind a tall pop-up from 22% to 4%. Most of it was one shadow that changed all the time (`glowpulse`): animate only `opacity` and `transform`.
 - **Fourth round done** (live since 2026-12-24), after the tabs, the web of roads and the new tent. Compared with the third round, nothing in the camp, on the Boss tab or in the tent had become heavier. Put right: the first visit to the Hero tab drew all the gear in one go (now 2.5 times faster), a place picture made the camp paint itself again, the map asked for a picture 60 times a second to show 12, and signs and glows kept moving out of sight. The glow around a waiting chapter swells in small steps now, a quarter less work in the tent. The gear, the places and the number of pictures a second are the same as before.
+- **Fifth round done** (2026-12-27, live), after the hero, towns, the film, 3D figures, New Year's night and the tree. Compared with the fourth round the camp had become about a tenth heavier, the fight at night more, and opening about a quarter (on a slowed-down computer the page showed after 1.05 s instead of 0.83). After half a minute nothing is painted twice anywhere, and going back to a tab costs next to nothing.
+  - Changed: flags, flames, and the tent and wagon on the map go down in larger strokes (camp by day 1,760 strokes a second instead of 3,340, map 650 instead of 6,430). Whether a pop-up hides a scene is no longer found out by searching the page for every picture. Commas in numbers are set by hand. At most 300 painted glows are kept, which matters on a night of fireworks.
+  - Gained: 10 to 20% of the app's own work in the camp and on the map, about 2% on opening. The number of pictures a second is the same. Twelve screens at five frozen moments each are the same dot for dot; on the map only the smoke beside the tent was a few milliseconds out of step, also when a version is compared with itself.
+  - Tried and left out: working out the frames of companions with prepared numbers. Same pictures, not faster.
+  - What is left on opening is mostly drawing the hero's portrait, a companion on a trip and the camp, before they are first seen.
 - **Not to be done again** (owner's choice): a shorter echo for the piano, a scene that stops while part of it still shows beside a pop-up, a camp that moves in fewer steps when nobody touches it.
 
 ## Recaps in detail
@@ -302,6 +332,18 @@ One-of-a-kind items for doing something truly impressive, once. They sit above a
 - **Settled with the other 32:** a boss you never fought doesn't break a run of wins. Creative, reading, family and kitchen quests are told by the name of the quest or its skill (`FEAT_KINDS`). Beating your best week counts after four weeks. Things without a saved day (trips, old oaths) get the day they were noticed.
 
 **The running list is in `FEATS.md`.** Add to it whenever the owner names something.
+
+## Redesign (2026-12-27)
+Asked for by the owner, down to the buttons at the bottom and whether to use menus or tap things in the scene. Step 1 is live (above); the other steps are shown as pictures first.
+- **What was found:** the app has two ways of getting around at once, tabs by subject and places in the camp. The forge and the tent can each be reached in four ways. Thirteen things can be tapped in a camp picture 360 points wide. The camp takes half of the Quests page, and the Skills tab has nothing to do in it.
+- **A (recommended):** tabs Quests, Camp, Boss, Hero. Quests gets a low strip of the camp and one-line rows. The camp fills its own page; a tap opens a small card with one or two buttons while the place stays in sight. Skills move into Hero. Rule: you do things in lists and play in the scene, and everything has one home.
+- **The owner likes all of these ideas** and is fine with A, but the camp was far too zoomed in: zoom out, and use the room to space out what can be tapped. Second drawing: the camp keeps about the size it has today, and the ground runs down the whole screen instead. Everything is in sight without swiping, each place has its name under it, and a path joins them. Tried with the real painter in the Wildwood, Long Shore, Frostgate and Restless City, by day, dusk and night.
+  - Its numbers: 5/3 points for each art pixel (sharp on an iPhone), 46 rows of sky above, the horizon stays at 94. Places (share of the width, row they stand on, for a screen 852 high): tower .13/152, board .85/146, tree .5/190, forge .2/238, tent .8/236, pet .26/316, fire .5/300, you .74/316, garden .05/378, egg .5/372, chest .88/372, the wagon for the map .72/412. The rows have to follow the height of the screen, because shorter iPhones and the strip at the bottom leave less.
+- **Order proposed:** first the new layout with one-line quests and the fold for done ones; then one page for a day, pixel frames and the colors of the place; then habits that graduate; then the morning choice and supplies into embers; the book look last.
+- **B:** one screen without tabs, the list is pulled up or down over the camp. **C:** the list as a page of a book, with A or B.
+- **Rules of the game:** habits that graduate (kept for months, a quest leaves the list), one card out of three each morning in place of the oath, supplies folded into embers.
+- **Small and medium:** done quests go into a fold, amounts on one line, one page for a day (medal, journal, conditions), pixel frames instead of smooth gold ones, colors of the place the camp is at.
+- The camp painter can already paint any width with extra sky (made for sitting by the fire), so A is mostly moving things.
 
 ## Decided against
 - Losing health for missed days.

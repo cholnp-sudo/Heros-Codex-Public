@@ -60,7 +60,7 @@ function ideasSheet(kind){
   openSheet(`<h2>Quest ideas</h2><p class="hint" style="margin:0">Three or four is plenty to begin with, and you can add more any day.</p>
     <div class="seg seg3">${IDEA_KINDS.map(([k,l])=>`<button type="button" data-kind="${k}">${l}</button>`).join('')}</div>
     <div class="ideas" id="f-ideas"></div>
-    <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Custom Quest</button></div>`, root=>{
+    <div class="ideabar"><button class="btn primary block" id="f-addideas"></button><button class="btn block" id="f-own">Custom quest</button></div>`, root=>{
     const q = x=>root.querySelector(x), key = t => kind+'|'+t.name;
     const count = ()=>{ const n = picked.size; q('#f-addideas').disabled = !n; q('#f-addideas').textContent = n ? `Add ${n} quest${n===1?'':'s'}` : 'Pick a quest'; };
     const draw = ()=>{

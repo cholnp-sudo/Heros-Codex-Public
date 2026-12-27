@@ -122,7 +122,7 @@ function syncSheet(at, got){
 
 /* ---- Setting it up: a banner in Settings and one step at a time ---- */
 const healthWhen = () => { const H = state.health; if(!H.at || H.at > Date.now()+6e4) return ''; const d = new Date(H.at), day = keyOf(d); return `Last sync ${day===todayKey() ? 'today' : d.toLocaleDateString(undefined, { month:'short', day:'numeric' })} at ${d.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' })}`; };
-const healthBanner = () => { const w = healthWhen(); return noShortcuts() ? '' : `<section class="frame gold healthbanner"><div class="hbart">${svg('heart')}</div><div><h2>Apple Health ${w ? '' : 'setup'}</h2><p>${w ? esc(w) : 'Fill in your steps from Health.'}</p></div>
+const healthBanner = () => { const w = healthWhen(); return noShortcuts() ? '' : `<section class="frame healthbanner"><div class="hbart">${svg('heart')}</div><div><h2>Apple Health ${w ? '' : 'setup'}</h2><p>${w ? esc(w) : 'Fill in your steps from Health.'}</p></div>
   <div class="btnrow">${w ? `<button class="btn primary" data-act="sync">Sync now</button><button class="btn" data-act="health">Setup</button>` : `<button class="btn primary" data-act="health">Set up</button>`}</div></section>`; };
 const SETUP = (()=>{
   const v = x => `<i class="svar">${x}</i>`, block = (...L) => `<div class="sblock">${L.map(x=>`<span>${x}</span>`).join('')}</div>`;

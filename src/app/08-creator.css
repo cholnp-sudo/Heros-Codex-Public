@@ -8,7 +8,7 @@
 .mkshow .stoppic{position:absolute;left:50%;bottom:0;width:536px;min-width:100%;max-width:none;height:auto;transform:translateX(-50%)}
 .mkyou{position:absolute;left:calc(33% - 132px);bottom:-4px;width:256px;height:280px}.mkyou .petcv{left:0;bottom:0;transform:none}
 .mkpet{position:absolute;left:calc(77% - 76px);bottom:-8px;width:152px;height:160px}.mkpet .petcv{bottom:0}.mkpet[hidden]~.mkyou{left:calc(50% - 132px)}
-.mkbar{position:sticky;top:var(--show);z-index:3;margin:0 calc(-1*var(--side));padding:8px var(--side);background:#1f1815}.mktabs{grid-template-columns:repeat(4,1fr)}.mktabs button{letter-spacing:.08em}
+.mkbar{position:sticky;top:var(--show);z-index:3;margin:0 calc(-1*var(--side));padding:8px var(--side);background:#1f1815}.mktabs{grid-template-columns:repeat(4,1fr)}
 .mkpart{display:grid;gap:6px;align-content:start;padding:2px 0 12px}.mkpart .label{margin-top:4px}.mkpart .checkrow,.mkpics+.mkdots{margin-top:6px}
 /* Small pictures of your own hero, w by h of its pixels and each z wide. The chosen one has a gold frame and a gold corner. */
 .mkpics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mkpics.beard{grid-template-columns:repeat(5,minmax(0,1fr))}.mkpics.build{grid-template-columns:repeat(3,minmax(0,1fr))}
