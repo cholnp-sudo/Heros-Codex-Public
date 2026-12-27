@@ -6,6 +6,13 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-27: a tidier app
+The owner asked whether it is getting too much. Finding: every day is fine, but quests began too low on the page, some things stood in two places, and everything showed on day one. All four parts were approved from pictures.
+- **Quests page:** three quests can be seen without scrolling (two while the oath is open). The camp picture kept its size. The oath is one thin line until the first quest of the day settles it; after that only the tag on its quest is left. Gone: the Sync button (syncing lives in Settings), the count of stars, today's date and the line about places.
+- **Journal:** the only button beside the name. Rest day, planned time away and conditions stand under the page of the day.
+- **Hero tab:** the lists of quests, the choice of companion and the conditions are gone, because each has its place elsewhere. Retired quests stay here.
+- **Calmer first days, only for people who come in through the welcome from now on** (`state.guide.calm`): boss, journal and shields from day two, the oath from day three, the order button with a fourth daily quest, the brush with the first decoration. Everyone who has started before keeps everything.
+
 ## Live since 2026-12-26: companions as 3D figures
 The last of the seven ideas.
 - **On the page of every companion you have found:** 3D figure opens it on a wooden stand, over the whole screen. It turns slowly until you touch it. A finger turns it, two fingers bring it closer. It is built from the pixels of its picture, so the front is exactly the companion you know, and it has real sides and a back.
@@ -230,6 +237,13 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
+**Chosen by the owner on 2026-12-27**, nothing is started. The order and the details are still open:
+- **A letter to yourself**, written at the start of the year and sealed. It opens on the last day of the year (owner's idea).
+- **Festival nights:** a few evenings a year the camp dresses up, and a quest done that day leaves a keepsake.
+- **A quest for the year:** one big goal that your quests add to, shown as something that grows in the camp.
+
+**Everything about Apple Health rests for 2027** (owner's choice): points 1 and 2 below.
+
 1. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
    - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
    - Workouts: others disagree on whether Shortcuts can list them, so try it on the phone. If not, exercise minutes by day, which the watch notes, or the free Actions app (Find Workout).
@@ -238,8 +252,10 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 2. **An easier setup for Apple Health** (nothing is started).
    - **The description that worked for the owner** (see Steps from Apple Health, above), with a button to copy it, on phones that can build a Shortcut from one. Nobody else has tried it yet, so the four pages stay.
    - **A link to the finished Shortcut.** The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it.
-   - **Without Paste:** a small online mailbox that the Shortcut writes to and the app reads (ntfy.sh can do this without an account). Then an automation on another app could keep the steps up to date with no taps at all. But the numbers leave the phone, so only if the owner wants it. Or a real iPhone app (99 dollars a year).
-3. **Boss rematches** (low priority, the owner doesn’t need them yet). Beaten bosses could be fought again for sport. Settle first how that fits with "each boss is beaten once".
+
+**First steps for other places** (the owner likes the card of the first day; approved on 2026-12-27, being built): the same card, at most one in a place, gone once done or hidden. Boss tab: land the first hit, swear an oath, beat it. Camp, once there is a second companion: send one out. War table, once the first boss is beaten or gone: set out for a new place. Not in the tent, on Skills or on Hero: they explain themselves.
+
+**For every new idea:** no new currency, no new tab, no extra chore for every day. No more achievements, feats or bosses for now, there are plenty.
 
 ## Every now and then: optimization
 Asked for by the owner, as a step that comes back: lighter on processor, memory and battery, **without the app looking or moving any worse**. A good moment is after each big feature or batch of bosses.
@@ -280,3 +296,4 @@ One-of-a-kind items for doing something truly impressive, once. They sit above a
 - Losing health for missed days.
 - A coin shop. Embers are fine because they only build the camp and gear.
 - Reminders, for now: they need a server.
+- Boss rematches, a small online mailbox for steps, and a paid iPhone app (December 2026, to keep the app slim).

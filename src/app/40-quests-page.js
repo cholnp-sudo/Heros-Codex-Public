@@ -29,11 +29,11 @@ function currentCompanion(){ const id = state.profile.pet; if(!id || !R.pets[id]
 function topbarHTML(camp){
   const ch = R.char;
   return `<div class="topbar"><button class="pbtn" data-act="tab" data-id="hero" aria-label="Open your hero page">${portraitHTML()}</button>
-    <div style="min-width:0"><div class="namerow"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1>${camp ? statusHTML(viewDate) : ''}</div><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? starsAndShieldsHTML() : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
+    <div style="min-width:0"><div class="namerow"><h1>${esc(state.profile.name || 'Unnamed Hero')}</h1>${camp && opensOn(2) ? journalBtnHTML(viewDate) : ''}</div><div class="sub num"><b>${esc(currentTitle(R))}</b>${camp ? opensOn(2) ? shieldsHTML() : '' : `<span>${fmt(ch.need-ch.into)} XP to level ${ch.level+1}</span>`}</div>${bar('char', ch.into/ch.need*100, 'thin')}</div>
     <div class="lvl-shield sm" aria-label="Level ${ch.level}"><span><span class="l">LEVEL</span><span class="n num">${ch.level}</span></span></div></div>`;
 }
 function campHTML(){
-  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button><button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button></div>${R.camp.lit ? state.look.tapped ? '' : '<p class="docknote">Every place in your camp can be visited</p>' : guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
+  return `<div class="campwrap">${sceneHTML()}${emberTagHTML()}${bossTagHTML()}${tripTagHTML()}<button class="firebtn" data-act="gather" aria-label="Campfire: gather embers"><span id="firepile" class="num" hidden></span></button>${opensOn(0) || decoOwned().length ? `<button class="decobtn" data-act="decorate" aria-label="Decorate your camp"><span>${svg('brush')}</span></button>` : ''}</div>${R.camp.lit || guideStep() ? '' : '<p class="docknote">Finish a quest to light the fire</p>'}`;
 }
 // Your embers, in the corner of the camp. It says Build when you can afford something.
 let lastEmbers = null;
@@ -41,9 +41,8 @@ function emberTagHTML(){
   const n = Math.max(0, embers()), can = CAMP.some(b=>{ const c = b.cost[campLv(b.id)]; return c && c<=n; }) || canBuildTown(state.trail.at), up = lastEmbers!=null && n>lastEmbers; lastEmbers = n;
   return `<button class="embertag" data-act="camp" aria-label="Camp: ${fmt(n)} embers${R.camp.lit ? `, +${rateText()} an hour` : ''}${can?'. Something can be built':''}"><span class="tag2"><i class="ember" id="emberico"></i><b class="num ${up?'bump':''}">${fmt(n)}</b>${can?'<em>Build</em>':''}</span></button>`;
 }
-// Stars and shields, next to your title.
-function starsAndShieldsHTML(){
-  const p = R.sky.cur, n = R.shield.n; return `<span class="badges"><button data-act="sky" aria-label="Star map: ${p ? `${skyById(p.id).name}, ${p.lit} of ${p.n} stars` : 'every constellation is finished'}">${svg('star')}<b>${p ? `${p.lit}/${p.n}` : R.sky.lit}</b></button><button data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}">${svg('shield')}<b>${n}</b></button></span>`; }
+// Streak shields, next to your title.
+function shieldsHTML(){ const n = R.shield.n; return `<span class="badges"><button data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}">${svg('shield')}<b>${n}</b></button></span>`; }
 const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
 function gather(){
@@ -92,7 +91,7 @@ function viewToday(){
     ${campHTML()}
     <div class="daybar">
       <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
-      <div><h2>${isToday ? 'Today' : esc(niceDate(k).split(',')[0])} <span>${esc(niceDate(k).split(', ')[1])}</span></h2>
+      <div><h2>${isToday ? 'Today' : `${esc(niceDate(k).split(',')[0])} <span>${esc(niceDate(k).split(', ')[1])}</span>`}</h2>
         <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : off && !restDay(k) ? 'Time away, nothing due' : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
       <button class="iconbtn" data-act="day" data-n="1" aria-label="Next day" ${isToday?'disabled':''}>${svg('right')}</button>
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
@@ -101,7 +100,7 @@ function viewToday(){
   <div class="daylists">
   ${isToday ? '' : `<div class="pastbar"><span>Viewing <b>${esc(niceDate(k))}</b></span><button class="btn primary" data-act="today">Back to today</button></div>`}
   ${d.shielded ? `<div class="shieldbar">${svg('shield')}<span>A shield protected your streaks on this day.</span></div>` : ''}
-  ${isToday ? awayHTML() + lookCardHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
+  ${isToday ? awayHTML() + lookCardHTML() + guideHTML() + roadHTML() + recapBannerHTML() + backupNoteHTML() + (!opensOn(3) || firstHour() || idle && !vowTask(k) ? '' : vowHTML()) : ''}
   <div class="qhead"><h2>Daily quests</h2><span class="num">${slotN ? `${doneN} of ${slotN} done` : ''}${d.xp ? `${slotN ? ' \u00b7 ' : ''}<b>+${fmt(d.xp)} XP</b>` : ''}</span>${orderBtn(tasks.length+resting.length)}${rows||resting.length ? plusHTML('daily') : ''}</div>
   ${rows ? rows : resting.length ? `<p class="hint" style="margin:0">Nothing is due ${isToday?'today':'on this day'}.</p>` : `<p class="hint" style="margin:0">Daily quests feed the campfire and count toward your bronze, silver and gold days.</p>`}
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}

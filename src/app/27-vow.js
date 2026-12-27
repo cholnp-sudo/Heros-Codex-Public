@@ -20,12 +20,10 @@ function sealArt(width, kept){
   return `<svg width="${width}" height="${width}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`;
 }
 const vowPrize = () => R.boss.def && !R.boss.dead ? `a critical hit on ${R.boss.def.name}` : `${vowPay(R.today)} embers`;
+// One thin line, until the first quest of the day settles it. From then on the tag on the quest says it.
 function vowHTML(){
-  const k = R.today, t = vowTask(k);
-  if(!t) return canVow(k).length ? `<button class="vow" data-act="vow">${sealArt(36)}<span class="vm"><b>Swear today’s oath</b><small>Promise one quest. Keep it for ${esc(vowPrize())}.</small></span><em>Choose${svg('right')}</em></button>` : '';
-  if(vowKept(k, state.log[k])) return `<div class="vow kept">${sealArt(36, true)}<span class="vm"><b>Oath kept</b><small>${esc(t.name)} · +${vowPay(R.today)} embers</small></span></div>`;
-  const inner = `${sealArt(36, true)}<span class="vm"><small>Today’s oath</small><b>${esc(t.name)}</b></span>`;
-  return vowOpen(k) ? `<button class="vow made" data-act="vow">${inner}<em>Change${svg('right')}</em></button>` : `<div class="vow made">${inner}</div>`;
+  const k = R.today, t = vowTask(k); if(t ? !vowOpen(k) : !canVow(k).length) return '';
+  return `<button class="vow slim ${t?'made':''}" data-act="vow">${sealArt(24, !!t)}<span class="vm">${t ? `<small>Today’s oath</small><b>${esc(t.name)}</b>` : '<b>Swear today’s oath</b>'}</span><em>${t ? 'Change' : 'Choose'}${svg('right')}</em></button>`;
 }
 function vowSheet(){
   const k = R.today, list = canVow(k), cur = state.vows.days[k], X = R.boss, fight = X.def && !X.dead; if(!vowOpen(k) || !list.length) return;

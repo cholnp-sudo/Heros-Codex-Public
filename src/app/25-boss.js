@@ -243,8 +243,9 @@ function bossState(days, today){
   // late: the camp came after you did quests today, or a fight took them already. The next boss comes tomorrow then, so no day counts twice and you can still choose from its posters.
   const late = Object.values(B.weeks).some(f=>f.end===today) || !!B.weeks[today] || T.on===today && !!days[today] && days[today].xp>0;
   const quiet = !w && (!!T.trip.to || done || !!rests[T.at] || late), at = w ? w.at : today, plan = !w || !w.hp || (!w.won && w.at===today) ? bossPlan(at, addDays(wk,6)) : 0;
+  const soon = !w && !quiet && !opensOn(2, today);   // the first boss comes on the second day
   if(quiet) B.next = {};
-  else if(!w && !plan) B.from = today;   // nobody to fight until there are quests
+  else if(!w && (!plan || soon)) B.from = today;   // nobody to fight until there are quests
   else {
     if(!w){
       const N = B.next.wk <= wk && livesAt(B.next.board, T.at) && !B.next.board.some(id=>gone.has(id)) ? B.next : { board: boardFor(wk, days) };
@@ -262,7 +263,7 @@ function bossState(days, today){
   const hoards = Object.keys(B.weeks).filter(k=>k<=wk && B.weeks[k].won && hoardMax(B.weeks[k])).reduce((a,k)=>a+hoardOf(B.weeks[k], bossHits(k, B.weeks[k], days).sum), 0);   // every hoard so far, part of the embers you earned
   // rests: when each beaten place wakes. cleared: the ones that never do. nextDay: when a boss comes to this place again. since: the first quiet day.
   const nextDay = T.trip.to ? '' : restNext || quiet ? rests[T.at]||'' : w && w.won ? after : '', since = quiet && !T.trip.to ? [T.on||'', lastK ? addDays(fightEnd(lastK),1) : ''].sort().pop() : '';
-  if(!w) return { wk, quiet, rests, cleared, nextDay, since, end:'', restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
+  if(!w) return { wk, quiet, soon, rests, cleared, nextDay, since, end:'', restNext:'', flow:0, weak:0, firm:0, hoards, hoard:0, hoardMax:0, def:null, dmg:0, help:0, crit:0, pals:{}, hp:0, left:0, dead:false, by:{}, due, last, wins, total };
   const h = bossHits(wk, w, days);
   return { wk, quiet, rests, cleared, nextDay, since, end: fightEnd(wk), restNext: w.won && (roam || done) && w.place || '', place: w.place||'', flow: h.flow, weak: h.weak, firm: h.firm, open: !!w.board && !w.won && !h.sum, sure: !!w.sure, board: w.board||[], hoards, hoard: w.won ? hoardOf(w, h.sum) : 0, hoardMax: hoardMax(w), def: bossById(w.id), dmg: h.sum, help: h.help, crit: h.crit, pals: h.pals, hp: w.hp, left: w.won ? 0 : Math.max(0, w.hp-h.sum), dead: !!w.won || h.sum >= w.hp, by: h.by, due, last, wins, total, days: Math.round((parseKey(fightEnd(wk))-parseKey(today))/864e5)+1 };
 }
@@ -291,7 +292,7 @@ function hoardHTML(){
     <span class="hint">${full ? 'Every ember is yours. The days left are just for you.' : `Every ${BOSS.hoard} damage ${byDay(X.end)} adds 1 ember.`}</span></div></div>`;
 }
 // Without a daily or weekly quest there is nothing to fight with, so the boss of this place keeps waiting. lurking: who that is, or null.
-const lurking = () => R.boss.def || R.boss.quiet ? null : bossById(bossIn(state.trail.at)) || null, lurkText = 'Add a daily or weekly quest and the fight starts by itself. Every quest you finish is a hit. Side quests alone don’t wake a boss.';
+const lurking = () => R.boss.def || R.boss.quiet || R.boss.soon ? null : bossById(bossIn(state.trail.at)) || null, lurkText = 'Add a daily or weekly quest and the fight starts by itself. Every quest you finish is a hit. Side quests alone don’t wake a boss.';
 const bossDays = n => n===1 ? 'Last day' : `${n} days left`;
 // The tag over the boss in the camp: a thin health bar during a fight (the owner's choice, no number), and otherwise what there is to do. 55-scene moves it to just over the boss's head (placeTag); data-over is how far above it the button starts.
 function bossTagHTML(){

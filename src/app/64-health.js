@@ -4,7 +4,7 @@
 //   steps / Dec 23, 2026 at 12:00 AM / Dec 24, 2026 at 12:00 AM / 10300 count / 5400 count
 // Shortcuts adds up what an iPhone and a watch counted at the same time, so it reads one of them. A number on its own is today's.
 // What you enter by hand always wins (owner's rule): Health only raises what it filled in itself, and never touches a quest you changed that day.
-function newHealth(){ state.health = { at:0, steps:0, asked:0, hand:{}, fill:{} }; }   // at: the last sync, steps: today's at that moment, asked: when the Sync button started one, hand: quests you changed yourself, fill: what Health entered. Both by day
+function newHealth(){ state.health = { at:0, steps:0, asked:0, hand:{}, fill:{} }; }   // at: the last sync, steps: today's at that moment, asked: when Sync now started one, hand: quests you changed yourself, fill: what Health entered. Both by day
 const HEALTH_KEEP = 30;   // days hand stays: a sync only looks at yesterday and today, but a clock can jump. fill stays for good, because the shields look at it
 function pruneHealth(){ const { hand, fill } = state.health, old = addDays(todayKey(), -HEALTH_KEEP); for(const M of [hand, fill]) for(const k in M) if(!isObj(M[k]) || !Object.keys(M[k]).length || (M===hand && k < old)) delete M[k]; }
 // Called by setVal() for everything you tick, change or undo.
@@ -87,9 +87,9 @@ function takeHealth(text, typed){
   return { ok:true, steps:steps===undefined ? null : steps, before, text:g.left ? 'Yesterday stays as it was. Filling it in would take back something you earned.' : steps===undefined ? 'No steps yet today.' : !g.quests ? 'No quest counts steps today.' : g.kept===g.quests ? 'Your own entry stays.' : g.raised ? 'Your quest is up to date.' : '' };
 }
 
-/* ---- The Sync button: it starts the Shortcut, which comes back by itself, and the pop-up takes the numbers ---- */
+/* ---- Sync now, in Settings: it starts the Shortcut, which comes back by itself, and the pop-up takes the numbers ---- */
 const SYNC_NAME = 'Codex Sync', SYNC_WAIT = 6e5;   // the name the Shortcut must have, and how long the pop-up waits for you: the first time, the iPhone asks a few things
-const noShortcuts = () => /Android/i.test(navigator.userAgent), syncShown = () => view==='today' && !noShortcuts();
+const noShortcuts = () => /Android/i.test(navigator.userAgent);
 const waiting = () => { const n = Date.now()-state.health.asked; return n >= 0 && n < SYNC_WAIT; };
 // Only a webapp:// address leads back to the app on the Home Screen. In a browser you go back yourself.
 const installed = () => navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
@@ -130,7 +130,7 @@ const SETUP = (()=>{
     { title:'Make a Shortcut', html:()=>`<p>A Shortcut in Apple’s <b>Shortcuts</b> app reads your steps and hands them over. They stay on your phone.</p><ol><li><button class="btn gold block" id="f-new">Copy the name and open Shortcuts</button></li><li>In the new Shortcut, tap the name at the top, choose <b>Rename</b> and paste it. It must be exactly:</li></ol>${block(`<b>${SYNC_NAME}</b>`)}` },
     { title:'Read your steps', html:()=>`<ol><li>Add the action <b>Find Health Samples</b>.</li><li>Change it until it says:</li></ol>${block('<b>Find Health Samples</b>', `Type is ${v('Steps')}`, `Start Date is in the last ${v('2 days')}`, `Source is ${v('your watch')}`, `Group By ${v('Day')}`)}<p>Your phone and your watch count the same steps, so only one of them is read. Without a watch, leave out Source.</p>` },
     { title:'Copy them', html:()=>`<ol><li>Add the action <b>Text</b>. Type <b>steps</b>, and below it insert <b>Health Samples</b> twice, each on its own line.</li><li>Tap the first one and choose <b>Start Date</b>, then the second and choose <b>Value</b>.</li><li>Add the action <b>Copy to Clipboard</b> and tap <b>Done</b>.</li></ol>${block('<b>Text</b>', 'steps', v('Start Date'), v('Value'))}${block('<b>Copy to Clipboard</b>', `Copy ${v('Text')} to clipboard`)}` },
-    { title:'Try it', html:()=>`<p>The first time, your iPhone asks whether the Shortcut may read Health. Allow it. If you are still in Shortcuts after that, open the Codex again: the sync waits there.</p><p>From then on, the ${svg('sync')} button on the Quests page starts it. Each sync also brings yesterday’s final number.</p><p>What you enter yourself always stays. Steps your phone counts while the watch is off are left out.</p>` },
+    { title:'Try it', html:()=>`<p>The first time, your iPhone asks whether the Shortcut may read Health. Allow it. If you are still in Shortcuts after that, open the Codex again: the sync waits there.</p><p>From then on, <b>Sync now</b> in Settings starts it. Each sync also brings yesterday’s final number.</p><p>What you enter yourself always stays. Steps your phone counts while the watch is off are left out.</p>` },
   ];
 })();
 let setupAt = 0;   // the step you were on, so you can switch to Shortcuts and back

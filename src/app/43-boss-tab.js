@@ -14,7 +14,7 @@ function newHits(){
 }
 // The party: one tile each, with what it did in this fight. How it fights is on its own page.
 function crewHTML(){
-  const X = R.boss, team = partyNow(); if(!team.length) return `<div class="qhead"><h2>Your party</h2></div><p class="hint" style="margin:0">Travel with a companion and it will help you fight, with two friends from camp. Pick one on the Hero tab.</p>`;
+  const X = R.boss, team = partyNow(); if(!team.length) return `<div class="qhead"><h2>Your party</h2></div><p class="hint" style="margin:0">Travel with a companion and it will help you fight, with two friends from camp. Pick one in your tent.</p>`;
   return `<div class="qhead"><h2>Your party</h2><button type="button" class="headbtn" data-act="party">Choose${svg('right')}</button></div><div class="crew">${team.map((p,i)=>{ const k = allyKind(p.id), n = X.pals[p.id]||0; return `<button type="button" class="mate" style="--c:${ALLY_SHOT[k][0]}" data-act="pet" data-id="${p.id}">${petArt(p, 48)}<b>${esc(fighterName(p))}</b><small>${ALLY[k].name}</small><span class="num" aria-label="${fmt(n)} damage in this fight">${fmt(n)}</span></button>`; }).join('')}</div>`; }
 // Where the damage came from, in a fold: these lines add up to all of it. Then the quests that hit hardest.
 function damageHTML(){
@@ -30,6 +30,7 @@ function openTrophies(){ pageOpen['all-boss'] = true; openTent(); const el = $('
 function viewBoss(){
   const X = R.boss, b = X.def;
   if(X.quiet) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${onRoad() ? `There ${whenArrive(onRoad())}` : cleared(state.trail.at) ? 'At peace' : 'Resting'}</span><h2>${placeName()}</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>${restHint()}</p><p class="hint">Your quests count for everything else as always.</p></div><button class="btn primary block" data-act="trail">Open the war table</button>${bossLinksHTML(true)}`;
+  if(X.soon) return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${placeName()}</span><h2>All quiet</h2></div>${stopPic(campAt())}</div></section><div class="bosswords"><p>The first boss arrives tomorrow.</p><p class="hint">Every quest you finish will be a hit.</p></div>`;
   if(!b){ const L = lurking(); return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${placeName()}</span><h2>No boss yet</h2></div>${stopPic(campAt())}</div></section><div class="bosswords">${L ? `<p><b>${L.name}</b> is waiting nearby.</p>` : ''}<p>${lurkText}</p></div><button class="btn primary block" data-act="ideas">Pick a quest</button><button class="btn block" data-act="new-daily">Custom Quest</button>${bossLinksHTML()}`; }
   Arena.play(newHits()); const left = Arena.left(), team = partyNow();
   if(left !== X.left) barMem['arena-'+X.wk] = left/X.hp*100;

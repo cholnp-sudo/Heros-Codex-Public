@@ -26,11 +26,11 @@ const BOOK = [
       `The first embers go into the camp. The fire pit costs ${CAMP[0].cost[0]} embers and makes the fire earn more.`,
       `An egg lies by the fire. It hatches after ${nw(EGG_DAYS)} days on which you finish a quest, and they don’t have to be in a row. The companion you picked at the start is with you from the first day.`], see:['buildings','egg'] },
     { id:'first-boss', name:'The first boss', find:'beginner enemy monster', say:()=>[
-      'With a daily or weekly quest on your list, a boss comes to the camp. Its health fits your quests. Every quest you finish is a hit, and you have seven days to beat it.'], see:['boss-hits','boss-time'] },
+      'From the second day on, with a daily or weekly quest on your list, a boss comes to the camp. Its health fits your quests. Every quest you finish is a hit, and you have seven days to beat it.'], see:['boss-hits','boss-time'] },
     { id:'opens-later', name:'Things that open later', find:'unlock locked when missing', say:()=>[
-      gbTable([['Expeditions','','With a second companion'],['Relic gear','','With a forge in the camp and something a boss left behind'],['Towns','','Once every building of the camp stands'],['Shiny colors','','For a companion with the highest loyalty']])], see:['trips','gear','towns'] },
+      gbTable([['The first boss, the journal and shields','','On the second day'],['The morning oath','','On the third day'],['Decorating the camp','','With the first decoration'],['Your own order for quests','','With a fourth daily quest'],['Expeditions','','With a second companion'],['Relic gear','','With a forge in the camp and something a boss left behind'],['Towns','','Once every building of the camp stands'],['Shiny colors','','For a companion with the highest loyalty']])], see:['trips','gear','towns'] },
     { id:'tabs', name:'Finding your way', find:'navigation menu tabs screen page where swipe', say:()=>[
-      gbTable([['Quests','','The camp and today’s lists',svg('quests')],['Skills','','Levels of your skills and abilities',svg('skills')],['Boss','','The fight, your party, the bounty board',svg('skull')],['Hero','','Your look, records, quests and skills to edit',svg('hero')],['Friends and Settings','','In the corners at the top',svg('gear')]]),
+      gbTable([['Quests','','The camp and today’s lists',svg('quests')],['Skills','','Levels of your skills and abilities',svg('skills')],['Boss','','The fight, your party, the bounty board',svg('skull')],['Hero','','Your look, records and skills to edit',svg('hero')],['Friends and Settings','','In the corners at the top',svg('gear')]]),
       'Swiping sideways over the lists changes the day. A pop-up closes when you pull it down.'], see:['camp-places'] } ] },
 
   { id:'quests', name:'Quests', about:'Kinds, size, amounts, changes', pic:()=>sealArt(48, true), topics:[
@@ -95,9 +95,9 @@ const BOOK = [
       `When a daily quest with a streak of ${nw(RULES.shields.guard)} days or more is missed, a shield is used by itself at the end of the day. It covers every streak you missed that day: they don’t grow, and they don’t end.`,
       `You start with ${nw(RULES.shields.start)} and can hold ${nw(RULES.shields.max)}. While there is room, every ${nw(RULES.shields.every)} days with a medal earn a new one. The forge in the camp makes room for more. In the calendar, a day with a shield has a dashed gold ring.`], see:['buildings','rest-days'] },
     { id:'rest-days', name:'Rest days', find:'sick ill tired pause break day off condition', say:()=>[
-      'Rest day is one of the conditions beside your name. On such a day streaks wait and no shield is used. Quests you finish still count.'], see:['conditions','away'] },
+      'Rest day is a switch in the journal. On such a day streaks wait and no shield is used. Quests you finish still count.'], see:['conditions','away'] },
     { id:'away', name:'Time away', find:'vacation holiday trip travel pause sick break absence', say:()=>[
-      'Days off can be planned from the Conditions screen, with a first and a last day, or without a last day if you don’t know it yet. There is no limit.',
+      'Days off can be planned from the journal, with a first and a last day, or without a last day if you don’t know it yet. There is no limit.',
       'Each of these days works like a rest day. The seven days of a boss fight skip rest days and days away on which you finish nothing.'], see:['rest-days','weeks'] },
     { id:'road-back', name:'The road back', find:'lanterns return welcome missed days lapse comeback', say:()=>[
       `After ${nw(ROAD.gap)} or more days without a finished quest, ${nw(ROAD.pay.length)} lanterns lead back to the fire. Finishing any one quest lights the next, on any ${nw(ROAD.pay.length)} days. There is no deadline.`,
@@ -139,7 +139,7 @@ const BOOK = [
       `A finished quest has a chance of about one in ${fmt(1/RULES.rarePetChance)} to bring the shiny one of its skill. The chance is shared out among the daily quests of that skill, so more quests don’t improve it.`,
       `Some say rarer things follow once you have found a companion of an ability. A watchtower makes shiny companions up to ${nw(Math.max(...SHINY_LUCK))} times as likely.`], see:['shiny-colors','buildings'] },
     { id:'traveling', name:'Traveling together', find:'choose select active companion partner pet', say:()=>[
-      'One companion travels with you, chosen on its own page or on the Hero tab. It rests by your fire, leads your party against the boss and gains loyalty. The others stay at camp and can go on expeditions.',
+      'One companion travels with you, chosen on its own page. All of them are in the tent. It rests by your fire, leads your party against the boss and gains loyalty. The others stay at camp and can go on expeditions.',
       `Each of them can have a name of your choice. Companions sleep from ${hourOf(BEDTIME.from)} to ${hourOf(BEDTIME.to)}, and all day on rest days and days away.`], see:['loyalty','party'] },
     { id:'loyalty', name:'Loyalty', find:'friendship bond bonded pal friend hearts', say:()=>[
       `The companion that travels with you earns loyalty points at the end of a day: ${nw(MEDAL_POINTS.bronze)}, ${nw(MEDAL_POINTS.silver)} or ${nw(MEDAL_POINTS.gold)} for a bronze, silver or gold day, and one each time you do a weekly quest, up to its goal. ${Nw(WEEKLY.most)} points a day are the most.`,
@@ -233,9 +233,9 @@ const BOOK = [
     { id:'titles', name:'Titles', find:'name rank honor under', say:()=>[
       'The title stands under your hero’s name. You choose one from those you have. They come from your level, from skills, a few achievements, feats of strength and finished towns.'], see:['feats','towns'] },
     { id:'conditions', name:'Conditions', find:'mood feeling sick happy tired status symptom', say:()=>[
-      'The signs beside your name say how you are that day. They are notes for yourself and change nothing, apart from Rest day. You can add your own and edit them on the Hero tab.'], see:['rest-days'] },
+      'Below each page of the journal you can mark how you were that day. Conditions are notes for yourself and change nothing. You can add your own and edit them there.'], see:['rest-days'] },
     { id:'journal', name:'The journal', find:'diary notes write entry', say:()=>[
-      'The book beside your name has a page for each day. When you open one, it also shows what you wrote on the same day in earlier years. It stays on this phone and is never on a friend card.'], see:['recaps','conditions'] },
+      'The book beside your name has a page for each day, with a switch for a rest day and your conditions below it. When you open one, it also shows what you wrote on the same day in earlier years. It stays on this phone and is never on a friend card.'], see:['recaps','conditions'] },
     { id:'records', name:'Records', find:'statistics stats tome history total best chart graph', say:()=>[
       'The Tome of Records on the Hero tab adds up everything you did, by skill and by quest. Every quest also has a page of its own with its year in squares.'], see:['quest-amounts'] },
     { id:'friends', name:'Friend cards', find:'share social code multiplayer thumbs up public privacy online', say:()=>[
@@ -250,7 +250,7 @@ const BOOK = [
       `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and change your friend card.`,
       `A small card reminds you ${BACKUP.first} days after your first quest, and then ${BACKUP.again} days after the last backup.`], see:['reset'] },
     { id:'health', name:'Steps from Apple Health', find:'iphone watch walk sync shortcut pedometer fitness', say:()=>[
-      'On an iPhone, the Sync button on the Quests page fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and Settings shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
+      'On an iPhone, Sync now in Settings fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and the setup there shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
     { id:'install', name:'On your Home Screen', find:'install download app icon offline internet android safari chrome notification reminder', say:()=>[
       'On an iPhone, open the page in Safari, choose Share and then Add to Home Screen. On Android, Chrome has the same in its menu. The app then fills the screen and works without internet. It sends no notifications.'], see:['updates'] },
     { id:'updates', name:'Updates', find:'version new refresh', say:()=>[
@@ -278,7 +278,7 @@ const WORDS = [
   ['Chest', 'feats', ()=>'Stands in the camp after a feat of strength, with an item in it.', ''],
   ['Chronicle', 'recaps', ()=>'The shelf in the tent with a page for every month and a show for every year.', 'recap'],
   ['Companion', 'finding', ()=>'A creature you found. One travels with you, the others stay at camp.', 'pet animal'],
-  ['Condition', 'conditions', ()=>'A sign beside your name for how you are that day.', 'mood status'],
+  ['Condition', 'conditions', ()=>'A note in the journal for how you are that day.', 'mood status'],
   ['Constellation', 'stars', ()=>'A group of stars on the star map. A finished one brings a gift.', 'sky'],
   ['Critical hit', 'oath', ()=>'The stronger hit of a kept oath.', 'crit'],
   ['Decoration', 'decorations', ()=>'Something for the camp, found on expeditions.', 'ornament'],
