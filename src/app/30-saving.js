@@ -70,7 +70,7 @@ function demoState(){
   s.towns = { built:[['shore',1,500],['shore',2,1500],['wood',1,500]].map(([place,l,c],i)=>({ place, l, c, k:addDays(t,i-6) })) };
   s.trail = { from:t, at:'shore', found:{ wood:addDays(t,-26), shore:addDays(weekStart(t),-14), dunes:addDays(weekStart(t),-7) }, went:{ [addDays(weekStart(t),-21)]:'shore', [addDays(weekStart(t),-14)]:'dunes' }, freed:{}, owed:{}, on:'', next:'', trip:{}, seen:'' };
   s.displays = { slots:{} }; s.feats = { won:{ roast:addDays(t,-15), mask:addDays(t,-1) }, open:{ roast:1 } };
-  s.look = { day:'', seen:{}, stars:-1, tapped:false }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
+  s.look = { day:'', seen:{}, stars:-1 }; s.guide = { off:addDays(t,-20) };   // the sample is long past its first steps
   s.recaps = { seen:{ [monthBefore(t)]:1, [t.slice(0,4)]:1, [String(t.slice(0,4)-1)]:1 } };
   s.sit = { id:'', k:'', from:0, min:0, last:{ q_read:25 }, kept:{} };
   s.health = { at:Date.now()-2*36e5, steps:6240, hand:{}, fill:{} };

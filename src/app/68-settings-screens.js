@@ -1,4 +1,4 @@
-function condSheet(id){
+function condSheet(id, back){
   const c = id ? state.conditionDefs.find(x=>x.id===id) : {name:'', desc:'', icon:'drop', kind:'bad'};
   let icon = c.icon, kind = c.kind;
   openSheet(`<h2>${id?'Edit condition':'New condition'}</h2>
@@ -13,13 +13,13 @@ function condSheet(id){
     q('#f-bad').onclick = ()=>{ kind='bad'; sync(); }; q('#f-good').onclick = ()=>{ kind='good'; sync(); };
     wireIcons(root, i=>icon=i);
     const del = q('#f-del');
-    if(del) del.onclick = ()=>{ state.conditionDefs = state.conditionDefs.filter(x=>x.id!==id); for(const k in state.conditions){ state.conditions[k] = state.conditions[k].filter(x=>x!==id); if(!state.conditions[k].length) delete state.conditions[k]; } save(); renewCopy(); closeSheet(); render(); };
+    if(del) del.onclick = ()=>{ state.conditionDefs = state.conditionDefs.filter(x=>x.id!==id); for(const k in state.conditions){ state.conditions[k] = state.conditions[k].filter(x=>x!==id); if(!state.conditions[k].length) delete state.conditions[k]; } save(); renewCopy(); closeSheet(); render(); back(); };
     q('#f-save').onclick = ()=>{
       const name = q('#f-cname').value.trim();
       if(!name){ const e=q('#f-err'); e.textContent='Give the condition a name.'; e.hidden=false; return; }
       const fields = {name, desc:q('#f-cdesc').value.trim(), icon, kind};
       if(id) Object.assign(c, fields); else state.conditionDefs.push(Object.assign({id:uid('c')}, fields));
-      save(); closeSheet(); render();
+      save(); closeSheet(); render(); back();
     };
   });
 }

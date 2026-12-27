@@ -9,7 +9,7 @@ function dailyHTML(tasks, k, row){
   const L = inOrder(tasks), done = t => ((state.log[k]||{})[t.id]||0)>0; if(!L.length) return ''; if(L.every(t=>partOfDay(t)===ANY)) return `<div class="quests">${L.map(row).join('')}</div>`;
   const now = k===R.today ? partNow() : '', order = [...PARTS.filter(p=>p[0]===now), ...PARTS.filter(p=>p[0]!==now), [ANY,'Any time','star']];
   return order.map(([id, name, icon])=>{ const M = L.filter(t=>partOfDay(t)===id); return M.length ? `<div class="daypart p-${id} ${id===now?'now':''}"><h3>${svg(icon)}${name}</h3><span class="num">${M.filter(done).length} of ${M.length}</span></div><div class="quests">${M.map(row).join('')}</div>` : ''; }).join(''); }
-const orderBtn = n => n>1 ? `<button type="button" class="plusbtn orderbtn" data-act="arrange" aria-label="Arrange daily quests"><b>${svg('order')}</b></button>` : '';
+const orderBtn = n => n>(opensOn(0) || state.tasks.some(t=>t.when || t.ord!==undefined) ? 1 : 3) ? `<button type="button" class="plusbtn orderbtn" data-act="arrange" aria-label="Arrange daily quests"><b>${svg('order')}</b></button>` : '';
 // Drag a quest by its handle, or move it with the arrow keys. Every drop is saved at once.
 function arrangeSheet(){
   const L = inOrder(state.tasks.filter(t=>!noMedal(t) && !t.deleted && isActive(t, R.today))), zones = [...PARTS, [ANY,'Any time','star']];
