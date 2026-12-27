@@ -6,7 +6,7 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Built on 2026-12-27, on the branch, not online yet: new XP for older quests
+## Live since 2026-12-27: new XP for older quests
 Asked for by the owner. Quests keep the XP they were made with until they are edited, so after XP was weighed again the older ones stayed behind.
 - A card on the Quests page says how many quests would earn something else today. Its list shows the old and the new value with a switch for each quest, all on. The 22 resized ideas are in it too, if they still have their old size.
 - Only from now on: past days, levels and medals keep what they were, and a quest done today changes tomorrow.
