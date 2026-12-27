@@ -1,7 +1,7 @@
 /* ============ What is new in the tent: a small sign on each thing, and a list at the top that leads there ============ */
 // The sign over the tent in the camp stays until you have really seen what it stands for: a new thing counts as seen once it (or the group it is folded in) was on the screen.
 // The war table, a story and a recap have a memory of their own. ids are those of tentThings() in 59-camp-places: a letter for the kind, then the thing.
-const TENT_PARTS = { shelf:{ kinds:'fk', many:'things for your shelves' }, feats:{ kinds:'s', many:'feats of strength' }, boss:{ kinds:'b', many:'boss trophies' }, pets:{ kinds:'p', many:'companions' }, achs:{ kinds:'a', many:'achievements' } };
+const TENT_PARTS = { shelf:{ kinds:'fkn', many:'things for your shelves' }, feats:{ kinds:'s', many:'feats of strength' }, boss:{ kinds:'b', many:'boss trophies' }, pets:{ kinds:'p', many:'companions' }, achs:{ kinds:'a', many:'achievements' } };
 let tentNew = [], tentWatch = null, tentTimer = 0; const partOf = id => Object.keys(TENT_PARTS).find(k=>TENT_PARTS[k].kinds.includes(id[0]));
 const markHTML = () => `<i class="mark" role="img" aria-label="New"><svg viewBox="0 0 9 10" width="18" height="20" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(Camp.SIGN.flatMap((r,y)=>[...r].map((ch,x)=>[x, y, Camp.SIGNC[ch]])).filter(p=>p[2]))}</svg></i>`;
 // Everything new since you came in stays marked until you leave.
