@@ -221,8 +221,8 @@ function skillTrio(s){
 function petDefs(){
   const st = STARTERS.find(x=>x[0]===state.profile.starter) || STARTERS[0];
   const out = [{ id:st[0], group:'starter', sprite:st[1], form:'base', starter:true, pal: starterPal(st[1]), name:st[2], desc:st[3], how:'Starter companion' }];
-  if(state.egg){ const kind = CREATURES[state.egg.sprite] || 'Companion'; out.push({ id:'p_egg', group:'egg', sprite:state.egg.sprite, form:'base', name:`Ember ${kind}`, desc:'Hatched beside your campfire after days of steady warmth. You are the first face it ever saw.', how:`Keep the egg warm for ${EGG_DAYS} days` }); }
-  if(state.trips) state.trips.eggs.forEach((e,i)=>out.push({ id:'p_trail_'+i, group:'egg', sprite:e.sprite, form:'base', name:`Trail ${CREATURES[e.sprite] || 'Companion'}`, desc:'Found as an egg far from camp and carried home by a friend. It has been curious about the road ever since.', how:`Keep the egg warm for ${EGG_DAYS} days` }));
+  if(state.egg){ const kind = CREATURES[state.egg.sprite] || 'Companion'; out.push({ id:'p_egg', group:'egg', sprite:state.egg.sprite, form:eggKind(state.egg).form, name:`Ember ${kind}`, desc:'Hatched beside your campfire after days of steady warmth. You are the first face it ever saw.', how:'Keep the egg warm until it hatches' }); }
+  if(state.trips) state.trips.eggs.forEach((e,i)=>out.push({ id:'p_trail_'+i, group:'egg', sprite:e.sprite, form:eggKind(e).form, name:`Trail ${CREATURES[e.sprite] || 'Companion'}`, desc:'Found as an egg far from camp and carried home by a friend. It has been curious about the road ever since.', how:'Keep the egg warm until it hatches' }));
   for(const s of state.skills){
     let trio = skillTrio(s);
     if(!trio){ s.pets = generatePets(s); trio = s.pets; }   // older custom skills get their set the first time they're seen

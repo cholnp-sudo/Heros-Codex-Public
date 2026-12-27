@@ -68,13 +68,10 @@ const DECO_KIT = {}, DECO_ART = (()=>{
       S.part(()=>{ grid(S,-4,-24,['...a.....','...ab....','..aab..a.','.aabb.ab.','.abcbaab.','abbccbbb.','abcccccb.','.bccccbb.'],{ a:['red',.76,1], b:['hot',.8,1], c:['sun',.95,1] }); });
       S.lamps.push([0,-16,20]);
     },
-    geode(S){
-      const shard = (x,h,w,s,t)=>S.part(()=>{ for(let j=0;j<h;j++){ const q = Math.min(w,Math.floor(j*.6)); for(let i=-q;i<=q;i++) S.put(x+i+Math.round((h-j)*s),-5-h+j,i<0||j===0?'sun':'hot',(i<0||j===0 ? .98 : .82-i*.2)-t-j/h*.16,1); } });
-      S.part(()=>blob(S,0,-7,9.4,4,'dim',()=>['red',.3]));
-      shard(-5,7,1,-.4,.1); shard(6,7,1,.4,.16); shard(-2,10,2,-.14,.04); shard(3,13,2,.08,0);
-      S.part(()=>{ for(let y=-8;y<=0;y++){ const w = [11,11,11,10,10,9,9,8,7][y+8]; for(let i=-w;i<=w;i++){ if(y<-5+Math.round(Math.sin(i*1.3)*.9) - (Math.abs(i)>7?3:0)) continue; S.put(i,y,'ash',.78-(i+w)/(2*w)*.42-(rnd(i>>1,y>>1)-.5)*.3); } } });
-      S.part(()=>dots(S,'hot',[[-4,-2,.9],[-3,-3,.8],[-5,-1,.7],[4,-1,.8],[5,-2,.7]],1), true); S.part(()=>dots(S,'hot',[[-11,0,.9],[10,0,.7]],1));
-      S.lamps.push([1,-9,18]);
+    geode(S){   // a round stone, broken open: a dark shell, a pale rim, fire crystals pointing in
+      S.part(()=>{ for(let y=-21;y<=0;y++) for(let x=-12;x<=12;x++){ const a = x/12, b = (y+10.5)/11, d = a*a+b*b; if(d>1+(rnd(x>>1,y>>1)-.5)*.12) continue; const n = (x+1)/8.4, m = (y+10.5)/7.8, e = n*n+m*m, k = Math.atan2(m,n)*11/6.2832+22, tip = Math.abs(k%1-.5)*2;   // e: how far out inside the hollow
+        if(e>1) S.put(x,y,'ash',.84-(a+b+2)*.2-(rnd(x>>1,y>>1)-.5)*.24); else if(e>.82) S.put(x,y,'cream',.95-(a+b)*.2); else if(e>.2+tip*.42) S.put(x,y,e>.62?'hot':'sun',(k%1<.5?.98:.72)-(e>.62?.12:0),1); else S.put(x,y,'red',.2+(1-e)*.2,1); } });
+      S.part(()=>grid(S,8,-5,['.cb','cab','bbd'],{ a:['ash',.6], b:['ash',.4], c:['ash',.86], d:['hot',.9,1] })); S.part(()=>grid(S,-14,-3,['cb.','aab'],{ a:['hot',.9,1], b:['ash',.4], c:['ash',.8] })); S.lamps.push([0,-10,16]);
     },
     /* ---- The Thunder Peaks ---- */
     rod(S){

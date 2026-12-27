@@ -64,25 +64,29 @@ const BUILD = (()=>{
     S.part(()=>{ for(let y=-14;y<=0;y++){ const w = y<-11 ? [3.5,5.5,6.6][y+14] : 7.6; for(let x=-Math.round(w);x<=Math.round(w);x++){ const n = x/7.6; S.put(x,y,'stone',brick(x+40,y+42,.66-n*.26-Math.max(0,n)*.12-(y+14)*.008-(y<-11?-.1:0))); } } if(l>2) for(const y of [-11,-1]) for(let x=-8;x<=8;x++) S.put(x,y,'gold',.84-(x+8)*.035); });
     S.part(()=>{ for(let y=-8;y<=-1;y++){ const w = y===-8 ? 1 : y===-7 ? 2 : 3; for(let x=-w;x<=w;x++){ const q = (y+8)/7; S.put(x-1,y, q>.72 ? 'sun' : 'hot', q>.72 ? .55+rnd(x,y)*.4 : q<.3 ? .16 : .3+q*.45-Math.abs(x)*.05, 1); } } });
     S.lamps.push([-1,-3,15]);
-    if(l>1){ S.part(()=>S.box(-6,6,5,3,'wood',(u,v)=>.7-u*.34-v*.12)); S.part(()=>{ S.box(-8,2,9,2,'iron',(u,v)=>v ? .56-u*.2 : .98-u*.3); S.box(-6,4,5,1,'iron',.36); S.box(-7,5,7,1,'iron',.6); S.put(-9,2,'iron',.8); }); }
-    if(l>2) S.part(()=>{ S.line(-4,1,-1,-1,'wood',.7); S.box(-6,0,3,2,'gold',.76); });   // a hammer left on the anvil
+    // the anvil on its stump, with the hammer on it: without them this could be a bread oven
+    S.part(()=>{ S.box(-10,9,7,3,'wood',(u,v,i)=>(v ? .62 : .9)-u*.34-(i%3===2?.12:0)); });
+    S.part(()=>['ccccccccccb','.ccaaaaaaab','...caaaab..','....aab....','...caaabb..'].forEach((r,y)=>[...r].forEach((c,x)=>{ if(c!=='.') S.put(x-13,y+4,'steel',{ c:.96, a:.62, b:.36 }[c]); })));
+    S.part(()=>S.box(-7,2,6,1,'wood',.86)); S.part(()=>S.box(-10,1,3,3,l>2?'gold':'iron',(u,v)=>.92-u*.3-v*.3));
     return S.done({ stack: l>1 ? [4,-21] : null }); }
 
   /* ---- Garden: a raised bed w pixels wide ---- */
   function garden(l, w){
     const S = sheet(), R = seeded('garden');
     if(l>3) S.part(()=>{ for(let x=0;x<w;x+=4){ S.box(x,-21,2,8,'wood',(u,v)=>.8-u*.3-v*.2); S.put(x,-22,'wood',.8); } S.box(0,-19,w,1,'wood',.66); S.box(0,-16,w,1,'wood',.5); });
-    S.part(()=>{ for(let y=-13;y<=-3;y++) for(let x=0;x<w;x++) S.put(x,y,'soil', ((y+13)%6<3 ? .6 : .34)+(rnd(x,y)-.5)*.2); S.box(0,-14,w,1,'wood',.66); });
-    const leafs = (x,y,t) => { S.box(x,y-1,1,2,'leaf',.4+t); S.box(x-2,y-2,2,1,'leaf',.8+t); S.box(x+1,y-2,2,1,'leaf',.56+t); };
+    S.part(()=>{ for(let y=-12;y<=-3;y++) for(let x=0;x<w;x++) S.put(x,y,'soil', [.5,.62,.62,.5,.4][(y+12)%5]+(rnd(x>>1,y)-.5)*.08); S.box(0,-13,w,1,'wood',.8); for(const x of [0,w-1]) S.box(x,-13,1,11,'wood',x?.5:.86); });
+    const G = (x,y,rows,ch)=>S.part(()=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{ if(ch[c]) S.put(x+i,y-rows.length+1+j,...ch[c]); })));
+    const V = { l:['leaf',.96], m:['leaf',.74], d:['leaf',.46], o:['pump',.86], p:['pump',.56], r:['red',.86], s:['red',.56], w:['white',.95], n:['wood',.7] };
     if(l>3){ const x = 13;   // a scarecrow keeps watch
       S.part(()=>{ S.box(x,-20,1,9,'wood',.5); S.box(x-4,-20,9,1,'wood',.56); }); S.part(()=>{ S.box(x-2,-20,5,6,'blue',(u,v)=>.72-u*.36-v*.12); S.box(x-4,-20,2,2,'blue',.66); S.box(x+3,-20,2,2,'blue',.36); }); S.part(()=>{ S.box(x-1,-24,3,3,'straw',(u)=>.76-u*.3); S.put(x-1,-23,'dim',0); S.put(x+1,-23,'dim',0); }); S.part(()=>{ S.box(x-3,-25,7,1,'wood',(u)=>.76-u*.3); S.box(x-1,-27,3,2,'wood',(u)=>.7-u*.3); }); }
-    for(let r=0;r<2;r++){ const y = r ? -4 : -10;
-      for(let x=2+(r?1:0),n=0;x<w-2;x+=l>1?5:6,n++){ const k = R();
-        if(l===1){ S.part(()=>{ leafs(x+1,y,.1); if(k<.5) S.put(x+1,y-3,'leaf',.9); }); continue; }
+    if(l===1){ for(let x=1,n=0;x<w-6;x+=n&1?8:0,n++) G(x+(n&1?4:0), n&1?-3:-7, n&1 ? ['.l..l.','llmlmm','.lmmd.','..oo..','..op..'] : ['.l..l.','llmlmm','.lmmd.','..md..'], V); }   // carrots
+    else if(l===2) for(let x=1;x<w-5;x+=8) G(x,-7,['..n...','.lnll.','lrsnlm','.mnrs.','.lnmd.','..n...'],V);   // tomatoes on sticks
+    if(l>1) for(let r=l===2?1:0;r<2;r++){ const y = r ? -4 : -10;
+      for(let x=2+(r?1:0),n=0;x<w-2;x+=6,n++){ const k = R();
         if(r && l>2 && n%2===0){ S.part(()=>{ for(let j=0;j<4;j++) for(let i=0;i<6;i++){ if((j===0||j===3)&&(i===0||i===5)) continue; S.put(x-2+i,y-3+j,'pump',.9-i*.12-j*.1-(i===2||i===4?.12:0)); } S.put(x,y-4,'leaf',.4); S.put(x+1,y-5,'leaf',.6); }); continue; }
         if(!r && l>2 && n%2){ S.part(()=>{ S.box(x,y-6,1,6,'leaf',.4); S.put(x+1,y-2,'leaf',.7); S.put(x-1,y-3,'leaf',.7); S.box(x-1,y-9,3,3,'sun',(u,v)=>.86-u*.3-v*.1); S.put(x,y-8,'soil',.3); }); continue; }
-        S.part(()=>{ for(let j=0;j<4;j++) for(let i=0;i<4;i++){ if((j===0||j===3)&&(i===0||i===3)) continue; S.put(x-1+i,y-3+j,'leaf',.86-i*.12-j*.13); } const m = k<.5 ? 'berry' : 'sun'; S.put(x,y-3,m,.7); S.put(x+2,y-2,m,.6); S.put(x,y-1,m,.5); }); } }
-    S.part(()=>S.box(0,-2,w,2,'wood',(u,v,i,j)=>.84-u*.14-j*.26-(i%9===8?.2:0)));
+G(x-1,y+1,['.lll.','lwlmd','lmwmd','.mdd.'],V); } }   // cabbages
+    S.part(()=>S.box(0,-2,w,2,'wood',(u,v,i,j)=>.94-u*.14-j*.26-(i%9===8?.24:0)));
     return S.done(); }
 
   /* ---- Fire pit: a ring of stones, then a pot, a higher wall, torches and gold. back is behind the flames, front is before them ---- */

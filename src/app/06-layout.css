@@ -20,7 +20,7 @@
 .badges{display:inline-flex}
 .badges button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;height:40px;margin:-11px 0;padding:0 6px;font-size:13px;color:var(--gold)}
 .topbar .sub .badges b{font-size:13px;letter-spacing:0}
-.eggsteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}
+.eggsteps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;text-align:center}
 .eggsteps span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px 0 5px;border:1px solid transparent;font-size:13px;color:var(--muted);opacity:.5}
 .eggsteps .on{opacity:.85}.eggsteps .now{opacity:1;border-color:var(--gold);background:rgba(247,165,49,.12);color:var(--gold)}
 .eggsteps .last b{font-size:12px}.eggsteps .last .pxi{width:26.667px;height:26.667px;margin-bottom:4px}

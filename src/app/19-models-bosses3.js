@@ -84,23 +84,23 @@ Object.assign(MODELS, (()=>{
   }
   function bones(f){
     // You beat it once. It put itself back together, and now it spins.
-    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = w*1.1, H = (x,y)=>[x,y+b], sway = v(.8)*1.4, turn = f*TAU;
-    // the spinning top it stands on
-    const top = 50+sway*.4; P.push(E(top,71,3,7,3.4,6,'y'), E(top,76,5,25,5,16,'a',{tag:'disc'}), E(top,79.6,6,24,4.6,16,'x',{tag:'disc'}), E(top,83,5,20,4.4,14,'a',{tag:'disc'}), E(top,86.6,4,14.6,4.2,11,'x',{tag:'disc'}), E(top,90,3,9,4,8,'a'), F([[top-5,91],[top+5,91],[top+.4,98]],8,'y',{bev:2}));
-    for(let k=0;k<7;k++){ const a = turn/7+k*TAU/7, c = cos(a), d = sin(a); P.push(T([[top+c*22,76+d*2],[top+c*29,75+d*3],[top+c*33,71+d*3]],2.4,.5,'e',{z:d>0?20:-8})); }
-    // spine and turning ribs
-    P.push(T([[50,74],[50+sway,60],H(50,44)],5,4.4,'d',{z:-2})); for(let i=0;i<5;i++) P.push(E(50+sway*.7,70-i*5.4+b*(i/5),4,4.8,2.3,4,'a'));
-    for(let i=0;i<4;i++){ const y = 49+i*5.6+b*.6, r = 23-abs(i-1)*2.6-i*2, q = v(i*.5)*2; P.push(...both((s,X)=>[ T([[X(3)+sway*.6,y-1],[X(r*.72)+q*.5,y-3.4],[X(r)+q,y+4],[X(r*.5)+q,y+8.4]],2.4,1.2,'e',{z:8-i}) ])); }
-    P.push(E(50+sway*.4,58+b*.5,-6,17,13,3,'n'), E(50+sway*.4,58+b*.5,-1,6,6,4,'g'), T([H(28,46),H(39,43.4),H(50,45.4),H(61,43.4),H(72,46)],3.6,3.6,'a',{z:9}));
-    P.push(...both((s,X)=>{ const l = v(s>0?1.2:0)*2.4; return [ E(X(24),46+b,10,6.6,6,6,'a'), T([[X(25),47+b],[X(36),58+l*.4],[X(41),50+l]],2.8,2.3,'a',{z:11}), E(X(36),58.4+l*.4,13,3.6,3.4,3.4,'e'), E(X(41.4),48.6+l,14,4.2,3.8,3.4,'a'), ...[-4,-.6,2.8].map((d,i)=>T([[X(41+d),47+l],[X(42+d*1.7),41+l-abs(d)*.2],[X(40.6+d*1.5),36.6+l]],1.4,.5,'e',{z:16+i})) ]; }));
-    // the skull: ram's horns, a long jaw, and a rag from the last fight
-    P.push(...both((s,X)=>[ T([H(X(9),20),H(X(20),10),H(X(33),12),H(X(37),24),H(X(29),32),H(X(23),27)],0,0,t=>(t*9%1)<.3?'n':'h',{z:8,r:t=>6.4-t*5}), E(X(10),25+b,20,8.4,9,8,'a') ]));
-    P.push(E(50,20+b,17,14.6,11.4,13,'a',{tag:'skull'}), F([H(41,24),H(59,24),H(58,40),H(54,47),H(46,47),H(42,40)],25,'a',{bev:5,tag:'skull'}), E(50,44+b,27,6.4,4,5,'e'), ...both((s,X)=>[ E(X(9.4),25.6+b,28,5.2,4.4,3,'k'), T([H(X(15.4),19.6),H(X(9),19.4),H(X(3.4),24)],2.4,1.7,'a',{z:30}), F([H(X(1),35),H(X(4.2),40.6),H(X(1.2),41.4)],34,'k',{bev:.6}) ]));
-    const j = max(0,v(2))*2.4; P.push(F([H(42,46+j),H(58,46+j),H(55,53+j),H(45,53+j)],20,'d',{bev:3}), ...[-6,-3,0,3,6].map(d=>F([H(50+d-1.3,45.6),H(50+d+1.3,45.6),H(50+d,49.6)],33,'w',{bev:.7})), T([H(57,13),H(60,20),H(58,24)],.8,.8,'k',{z:33}), T([H(60,17),H(64,19)],.8,.8,'k',{z:31}));
-    P.push(T([H(38,47),H(50,51),H(63,47)],2.8,2.8,'x',{z:13}), T([H(62,47),H(74,50+w),H(84,46+w*3),H(92,51+w*4)],3.2,1.2,'x',{z:-6}));
-    for(const [x,y,rx,ry] of [[50,93.4,44,4.8],[25,92,17,5],[76,92,17,5]]) P.push(E(x,y,10,rx,ry,8,'s',{tag:'sand'})); for(let i=0;i<9;i++){ const a = turn+i*.7, q = i/9; P.push(E(50+cos(a)*(24+q*17),90-q*22+sin(a)*3,sin(a)>0?24:-14,1.5,1.2,1,'s')); }
-    return { parts:P, glow:{ g:.62+.2*w }, decals:[ { on:'skull', m:'d', test:(x,y)=>abs(sin(x*.5+y*.3)*3+y-b-16.6)<.45 }, { on:'sand', m:'z', test:(x,y)=>((y+sin(x*.2-turn)*1.4+90)%4.2)<.9 }, { on:'disc', m:'n', test:(x)=>(x+turn*2.6+90)%16<2 } ],
-      eyes:[-1,1].map(s=>({ x:50+s*9.4, y:26+b, col:{ c:[90,240,170], l:[232,255,240] }, px:['.cc.','cllc','.cc.'], lid:['....','cccc','....'] })), mats:P=>({ d:[P.a[0]-6,P.a[1],P.a[2]*.7], e:[P.a[0]+4,P.a[1],91], h:[28,22,40], n:[24,24,26], g:[158,80,54], s:P.c, z:[P.c[0]-6,P.c[1],P.c[2]*.82] }) };
+    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = w*1.1, H = (x,y)=>[x,y+b], turn = f*TAU;
+    // the top it stands on: three rings and a point, with knuckles flying round
+    for(const [y,r,h,m] of [[76,24,3.4,'c2'],[79,26,4,'x'],[84,20,4.6,'c2'],[88.4,12,3.6,'x']]) P.push(E(50,y,8-(y-78)*.3,r,h,r*.6,m,{tag:'disc'})); F0([[44,90],[56,90],[50.4,96]],8,'y',{bev:2}); P.push(E(50,74,8,7,3.4,6,'y'));
+    function F0(...a){ P.push(F(...a)); }
+    for(let k=0;k<5;k++){ const a = turn/5+k*TAU/5, c = cos(a), d = sin(a); P.push(E(50+c*34,77+d*4,d>0?26:-10,3,2.2,2,'e')); }
+    // spine, three pairs of ribs with air between them, collarbone
+    P.push(T([[50,74],[50,60],H(50,42)],3.4,3.4,'d',{z:4})); for(let i=0;i<3;i++){ const y = 50+i*7.6+b*.6, r = [21,19,14][i]; P.push(...both((s,X)=>[ T([[X(1),y],[X(r*.8),y-2.6],[X(r),y+2.4],[X(r*.62),y+6]],2,1.5,'e',{z:10-i}) ])); }
+    P.push(T([H(26,45),H(38,42.4),H(50,44.4),H(62,42.4),H(74,45)],2.6,2.6,'a',{z:14}), E(50,58+b*.5,-1,5,5,4,'g'));
+    // arms thrown wide, three long fingers each
+    P.push(...both((s,X)=>{ const l = v(s>0?1.2:0)*2.4; return [ E(X(25),45+b,12,5,5,5,'a'), T([[X(26),46+b],[X(38),58+l*.4]],2.4,2,'a',{z:11}), E(X(38.6),58.6+l*.4,13,3.2,3.2,3,'e'), T([[X(39),58+l*.4],[X(42),46+l]],2,1.8,'a',{z:12}), E(X(42),43+l,14,4.4,3.8,3.4,'a'), ...[-5,0,5].map((d,i)=>T([[X(42+d*.6),41+l],[X(42+d*1.2),35+l],[X(42+d*1.1),29+l]],1.5,.7,'e',{z:16+i})) ]; }));
+    // the skull: ram's horns and a long jaw
+    P.push(...both((s,X)=>[ T([H(X(9),18),H(X(20),8),H(X(32),11),H(X(35),22),H(X(27),28),H(X(22),22)],0,0,t=>(t*9%1)<.3?'n':'h',{z:8,r:t=>5.8-t*4.4}) ]));
+    P.push(E(50,20+b,17,14,11.4,13,'a',{tag:'skull'}), F([H(42,24),H(58,24),H(56,36),H(53,43),H(47,43),H(44,36)],25,'a',{bev:4,tag:'skull'}), ...both((s,X)=>[ E(X(8.4),22.6+b,32,5.2,5,2,'k'), T([H(X(14.6),17),H(X(8),16.4),H(X(2.6),20.6)],2,1.5,'a',{z:34}), F([H(X(.8),32),H(X(3.2),37),H(X(.8),37.6)],36,'k',{bev:.6}) ]));
+    const j = max(0,v(2))*2.4; P.push(F([H(43,43+j),H(57,43+j),H(54,50+j),H(46,50+j)],22,'d',{bev:3}), ...[-4.5,-1.5,1.5,4.5].map(d=>F([H(50+d-1.4,41.4),H(50+d+1.4,41.4),H(50+d,45.6)],38,'w',{bev:.7})), T([H(57,11),H(60,17),H(57,20)],.8,.8,'k',{z:33}));
+    for(const [x,y,rx,ry] of [[50,94.6,42,1.6],[22,94,14,2],[79,94,14,2]]) P.push(E(x,y,-12,rx,ry,8,'s',{tag:'sand'}));
+    return { parts:P, glow:{ g:.62+.2*w }, decals:[ { on:'sand', m:'z', test:(x,y)=>((y+sin(x*.2-turn)*1.4+90)%4.2)<.9 }, { on:'disc', m:'n', test:(x)=>(x+turn*2.6+90)%13<2 } ],
+      eyes:[-1,1].map(s=>({ x:50+s*8.4, y:23+b, col:{ c:[90,240,170], l:[232,255,240] }, px:['.cc.','cllc','.cc.'], lid:['....','cccc','....'] })), mats:P=>({ d:[P.a[0]-6,P.a[1],P.a[2]*.6], e:[P.a[0]+4,P.a[1],91], h:[28,22,40], n:[24,24,26], g:[158,80,54], c2:[40,60,60], s:P.c, z:[P.c[0]-6,P.c[1],P.c[2]*.82] }) };
   }
   function hours(f){
     // He has all the time in the world. Some of it used to be yours.
@@ -121,5 +121,5 @@ Object.assign(MODELS, (()=>{
       eyes:[-1,1].map(s=>({ x:50+s*6, y:26.4+b, col:{ c:[255,204,80], l:[255,248,200] }, px:['ccc','clc'], lid:['...','ccc'] })), mats:P=>({ d:[P.a[0]-6,P.a[1],P.a[2]*.62], o:[30,60,34], n:[P.a[0],P.a[1],16], e:[44,14,90], h:[40,12,76], u:[186,30,40], s:[42,84,62], z:[36,70,50], r:[4,72,50] }) };
   }
   const of = (f,ms,lift,fit) => ({ f, ms, lift, fit, n:64 });
-  return { boss_ape:of(ape,3000,2,1.06), boss_crab:of(crab,3400,3,1.08), boss_lure:of(lure,4200,5,1.08), boss_worm:of(worm,3600,3,1.04), boss_bones:of(bones,2600,5,1.1), boss_hours:of(hours,4400,3,1.08) };
+  return { boss_ape:of(ape,3000,2,1.06), boss_crab:of(crab,3400,3,1.08), boss_lure:of(lure,4200,5,1.08), boss_worm:of(worm,3600,3,1.04), boss_bones:of(bones,2600,5,1.12), boss_hours:of(hours,4400,3,1.08) };
 })());

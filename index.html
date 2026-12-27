@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g88zoAVB/GCpM4yFRKE1lBiYjielIFWMUrt+6ikpMtw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aW3ywuatW1HZlffEzeSzR3zh1gD6+r3/3D+lusu3K5M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -739,7 +739,7 @@ button.ach.got:hover{border-color:var(--line-hi)}
 .badges{display:inline-flex}
 .badges button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;height:40px;margin:-11px 0;padding:0 6px;font-size:13px;color:var(--gold)}
 .topbar .sub .badges b{font-size:13px;letter-spacing:0}
-.eggsteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}
+.eggsteps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;text-align:center}
 .eggsteps span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px 0 5px;border:1px solid transparent;font-size:13px;color:var(--muted);opacity:.5}
 .eggsteps .on{opacity:.85}.eggsteps .now{opacity:1;border-color:var(--gold);background:rgba(247,165,49,.12);color:var(--gold)}
 .eggsteps .last b{font-size:12px}.eggsteps .last .pxi{width:26.667px;height:26.667px;margin-bottom:4px}
@@ -1341,7 +1341,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-1630';
+const APP_VERSION = '2026.12.27-1651';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -2543,7 +2543,7 @@ boss_mist: { pal:{a:[204,24,74], c:[200,30,92], x:[220,26,56], y:[196,84,72]} },
 boss_ring: { pal:{a:[214,22,38], c:[198,42,78], x:[206,52,56], y:[188,90,74]} },
 boss_mansion: { pal:{a:[212,50,62], c:[200,50,88], x:[272,36,54], y:[338,60,70]} },
 boss_pale: { pal:{a:[212,18,84], c:[210,14,94], x:[216,24,36], y:[44,92,62]} },
-boss_hunt: { pal:{a:[224,20,20], c:[210,20,68], x:[0,48,34], y:[190,84,72]} },
+boss_hunt: { pal:{a:[212,18,66], c:[206,24,78], x:[354,54,36], y:[190,84,72]} },
 boss_numb: { pal:{a:[24,34,66], c:[216,14,40], x:[210,46,42], y:[44,56,56]} },
 boss_chain: { pal:{a:[222,16,30], c:[214,14,56], x:[218,18,18], y:[40,90,58]} },
 boss_club: { pal:{a:[206,26,58], c:[204,30,80], x:[26,34,34], y:[44,60,60]} },
@@ -2804,8 +2804,8 @@ function skillTrio(s){
 function petDefs(){
   const st = STARTERS.find(x=>x[0]===state.profile.starter) || STARTERS[0];
   const out = [{ id:st[0], group:'starter', sprite:st[1], form:'base', starter:true, pal: starterPal(st[1]), name:st[2], desc:st[3], how:'Starter companion' }];
-  if(state.egg){ const kind = CREATURES[state.egg.sprite] || 'Companion'; out.push({ id:'p_egg', group:'egg', sprite:state.egg.sprite, form:'base', name:`Ember ${kind}`, desc:'Hatched beside your campfire after days of steady warmth. You are the first face it ever saw.', how:`Keep the egg warm for ${EGG_DAYS} days` }); }
-  if(state.trips) state.trips.eggs.forEach((e,i)=>out.push({ id:'p_trail_'+i, group:'egg', sprite:e.sprite, form:'base', name:`Trail ${CREATURES[e.sprite] || 'Companion'}`, desc:'Found as an egg far from camp and carried home by a friend. It has been curious about the road ever since.', how:`Keep the egg warm for ${EGG_DAYS} days` }));
+  if(state.egg){ const kind = CREATURES[state.egg.sprite] || 'Companion'; out.push({ id:'p_egg', group:'egg', sprite:state.egg.sprite, form:eggKind(state.egg).form, name:`Ember ${kind}`, desc:'Hatched beside your campfire after days of steady warmth. You are the first face it ever saw.', how:'Keep the egg warm until it hatches' }); }
+  if(state.trips) state.trips.eggs.forEach((e,i)=>out.push({ id:'p_trail_'+i, group:'egg', sprite:e.sprite, form:eggKind(e).form, name:`Trail ${CREATURES[e.sprite] || 'Companion'}`, desc:'Found as an egg far from camp and carried home by a friend. It has been curious about the road ever since.', how:'Keep the egg warm until it hatches' }));
   for(const s of state.skills){
     let trio = skillTrio(s);
     if(!trio){ s.pets = generatePets(s); trio = s.pets; }   // older custom skills get their set the first time they're seen
@@ -3470,12 +3470,15 @@ Object.assign(MODELS, (()=>{
   const floor = Math.floor, atan = Math.atan2;
   function webs(){
     // She only meant to put up one little thread. That was four hundred years ago.
-    for(const a of [-160,-125,-90,-55,-20,15,165]){ const [x,y] = ray(50,37,a,45); T([[50,37],[x,y]],.8,.8,'w2',{z:-34}); } for(const r of [30,41]) T([-160,-142,-125,-107,-90,-72,-55,-37,-20,-2,15].map((a,i)=>ray(50,37,a,i%2?r*.86:r)),.8,.8,'w2',{z:-33}); ground('x',8,92,95); 
-    for(const [x,y,h] of [[13,95,15],[88,95,19]]) { E(x,y-h*.5,24,5,h*.5,5,'w',{tag:'silk'}); } mirror(()=>{ for(const [mx,my,ex,ey,z,k] of [[24,22,3,50,-6,0],[14,34,1,76,0,1],[17,50,8,94,8,2],[26,58,24,96,14,3]]) T([[42,54],[mx+v(k)*.8,my-up(k)*2],[(mx+ex)/2-2,(my+ey)/2],[ex+1,ey-up(k)*2]],3,1,'a',{z,tag:'leg'}); });
-    bob(v()*1.4,()=>{ E(50,34,-8,25,22,19,'a',{tag:'body'}); F([[50,18],[57,26],[52,33],[58,41],[50,48],[42,41],[48,33],[43,26]],9,'y',{bev:1.4}); E(50,60,10,17,14.6,13,'a',{tag:'body'}); for(const [x,y,r] of [[44,56,4.2],[56,56,4.2],[37.4,53,2.6],[62.6,53,2.6],[46.4,49.4,1.9],[53.6,49.4,1.9],[40,48.4,1.4],[60,48.4,1.4]]){ E(x,y,22,r,r,2.4,'y'); E(x-r*.3,y-r*.3,24,r*.28,r*.28,.6,'w'); } mirror(()=>{ T([[46,67],[42,74],[45,82]],3.4,2.4,'c',{z:22}); spike(45,81,82,8+up(2)*2,2,'k',23); T([[41,51],[36,49]],.9,.8,'k',{z:26}); }); 
+    for(const a of [-160,-125,-90,-55,-20,15,165]){ const [x,y] = ray(50,37,a,45); T([[50,37],[x,y]],.8,.8,'w2',{z:-34}); } for(const r of [30,41]) T([-160,-142,-125,-107,-90,-72,-55,-37,-20,-2,15].map((a,i)=>ray(50,37,a,i%2?r*.86:r)),.8,.8,'w2',{z:-33}); ground('x',8,92,95);
+    for(const [x,y,h] of [[13,95,15],[88,95,19]]) E(x,y-h*.5,24,5,h*.5,5,'w',{tag:'silk'}); mirror(()=>{ for(const [mx,my,ex,ey,z,k] of [[24,18,3,46,-6,0],[14,32,1,74,0,1],[16,50,8,94,8,2],[25,60,24,96,14,3]]) T([[40,56],[mx+v(k)*.8,my-up(k)*2],[(mx+ex)/2-2,(my+ey)/2],[ex+1,ey-up(k)*2]],3.4,1.1,'a',{z,tag:'leg'}); });
+    bob(v()*1.4,()=>{ E(50,29,-8,25,20,19,'a',{tag:'body'}); F([[50,14],[56,20],[52,26],[57,33],[50,39],[43,33],[48,26],[44,20]],9,'y',{bev:1.4});
+      // her face: two large eyes, six small ones, and a kind smile full of teeth
+      E(50,59,14,20,16,13,'h2',{tag:'face'}); for(const [x,y,r] of [[42,57,5.4],[58,57,5.4],[32.6,55,2.8],[67.4,55,2.8],[45.4,47.6,2.3],[54.6,47.6,2.3],[37,48.4,1.9],[63,48.4,1.9]]){ E(x,y,30,r,r,2.4,'k'); E(x,y,33,r*.74,r*.74,1.8,'y'); if(r>3) E(x,y+.4,36,r*.26,r*.44,1,'k'); E(x-r*.3,y-r*.34,37,r*.24,r*.24,.6,'w'); }
+      T([[41,68],[50,71.6],[59,68]],1.2,1.2,'k',{z:32}); mirror(()=>{ T([[43,69],[40,74],[44,79]],3,2,'c',{z:34}); spike(44,78,80,7+up(2)*2,1.8,'e',35); });
       // knitting
-      T([[38,80],[56,88]],.8,.8,'s',{z:30}); T([[62,80],[44,88]],.8,.8,'s',{z:30}); F([[44,86],[57,86],[59,94],[42,94]],28,'p',{bev:1.4,tag:'knit'}); });
-    paint('leg','c',(x,y)=>(x+y+200)%15<3.4); fur('body','h',6); paint('silk','c2',(x,y)=>(x*.6+y+90)%3.4<.9); paint('knit','w',(x,y)=>(x+floor(y/2)+90)%3<1); return { glow:{ y:.82 }, mats:()=>({ w2:[230,16,58], c2:[230,14,70] }) };
+      T([[37,80],[56,89]],.9,.9,'s',{z:38}); T([[63,80],[44,89]],.9,.9,'s',{z:38}); F([[43,87],[57,87],[60,95],[41,95]],36,'p',{bev:1.4,tag:'knit'}); });
+    paint('leg','c',(x,y)=>(x+y+200)%15<3.4); fur('body','h',6); paint('silk','c2',(x,y)=>(x*.6+y+90)%3.4<.9); paint('knit','w',(x,y)=>(x+floor(y/2)+90)%3<1); return { glow:{ y:.82 }, mats:()=>({ w2:[230,16,58], c2:[230,14,70], h2:[270,20,36] }) };
   }
   function husk(){
     // Ten minutes, you said. It has them all in there somewhere, turning.
@@ -3794,10 +3797,12 @@ Object.assign(MODELS, (()=>{
   }
   function mist(){
     // It could be anything, out there. It could be nothing. It could be the thing you were supposed to do.
-    for(let i=0;i<6;i++) E(18+i*13+v(i)*3,88+(i%2)*4,-20+i%3*24,12,6-(i%3),8,'w',{tag:'fog'});
-    bob(v()*1.4,()=>{ mirror(()=>batWing([42,50],[24,28+v(1)*3],[[6,8+v(1)*5],[1,30+v(1)*4],[6,50+v(1)*2],[20,60]],-14,'a','c','x')); T([[60,70],[80,74],[92,64],[90,50+v(1)*3],[82,46+v(1)*4]],7,1,'a',{z:-6,tag:'hide'}); E(50,66,2,20,16,14,'a',{tag:'hide'}); mirror(()=>{ T([[40,74],[34,84],[36,92]],5,3.4,'a',{z:10,tag:'hide'}); claws(36,92,3,3.6,4.6,14,'x'); });
-      T([[46,60],[34,52],[34,38],[44,28]],0,0,'a',{z:10,tag:'hide',r:q=>10-q*3.4}); for(let i=0;i<6;i++) spike([54,44,34,28,29,34][i],[52,48,50,44,36,28][i],[-80,-90,-120,-160,-190,-150][i],8,2.4,'c',8); at(47,25,1.36,()=>dragonHead({ m:'a', jaw:'c', z:20, open:2+up(1)*3, horns:'back', horn:'x', eye:[120,230,255], kind:'glow', fangs:2 })); });
-    for(let i=0;i<6;i++){ const q = run(i/6); E(48+v(i)*6+q*8*(i%2?1:-1),46+q*36,38,3+q*8,2.4+q*4,4,'w',{tag:'fog'}); } for(let i=0;i<5;i++) E(18+i*16+v(i+3)*3,91+(i%2)*2,34,12,4,7,'w',{tag:'fog'}); for(const [x,y] of [[14,70],[88,82]]) E(x+v(1)*4,y,36,12,2.6,4,'w',{tag:'fog'}); scales('hide','x',5); paint('fog','c',(x,y)=>(x+y*3+300)%11<2.4); return { glow:{ w:.3 } };
+    const bank = (y,z,n,r,k,m='w') => { for(let i=0;i<n;i++) E(8+i*84/(n-1)+v(i*1.7+k)*3,y+(i%2)*3,z,r*(1+(i%3)*.16),r*.44,8,m,{tag:'fog'}); };
+    bob(v()*1.6,()=>{ mirror(()=>batWing([40,54],[22,26+v(1)*3],[[5,14+v(1)*5],[0,38+v(1)*4],[7,60+v(1)*2],[24,68]],-14,'c2','a','x')); T([[62,76],[82,82],[95,72],[92,56+v(1)*3]],6,1,'a',{z:-6,tag:'hide'}); E(50,72,2,19,17,14,'a',{tag:'hide'}); E(50,74,10,11,14,9,'c3',{tag:'belly'});
+      T([[50,66],[50,52],[50,38]],9,7,'a',{z:10,tag:'hide'}); for(const s of [-1,1]) for(let i=0;i<2;i++) spike(50+s*8,56-i*9,s<0?-160:-20,8,2.2,'x',8); at(50,27,1.5,()=>dragonHead({ m:'a', jaw:'c3', z:22, open:2+up(1)*3, horns:'back', horn:'e', eye:[120,230,255], kind:'glow', fangs:2 })); });
+    // the fog keeps the rest of it to itself
+    bank(82,34,7,13,0,'c'); bank(91,42,7,14,2); for(const [x,y,r] of [[14,66,10],[88,62,9],[74,74,8]]) E(x+v(x)*4,y,38,r,2.6,4,'w',{tag:'fog'}); for(let i=0;i<4;i++){ const q = run(i/4); E(50+(i%2?1:-1)*(4+q*14),44+q*30,44,2.4+q*6,1.6+q*2.6,3,'w',{tag:'fog'}); }
+    scales('hide','d',5); return { glow:{ w:.3 }, mats:()=>({ a:[212,28,42], d:[216,30,30], c2:[210,26,56], c3:[204,28,66], x:[218,30,28], c:[204,30,82] }) };
   }
   function ringw(){
     // Round and round and round. It is getting a great deal of circling done.
@@ -3823,17 +3828,18 @@ Object.assign(MODELS, (()=>{
   }
   function hunt(){
     // He isn't chasing you. He is only riding very fast, just behind you, all the time.
-    E(50,96,-10,40,2.6,12,'w'); for(let i=0;i<8;i++){ const q = run(i/8); E(6+i*12.6+v(i)*2,95-q*13,26,5.6*(1-q)+1,4*(1-q)+.8,3,i%2?'w':'c2'); }
-    bob(v()*1.4,()=>{ // a cloak full of weather
-      F([[50,22],[66,30],[80,42+v(1)*2],[97,40+v(2)*3],[90,54+v(3)*3],[98,66+v(4)*3],[82,68],[76,78],[24,78],[18,68],[2,66+v(2)*3],[10,54+v(1)*3],[3,40+v(4)*3],[20,42+v(3)*2],[34,30]],-14,'x',{bev:7,tag:'cloth'});
-      // the horse, straight at you
-      mirror(()=>{ const k = v()*4; T([[36,78],[30,84],[34,90]],6,3.4,'a',{z:6}); E(34,92,10,5,3.4,4,'c2'); }); E(50,72,2,22,16,14,'a',{tag:'coat'}); mirror(()=>{ for(let i=0;i<3;i++) T([[45,50+i*5],[36,46+i*8+v(i)*1.4],[31-i,54+i*9+v(i+1)*2]],2.8,.5,'c',{z:26+i}); });
-      T([[62,68],[72,60],[79,66],[74,72+up(1)*3]],5.4,3.4,'a',{z:20}); E(73,74+up(1)*3,24,5.4,3.8,4.4,'c2');
-      F([[38,48],[62,48],[66,61],[60,76],[62,87],[55,95],[45,95],[38,87],[40,76],[34,61]],30,'e',{bev:6}); mirror(()=>{ F([[40,51],[33,39],[46,48]],28,'a',{bev:2}); E(42,61.4,38,5.2,5.6,2,'k'); E(42.6,62,40,2.4,2.8,1,'y'); E(46.6,86,38,1.5,2.4,1,'k'); T([[42,74],[45,78]],1,.7,'n3',{z:38}); }); T([[50,58],[50,80]],1,.7,'n3',{z:38}); T([[41,79],[50,81],[59,79]],1.7,1.7,'x',{z:39}); for(let i=0;i<4;i++) T([[45.4+i*3,89],[45.6+i*3,92]],.7,.6,'k',{z:39});
-      // the rider
-      F([[34,30],[66,30],[62,52],[38,52]],14,'a',{bev:6,tag:'mail'}); mirror(()=>{ E(31,33,20,10,8,9,'a',{tag:'mail'}); spike(26,28,-126,12,3.2,'c',20); T([[41,80],[35,62],[38,52]],0,0,'a',{z:4}); }); T([[30,38],[25,50],[38,55]],5.4,4,'a',{z:24,tag:'mail'}); hand(39,55,4.2,'e',34,0); T([[70,38],[82,34],[84,22]],5.4,4,'a',{z:24,tag:'mail'}); hand(84,19,4.4,'e',36,-90); at(84,18,1,()=>sword(0,0,-108,36,32,{ w:4, m:'c2', curve:3, guard:'y2', grip:8 }));
-      at(50,18,1.32,()=>{ skull({ m:'e', z:26, open:1.6+up()*1, eye:COLD, kind:'glow' }); F([[-11,0],[-11,-8],[-5,-12],[5,-12],[11,-8],[11,0],[7,-5],[0,-6.4],[-7,-5]],35,'a',{bev:3}); for(let i=0;i<5;i++) spike(-8+i*4,-10-(2-abs(i-2))*.8,-122+i*16,[8,9,12,9,8][i],2,'c',32); E(0,-8.6,40,1.8,2,1.2,'y'); }); });
-    rising(7,(i,q)=>E((100-q*110+i*23)%100,8+i*12,42,2.2,1,1,'w')); plates('mail','h',7); fur('coat','d',6); folds('cloth','j',8); return { glow:{ y:.86 }, mats:()=>({ a:[222,22,26], h:[218,20,40], d:[226,24,16], x:[222,34,30], j:[226,36,18], c:[206,24,70], c2:[204,34,82], y2:[196,60,60], n3:[34,16,52] }) };
+    const g = v()*2.4, k = v()*5; for(let i=0;i<9;i++){ const q = run(i/9); E(20+q*78,95-sin(q*3)*9+(i%3)*1.6,i%2?30:-12,3+4*(1-q),2+3*(1-q),3,i%2?'w':'c2'); } E(52,97,-10,44,2.4,12,'w');
+    // a pale horse in full gallop: legs far out, mane and tail straight back
+    T([[74,64],[84,74-k*.4],[95,78-k]],5.4,2.8,'d',{z:-6}); T([[30,66],[16,72+k*.4],[7,80+k]],5,2.8,'d',{z:-6});
+    bob(g*.5,()=>{ for(let i=0;i<5;i++) T([[79,54],[90,50+i*2.4+v(i)*2],[99-i*2,50+i*5+v(i+1)*3]],3,.5,i%2?'c':'c2',{z:-4+i}); E(53,60,2,28,12.4,13,'a',{tag:'coat'}); E(76,60,4,11,12,12,'a',{tag:'coat'}); E(32,61,4,11,12,11,'a',{tag:'coat'});
+      T([[78,66],[89,78+k*.4],[84,90+k*.6]],6,3,'a',{z:10}); E(83.6,91+k*.6,13,4.4,2.8,4,'i'); T([[30,68],[18,78-k*.3],[21,89-k*.6]],5.6,3,'a',{z:10}); E(20.6,90-k*.6,13,4.4,2.8,4,'i');
+      T([[32,56],[22,44],[16,33]],9,6,'a',{z:10,tag:'coat'}); for(let i=0;i<6;i++) T([[17+i*2.6,25+i*5],[27+i*2,21+i*5+v(i)*1.4],[37+i*1.6,21+i*5.4+v(i+1)*2.4]],3.2,.5,i%2?'c':'c2',{z:14+i*.4});
+      at(14,30+v(1)*1.4,1.12,()=>{ F([[-2,-8],[6,-6],[8,3],[1,8],[-7,14],[-12.6,13],[-12.6,7],[-7,-1]],20,'a',{bev:4,tag:'coat'}); F([[0,-7],[2.6,-17],[6,-6]],22,'a',{bev:1.6}); F([[1.4,-8],[2.8,-13.4],[4.6,-7]],25,'i',{bev:.8}); E(-10.4,9.6,25,1.1,1.1,.8,'k'); E(-1.6,.2,26,2.6,2.2,1,'k'); E(-1.8,.2,28,1.5,1.4,.8,'y'); T([[-12,12.4],[-8,12.6],[-5,11]],.8,.8,'k',{z:26}); T([[-6.6,2],[-3.4,8]],1.1,1.1,'x',{z:26}); T([[3,-6],[5,6],[-3.4,8]],1.1,1.1,'x',{z:26}); }); T([[12,38],[30,44],[45,42]],1.1,1.1,'x',{z:27});
+      // the rider, low over the neck, a cloak full of weather behind him
+      F([[48,24],[62,24],[76,30+v(1)*2],[97,24+v(2)*3],[90,36+v(3)*3],[98,46+v(4)*3],[78,50],[62,52],[50,46]],0,'x',{bev:6,tag:'cloth'}); F([[44,46],[70,46],[72,60],[58,64],[42,58]],12,'x',{bev:3,tag:'cloth'}); T([[56,48],[46,58],[50,72]],6,4.4,'i',{z:18,tag:'mail'}); E(48,74,21,6,3,4,'k');
+      F([[42,26],[62,26],[64,50],[46,52]],14,'i',{bev:5,tag:'mail'}); E(44,30,18,6.4,6,6,'s'); T([[44,34],[38,42],[45,45]],4.2,3.2,'i',{z:22,tag:'mail'}); hand(45,43,3.4,'e',28,180); E(62,29,14,6.4,6,6,'s'); T([[62,30],[73,27],[75,16]],4.4,3.4,'i',{z:16,tag:'mail'}); hand(75,13,4,'e',26,-90); at(75,12,1,()=>sword(0,0,-140,36,24,{ w:4, m:'c2', curve:3, guard:'y2', grip:8 }));
+      at(50,15,1.04,()=>{ skull({ m:'e', z:26, open:1.6+up()*1, eye:COLD, kind:'glow' }); F([[-11,0],[-11,-8],[-5,-12],[5,-12],[11,-8],[11,0],[7,-5],[0,-6.4],[-7,-5]],35,'s',{bev:3}); for(let i=0;i<5;i++) spike(-8+i*4,-10-(2-abs(i-2))*.8,-122+i*16,[7,8,10,8,7][i],2,'c',32); E(0,-8.6,40,1.8,2,1.2,'y'); }); });
+    rising(7,(i,q)=>T([[(q*120+i*23)%110,14+i*11],[(q*120+i*23)%110+5,13.6+i*11]],.9,.5,'w',{z:42})); plates('mail','h',7); fur('coat','d',6); folds('cloth','j',8); return { glow:{ y:.86 }, mats:()=>({ a:[210,20,66], h:[218,16,34], d:[214,20,46], i:[222,18,26], x:[352,56,34], j:[348,52,22], c:[206,24,74], c2:[204,34,84], y2:[42,70,52] }) };
   }
   function numb(){
     // Hm? Oh. Was that you, hitting him? He hadn't noticed. He shrugs.
@@ -3873,8 +3879,8 @@ Object.assign(MODELS, (()=>{
     look(50,23+v()*1.2,5,'glow',COLD); rising(6,(i,q)=>at(8+i*17+v(i)*3,8+q*82,.8,()=>F([[-4,0],[0,-1.6],[5,0],[0,1.6]],30,'c',{bev:.6}),{ rot:q*260+i*50 })); paint('blade','w',(x,y)=>(hyp(x-50,y-44)+200)%11<1); plates('mail','h',6); folds('skirt','j',6); return { mats:()=>({ b2:[216,70,56], l2:[24,44,78] }) };
   }
   [colossus, mist, ringw, mansion, pale, hunt, numb, broke, club, wings2] = [colossus, mist, ringw, mansion, pale, hunt, numb, broke, club, wings2].map(snow);
-  return { boss_colossus: bossModel(colossus, 3800, 3, 1.08, 2.9), boss_mist: bossModel(mist, 3600, 4, 1.13, 0.9), boss_ring: bossModel(ringw, 4200, 6, 1.16), boss_mansion: bossModel(mansion, 3800, 3, 1.08, 2.8), boss_pale: bossModel(pale, 3600, 4, 1.16, 1.8),
-    boss_hunt: bossModel(hunt, 1500, 4, 1.26, 2.3), boss_numb: bossModel(numb, 3600, 4, 1.08, 1.8), boss_chain: bossModel(broke, 3000, 3, 1.1, 1.8), boss_club: bossModel(club, 3000, 3, 1.14, 1.8), boss_wings: bossModel(wings2, 3000, 4, 1.08, 1.8) };
+  return { boss_colossus: bossModel(colossus, 3800, 3, 1.08, 2.9), boss_mist: bossModel(mist, 3600, 4, 1.24, 1.4), boss_ring: bossModel(ringw, 4200, 6, 1.16), boss_mansion: bossModel(mansion, 3800, 3, 1.08, 2.8), boss_pale: bossModel(pale, 3600, 4, 1.16, 1.8),
+    boss_hunt: bossModel(hunt, 900, 4, 1.26, 2.2), boss_numb: bossModel(numb, 3600, 4, 1.08, 1.8), boss_chain: bossModel(broke, 3000, 3, 1.1, 1.8), boss_club: bossModel(club, 3000, 3, 1.14, 1.8), boss_wings: bossModel(wings2, 3000, 4, 1.08, 1.8) };
 })());
 /* ============ 16-bit bosses: more of the Hollow Keep ============ */
 // Bosses from BOSSES.md, our own versions, put together from the parts in 19-model-parts.js.
@@ -4178,15 +4184,18 @@ Object.assign(MODELS, (()=>{
   }
   function unseen(){
     // Hello? It is right here. It has been right here for the whole meeting.
-    E(50,94,-6,46,3.6,18,'e2',{tag:'sand'}); for(const [x,y] of [[8,92],[90,93]]){ F([[x-4,y],[x,y-6],[x+4,y]],10,'p',{bev:1.4}); } 
-    mirror(()=>{ for(let i=0;i<3;i++) T([[37-i*2,76],[20-i*5,66+i*6-up(i)*2],[13-i*2,92]],2.6,1,'a',{z:4+i*3,tag:'glass'}); });
-    // a clear shell with a lost-property box inside
-    bob(v()*1,()=>{ T([[64,68],[76,48],[64,26],[44,26],[36,42],[46,52],[56,44],[52,37]],0,0,'a',{z:-4,tag:'glass',r:q=>16*(1-q)+3}); for(const a of [-150,-110,-70,-30,10]) { const [x,y] = ray(56,46,a,27); spike(x,y,a,9,2.6,'c',-2,'glass'); }
-      E(60,58,20,4,5,3,'r'); T([[58,52],[62,46]],.8,.8,'n',{z:21}); at(48,33,1,()=>{ F([[-5,-4],[5,-4],[5,4],[-5,4]],20,'n',{bev:1}); T([[0,-4],[0,4]],.7,.7,'y',{z:23}); }); E(70,40,20,4,4,2.4,'y'); E(70,40,23,1.6,1.6,1,'k'); T([[38,46],[44,50]],1.4,1.4,'b',{z:20});
-      F([[26,72],[34,62],[50,60],[60,68],[60,82],[44,88],[30,84]],10,'a',{bev:7,tag:'glass'}); T([[30,78],[18,74],[11,66+v(1)*3]],4,3,'a',{z:16,tag:'glass'}); F([[6,68+v(1)*3],[2,54+v(1)*3],[8,44+v(1)*3],[13,48+v(1)*3],[9,56+v(1)*3],[14,62+v(1)*3]],18,'c',{bev:2.6,tag:'glass'}); F([[12,64+v(1)*3],[17,54+v(1)*3],[17,47+v(1)*3],[22,56+v(1)*3],[18,67+v(1)*3]],18,'c',{bev:2.4,tag:'glass'});
-      for(const [x,X,k] of [[38,32,0],[48,50,2]]){ T([[x,64],[X+v(k),50],[X+v(k)*2,40]],1.4,1.1,'c',{z:20}); E(X+v(k)*2,37,24,6.4,6.4,5,'w'); E(X+v(k)*2-1+v(3),37.6,29,2.8,3.2,1.6,'x3'); E(X+v(k)*2-1+v(3),37.6,30.6,1.4,1.7,.9,'k'); E(X+v(k)*2-2.4,35,31.4,1,1,.6,'w'); } T([[37,74],[42,76.4],[47,74]],1,1,'d',{z:24}); });
+    E(50,94,-6,46,3.6,18,'e2',{tag:'sand'}); for(const [x,y] of [[6,92],[94,93]]) F([[x-4,y],[x,y-6],[x+4,y]],10,'p',{bev:1.4});
+    // the shell: a clear snail shell, and what other people lost
+    bob(v()*.8,()=>{ E(63,47,-6,31,30,16,'a',{tag:'glass'}); T([[84,68],[96,46],[82,22],[56,17],[40,36],[46,58],[64,62],[76,48],[67,37],[58,43]],0,0,'c',{z:6,r:q=>2.6-q*1.2}); for(const a of [-100,-66,-32,2]){ const [x,y] = ray(63,47,a,29); spike(x,y,a,10,3.4,'c',-8); }
+      at(52,30,1,()=>{ E(0,0,20,4.4,4.4,2.4,'y3'); E(0,0,22,1.9,1.9,1.4,'k'); T([[4,1],[15,5]],1.4,1.4,'y3',{z:20}); T([[11,3.6],[9.6,8]],1.2,1.2,'y3',{z:20}); T([[14.6,5],[13.2,9]],1.2,1.2,'y3',{z:20}); }); at(84,46,1,()=>{ F([[-3,-8],[2,-8],[2.4,1],[8,3],[8,7],[-3,7]],20,'r',{bev:1.6}); T([[-3,-6.6],[2,-6.6]],1,1,'w',{z:24}); }); 
+    });
+    // the crab, waving
+    for(let i=0;i<3;i++){ T([[30-i*2,82],[17-i*5,75+i*5-up(i)*2],[13-i*3,94]],2.8,1.1,'u2',{z:14+i*2}); T([[52+i*3,84],[66+i*7,77+i*4-up(i+2)*2],[70+i*8,94]],2.8,1.1,'u2',{z:10-i}); }
+    bob(v()*1,()=>{ E(40,79,20,20,11,13,'u1',{tag:'crab'}); T([[24,78],[13,72],[12,60+v(1)*2]],4.4,3.8,'u1',{z:24}); at(12,50,1,()=>{ E(0,5,26,8,7,6,'u1'); F([[-8,4],[-11,-8],[-5,-17],[-1,-15],[-4.4,-6],[0,0]],28,'u1',{bev:3}); F([[8,4],[10,-7],[6,-15],[2.6,-13],[4,-6],[1,0]],28,'u1',{bev:3}); },{ rot:v(1)*12-4 });
+      T([[54,82],[62,86]],3.6,3.2,'u1',{z:28}); E(66,86,30,6,5,5,'u1'); F([[67,82],[76,81],[70,85]],33,'u1',{bev:1.6}); F([[67,90],[76,89],[70,86]],33,'u1',{bev:1.6});
+      for(const [x,X,k] of [[34,29,0],[46,50,2]]){ T([[x,72],[X+v(k),62],[X+v(k)*1.6,54]],1.8,1.6,'u1',{z:26}); E(X+v(k)*1.6,51,30,6.8,6.8,5,'w'); E(X+v(k)*1.6-1.4,51.6,35,3,3.4,1.6,'x3'); E(X+v(k)*1.6-1.4,51.6,37,1.6,1.9,.9,'k'); } T([[34,82],[40,85.4],[46,82]],1.2,1.2,'k',{z:36}); });
     // somebody drew an arrow to it, once
-    at(84,80,1,()=>{ T([[0,2],[0,16]],1.4,1.4,'n',{z:22}); F([[-11,-7],[9,-8],[10,3],[-10,4]],24,'n',{bev:1.4}); T([[6,-2],[-6,-1.6]],1.1,1.1,'w',{z:28}); T([[-2.4,-5],[-6.4,-1.6],[-2.2,1.4]],1.1,1.1,'w',{z:28}); }); paint('glass','w',(x,y)=>(x+y*1.4+200)%13<1.2); paint('glass','c',(x,y)=>(x+y*1.4+200)%13>10.6); paint('sand','f',(x,y)=>(x*3+y*7+200)%19<2); return { glow:{ w:.24 }, mats:()=>({ e2:[42,48,70], x3:[168,56,38] }) };
+    at(88,76,1,()=>{ T([[0,2],[0,20]],1.6,1.6,'n',{z:32}); F([[-11,-7],[9,-8],[10,3],[-10,4]],34,'n',{bev:1.4}); T([[6,-2],[-6,-1.6]],1.1,1.1,'w',{z:38}); T([[-2.4,-5],[-6.4,-1.6],[-2.2,1.4]],1.1,1.1,'w',{z:38}); }); paint('glass','w',(x,y)=>(x+y*1.4+200)%29<1.8); paint('sand','f',(x,y)=>(x*3+y*7+200)%19<2); return { glow:{ w:.24 }, mats:()=>({ e2:[42,48,70], x3:[168,56,38], a:[196,38,60], c:[188,54,84], y3:[44,84,56], u1:[186,46,56], u2:[192,42,42] }) };
   }
   function shepherd(){
     // He counts them every evening. One. That is as far as he gets, he only has the one eye.
@@ -4221,18 +4230,19 @@ Object.assign(MODELS, (()=>{
   }
   function rook(){
     // The shadow comes first. Then the wind. Then a feather the size of a fishing boat.
-    const f = v()*7; T([[4,95],[24,93.4],[44,95],[70,93.4],[96,95]],2,1.6,'z3',{z:-6}); T([[14,98],[40,97],[84,98]],1.4,1.2,'z3',{z:-6});
-    at(0,-f*.35,1,()=>{ mirror(()=>{ at(36,46,1,()=>{ featherWing(0,0,-86+f,-180+f*.4,9,40,-16,'x','k2',5); featherWing(2,2,-88+f,-178+f*.4,8,26,-6,'a','x',5); T([[6,2],[-8,-10-f*.2],[-10,-24-f*.4]],8,4,'a',{z:6,tag:'down'}); }); });
-      for(let i=0;i<5;i++) T([[50,66],[34+i*8,86-abs(i-2)*2]],6,3,i%2?'a':'x',{z:-8}); E(50,56,4,20,22,16,'a',{tag:'down'}); E(50,60,14,13,16,8,'c',{tag:'down'}); });
-    at(0,-f*.3,1,()=>{ mirror(()=>{ E(37,70,16,8,9,8,'a',{tag:'down'}); T([[36,76],[35,83]],3.6,3.2,'y',{z:22}); for(const [a,L] of [[140,9],[100,10],[58,9]]){ const [x,y] = ray(35,83,a,L*.7); T([[35,83],[x,y]],2.8,2.2,'y',{z:26}); spike(x,y,a-(a-90)*.5,6,2,'k',28); } });
+    const f = v()*6; E(50,38,-60,39,39,3,'g3'); E(50,38,-56,34,34,3,'g2'); T([[4,95],[24,93.4],[44,95],[70,93.4],[96,95]],2,1.6,'z3',{z:-6}); T([[14,98],[40,97],[84,98]],1.4,1.2,'z3',{z:-6});
+    // wings wider than the sun: an arm, then long feathers that hang from it like fingers
+    at(0,-f*.3,1,()=>{ mirror(()=>{ const T0 = [[40,44],[29,31-f*.6],[14,28-f]]; for(let i=0;i<8;i++){ const q = i/7, x = lerp(39,13,q), y = lerp(44,27-f,Math.min(1,q*1.3)), a = lerp(96,166,q*q*.8+q*.2), L = lerp(24,34,sin(q*2.4)), [X,Y] = ray(x,y,a,L), [mx,my] = ray(x,y,a,L*.55); T([[x,y],[mx,my],[X,Y]],0,0,i%2?'x':'k2',{z:-10+i,r:t=>t<.75?4.6:4.6*(1-(t-.75)/.3)+.3}); T([[x,y-1],ray(x,y,a,L*.45)],4.4,2.6,'a',{z:2+i*.4}); } T(T0,7,4,'a',{z:8,tag:'down'}); });
+      for(let i=0;i<5;i++) T([[50,66],[36+i*7,88-abs(i-2)*2]],5.4,2.6,i%2?'k2':'x',{z:-8}); E(50,54,6,15,21,15,'a',{tag:'down'}); });
+    at(0,-f*.3,1,()=>{ mirror(()=>{ E(41,71,16,6,8,8,'a',{tag:'down'}); T([[40,76],[39,83]],3.2,2.8,'y',{z:22}); for(const [a,L] of [[140,8],[95,9],[50,8]]){ const [x,y] = ray(39,83,a,L*.7); T([[39,83],[x,y]],2.4,2,'y',{z:26}); spike(x,y,a-(a-90)*.5,5,1.8,'k',28); } });
       // the whole head is one bad mood
-      at(50,31,1.72,()=>{ E(0,0,20,11.4,10.4,10,'w'); E(0,5,18,10,8,9,'w'); for(let i=0;i<7;i++) F([[-11+i*3.2,7],[-7.8+i*3.2,7],[-9.4+i*3.2,15.4-abs(i-3)*1.2]],19,i%2?'w':'e',{bev:1.4}); for(let i=0;i<5;i++) spike(-6+i*3,-7+abs(i-2)*.8,-130+i*20,6,2.2,'w',14); mirror0(()=>{ E(-5.2,-.4,29,2.9,2.5,1.4,'y'); E(-4.6,-.2,31,1.3,1.6,.8,'k'); F([[-11.4,-5.4],[-1.6,-1.8],[-2,.2],[-10.8,-2.2]],32,'x',{bev:1.4}); }); F([[-4.6,.6],[0,-.8],[4.6,.6],[4.4,5],[2,8.6],[0,13],[-2,8.6],[-4.4,5]],30,'y',{bev:3}); mirror0(()=>E(-1.8,3,36,.7,.9,.5,'k')); T([[-4.6,5.6],[0,6.8],[4.6,5.6]],.7,.7,'o2',{z:36}); }); });
+      at(50,31,1.34,()=>{ E(0,0,20,11,10.4,10,'w'); E(0,6,18,10,8,9,'w'); for(let i=0;i<7;i++) F([[-11+i*3.2,8],[-7.8+i*3.2,8],[-9.4+i*3.2,16.4-abs(i-3)*1.2]],19,i%2?'w':'e',{bev:1.4}); for(let i=0;i<5;i++) spike(-6+i*3,-7+abs(i-2)*.8,-130+i*20,6,2.2,'w',14); mirror0(()=>{ E(-5.4,-.2,32,3,2.7,1.4,'y'); E(-4.8,0,34,1.5,1.8,.8,'k'); F([[-11.4,-6],[-1.6,-2.4],[-2,-.2],[-10.8,-2.8]],35,'x',{bev:1.4}); }); F([[-4.6,1],[0,-.6],[4.6,1],[4.4,5],[2,9],[0,14],[-2,9],[-4.4,5]],32,'y',{bev:3}); T([[-4.6,6],[0,7.2],[4.6,6]],.8,.8,'o2',{z:38}); }); });
     // somebody's fishing boat
-    at(50,88-f*.3,1,()=>{ F([[-20,0],[20,0],[14,9],[-14,9]],20,'n',{bev:3,tag:'boat'}); T([[-20,0],[20,0]],1.4,1.4,'f',{z:25}); },{ rot:v(1)*5 });
-    paint('down','j',(x,y)=>((x+floor(y/5)*2.6+200)%5.2)<1.1&&(y+200)%5<2.6); paint('boat','k',(x,y)=>(y+200)%4<.8); return { mats:()=>({ a:[26,44,34], x:[22,42,24], k2:[20,40,14], j:[24,42,22], z3:[200,60,64], o2:[26,84,40] }) };
+    at(50,90-f*.3,1,()=>{ F([[-19,0],[19,0],[13,8],[-13,8]],20,'n',{bev:3,tag:'boat'}); T([[-19,0],[19,0]],1.4,1.4,'f',{z:25}); },{ rot:v(1)*5 });
+    paint('down','j',(x,y)=>((x+floor(y/5)*2.6+200)%5.2)<1.1&&(y+200)%5<2.6); paint('boat','k',(x,y)=>(y+200)%4<.8); return { glow:{ g2:.96, g3:.9 }, mats:()=>({ a:[26,44,30], x:[22,42,21], k2:[20,40,13], j:[24,42,19], z3:[200,60,64], o2:[26,84,40], g2:[46,96,78], g3:[32,90,58] }) };
   }
   return { boss_band: bossModel(band, 2200, 4, 1.05, 0.6), boss_claws: bossModel(claws2, 2200, 4, 1.05), boss_veil: bossModel(veil, 4600, 8, 1.1), boss_tyrant: bossModel(tyrant, 3600, 2, 1.05, 0.5), boss_drinker: bossModel(drinker, 3400, 3, 1.07, 0.5),
-    boss_unseen: bossModel(unseen, 3200, 4, 1.01), boss_shepherd: bossModel(shepherd, 3600, 4, 1.06, 1.8), boss_falls: bossModel(falls, 1800, 3, 1.05, 1.5), boss_crawl: bossModel(crawl, 3000, 4, 1.08, 1), boss_rook: bossModel(rook, 2000, 10, 1.18, 2.3) };
+    boss_unseen: bossModel(unseen, 3200, 4, 1.07, .6), boss_shepherd: bossModel(shepherd, 3600, 4, 1.06, 1.8), boss_falls: bossModel(falls, 1800, 3, 1.05, 1.5), boss_crawl: bossModel(crawl, 3000, 4, 1.08, 1), boss_rook: bossModel(rook, 2000, 10, 1.48, 4) };
 })());
 /* ============ 16-bit bosses: more of the Wildwood ============ */
 // Bosses from BOSSES.md, our own versions, put together from the parts in 19-model-parts.js.
@@ -4326,15 +4336,15 @@ Object.assign(MODELS, (()=>{
   }
   function thrones(){
     // First they bow, always. Then you find out why they have thrones.
-    const seat = (x,h,w,z) => { F([[x-w,97],[x-w*.94,97-h],[x-w*.5,91-h],[x-w*.4,96-h],[x,86-h],[x+w*.4,96-h],[x+w*.5,91-h],[x+w*.94,97-h],[x+w,97]],z,'y2',{bev:4,tag:'seat'}); E(x,95-h,z+6,3.6,3.6,2,'y'); }; seat(50,80,20,-30); seat(18,54,14,-22); seat(82,54,14,-22); ground('i',2,98,96);
-    const bug = (x,y,s,k,z,fl) => { const b = up(k)*4; at(x,y,s,()=>{ mirror0(()=>{ T([[-4,40],[-9,50],[-7,60]],3,1.8,'a',{z:2}); });
-        F([[-6,10+b],[6,10+b],[15,20+b],[18,36],[15,54+v(k)],[7,48],[0,56],[-7,48],[-15,54-v(k)],[-18,36],[-15,20+b]],2,'x',{bev:8,tag:'cape'}); F([[-5,14+b],[5,14+b],[4,42],[0,48],[-4,42]],12,'a',{bev:3,tag:'shell'}); E(0,13+b,14,10,5,6,'c');
-        // arms folded into long blades
-        mirror0(()=>{ T([[-8,15+b],[-18,14+b],[-21,24+b]],3,2.4,'a',{z:16}); F([[-18.6,18+b],[-23.6,18+b],[-26,34+b],[-20.4,52],[-19.4,36+b]],20,'c',{bev:2.4}); });
-        // the mask
-        at(0,b*1.5,1,()=>{ mirror0(()=>{ T([[-6,-8],[-17,-13],[-15,-27]],3.6,.8,'c',{z:20}); T([[-12,-14],[-20,-19]],1.8,.6,'c',{z:19}); E(-4.8,-.6,32,3.1,5,1.6,'k',{rot:18}); }); F([[-10,-7],[-4,-10],[4,-10],[10,-7],[11,1],[5,10],[0,16],[-5,10],[-11,1]],22,'c',{bev:5}); T([[0,-9],[0,-3]],1,.6,'d',{z:32}); }); },{ z, flip:fl }); };
-    bug(18,52,.74,2,-8,false); bug(82,52,.74,4,-8,true); bug(50,37,.98,0,14,false);
-    folds('cape','j',6); paint('shell','d',(x,y)=>(y+90)%5<1.1); paint('seat','n2',(x,y)=>(y+4)%13<1||(x+floor(y/13)*5)%13<1); return { mats:()=>({ y2:[36,22,34], n2:[32,24,20], x:[4,60,40], c:[210,24,82] }) };
+    const seat = (x,h,w,z) => { F([[x-w,97],[x-w,97-h],[x-w*.62,88-h],[x-w*.5,95-h],[x,82-h],[x+w*.5,95-h],[x+w*.62,88-h],[x+w,97-h],[x+w,97]],z,'y2',{bev:4,tag:'seat'}); }; seat(50,78,17,-30); seat(16,48,13,-24); seat(84,48,13,-24); ground('i',2,98,96);
+    const bug = (x,y,s,k,z,arms) => { const b = up(k)*3; at(x,y,s,()=>{ mirror0(()=>T([[-4,42],[-5,52],[-7,60]],2.6,1.6,'i',{z:2}));
+        // one long cloak, closed in front
+        F([[-6,12+b],[6,12+b],[13,19+b],[16,36],[17,52+v(k)],[9,48],[4,54],[0,49],[-4,54],[-9,48],[-17,52-v(k)],[-16,36],[-13,19+b]],6,'x',{bev:7,tag:'cape'}); T([[-11,19+b],[0,23+b],[11,19+b]],2.8,2.8,'j',{z:14}); T([[0,24+b],[0,48]],.8,.8,'j',{z:15});
+        if(arms) mirror0(()=>{ T([[-12,20+b],[-22,18+b],[-27,27+b]],3,2.4,'i',{z:16}); F([[-24.4,22+b],[-30,22+b],[-33,38+b],[-28,58],[-26,40+b]],20,'s',{bev:2.4}); });
+        // the mask: two large empty eyes, two horns
+        at(0,b*1.4,1,()=>{ mirror0(()=>{ T([[-7,-6],[-15,-12],[-13,-26]],3.4,.7,'c',{z:24}); E(-4.8,2,38,3.3,5.2,1.6,'k',{rot:14}); }); E(0,0,24,11,10,8,'c'); F([[-10,1],[10,1],[6,11],[0,15],[-6,11]],26,'c',{bev:4}); }); },{ z }); };
+    bug(16,51,.72,2,-6); bug(84,51,.72,4,-6); bug(50,36,1.02,0,14,true);
+    folds('cape','j',7); paint('seat','n2',(x,y)=>(y+4)%13<1); return { mats:()=>({ y2:[216,14,34], n2:[222,20,20], x:[356,52,36], j:[350,52,22], c:[44,30,90], i:[222,18,24] }) };
   }
   function snore(){
     // Five more minutes, he said. The trees on his back are nine years old.
@@ -4611,23 +4621,23 @@ Object.assign(MODELS, (()=>{
   }
   function bones(f){
     // You beat it once. It put itself back together, and now it spins.
-    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = w*1.1, H = (x,y)=>[x,y+b], sway = v(.8)*1.4, turn = f*TAU;
-    // the spinning top it stands on
-    const top = 50+sway*.4; P.push(E(top,71,3,7,3.4,6,'y'), E(top,76,5,25,5,16,'a',{tag:'disc'}), E(top,79.6,6,24,4.6,16,'x',{tag:'disc'}), E(top,83,5,20,4.4,14,'a',{tag:'disc'}), E(top,86.6,4,14.6,4.2,11,'x',{tag:'disc'}), E(top,90,3,9,4,8,'a'), F([[top-5,91],[top+5,91],[top+.4,98]],8,'y',{bev:2}));
-    for(let k=0;k<7;k++){ const a = turn/7+k*TAU/7, c = cos(a), d = sin(a); P.push(T([[top+c*22,76+d*2],[top+c*29,75+d*3],[top+c*33,71+d*3]],2.4,.5,'e',{z:d>0?20:-8})); }
-    // spine and turning ribs
-    P.push(T([[50,74],[50+sway,60],H(50,44)],5,4.4,'d',{z:-2})); for(let i=0;i<5;i++) P.push(E(50+sway*.7,70-i*5.4+b*(i/5),4,4.8,2.3,4,'a'));
-    for(let i=0;i<4;i++){ const y = 49+i*5.6+b*.6, r = 23-abs(i-1)*2.6-i*2, q = v(i*.5)*2; P.push(...both((s,X)=>[ T([[X(3)+sway*.6,y-1],[X(r*.72)+q*.5,y-3.4],[X(r)+q,y+4],[X(r*.5)+q,y+8.4]],2.4,1.2,'e',{z:8-i}) ])); }
-    P.push(E(50+sway*.4,58+b*.5,-6,17,13,3,'n'), E(50+sway*.4,58+b*.5,-1,6,6,4,'g'), T([H(28,46),H(39,43.4),H(50,45.4),H(61,43.4),H(72,46)],3.6,3.6,'a',{z:9}));
-    P.push(...both((s,X)=>{ const l = v(s>0?1.2:0)*2.4; return [ E(X(24),46+b,10,6.6,6,6,'a'), T([[X(25),47+b],[X(36),58+l*.4],[X(41),50+l]],2.8,2.3,'a',{z:11}), E(X(36),58.4+l*.4,13,3.6,3.4,3.4,'e'), E(X(41.4),48.6+l,14,4.2,3.8,3.4,'a'), ...[-4,-.6,2.8].map((d,i)=>T([[X(41+d),47+l],[X(42+d*1.7),41+l-abs(d)*.2],[X(40.6+d*1.5),36.6+l]],1.4,.5,'e',{z:16+i})) ]; }));
-    // the skull: ram's horns, a long jaw, and a rag from the last fight
-    P.push(...both((s,X)=>[ T([H(X(9),20),H(X(20),10),H(X(33),12),H(X(37),24),H(X(29),32),H(X(23),27)],0,0,t=>(t*9%1)<.3?'n':'h',{z:8,r:t=>6.4-t*5}), E(X(10),25+b,20,8.4,9,8,'a') ]));
-    P.push(E(50,20+b,17,14.6,11.4,13,'a',{tag:'skull'}), F([H(41,24),H(59,24),H(58,40),H(54,47),H(46,47),H(42,40)],25,'a',{bev:5,tag:'skull'}), E(50,44+b,27,6.4,4,5,'e'), ...both((s,X)=>[ E(X(9.4),25.6+b,28,5.2,4.4,3,'k'), T([H(X(15.4),19.6),H(X(9),19.4),H(X(3.4),24)],2.4,1.7,'a',{z:30}), F([H(X(1),35),H(X(4.2),40.6),H(X(1.2),41.4)],34,'k',{bev:.6}) ]));
-    const j = max(0,v(2))*2.4; P.push(F([H(42,46+j),H(58,46+j),H(55,53+j),H(45,53+j)],20,'d',{bev:3}), ...[-6,-3,0,3,6].map(d=>F([H(50+d-1.3,45.6),H(50+d+1.3,45.6),H(50+d,49.6)],33,'w',{bev:.7})), T([H(57,13),H(60,20),H(58,24)],.8,.8,'k',{z:33}), T([H(60,17),H(64,19)],.8,.8,'k',{z:31}));
-    P.push(T([H(38,47),H(50,51),H(63,47)],2.8,2.8,'x',{z:13}), T([H(62,47),H(74,50+w),H(84,46+w*3),H(92,51+w*4)],3.2,1.2,'x',{z:-6}));
-    for(const [x,y,rx,ry] of [[50,93.4,44,4.8],[25,92,17,5],[76,92,17,5]]) P.push(E(x,y,10,rx,ry,8,'s',{tag:'sand'})); for(let i=0;i<9;i++){ const a = turn+i*.7, q = i/9; P.push(E(50+cos(a)*(24+q*17),90-q*22+sin(a)*3,sin(a)>0?24:-14,1.5,1.2,1,'s')); }
-    return { parts:P, glow:{ g:.62+.2*w }, decals:[ { on:'skull', m:'d', test:(x,y)=>abs(sin(x*.5+y*.3)*3+y-b-16.6)<.45 }, { on:'sand', m:'z', test:(x,y)=>((y+sin(x*.2-turn)*1.4+90)%4.2)<.9 }, { on:'disc', m:'n', test:(x)=>(x+turn*2.6+90)%16<2 } ],
-      eyes:[-1,1].map(s=>({ x:50+s*9.4, y:26+b, col:{ c:[90,240,170], l:[232,255,240] }, px:['.cc.','cllc','.cc.'], lid:['....','cccc','....'] })), mats:P=>({ d:[P.a[0]-6,P.a[1],P.a[2]*.7], e:[P.a[0]+4,P.a[1],91], h:[28,22,40], n:[24,24,26], g:[158,80,54], s:P.c, z:[P.c[0]-6,P.c[1],P.c[2]*.82] }) };
+    const w = sin(f*TAU), P = [], v = k => sin(f*TAU+k), b = w*1.1, H = (x,y)=>[x,y+b], turn = f*TAU;
+    // the top it stands on: three rings and a point, with knuckles flying round
+    for(const [y,r,h,m] of [[76,24,3.4,'c2'],[79,26,4,'x'],[84,20,4.6,'c2'],[88.4,12,3.6,'x']]) P.push(E(50,y,8-(y-78)*.3,r,h,r*.6,m,{tag:'disc'})); F0([[44,90],[56,90],[50.4,96]],8,'y',{bev:2}); P.push(E(50,74,8,7,3.4,6,'y'));
+    function F0(...a){ P.push(F(...a)); }
+    for(let k=0;k<5;k++){ const a = turn/5+k*TAU/5, c = cos(a), d = sin(a); P.push(E(50+c*34,77+d*4,d>0?26:-10,3,2.2,2,'e')); }
+    // spine, three pairs of ribs with air between them, collarbone
+    P.push(T([[50,74],[50,60],H(50,42)],3.4,3.4,'d',{z:4})); for(let i=0;i<3;i++){ const y = 50+i*7.6+b*.6, r = [21,19,14][i]; P.push(...both((s,X)=>[ T([[X(1),y],[X(r*.8),y-2.6],[X(r),y+2.4],[X(r*.62),y+6]],2,1.5,'e',{z:10-i}) ])); }
+    P.push(T([H(26,45),H(38,42.4),H(50,44.4),H(62,42.4),H(74,45)],2.6,2.6,'a',{z:14}), E(50,58+b*.5,-1,5,5,4,'g'));
+    // arms thrown wide, three long fingers each
+    P.push(...both((s,X)=>{ const l = v(s>0?1.2:0)*2.4; return [ E(X(25),45+b,12,5,5,5,'a'), T([[X(26),46+b],[X(38),58+l*.4]],2.4,2,'a',{z:11}), E(X(38.6),58.6+l*.4,13,3.2,3.2,3,'e'), T([[X(39),58+l*.4],[X(42),46+l]],2,1.8,'a',{z:12}), E(X(42),43+l,14,4.4,3.8,3.4,'a'), ...[-5,0,5].map((d,i)=>T([[X(42+d*.6),41+l],[X(42+d*1.2),35+l],[X(42+d*1.1),29+l]],1.5,.7,'e',{z:16+i})) ]; }));
+    // the skull: ram's horns and a long jaw
+    P.push(...both((s,X)=>[ T([H(X(9),18),H(X(20),8),H(X(32),11),H(X(35),22),H(X(27),28),H(X(22),22)],0,0,t=>(t*9%1)<.3?'n':'h',{z:8,r:t=>5.8-t*4.4}) ]));
+    P.push(E(50,20+b,17,14,11.4,13,'a',{tag:'skull'}), F([H(42,24),H(58,24),H(56,36),H(53,43),H(47,43),H(44,36)],25,'a',{bev:4,tag:'skull'}), ...both((s,X)=>[ E(X(8.4),22.6+b,32,5.2,5,2,'k'), T([H(X(14.6),17),H(X(8),16.4),H(X(2.6),20.6)],2,1.5,'a',{z:34}), F([H(X(.8),32),H(X(3.2),37),H(X(.8),37.6)],36,'k',{bev:.6}) ]));
+    const j = max(0,v(2))*2.4; P.push(F([H(43,43+j),H(57,43+j),H(54,50+j),H(46,50+j)],22,'d',{bev:3}), ...[-4.5,-1.5,1.5,4.5].map(d=>F([H(50+d-1.4,41.4),H(50+d+1.4,41.4),H(50+d,45.6)],38,'w',{bev:.7})), T([H(57,11),H(60,17),H(57,20)],.8,.8,'k',{z:33}));
+    for(const [x,y,rx,ry] of [[50,94.6,42,1.6],[22,94,14,2],[79,94,14,2]]) P.push(E(x,y,-12,rx,ry,8,'s',{tag:'sand'}));
+    return { parts:P, glow:{ g:.62+.2*w }, decals:[ { on:'sand', m:'z', test:(x,y)=>((y+sin(x*.2-turn)*1.4+90)%4.2)<.9 }, { on:'disc', m:'n', test:(x)=>(x+turn*2.6+90)%13<2 } ],
+      eyes:[-1,1].map(s=>({ x:50+s*8.4, y:23+b, col:{ c:[90,240,170], l:[232,255,240] }, px:['.cc.','cllc','.cc.'], lid:['....','cccc','....'] })), mats:P=>({ d:[P.a[0]-6,P.a[1],P.a[2]*.6], e:[P.a[0]+4,P.a[1],91], h:[28,22,40], n:[24,24,26], g:[158,80,54], c2:[40,60,60], s:P.c, z:[P.c[0]-6,P.c[1],P.c[2]*.82] }) };
   }
   function hours(f){
     // He has all the time in the world. Some of it used to be yours.
@@ -4648,7 +4658,7 @@ Object.assign(MODELS, (()=>{
       eyes:[-1,1].map(s=>({ x:50+s*6, y:26.4+b, col:{ c:[255,204,80], l:[255,248,200] }, px:['ccc','clc'], lid:['...','ccc'] })), mats:P=>({ d:[P.a[0]-6,P.a[1],P.a[2]*.62], o:[30,60,34], n:[P.a[0],P.a[1],16], e:[44,14,90], h:[40,12,76], u:[186,30,40], s:[42,84,62], z:[36,70,50], r:[4,72,50] }) };
   }
   const of = (f,ms,lift,fit) => ({ f, ms, lift, fit, n:64 });
-  return { boss_ape:of(ape,3000,2,1.06), boss_crab:of(crab,3400,3,1.08), boss_lure:of(lure,4200,5,1.08), boss_worm:of(worm,3600,3,1.04), boss_bones:of(bones,2600,5,1.1), boss_hours:of(hours,4400,3,1.08) };
+  return { boss_ape:of(ape,3000,2,1.06), boss_crab:of(crab,3400,3,1.08), boss_lure:of(lure,4200,5,1.08), boss_worm:of(worm,3600,3,1.04), boss_bones:of(bones,2600,5,1.12), boss_hours:of(hours,4400,3,1.08) };
 })());
 /* ============ 16-bit bosses: the Cinderlands, the Frostgate and the Thunder Peaks ============ */
 // Bosses from BOSSES.md that live in places four to six of the trail. Our own versions, drawn like the ones in 19-models-bosses.js.
@@ -6138,15 +6148,26 @@ function rebalance(s){
   s.balance = { v:1, from: today }; if(news.length) s.balance.news = news;
 }
 /* ============ The campfire egg ============ */
-const EGG_DAYS = 5;
+// Three kinds. days: how many days with a finished quest it takes. tier: which companions can be inside (TIER_POOLS in 18), hatched: the look and rank it comes out with. luck: out of a hundred eggs from the trail. The very first one is always spotted.
+const EGGS = [
+  { id:'spotted', name:'Spotted egg', days:3,  tier:0, form:'base',    luck:70 },
+  { id:'veined',  name:'Veined egg',  days:6,  tier:1, form:'elder', luck:25 },
+  { id:'golden',  name:'Golden egg',  days:10, tier:2, form:'legend',  luck:5 },
+];
+const EGG_WAS = 5;   // every egg took this long until state.hatch.from. Those from before have no kind: on days since then they need no more than a spotted one
+const eggKind = e => EGGS.find(x=>x.id===e.kind) || EGGS[0], drawEgg = () => { let n = Math.random()*100; return (EGGS.find(x=>(n -= x.luck)<0) || EGGS[0]).id; };
+const eggDays = (e, k) => e.kind ? eggKind(e).days : k >= state.hatch.from ? EGGS[0].days : EGG_WAS;
+// How far along it is, from 0 to 4: the cracks it shows.
+const eggStage = E => Math.min(4, Math.floor(E.warm/E.need*5));
+function newHatch(){ state.hatch = { from: todayKey() }; }
+function layEgg(kind){ const used = usedSprites(), all = TIER_POOLS[eggKind({ kind }).tier], pool = all.filter(x=>!used.has(x)), from = pool.length ? pool : all; return { sprite: from[Math.floor(Math.random()*from.length)], kind }; }
 function newEgg(){
-  const today = todayKey(), used = usedSprites(), pool = TIER_POOLS[0].filter(x=>!used.has(x)), from = pool.length ? pool : TIER_POOLS[0];
-  state.egg = { sprite: from[Math.floor(Math.random()*from.length)], from: (state.created||today) >= addDays(today,-3) ? (state.created||today) : today };   // someone who just started gets credit for their first days
+  const today = todayKey(); state.egg = { ...layEgg('spotted'), from: (state.created||today) >= addDays(today,-3) ? (state.created||today) : today };   // someone who just started gets credit for their first days
 }
 // Shields work from the day they arrive; streaks lost before that stay lost.
 function newShields(){ state.shields = { from: todayKey(), seen: '' }; }
 /* ============ The camp: embers, the fire and what you build ============ */
-const EMBERS = { fullDay:150, oldDay:100, dayCap:2.5, base:.5, heat:1.5 };   // every quest at its biggest earns 150 (about 90 at the smallest sizes; 100 before state.fair.from); the fire makes half an ember to 2 an hour, by how much of today or yesterday was done
+const EMBERS = { point:20, fullDay:150, oldDay:100, dayCap:2.5, base:.5, heat:1.5 };   // every quest at its biggest earns 150 (about 90 at the smallest sizes; 100 before state.fair.from); the fire makes half an ember to 2 an hour, by how much of today or yesterday was done. point: for each point of a day's medal (MEDAL_POINTS) and each time of a weekly quest
 const CAMP = [
   { id:'fire',   name:'Fire pit',    icon:'flame',  cost:[60,200,500,1100,2200], eff:l=>`The fire makes ${50*l}% more embers.` },
   { id:'tent',   name:'Tent',        icon:'home',   cost:[100,350,900],          eff:l=>`The fire holds ${TENT_HOURS[l]} hours of embers while you’re away.${l>1?' Two companions can be out on trips.':''}` },
@@ -6160,7 +6181,7 @@ function newCamp(){ const t = todayKey(), c = state.created || t; state.camp = {
 const campLv = (id, k) => (state.camp.built||[]).reduce((n,b)=>b.id===id && (!k || b.k<=k) ? Math.max(n,b.l) : n, 0);
 const shieldMax = k => { const l = campLv('forge',k); return RULES.shields.max + (l>=1) + (l>=3) + skyOn('tortoise',k); };
 const shieldEvery = k => RULES.shields.every - (campLv('forge',k)>=2);
-const emberSpent = () => (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent() + shineSpent() + townSpent();
+const emberSpent = () => state.trips.spent + (state.camp.built||[]).reduce((a,b)=>a+b.c,0) + gearSpent() + shineSpent() + townSpent();
 const fireHours = () => TENT_HOURS[campLv('tent')] + 4*gearLv('yeti');   // how long the fire can burn before it waits for you
 const embers = () => R.camp.earned + state.camp.got - emberSpent();
 // The fire keeps the rate it had when you left. Time only counts up to what the camp can hold.
@@ -6170,19 +6191,20 @@ const eggHue = sprite => { const p = (SPR[sprite]||{}).pal, c = p && (p.a || Obj
 const EGG_W = [4,6,8,8,10,10,12,12,12,12,12,12,10,10,8];
 const EGG_CRACKS = [[], [[6,6],[7,7]], [[5,7],[8,8]], [[3,7],[4,8],[9,7],[10,6]], [[1,7],[2,6],[4,9],[5,10],[8,9],[6,5],[7,4]]];
 // Lit like a ball from the upper left, with speckles. Light shines through the cracks on the last days.
-function eggPixels(warm, sprite){
+function eggPixels(warm, sprite, kind){
   const [h,sat,lit] = eggHue(sprite || R.egg.sprite), px = [], L = Math.max(46,Math.min(66,lit)), S = Math.min(70,sat), stage = Math.min(warm,4), DI = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
   const tone = (k, spot) => { const d = [-24,-13,0,11,21,30][k]-(spot?17:0); return hslc(h+(2.5-k)*3, S*(d>16?.6:1)+(k<2?6:0), Math.max(12,Math.min(95,L+d))); };
-  const spots = new Set(['3,3','4,3','3,4','8,2','9,9','10,9','9,10','10,10','2,10','3,10','2,11','6,12','7,12','10,5','5,1']), crack = new Set(EGG_CRACKS.slice(0,stage+1).flat().map(p=>p.join()));
+  const vein = kind==='veined', gold = kind==='golden', veins = new Set(['3,2','4,3','4,4','5,5','5,6','4,7','3,8','3,9','2,10','6,6','7,7','8,7','9,8','9,9','8,10','8,11','7,12','6,9','6,10','5,11','8,3','9,4','9,5','10,6']);   // a golden one wears two bands in the color of who is inside
+  const spots = new Set(vein || gold ? [] : ['3,3','4,3','3,4','8,2','9,9','10,9','9,10','10,10','2,10','3,10','2,11','6,12','7,12','10,5','5,1']), crack = new Set(EGG_CRACKS.slice(0,stage+1).flat().map(p=>p.join()));
   const inside = (x,y)=> y>=0 && y<EGG_W.length && x>=6-EGG_W[y]/2 && x<6+EGG_W[y]/2;
   for(let y=-1;y<=EGG_W.length;y++) for(let x=-1;x<=12;x++){
     if(!inside(x,y)){ if(inside(x-1,y)||inside(x+1,y)||inside(x,y-1)||inside(x,y+1)) px.push([x+1,y+1,hslc(h-8, S*.6, 9)]); continue; }
     const at = x+','+y, nx = (x-5.5)/6.4, ny = (y-8)/8.4, nz = Math.sqrt(Math.max(0,1-nx*nx-ny*ny)), l = .3-nx*.42-ny*.34+nz*.36+(DI[(y&3)*4+(x&3)]/16-.5)*.09;
-    px.push([x+1,y+1, crack.has(at) ? '#2a1510' : stage>2 && y<9 && crack.has(x+','+(y-1)) && x>1 ? '#ffe08a' : x===3&&y===5||x===4&&y===5 ? hslc(h, S*.4, 97) : tone(Math.max(0,Math.min(5,Math.floor(l*6))), spots.has(at))]);
+    px.push([x+1,y+1, crack.has(at) ? '#2a1510' : stage>2 && y<9 && crack.has(x+','+(y-1)) && x>1 ? '#ffe08a' : x===3&&y===5||x===4&&y===5 ? hslc(h, S*.4, 97) : vein && veins.has(at) ? hslc(h+48, 92, 70) : gold && y!==5 && y!==10 && !((y===7 || y===8) && (x+y)%3===0) ? hslc(42+l*8, 78, Math.max(16,Math.min(90,12+l*82))) : tone(Math.max(0,Math.min(5,Math.floor(l*6))), spots.has(at))]);
   }
   return px;
 }
-function eggArt(width, warm, sprite){ return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(eggPixels(warm, sprite))}</svg>`; }
+function eggArt(width, warm, sprite, kind){ return `<svg width="${width}" height="${Math.round(width*17/14)}" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(eggPixels(warm, sprite, kind))}</svg>`; }
 /* ============ Shiny colours for embers ============ */
 // Once a companion is as loyal as they get, embers buy it the look of a shiny one. It stays the same companion: its name, loyalty and boss skill don't change.
 // The shiny ones that turn up by luck are companions of their own (def.rare), and only they carry the star.
@@ -6251,14 +6273,14 @@ function decoSpots(shown, W, avoid=[]){
   for(const f of shown.filter(roams)){ let best = null, low = 1e9; for(const p of [f.at, ...(f.tall ? [...BACK_SPOTS, ...FRONT_SPOTS] : [...FRONT_SPOTS, ...BACK_SPOTS])]){ const q = at(f, p, true), n = taken.reduce((m,b)=>m+over(b,q.box),0); if(n<low){ low = n; best = q; } if(!n) break; } taken.push(best.box); out.push(best); }
   return out; }
 /* ============ Expeditions: companions away on trips, and what they bring back ============ */
-// Supplies come from medal days (1, 2 or 3). What a trip brings back is settled when it sets off, so reopening the app never rerolls it.
+// A trip costs embers. What it brings back is settled when it sets off, so reopening the app never rerolls it. find: the chance of a decoration, egg: of an egg.
 const TRIPS = [
-  { id:'woods', name:'Pine Woods', icon:'leaf',     hours:4,  cost:1, embers:9,  find:.10, egg:0 },
-  { id:'ruins', name:'Old Ruins',  icon:'home',     hours:12, cost:2, embers:20, find:.22, egg:.04 },
-  { id:'peaks', name:'Far Peaks',  icon:'mountain', hours:48, cost:4, embers:46, find:.50, egg:.12 },
+  { id:'woods', name:'Pine Woods', icon:'leaf',     hours:4,  cost:10, find:.15, egg:0 },
+  { id:'ruins', name:'Old Ruins',  icon:'home',     hours:12, cost:20, find:.30, egg:.04 },
+  { id:'peaks', name:'Far Peaks',  icon:'mountain', hours:48, cost:40, find:.65, egg:.12 },
 ];
-const TRIP_BOND = .1, TWO_TRIPS = 2;   // what each step of loyalty adds to the embers of a trip, and the level of the tent from which two can be out
-const MAX_TRAIL_EGGS = 5, tripIds = TRIPS.map(t=>t.id), tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
+const TRIP_BOND = .1, TWO_TRIPS = 2;   // what each step of loyalty adds to the chance of a find, and the level of the tent from which two can be out
+const MAX_TRAIL_EGGS = 10, tripIds = TRIPS.map(t=>t.id), tripById = id => TRIPS.find(t=>t.id===id) || TRIPS[0];
 // Decorations. at: how far across the camp (0 to 1), and the ground line. Each is drawn by its id in 55-items.
 const FINDS = [
   { id:'toadstools', name:'Toadstool ring', trip:'woods', at:[.385,129], front:1 },
@@ -6274,8 +6296,7 @@ const FINDS = [
 ];
 const findArt = (f, width) => artSVG(ITEMS(f), width);
 function artSVG(A, width){ const X = A.px.map(p=>p[0]), Y = A.px.map(p=>p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X)-x0+1, h = Math.max(...Y)-y0+1, n = Math.max(w,h); return `<svg width="${width}" height="${width}" viewBox="${x0-(n-w)/2} ${y0-(n-h)/2} ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(A.px.map(([x,y,c])=>[x,y,Scenery.css(c)]))}</svg>`; }
-function newTrips(){ state.trips = { from: state.camp ? state.camp.from > addDays(todayKey(),-3) ? state.camp.from : todayKey() : todayKey(), used:0, extra:0, out:[], finds:{}, away:{}, eggs:[], dry:{}, done:0 }; }
-const supplies = () => Math.max(0, R.supplies + state.trips.extra - state.trips.used);
+function newTrips(){ state.trips = { from: state.camp ? state.camp.from > addDays(todayKey(),-3) ? state.camp.from : todayKey() : todayKey(), paid:todayKey(), spent:0, out:[], finds:{}, away:{}, eggs:[], dry:{}, done:0 }; }
 const tripMs = t => t.hours*36e5*(skyOn('hare', R.today) ? .85 : 1)*(1-.05*gearLv('toad'));
 const tripSlots = () => campLv('tent')>=TWO_TRIPS ? 2 : 1;
 const tripFor = id => state.trips.out.find(t=>t.pet===id);
@@ -6286,43 +6307,45 @@ const bondLevel = id => loyaltyLevel(R.loyalty[id]||0);
 // Milliseconds until a trip is back. If the phone's clock was turned back, a trip never takes longer than it should.
 function tripLeft(t){ const now = Date.now(), full = tripById(t.trip).hours*36e5; if(t.back-now > full) t.back = now+full; return Math.max(0, t.back-now); }
 const leftText = ms => { const m = Math.ceil(ms/6e4), h = Math.floor(m/60); return m<60 ? `${m} min` : h<24 ? `${h} h${h<10 && m%60 ? ` ${m%60} min` : ''}` : `${Math.floor(h/24)} day${h>=48?'s':''}${h%24 ? ` ${h%24} h` : ''}`; };
+// Whether a trip can bring home anything at all: nobody pays for one that can’t. An egg only comes along while none lies by the fire.
+const eggsWait = () => R.egg.hatched && state.trips.eggs.length<MAX_TRAIL_EGGS && !state.trips.out.some(o=>o.egg), canBring = t => canFind(t.id).length>0 || t.egg>0 && eggsWait();
 function sendTrip(pet, id){
-  const T = state.trips, t = tripById(id); if(!R.pets[pet] || tripFor(pet) || state.profile.pet===pet || T.out.length>=tripSlots() || supplies()<t.cost) return;
-  const left = canFind(id), lucky = left.length && Math.random() < t.find*(1+.5*(T.dry[id]||0));   // every empty trip makes the next find likelier
+  const T = state.trips, t = tripById(id); if(!R.pets[pet] || tripFor(pet) || state.profile.pet===pet || T.out.length>=tripSlots() || embers()<t.cost || !canBring(t)) return;
+  const left = canFind(id), lucky = left.length && Math.random() < t.find*(1+.5*(T.dry[id]||0))*(1+TRIP_BOND*bondLevel(pet));   // every empty trip makes the next find likelier
   if(left.length) T.dry[id] = lucky ? 0 : (T.dry[id]||0)+1;
-  const egg = R.egg.hatched && T.eggs.length<MAX_TRAIL_EGGS && !T.out.some(o=>o.egg) && Math.random() < t.egg;
-  T.used += t.cost;
-  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+tripMs(t), e:Math.round(t.embers*(.85+Math.random()*.3)*(1+TRIP_BOND*bondLevel(pet))), find: lucky ? pickFind(left).id : '', egg });
+  const egg = eggsWait() && Math.random() < t.egg*(1+TRIP_BOND*bondLevel(pet)) ? drawEgg() : '';
+  T.spent += t.cost;
+  T.out.push({ pet, trip:id, at:Date.now(), back:Date.now()+tripMs(t), find: lucky ? pickFind(left).id : '', egg });
   save(); R = compute(); dataDirty = false; sfx('check'); closeSheet(); render(); toast(`${shortName(pet)} sets off`, `To the ${t.name}, back in ${leftText(tripMs(t))}.`, 'paw');
 }
 function welcomeTrip(){
   const T = state.trips, o = T.out.find(t=>!tripLeft(t)); if(!o) return tripSheet();
   const t = tripById(o.trip), f = FINDS.find(x=>x.id===o.find && !T.finds[x.id]), egg = o.egg && T.eggs.length<MAX_TRAIL_EGGS, name = shortName(o.pet), def = petDefs().find(x=>x.id===o.pet); closeSheet();
-  mutate(()=>{ T.out.splice(T.out.indexOf(o),1); T.done++; state.camp.got += o.e; if(f) T.finds[f.id] = todayKey();
-    if(egg){ const used = usedSprites(), pool = TIER_POOLS[0].filter(x=>!used.has(x)), from = pool.length ? pool : TIER_POOLS[0]; T.eggs.push({ sprite: from[Math.floor(Math.random()*from.length)], from: todayKey() }); } });
+  mutate(()=>{ T.out.splice(T.out.indexOf(o),1); T.done++; state.camp.got += o.e||0; if(f) T.finds[f.id] = todayKey();
+    if(egg) T.eggs.push({ ...layEgg(eggKind({ kind:o.egg }).id), from: todayKey() }); });
   openSheet(`<div class="label" style="color:var(--gold)">Back from the ${t.name}</div><h2>${esc(name)} is home</h2>
     ${def ? `<div class="petbig ${def.form}" style="align-self:center">${petArt(def, 160)}</div>` : ''}
-    <div class="loot"><div><i class="ember"></i><b class="num">+${fmt(o.e)}</b><span>embers</span></div>${f ? `<div class="big">${findArt(f, 56)}<b>${f.name}</b><span>A new decoration for your camp</span></div>` : ''}${egg ? `<div class="big">${eggArt(44, 0)}<b>A strange egg</b><span>It’s by your fire. Keep it warm.</span></div>` : ''}</div>
+    <div class="loot">${o.e ? `<div><i class="ember"></i><b class="num">+${fmt(o.e)}</b><span>embers</span></div>` : ''}${f ? `<div class="big">${findArt(f, 56)}<b>${f.name}</b><span>A new decoration for your camp</span></div>` : ''}${egg ? `<div class="big">${eggArt(44, 0, '', R.egg.kind)}<b>${eggKind(R.egg).name}</b><span>It’s by your fire. ${R.egg.need} warm days and it hatches.</span></div>` : ''}${o.e || f || egg ? '' : `<p style="margin:0">Muddy paws, a good story and nothing in the bag. The next trip there is likelier to find something.</p>`}</div>
     <button class="btn primary block" id="f-again">Plan another trip</button><button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; root.querySelector('#f-again').onclick = ()=>tripSheet(); });
   sfx(f||egg ? 'reveal' : 'level'); if(f||egg) setTimeout(()=>Fx.burst(window.innerWidth/2, window.innerHeight*.45, ['#d9ad55','#ffe9a0','#9fb4ff','#ffffff'], 40, 380), 150);
 }
 let tripPick = '';
 function tripSheet(){
-  const T = state.trips, n = supplies(), free = T.out.length < tripSlots(), can = ownedPets().filter(p=>p.id!==state.profile.pet && !tripFor(p.id)); if(!can.some(p=>p.id===tripPick)) tripPick = can.length ? can[0].id : '';
+  const T = state.trips, n = embers(), free = T.out.length < tripSlots(), can = ownedPets().filter(p=>p.id!==state.profile.pet && !tripFor(p.id)); if(!can.some(p=>p.id===tripPick)) tripPick = can.length ? can[0].id : '';
   const found = FINDS.filter(f=>T.finds[f.id]).length;
   openSheet(`<div class="label" style="color:var(--gold)">Beyond the campfire</div><h2>Expeditions</h2>
-    <div class="emberhead">${svg('briefcase','pack')}<b class="num">${n}</b><span>${n===1?'supply':'supplies'}</span></div>
+    <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span></div>
     ${T.out.map(o=>{ const t = tripById(o.trip), ms = tripLeft(o), def = petDefs().find(x=>x.id===o.pet); return `<div class="triprow">${def ? petArt(def, 52) : ''}<div class="cm"><b>${esc(shortName(o.pet))}</b><p>${ms ? `${t.name} · ${leftText(ms)} left` : `Back from the ${t.name}`}</p>${bar('tr-'+o.at, 100-ms/(t.hours*36e5)*100, 'goldfill')}</div>${ms ? '' : `<button class="btn primary" data-act="trip-back">Welcome</button>`}</div>`; }).join('')}
     ${!free ? `<p class="hint" style="margin:0">${tripSlots()===1 ? 'One companion can be out at a time. A level 2 tent makes room for two.' : 'Two companions can be out at a time.'}</p>` : !can.length ? `<p class="hint" style="margin:0">Nobody is free to go. The companion you travel with stays by the fire, so you need another one here.</p>` : `
     <div class="field"><label>Companion</label><div class="goers">${can.map(p=>`<button type="button" class="${p.id===tripPick?'sel':''}" data-goer="${p.id}" aria-pressed="${p.id===tripPick}">${petArt(p, 56)}<span>${esc(petNick(p)||p.name)}</span></button>`).join('')}</div>
       <span class="hint" id="f-bond"></span></div>
-    <div class="field"><label>Destination</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length;
-      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))} · about ${t.embers} embers</p><p>${have===3 ? 'Every decoration found' : `Decorations: ${have} of 3 found`}${t.egg && T.eggs.length<MAX_TRAIL_EGGS ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${t.cost<=n?'gold':''}" data-send="${t.id}" ${t.cost<=n?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} supplies">Send<small>${svg('briefcase')}${t.cost}</small></button></div>`; }).join('')}</div></div>`}
-    ${how(`Bronze, silver and gold days earn 1, 2 and 3 supplies. A weekly quest earns 1 each time, up to its goal, with ${WEEKLY.most} a day at most in all. A trip costs some, and brings back embers and now and then a decoration.`, `Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}`, { guide:'trips' })}
+    <div class="field"><label>Destination</label><div class="camplist">${TRIPS.map(t=>{ const have = FINDS.filter(f=>f.trip===t.id && T.finds[f.id]).length, some = canBring(t), on = some && t.cost<=n;
+      return `<div class="camprow own"><div class="sigil">${svg(t.icon)}</div><div class="cm"><b>${t.name}</b><p>${leftText(tripMs(t))}</p><p>${!some ? 'Nothing left to find for now' : have===3 ? 'All three of its own decorations found' : `Decorations: ${have} of 3 found`}${t.egg && some && eggsWait() ? `. ${t.id==='peaks'?'Sometimes':'Rarely'} an egg` : ''}</p></div><button class="btn ${on?'gold':''}" data-send="${t.id}" ${on?'':'disabled'} aria-label="Send to the ${t.name} for ${t.cost} embers">Send<small><i class="ember"></i>${t.cost}</small></button></div>`; }).join('')}</div></div>`}
+    ${how(`A trip costs embers and may bring back a decoration. While no egg lies by your fire, the longer ones may bring an egg. After a trip without a find, the next one there is likelier to have one.`, `Any trip can also find: ${findKinds().filter(k=>!k.off && !tripIds.includes(k.id) && k.have.length<k.all.length).map(k=>`<b>${k.name}</b> ${k.have.length} of ${k.all.length}`).join(' · ') || 'nothing more right now. Another place or season has its own.'}`, { guide:'trips' })}
     ${found ? `<button class="btn gold block" data-act="decorate">Decorate your camp · ${found} of ${FINDS.length} found</button>` : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet; settleBars();
-    const bond = ()=>{ const el = root.querySelector('#f-bond'), l = bondLevel(tripPick); if(el) el.textContent = l ? `${LOYALTY[l-1][1]}: brings back ${Math.round(TRIP_BOND*100)*l}% more embers.` : 'Companions with more loyalty bring back more embers.'; }; bond();
+    const bond = ()=>{ const el = root.querySelector('#f-bond'), l = bondLevel(tripPick); if(el) el.textContent = l ? `${LOYALTY[l-1][1]}: finds something ${Math.round(TRIP_BOND*100)*l}% more often.` : 'Companions with more loyalty find something more often.'; }; bond();
     root.querySelectorAll('[data-goer]').forEach(b=>b.onclick = ()=>{ tripPick = b.dataset.goer; root.querySelectorAll('[data-goer]').forEach(x=>{ const on = x===b; x.classList.toggle('sel',on); x.setAttribute('aria-pressed',on); }); bond(); });
     root.querySelectorAll('[data-send]').forEach(b=>b.onclick = ()=>sendTrip(tripPick, b.dataset.send));
   });
@@ -6330,8 +6353,8 @@ function tripSheet(){
 // The corner of the camp: whoever is back from a trip, with a number when there are more. With nobody back it is the bag that opens the trips.
 function tripTagHTML(){
   if(!tripsOpen()) return '';
-  const T = state.trips, back = T.out.filter(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], n = supplies(), go = T.out.length<tripSlots() && n>0 && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id)), names = back.map(o=>esc(shortName(o.pet))).join(' and ');
-  return `<button class="triptag ${back.length?'back':go?'can':''}" id="triptag" data-act="${back.length?'trip-back':'trips'}" aria-label="Trips: ${back.length ? `${names} ${back.length>1?'are':'is'} back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : `${n} ${n===1 ? 'supply' : 'supplies'}`}"><span class="tag2">${back.length ? petArt(petDefs().find(p=>p.id===back[0].pet) || currentCompanion(), 40) : svg('briefcase')}${back.length>1 ? `<i class="num">${back.length}</i>` : ''}</span></button>`;
+  const T = state.trips, back = T.out.filter(o=>!tripLeft(o)), next = T.out.slice().sort((a,b)=>a.back-b.back)[0], go = T.out.length<tripSlots() && TRIPS.some(t=>t.cost<=embers() && canBring(t)) && ownedPets().some(p=>p.id!==state.profile.pet && !tripFor(p.id)), names = back.map(o=>esc(shortName(o.pet))).join(' and ');
+  return `<button class="triptag ${back.length?'back':go?'can':''}" id="triptag" data-act="${back.length?'trip-back':'trips'}" aria-label="Trips: ${back.length ? `${names} ${back.length>1?'are':'is'} back` : next ? `${esc(shortName(next.pet))} is home in ${leftText(tripLeft(next))}` : go ? 'someone is free to go' : 'nobody is out'}"><span class="tag2">${back.length ? petArt(petDefs().find(p=>p.id===back[0].pet) || currentCompanion(), 40) : svg('briefcase')}${back.length>1 ? `<i class="num">${back.length}</i>` : ''}</span></button>`;
 }
 function showTrip(){ const el = $('#triptag'); if(el) el.outerHTML = tripTagHTML(); }
 /* ============ The weekly boss ============ */
@@ -6504,7 +6527,7 @@ function bossAlive(box, id, asleep){
   let tapAt = -9e9, was = ''; cv.width = cv.height = N; cv.style.cssText = `width:${width}px;height:${width}px`; cv.setAttribute('aria-hidden','true');
   const paint = (i, shut) => { const P = modelPixels(name, { n:N }, i); return pixelCanvas(P.out.concat(shut ? P.shut : P.open), N); };
   const draw = t => {
-    const s = Math.max(0, t-from)/1000, d = t-tapAt, hurt = d<700, i = Math.floor(s*1000/M.ms*(asleep ? .5 : 1)*MOD_FRAMES)%MOD_FRAMES, shut = asleep || hurt && d<260 || (s+id.length*.7)%4.6 < .16, dx = hurt ? Math.round(Math.sin(d/30)*3*k*(1-d/700)) : 0, dy = hurt ? -Math.round(Math.sin(Math.min(1,d/420)*Math.PI)*4*k) : 0, tick = Math.floor(s*12), key = [i,shut,dx,dy,tick].join(); if(key===was) return; was = key;
+    const s = Math.max(0, t-from)/1000, d = t-tapAt, hurt = d<700, i = frameOf(M.ms, s*1000/M.ms*(asleep ? .5 : 1)), shut = asleep || hurt && d<260 || (s+id.length*.7)%4.6 < .16, dx = hurt ? Math.round(Math.sin(d/30)*3*k*(1-d/700)) : 0, dy = hurt ? -Math.round(Math.sin(Math.min(1,d/420)*Math.PI)*4*k) : 0, tick = Math.floor(s*12), key = [i,shut,dx,dy,tick].join(); if(key===was) return; was = key;
     const F = frames[i+'|'+shut] = frames[i+'|'+shut] || paint(i, shut); g.clearRect(0,0,N,N); g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(N/2, N-1.8, 24*k, 1.6, 0, 0, 6.3); g.fill(); g.drawImage(F, dx, dy);
     if(asleep){ for(let j=0;j<2;j++){ const p = (s/3.2+j/2)%1, x = Math.round((44+p*9+j*2)*k), y = Math.round((20-p*16)*k); g.globalAlpha = Math.min(1,p*5,(1-p)*3); g.fillStyle = '#f2ead6'; g.fillRect(x,y,4,1); g.fillRect(x+2,y+1,1,1); g.fillRect(x+1,y+2,1,1); g.fillRect(x,y+3,4,1); } }
     else for(let j=0;j<9;j++){ const p = (s/(3.4+j%3)+j*.37)%1, x = Math.round(((j*23+5)%60+2+Math.sin(s*1.3+j*2)*2.4)*k), y = Math.round((way>0 ? p : 1-p)*(N-2)); g.globalAlpha = Math.min(1,p*6,(1-p)*4)*.85; g.fillStyle = j%2 ? c1 : c2; g.fillRect(x,y,1,1); }
@@ -7093,6 +7116,9 @@ const drawPose = (g, img, x, y, foot, p) => {
   else { const a = Math.round(foot*.3), b = Math.round(foot*.84), k = (b-a+grow)/(b-a), at = r => r<=a ? r-grow : r<b ? Math.round(a-grow+(r-a)*k) : r, off = r => { const h = Math.max(0, (foot-r)/foot); return Math.round(lean*h**1.3+wave*Math.min(1,h*3)*Math.sin(r*.16+(p.phase||0))); };
     for(let r=0;r<n;){ const o = off(r); let e = r+1; while(e<n && off(e)===o && (e<=a)===(r<a) && (e>=b)===(r>=b)) e++; const y0 = at(r), h = at(e)-y0; if(h>0) g.drawImage(img, 0, r, w, e-r, X+o, Y+y0, w+wide, h); r = e; } }
   g.globalAlpha = was; };
+
+// Which picture of its movement a creature shows. turns: how often it has gone round. A slow one gets pictures in between (their numbers end in a half), or it would change only three times a second.
+const SLOW = 1300, frameOf = (ms, turns) => { const n = ms>SLOW ? MOD_FRAMES*2 : MOD_FRAMES; return Math.floor((turns%1+1)%1*n)%n*MOD_FRAMES/n; };
 
 /* ---- Companions: eight ways to move ---- */
 const MOVES = {
@@ -7923,7 +7949,7 @@ const trailNews = () => (!state.trail.seen && opensOn(2)) || (R.boss.quiet && !o
 // A picture of a place for a page, kept for ten minutes.
 const picMemo = {}; const stopPic = id => { const k = [id, townLv(id), Math.floor(Date.now()/6e5)].join(); return `<img class="stoppic" alt="" src="${picMemo[k] = picMemo[k] || Camp.view(id, 268).toDataURL()}">`; };
 /* ============ What weekly quests bring ============ */
-// Each time you do a weekly quest, up to its goal for the week, brings one supply and one point of loyalty. With the day's medal that makes WEEKLY.most a day at most, as much as a gold day, so splitting one habit into many quests gains nothing.
+// Each time you do a weekly quest, up to its goal for the week, brings EMBERS.point embers and one point of loyalty. With the day's medal that makes WEEKLY.most a day at most, as much as a gold day, so splitting one habit into many quests gains nothing.
 // The goals of a week count toward its medal when that helps (weekBest), and reaching gold on them alone lights one star a week. Streaks run in weeks: a goal met adds one, a week at least half done waits. All of it from state.fair.from on; only the count of weeks looks further back.
 const WEEKLY = { most:3, half:.5 };
 // The goal of a quest in the week of day k, as far as it could be done: no more than the days left after days away and days before the quest was made, when at least AWAY.least are left.
@@ -7955,12 +7981,12 @@ function weekBook(){
     // The first day the week's goals reach gold.
     star(k){ if(lit || k < state.fair.from) return false; const S = weekShare(k); return lit = S.p > 0 && medalFor(S.e/S.p)==='gold'; },
     result(k){ const out = {}; for(const t of state.tasks) if(isWeekly(t)){ const b = of(t), goal = perWeek(cfgAt(t,k)); out[t.id] = { n:b.n, goal, run:now(t,k), best:b.best, next:multFor(b.run + (b.n+1 >= weekGoal(t,k) ? 1 : 0)) }; } return out; } }; }
-// After a tick: the goal of the week, or the supply it brought.
+// After a tick: the goal of the week, or the embers it brought.
 function weeklyCheer(before){
   for(const t of state.tasks){ const w = R.weekly[t.id], b = before.weekly[t.id]; if(!w || !b || w.n <= b.n || w.n > w.goal) continue;
     if(w.n===w.goal) toast('Weekly goal met', w.run>1 ? `${t.name}, ${w.run} weeks in a row.` : `${t.name}, ${w.n===1 ? 'once' : w.n+' times'} this week.`, 'moon');
-    else if(R.supplies > before.supplies) toast('+1 supply', `${t.name}, ${w.n} of ${w.goal} this week.`, 'briefcase'); } }
-const weeklyHow = () => `Each time earns 1 supply and 1 loyalty point, up to your goal for the week. Medals and weekly quests together bring ${WEEKLY.most} a day at most.`;
+    else toast(t.name, `${w.n} of ${w.goal} this week.`, 'moon'); } }
+const weeklyHow = () => `Each time earns ${EMBERS.point} embers and 1 loyalty point, up to your goal for the week. Medals and weekly quests together bring ${WEEKLY.most*EMBERS.point} embers and ${WEEKLY.most} points a day at most.`;
 function defaultState(){
   const t = todayKey();
   return {
@@ -8019,11 +8045,11 @@ function demoState(){
   }
   s.log[addDays(t,-6)].s_museum = 1;
   s.log[t] = { q_create: 30 };
-  s.egg = { sprite:'axolotl', from: addDays(t,-3) }; s.shields = { from: addDays(t,-8), seen: t };
+  s.egg = { sprite:'axolotl', from: addDays(t,-3), kind:'veined' }; s.hatch = { from: addDays(t,-12) }; s.shields = { from: addDays(t,-8), seen: t };
   s.fair = { from:s.created };
   s.camp = { from: addDays(t,-12), pile:38, hours:9, at:Date.now(), rate:3, got:4520, built:[['fire',1,60],['garden',1,120],['tent',1,100],['fire',2,200],['forge',1,250],['tower',1,300]].map(([id,l,c],i)=>({ id, l, c, k:addDays(t,i-10) })) };
   s.pets = { p_creativity_rare:{ date:addDays(t,-7) } };
-  s.trips = { from: addDays(t,-12), used:5, extra:0, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, e:21, find:'banner', egg:false }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1), shellarch:addDays(t,-1), windmill:t }, away:{}, eggs:[], dry:{}, done:5 };
+  s.trips = { from: addDays(t,-12), paid:addDays(t,-12), spent:60, out:[{ pet:'p_creativity_rare', trip:'ruins', at:Date.now()-13*36e5, back:Date.now()-36e5, find:'banner', egg:'' }], finds:{ birdhouse:addDays(t,-6), lantern:addDays(t,-3), toadstools:addDays(t,-1), shellarch:addDays(t,-1), windmill:t }, away:{}, eggs:[], dry:{}, done:5 };
   { const wk = weekStart(t), old = Object.fromEntries([[49,'bramble'],[42,'golem'],[35,'toad'],[28,'tower'],[21,'golem']].map(([n,id])=>[addDays(wk,-n), { id, at:addDays(wk,-n), hp:400, won:addDays(wk,3-n), e:80 }]));
     s.gear = { made:[{ id:'golem', l:1, k:addDays(t,-9), c:150, r:1 },{ id:'bramble', l:1, k:addDays(t,-5), c:150, r:1 }], away:false };
     s.boss = { from: addDays(wk,-49), weeks:{ ...old, [addDays(wk,-14)]:{ id:'toad', at:addDays(wk,-14), hp:560, won:addDays(wk,-9), e:80 }, [addDays(wk,-7)]:{ id:'bramble', at:addDays(wk,-7), hp:600, plan:1000, won:addDays(wk,-2), e:90 }, [wk]:{ id:'deep', at:wk, hp:1500, plan:2500, board:['deep','crab','lure'], sure:true, place:'shore' } }, scene:'', frame:'briar', mount:'helm', next:{}, seen:wk, ally:addDays(wk,-14), band:addDays(wk,-14), want:[], party:[{ from:addDays(wk,-14), pets:['p_creativity_rare'] }], saw:{} }; }
@@ -8092,9 +8118,9 @@ function cleanBackup(x, free){
 // Egg, shields, camp, gear, trips, boss, vows, stars, road, tales and trail: anything missing or of the wrong kind gets its starting value. A field added to newCamp() or newTrips() reaches older saves this way.
 function fillGaps(){
   const kind = x => x===null ? 'null' : Array.isArray(x) ? 'list' : typeof x, old = {}; let changed = false;
-  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','egg','sit','fests','letters','year']){ old[k] = state[k]; state[k] = null; }
-  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['egg',newEgg],['sit',newSit],['fests',newFests],['letters',newLetters],['year',newYear]]){
-    const had = old[key]; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
+  for(const k of ['shields','camp','gear','trips','boss','vows','sky','road','tales','trail','feats','displays','look','recaps','guide','health','away','backup','fair','shine','hero','edits','towns','hatch','egg','sit','fests','letters','year']){ old[k] = state[k]; state[k] = null; }
+  for(const [key, make] of [['shields',newShields],['camp',newCamp],['gear',newGear],['trips',newTrips],['boss',newBoss],['vows',newVows],['sky',newSky],['road',newRoad],['tales',newTales],['trail',newTrail],['feats',newFeats],['displays',newDisplays],['look',newLook],['recaps',newRecaps],['guide',newGuide],['health',newHealth],['away',newAway],['backup',newBackup],['fair',newFair],['shine',newShine],['towns',newTowns],['hero',newHero],['edits',newEdits],['hatch',newHatch],['egg',newEgg],['sit',newSit],['fests',newFests],['letters',newLetters],['year',newYear]]){
+    const had = old[key], was = isObj(had) && { kind:had.kind, paid:had.paid }; make(); const fresh = state[key]; if(!isObj(had)){ changed = true; continue; }
     for(const f in fresh) if(kind(had[f]) !== kind(fresh[f])){ had[f] = fresh[f]; changed = true; }
     state[key] = had;
     if(key==='boss') cleanBoss(had);
@@ -8107,7 +8133,8 @@ function fillGaps(){
     if(key==='away') cleanAway(had);
     if(key==='shine') cleanShine(had); if(key==='towns') cleanTowns(had); if(key==='sit') cleanSit(had); if(key==='fests') cleanFests(had); if(key==='letters') cleanLetters(had); if(key==='year') cleanYear(had);
     if(key==='camp') had.built = had.built.filter(isObj);
-    if(key==='trips'){ had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
+    if(key==='egg' && !was.kind) delete had.kind;   // from before there were kinds: see eggDays()
+    if(key==='trips'){ if(!was.paid) delete had.paid; if(!(had.spent>=0)) had.spent = 0; had.out = had.out.filter(isObj); had.eggs = had.eggs.filter(e=>isObj(e) && MODELS[e.sprite]); }
     if(key==='egg' && !MODELS[had.sprite]){ had.sprite = 'axolotl'; changed = true; }
   }
   return changed;
@@ -8417,10 +8444,10 @@ function achDefs(){
 
 function compute(){ CALC = { xp:new Map(), was:new Map(), hits:new Map(), edits:new Set(), turns:[], spans:new Map(), span:null }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
-  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(!state.towns) newTowns(); if(state.fair.from > today) state.fair.from = today;
+  const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(!state.towns) newTowns(); if(!state.hatch) newHatch(); if(state.hatch.from > today) state.hatch.from = today; if(state.trips.paid > today) state.trips.paid = today; if(state.fair.from > today) state.fair.from = today;
   if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); noFuture(today); olderWasHere(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
-  const eggs = [{ id:'p_egg', sprite:state.egg.sprite, from:state.egg.from }, ...state.trips.eggs.map((e,i)=>({ id:'p_trail_'+i, sprite:e.sprite, from:e.from }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // supplies from medal days
+  const eggs = [{ id:'p_egg', ...state.egg }, ...state.trips.eggs.map((e,i)=>({ ...e, id:'p_trail_'+i }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // the supplies of days before state.trips.paid
   let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
   for(const k in state.log) if(k < start) start = k;
   for(const L of [state.journal, state.conditions]) for(const k in (L||{})) if(k < start && !(k < state.since)) start = k;      // days with a journal entry or conditions count as history too, but not those from before a reset (since)
@@ -8493,7 +8520,7 @@ function replay(){
       for(const ab of abHit){ const lv = levelFromDays(uAb[ab]||0).level;
         for(const L of [5,10,15]) if(lv>=L && !petDates[`p_ab_${ab}_${L}`]) petDates[`p_ab_${ab}_${L}`] = k; } }
     for(const sid of hit){ const lv = levelFromDays(uSkill[sid]||0).level; if(lv>=5 && !petDates[`p_${sid}_5`]) petDates[`p_${sid}_5`] = k; if(lv>=10 && !petDates[`p_${sid}_10`]) petDates[`p_${sid}_10`] = k; if(lv>=15 && !petDates[`p_${sid}_15`]) petDates[`p_${sid}_15`] = k; }
-    if(hit.size) for(const g of eggs) if(k >= g.from && ++g.warm === EGG_DAYS) petDates[g.id] = k;   // a day with any finished quest keeps the egg warm
+    if(hit.size) for(const g of eggs) if(k >= g.from && ++g.warm >= eggDays(g,k) && !petDates[g.id]) petDates[g.id] = k;   // a day with any finished quest keeps the egg warm
     // skill-level streaks (any quest of that skill)
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, Q, wd) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
@@ -8502,8 +8529,9 @@ function replay(){
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
-    const pts = days[k].pts = k >= state.fair.from ? Math.min(WEEKLY.most, (MEDAL_POINTS[medal]||0) + wkPts) : MEDAL_POINTS[medal]||0;   // supplies and loyalty of the day
-    if(k >= state.trips.from) packs += pts;
+    const pts = days[k].pts = k >= state.fair.from ? Math.min(WEEKLY.most, (MEDAL_POINTS[medal]||0) + wkPts) : MEDAL_POINTS[medal]||0;   // what the day brings in loyalty, and in embers (EMBERS.point each)
+    if(k===today && !state.trips.paid){ state.camp.got += EMBERS.point*Math.max(0, packs+(state.trips.extra||0)-(state.trips.used||0)); state.trips.paid = today; }   // what was left of the supplies there used to be
+    if(state.trips.paid && k >= state.trips.paid) earnedE += pts*EMBERS.point; else if(k >= state.trips.from && k < today) packs += pts;
     if(medal==='gold') light(k); if(wsToday && WB.star(k)) light(k);
     if(days[k].full) c.perfect++;
     if(hit.size >= 5) c.allSkillsDay = true;
@@ -8537,10 +8565,10 @@ function replay(){
   for(const k in days){ let who = ''; for(const seg of TL) if(seg.from <= k) who = seg.pet; if(k===today) setParty(petDates[who] ? who : '', petDates, loyalty, today); if(!who) continue;
     if(petDates[who]){ const as = id => ({ id, lv:loyaltyLevel(loyalty[id]||0) }); days[k].ally = as(who); days[k].pals = partyOn(k).filter(id=>id!==who && petDates[id]).map(as); }   // who fought beside you, as loyal as they were that morning
     const pts = days[k].pts; if(k < today && pts) loyalty[who] = (loyalty[who]||0) + pts; }
-  const res = { loyalty, weekly, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, supplies: packs, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, warm:Math.min(EGG_DAYS, g.warm), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
+  const res = { loyalty, weekly, vows, sky: skyState(goldDays), today, start, days, weeks, char: levelView(uChar, fullDay(today, ()=>true, true), c.total), skills, abilities, cur, best, nextMult, ach, defs, c, pets: petDates, sideDone, shield: { n: shN, pts: shPts, used: shUsed, max: shieldMax(today), every: shieldEvery(today) }, eggs: eggs.map(g=>({ id:g.id, sprite:g.sprite, kind:g.kind||'spotted', warm:g.warm, need:g.kind ? eggDays(g) : petDates[g.id] ? EGG_WAS : Math.max(EGGS[0].days, g.warm+1), hatched:!!petDates[g.id], today:Object.keys(state.log[today]||{}).length > 0 })) };
   res.boss = bossState(days, today); { const F = featDates(days, weeks, start, today, Object.assign(featLv, { hero:uChar, skills:state.skills.map(s=>uSkill[s.id]||0), stars:res.sky.lit }), res.sky.n===SKY.length ? Object.values(skyDone).sort().pop().replace(SKY_OLD, today) : ''); res.feats = F.dates; res.far = F.far; res.backFrom = F.back; } res.camp = campState(days, earnedE + res.boss.hoards, today);
   res.egg = res.eggs.find(g=>!g.hatched) || res.eggs[res.eggs.length-1];   // the egg by the fire: one at a time
-  if(state.trips.keep != null){ state.trips.extra = state.trips.keep - packs; delete state.trips.keep; }   // deleting a quest never changes your supplies
+  for(const g of res.eggs) g.warm = Math.min(g.need, g.warm);
   // Collection, companionship, friends and titles. The first day each is earned is remembered.
   const since = state.profile.petSince || today, bond = state.profile.pet && res.pets[state.profile.pet] ? Math.round((parseKey(today) - parseKey(since)) / 864e5) : 0;
   const meta = { pets: Object.keys(res.pets).length, bond, named: Object.keys(state.petNames||{}).length, friends: ((state.social||{}).friends||[]).length, titles: 0, camp: state.camp.built.length, towns: townSteps().length, townsDone: STOPS.filter(p=>townDone(p.id)).length, trips: state.trips.done, finds: FINDS.filter(f=>f.trip && state.trips.finds[f.id]).length, bosses: res.boss.total, bossKinds: Object.keys(res.boss.wins).length, gear: gearCount(), masters: GEAR.filter(g=>gearLv(g.id)===3).length, vows, sky: res.sky.n, tales: Object.keys(state.tales.done).length, roads: state.road.n, places: Object.keys(state.trail.found).length };
@@ -8699,7 +8727,7 @@ function viewToday(){
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <div class="qhead"><h2>Weekly quests</h2>${weekly.length ? `<span class="num">${weekly.filter(t=>weekCount(t.id)>=perWeek(t)).length} of ${weekly.length} done</span>` : ''}${plusHTML('weekly')}</div>
-  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, supplies and loyalty, but don\u2019t count toward day medals.</p>`}
+  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, embers and loyalty, but don\u2019t count toward day medals.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${sidesHTML(sides, k, d) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
   ${sidesDone.length ? `<details class="sidedone" data-g="side-done" ${openGroups.has('side-done')?'open':''}><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
@@ -9014,7 +9042,7 @@ const petDay = p => R.pets[p.id]||'', latest = (L, day, n) => L.map((x,i)=>[x,i]
 function petsHTML(){
   const pets = petDefs().filter(p=>!p.needs || R.pets[p.needs]), own = pets.filter(p=>R.pets[p.id]);   // ability shinies stay hidden until their normal form is found
   const card = p => { const got = !!R.pets[p.id];
-    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${got && p.rare ? `<i class="luck">${svg('star')}</i>` : ''}${p.group==='egg' && !got ? eggArt(50, (R.eggs.find(x=>x.id===p.id)||{}).warm||0, p.sprite) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
+    return `<button class="pet ${got?'got':''} ${p.form}" data-act="pet" data-id="${p.id}"><div class="petart">${got && p.rare ? `<i class="luck">${svg('star')}</i>` : ''}${p.group==='egg' && !got ? (E=>eggArt(50, eggStage(E), p.sprite, E.kind))(R.eggs.find(x=>x.id===p.id)||{ warm:0, need:1 }) : petArt(p, 80, !got)}</div><div class="pn">${got ? esc(petTitle(p)) : '???'}</div><div class="ph">${got ? esc(petOrigin(p)) : esc(p.how)}</div></button>`; };
   const group = (g, icon, name, four) => { const L = pets.filter(p=>(p.group==='egg' ? 'starter' : p.group)===g); return foldHTML('pets-'+g, icon, name, `${L.filter(p=>R.pets[p.id]).length} of ${L.length}`, ()=>`<div class="pets ${four?'pets4':''}">${L.map(card).join('')}</div>`); };
   return `<div class="rule">Companions · ${own.length}/${pets.length}</div>
   <div class="pets newest">${latest(own, petDay, 3).map(card).join('')}</div>
@@ -10440,7 +10468,7 @@ function filmOf(p){
   const rows = Object.keys(count).sort((x,y)=>count[y]-count[x] || (x<y ? -1 : 1)), rowOf = Object.fromEntries(rows.map((id,i)=>[id,i])); let was = '';
   for(let k=a; k<=z; k=addDays(k,1)){
     const d = R.days[k] || { items:{} }, on = Object.keys(d.items).filter(id=>d.items[id].val>0).map(id=>rowOf[id]).sort((x,y)=>x-y), place = campOn(k), theme = sceneOn(k, place), boss = place==='road' ? null : bossOn(k), away = !!awayAt(k), eggs = [state.egg, ...state.trips.eggs], n = R.eggs.findIndex((g,i)=>(eggs[i]||{}).from<=k && !(R.pets[g.id]<=k));
-    const D = { k, on, place, theme, boss, away, board:k>=state.boss.from, medal:d.medal||'', gold:d.medal==='gold', heat:Math.min(1, d.ratio||0), burns:on.length>0 || !!d.shielded, pet:d.ally && defs.find(q=>q.id===d.ally.id) || null, egg:n>=0 && place!=='road' ? R.eggs[n].sprite : '', tree:place==='road' || treeSize(k.slice(0,4), k)<0 ? null : [treeSize(k.slice(0,4), k), seasonOf(+k.slice(5,7)-1)], gear:Object.fromEntries(GEAR.map(g=>[g.id, gearLv(g.id, k)])),
+    const D = { k, on, place, theme, boss, away, board:k>=state.boss.from, medal:d.medal||'', gold:d.medal==='gold', heat:Math.min(1, d.ratio||0), burns:on.length>0 || !!d.shielded, pet:d.ally && defs.find(q=>q.id===d.ally.id) || null, egg:n>=0 && place!=='road' ? R.eggs[n].sprite+'|'+R.eggs[n].kind : '', tree:place==='road' || treeSize(k.slice(0,4), k)<0 ? null : [treeSize(k.slice(0,4), k), seasonOf(+k.slice(5,7)-1)], gear:Object.fromEntries(GEAR.map(g=>[g.id, gearLv(g.id, k)])),
       LV:Object.fromEntries(CAMP.map(b=>[b.id, campLv(b.id, k)])), shown:[...decos.filter(q=>q.day<=k).map(q=>q.f), ...(mount && mountFrom<=k ? [mountPole(mount)] : [])] };
     D.news = newsOn(k, place, was, boss); D.friend = defs.some(q=>!q.starter && R.pets[q.id]===k && q.id!==(state.profile.starter||'p_cat')); D.key = [place, theme, townLv(place, k), JSON.stringify(D.LV), D.shown.map(f=>f.id), !!D.egg, D.board, D.tree].join('|'); days.push(D); was = place; }
   // A line needs two days to be read, so what matters most goes first and the others have to leave it room.
@@ -10469,7 +10497,7 @@ function filmReel(F, W, up, still){
   const waits = n => jobs.findIndex(j=>!j.rank && j.day<=n), need = n => { for(let i; (i=waits(n))>=0;) jobs.splice(i,1)[0](); };
 
   /* The sun, the moon and the egg */
-  const disc = f => { const c = sheet(44,44); f(c.getContext('2d')); return c; }, suns = [0,.5,1].map(a=>disc(g=>Scenery.sun(g, 22, 22, a))), moon = disc(g=>Scenery.moon(g, 22, 22, [16,22,52])); let eggs = {}; const eggC = id => eggs[id] = eggs[id] || (()=>{ const c = sheet(24,24), g = c.getContext('2d'); for(const [x,y,col] of eggPixels(2, id)){ g.fillStyle = col; g.fillRect(x+5,y+2,1,1); } for(const [dx,dy,col] of ITEMS({ id:'nest' }).px){ g.fillStyle = css(col); g.fillRect(12+dx,20+dy,1,1); } return c; })();
+  const disc = f => { const c = sheet(44,44); f(c.getContext('2d')); return c; }, suns = [0,.5,1].map(a=>disc(g=>Scenery.sun(g, 22, 22, a))), moon = disc(g=>Scenery.moon(g, 22, 22, [16,22,52])); let eggs = {}; const eggC = id => eggs[id] = eggs[id] || (()=>{ const c = sheet(24,24), g = c.getContext('2d'); for(const [x,y,col] of eggPixels(2, ...id.split('|'))){ g.fillStyle = col; g.fillRect(x+5,y+2,1,1); } for(const [dx,dy,col] of ITEMS({ id:'nest' }).px){ g.fillStyle = css(col); g.fillRect(12+dx,20+dy,1,1); } return c; })();
 
   /* The roll: paper between two spools, a row for each quest, a column for each day */
   const rh = Math.max(2, Math.min(8, Math.floor(FILM.roll/Math.max(1, F.rows)))), RH = Math.max(34, F.rows*rh+16), BOX = RH+15, cw = Math.max(4, Math.min(12, Math.floor((W-30)/N))), x0 = Math.round((W-cw*N)/2), y0 = 9+Math.round((RH-F.rows*rh)/2), holeAt = (i, q) => [x0+i*cw+1, y0+(F.rows-1-q)*rh+(rh>3 ? 1 : 0), cw-2, Math.max(1, rh-(rh>3 ? 2 : 1))];
@@ -10758,7 +10786,7 @@ const BOOK = [
       'Finishing a quest earns XP for your hero and embers for the camp. Everything you add before your first tick counts toward that day’s medal. Whatever comes later counts from the next day.'], see:['quest-kinds','medals'] },
     { id:'first-camp', name:'The next days', find:'beginner build first', say:()=>[
       `The first embers go into the camp. The fire pit costs ${CAMP[0].cost[0]} embers and makes the fire earn more.`,
-      `An egg lies by the fire. It hatches after ${nw(EGG_DAYS)} days on which you finish a quest, and they don’t have to be in a row. The companion you picked at the start is with you from the first day.`], see:['buildings','egg'] },
+      `An egg lies by the fire. It hatches after ${nw(EGGS[0].days)} days on which you finish a quest, and they don’t have to be in a row. The companion you picked at the start is with you from the first day.`], see:['buildings','egg'] },
     { id:'first-boss', name:'The first boss', find:'beginner enemy monster', say:()=>[
       'From the second day on, with a daily or weekly quest on your list, a boss comes to the camp. Its health fits your quests. Every quest you finish is a hit, and you have seven days to beat it.'], see:['boss-hits','boss-time'] },
     { id:'opens-later', name:'Things that open later', find:'unlock locked when missing', say:()=>[
@@ -10791,7 +10819,7 @@ const BOOK = [
       'The icon and name of a quest on the Quests tab lead to its page, with its year and the buttons Edit and Remove.',
       'Changing a quest never changes a day that is over. A quest already done today changes from tomorrow. A new quest earns XP at once and counts toward the medal from the next day.',
       'Remove offers two ways. Retiring takes a quest off your lists and keeps its XP. It waits under Retired quests on the Hero tab and can be brought back.',
-      'Deleting a quest takes its XP away, so levels and medals can go down, and companions and achievements that needed it can go too. Embers, supplies and stars stay. A quest that has never been done, and a side quest done only once, can only be deleted.'], see:['medals','levels'] },
+      'Deleting a quest takes its XP away, so levels and medals can go down, and companions and achievements that needed it can go too. Embers and stars stay. A quest that has never been done, and a side quest done only once, can only be deleted.'], see:['medals','levels'] },
     { id:'quest-past', name:'Earlier days', find:'forgot yesterday past backfill history missed tick late undo untick mistake wrong', say:()=>[
       'Quests can still be ticked on days that are over. Medals, streaks and levels are worked out again as if you had done it that day. On any day, ticking a finished quest again takes it back.'], see:['tabs'] } ] },
 
@@ -10801,8 +10829,8 @@ const BOOK = [
       `Petting your companion for the first time in a day earns your hero ${1} XP.`], see:['quest-size','streaks-daily'] },
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
       'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses.',
-      gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]} ${MEDAL_POINTS[m]===1 ? 'supply' : 'supplies'} and as much loyalty`, medalArt(m)])),
-      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`], see:['supplies','loyalty','stars'] },
+      gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
+      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`], see:['embers','loyalty','stars'] },
     { id:'weeks', name:'The medal of the week', find:'monday sunday weekly goals calendar', say:()=>[
       'A week runs from Monday to Sunday and has the same marks as a day. Weekly goals are added in when that makes the medal better.',
       'Days away and rest days are left out of it, unless they earned a medal themselves.'], see:['quest-kinds','away'] },
@@ -10841,7 +10869,7 @@ const BOOK = [
   { id:'camp', name:'The camp', about:'Embers, fire, buildings, egg', pic:()=>artSVG(BUILD('tower', 3), 56), topics:[
     { id:'embers', name:'Embers', find:'money currency coins gold cash earn spend income', say:()=>[
       'Embers pay for everything you build and forge. They come from many sides:',
-      gbTable([['Quests', 'up to '+gbEmber(EMBERS.fullDay), 'For everything you planned for the day, before bonuses. Smaller bubbles earn less'],['The fire', gbEmber(`${num1(EMBERS.base)} to ${num1(EMBERS.base+EMBERS.heat)}`), 'Every hour, before upgrades'],['A kept oath', gbEmber(VOW.embers)],['Expeditions', gbEmber(`${TRIPS[0].embers} to ${TRIPS[TRIPS.length-1].embers}`), 'About'],['A beaten boss', gbEmber(`${BOSS.embers} to ${BOSS.embers+BOSS.more*BOSS.moreWins}`), 'And its hoard'],['A chapter of a story', gbEmber(TALE.chapter), `An ending: ${TALE.ending}`]]),
+      gbTable([['Quests', 'up to '+gbEmber(EMBERS.fullDay), 'For everything you planned for the day, before bonuses. Smaller bubbles earn less'],['The fire', gbEmber(`${num1(EMBERS.base)} to ${num1(EMBERS.base+EMBERS.heat)}`), 'Every hour, before upgrades'],['A kept oath', gbEmber(VOW.embers)],['A medal', gbEmber(['bronze','silver','gold'].map(m=>MEDAL_POINTS[m]*EMBERS.point).join(', ')), 'For a bronze, silver and gold day'],['A weekly quest', gbEmber(EMBERS.point), `Each time, up to its goal. With the medal ${WEEKLY.most*EMBERS.point} a day at most`],['A beaten boss', gbEmber(`${BOSS.embers} to ${BOSS.embers+BOSS.more*BOSS.moreWins}`), 'And its hoard'],['A chapter of a story', gbEmber(TALE.chapter), `An ending: ${TALE.ending}`]]),
       `Doing more than you planned brings more embers too, up to ${num1(EMBERS.dayCap)} full days’ worth in one day. Embers only go down when you spend them.`], see:['fire','buildings'] },
     { id:'year', name:'A quest for the year', find:'tree acorn goal yearly resolution big grow plant 2027 target', say:()=>[
       `Pick one of your quests, or a whole skill, and a goal for the year. You can plant the acorn on the Camp screen until ${letterDay(YEAR.last)}. Everything since New Year’s Day counts by itself.`,
@@ -10861,8 +10889,9 @@ const BOOK = [
       'On New Year’s Eve the camp dresses up, and a quest finished that day leaves a keepsake too.',
       `Up to ${nw(MAX_DECO)} stand in the camp at once, and you choose which.`], see:['trips','stories'] },
     { id:'egg', name:'The egg', find:'hatch warm pet baby', say:()=>[
-      `An egg becomes warmer on every day with a finished quest and hatches after ${nw(EGG_DAYS)} of them. They don’t have to be in a row, and missed days do it no harm.`,
-      `Who is inside stays a secret until then. Later, companions sometimes bring another egg home from an expedition, up to ${nw(MAX_TRAIL_EGGS)} more.`], see:['finding','trips'] },
+      'An egg becomes warmer on every day with a finished quest. The days don’t have to be in a row, and missed days do it no harm.',
+      gbTable(EGGS.map(x=>[x.name, `${x.days} warm days`, `${x.luck} in 100 eggs from the trail`])),
+      `The first one is always spotted. The rarer the egg, the rarer who is inside, and that stays a secret until it hatches. Later, companions sometimes bring another egg home from an expedition, up to ${nw(MAX_TRAIL_EGGS)} more.`], see:['finding','trips'] },
     { id:'sit', name:'Sitting by the fire', find:'timer focus pomodoro clock minutes meditate concentrate bench log flame campfire icon', say:()=>[
       'The camp fills the screen while you do something that takes time. You choose a quest and a number of minutes, and stars light up over the camp as they pass. It goes on while the phone is locked or the app is closed.',
       'It starts from the Camp screen, or from the small campfire on the row of a quest. Quests in minutes have it, and so do those done sitting still, such as reading, writing or meditating. The switch for it is in the form of a quest, under More options.',
@@ -10882,14 +10911,11 @@ const BOOK = [
     { id:'loyalty', name:'Loyalty', find:'friendship bond bonded pal friend hearts', say:()=>[
       `The companion that travels with you earns loyalty points at the end of a day: ${nw(MEDAL_POINTS.bronze)}, ${nw(MEDAL_POINTS.silver)} or ${nw(MEDAL_POINTS.gold)} for a bronze, silver or gold day, and one each time you do a weekly quest, up to its goal. ${Nw(WEEKLY.most)} points a day are the most.`,
       gbTable(LOYALTY.map(([n,name])=>[name, n+' points'])),
-      `Each step makes its boss skill stronger and lets it bring ${pct(TRIP_BOND)} more embers home from expeditions. The highest one opens the way to shiny colors.`], see:['party','shiny-colors'] },
-    { id:'supplies', name:'Supplies', find:'food pack bag backpack', say:()=>[
-      'Supplies pay for expeditions. They are earned the same way as loyalty.',
-      gbTable([...['bronze','silver','gold'].map(m=>[medalName(m)+' day', MEDAL_POINTS[m], '', medalArt(m)]), ['A weekly quest','','One supply each time, up to its goal'], ['Most in one day', WEEKLY.most]])], see:['trips','medals'] },
-    { id:'trips', name:'Expeditions', find:'trip adventure send journey explore away', say:()=>[
+      `Each step makes its boss skill stronger and lets it find something on an expedition ${pct(TRIP_BOND)} more often. The highest one opens the way to shiny colors.`], see:['party','shiny-colors'] },
+    { id:'trips', name:'Expeditions', find:'supplies supply food pack bag trip adventure send journey explore away', say:()=>[
       `A companion that doesn’t travel with you can go on a trip. A tent of level ${TWO_TRIPS} makes room for two trips at a time. Whoever is away can’t help against the boss.`,
-      gbTable(TRIPS.map(t=>[t.name, `${t.hours} hours`, `${t.cost} ${t.cost===1 ? 'supply' : 'supplies'}, about ${t.embers} embers`, svg(t.icon)])),
-      'Any trip may bring a decoration, and the longer ones sometimes an egg. After a trip without a find, the next one to the same destination is more likely to have one.'], see:['decorations','supplies'] },
+      gbTable(TRIPS.map(t=>[t.name, `${t.hours} hours`, `${t.cost} embers`, svg(t.icon)])),
+      'Any trip may bring a decoration, the longer ones more often. They sometimes bring an egg too, while none lies by your fire. After a trip without a find, the next one to the same destination is more likely to have one.'], see:['decorations','egg'] },
     { id:'shiny-colors', name:'Shiny colors', find:'buy color recolor shiny price', say:()=>[
       `A companion with the highest loyalty can get the colors of a shiny one for ${fmt(SHINE.cost)} embers, for good. It stays the same companion, with its name, loyalty and boss skill, and you can switch the colors off.`], see:['loyalty','embers'] },
     { id:'figures', name:'3D figures', find:'figure statue model turn rotate camera room table augmented reality ar', say:()=>[
@@ -11024,7 +11050,7 @@ const WORDS = [
   ['Critical hit', 'oath', ()=>'The stronger hit of a kept oath.', 'crit'],
   ['Decoration', 'decorations', ()=>'Something for the camp, found on expeditions.', 'ornament'],
   ['Display', 'tent-room', ()=>'A place in the tent where you put something on show.', 'shelf'],
-  ['Egg', 'egg', ()=>`Hatches after ${nw(EGG_DAYS)} days with a finished quest.`, 'hatch'],
+  ['Egg', 'egg', ()=>`Hatches after ${nw(EGGS[0].days)} to ${nw(EGGS[2].days)} days with a finished quest, depending on its kind.`, 'hatch'],
   ['Embers', 'embers', ()=>'What you build and forge with. Quests and the fire earn them.', 'money currency coins'],
   ['Exercise', 'quest-exercise', ()=>'Quests that share one place in the day’s medal.', 'workout sport'],
   ['Expedition', 'trips', ()=>'A trip for a companion that isn’t traveling with you.', 'adventure'],
@@ -11063,7 +11089,6 @@ const WORDS = [
   ['Star', 'stars', ()=>'Lit by a gold day or by your weekly goals.', ''],
   ['Story', 'stories', ()=>'A tale that opens chapter by chapter as you keep a habit.', 'tale'],
   ['Streak', 'streaks-daily', ()=>'Days in a row with the same quest finished. For weekly quests, weeks.', 'row chain'],
-  ['Supplies', 'supplies', ()=>'What an expedition costs. Medals and weekly quests earn them.', 'food'],
   ['Time away', 'away', ()=>'Days off you plan ahead.', 'vacation holiday'],
   ['Title', 'titles', ()=>'The words under your hero’s name.', ''],
   ['Tome of Records', 'records', ()=>'Your numbers since the first day, on the Hero tab.', 'statistics'],
@@ -11237,7 +11262,7 @@ const Light = (()=>{
   function paint(B, i, L, a=0, over=[16,18,52]){ const key = keyOf(i, L, a); if(key!==B.key){ B.key = key; work(B, i, L, a, over); B.g.putImageData(B.img,0,0); } return B.cv; }
   // The same, but the picture is kept, since the campfire comes back to the same few strengths all the time. kept() finds one again, keep() makes it.
   const kept = (B, i, L, a) => B.kept && B.kept.get(keyOf(i, L, a));
-  function keep(B, i, L, a, over){ const M = B.kept = B.kept || new Map(), c = document.createElement('canvas'); if(M.size>=80) M.delete(M.keys().next().value); work(B, i, L, a, over); c.width = c.height = B.W; c.getContext('2d').putImageData(B.img,0,0); M.set(keyOf(i, L, a), c); return c; }
+  function keep(B, i, L, a, over){ const M = B.kept = B.kept || new Map(), c = document.createElement('canvas'); if(M.size>=160) M.delete(M.keys().next().value); work(B, i, L, a, over); c.width = c.height = B.W; c.getContext('2d').putImageData(B.img,0,0); M.set(keyOf(i, L, a), c); return c; }
   // Things without a relief (the egg, a chest, a building) get a rounded one from their outline: the middle faces you, the sides turn away.
   function rounded(cv){ const w = cv.width, h = cv.height, D = cv.getContext('2d').getImageData(0,0,w,h), A = D.data, nx = new Float32Array(w*h), ny = new Float32Array(w*h);
     for(let y=0;y<h;y++){ let a = -1, b = -1; for(let x=0;x<w;x++) if(A[(y*w+x)*4+3]>120){ if(a<0) a = x; b = x; } for(let x=a;a>=0&&x<=b;x++) nx[y*w+x] = b>a ? ((x-a)/(b-a)*2-1)*.92 : 0; }
@@ -11726,25 +11751,29 @@ const BUILD = (()=>{
     S.part(()=>{ for(let y=-14;y<=0;y++){ const w = y<-11 ? [3.5,5.5,6.6][y+14] : 7.6; for(let x=-Math.round(w);x<=Math.round(w);x++){ const n = x/7.6; S.put(x,y,'stone',brick(x+40,y+42,.66-n*.26-Math.max(0,n)*.12-(y+14)*.008-(y<-11?-.1:0))); } } if(l>2) for(const y of [-11,-1]) for(let x=-8;x<=8;x++) S.put(x,y,'gold',.84-(x+8)*.035); });
     S.part(()=>{ for(let y=-8;y<=-1;y++){ const w = y===-8 ? 1 : y===-7 ? 2 : 3; for(let x=-w;x<=w;x++){ const q = (y+8)/7; S.put(x-1,y, q>.72 ? 'sun' : 'hot', q>.72 ? .55+rnd(x,y)*.4 : q<.3 ? .16 : .3+q*.45-Math.abs(x)*.05, 1); } } });
     S.lamps.push([-1,-3,15]);
-    if(l>1){ S.part(()=>S.box(-6,6,5,3,'wood',(u,v)=>.7-u*.34-v*.12)); S.part(()=>{ S.box(-8,2,9,2,'iron',(u,v)=>v ? .56-u*.2 : .98-u*.3); S.box(-6,4,5,1,'iron',.36); S.box(-7,5,7,1,'iron',.6); S.put(-9,2,'iron',.8); }); }
-    if(l>2) S.part(()=>{ S.line(-4,1,-1,-1,'wood',.7); S.box(-6,0,3,2,'gold',.76); });   // a hammer left on the anvil
+    // the anvil on its stump, with the hammer on it: without them this could be a bread oven
+    S.part(()=>{ S.box(-10,9,7,3,'wood',(u,v,i)=>(v ? .62 : .9)-u*.34-(i%3===2?.12:0)); });
+    S.part(()=>['ccccccccccb','.ccaaaaaaab','...caaaab..','....aab....','...caaabb..'].forEach((r,y)=>[...r].forEach((c,x)=>{ if(c!=='.') S.put(x-13,y+4,'steel',{ c:.96, a:.62, b:.36 }[c]); })));
+    S.part(()=>S.box(-7,2,6,1,'wood',.86)); S.part(()=>S.box(-10,1,3,3,l>2?'gold':'iron',(u,v)=>.92-u*.3-v*.3));
     return S.done({ stack: l>1 ? [4,-21] : null }); }
 
   /* ---- Garden: a raised bed w pixels wide ---- */
   function garden(l, w){
     const S = sheet(), R = seeded('garden');
     if(l>3) S.part(()=>{ for(let x=0;x<w;x+=4){ S.box(x,-21,2,8,'wood',(u,v)=>.8-u*.3-v*.2); S.put(x,-22,'wood',.8); } S.box(0,-19,w,1,'wood',.66); S.box(0,-16,w,1,'wood',.5); });
-    S.part(()=>{ for(let y=-13;y<=-3;y++) for(let x=0;x<w;x++) S.put(x,y,'soil', ((y+13)%6<3 ? .6 : .34)+(rnd(x,y)-.5)*.2); S.box(0,-14,w,1,'wood',.66); });
-    const leafs = (x,y,t) => { S.box(x,y-1,1,2,'leaf',.4+t); S.box(x-2,y-2,2,1,'leaf',.8+t); S.box(x+1,y-2,2,1,'leaf',.56+t); };
+    S.part(()=>{ for(let y=-12;y<=-3;y++) for(let x=0;x<w;x++) S.put(x,y,'soil', [.5,.62,.62,.5,.4][(y+12)%5]+(rnd(x>>1,y)-.5)*.08); S.box(0,-13,w,1,'wood',.8); for(const x of [0,w-1]) S.box(x,-13,1,11,'wood',x?.5:.86); });
+    const G = (x,y,rows,ch)=>S.part(()=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{ if(ch[c]) S.put(x+i,y-rows.length+1+j,...ch[c]); })));
+    const V = { l:['leaf',.96], m:['leaf',.74], d:['leaf',.46], o:['pump',.86], p:['pump',.56], r:['red',.86], s:['red',.56], w:['white',.95], n:['wood',.7] };
     if(l>3){ const x = 13;   // a scarecrow keeps watch
       S.part(()=>{ S.box(x,-20,1,9,'wood',.5); S.box(x-4,-20,9,1,'wood',.56); }); S.part(()=>{ S.box(x-2,-20,5,6,'blue',(u,v)=>.72-u*.36-v*.12); S.box(x-4,-20,2,2,'blue',.66); S.box(x+3,-20,2,2,'blue',.36); }); S.part(()=>{ S.box(x-1,-24,3,3,'straw',(u)=>.76-u*.3); S.put(x-1,-23,'dim',0); S.put(x+1,-23,'dim',0); }); S.part(()=>{ S.box(x-3,-25,7,1,'wood',(u)=>.76-u*.3); S.box(x-1,-27,3,2,'wood',(u)=>.7-u*.3); }); }
-    for(let r=0;r<2;r++){ const y = r ? -4 : -10;
-      for(let x=2+(r?1:0),n=0;x<w-2;x+=l>1?5:6,n++){ const k = R();
-        if(l===1){ S.part(()=>{ leafs(x+1,y,.1); if(k<.5) S.put(x+1,y-3,'leaf',.9); }); continue; }
+    if(l===1){ for(let x=1,n=0;x<w-6;x+=n&1?8:0,n++) G(x+(n&1?4:0), n&1?-3:-7, n&1 ? ['.l..l.','llmlmm','.lmmd.','..oo..','..op..'] : ['.l..l.','llmlmm','.lmmd.','..md..'], V); }   // carrots
+    else if(l===2) for(let x=1;x<w-5;x+=8) G(x,-7,['..n...','.lnll.','lrsnlm','.mnrs.','.lnmd.','..n...'],V);   // tomatoes on sticks
+    if(l>1) for(let r=l===2?1:0;r<2;r++){ const y = r ? -4 : -10;
+      for(let x=2+(r?1:0),n=0;x<w-2;x+=6,n++){ const k = R();
         if(r && l>2 && n%2===0){ S.part(()=>{ for(let j=0;j<4;j++) for(let i=0;i<6;i++){ if((j===0||j===3)&&(i===0||i===5)) continue; S.put(x-2+i,y-3+j,'pump',.9-i*.12-j*.1-(i===2||i===4?.12:0)); } S.put(x,y-4,'leaf',.4); S.put(x+1,y-5,'leaf',.6); }); continue; }
         if(!r && l>2 && n%2){ S.part(()=>{ S.box(x,y-6,1,6,'leaf',.4); S.put(x+1,y-2,'leaf',.7); S.put(x-1,y-3,'leaf',.7); S.box(x-1,y-9,3,3,'sun',(u,v)=>.86-u*.3-v*.1); S.put(x,y-8,'soil',.3); }); continue; }
-        S.part(()=>{ for(let j=0;j<4;j++) for(let i=0;i<4;i++){ if((j===0||j===3)&&(i===0||i===3)) continue; S.put(x-1+i,y-3+j,'leaf',.86-i*.12-j*.13); } const m = k<.5 ? 'berry' : 'sun'; S.put(x,y-3,m,.7); S.put(x+2,y-2,m,.6); S.put(x,y-1,m,.5); }); } }
-    S.part(()=>S.box(0,-2,w,2,'wood',(u,v,i,j)=>.84-u*.14-j*.26-(i%9===8?.2:0)));
+G(x-1,y+1,['.lll.','lwlmd','lmwmd','.mdd.'],V); } }   // cabbages
+    S.part(()=>S.box(0,-2,w,2,'wood',(u,v,i,j)=>.94-u*.14-j*.26-(i%9===8?.24:0)));
     return S.done(); }
 
   /* ---- Fire pit: a ring of stones, then a pot, a higher wall, torches and gold. back is behind the flames, front is before them ---- */
@@ -11956,10 +11985,11 @@ Object.assign(FEAT_ART, (()=>{
       S.part(()=>{ hoop(S,0,-16,10.4,3,.3,'gold',(v)=>.96-v*.5,0,.5); hoop(S,0,-16,4.4,10.4,.3,'gold',()=>.6,-.25,.25); hoop(S,0,-16,4.4,10.4,.3,'gold',()=>.9,.25,.75); }, true);
       S.part(()=>{ S.box(-1,-29,3,3,'gold',(u,v)=>.98-u*.3-v*.2); }); S.lamps.push([0,-16,20]); },
     // Older than the camp, cracked down one side, with one bright eye.
-    duskhelm(S){
-      S.part(()=>{ const T = [[-9,-22],[-8,-25],[-7,-24],[-5,-21],[-3,-23],[-2,-26],[-1,-24],[1,-21],[3,-22],[5,-25],[7,-28],[8,-26],[9,-22]]; for(let x=-10;x<=10;x++){ let top = -19; for(let i=0;i<T.length-1;i++) if(x>=T[i][0] && x<=T[i+1][0]) top = T[i][1]+(T[i+1][1]-T[i][1])*(x-T[i][0])/(T[i+1][0]-T[i][0]); const low = Math.abs(x)>8 ? -5 : Math.abs(x)>5 ? -1 : Math.abs(x)>3 ? -3 : -6; for(let y=Math.round(top);y<=low;y++) S.put(x,y,'ash',.68-(x+10)*.022-(y+26)*.006+(rnd(x>>1,y>>1)-.5)*.1); } });
-      S.part(()=>{ ball(S,-4,-12,3.2,2.6,'dim',()=>['dim',.03]); }, true); S.part(()=>{ ball(S,4,-12,3,2.8,'hot',(nx,ny)=>[Math.hypot(nx,ny)<.42?'dim':'hot',Math.hypot(nx,ny)<.42?.1:.9-ny*.2,1]); }); S.lamps.push([4,-12,11]);
-      S.part(()=>{ const P = [[-8,-17],[-7,-18],[-6,-18],[-5,-17],[-4,-17],[-4,-18],[-4,-19],[-3,-20],[1,-17],[2,-18],[3,-18],[4,-17],[5,-18],[6,-19],[6,-20],[6,-21],[-8,-9],[-7,-8],[-6,-8],[-7,-7],[-7,-6],[7,-8],[6,-7],[6,-6],[7,-5],[7,-4]]; dots(S,'teal',P.map(([x,y])=>[x,y,.8]),2); dots(S,'dim',[[0,-21,.02],[0,-20,.02],[-1,-19,.02],[0,-18,.02],[0,-17,.02],[1,-16,.02],[0,-15,.02],[0,-14,.02],[-1,-13,.02],[0,-12,.02]]); }, true); },
+    duskhelm(S){   // a wolf's head to wear: ears, two eyes with one of them lit, a snout with teeth
+      const R = ['.c.........','.cc........','.cac.......','.ckac......','.ckkac.....','.cakkaacccc','.caakaaaaat','ccaaaaaataa','caaataaaata','catttaaaaat','cakkkkaaaaa','cakeekkaaaa','caakeekaaac','cbaakkkaacc','cbaaaaaacca','.bbaaaacaaa','.bbtaacaakk','..btacaakkk','..bbacabaaa','...bbaakwkw','....bbakkkk','....bbbakwk','.....bbaaaa','......bbbbb'];
+      S.part(()=>R.forEach((r,j)=>{ for(let x=-10;x<=10;x++){ const c = r[10-Math.abs(x)], far = x>0 ? .2 : 0; if(c==='.') continue; const y = j-R.length+1;
+        if(c==='e') S.put(x,y,x>0?'hot':'dim',x>0?.95:.06,x>0?2:0); else if(c==='t') S.put(x,y,'teal',.8,2); else if(c==='w') S.put(x,y,'bone',.95-far); else if(c==='k') S.put(x,y,'dim',.04); else S.put(x,y,'iron',{ c:.92, a:.62, b:.36 }[c]-far+(rnd(x,y)-.5)*.1); } }));
+      S.lamps.push([5,-12,11]); },
     // Glowflies against the glass, all leaning the same way.
     jar(S){
       S.part(()=>{ for(let y=-19;y<=0;y++){ const w = y<-16 ? 6 : y<-14 ? 7 : y>-2 ? 7 : 8; for(let x=-w;x<=w;x++){ const rim = Math.abs(x)===w || y===0; S.put(x,y, rim?'ice':'teal', rim ? .74-(x+w)*.02 : .2+y*-.004, 0); } } });
@@ -12035,11 +12065,12 @@ Object.assign(FEAT_ART, (()=>{
       S.part(()=>{ for(let x=-12;x<=12;x++){ const c = Math.sqrt(1-(x/12.8)**2)*3.4, top = Math.round(-9+c-tip(x)*9), low = Math.round(-4+c); for(let y=top;y<=low;y++){ if(x===10 && y<-9 || x===11 && y<-7) continue; const fold = ((x+44)%8)<4; S.put(x,y,'pink',(fold?.74:.5)-(x+12)*.006-(y===low?.14:0)); } } });
       S.part(()=>{ for(let x=-12;x<=12;x++){ const c = Math.sqrt(1-(x/12.8)**2)*3.4; if((x+44)%4!==0) S.put(x,Math.round(-6+c),'sun',.95-(x+12)*.012); } for(const x of [-8,0]) S.put(x+0,Math.round(-10+Math.sqrt(1-(x/12.8)**2)*3.4),'white',.99,2); }, true); S.part(()=>dots(S,'storm',[[-12,-17,.95],[-3,-19,.8],[5,-18,.9],[12,-15,.8]],2), true); S.lamps.push([0,-8,12]); },
     // Thrown every day for a year, and never once gone.
-    spear(S){
-      const shaft = (y,h) => S.part(()=>S.box(-1,y,3,h,'soil',(u,v,i,j)=>.62-u*.3-(j%3===2?.16:0)));
-      S.part(()=>hoop(S,.4,-8,7,2.4,.8,'gold',()=>.5,.5,1)); shaft(-27,27); S.part(()=>hoop(S,.4,-8,7,2.4,.8,'gold',(v)=>v<.25 ? .74 : .98,0,.5));
-      S.part(()=>{ for(let y=-37;y<=-26;y++){ const q = (y+37)/11, w = Math.round(q<.7 ? q/.7*3.8 : 3.8-(q-.7)/.3*2.4); for(let x=-w;x<=w;x++) S.put(x,y, x===0 ? 'hot' : 'gold', x===0 ? .8 : x<0 ? .96-q*.1 : .56-q*.1, x===0?2:0); } });
-      for(const [y,w] of [[-25,3],[-22,4],[-19,4],[-16,3]]) S.part(()=>S.box(-w,y,w*2+1,2,'gold',(u,v)=>.98-u*.46-v*.2)); S.part(()=>S.box(-2,-1,5,2,'gold',(u)=>.9-u*.4)); S.part(()=>dots(S,'hot',[[6,-31,.9],[-6,-33,.8],[-6,-28,.7],[5,-36,.8]],2), true); S.lamps.push([0,-32,14]); },
+    spear(S){   // held at a slant: a long shaft, a leaf of a blade, and the rings it is named for
+      const at = (d,w) => [-13+d*.55+w*.835, -1-d*.835+w*.55], bar = (a,b,w,m,f) => S.part(()=>{ for(let d=a;d<=b;d+=.4) for(let i=-w;i<=w;i+=.4){ const [x,y] = at(d,i); S.put(x,y,...f((d-a)/(b-a||1),i/(w||1),m)); } });
+      bar(0,26,1,'wood',(q,s,m)=>[m,(Math.floor(q*16)%4===0?.5:.7)-s*.2]); bar(-1,1.5,1.7,'gold',(q,s,m)=>[m,.8-s*.26]);
+      S.part(()=>{ for(let d=24;d<=41;d+=.35){ const q = (d-24)/17, w = q<.3 ? 1.2+q/.3*3 : 4.2*(1-(q-.3)/.7); for(let i=-w;i<=w;i+=.35){ const [x,y] = at(d,i); S.put(x,y,Math.abs(i)<.6?'hot':'gold',Math.abs(i)<.6 ? .95 : i<0 ? .97 : .56,Math.abs(i)<.6?1:0); } } });
+      for(const d of [22.6,18.6,14.6]) bar(d-.6,d+.6,3.9,'gold',(q,s,m)=>[m,.9-s*.34-(1-q)*.12]);
+      S.part(()=>dots(S,'hot',[[2,-34,.9],[13,-20,.8],[-4,-25,.7]],2),true); S.lamps.push([8,-32,14]); },
     // Plain gold, no stone, and heavier than it looks.
     ring(S){
       S.part(()=>hoop(S,0,-10,10,7.8,2.8,'gold',(v,s)=>{ const top = Math.max(0,-Math.sin(v*2*PI)), left = Math.max(0,-Math.cos(v*2*PI)); return .6-top*.24*(s<0?-.3:1)-Math.abs(s-.1)*.2+left*.2; }));
@@ -12122,13 +12153,10 @@ const DECO_KIT = {}, DECO_ART = (()=>{
       S.part(()=>{ grid(S,-4,-24,['...a.....','...ab....','..aab..a.','.aabb.ab.','.abcbaab.','abbccbbb.','abcccccb.','.bccccbb.'],{ a:['red',.76,1], b:['hot',.8,1], c:['sun',.95,1] }); });
       S.lamps.push([0,-16,20]);
     },
-    geode(S){
-      const shard = (x,h,w,s,t)=>S.part(()=>{ for(let j=0;j<h;j++){ const q = Math.min(w,Math.floor(j*.6)); for(let i=-q;i<=q;i++) S.put(x+i+Math.round((h-j)*s),-5-h+j,i<0||j===0?'sun':'hot',(i<0||j===0 ? .98 : .82-i*.2)-t-j/h*.16,1); } });
-      S.part(()=>blob(S,0,-7,9.4,4,'dim',()=>['red',.3]));
-      shard(-5,7,1,-.4,.1); shard(6,7,1,.4,.16); shard(-2,10,2,-.14,.04); shard(3,13,2,.08,0);
-      S.part(()=>{ for(let y=-8;y<=0;y++){ const w = [11,11,11,10,10,9,9,8,7][y+8]; for(let i=-w;i<=w;i++){ if(y<-5+Math.round(Math.sin(i*1.3)*.9) - (Math.abs(i)>7?3:0)) continue; S.put(i,y,'ash',.78-(i+w)/(2*w)*.42-(rnd(i>>1,y>>1)-.5)*.3); } } });
-      S.part(()=>dots(S,'hot',[[-4,-2,.9],[-3,-3,.8],[-5,-1,.7],[4,-1,.8],[5,-2,.7]],1), true); S.part(()=>dots(S,'hot',[[-11,0,.9],[10,0,.7]],1));
-      S.lamps.push([1,-9,18]);
+    geode(S){   // a round stone, broken open: a dark shell, a pale rim, fire crystals pointing in
+      S.part(()=>{ for(let y=-21;y<=0;y++) for(let x=-12;x<=12;x++){ const a = x/12, b = (y+10.5)/11, d = a*a+b*b; if(d>1+(rnd(x>>1,y>>1)-.5)*.12) continue; const n = (x+1)/8.4, m = (y+10.5)/7.8, e = n*n+m*m, k = Math.atan2(m,n)*11/6.2832+22, tip = Math.abs(k%1-.5)*2;   // e: how far out inside the hollow
+        if(e>1) S.put(x,y,'ash',.84-(a+b+2)*.2-(rnd(x>>1,y>>1)-.5)*.24); else if(e>.82) S.put(x,y,'cream',.95-(a+b)*.2); else if(e>.2+tip*.42) S.put(x,y,e>.62?'hot':'sun',(k%1<.5?.98:.72)-(e>.62?.12:0),1); else S.put(x,y,'red',.2+(1-e)*.2,1); } });
+      S.part(()=>grid(S,8,-5,['.cb','cab','bbd'],{ a:['ash',.6], b:['ash',.4], c:['ash',.86], d:['hot',.9,1] })); S.part(()=>grid(S,-14,-3,['cb.','aab'],{ a:['hot',.9,1], b:['ash',.4], c:['ash',.8] })); S.lamps.push([0,-10,16]);
     },
     /* ---- The Thunder Peaks ---- */
     rod(S){
@@ -12299,10 +12327,14 @@ Object.assign(DECO_ART, (()=>{
       S.part(()=>grid(S,5,-23,['.kk..','ykkk.','.kkkk','..kkk','..k.k'],{ k:['navy',.3], y:['sun',.9] })); 
     },
     hedgehog(S){
-      const M = ['pump','red','gold','pump','wood']; S.part(()=>{ for(let y=-9;y<=0;y++){ const w = Math.round(11.4*Math.sqrt(1-((-y)/10)**2)); for(let i=-w;i<=w;i++) S.put(i,y,M[Math.floor(rnd((i+20)>>1,(y+20)>>1)*5)],.84-(i+w)/(2*w)*.3+(rnd(i,y)-.5)*.4); } });
-      S.part(()=>blob(S,2,-5,7,5.6,'wood',(nx,ny,t,x,y)=>['wood',(x+y*2+60)%3===0 ? t+.3 : t-.2]));
-      S.part(()=>{ grid(S,-9,-6,['...aab','..aaab','.akaab','naaabb','.aabb.'],{ a:['cream',.92], b:['cream',.62], k:['dim',.05], n:['dim',.1] }); }); S.part(()=>S.put(-4,-7,'cream',.7)); S.part(()=>dots(S,'cream',[[-4,0,.6],[-3,0,.5],[5,0,.5],[6,0,.4]]), true);
-      const leaf = (x,y,m)=>S.part(()=>grid(S,x,y,['.a.','abc','.c.'],{ a:[m,.95], b:[m,.7], c:[m,.45] })); leaf(2,-13,'red'); leaf(7,-9,'gold'); leaf(-10,-1,'red'); leaf(8,-2,'pump'); leaf(-1,-2,'gold');
+      const leaf = (x,y,m)=>S.part(()=>grid(S,x,y,['.a.','abc','.c.'],{ a:[m,.95], b:[m,.7], c:[m,.45] }));
+      [[-12,-3,'red'],[-6,-4,'gold'],[0,-4,'pump'],[6,-4,'red'],[9,-3,'gold']].forEach(q=>leaf(...q));
+      S.part(()=>{ S.box(-6,-3,3,2,'cream',.5); S.box(3,-3,3,2,'cream',.4); });
+      // a round back full of spines, dark at the root and light at the tip
+      S.part(()=>{ for(let y=-15;y<=-3;y++){ const w = 9*Math.sqrt(Math.max(0,1-((y+4.5)/11)**2)); for(let i=Math.round(-w);i<=w;i++){ const s = (i+y*2+80)%4; S.put(i+2,y,s===0?'straw':'wood',s===0?.86-(i+w)*.02:s===1?.5:.24); } } for(let i=0;i<8;i++){ const a = -2.75+i*.37; S.put(2+Math.cos(a)*10,-4.5+Math.sin(a)*12,'straw',.8); } });
+      // face: a pointed nose, one eye, a round ear
+      S.part(()=>grid(S,-12,-9,['....aab.','...aaaab','..akaaab','naaaaabb','.aaabbb.'],{ a:['cream',.92], b:['cream',.66], k:['dim',.02], n:['dim',.05] })); S.part(()=>S.box(-6,-11,2,2,'cream',(u,v)=>.7-v*.24)); S.part(()=>S.put(-8,-5,'rose',.7),true);
+      leaf(-9,-1,'pump'); leaf(-2,-1,'red'); leaf(4,-1,'gold'); leaf(9,-1,'pump'); leaf(4,-17,'red');
     },
     /* ---- The ones that move ---- */
     windchime(S, q=0){
@@ -12328,8 +12360,8 @@ Object.assign(DECO_ART, (()=>{
     fireflies(S, q=0){
       S.part(()=>stack(S,0,-1,[7,7],'wood'));
       S.part(()=>{ for(let y=-16;y<=-2;y++){ const w = y<-14 ? 5 : y<-13 ? 6 : 7; for(let i=-w;i<=w;i++){ const e = Math.abs(i)===w || y===-2; S.put(i,y,e?'ice':'navy',e ? (i<0?.95:.6) : .3+(y+16)*.014,e?0:2); } } });
-      S.part(()=>{ for(const [x,h] of [[-4,5],[-2,8],[1,6],[3,9],[5,4],[-5,3]]) for(let j=0;j<h;j++) S.put(x+(j>h*.6?(x>0?1:-1):0),-3-j,'leaf',.5+j*.05); }, true);
-      [[0,-9,4.6,3.6,1],[.3,-7,3.4,3,-1],[.55,-10,3.8,2.6,1],[.8,-8,4.4,3.8,-1]].forEach(([p,y,a,b,d],k)=>{ const x = Math.round(Math.cos((q*d+p)*TAU)*a), yy = Math.round(y+Math.sin((q*d+p)*2*TAU)*b*.6), on = .5+.5*Math.sin((q*2+p*3)*TAU); S.part(()=>{ if(on>.3) dots(S,'sun',[[x-1,yy,.5],[x+1,yy,.5],[x,yy-1,.5],[x,yy+1,.5]],1); S.put(x,yy,on>.3?'sun':'straw',on>.3?.99:.5,1); }, true); });
+      S.part(()=>{ for(const [x,h] of [[-5,3],[-3,2],[-1,3],[2,2],[4,3],[5,2]]) for(let j=0;j<h;j++) S.put(x+(j>h*.6?(x>0?1:-1):0),-3-j,'leaf',.5+j*.05); }, true);
+      [[0,-11,4.2,2,1],[.36,-8,3.8,2,-1],[.7,-10,3.4,3,1]].forEach(([p,y,a,b,d],k)=>{ const x = Math.round(Math.cos((q*d+p)*TAU)*a), yy = Math.round(y+Math.sin((q*d+p)*2*TAU)*b*.6), on = .5+.5*Math.sin((q*2+p*3)*TAU); S.part(()=>{ if(on>.3) dots(S,'sun',[[x-1,yy,.5],[x+1,yy,.5],[x,yy-1,.5],[x,yy+1,.5]],1); S.put(x,yy,on>.3?'sun':'straw',on>.3?.99:.5,1); }, true); });
       S.part(()=>dots(S,'white',[[-5,-13,.99],[-6,-12,.95],[-6,-11,.95],[-6,-10,.9]]), true); S.part(()=>{ S.box(-6,-19,13,3,'gold',(u,v)=>.95-u*.44-v*.2); }); S.part(()=>dots(S,'red',[[-7,-16,.7],[-8,-15,.8],[-8,-17,.8],[-9,-14,.6]])); S.lamps.push([0,-9,17]);
     },
     orrery(S, q=0){
@@ -12372,7 +12404,10 @@ const ITEMS = (()=>{
     stormlamp(S){ S.part(()=>S.box(-2,-1,6,1,'stone',.6)); S.part(()=>pole(S,0,-1,20,1)); S.part(()=>{ S.box(-2,-28,5,7,'iron',(u)=>.7-u*.36); S.box(-1,-30,3,2,'iron',(u)=>.86-u*.36); }); S.part(()=>S.box(-1,-27,3,5,'sun',(u,v,i,j)=>i===1&&j>0?.99:.7,2), true); S.lamps.push([0,-25,13]); },
     paperlights(S){ for(const x of [-19,19]) S.part(()=>pole(S,x,0,26,1)); const at = rope(S,18,-25,4); [[-14,'coral'],[-7,'sun'],[0,'sky'],[7,'green'],[14,'coral']].forEach(([x,m])=>paper(S,x,at(x)+1,m)); },
     boulder(S){ S.part(()=>{ for(let j=0;j<10;j++){ const a = [3,1,1,0,0,0,0,0,0,1][j], b = [10,12,12,13,13,13,13,13,13,12][j]; for(let i=a;i<b;i++) S.put(i-6,-10+j,'stone',.82-i*.035-j*.03+(rnd(i,j)-.5)*.1); } S.box(-4,-6,2,2,'dim',.12); S.box(1,-6,2,2,'dim',.12); S.put(-4,-6,'white',.8); S.put(1,-6,'white',.8); S.box(-2,-3,3,1,'dim',.3); S.put(-3,-4,'dim',.3); S.put(1,-4,'dim',.3); S.put(-5,-3,'coral',.6); S.put(3,-3,'coral',.5); }); S.part(()=>{ for(const [x,y,w] of [[-4,-11,7],[-5,-10,9],[-6,-9,5],[-6,-8,2],[2,-9,2]]) S.box(x,y,w,1,'moss',(u)=>.86-u*.4+(y+10)*-.1); }); S.part(()=>{ S.put(2,-13,'berry',.8); S.put(2,-12,'leaf',.5); }, true); },
-    waterwheel(S){ S.part(()=>S.box(5,-8,2,9,'wood',(u)=>.6-u*.3)); S.part(()=>{ for(let y=-6;y<=6;y++) for(let x=-6;x<=6;x++){ const d = Math.hypot(x,y); if(d>4.4&&d<6.3) S.put(x,y-6,'wood',.62-(x+y)*.035-((Math.atan2(y,x)*8/3.1416+16)%2<.5?.22:0)); else if(d<=4.4 && (Math.abs(x)<1 || Math.abs(y)<1 || Math.abs(Math.abs(x)-Math.abs(y))<.5)) S.put(x,y-6,'wood',.5); } S.box(-1,-7,3,3,'iron',(u,v)=>.8-u*.3-v*.2); }); S.part(()=>S.box(-7,0,15,2,'sky',(u,v,i,j)=>(i*3+j*5)%7<2 ? .98 : .62-j*.2)); },
+    waterwheel(S){   // a stream turns it: paddles all round, water on its way down
+      for(const x of [-1,1]) S.part(()=>S.line(x*2,-9,x*9,1,'wood',x<0?.7:.44));
+      S.part(()=>{ for(let y=-11;y<=11;y++) for(let x=-11;x<=11;x++){ const d = Math.hypot(x,y), k = (Math.atan2(y,x)*10/6.2832+20)%1, t = .8-(x+y)*.022; if(d>7.6 && d<10.6 && k<.34) S.put(x,y-11,'wood',t+.14); else if(d>5.8 && d<=7.6) S.put(x,y-11,'wood',t-(k<.2?.24:0)); else if(d<=5.8 && (Math.abs(x)<1 || Math.abs(y)<1 || Math.abs(Math.abs(x)-Math.abs(y))<.6)) S.put(x,y-11,'wood',.52); } S.box(-1,-12,3,3,'iron',(u,v)=>.95-u*.3-v*.3); });
+      S.part(()=>S.box(-13,-1,27,4,'sky',(u,v,i,j)=>(i*3+j*5)%9<2 ? .99 : .7-j*.12)); S.part(()=>{ for(const [x,y] of [[-9,-3],[-7,-4],[-10,-5],[-12,-3],[7,-3],[10,-3],[9,-4]]) S.put(x,y,'white',.95); },true); },
     openbook(S){ S.part(()=>{ S.box(-4,-5,9,5,'wood',(u,v,i,j)=>.72-u*.34-(j===4||i%4===3?.16:0)); S.box(-5,-6,11,1,'wood',(u)=>.9-u*.3); }); S.part(()=>{ grid(S,-7,-11,['.wwww...wwww..','wiiiwwrwwiiiw.','wwwwwwrwwwwwwc','wiiwwwrwwiiwwc','cwwwwwrwwwwwcc','.ccccccccccc..'],{ w:['white',.86], i:['ink',.5], r:['coral',.7], c:['cream',.4] }); }); },
     paperbirds(S){ [[1,-6,1],[-9,-1,-1],[10,1,1],[-2,5,-1]].forEach(([x,y,s])=>S.part(()=>{ [[0,0,.95],[1,0,.9],[-1,0,.8],[2,-1,.7],[3,-2,.6],[-2,-1,.98],[-3,-2,.98],[0,1,.5],[1,1,.36],[-1,-1,.98]].forEach(([a,b,t])=>S.put(x+a*s,y+b,'white',t)); S.put(x+2*s,y+1,'pump',.6); })); },
     board(S){ for(const x of [-7,5]) S.part(()=>S.box(x,2,2,5,'wood',(u)=>.6-u*.3)); S.part(()=>S.box(-9,-10,19,13,'wood',(u,v,i,j)=>(i===0||j===0||i===18||j===12) ? .82-u*.3-v*.2 : .4-(j%4===3?.14:0))); S.part(()=>{ for(let i=-10;i<=10;i++){ S.put(i,-12,'red',.8-(i+10)*.02); S.put(i,-11,'red',.5-(i+10)*.01-(i%3?0:.12)); } }); [[-7,-8,'ash'],[-1,-7,'violet'],[5,-8,'coral']].forEach(([x,y,m],k)=>S.part(()=>{ S.box(x-(k===2?1:0),y,5,7,'cream',(u,v)=>.9-u*.2-v*.16); const q = x-(k===2?1:0); S.box(q+1,y+2,3,2,m,.6); S.put(q+1,y+1,m,.7); S.put(q+3,y+1,m,.5); S.box(q+1,y+5,3,1,'ink',.5); S.put(q+2,y,'red',.8); })); },
@@ -12419,7 +12454,7 @@ const ITEMS = (()=>{
     gale:{ y:-28, ch:{ a:['ice',.6], b:['ice',.38], c:['white',.96], w:['wood',.66], s:['storm',.5], t:['storm',.75], g:['sun',.95,2] }, rows:['.....www.....','.....www.....','.....cab.....','....caaab....','..ccttttsab..','.ctts...ttsb.','.ct.sttts.tb.','.ct.stggs.tb.','.cts..gtttsb.','.catttgssasb.','..casggstsb..','...caasaab...','....bbbbb....'] },
     horns:{ y:-28, ch:{ a:['wood',.6], b:['wood',.36], c:['wood',.9], r:['red',.72], o:['hot',.85], i:['ice',.75], j:['ice',.95], y:['sun',.7], z:['sun',.95], d:['cream',.4] }, rows:['cccccccccccc.','cddddddddddb.','cdo..z...jdb.','cdor.zy..ijb.','cdorrzy..ijb.','cddrrzyy.iib.','cddrrdyyiiib.','cdddrdyyiidb.','cddddddyiddb.','caaaaaaaaaab.','.bbbbbbbbbbb.'] },
     spike:{ y:-28, ch:{ a:['violet',.34], b:['violet',.18], c:['violet',.6], w:['white',.97], x:['white',.72] }, rows:['......w......','......w......','.....ww..w...','..w..wwx.w...','..w..wwx.ww..','..ww.wwx.wx..','..wx.wwx.wx..','w.wxcwwxcwx.w','wwcaaaaaaaabx','.ccaaaaaaabb.','..caacaaabb..','...bbbbbbb...'] },
-    plate:{ y:-28, ch:{ a:['leaf',.24], b:['leaf',.12], c:['leaf',.46], g:['leaf',.95,2] }, rows:['.....ccb.....','...cccaabb...','..ccaaaaabb..','.ccaabaaaabb.','.caabaaabaab.','ccabaaabaaabb','caabaagbaaaab','caaabagabaaab','.caaabaabaab.','.ccaaabaaabb.','..ccaaaaabb..','...cbaaabb...','.....bbb.....'] },
+    plate:{ y:-28, ch:{ a:['ash',.4], b:['ash',.16], c:['ash',.86], g:['leaf',.95,2] }, rows:['.....ccb.....','...cccaabb...','..ccaaaaabb..','.ccaabaaaabb.','.caabaaabaab.','ccabaaabaaabb','caabaagbaaaab','caaabagabaaab','.caaabaabaab.','.ccaaabaaabb.','..ccaaaaabb..','...cbaaabb...','.....bbb.....'] },
     shed:{ y:-28, ch:{ a:['white',.8], b:['teal',.6], c:['white',.98], d:['teal',.36], p:['pink',.9] }, rows:['......c......','.....cca.....','....ccaab....','...ccabaab...','..ccabaaaab..','..cabaabaab..','.ccaaabaaabb.','.cabaaaabaab.','.caaabaaaaab.','..cabapabab..','..ccaapaabb..','...cbapabb...','....ddddd....'] },
     talon:{ y:-28, ch:{ a:['red',.66], b:['red',.4], c:['red',.92], e:['bone',.9], d:['dim',.2], g:['sun',.95,2], w:['pump',.7], x:['pump',.45] }, rows:['e...e.......w','ce..ce.....ww','.cc.cc....wwx','.ccaaaab.wwxx','ccagaaabbwwx.','caaaaaabbwwxx','cdaaaaabbwx..','ceaeaabbwwxx.','.dddddabbwx..','.eaeaabb.wx..','..ccaab......','...cab.......','....b........'] },
     smoke:{ y:-28, ch:{ a:['iron',.42], b:['iron',.22], c:['iron',.68], g:['hot',.95,2], h:['sun',.98,2], e:['bone',.9], s:['ash',.7] }, rows:['...s....s....','....s..s.....','...s..s......','.c..cab..b...','.cc.caab.ab..','.ccaaaaaaab..','ccaagaagaabb.','caaaaaaaaaab.','cagggggggaab.','eaghhhhhgaeb.','eagghhhggaeb.','.caagggaabb..','..bbbbbbbb...'] },
@@ -12440,10 +12475,10 @@ const ITEMS = (()=>{
     bronze:{ y:-28, ch:{ a:['teal',.42], b:['teal',.24], c:['teal',.68], g:['teal',.95,2], y:['gold',.8], z:['gold',.5], d:['dim',.15] }, rows:['c...........b','cc..cccaa..bb','.cccaayaaabb.','..caayyyaab..','..caaayaaab..','..cddaaaddb..','.ccdgdadgdbb.','cc.caaaaab.bb','c..caazaab..b','...cayyyab...','...cdadadb...','....cdadb....','.....bbb.....'] },
     scales:{ y:-28, ch:{ a:['gold',.66], b:['gold',.4], c:['gold',.97], g:['sun',.95,2], u:['blue',.62], v:['blue',.88] }, rows:['......c......','.....ccb...c.','.....cab.cc..','.....caccb...','...cccabb....','.cc..cab..c..','c....cab.c.c.','cb...cabc...c','c.b..cab.vuu.','.g.b.caabbbbb','ggg.bcab.bbb.','aaaaacab.....','.bbbcaaab....'] },
     drumstick:{ y:-28, ch:{ a:['pump',.5], b:['pump',.3], c:['pump',.76], e:['bone',.92], f:['bone',.66], d:['cream',.95] }, rows:['.....ccaa....','...ccaaaab...','..ccaaaaaab..','..caaaaaaab..','.ccaaaaddab..','.caaaaadd.b..','.ccaaaaadab..','..caaaaaab...','...bbaaab....','.....eef.....','.....eef.....','....eeeff....','....ee.ff....'] },
-    screw:{ y:-28, ch:{ a:['blue',.6], b:['blue',.36], c:['blue',.92], g:['ice',.95,2], d:['blue',.16] }, rows:['..ccccccccb..','.ccaaaaaaabb.','.caadaaadaab.','.caaadadaaab.','.caaaadaaaab.','.caaadadaaab.','.cbbbbbbbbbb.','....caaab....','....cggab....','....caaab....','....cggab....','....caaab....','.....cab.....'] },
+    screw:{ y:-28, ch:{ a:['blue',.62], b:['blue',.36], c:['blue',.94], d:['blue',.08], g:['ice',.95,2] }, rows:['...ccccccb...','..caaddaabb..','..caddddabb..','..caaddaabb..','...bbbbbbb...','....cab......','...ccabbb....','....gab......','...ccabbb....','....cab......','...ccabbb....','....cab......','.....b.......'] },
     collar:{ y:-28, ch:{ a:['red',.6], b:['red',.36], c:['red',.9], y:['gold',.75], z:['gold',.98], d:['dim',.2], s:['steel',.8] }, rows:['....cccc.....','..ccaaaaaa...','.cyaad..aaya.','ca........ab.','sc........abs','.a........ab.','sca......aabs','.cyaa..aaayb.','s.caayyaaab.s','...bbzyybb...','.....yyy.....','.....zyy.....','......y......'] },
     brush:{ y:-28, ch:{ a:['wood',.62], b:['wood',.36], c:['wood',.92], s:['steel',.75], t:['steel',.5], g:['sun',.95,2], h:['gold',.8], w:['cream',.9] }, rows:['.........gg..','........ggg..','.......gghg..','......wghhg..','......wwhh...','.....sstw....','....ssst.....','....cst......','...caa.......','..caab.......','..cab........','.cab.........','.cb..........'] },
-    finger:{ y:-28, ch:{ a:['bone',.7], b:['bone',.44], c:['bone',.97], n:['wood',.5], y:['sun',.9,2] }, rows:['...y..y......','.y..cb..y....','....cab......','....cab......','...ccabb.....','....cab......','....cab......','....caab.....','...ccaabb....','....caab.....','....caab.....','...ccaaabb...','...nnnnnnn...'] },
+    finger:{ y:-28, ch:{ a:['bone',.72], b:['bone',.44], c:['bone',.98], n:['violet',.5], m:['violet',.8] }, rows:['.......mn....','......mnn....','......cab....','.....ccab....','.....cab.....','....ccaabb...','....ccabb....','.....cab.....','.....cab.....','....ccaab....','...ccaaabb...','...ccaaabb...','....bbbbb....'] },
     ribbon:{ y:-28, ch:{ a:['violet',.3], b:['violet',.15], c:['violet',.52], d:['violet',.08], w:['ice',.95], v:['ice',.7] }, rows:['.ccc.....ccb.','caaac...caaab','cadaaccbaadab','caddaawvaddab','caaaawvvbaaab','.bbbaavvaabb.','...caabbaab..','..caab.caab..','..caab..caab.','.caab...caab.','.caab....cab.','.cab.....caab','..b.......bb.'] },
     arm:{ y:-28, ch:{ a:['gold',.66], b:['gold',.4], c:['gold',.98], d:['gold',.2], r:['red',.6], s:['red',.38] }, rows:['..c.c.c......','..cbcbcbc....','..cbcbcbcb...','.ccaaaaacb...','.caaaaaab....','..caaaab.....','..cddddb.....','..caaaab.....','.ccaaaabb....','.caadaaab....','.caaaaaab....','.rrrrrrss....','..rrrrss.....'] },
     horned:{ y:-28, ch:{ a:['storm',.34], b:['storm',.18], c:['storm',.56], e:['bone',.9], f:['bone',.6], g:['hot',.92,2] }, rows:['e...........f','ee.........ff','.ee.cccaa.ff.','..eecaaaaff..','...caaaaab...','..ccaaaaabb..','..caaaaaaab..','..cggabaggb..','..caggaggab..','...caabaab...','...cababab...','....cabab....','.....bbb.....'] },
@@ -12798,12 +12833,13 @@ const makeCamp = stage => {
     const it = boss.frames[i] = { get base(){ return part('base', ()=>{ const c = layer(out()), q = c.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(18,18,48,${.08+dark*.3})`; q.fillRect(0,0,N,N); return c; }); },
       get shine(){ return part('shine', ()=>layer(out().filter(p=>F.glow[p[3]] && p[4]>=0))); }, get eyes(){ return part('eyes', ()=>layer(F.open)); }, get pale(){ return part('pale', ()=>layer(F.out, '#ffd9c8')); } }; it.eyes; if(!lit()) it.base && it.shine; return it;
   }
+  const WHIM = [25000,60000]; let whimAt = 0;
   const BN = 72, volcanoX = () => Math.round(W*.45), bossX = () => ax('boss');   // the boss is drawn with more pixels, so it still towers over the camp
   const bossY = () => HOR-boss.maxY+2-Math.round(MODELS[boss.model].lift*1.5)+Math.round((1-R.boss.left/R.boss.hp)*8), bossTop = () => Math.max(0, bossY()+boss.minY);   // it sinks behind the trees as it weakens
   // The health tag floats just over its head.
   function placeTag(){ const el = $('#bosstag'); if(el) el.style.top = (boss && el.dataset.over ? Math.max(8, Math.round(bossTop()*Z)-el.dataset.over) : 8)+'px'; }
   function drawBoss(t, s, moving){
-    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, fi = ready(boss, moving ? Math.floor(t/boss.ms*MOD_FRAMES)%MOD_FRAMES : 0, bossStep), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
+    if(!boss) return; const dt = t-hitAt, hurt = moving && dt<hitLen+300, fi = ready(boss, moving ? frameOf(boss.ms, t/boss.ms) : 0, bossStep), x = bossX()-BN/2-1, y = bossY(), tap = moving && t-bossAt<420 ? { y:Math.sin((t-bossAt)/420*Math.PI)*4 } : {};
     const o = moving ? addPose(bossIdle(boss.move, s, R.boss.left<R.boss.hp*.3, true), tap, hurt ? hurtPose(dt, hitLen>520) : {}) : {}, put = img => drawPose(g, img, x, y, boss.maxY+1, o); let F = bossStep(fi);
     if(lit()){ const L = lightsFor(x+1+calm(o.x), y+1-calm(o.y), 40, 104+20*ratio, 1.6); if(hurt) L.push({ x:BN*.42, y:BN*.42, z:34, r:60, c:[255,226,176], s:(hitLen>520 ? 3.2 : 2.2)*Math.exp(-dt/130) }); const a = Math.round((.08+veil(.3,.16))*50)/50; if(hurt) boss.lately = fi; put(hurt ? Light.paint(boss.lit, fi, L, a, NIGHT) : inLight(boss, fi, L, a)); F = bossStep(boss.lately); } else { put(F.base); put(F.shine); } if(!moving || s%5.3>.16) put(F.eyes); if(hurt && dt<130 && !lit()){ g.globalAlpha = .8; put(F.pale); g.globalAlpha = 1; }
   }
@@ -12858,16 +12894,17 @@ const makeCamp = stage => {
     // companion
     if(pet){
       // It moves in its own way when it is glad (27-movement), sleeps at night, and stretches when you first look in the morning.
+      if(moving && t>whimAt){ if(whimAt && !sit && t-hopAt>9000 && !(nightNow() && t-wokeAt>BEDTIME.awake)){ hopAt = t; hopKind = Math.random()<.4 ? 'stretch' : ''; hopBig = .6; } whimAt = t+WHIM[0]+Math.random()*(WHIM[1]-WHIM[0]); }   // now and then it does something just because
       const half = 25, px0 = ax('pet')-half, ground = ay('pet'), dt = t-hopAt, mood = hopKind || pet.move, q = moving ? dt/(MOVE_MS[mood]*(hopBig>1 ? 1.25 : 1)) : 2, asleep = q>=1 && nightNow() && t-wokeAt>BEDTIME.awake, o = q<1 ? reactPose(mood, q, hopBig) : asleep ? moving ? sleepPose(s) : { grow:-6, wide:3 } : {}, y1 = ground-(pet.maxY+2), up = o.y||0, mid = px0+half+(o.x||0); if(q>=1) hopKind = ''; dozing = asleep; petUp = up; petOff = o.x||0;
       if(o.alpha!==0) oval(mid, ground, 16-Math.max(0,up)*.4, 2.2, '#000', .32);
       if(pet.glow) [18,13,8].forEach(r=>oval(mid, y1-up+half+1, r, r*.9, pet.glow, .1*(o.alpha==null ? 1 : o.alpha)));
       const rimA = Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick), blink = asleep || o.shut || moving && t>blinkAt && t<=blinkAt+140; if(moving && t>blinkAt+140) blinkAt = t+2200+Math.random()*3200;
-      let pi = ready(pet, moving ? Math.floor(((t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0, petFrame), P = petFrame(pi); const put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()){ put(inLight(pet, pi, lightsFor(px0+1+calm(o.x), y1+1-calm(up), 15, 64+26*ratio, 1.8), veil(.34,.2))); P = petFrame(pet.lately); } else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
+      let pi = ready(pet, moving ? frameOf(pet.ms, (t%pet.ms)/pet.ms*(asleep ? 0 : 1)+(o.beat||0)) : 0, petFrame), P = petFrame(pi); const put = (img,a) => drawPose(g, img, px0, y1, pet.maxY+1, a==null ? o : { ...o, alpha:a*(o.alpha==null ? 1 : o.alpha) }); if(lit()){ put(inLight(pet, pi, lightsFor(px0+1+calm(o.x), y1+1-calm(up), 15, 64+26*ratio, 1.8), veil(.34,.2))); P = petFrame(pet.lately); } else put(P.base); if(!lit() || soft()<1) put(P.rim, rimA*(lit() ? 1-soft() : 1)); put(blink?P.shut:P.open);
       const dab = (x,y,c,a=1,w=1,h=1) => { if(a<=0) return; g.globalAlpha = Math.min(1,a); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),w,h); g.globalAlpha = 1; }; if(q<1) reactBits(dab, mood, q, hopBig, px0+half, ground, ALLY_SHOT[allyKind(state.profile.pet||'')]); else if(asleep) drawZ(dab, px0+half+9, y1+8, moving ? s : 1);
       pet.twinkle.forEach(([x,y],i)=>{ const a = Math.sin(s*2.2+i*1.7); if(a>0) spot(px0+x+1+(o.x||0),y1+y+1-up,'#fff6b0',a); });
     }
     // you
-    if(you){ const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? Math.floor((t%you.ms)/you.ms*MOD_FRAMES) : 0, youFrame), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
+    if(you){ const n = HERO.N+2, X = ax('you'), Y = ay('you'), yi = ready(you, moving ? frameOf(you.ms, t/you.ms) : 0, youFrame), d = t-youAt, hop = moving && d<800 ? reactPose('hop', d/800, .6) : {}, put = (img,a) => { const was = g.globalAlpha; g.globalAlpha = a==null ? 1 : a; drawPose(g, img, X-n/2, Y-you.maxY-2, you.maxY+1, hop); g.globalAlpha = was; };
       let F = youFrame(yi); oval(X, Y, (sit ? 17 : 14)-Math.max(0,hop.y||0)*.3, 2.2, '#000', .32); if(lit()){ put(inLight(you, yi, lightsFor(X-n/2+1, Y-you.maxY-1-calm(hop.y), 15, 64+26*ratio, 1.8), veil(.34,.2))); F = youFrame(you.lately); } else put(F.base); if(!lit() || soft()<1) put(F.rim, Math.min(1,(.2+.55*ratio)*(.35+.65*dark)*flick)*(lit() ? 1-soft() : 1)); put(moving && (s+2.1)%4.9<.15 ? F.shut : F.open); }
     // the companion's attack, on its way to the boss
     shots = shots.filter(o=>t < o.at+SHOT);
@@ -12877,10 +12914,10 @@ const makeCamp = stage => {
     for(let i=0;i<R.shield.n;i++){ const x = W-14-i*(R.shield.n<3?12:8), y = ay('tent')-1; oval(x+5.5, y, 6, 1.4, '#000', .3); g.drawImage(litThing('shield'+i, shC, x, y-12, y), x, y-12); }
     // the egg, rocking more often the closer it is to hatching
     if(!R.egg.hatched){
-      const key = [R.egg.sprite, R.egg.warm, Math.round(dark*10)].join('|');
-      if(key!==eggKey){ eggKey = key; eggC = document.createElement('canvas'); eggC.width = 14; eggC.height = 17; const c = eggC.getContext('2d'); for(const [x,y,col] of eggPixels(R.egg.warm)){ c.fillStyle = col; c.fillRect(x,y,1,1); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(16,18,52,${dark*.3})`; c.fillRect(0,0,14,17); }
+      const stage = eggStage(R.egg), key = [R.egg.sprite, R.egg.kind, stage, Math.round(dark*10)].join('|');
+      if(key!==eggKey){ eggKey = key; eggC = document.createElement('canvas'); eggC.width = 14; eggC.height = 17; const c = eggC.getContext('2d'); for(const [x,y,col] of eggPixels(stage, '', R.egg.kind)){ c.fillStyle = col; c.fillRect(x,y,1,1); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(16,18,52,${dark*.3})`; c.fillRect(0,0,14,17); }
       if(nestDark!==Math.round(dark*10)){ nestDark = Math.round(dark*10); nestC.width = 24; nestC.height = 14; stamp(ITEMS({ id:'nest' }), 12, 11, nestC.getContext('2d'), eggX()); }
-      const ex = eggX(), ey = ay('egg'), beat = 7-R.egg.warm*1.2, ph = t-eggAt<900 ? (t-eggAt)/1000 : R.egg.warm ? s%beat : 9, rock = moving && ph<.9 ? Math.round(Math.sin(ph*21)) : 0;
+      const ex = eggX(), ey = ay('egg'), beat = 7-stage*1.2, ph = t-eggAt<900 ? (t-eggAt)/1000 : R.egg.warm ? s%beat : 9, rock = moving && ph<.9 ? Math.round(Math.sin(ph*21)) : 0;
       oval(ex, ey, 7, 1.6, '#000', .32); if(R.egg.today) oval(ex, ey-6, 11, 10, '#ff9a3c', .13*flick);
       const eC = roundLit('egg'+eggKey, eggC, ex-7, ey-16); g.drawImage(eC,0,0,14,9,ex-7+rock,ey-16,14,9); g.drawImage(eC,0,9,14,8,ex-7,ey-7,14,8);
       g.drawImage(roundLit('nest', nestC, ex-12, ey-9),ex-12,ey-9);
@@ -13217,7 +13254,7 @@ const Arena = (()=>{
     team.forEach((p, i)=>{ const at = P[i]; if(!at) return; const mine = q>=0 && act.who===i, own = mine && act.own, gap = T[0]-PN/2+1-at[0]; let o = {};
       if(own){ o = fightPose(p.move, q, gap, 0, p.throws==='claw'); if(o.shake) shake = o.shake; } else if(mine) o = step(act.kind, q, gap); else if(brace) o = p.move==='heavy' || p.move==='coil' ? { grow:-7*brace, wide:4*brace } : p.move==='ghost' ? { alpha:1-Math.round(brace*3)/5, wave:2*brace, phase:lq*30 } : { x:-7*brace, y:13*brace, lean:-3*brace };
       else if(moving && dead) o = reactPose(p.move, (s*1000+i*900)%2700/MOVE_MS[p.move], .6);
-      inside(o, at[0]); const y0 = at[1]+Math.round((to[1]-at[1])*.6*Math.max(0, Math.min(1, o.x/gap))), feet = [at[0]+o.x, y0], fi = ready(p, moving ? Math.floor(((t+i*400)/p.ms+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES : 0), F = palFrame(p, fi), x = at[0]-PN/2, y = y0-p.maxY-2;   // the closer to the boss, the closer to the line it stands on
+      inside(o, at[0]); const y0 = at[1]+Math.round((to[1]-at[1])*.6*Math.max(0, Math.min(1, o.x/gap))), feet = [at[0]+o.x, y0], fi = ready(p, moving ? frameOf(p.ms, (t+i*400)/p.ms+(o.beat||0)) : 0), F = palFrame(p, fi), x = at[0]-PN/2, y = y0-p.maxY-2;   // the closer to the boss, the closer to the line it stands on
       const wave = () => { for(let k=-20;k<=20;k++){ const h = Math.round((o.y+9)*Math.max(0,1-(k/20.5)**2)**.8+Math.sin(k*.55-s*13)*1.7), X = feet[0]+k-2, Y = y0+2; if(h<1) continue; dot(X, Y-h, '#2f78c0', 1, 1, h); dot(X, Y-h, '#ffffff', 1, 1, k%4 ? 1 : 2); dot(X, Y-h+2, '#8fd0f6', 1, 1, Math.min(2,h)); if((k+Math.floor(s*16))%6===0) dot(X, Y-h*.55, '#5cb0ea', 1, 3, 1); if((k+Math.floor(s*11))%9===0) dot(X, Y-h*.25, '#1f5a9c', 1, 4, 1); } };
       all.push({ who:i, z:mine ? 999 : y0, x:x+Math.round(o.x), y:y-Math.round(o.y||0), img:F.open, ground(){ if(o.alpha===0) return; shadow(feet[0], y0, 11); oval(feet[0], y0, Math.max(5, 11-Math.max(0,o.y||0)*.12)); },
         body(){ const shut = moving && (s+i*1.7)%4.1<.14; if(o.rune>.1) for(let k=0;k<26;k++){ const a = k*.2417+s*3; dot(at[0]+Math.cos(a)*18*o.rune, y0+Math.sin(a)*5*o.rune, k%2 ? ALLY_SHOT[p.kind][0] : ALLY_SHOT[p.kind][1], 1, k%4 ? 1 : 2, 1); }
@@ -13228,7 +13265,7 @@ const Arena = (()=>{
         body(){ if(mine && q>.16 && q<.46) for(const k of big ? [3,2,1] : [2,1]){ const was = leapPose(q-k*(big ? .035 : .028), gap, big); drawPose(g, F.open, x, y, you.maxY+1, { ...o, x:was.x, y:was.y, alpha:(big ? .5 : .34)-k*.1 }); }   // where he was a moment ago
           figure(m, F, i, moving && (s+.9)%4.7<.14, x, y, o, [X, y0-(o.y||0)], 24, mine, big && !act.hit); const cut = mine && cutAt(q)>4 && cutAt(q)<8 && arcOf(cutAt(q), big); if(cut) g.drawImage(cut, Math.round(x+o.x)-7, Math.round(y-o.y)-7); } });
       if(mine) shots.push(()=>effect('', q, null, null, T, M, act.crit)); }
-    { const fi = ready(boss, moving ? Math.floor(t/boss.ms*(dead?.5:1)*MOD_FRAMES)%MOD_FRAMES : 0), F = bossFrame(fi), x = to[0]-boss.N/2-1, y = to[1]-boss.maxY-2, tired = R.boss.left<R.boss.hp*.3, o = !moving ? {} : dead ? { grow:-3+Math.round(Math.sin(s*1.2)*2) } : addPose(lunge ? blow : bossIdle(boss.move, s, tired), hurt ? hurtPose(d, hurtLen>700) : {});
+    { const fi = ready(boss, moving ? frameOf(boss.ms, t/boss.ms*(dead?.5:1)) : 0), F = bossFrame(fi), x = to[0]-boss.N/2-1, y = to[1]-boss.maxY-2, tired = R.boss.left<R.boss.hp*.3, o = !moving ? {} : dead ? { grow:-3+Math.round(Math.sin(s*1.2)*2) } : addPose(lunge ? blow : bossIdle(boss.move, s, tired), hurt ? hurtPose(d, hurtLen>700) : {});
       if(o.y>0) o.y = Math.min(o.y, Math.max(3, y+boss.minY-(o.grow||0)));   // its head stays in the picture
       all.push({ who:'boss', z:to[1], x:x+Math.round(o.x||0), y:y-Math.round(o.y||0), img:F.open, ground(){ shadow(to[0]+(o.x||0), to[1], boss.N*.36); oval(to[0]+(o.x||0), to[1], Math.max(12, boss.N*.36-Math.max(0,o.y||0)*.5)); },
         body(){ figure(boss, F, fi, dead || hurt && d<240 || moving && s%5.3<.16, x, y, o, [to[0]+(o.x||0), to[1]-(o.y||0)], boss.N*.44, true);
@@ -13264,7 +13301,7 @@ const Arena = (()=>{
 // up: false for one that never sleeps (it is out on a trip).
 function livingPet(def, up){
   const look = petLook(def), F = modelPixels(def.sprite, look, 0), M = MODELS[def.sprite], move = moveOf(def.sprite), maxY = F.maxY, glow = look.shiny ? F.glowCol : look.aura, stars = look.shiny ? modelTwinkles(F) : [], cols = ALLY_SHOT[allyKind(def.id)], pics = []; let at = -1e9, big = 1, woke = -1e9;
-  const pic = (i, shut) => { const k = i*2+(shut ? 1 : 0); if(pics[k]) return pics[k]; const P = modelPixels(def.sprite, look, i); return pics[k] = pixelCanvas(P.out.concat(shut ? P.shut : P.open), MOD_N); };
+  const pic = (i, shut) => { const k = i*4+(shut ? 1 : 0); if(pics[k]) return pics[k]; const P = modelPixels(def.sprite, look, i); return pics[k] = pixelCanvas(P.out.concat(shut ? P.shut : P.open), MOD_N); };
   const far = t => (t-at)/MOVE_MS[move], asleep = t => up!==false && far(t)>=1 && nightNow() && t-woke>BEDTIME.awake;
   return { move, maxY, asleep, busy: t => far(t)<1,
     react(t, k=1){ if(far(t)>=.55){ at = t; big = k; } woke = t; },   // a tap in the first half of a move doesn't start it again
@@ -13273,7 +13310,7 @@ function livingPet(def, up){
       const dot = (X,Y,c,A=1,w=1,h=1) => { if(A<=0) return; g.globalAlpha = Math.min(1,A); g.fillStyle = c; g.fillRect(Math.round(X),Math.round(Y),w,h); g.globalAlpha = 1; };
       const oval = (X,Y,rx,ry,c,A) => { for(let j=-Math.floor(ry);j<=ry;j++){ const w = Math.round(rx*Math.sqrt(Math.max(0,1-(j/ry)**2))); if(w) dot(X-w, Y+j, c, A, w*2, 1); } };
       if(a>0) oval(mid, foot+1, 16-Math.max(0,high)*.4, 2.2, '#000', .36*a); if(glow) for(const r of [19,14,9]) oval(mid, y+MOD_N*.53-high, r, r*.9, glow, .1*a);
-      const i = still ? 0 : Math.floor(((t%M.ms)/M.ms*(zzz ? 0 : 1)+(o.beat||0))*MOD_FRAMES)%MOD_FRAMES; drawPose(g, pic(i, zzz || o.shut || !still && s%5.3<.15), x, y, maxY+1, o);
+      const i = still ? 0 : frameOf(M.ms, (t%M.ms)/M.ms*(zzz ? 0 : 1)+(o.beat||0)); drawPose(g, pic(i, zzz || o.shut || !still && s%5.3<.15), x, y, maxY+1, o);
       stars.forEach(([X,Y],k)=>{ const v = still ? 1 : Math.sin(s*2.2+k*1.7); if(v>0) dot(x+X, y+Y-high, '#fff6b0', v); });
       if(q<1) reactBits(dot, move, q, big, x+MOD_N/2, foot, cols); else if(zzz) drawZ(dot, x+MOD_N/2+9, y+8, s); } }; }
 
@@ -13492,7 +13529,7 @@ function winPoint(b, e){ const r = b.getBoundingClientRect(); return e && e.clie
 function questWin(pt, id){ const t = state.tasks.find(x=>x.id===id), c = `rgb(${AB_RGB[abilityOf(t && t.skill)]})`; Fx.burst(pt.x, pt.y, [c,c,'#ffe9a0'], 16); Fx.flyTo(pt.x, pt.y, Camp.firePoint(), ['#f7a531','#ffe9a0'], 6); Camp.cheer(); sfx('check'); }
 
 /* ============ Celebrations ============ */
-function snapshot(){ return { weekly:R.weekly, supplies:R.supplies, lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, vows:R.vows, sky:{ lit:R.sky.lit, done:R.sky.done }, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead, help:R.boss.help, crit:R.boss.crit }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
+function snapshot(){ return { weekly:R.weekly, lvl:R.char.level, skills:Object.fromEntries(Object.entries(R.skills).map(([k,v])=>[k,v.level])), ach:new Set(Object.keys(R.ach)), pets:new Set(Object.keys(R.pets)), medal:(R.days[R.today]||{}).medal||'', shields:R.shield.n, vows:R.vows, sky:{ lit:R.sky.lit, done:R.sky.done }, boss:{ k:R.boss.wk, dmg:R.boss.dmg, dead:R.boss.dead, help:R.boss.help, crit:R.boss.crit }, titles:new Set(titleDefs(R).filter(t=>t.ok).map(t=>t.id)) }; }
 function celebrate(before){
   const after = snapshot(), T = titleDefs(R);
   if(!before.boss.dead && after.boss.k===before.boss.k && after.boss.dmg>before.boss.dmg && view==='today'){   // your hit first, then the companion's
@@ -13535,7 +13572,7 @@ function nextCelebration(){
   el.className = 'celebrate k-'+o.kind; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', o.opened || o.kicker); el.tabIndex = -1; holdPage(el);
   const p = o.pet, titles = o.titles && o.titles.length ? `<div class="chip gold"><span class="dot"></span>New title: ${esc(o.titles.join(', '))}</div>` : '';
   el.innerHTML = `${p ? '<div class="flash"></div>' : ''}<div class="box"><div class="kicker">${esc(o.kicker)}</div>
-    <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4, p.sprite) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
+    <div class="stage"><div class="rays"></div>${p ? `<div class="petbig egg" style="grid-area:1/1">${p.group==='egg' ? eggArt(120, 4, p.sprite, (R.eggs.find(x=>x.id===p.id)||{}).kind) : petArt(p, 200, true)}</div><div class="petbig real ${p.form}" style="grid-area:1/1;z-index:1">${petArt(p, 200)}</div>` : `<div class="art">${o.art}</div>`}</div>
     <div class="tail"><div class="what">${esc(o.what)}</div>${p ? `<p class="petdesc">${esc(p.desc)}</p>` : ''}${(o.more||[]).map(x=>`<div class="more">${esc(x)}</div>`).join('')}${titles}<div class="tap">Tap to continue</div></div></div>`;
   let open = !p, timer = 0;
   const reveal = ()=>{ if(open) return; open = true; clearTimeout(timer); el.classList.add('open'); el.querySelector('.kicker').textContent = o.opened; sfx('reveal'); const [x,y] = mid(); Fx.burst(x, y, p.rare ? ['#fff6b0','#a0d2ff','#ffffff'] : p.form==='legend' ? GOLD_SPARKS : ['#9fb4ff','#ffe9a0','#ffffff'], 46, 420); };
@@ -14003,7 +14040,7 @@ function holdPage(el){
 }
 // calm: for a moment it takes no taps, so the second tap of a double tap never presses what has just appeared under the finger (keys and tests, which have no detail, do).
 function openSheet(html, onMount, { leave, stay, same, calm } = {}){
-  const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; closeSheet();
+  const old = $('#sheet'), again = !!(old && same && old.dataset.same===same), top = again ? old.firstChild.scrollTop : 0; if(old) old.remove(); document.querySelectorAll('.backdrop.going').forEach(x=>x.remove());
   const bd = document.createElement('div'), out = leave || closeSheet; bd.className = 'backdrop'+(old ? ' over' : '')+(again ? ' again' : ''); bd.id='sheet'; bd.dataset.same = same||'';
   bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${stay || html.includes('class="mapx"') ? '' : '<button type="button" class="sheetx" aria-label="Close">\u00d7</button>'}${html}</div>`;
   bd.addEventListener('click', e=>{ const sh = bd.firstChild; if(e.target!==bd || stay || sh.dataset.busy) return; if(unkept(sh)) glide(sh, 'translateY(12px)', ''); else out(); });
@@ -14011,7 +14048,9 @@ function openSheet(html, onMount, { leave, stay, same, calm } = {}){
   const x = bd.querySelector('.sheetx'); if(x) x.onclick = ()=>out();
   if(!stay) pullDown(bd, out); holdPage(bd); document.body.appendChild(bd); if(onMount) onMount(bd.firstChild); if(top) bd.firstChild.scrollTop = top;
 }
-function closeSheet(){ const s=$('#sheet'); if(s) s.remove(); }
+// Closed for the app at once; what is left of it slides away without its name and takes no taps.
+function closeSheet(){ const s = $('#sheet'); if(!s) return; if(STILL.matches || document.hidden) return s.remove();
+  if(s.contains(document.activeElement)) document.activeElement.blur(); s.removeAttribute('id'); s.inert = true; s.classList.add('going'); const o = { duration:150, easing:'ease-in', fill:'forwards' }; s.firstChild.animate([{ transform:'none' }, { transform:'translateY(36px)' }], o); s.animate([{ opacity:1 }, { opacity:0 }], o); setTimeout(()=>s.remove(), 150); }
 
 // The rules of a screen, folded away until someone wants them. Each argument is one paragraph; { guide } names the topic of the guide that says more (49-guide-text.js).
 const how = (...lines) => { const L = lines.filter(x=>x && !x.guide), G = lines.find(x=>x && x.guide); return L.length ? `<details class="how"><summary><i>?</i>How it works</summary>${L.map(t=>`<p>${t}</p>`).join('')}${G ? `<button type="button" class="linkbtn more" data-act="guidebook" data-id="${G.guide}">More in the guide</button>` : ''}</details>` : ''; };
@@ -14027,6 +14066,10 @@ function iconPicker(sel){ return `<div class="icons" id="f-icons">${SKILL_ICONS.
 function wireIcons(root, cb){ root.querySelectorAll('[data-icon]').forEach(b=>b.addEventListener('click',()=>{ root.querySelectorAll('[data-icon]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); cb(b.dataset.icon); })); }
 const abilityPicker = sel => `<div class="abpick">${ABILITIES.map(([ab,n])=>`<button type="button" data-ab="${ab}" style="${abVar(ab)}" aria-pressed="${ab===sel}">${n}</button>`).join('')}</div>`;
 function wireAbility(root, cb){ const L = root.querySelectorAll('[data-ab]'); L.forEach(b=>b.onclick = ()=>{ L.forEach(x=>x.setAttribute('aria-pressed', x===b)); cb(b.dataset.ab); }); }
+// What you unfold by hand comes in softly. One that is drawn open again after a tap doesn't.
+document.addEventListener('toggle', e=>{ const d = e.target; if(!d.open || STILL.matches || d!==tappedFold) return; tappedFold = null;
+  for(const x of d.children) if(x.tagName!=='SUMMARY') x.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:180, easing:'ease-out' }); }, true);
+let tappedFold = null; document.addEventListener('click', e=>{ const s = e.target.closest && e.target.closest('summary'); tappedFold = s ? s.parentNode : null; }, true);
 /* ============ Quest and skill forms ============ */
 const topTier = t => Math.max(...t.tiers.map(x=>x.amt));
 function setAmount(k, id, n){ const A = state.amounts = state.amounts || {}; const e = A[k] = A[k] || {}; if(n > 0) e[id] = n; else delete e[id]; if(!Object.keys(e).length) delete A[k]; }
@@ -14056,7 +14099,6 @@ function logSheet(id, k){
 const questXP = id => Object.values(R.days).reduce((a,d)=>a + ((d.items[id]||{}).xp||0), 0);
 function purgeQuest(id){
   if(state.camp && state.camp.keep == null) state.camp.keep = embers();
-  if(state.trips && state.trips.keep == null) state.trips.keep = R.supplies + state.trips.extra;
   const left = state.trail.trip.fight, fights = left ? { ...state.boss.weeks, [left.k]:left.w } : state.boss.weeks;   // left: one the camp may turn back to
   for(const k in fights){ const w = fights[k]; if((!w.won || w.plan) && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
   if(state.sky.keep == null) state.sky.keep = R.sky.lit;
@@ -14189,7 +14231,7 @@ function taskSheet(id, preset){
       root.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.pw===times)); q('#f-pw-note').textContent = 'Roughly how often';
       if(cadence==='side' && type!=='once'){ type='once'; return sync(); }
       q('#f-type-wrap').hidden = cadence==='side';
-      q('#f-cad-hint').textContent = cadence==='weekly' ? 'Any day you like. Each time earns a supply and loyalty, up to your goal, but no day medals.' : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
+      q('#f-cad-hint').textContent = cadence==='weekly' ? `Any day you like. Each time earns ${EMBERS.point} embers and loyalty, up to your goal, but no day medals.` : cadence==='side' ? 'No schedule. It earns XP, but no day medals.' : 'Counts toward your bronze, silver and gold days.';
       q('#f-more-note').textContent = [type==='tiers' && 'Bubbles', cadence==='daily' && q('#f-ex').checked && 'Exercise', q('#f-log').checked && 'Logs'].filter(Boolean).join(' · ');
     };
     q('#f-side').onclick = ()=>{ cadence='side'; sync(); };
@@ -14539,14 +14581,14 @@ function campSheet(go){
 }
 function eggSheet(){
   const E = R.egg; if(E.hatched) return petSheet(E.id);
-  const left = EGG_DAYS - E.warm, mood = ['It is still and cool.','A faint warmth inside.','Something shifted.','You can hear scratching.','It could hatch any moment.'][E.warm];
-  openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>${E.id==='p_egg' ? 'A mysterious egg' : 'An egg from the trail'}</h2>
-    <div class="eggbig">${eggArt(112, E.warm)}</div>
-    <div class="eggsteps" role="img" aria-label="${E.warm} of ${EGG_DAYS} warm days">${Array.from({length:EGG_DAYS},(_,i)=>`<span class="${i===E.warm?'now':i<E.warm?'on':''}">${eggArt(28, i)}<b class="num">${i}</b></span>`).join('')}<span class="last">${svg('paw')}<b>Hatches</b></span></div>
-    <p style="margin:0;text-align:center"><b class="num" style="color:var(--gold)">${E.warm} of ${EGG_DAYS} warm days</b></p>
+  const left = E.need - E.warm, stage = n => eggStage({ warm:n, need:E.need }), mood = ['It is still and cool.','A faint warmth inside.','Something shifted.','You can hear scratching.','It could hatch any moment.'][stage(E.warm)];
+  openSheet(`<div class="label" style="color:var(--gold)">By the campfire</div><h2>${eggKind(E).name}</h2>
+    <div class="eggbig">${eggArt(112, stage(E.warm), '', E.kind)}</div>
+    <div class="eggsteps" style="--n:${E.need>6 ? 6 : E.need+1}" role="img" aria-label="${E.warm} of ${E.need} warm days">${Array.from({length:E.need},(_,i)=>`<span class="${i===E.warm?'now':i<E.warm?'on':''}">${eggArt(28, stage(i), '', E.kind)}<b class="num">${i}</b></span>`).join('')}<span class="last">${svg('paw')}<b>Hatches</b></span></div>
+    <p style="margin:0;text-align:center"><b class="num" style="color:var(--gold)">${E.warm} of ${E.need} warm days</b></p>
     <p style="margin:0;text-align:center"><b>${mood}</b> ${left} more warm day${left===1?'':'s'} to go.</p>
     <p class="hint" style="margin:0;text-align:center">${E.today ? 'Today is already warm.' : 'Finish any quest to keep it warm today.'}</p>
-    ${how('A day is warm once you finish at least one quest. They don’t have to be in a row.', { guide:'egg' })}
+    ${how('A day is warm once you finish at least one quest. They don’t have to be in a row.', `There are three kinds: ${EGGS.map(x=>`a ${x.id} egg takes ${x.days} warm days`).join(', ')}. The longer it takes, the rarer who is inside.`, { guide:'egg' })}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{ root.querySelector('#f-cancel').onclick = closeSheet; });
 }
 const SHIELD_PX = ['.ooooooooo.','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','ogggggggggo','ogrrrgrrrgo','ogrrrgrrrgo','.ogrrgrrgo.','.oggrgrggo.','..oggggg o.'.replace(' ',''),'...ogggo...','....ooo....'];
@@ -14629,7 +14671,7 @@ const GUIDE = [
   { id:'pick',  done:()=>state.tasks.length>0,                             name:'Pick your first quests', say:'Two or three is a good start.', act:['ideas','See the quest ideas'] },
   { id:'tick',  done:()=>Object.keys(state.log).length>0,                  name:'Finish a quest',   say:'It earns XP and lights your campfire.' },
   { id:'build', done:()=>state.camp.built.length>0,                        name:'Build something',        say:'Quests earn embers, and embers build your camp. The fire pit is a good first one.', poor:'Quests earn embers, and embers build your camp.', act:['camp','Open your camp'] },
-  { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:'Finish a quest on a second day to warm the egg again. Five warm days and it hatches. They don’t have to be in a row.', act:['egg','Look at the egg'] },
+  { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:`Finish a quest on a second day to warm the egg again. It hatches after ${nw(EGGS[0].days)} warm days, and they don’t have to be in a row.`, act:['egg','Look at the egg'] },
 ];
 const guideStep = () => state.guide.off ? null : GUIDE.find(s=>!s.done()) || null;
 // On the very first day, until a first quest is ticked, the oath waits: the quests should be the first thing to see.
@@ -14650,7 +14692,7 @@ const GUIDE_AT = {
     { id:'oath', done:()=>Object.keys(state.vows.days).length>0 || state.vows.old>0, wait:()=>!opensOn(3), name:'Swear an oath', say:'Promise one quest of today. Keep it, and it lands a critical hit.', act:()=>canVow(R.today).length ? ['vow','Choose a quest'] : null },
     { id:'win',  done:()=>R.boss.total>0, name:'Beat the boss', say:'You have seven days. A win brings embers, a trophy and material for relic gear.' } ] },
   camp:{ on:()=>ownedPets().length>1, steps:[
-    { id:'trip', done:()=>state.trips.done>0 || state.trips.out.length>0, name:'Send a companion out', say:'It comes back with embers, and sometimes with a decoration.', act:['trips','Choose a trip'] } ] },
+    { id:'trip', done:()=>state.trips.done>0 || state.trips.out.length>0, name:'Send a companion out', say:'It may bring back a decoration for the camp, or an egg.', act:['trips','Choose a trip'] } ] },
   map:{ on:()=>R.boss.total>0 || Object.keys(state.boss.weeks).some(k=>k<R.today && fightEnd(k)<R.today), steps:[
     { id:'road', done:()=>!!onRoad() || foundStops().length>1, name:'Set out for a new place', say:`A road takes ${ROAD_H} hours. Every place has bosses of its own.` } ] },
 };
@@ -14804,7 +14846,7 @@ function rescueScreen(){
 function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.petNames = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = state.since = todayKey(); state.tasks.forEach(t=>{ t.created = '2000-01-01'; delete t.hist; delete t.paused; }); state.skills.forEach(s=>{ delete s.hist; });   // since: the history starts here, whatever the journal says
-  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit(); newFests(); newYear();
+  state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newHatch(); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit(); newFests(); newYear();
   state.guide.calm = todayKey();   // the first days are simple again
   if(DEMO) state.profile.name = '';
 }
@@ -14993,7 +15035,7 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { comma, YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+window.__HL = { comma, YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, EGGS, EMBERS, eggArt, frameOf, layEgg, drawEgg, eggSheet, tripSheet, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
 })();
 </script>
 
