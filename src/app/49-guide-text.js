@@ -39,6 +39,7 @@ const BOOK = [
       'All of them earn XP and embers. Weekly and side quests are not part of the day’s medal, but weekly goals can lift the medal of the week.'], see:['weeks','weekly-streaks'] },
     { id:'quest-size', name:'Size and XP', find:'worth points quick medium big value difficulty', say:()=>[
       'The app works out what a quest is worth from its name and how it counts. When it guesses wrong, choose another size.',
+      'When a new version weighs quests differently, yours keep their XP. A card on the Quests page and a row in Settings then show the new values, and you pick which quests take them. Earlier days keep what they earned.',
       gbTable(SIZES.map(([id,name])=>[name, SIZE_XP[id]+' XP', SIZE_HINT[id].replace(/\.$/,'')])),
       'A side quest you do only once is measured in larger steps.',
       gbTable(SIZES.map(([id,name])=>[name, SIDE_XP[id]+' XP', SIDE_HINT[id].replace(/\.$/,'')]))], see:['xp','quest-amounts'] },

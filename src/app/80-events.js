@@ -24,6 +24,8 @@ document.addEventListener('click', e=>{
   else if(a==='arrange') arrangeSheet();
   else if(a==='quest-page'){ if(!b.matches('.qopen') || performance.now()>=rowsFrom) questSheet(id); }
   else if(a==='remove') removeSheet(id);
+  else if(a==='xp-new') xpSheet();
+  else if(a==='xp-off'){ state.balance.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='backup-off'){ state.backup.off = R.today; save(); dataDirty = false; render(); }
   else if(a==='guide-off') hideSteps(id, b);
   else if(a==='gather') gather();
