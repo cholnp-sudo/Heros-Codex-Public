@@ -43,7 +43,7 @@ function emberTagHTML(){
 }
 // Streak shields, next to your title.
 function shieldsHTML(){ const n = R.shield.n; return `<span class="badges"><button data-act="shields" aria-label="Streak shields: ${n} of ${R.shield.max}">${svg('shield')}<b>${n}</b></button></span>`; }
-const rateText = () => (Math.round(R.camp.rate*10)/10).toLocaleString('en-US');
+const rateText = () => fmtQ(R.camp.rate);
 function showPile(){ const el = $('#firepile'); if(!el) return; const n = campSync(); el.hidden = n<1; el.textContent = '+' + fmt(n); }
 function gather(){
   const n = campSync(); if(n<1) return campSheet();

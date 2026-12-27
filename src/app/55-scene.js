@@ -3,7 +3,9 @@
 // day's medal progress, the sky follows the clock, and the weather follows the season.
 const STILL = window.matchMedia('(prefers-reduced-motion:reduce)');
 // A picture rests only when nothing of it can be seen: behind the book of the year, or a pop-up that hides all of it. What still shows beside a pop-up keeps moving (owner's choice).
-const covered = cv => { if(document.querySelector('.yearbook,.film')) return true; const f = document.querySelector('.sitby'); if(f) return !f.contains(cv); const s = document.querySelector('#sheet .sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
+// Asked for every picture, so it uses lists the browser keeps up to date by itself instead of searching the page each time.
+const LAYER = Object.fromEntries(['yearbook','film','sitby'].map(c=>[c, document.getElementsByClassName(c)]));
+const covered = cv => { if(LAYER.yearbook.length || LAYER.film.length) return true; const f = LAYER.sitby[0]; if(f) return !f.contains(cv); const bd = document.getElementById('sheet'), s = bd && bd.querySelector('.sheet'); if(!s) return false; const a = s.getBoundingClientRect(), b = cv.getBoundingClientRect(); return a.top<=Math.max(0,b.top) && a.bottom>=Math.min(innerHeight,b.bottom) && a.left<=b.left && a.right>=b.right; };
 // The next picture of a moving scene. Waiting with a timer lets the phone rest in between, instead of asking at every refresh of the screen.
 const nextPicture = (loop, fps) => setTimeout(()=>requestAnimationFrame(loop), 1000/fps-4);
 // stage: a second camp for the film of a month (48-film). It is never on a page and only paints the camp as it stood on some day: see past and still().
@@ -233,7 +235,8 @@ const makeCamp = stage => {
       const from = heat[(y+1)*FW + Math.max(0,Math.min(FW-1, x+Math.floor(Math.random()*3)-1))], edge = Math.abs(x-mid)/(wide+1);
       heat[y*FW+x] = Math.max(0, from - Math.random()*2*36/tall*(.42+edge*1.25)); }
   }
-  function paintFire(){ fireCv.width = FW; fireCv.height = FH; const q = fireCv.getContext('2d'); for(let y=0;y<FH;y++) for(let x=0;x<FW;x++){ const v = heat[y*FW+x]; if(v<6) continue; let c = ''; for(const [m,col] of FIRE) if(v>=m) c = col; q.fillStyle = c; q.fillRect(x,y,1,1); } }
+  let firePic = null, fireDots = null; const FIREDOT = FIRE.map(([m,c])=>[m, (255<<24|parseInt(c.slice(5,7),16)<<16|parseInt(c.slice(3,5),16)<<8|parseInt(c.slice(1,3),16))>>>0]);   // the flames go down as one picture, not dot by dot
+  function paintFire(){ if(!firePic){ fireCv.width = FW; fireCv.height = FH; firePic = fireCv.getContext('2d').createImageData(FW,FH); fireDots = new Uint32Array(firePic.data.buffer); } for(let i=0;i<FW*FH;i++){ const v = heat[i]; let c = 0; for(const [m,col] of FIREDOT) if(v>=m) c = col; fireDots[i] = c; } fireCv.getContext('2d').putImageData(firePic,0,0); }
   const oval = (x,y,rx,ry,col,a)=>{ g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.ellipse(x,y,rx,ry,0,0,6.3); g.fill(); g.globalAlpha = 1; };
   const spot = (x,y,c,a)=>{ g.globalAlpha = a==null?1:Math.max(0,Math.min(1,a)); g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),1,1); g.globalAlpha = 1; };
 

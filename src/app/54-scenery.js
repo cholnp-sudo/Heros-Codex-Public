@@ -108,14 +108,14 @@ const Scenery = (()=>{
   // Smoke climbs, sways and thins out.
   function smoke(g, x, y, s, n, tall, a, dark){ g.fillStyle = dark>.5 ? '#8a90b4' : '#e6e4e4'; for(let i=0;i<n;i++){ const q = (s*.2+i/n)%1, w = q<.3 ? 1 : q<.65 ? 2 : 3; g.globalAlpha = a*Math.sin(Math.min(1,q*4)*1.57)*(1-q); g.fillRect(Math.round(x+Math.sin(q*5+i*2.1+s*.4)*(1+q*5)+q*6), Math.round(y-q*tall), w, w>1?2:1); } g.globalAlpha = 1; }
   // A swallow-tailed flag: outlined, lit along the top, darker in the folds.
-  function flag(g, x, y, s, col, w){ const at = i => y+Math.round(Math.sin(s*4-i*.9)*Math.min(1,i*.4)), long = j => j===1||j===2 ? w-2 : w; g.fillStyle = css(mix(col,[14,8,14],.86)); for(let i=0;i<w;i++) for(let j=0;j<4;j++) if(i<long(j)){ g.fillRect(x+i,at(i)+j-1,1,3); g.fillRect(x+i+1,at(i)+j,1,1); }
-    for(let i=0;i<w;i++) for(let j=0;j<4;j++) if(i<long(j)){ const fold = Math.sin(s*4-i*.9)*.16; g.fillStyle = css(mix(col, j<1 || fold>.08 ? [255,244,206] : [50,20,56], j<1 ? .4 : Math.abs(fold)+(j>2?.16:0))); g.fillRect(x+i,at(i)+j,1,1); } }
+  function flag(g, x, y, s, col, w){ const at = i => y+Math.round(Math.sin(s*4-i*.9)*Math.min(1,i*.4)); g.fillStyle = css(mix(col,[14,8,14],.86)); for(let i=0;i<w;i++){ const Y = at(i); if(i<w-2){ g.fillRect(x+i,Y-1,1,6); g.fillRect(x+i+1,Y,1,4); } else for(const j of [0,3]){ g.fillRect(x+i,Y+j-1,1,3); g.fillRect(x+i+1,Y+j,1,1); } }
+    const edge = css(mix(col, [255,244,206], .4)); for(let i=0;i<w;i++){ const fold = Math.sin(s*4-i*.9)*.16, to = fold>.08 ? [255,244,206] : [50,20,56], Y = at(i); g.fillStyle = edge; g.fillRect(x+i,Y,1,1); if(i<w-2){ g.fillStyle = css(mix(col, to, Math.abs(fold))); g.fillRect(x+i,Y+1,1,2); } g.fillStyle = css(mix(col, to, Math.abs(fold)+.16)); g.fillRect(x+i,Y+3,1,1); } }
   // A soft light around a lamp, dithered so it stays made of pixels.
   function glow(b, x, y, r, col, a){ for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const n = Math.floor((1-Math.hypot(i,j)/r)*4+dith(x+i&3,y+j&3)-.1); if(n>0){ b.fillStyle = `rgba(${col.join()},${n*a*.3})`; b.fillRect(x+i,y+j,1,1); } } }
   // The same light for things that move: painted once for each size, then stamped. x and y are whole pixels.
-  const lights = {};
+  const lights = {}, LIGHTS = 300;   // so many are kept: fireworks bloom in ever new sizes and places
   function glowing(g, x, y, r, col, a){
-    r = Math.round(r*4)/4; const key = col+'|'+r+'|'+(x&3)+(y&3), C = Math.ceil(r/4)*4+4; let c = lights[key]; if(!c){ c = lights[key] = document.createElement('canvas'); c.width = c.height = C*2+4; glow(c.getContext('2d'), C+(x&3), C+(y&3), r, col, 1/1.2); }
+    r = Math.round(r*4)/4; const key = col+'|'+r+'|'+(x&3)+(y&3), C = Math.ceil(r/4)*4+4; let c = lights[key]; if(!c){ const old = Object.keys(lights); if(old.length>=LIGHTS) delete lights[old[0]]; c = lights[key] = document.createElement('canvas'); c.width = c.height = C*2+4; glow(c.getContext('2d'), C+(x&3), C+(y&3), r, col, 1/1.2); }
     g.globalAlpha = Math.min(1, a*1.2); g.drawImage(c, x-(x&3)-C, y-(y&3)-C); g.globalAlpha = 1; }
   // Warm light from the fire that falls on everything near it.
   function firelight(g, x, y, a){

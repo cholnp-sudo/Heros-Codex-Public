@@ -34,7 +34,8 @@ function niceDate(k){ const d=parseKey(k); return `${['Sunday','Monday','Tuesday
 
 /* ============ Helpers ============ */
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => Math.round(n).toLocaleString('en-US');
+// 1234.5 as 1,234.5. By hand, because the browser's own way takes a moment to get ready, and that is when the app opens.
+const comma = v => String(v).replace(/^-?\d+/, d=>d.replace(/\B(?=(\d{3})+$)/g, ',')), fmt = n => comma(Math.round(n));
 function fmtMin(m){ m=m||0; const h=Math.floor(m/60), r=m%60; if(!h) return `${r}m`; return r? `${h}h ${r}m` : `${h}h`; }
 const uid = p => p + '_' + Math.random().toString(36).slice(2,8);
 const $ = s => document.querySelector(s);
