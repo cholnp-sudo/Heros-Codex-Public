@@ -37,7 +37,7 @@ function campSheet(go){
     <div class="field"><div class="lrow"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit yet'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}</div>
     <button class="btn block" id="f-sitby">${svg('campfire')}Sit by the fire</button>
     <div class="segs"><button type="button" data-camptab="build">${svg('home')}Build</button><button type="button" data-camptab="places">${svg('globe')}Places${news ? '<i class="newdot"><span>Something new</span></i>' : ''}</button></div>
-    <div data-half="build" class="subform"><div class="camplist">${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
+    <div data-half="build" class="subform"><div class="camplist">${treeRow()}${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
       return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
         <p>${b.eff(c ? l+1 : l)}</p>${c && !ok ? bar('cb-'+b.id, n/c*100, 'goldfill') : ''}</div>
         ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}${shineRow()}${townRow()}</div>

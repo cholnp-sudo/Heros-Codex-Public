@@ -73,7 +73,7 @@ function celebrate(before){
   for(const d of R.defs) if(R.ach[d.id] && !before.ach.has(d.id)) toast('Achievement', d.name, d.icon);
   weeklyCheer(before); skyCheer(before.sky);
   if(!claimRoad() && !claimBoss() && !claimTrail()){ bossNews(); claimFeats(); }
-  claimFests();
+  claimFests(); claimYear();
 }
 const shieldArt = n => `<div class="lvl-shield xl"><span class="n num">${n}</span></div>`;
 function medalDrop(m){

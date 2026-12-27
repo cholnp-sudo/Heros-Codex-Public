@@ -6,6 +6,12 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Built on 2026-12-27, not online yet: a quest for the year, and the hand on the sword
+- **A quest for the year.** One quest, or a whole skill, with a big goal. A tree in the camp grows with it in six steps and changes with the seasons. Offered right after sealing the letter and on the Camp screen, until the end of November. Everything since January 1 counts by itself.
+- Owner's choices: one quest a year; the goal brings a title (Oakheart) but no XP or embers; on January 1 the tree goes into the year recap at the size it reached. The goal can be changed all year and what has grown stays.
+- The tree keeps clear of the forge and the bounty board (owner's wish).
+- **The sword:** at rest the hand lies on top of the hilt, so all of the sword can be seen (owner's wish).
+
 ## Live since 2026-12-27: New Year's night and a letter to yourself
 Both approved from mock-ups.
 - **New Year's night.** Strings of lanterns hang over the camp all day on December 31 and until five the next morning. Fireworks go from dusk until two, thickest just after midnight. A quest done that day leaves the New Year's lantern, also when it is entered the next day. (A story already had a keepsake called Paper lanterns, hence the single red one.)
@@ -248,7 +254,6 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 ## Next (the owner picks; one feature at a time)
 **Chosen by the owner on 2026-12-27**, in this order:
 - **More festival nights**, one at a time (owner's choice). New Year's night is the first.
-- **A quest for the year:** one big goal that your quests add to, shown as something that grows in the camp.
 
 **Everything about Apple Health rests for 2027** (owner's choice): points 1 and 2 below.
 
