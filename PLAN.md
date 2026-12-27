@@ -6,7 +6,7 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Built on 2026-12-27, not online yet: a quest for the year, and the hand on the sword
+## Live since 2026-12-27: a quest for the year, and the hand on the sword
 - **A quest for the year.** One quest, or a whole skill, with a big goal. A tree in the camp grows with it in six steps and changes with the seasons. Offered right after sealing the letter and on the Camp screen, until the end of November. Everything since January 1 counts by itself.
 - Owner's choices: one quest a year; the goal brings a title (Oakheart) but no XP or embers; on January 1 the tree goes into the year recap at the size it reached. The goal can be changed all year and what has grown stays.
 - The tree keeps clear of the forge and the bounty board (owner's wish).
