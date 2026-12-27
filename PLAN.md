@@ -6,7 +6,7 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Built on 2026-12-27, not online yet: a fresh start
+## Live since 2026-12-27: a fresh start
 "Reset all progress" goes on with the welcome. Name, look and companion are filled in and can be changed. The last page lists your own quests, all picked: whatever is left out is retired. The first days are simple again, as for anyone new. Closed halfway, everything stays as it was.
 
 ## Live since 2026-12-27: a tidier app
