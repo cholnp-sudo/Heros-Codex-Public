@@ -1,4 +1,4 @@
-# Hero's Codex - Public
+# Hero's Codex
 
 A fantasy RPG habit tracker for your phone. Check off daily quests, level up skills and abilities, earn medals and achievements, and collect pixel-art companions.
 

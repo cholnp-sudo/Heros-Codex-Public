@@ -6,6 +6,14 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Built, not online yet: the polish
+Asked for by the owner on 2026-12-27 to make it feel like a professional app. Goes online together with the battery round, after New Year's, when the owner says so.
+- **While the app opens** a tent and a fire at night are there at once, instead of black for most of a second. It is part of the page, so it also works for an app that is installed already. The iPhone's own opening picture is there too, but the phone probably only takes it when the app is added to the Home Screen anew. **Never delete the app for this: that deletes the progress.** Not tried on a real iPhone.
+- **One look:** two kinds of boxes instead of four, one kind of heading, one red button on a screen. Gold on a box means that something waits there.
+- **Easier to read:** nothing below 12 pixels but the word on the level shield and the letter on a coin. Normal letters instead of capitals. The faintest grey is lighter.
+- **Sound and music** are switches, like everywhere else.
+- **The name** is "Hero's Codex" everywhere, and a shared link shows the camp.
+
 ## Live since 2026-12-27: a quest for the year, and the hand on the sword
 - **A quest for the year.** One quest, or a whole skill, with a big goal. A tree in the camp grows with it in six steps and changes with the seasons. Offered right after sealing the letter and on the Camp screen, until the end of November. Everything since January 1 counts by itself.
 - Owner's choices: one quest a year; the goal brings a title (Oakheart) but no XP or embers; on January 1 the tree goes into the year recap at the size it reached. The goal can be changed all year and what has grown stays.
@@ -318,6 +326,15 @@ One-of-a-kind items for doing something truly impressive, once. They sit above a
 - **Settled with the other 32:** a boss you never fought doesn't break a run of wins. Creative, reading, family and kitchen quests are told by the name of the quest or its skill (`FEAT_KINDS`). Beating your best week counts after four weeks. Things without a saved day (trips, old oaths) get the day they were noticed.
 
 **The running list is in `FEATS.md`.** Add to it whenever the owner names something.
+
+## Redesign ideas (2026-12-27), waiting for the owner
+Asked for by the owner, down to the buttons at the bottom and whether to use menus or tap things in the scene. Shown as drawings, nothing is built or decided.
+- **What was found:** the app has two ways of getting around at once, tabs by subject and places in the camp. The forge and the tent can each be reached in four ways. Thirteen things can be tapped in a camp picture 360 points wide. The camp takes half of the Quests page, and the Skills tab has nothing to do in it.
+- **A (recommended):** tabs Quests, Camp, Boss, Hero. Quests gets a low strip of the camp and one-line rows. The camp fills its own page, about twice as large, and is swiped sideways; a tap opens a small card with one or two buttons while the place stays in sight. Skills move into Hero. Rule: you do things in lists and play in the scene, and everything has one home.
+- **B:** one screen without tabs, the list is pulled up or down over the camp. **C:** the list as a page of a book, with A or B.
+- **Rules of the game:** habits that graduate (kept for months, a quest leaves the list), one card out of three each morning in place of the oath, supplies folded into embers.
+- **Small and medium:** done quests go into a fold, amounts on one line, one page for a day (medal, journal, conditions), pixel frames instead of smooth gold ones, colors of the place the camp is at.
+- The camp painter can already paint any width with extra sky (made for sitting by the fire), so A is mostly moving things.
 
 ## Decided against
 - Losing health for missed days.

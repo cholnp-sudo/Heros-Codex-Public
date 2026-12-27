@@ -31,6 +31,7 @@ const how = (...lines) => { const L = lines.filter(x=>x && !x.guide), G = lines.
 // A label with what is chosen on the right of it.
 const lrow = (label, id, value='') => `<div class="lrow"><span class="label">${label}</span><span class="num" ${id ? `id="${id}"` : ''}>${value}</span></div>`;
 // A switch with one line saying what it does.
+const switchBtn = (act, on, name, off) => `<button type="button" class="sw" role="switch" data-act="${act}" aria-checked="${on}" aria-label="${name}" ${off ? 'disabled' : ''}><i></i></button>`;   // the same switch where a tap is handled in 80
 const switchRow = (id, on, name, hint, hintId) => `<label class="checkrow" id="${id}-wrap"><span><b>${name}</b><span class="hint" ${hintId ? `id="${hintId}"` : ''}>${hint}</span></span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
 // Only one of these folds is open at a time.
 function oneOpen(root, sel){ const L = [...root.querySelectorAll(sel)]; L.forEach(d=>d.addEventListener('toggle', ()=>{ if(d.open) L.forEach(x=>{ if(x!==d) x.open = false; }); })); }

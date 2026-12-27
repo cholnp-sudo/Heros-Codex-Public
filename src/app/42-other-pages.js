@@ -119,7 +119,7 @@ function tomeHTML(){
       <div class="tbody"><div class="stats">${stat(fmt(L.total), 'Total XP')}${stat(fmt(L.count), 'Times completed')}${stat(fmt(days.size), 'Days trained')}${Object.keys(su).map(u=>stat(amtText(u, su[u]), esc(unitTitle(u)))).join('')}${stat(L.streak, 'Current streak')}${stat(L.best, 'Best streak')}${stat(esc(shortDate(first)), 'First logged')}${stat(esc(shortDate(last)), 'Last logged')}</div>
       ${qrows ? `<div class="list">${qrows}</div>` : '<p class="hint" style="margin:0">No quests for this skill yet.</p>'}</div></details>`;
   };
-  return `<details class="mycard tome" id="tome" ${tomeOpen?'open':''}><summary><span class="sectitle">Tome of Records</span><span class="seccount">${fmt(activeDays)} day${activeDays===1?'':'s'} recorded</span>${svg('chevron','chev')}</summary>
+  return `<details class="mycard tome" id="tome" ${tomeOpen?'open':''}><summary>${svg('book')}<span class="sectitle">Tome of records</span><span class="seccount">${fmt(activeDays)} day${activeDays===1?'':'s'} recorded</span>${svg('chevron','chev')}</summary>
   <div class="mybody">
     <div class="label sub">Overall</div>
     <div class="stats">${stat(fmt(R.c.quests), 'Quests completed')}${stat(fmt(activeDays), 'Days active')}${stat(fmt(R.c.sideDone), 'Side quests done')}${stat(fmt(R.c.perfect), 'Perfect days')}${stat(fmt(R.c.medals.gold)+' · '+fmt(R.c.medals.silver)+' · '+fmt(R.c.medals.bronze), 'Gold · silver · bronze days')}${stat(fmt(R.c.bestDayRun), 'Most days in a row')}${stat(best[1] ? fmt(best[1])+' XP' : '0 XP', best[0] ? 'Best day · '+esc(shortDate(best[0])) : 'Best day')}${stat(activeDays ? fmt(Math.round(R.char.total/activeDays))+' XP' : '0 XP', 'Average active day')}</div>
@@ -145,8 +145,8 @@ function viewHero(){
 }
 function viewSettings(){
   return `${guideRowHTML()}${healthBanner()}<div class="rule">Sound</div>
-  <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div><button class="btn ${soundOn()?'gold':''}" data-act="sound" aria-pressed="${soundOn()}">${soundOn()?'On':'Off'}</button></div>
-    <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano that follow you around the app, with drums in a boss fight' : 'Turn on sound effects first'}</span></div><button class="btn ${hearthOn()?'gold':''}" data-act="hearth" aria-pressed="${hearthOn()}" ${soundOn()?'':'disabled'}>${hearthOn()?'On':'Off'}</button></div></div>
+  <div class="mlist"><div class="mrow"><div class="sigil">${svg('note')}</div><div class="mm"><b>Sound effects</b><span>Chimes for quests, medals, levels and new companions</span></div>${switchBtn('sound', soundOn(), 'Sound effects')}</div>
+    <div class="mrow"><div class="sigil">${svg('flame')}</div><div class="mm"><b>Campfire music</b><span>${soundOn() ? 'A crackling fire and a quiet piano that follow you around the app, with drums in a boss fight' : 'Turn on sound effects first'}</span></div>${switchBtn('hearth', hearthOn(), 'Campfire music', !soundOn())}</div></div>
   <div class="rule">Backup</div>
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <p id="backupline" style="margin:0;font-weight:700">${backupLine()}</p>

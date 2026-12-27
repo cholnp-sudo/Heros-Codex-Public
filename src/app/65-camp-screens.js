@@ -32,7 +32,7 @@ let campTab = 'build';   // the half you looked at last
 function campSheet(go){
   const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length, news = campSigns().length || trailNews(); if(go) campTab = 'build';
   openSheet(`<h2>Your camp</h2>
-    <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn gold" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
+    <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn primary" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
     ${stepsHTML('camp')}
     <div class="field"><div class="lrow"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit yet'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}</div>
     <button class="btn block" id="f-sitby">${svg('campfire')}Sit by the fire</button>
@@ -40,7 +40,7 @@ function campSheet(go){
     <div data-half="build" class="subform"><div class="camplist">${treeRow()}${CAMP.map(b=>{ const l = campLv(b.id), c = b.cost[l], ok = c && c<=n;
       return `<div class="camprow ${l?'own':''}" data-row="${b.id}"><div class="sigil">${svg(b.icon)}</div><div class="cm"><b>${b.name}</b><span class="lvpips" role="img" aria-label="Level ${l} of ${b.cost.length}">${b.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
         <p>${b.eff(c ? l+1 : l)}</p>${c && !ok ? bar('cb-'+b.id, n/c*100, 'goldfill') : ''}</div>
-        ${c ? `<button class="btn ${ok?'primary':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}${shineRow()}${townRow()}</div>
+        ${c ? `<button class="btn ${ok?'gold':''}" data-act="build" data-id="${b.id}" ${ok?'':'disabled'} aria-label="${l?'Upgrade':'Build'} ${b.name} for ${c} embers">${l?'Upgrade':'Build'}<small><i class="ember"></i>${fmt(c)}</small></button>` : `<span class="maxed">Complete</span>`}</div>`; }).join('')}${shineRow()}${townRow()}</div>
       <p class="hint" style="margin:0;text-align:center">${done===CAMP_TOTAL ? 'Every upgrade is built. What a camp.' : `${done} of ${CAMP_TOTAL} upgrades built.`}</p>
       ${done ? `<details class="unfold"><summary><b>Active bonuses</b>${svg('right')}</summary><ul class="unfolded doesnow">${CAMP.filter(b=>campLv(b.id)).map(b=>`<li>${svg(b.icon)}<span>${b.eff(campLv(b.id))}</span></li>`).join('')}</ul></details>` : ''}</div>
     <div data-half="places">${placesHTML()}${tripsOpen() ? '' : '<p class="hint" style="margin:14px 0 0;text-align:center">Expeditions open when you have a second companion.</p>'}</div>

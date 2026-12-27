@@ -25,7 +25,7 @@
 .skillpick+.subform:not([hidden]){margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .skillpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .skillpick button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 8px;border:1px solid var(--line);font-size:13px;line-height:1.2;overflow-wrap:anywhere}
-.skillpick small{font-size:12px;color:var(--muted)}
+.skillpick small{font-size:13px;color:var(--muted)}
 .skillpick [aria-pressed="true"]{border-color:rgb(var(--abr));background:rgba(var(--abr),.16)}
 .sigil.plus{font-size:20px;font-weight:700;line-height:1;color:var(--gold)}.sigil.plus::before{z-index:-1}.sigil.plus{isolation:isolate}
 .abpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -40,6 +40,9 @@
 .checkrow input::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;background:var(--muted);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .15s}
 .checkrow input:checked{border-color:var(--red-hi);background:var(--red-deep)}
 .checkrow input:checked::after{background:var(--fg);transform:translateX(22px)}
+/* The same switch as a button, for the rows in Settings */
+.sw{flex:none;display:grid;place-items:center;width:60px;height:44px;margin-right:-6px}.sw i{position:relative;display:block;width:48px;height:26px;border:2px solid var(--line-hi);background:var(--inset);transition:background .15s,border-color .15s}.sw i::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;background:var(--muted);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .15s}
+.sw[aria-checked=true] i{border-color:var(--red-hi);background:var(--red-deep)}.sw[aria-checked=true] i::after{background:var(--fg);transform:translateX(22px)}.sw:disabled{opacity:.45}
 
 /* Bubbles, side by side as they stand on the quest. */
 .bubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -55,7 +58,7 @@
 .how>summary i{width:22px;height:22px;display:grid;place-items:center;border:1px solid rgba(217,173,85,.6);font-style:normal;font-size:14px}
 .how[open]>summary i{background:var(--gold);color:var(--bg)}
 .how p{margin:0;padding:0 0 10px 12px;border-left:2px solid rgba(217,173,85,.35);font-size:14px;line-height:1.4;color:var(--muted)}.how p:last-child{padding-bottom:0}
-@media (prefers-reduced-motion:reduce){.checkrow input,.checkrow input::after,.unfold>summary>svg{transition:none}}
+@media (prefers-reduced-motion:reduce){.sw i,.sw i::after,.checkrow input,.checkrow input::after,.unfold>summary>svg{transition:none}}
 
 /* Camp, forge, book of bosses, companion */
 .btnrow.tight .btn{flex:1 1 0;padding:0 8px}
@@ -91,7 +94,7 @@
 @media (min-width:1024px){.welcomeland{width:calc(100% + 52px);margin:0 -26px}}
 .bub input::-webkit-inner-spin-button,.bub input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bub input{appearance:textfield;-moz-appearance:textfield}
 /* Apple Health: the banner, the setup and the sync pop-up */
-.healthbanner{padding:16px;display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;margin-bottom:12px}.healthbanner h2{margin:0;font-size:20px}.healthbanner p{margin:3px 0 0;color:var(--muted)}.healthbanner .btnrow{grid-column:1/-1}
+.healthbanner{padding:16px;border-color:var(--line-hi);display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;margin-bottom:12px}.healthbanner h2{margin:0;font-size:20px}.healthbanner p{margin:3px 0 0;color:var(--muted)}.healthbanner .btnrow{grid-column:1/-1}
 .hbart{width:60px;height:60px;display:grid;place-items:center;color:var(--red-hi);background:var(--inset);border:1px solid var(--gold)}.hbart .pxi{width:42.667px;height:42.667px}
 .setup+.savebar .guidepips{flex:1 0 100%;justify-content:center}
 .setuphead{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.setuphead h2{margin:0}.setuphead .num{flex:none;width:38px;height:38px;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--gold);border:1px solid var(--gold);background:var(--inset)}

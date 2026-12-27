@@ -10,6 +10,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 - Design for iPhones of the last three to four years (375 to 440 points wide). Older and narrower phones should still work, but don't shape the design around them (owner's choice).
 - Wording (owner's choice): plain and short, for an adult. No captions that say to tap something, no headings written as questions, no line that repeats its heading or button. Say that missed days are fine only on the way back after days away and at the egg; elsewhere give the bare rule. A little story ends on its joke or its object, never on what it means for you.
 - No em dashes in app text. Keep the pixel-art style and the spirit of the original.
+- **One look:** two kinds of boxes (`.frame.gold` once at the top of a screen, one plain box for everything else, golden when something waits there), one kind of heading (`.rule`, `.qhead h2`), at most one red button on a screen, normal letters instead of capitals, nothing smaller than 12 pixels (tests check).
 - The Friends tab writes to a database run by the original author. Never press "Create my friend card" in a test. Keep the friend card format (`v:1`) and the levelling curve as they are, so cards still compare.
 - Progress already earned never goes down because of an update.
 
@@ -24,6 +25,7 @@ A pixel-art habit tracker: one web page, no server, no framework, saved on the p
 | 04-fonts.css | The lettering, from `fonts/`. Never load anything from another site: the page policy in `build.sh` blocks it |
 | 05-styles.css, 09-page.html | Styles and the empty page |
 | 06-layout.css | Tags in the camp, paired cards, skill rows, press feedback. Loaded after 05, so it wins |
+| 08-launch.css | The picture shown while the app opens, made by `tools/launch.js` from the app’s own art: change it there, not here. The same tool makes `icons/launch-*.png` (iPhone sizes, listed in `build.sh`) and `icons/preview.png` (shown with a shared link). `launched()` in 80 takes it away |
 | 07-sheets.css | Styles for the pop-ups: X, save bar, folds, switches, welcome, First steps |
 | 08-days.css | Styles for status and journal, time away, the order of the day, a quest’s year, the backup card |
 | 08-creator.css, 08-touch.css, 08-towns.css | Styles for the character creator; for pulling pop-ups and swiping days; for the screen of a town |

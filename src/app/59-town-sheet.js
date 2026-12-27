@@ -24,4 +24,4 @@ function townSheet(id){
 // The way there from the Camp screen.
 function townRow(){
   if(!townsOpen()) return ''; const id = state.trail.at, l = townLv(id), c = townBill(id), step = c && townStep(id, l);
-  return `<div class="camprow own"><div class="sigil">${svg('home')}</div><div class="cm"><b>${TOWNS[id].name}</b>${townPips(id)}<p>${c ? `A town in ${inText(id)}. Next: ${step[0].toLowerCase()+step.slice(1)}.` : 'The town is finished.'}</p></div><button class="btn ${c && embers()>=c ? 'primary' : ''}" data-act="town" data-id="${id}">View${c ? `<small><i class="ember"></i>${fmt(c)}</small>` : ''}</button></div>`; }
+  return `<div class="camprow own"><div class="sigil">${svg('home')}</div><div class="cm"><b>${TOWNS[id].name}</b>${townPips(id)}<p>${c ? `A town in ${inText(id)}. Next: ${step[0].toLowerCase()+step.slice(1)}.` : 'The town is finished.'}</p></div><button class="btn ${c && embers()>=c ? 'gold' : ''}" data-act="town" data-id="${id}">View${c ? `<small><i class="ember"></i>${fmt(c)}</small>` : ''}</button></div>`; }

@@ -111,6 +111,8 @@ function newDay(){
 const allNews = () => { balanceNews(); backFromSync(); roadNews(); shieldNews(); skyNews(); if(!claimBoss() && !claimTrail()) bossNews(); claimFeats(); claimFests(); claimYear(); };
 // The camp may arrive, or pass a place, while the app is open. True when it moved in.
 const campMoves = () => !typing() && !celebOpen && claimTrail();
+// The picture that was there while the page was being read (08-launch.css) fades once the app is on the screen.
+function launched(){ const e = $('#boot'); if(!e) return; requestAnimationFrame(()=>e.classList.add('gone')); setTimeout(()=>e.remove(), 600); }
 const typing = () => !!$('#sheet') || sitting() || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
 function startApp(){
   opened = true;
@@ -126,6 +128,7 @@ function startApp(){
   setTimeout(()=>{ hideCards(); schedulePublish(); refreshFriends(true); pullThumbs(); }, 2500);
 }
 if(openSave()){ startApp(); note('opened'); } else rescueScreen();
+launched();
 setTimeout(()=>checkForUpdate(false), 1500);
 if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}

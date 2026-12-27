@@ -29,6 +29,19 @@ cat <<'HEAD'
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="description" content="A pixel-art habit tracker. Your habits are quests, your camp grows, and everything stays on your phone.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hero's Codex">
+<meta property="og:description" content="A pixel-art habit tracker. Your habits are quests, your camp grows, and everything stays on your phone.">
+<meta property="og:url" content="https://cholnp-sudo.github.io/Heros-Codex-Public/">
+<meta property="og:image" content="https://cholnp-sudo.github.io/Heros-Codex-Public/icons/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+HEAD
+# What an iPhone shows from the Home Screen before the page is there: one picture for each size of screen, made by tools/launch.js
+for s in 375x812 390x844 393x852 402x874 420x912 428x926 430x932 440x956; do printf '<link rel="apple-touch-startup-image" media="screen and (device-width:%spx) and (device-height:%spx) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-%s.png">\n' "${s%x*}" "${s#*x}" "$s"; done
+cat <<'HEAD'
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
 <body>
