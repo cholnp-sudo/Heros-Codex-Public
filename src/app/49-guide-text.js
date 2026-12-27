@@ -30,7 +30,8 @@ const BOOK = [
     { id:'opens-later', name:'Things that open later', find:'unlock locked when missing', say:()=>[
       gbTable([['The first boss, the journal and shields','','On the second day'],['The morning oath','','On the third day'],['Decorating the camp','','With the first decoration'],['Your own order for quests','','With a fourth daily quest'],['Expeditions','','With a second companion'],['Relic gear','','With a forge in the camp and something a boss left behind'],['Towns','','Once every building of the camp stands'],['Shiny colors','','For a companion with the highest loyalty']])], see:['trips','gear','towns'] },
     { id:'tabs', name:'Finding your way', find:'navigation menu tabs screen page where swipe', say:()=>[
-      gbTable([['Quests','','The camp and today’s lists',svg('quests')],['Skills','','Levels of your skills and abilities',svg('skills')],['Boss','','The fight, your party, the bounty board',svg('skull')],['Hero','','Your look, records and skills to edit',svg('hero')],['Friends and Settings','','In the corners at the top',svg('gear')]]),
+      gbTable([['Quests','','Today’s lists and your day',svg('quests')],['Camp','','Everything you build and own',svg('campfire')],['Boss','','The fight, your party, the bounty board',svg('skull')],['Hero','','Your look, skills and records',svg('hero')],['Friends and Settings','','In the top corners of Boss and Hero',svg('gear')]]),
+      'Daily quests you have finished move into a fold below the others the next time you open the page.',
       'Swiping sideways over the lists changes the day. A pop-up closes when you pull it down.'], see:['camp-places'] } ] },
 
   { id:'quests', name:'Quests', about:'Kinds, size, amounts, changes', pic:()=>sealArt(48, true), topics:[
@@ -110,7 +111,7 @@ const BOOK = [
       gbTable([['Quests', 'up to '+gbEmber(EMBERS.fullDay), 'For everything you planned for the day, before bonuses. Smaller bubbles earn less'],['The fire', gbEmber(`${num1(EMBERS.base)} to ${num1(EMBERS.base+EMBERS.heat)}`), 'Every hour, before upgrades'],['A kept oath', gbEmber(VOW.embers)],['Expeditions', gbEmber(`${TRIPS[0].embers} to ${TRIPS[TRIPS.length-1].embers}`), 'About'],['A beaten boss', gbEmber(`${BOSS.embers} to ${BOSS.embers+BOSS.more*BOSS.moreWins}`), 'And its hoard'],['A chapter of a story', gbEmber(TALE.chapter), `An ending: ${TALE.ending}`]]),
       `Doing more than you planned brings more embers too, up to ${num1(EMBERS.dayCap)} full days’ worth in one day. Embers only go down when you spend them.`], see:['fire','buildings'] },
     { id:'year', name:'A quest for the year', find:'tree acorn goal yearly resolution big grow plant 2027 target', say:()=>[
-      `Pick one of your quests, or a whole skill, and a goal for the year. You can plant the acorn on the Camp screen until ${letterDay(YEAR.last)}. Everything since New Year’s Day counts by itself.`,
+      `Pick one of your quests, or a whole skill, and a goal for the year. You can plant the acorn in the list of buildings until ${letterDay(YEAR.last)}. Everything since New Year’s Day counts by itself.`,
       `The tree grows ${nw(YEAR_FULL)} times and is full grown at the goal, which also brings a title. You can change the goal all year, and what has grown stays. On New Year’s Day there is room for a new acorn.`], see:['letter','titles','recaps'] },
     { id:'fire', name:'The fire', find:'campfire heat hot burn gather collect idle', say:()=>[
       'Any finished quest lights the fire, and it burns through the next day. The more of your quests you did today or the day before, the hotter it burns and the more embers it makes. Days off don’t put it out.',
@@ -119,9 +120,10 @@ const BOOK = [
       `There are ${nw(CAMP.length)} buildings, each with several levels. A building helps from the day it stands, and what you build stays.`,
       gbTable(CAMP.map(b=>[b.name, gbEmber(`${fmt(b.cost[0])} to ${fmt(b.cost[b.cost.length-1])}`), `First level: ${b.eff(1)}<br>Level ${b.cost.length}: ${b.eff(b.cost.length)}`]))], see:['towns','gear'] },
     { id:'camp-places', name:'Places in the camp', find:'where open map star tower board tent weather snow rain night dark sign', say:()=>[
-      'Most things in the camp open something. The Camp screen, behind the ember count, lists the same places as buttons.',
-      gbTable([['Tent','','Trophies, chronicle, stories and the war table'],['Fire','','Gathers the embers it made'],['Forge','','Relic gear'],['Watchtower, night sky','','The star map'],['Notice board','','The bounty board'],['Boss','','The fight'],['Your companion','','Its loyalty, its boss skill and its name'],['Houses of a town','','The town of this place']]),
-      'A sign over a place means something is waiting there. The sky follows the clock, and the weather follows the season.'], see:['tent-room','stars'] },
+      'The Camp page shows the whole camp, with a name under every place. Buildings, your companion and your hero show a small card first. All places lists the same places as buttons.',
+      'Ground marked with pegs and a rope is where a building can go.',
+      gbTable([['Tent','','Trophies, chronicle and stories'],['Fire','','Gathers the embers it made'],['Forge','','Relic gear'],['Watchtower, night sky','','The star map'],['Notice board','','The bounty board'],['Wagon','','The map'],['Boss','','The fight'],['Your companion','','Its loyalty, its boss skill, its name, and expeditions'],['Your hero','','The Hero page and your look'],['Houses of a town','','The town of this place']]),
+      'A golden name means something is waiting there. The sky follows the clock, and the weather follows the season.'], see:['tent-room','stars'] },
     { id:'decorations', name:'Decorations', find:'decorate ornament item find collect season festival holiday new year', say:()=>[
       `Companions bring decorations home from expeditions. There are ${FINDS.length}. Some are only found while the camp is in a certain place, or in a certain season. Every ending of a story leaves one more, called a keepsake.`,
       'On New Year’s Eve the camp dresses up, and a quest finished that day leaves a keepsake too.',
@@ -131,7 +133,7 @@ const BOOK = [
       `Who is inside stays a secret until then. Later, companions sometimes bring another egg home from an expedition, up to ${nw(MAX_TRAIL_EGGS)} more.`], see:['finding','trips'] },
     { id:'sit', name:'Sitting by the fire', find:'timer focus pomodoro clock minutes meditate concentrate bench log flame campfire icon', say:()=>[
       'The camp fills the screen while you do something that takes time. You choose a quest and a number of minutes, and stars light up over the camp as they pass. It goes on while the phone is locked or the app is closed.',
-      'It starts from the Camp screen, or from the small campfire on the row of a quest. Quests in minutes have it, and so do those done sitting still, such as reading, writing or meditating. The switch for it is in the form of a quest, under More options.',
+      'It starts from the fire in the camp, or from the small campfire on the row of a quest. Quests in minutes have it, and so do those done sitting still, such as reading, writing or meditating. The switch for it is in the form of a quest, under More options.',
       'A quest measured in minutes gets the time you sat, also when you get up early. If that is less than its first bubble, it waits for your next sitting that day. Any other quest is finished at the end. You can also sit without a quest.'], see:['quest-amounts'] } ] },
 
   { id:'companions', name:'Companions', about:'Finding them, loyalty, expeditions', pic:()=>{ const c = currentCompanion(); return c ? petArt(c, 56) : sprSVG('cat', { width:56 }); }, topics:[
@@ -196,7 +198,7 @@ const BOOK = [
 
   { id:'trail', name:'The trail and the towns', about:'Travel, places, building towns', pic:()=>`<img class="gbland" alt="" src="${Camp.view(campAt(), 132).toDataURL()}">`, topics:[
     { id:'places', name:'Places', find:'map world location region land biome', say:()=>[
-      `The camp stands in one of ${nw(STOPS.length)} places. Each has its own land, its own bosses and decorations found nowhere else. The war table in the tent shows the map.`,
+      `The camp stands in one of ${nw(STOPS.length)} places. Each has its own land, its own bosses and decorations found nowhere else. The wagon in the camp and the war table in the tent show the map.`,
       'After a win a place is quiet for up to seven days. Once everyone there is beaten, it stays at peace.'], see:['roads','bounties'] },
     { id:'roads', name:'Traveling', find:'travel move go leave road gate hours map distance set out', say:()=>{ const { hours, gate } = GUIDE_ROADS; return [
       `Every place on the map can be chosen at any time. A road between two neighboring places takes ${hours} hours. A place further away takes one road after the other, at most ${nw(farRoads())} of them. You find a place when you pass through or arrive.`,
@@ -281,7 +283,7 @@ const WORDS = [
   ['Bounty board', 'bounties', ()=>'Posters of the bosses you can fight next.', 'wanted'],
   ['Bubble', 'quest-amounts', ()=>'One of up to three amounts on a quest, each with its own XP.', 'tier step'],
   ['Calendar', 'recaps', ()=>'Your days with their medals, in the chronicle.', 'month week'],
-  ['Camp', 'camp-places', ()=>'Your home on the Quests page: fire, tent, buildings and companions.', 'base home'],
+  ['Camp', 'camp-places', ()=>'Your home, on a page of its own: fire, tent, buildings and companions.', 'base home'],
   ['Chest', 'feats', ()=>'Stands in the camp after a feat of strength, with an item in it.', ''],
   ['Chronicle', 'recaps', ()=>'The shelf in the tent with a page for every month and a show for every year.', 'recap'],
   ['Companion', 'finding', ()=>'A creature you found. One travels with you, the others stay at camp.', 'pet animal'],

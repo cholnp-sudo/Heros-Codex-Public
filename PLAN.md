@@ -6,6 +6,12 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Built, not online yet: the camp on its own page (step 1 of the redesign)
+- **Tabs:** Quests, Camp, Boss, Hero. Skills live on the Hero page, together with your abilities. Friends and Settings are in the top corners of Boss and Hero. A golden dot on a tab means something waits there.
+- **Camp:** the whole camp on one screen, from the hills down to the wagon, with a name under each place. Golden: something waits. Buildings, the companion and the hero show a card first; everything else opens at once. Ground with pegs and a rope is where a building can go. Small lanterns light the paths at night. Ten decorations instead of six; the film still shows six.
+- **Quests:** a low strip of the camp, one line for each quest with its amounts in it, and finished quests in a fold. A tick doesn't move anything while you look: a quest goes into the fold the next time the page is opened.
+- The polish and the battery round should go online before this. Both end with commit 619cb7c.
+
 ## Built, not online yet: the polish
 Asked for by the owner on 2026-12-27 to make it feel like a professional app. Goes online together with the battery round, after New Year's, when the owner says so.
 - **While the app opens** a tent and a fire at night are there at once, instead of black for most of a second. It is part of the page, so it also works for an app that is installed already. The iPhone's own opening picture is there too, but the phone probably only takes it when the app is added to the Home Screen anew. **Never delete the app for this: that deletes the progress.** Not tried on a real iPhone.
@@ -327,8 +333,8 @@ One-of-a-kind items for doing something truly impressive, once. They sit above a
 
 **The running list is in `FEATS.md`.** Add to it whenever the owner names something.
 
-## Redesign ideas (2026-12-27), waiting for the owner
-Asked for by the owner, down to the buttons at the bottom and whether to use menus or tap things in the scene. Shown as drawings, nothing is built or decided.
+## Redesign (2026-12-27)
+Asked for by the owner, down to the buttons at the bottom and whether to use menus or tap things in the scene. Step 1 is built on the branch (above); the other steps are shown as pictures first.
 - **What was found:** the app has two ways of getting around at once, tabs by subject and places in the camp. The forge and the tent can each be reached in four ways. Thirteen things can be tapped in a camp picture 360 points wide. The camp takes half of the Quests page, and the Skills tab has nothing to do in it.
 - **A (recommended):** tabs Quests, Camp, Boss, Hero. Quests gets a low strip of the camp and one-line rows. The camp fills its own page; a tap opens a small card with one or two buttons while the place stays in sight. Skills move into Hero. Rule: you do things in lists and play in the scene, and everything has one home.
 - **The owner likes all of these ideas** and is fine with A, but the camp was far too zoomed in: zoom out, and use the room to space out what can be tapped. Second drawing: the camp keeps about the size it has today, and the ground runs down the whole screen instead. Everything is in sight without swiping, each place has its name under it, and a path joins them. Tried with the real painter in the Wildwood, Long Shore, Frostgate and Restless City, by day, dusk and night.

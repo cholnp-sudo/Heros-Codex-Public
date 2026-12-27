@@ -129,7 +129,7 @@ async function pullThumbs(){
     const qname = id => { const t = state.tasks.find(x=>x.id===id); return t ? t.name : 'a quest'; };
     if(fresh.length === 1) toast('Thumbs up!', `${fresh[0].n || 'A friend'} cheered you on for ${qname(fresh[0].q)}`, 'thumb');
     else if(fresh.length > 1) toast(`${fresh.length} thumbs up!`, [...new Set(fresh.map(x=>x.n || 'A friend'))].slice(0,3).join(', ') + ' cheered you on', 'thumb');
-    if(fresh.length && view!=='friends'){ S.unread = true; const el = $('.corners'); if(el) el.outerHTML = cornersHTML(); }
+    if(fresh.length && view!=='friends'){ S.unread = true; const el = $('.corners'); if(el) el.outerHTML = cornersHTML(); renderTabs(); }
     if(changed) save(); else storeQuietly();
     if(changed && view==='friends') render();
   }catch(e){}

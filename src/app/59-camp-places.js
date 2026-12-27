@@ -2,19 +2,19 @@
 // Only places that do something can be tapped. Decorations are scenery: they are arranged on their own screen. Drawing and hit testing are in 55-scene (whatAt, poke).
 const PLACES = {
   you:{ name:'Your hero', icon:'hero', go:()=>{ view = 'hero'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); } }, pet:{ name:'Companion', icon:'paw', go:()=>{ const c = currentCompanion(); if(c) petSheet(c.id); } }, egg:{ name:'The egg', icon:'heart', go:()=>eggSheet() }, fire:{ name:'Fire', icon:'flame', go:()=>gather() },
-  boss:{ name:'Boss', icon:'skull', go:()=>openBoss() }, board:{ name:'Bounty board', icon:'quests', go:()=>{ openBoss(); boardSheet(); } }, forge:{ name:'Relic forge', icon:'sword', go:()=>relicSheet() },
+  boss:{ name:'Boss', icon:'skull', go:()=>openBoss() }, board:{ name:'Bounty board', icon:'quests', go:()=>boardSheet() }, map:{ name:'Map', icon:'globe', go:()=>trailSheet() }, forge:{ name:'Relic forge', icon:'sword', go:()=>relicSheet() },
   tower:{ name:'Star map', icon:'star', go:()=>skySheet() }, sky:{ name:'Star map', icon:'star', go:()=>skySheet() }, tent:{ name:'Your tent', icon:'home', go:()=>openTent() }, garden:{ name:'Garden', icon:'leaf', go:()=>campSheet('garden') }, tree:{ name:'Your tree', icon:'leaf', go:()=>openYear() }, town:{ name:'Town', icon:'home', go:()=>townSheet(state.trail.at) }, chest:{ name:'A chest', icon:'trophy', go:()=>openChest() } };
 let visiting = 0;
 function tapCamp(e){
-  if(!e || !e.clientX) return campSheet();   // opened with a keyboard or a screen reader: the Camp screen lists every place
-  const id = Camp.whatAt(e), P = PLACES[id]; if(!P || visiting) return;
+  if(!e || !e.clientX) return campSheet('', 'places');   // opened with a keyboard or a screen reader: the list has every place
+  const id = Camp.whatAt(e), P = PLACES[id]; if(!P){ if(!visiting) showPlace(''); return; } if(visiting) return;
   Camp.poke(id); sfx('tap'); Fx.burst(e.clientX, e.clientY, id==='sky' ? ['#fff6d0','#9fb4ff'] : GOLD_SPARKS, 7, 130);
-  const go = ()=>{ visiting = 0; if(view==='today' && !$('#sheet')) P.go(); }; if(STILL.matches) go(); else visiting = setTimeout(go, 260);   // long enough to see it answer
+  const go = ()=>{ visiting = 0; if(view==='camp' && !$('#sheet')) goPlace(id); }; if(STILL.matches) go(); else visiting = setTimeout(go, 260);   // long enough to see it answer
 }
 // The same places as large buttons on the Camp screen, for anyone who would rather not tap small things.
 function placesHTML(){
-  const wait = [...campSigns(), ...(trailNews() ? ['trail'] : [])], L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['trail','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],...(townsOpen() ? [['town','town']] : []),...(R.egg.hatched ? [] : [['egg','egg']]),['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
-  return `<div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || (id==='trail' ? { name:'War table', icon:'globe' } : { name:'Decorate', icon:'brush' }); return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
+  const wait = campSigns(), L = [...(chestsWaiting().length ? [['chest','feat-open']] : []), ['tent','tent'],['map','trail'],['board','board'],['forge','relics'],['tower','sky'],['pet','pet'],...(townsOpen() ? [['town','town']] : []),...(R.egg.hatched ? [] : [['egg','egg']]),['deco','decorate']].filter(([id])=>(id!=='pet' || currentCompanion()) && (id!=='board' || R.boss.def || R.boss.quiet));
+  return `<div class="places">${L.map(([id,act])=>{ const P = PLACES[id] || { name:'Decorate', icon:'brush' }; return `<button type="button" data-act="${act}" ${id==='pet' ? `data-id="${state.profile.pet}"` : ''} class="${wait.includes(id)?'new':''}">${svg(P.icon)}<span>${P.name}</span>${wait.includes(id) ? '<small>Something new</small>' : ''}</button>`; }).join('')}</div>`; }
 
 /* ---- What you have not looked at yet ---- */
 function newLook(){ state.look = { day:'', seen:{}, stars:-1, town:false }; }
@@ -24,14 +24,14 @@ const seeTent = () => { state.look.seen = Object.fromEntries(tentThings().map(([
 function newInTent(){
   if(!state.look.day){ state.look.day = R.today; state.look.stars = R.sky.lit; seeTent(); storeQuietly(); }   // everything from before this began counts as seen
   return tentThings().filter(([id])=>!state.look.seen[id]); }
-function sawStars(){ if(state.look.stars===R.sky.lit) return; state.look.stars = R.sky.lit; storeQuietly(); if(view==='today') Camp.mount(); }
+function sawStars(){ if(state.look.stars===R.sky.lit) return; state.look.stars = R.sky.lit; storeQuietly(); if(onScene()) Camp.mount(); }
 // Room for the first town: the sign stays until you have looked, so whoever finished the camp before there were towns hears of them too.
-function sawTown(){ if(state.look.town) return; state.look.town = true; storeQuietly(); if(view==='today') Camp.mount(); }
+function sawTown(){ if(state.look.town) return; state.look.town = true; storeQuietly(); if(onScene()) Camp.mount(); }
 function campSigns(){
-  const news = newInTent(), b = bountyNow(), S = chestsWaiting().length ? ['chest'] : []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || trailNews() || recapNews() || taleReady()) S.push('tent'); if(R.sky.lit>state.look.stars) S.push('tower'); if(townsOpen() && !townSteps().length && !state.look.town) S.push('town'); return S; }
+  const news = newInTent(), b = bountyNow(), S = chestsWaiting().length ? ['chest'] : []; if(b && !b.id) S.push('board'); if(readyToForge()) S.push('forge'); if(news.length || recapNews() || taleReady()) S.push('tent'); if(trailNews()) S.push('map'); if(R.sky.lit>state.look.stars) S.push('tower'); if(townsOpen() && !townSteps().length && !state.look.town) S.push('town'); return S; }
 
 /* ---- Decorations: a few at a time, so the camp stays easy to read ---- */
-const MAX_DECO = 6;
+const MAX_DECO = 10, FILM_DECO = 6;   // the film of a month still shows the small camp, where only six have room
 const decoOwned = () => [...FINDS.filter(f=>state.trips.finds[f.id]).map(f=>({ f, day:state.trips.finds[f.id], away:state.trips.away })), ...KEEPS.filter(k=>state.tales.done[k.id]).map(k=>({ f:k, day:state.tales.done[k.id], away:state.tales.away })), ...FEST_KEEPS.filter(f=>state.fests.won[f.id]).map(f=>({ f, day:state.fests.won[f.id], away:state.fests.away }))];
 const decoShown = () => decoOwned().filter(x=>!x.away[x.f.id]);
 // A new one takes the place of the oldest. keep: the one you just set out.
@@ -61,7 +61,6 @@ function decorateSheet(){
 
 /* ---- The tent: medals, trophies, companions and achievements. The page is viewTrophies() in 42, still called trophies in the code. ---- */
 function openTent(){ closeSheet(); tentNew = []; view = 'trophies'; skillView = null; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); }
-const tentBannerHTML = () => `<button class="vow tentbanner" data-act="tent">${artSVG(BUILD('tent', campLv('tent')), 56)}<span class="vm"><b>Your tent</b><small>${taleReady() ? 'A new chapter is open' : newInTent().length || recapNews() || trailNews() ? 'Something new to see' : 'Medals, trophies, companions and achievements'}</small></span><em>Open${svg('right')}</em></button>`;
 function tentTopHTML(){
-  return `<button class="back" data-act="tab" data-id="today">${svg('left')}Back to camp</button>
+  return `<button class="back" data-act="tab" data-id="camp">${svg('left')}Back to camp</button>
   <section class="frame gold tentbox"><div class="in"><div class="tentview"><div id="tentslot" role="img" data-act="tentscene" aria-label="Inside your tent: a war table with a map, your medals and a shelf"></div><button class="decobtn" data-act="displays" aria-label="Decorate your tent"><span>${svg('brush')}</span></button></div>${tentNewsHTML()}${trailBarHTML()}${taleHTML()}</div></section>`; }
