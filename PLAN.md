@@ -230,6 +230,13 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
+**Chosen by the owner on 2026-12-27**, nothing is started. The order and the details are still open:
+- **A letter to yourself**, written at the start of the year and sealed. It opens on the last day of the year (owner's idea).
+- **Festival nights:** a few evenings a year the camp dresses up, and a quest done that day leaves a keepsake.
+- **A quest for the year:** one big goal that your quests add to, shown as something that grows in the camp.
+
+**Everything about Apple Health rests for 2027** (owner's choice): points 1 and 2 below.
+
 1. **More from Apple Health** (the owner asked to keep it in mind; nothing is started). The text the Shortcut copies has a part for each kind of data, so a new kind is one more action and a few lines in the same Shortcut, not a new setup.
    - Sleep, for Go to bed on time and Get up at your usual time: last night's Start Date, End Date and Value (Core, Deep, REM, Awake). Needs your usual times in the app.
    - Workouts: others disagree on whether Shortcuts can list them, so try it on the phone. If not, exercise minutes by day, which the watch notes, or the free Actions app (Find Workout).
