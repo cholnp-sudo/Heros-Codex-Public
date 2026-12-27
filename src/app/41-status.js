@@ -10,12 +10,12 @@ function toggleCond(id, k){
   const flip = ()=>{ const on = state.conditions[k] || []; const i = on.indexOf(id); if(i>=0) on.splice(i,1); else on.push(id); if(on.length) state.conditions[k] = on; else delete state.conditions[k]; };
   mutate(()=>id===REST ? awayEdit(flip) : flip()); }
 // Under the page of a day: how you were, with the five conditions you use most and the rest behind More. condsShown keeps them where they are while the page is open.
-let condsShown = { k:'', ids:[], all:false };
+const CONDS_SHOWN = 5; let condsShown = { k:'', ids:[], all:false };
 function fewConds(k){
   const D = state.conditionDefs.filter(c=>c.id!==REST), n = {}; if(condsShown.k!==k){ for(const d in state.conditions) if(d!==k) state.conditions[d].forEach(id=>{ n[id] = (n[id]||0)+1; });
-    condsShown = { k, all:false, ids:D.map(c=>c.id).sort((x,y)=>(n[y]||0)-(n[x]||0)).slice(0,5) }; }
+    condsShown = { k, all:false, ids:D.map(c=>c.id).sort((x,y)=>(n[y]||0)-(n[x]||0)).slice(0,CONDS_SHOWN) }; }
   for(const id of state.conditions[k]||[]) if(!condsShown.ids.includes(id)) condsShown.ids.push(id);
-  return condsShown.all || D.length<=6 ? null : D.filter(c=>condsShown.ids.includes(c.id)); }
+  return condsShown.all || D.length<=CONDS_SHOWN+1 ? null : D.filter(c=>condsShown.ids.includes(c.id)); }
 function condsHTML(k){
   const on = state.conditions[k] || [], few = fewConds(k), L = few || state.conditionDefs.filter(c=>c.id!==REST), chip = c => `<button type="button" class="cchip ${c.kind==='bad'?'bad':'good'} ${on.includes(c.id)?'on':''}" data-cond="${esc(c.id)}" aria-pressed="${on.includes(c.id)}">${svg(c.icon)}${esc(c.name)}</button>`;
   return `<div class="feel"><div class="feelhead"><span class="label">Conditions</span>${few ? '' : '<button type="button" class="linkbtn" id="f-conds">Edit</button>'}</div>

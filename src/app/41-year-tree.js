@@ -27,7 +27,7 @@ function treeYear(now = new Date()){ const y = yearNow(), was = String(y-1); ret
 function claimYear(quiet){
   const y = yearNow(), q = yearOf(y); if(!q) return; const size = treeSize(y), now = yearSize(yearCount(q,y)/q.goal), won = yearWon(); let changed = false;
   for(let s=1;s<=YEAR_FULL;s++){ const k = q.grew[s]; if(s<=now ? !k || k>R.today : k===R.today){ if(s<=now) q.grew[s] = R.today; else delete q.grew[s]; changed = true; } }
-  if(!changed) return; storeQuietly(); if(onScene()) render(); if(treeSize(y)<=size) return;
+  if(!changed) return; storeQuietly(); if(view==='today') render(); if(treeSize(y)<=size) return;
   if(now===YEAR_FULL) showCelebration({ kind:'gold', kicker:`Your quest for ${y}`, art:`<div class="keepart">${YEARTREE.svg(YEAR_FULL, seasonOf(new Date().getMonth()), 150)}</div>`, what:'The tree is full grown', more:[`${yearName(q)}: ${yearAmt(q, yearCount(q,y))}.`], titles:won ? [] : [YEAR_TITLE] });
   else if(!quiet) toast('Your tree has grown', `${yearName(q)}: ${yearAmt(q, yearCount(q,y))}`, 'leaf'); }
 

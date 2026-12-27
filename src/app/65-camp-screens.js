@@ -6,8 +6,8 @@ function loyaltyHTML(p){
     <span class="hint">${pts} point${pts===1?'':'s'} \u00b7 ${next ? `${next[0]-pts} more to ${next[1]}` : 'As close as companions get'}</span></div>`;
 }
 let campTab = 'build';   // the half you looked at last
-function campSheet(go, half){
-  const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length, news = campSigns().length; campTab = half || (go ? 'build' : campTab);
+function campSheet(go){
+  const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length, news = campSigns().length || trailNews(); if(go) campTab = 'build';
   openSheet(`<h2>Your camp</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn primary" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
     ${stepsHTML('camp')}
@@ -85,11 +85,11 @@ function petSheet(id){
     ${got ? `<button type="button" class="petbig petpet ${p.form}" id="f-petpet" aria-label="${esc(petTitle(p))}" style="align-self:center">${petArt(p, 200)}</button>` : `<div class="petbig ${p.form}" style="align-self:center">${petArt(p, 200, true)}</div>`}
     ${got ? `<p style="margin:0">${esc(p.desc)}</p><p class="hint" style="margin:0">${esc(petOrigin(p))} · found ${esc(niceDate(got))}</p>${figureButton(p)}` : `<p class="hint" style="margin:0">How to find it: ${esc(p.how)}.</p>`}
     ${got ? loyaltyHTML(p) + allyHTML(p) + shineHTML(p) : ''}
-    ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home in the camp.'}</p>` : ''}
+    ${tripFor(p.id) ? `<p class="hint" style="margin:0">${tripLeft(tripFor(p.id)) ? `Out at the ${tripById(tripFor(p.id).trip).name}, home in ${leftText(tripLeft(tripFor(p.id)))}.` : 'Back from a trip. Welcome them home from the Quests page.'}</p>` : ''}
     ${got && p.starter ? `<div class="field"><label>Color</label><div class="swatches dots">${STARTER_COLORS.map(([id,label,c])=>`<button type="button" class="swatch ${(state.profile.starterColor||'')===id?'sel':''}" data-color="${id}" aria-pressed="${(state.profile.starterColor||'')===id}" aria-label="${label}"><span style="background:${c ? hslc(c[0],c[1],c[2]) : 'linear-gradient(135deg,'+hslc(...SPR[p.sprite].pal.a)+' 50%,'+hslc(...(SPR[p.sprite].pal.c||SPR[p.sprite].pal.a))+' 50%)'}"></span></button>`).join('')}</div></div>` : ''}
     ${got ? `<div class="field" id="f-namebox" hidden><label for="f-petname">Name your ${esc(p.name)}</label><input id="f-petname" maxlength="20" value="${esc(petNick(p))}" placeholder="e.g. Whiskers" autocomplete="off"></div>
       <div class="btnrow tight"><button class="btn gold" id="f-name">${petNick(p) ? 'Rename' : 'Name'}</button>${petNick(p) ? `<button class="btn" id="f-unname" hidden>Remove name</button>` : ''}${!tripFor(p.id) ? `<button class="btn ${isComp?'':'primary'}" id="f-comp">${isComp ? 'Stop traveling' : 'Travel together'}</button>` : ''}</div>` : ''}
-    ${got ? how('Your traveling companion rests by the campfire and leads your party against the boss.', `It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together, and 1 each time you do a weekly quest, up to its goal and up to ${WEEKLY.most} a day in all. More loyalty makes its boss skill stronger.`, { guide:'loyalty' }) : ''}
+    ${got ? how('Your traveling companion rests by the campfire on your Quests page and leads your party against the boss.', `It earns 1, 2 or 3 loyalty points for each bronze, silver or gold day you finish together, and 1 each time you do a weekly quest, up to its goal and up to ${WEEKLY.most} a day in all. More loyalty makes its boss skill stronger.`, { guide:'loyalty' }) : ''}
     <button class="btn block" id="f-cancel">Close</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
     root.querySelectorAll('[data-color]').forEach(btn=>btn.onclick = ()=>{ const v = btn.dataset.color; if(v) state.profile.starterColor = v; else delete state.profile.starterColor; save(); R = compute(); render(); petSheet(p.id); });

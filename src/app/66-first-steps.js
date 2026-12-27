@@ -7,7 +7,7 @@ const opensOn = (n, today = R.today) => { const c = state.guide.calm; return !re
 const GUIDE = [
   { id:'pick',  done:()=>state.tasks.length>0,                             name:'Pick your first quests', say:'Two or three is a good start.', act:['ideas','See the quest ideas'] },
   { id:'tick',  done:()=>Object.keys(state.log).length>0,                  name:'Finish a quest',   say:'It earns XP and lights your campfire.' },
-  { id:'build', done:()=>state.camp.built.length>0,                        name:'Build something',        say:'Quests earn embers, and embers build your camp. The fire pit is a good first one.', poor:'Quests earn embers, and embers build your camp.', act:['go-camp','Open your camp','fire'] },
+  { id:'build', done:()=>state.camp.built.length>0,                        name:'Build something',        say:'Quests earn embers, and embers build your camp. The fire pit is a good first one.', poor:'Quests earn embers, and embers build your camp.', act:['camp','Open your camp'] },
   { id:'egg',   done:()=>R.egg.hatched || R.egg.warm>1,                    name:'Come back another day',  say:'Finish a quest on a second day to warm the egg again. Five warm days and it hatches. They don’t have to be in a row.', act:['egg','Look at the egg'] },
 ];
 const guideStep = () => state.guide.off ? null : GUIDE.find(s=>!s.done()) || null;
@@ -16,7 +16,7 @@ const firstHour = () => !!guideStep() && state.created===R.today && !Object.keys
 // The card itself: step s of the list L. place: where it stands, empty on the Quests page. inside: the page, when it isn't the usual one.
 function stepCard(L, s, place, inside){ const i = L.indexOf(s), act = typeof s.act==='function' ? s.act() : s.act;
   return `<section class="guide" aria-label="First steps"><div class="guidetop"><span class="label">First steps</span>${L.length>1 ? `<span class="guidepips" role="img" aria-label="Step ${i+1} of ${L.length}">${L.map((x,j)=>`<i class="${j===i ? 'now' : j<i || x.done() ? 'on' : ''}"></i>`).join('')}</span>` : ''}<button type="button" class="linkbtn" data-act="guide-off" data-id="${place}">Hide</button></div>
-    ${inside || `<h3>${s.name}</h3><p>${s.say}</p>${act ? `<button type="button" class="btn primary block" data-act="${act[0]}" data-id="${act[2]||''}">${act[1]}</button>` : ''}`}</section>`; }
+    ${inside || `<h3>${s.name}</h3><p>${s.say}</p>${act ? `<button type="button" class="btn primary block" data-act="${act[0]}">${act[1]}</button>` : ''}`}</section>`; }
 function guideHTML(){
   const s = guideStep(); if(!s) return ''; const cost = CAMP[0].cost[0], n = Math.max(0, embers());
   return stepCard(GUIDE, s, '', s.id==='build' && n<cost ? `<div class="lrow"><h3>${s.name}</h3><span class="num">${fmt(n)} of ${cost} embers</span></div><p>${s.poor}</p>${bar('guide', n/cost*100, 'goldfill')}` : ''); }

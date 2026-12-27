@@ -12,6 +12,9 @@ What is live, what may come next, and what was decided. Kept here so any session
 - **Quests:** a low strip of the camp, one line for each quest with its amounts in it, and finished quests in a fold. A tick doesn't move anything while you look: a quest goes into the fold the next time the page is opened.
 - Went online together with the polish and the battery round, when the owner said to go ahead.
 
+## Built, not online yet: back to the old layout
+The owner used the new layout for a day and likes the old one more (2026-12-27). On the branch the old one is back: the camp at the top of the Quests page, with everything in it to tap, the tabs Quests, Skills, Boss and Hero, and larger quest rows with the amounts below. Step 2 stays on top of it. Nothing saved depends on the layout, so both ways are safe. The new layout with step 2 is commit 8b1d4ef.
+
 ## Built, not online yet: pixel frames, colors of the place, one page for a day (step 2 of the redesign)
 - **Frames:** every box and button has a line two pixels wide with its corners cut out. The box at the top of a screen and the pop-ups have a gold frame with a gem in the corners.
 - **Colors:** boxes, lines and background follow the place the camp is in, nine sets. On the road the app keeps its brown. Gold still means that something waits.

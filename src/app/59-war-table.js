@@ -64,7 +64,7 @@ const WAR = (()=>{
   // Your hero as it looks today, for a walker: it goes ahead of the wagon.
   const hero = () => { const model = heroNow('rest'); return { model, look:{}, n:HERO.N, maxY:modelFrame(model, 0).maxY }; };
   const puff = (b, x, y, q, n, c) => { for(let i=0;i<n;i++){ const a = i/n*3.14, r = q*(9+rnd(i,2)*9); b.globalAlpha = Math.max(0,1-q)*.8; b.fillStyle = c||'#e8dcc4'; const z = 2+Math.floor(rnd(i,5)*3); b.fillRect(Math.round(x+Math.cos(a)*r*1.5), Math.round(y-Math.sin(a)*r*.7), z, z); } b.globalAlpha = 1; };
-  return { wagonPx, leg, paper, wagon, tentAt, bossOn, friends, hero, walker, puff };
+  return { leg, paper, wagon, tentAt, bossOn, friends, hero, walker, puff };
 })();
 
 /* ---- The map screen ---- */
@@ -116,7 +116,7 @@ function trailSheet(){
       if(go) go.onclick = ()=>{ if(busy) return; if(!(held() && R.boss.dmg)) return leave(id); sfx('tap'); info.innerHTML = leaveHTML(id); info.querySelector('#f-leave').onclick = ()=>leave(id); info.querySelector('#f-stay').onclick = ()=>{ sfx('tap'); pick(id); }; info.scrollIntoView({ behavior:still ? 'auto' : 'smooth', block:'nearest' }); }; };
     const leave = id => {
       if(busy) return; busy = true; root.dataset.busy = 1; const from = T.at, way = wayDots(routeTo(from, id)); info.innerHTML = `<canvas class="stopview" id="stopview" aria-hidden="true"></canvas><div class="cm"><small class="ptag">Breaking camp</small><h2>To ${inText(id)}</h2></div>`; root.scrollTop = 0; sfx('level');
-      const go = ()=>{ if(!setOut(id)) return; view = 'camp'; atPlace = ''; skillView = null; viewDate = R.today; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); toast('On the road', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); }, done = ()=>{ if(root.isConnected) shut(go); };
+      const go = ()=>{ if(!setOut(id)) return; view = 'today'; skillView = null; viewDate = R.today; try{ sessionStorage.setItem('hcp-view', view); }catch(e){} render(); window.scrollTo(0,0); toast('On the road', `You reach ${inText(id)} ${whenArrive(onRoad())}.`, 'mountain'); }, done = ()=>{ if(root.isConnected) shut(go); };
       if(still) return done(); breakCamp(info.querySelector('#stopview'), from, s=>{ gone = { legs:way, n:Math.min(.4, Math.max(0,s-2.6)*.14) }; }, done); };
     root.querySelectorAll('[data-stop]').forEach(x=>x.onclick = ()=>{ sfx('tap'); pick(x.dataset.stop); }); root.querySelector('#f-cancel').onclick = root.querySelector('#f-x').onclick = ()=>{ if(!busy) shut(); }; pick(mapPick); }); }
 // The picture of the chosen place, with whoever is awake there.

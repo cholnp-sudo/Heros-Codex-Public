@@ -2,8 +2,8 @@
    Every box and button has a line two pixels wide with its corners cut out, like everything drawn in the camp. Only the gilt frame at the top of a screen and the edge of a pop-up are pictures (51-place-look.js), with a gem in the color of the place.
    A box is cut along its edge, so nothing may stick out of one: give such a thing a box around both. */
 :root{--cut:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px),0 2px,2px 2px)}
-.frame:not(.gold),.vow,.fold,.mlist,.mycard,.banner,.abgroup,.bosslinks,.shieldbar,.roadcard,.camplist,.stats,.list,.poster,.spoils,.guide,.lookcard,.awaycard,.placecard,.abox,.pet,.ach:not(.achbig),.triprow,.unfold,.arow,.shinebox,.letterlist,.ytlist,.pastbar,.codebox,.pqrow,.toast,.vowlist button,.firstquests button,.finds>*,.haul>*,.rcshelf>*,.towns9>*,.skymap,.skyinfo,.starter,.fq,.companion,.loyal,.tskill,.tchip,.ideas details,.idea,.hoard,.segs,.mate,.foe span,.featbig,.rcrows,.campphoto,.stopview,.townpic,.ytscene,.sblock,.gbland,.gblist,.gbtable,.stepper,.bubble,.bub,.cond,.chip,.tag,.field input,.field select,.field textarea,.addfriend input,.tierrow input{border-width:2px;border-radius:0;clip-path:var(--cut)}
-.frame:not(.gold),.vow,.fold,.mycard,.placecard,.guide,.lookcard{box-shadow:inset 0 2px 0 rgba(255,255,255,.045),inset 0 -2px 0 rgba(0,0,0,.3)}
+.frame:not(.gold),.vow,.fold,.mlist,.mycard,.banner,.abgroup,.bosslinks,.shieldbar,.roadcard,.camplist,.stats,.list,.poster,.spoils,.guide,.lookcard,.awaycard,.abox,.pet,.ach:not(.achbig),.triprow,.unfold,.arow,.shinebox,.letterlist,.ytlist,.pastbar,.codebox,.pqrow,.toast,.vowlist button,.firstquests button,.finds>*,.haul>*,.rcshelf>*,.towns9>*,.skymap,.skyinfo,.starter,.fq,.companion,.loyal,.tskill,.tchip,.ideas details,.idea,.hoard,.segs,.mate,.foe span,.featbig,.rcrows,.campphoto,.stopview,.townpic,.ytscene,.sblock,.gbland,.gblist,.gbtable,.stepper,.bubble,.bub,.cond,.chip,.tag,.field input,.field select,.field textarea,.addfriend input,.tierrow input{border-width:2px;border-radius:0;clip-path:var(--cut)}
+.frame:not(.gold),.vow,.fold,.mycard,.guide,.lookcard{box-shadow:inset 0 2px 0 rgba(255,255,255,.045),inset 0 -2px 0 rgba(0,0,0,.3)}
 .btn,.iconbtn,.cchip,.plusbtn i,.orderbtn b,.how>summary i{border-width:2px;border-radius:0;clip-path:var(--cut)}
 .btn{box-shadow:inset 0 2px 0 rgba(255,255,255,.07),inset 0 -3px 0 rgba(0,0,0,.38)}
 :is(.btn,.iconbtn,.cchip,.vow,.pet,.ach,.poster,.pqrow,.vowlist button,.firstquests button):focus-visible{clip-path:none}
@@ -11,6 +11,7 @@
 :is(.field input,.field select,.field textarea,.addfriend input,.tierrow input,.starter,.idea,.finds>*,.haul>*,.bubble,.companion):focus-visible{clip-path:none}
 /* Inside another box there is no second frame */
 .bosslinks .vow,.pagefold .mlist,.vow.trailbar,.stats.three{clip-path:none;box-shadow:none}.stats.three{border-width:2px 0 0}.bosslinks .vow+.vow,.vow.trailbar{border-top-width:2px}
+.quest .in{padding-left:11px;padding-right:7px}
 .quest::before{left:0;top:0;bottom:0;width:4px;opacity:1}
 /* The gilt frame lies over its box, a little outside of it. Its border must not be fully see-through: over a moving picture Safari would take it for empty and leave the frame out */
 .frame.gold{border:4px solid transparent;border-radius:0;background:linear-gradient(180deg,var(--panel-hi),var(--panel)) padding-box;box-shadow:none}
