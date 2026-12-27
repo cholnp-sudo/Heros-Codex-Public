@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ybdbcmNu8RWcbzFbGvkC8zJQXO54/4A0JY5kRxyAx6c=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0wv6AIATT0DhUFsFIfItate4EshJK3/T7Fp3vqijh70=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -29,6 +29,8 @@
 }
 *{box-sizing:border-box}
 html{background:var(--bg)}
+/* An app opened from the Home Screen of an iPhone starts one status bar too short, and only fills the screen once the page is at least that tall. Without this a short page, such as the camp, sits too high with an empty strip below. dvh and % don't help: they are short as well */
+@media (display-mode:standalone),(display-mode:fullscreen){html{min-height:calc(100vh + 1px)}}
 body{
   margin:0; background:
     radial-gradient(140% 50% at 50% -8%, rgba(150,32,18,.38) 0%, rgba(150,32,18,0) 62%),
@@ -1327,7 +1329,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-0704';
+const APP_VERSION = '2026.12.27-1535';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -12886,6 +12888,9 @@ const makeCamp = stage => {
   function start(){ if(!running && cv.isConnected && seen){ if(STILL.matches) return draw(performance.now()); running = true; requestAnimationFrame(loop); } }
   if(window.IntersectionObserver && !stage) new IntersectionObserver(es=>{ seen = es[es.length-1].isIntersecting; start(); }).observe(cv);
   if(!stage) window.addEventListener('resize', ()=>mount());
+  // The Camp page fills whatever room there is, and an iPhone gives it more a moment after opening, not always with a resize.
+  let roomH = 0, room = null; const roomer = window.ResizeObserver && !stage ? new ResizeObserver(()=>{ if(wide && !sit && room && room.isConnected && room.clientHeight!==roomH) mount(); }) : null;
+  const watchRoom = slot => { roomH = slot.clientHeight; if(roomer && room!==slot){ roomer.disconnect(); room = slot; roomer.observe(slot); } };
   // Drawing the camp is most of the work of opening the app, so then the page shows first and the camp follows a moment later. Whatever needs the camp before that draws it at once.
   let opening = true, due = false; setTimeout(()=>{ opening = false; }, 0);
   const drawNow = () => { if(due){ due = false; paint(); } }, withCamp = f => (...a) => { drawNow(); return f(...a); };
@@ -12897,7 +12902,7 @@ const makeCamp = stage => {
     const w = Math.max(120, Math.ceil(slot.clientWidth/z)), size = w+'|'+(H+up)+'|'+up+'|'+z; if(cv.dataset.size!==size){ cv.dataset.size = size; W = w; cv.width = W; cv.height = H+up; cv.style.width = W*z+'px'; cv.style.height = (H+up)*z+'px'; bgKey = ''; drift = []; litKey = ''; }
     const d = R.days[viewDate]; ratio = Math.max(sit ? .4 : 0, d ? Math.min(1,d.ratio) : 0);
     roads = wide ? campRoads(W, AT) : null; paintBackdrop(); loadBoss(); placeTag(); signs = (sit || low ? [] : campSigns()).map(id=>{ if(id==='chest') return { id, x:-99, y:0 }; if(id==='town') return land && { id, x:Math.round(W*.46), y:HOR-15 }; const q = things.find(x=>x.id===id); return q && { id, x:q.x+(id==='garden' ? 12 : id==='tent' ? -6 : id==='map' ? -2 : 0), y:Math.max(22, q.top-12) }; }).filter(Boolean);
-    if(wide) campNames(W, zoom, up, AT); seen = true; seenR = null; draw(performance.now()); morning(); start();
+    if(wide){ campNames(W, zoom, up, AT); watchRoom(slot); } seen = true; seenR = null; draw(performance.now()); morning(); start();
   }
   // light(): real light on or off, for the tests that compare the two. photo(): a still of the camp for the Decorate screen.
   function photo(c){ if(!W) return; seenR = null; draw(performance.now()); c.width = W; c.height = H+up; c.getContext('2d').drawImage(cv,0,0); }
