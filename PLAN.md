@@ -253,7 +253,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
    - **The description that worked for the owner** (see Steps from Apple Health, above), with a button to copy it, on phones that can build a Shortcut from one. Nobody else has tried it yet, so the four pages stay.
    - **A link to the finished Shortcut.** The owner makes it once and shares its iCloud link, and the setup becomes one tap on Add Shortcut, plus Source for people with a watch. It can't be made without an iPhone or a Mac. The name of a watch must not be in it.
 
-**First steps for other places** (the owner likes the card of the first day; approved on 2026-12-27, being built): the same card, at most one in a place, gone once done or hidden. Boss tab: land the first hit, swear an oath, beat it. Camp, once there is a second companion: send one out. War table, once the first boss is beaten or gone: set out for a new place. Not in the tent, on Skills or on Hero: they explain themselves.
+**First steps for other places** (approved from pictures on 2026-12-27; built, not online yet): the same card, at most one in a place, gone once done or hidden. Boss tab: land the first hit, swear an oath, beat it. Camp, once there is a second companion: send one out. War table, once the first boss is beaten or gone: set out for a new place. Not in the tent, on Skills or on Hero: they explain themselves.
 
 **For every new idea:** no new currency, no new tab, no extra chore for every day. No more achievements, feats or bosses for now, there are plenty.
 

@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-78wWI35vlmFc/DYsDuiPT/Tf0FC9xAE8y09OIfOK0z8=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ej6Mhaq7G1rgrPh0JSs2F6tpaBa7GcoVvqutmNnYpAo=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -870,7 +870,7 @@ svg.pxi.chev{width:16px;height:16px}svg.pxi.pack{width:26.667px;height:26.667px}
 .mapinfo{display:flex;flex-direction:column;gap:10px}.mapinfo .cm{display:flex;flex-direction:column;gap:4px}.mapinfo p{margin:0;font-size:15px}.mapinfo .ptag{color:var(--gold);font-size:13px;font-weight:700}
 .mapinfo .who{display:flex;gap:8px;align-items:flex-start}.mapinfo .who .pxi{flex:none;width:21.333px;height:21.333px;color:var(--red-hi)}
 .stopview{display:block;width:100%;border:1px solid var(--gold);image-rendering:pixelated}.stoppic{display:block;width:100%;image-rendering:pixelated}
-.rolling .mapinfo,.rolling>.btn{opacity:0;transition:opacity .25s}
+.rolling .mapinfo,.rolling>.guide,.rolling>.btn{opacity:0;transition:opacity .25s}
 .celebrate.k-trail{background:radial-gradient(circle at 50% 45%,rgba(40,70,78,.95),rgba(4,6,8,.98) 70%)}.k-trail .rays{display:none}.arrival{display:block;width:min(340px,86vw);border:2px solid var(--gold);image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){.paper{transition:none}}
 .foe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foe span{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:1px solid var(--line-hi);border-left:4px solid rgb(var(--abr));background:var(--inset);font-size:14px;line-height:1.25;text-align:left}.foe small{color:var(--muted);font-size:12px}.foe .weak small{color:var(--gold)}
@@ -1267,7 +1267,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-0056';
+const APP_VERSION = '2026.12.27-0108';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -9114,7 +9114,7 @@ function viewBoss(){
   return `<section class="frame gold arenabox"><div class="in"><div class="arenahead"><span class="label">${X.dead ? 'Beaten' : bossDays(X.days)}</span><h2>${esc(b.name)}</h2>
       ${X.dead ? '' : `<div class="arenahp">${bar('arena-'+X.wk, left/X.hp*100, 'hpfill')}<b class="num"><span id="arenahp">${fmt(left)}</span> / ${fmt(X.hp)}</b></div>`}</div>
     <div class="arenaslot" id="arenaslot" role="img" aria-label="${esc(X.dead ? `${b.name} is asleep, beaten` : `${b.name} against ${team.length ? team.map(fighterName).join(', ') : 'you'}`)}"></div></div></section>
-  ${X.dead ? `${hoardHTML()}<div class="bosswords"><p>${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}</div>`
+  ${stepsHTML('boss')}${X.dead ? `${hoardHTML()}<div class="bosswords"><p>${restHint() || `The next boss arrives ${whenDay(X.nextDay)}.`}</p>${X.restNext===state.trail.at ? '<button class="btn block" data-act="trail">Open the war table</button>' : ''}</div>`
     : `<div class="bosswords"><p>${b.say}</p>${foeHTML(b, X)}${spoilsHTML(b)}</div>`}
   ${crewHTML()}${damageHTML()}${bossLinksHTML(true)}
   ${how(X.dead ? '' : `<b>Weak to ${ABILITY_NAME[b.weak]}.</b> ${b.soft}`, X.dead ? '' : `<b>Resists ${ABILITY_NAME[b.firm]}.</b> ${b.hard}`, `Every XP you earn is a hit, and weekly quests hit twice as hard. Longer streaks add up to ${Math.round(BOSS.edgeMax*100)}%, and a kept oath is a critical hit.`, 'The companion you travel with leads, and two friends help.', X.dead ? '' : 'After seven days the boss leaves.', { guide:'boss-hits' })}`;
@@ -13447,7 +13447,7 @@ const leaveHTML = id => `<div class="cm"><small class="ptag">To ${inText(id)}</s
 function trailSheet(){
   const T = state.trail, still = STILL.matches; T.seen = R.today; storeQuietly(); mapPick = onRoad() ? onRoad().to : stopById(mapPick) ? mapPick : T.at;
   openSheet(`<button type="button" class="mapx" id="f-x" aria-label="Close the map">\u00d7</button><div class="scroll" id="scroll"><i class="rod"></i><div class="paper"><div class="paperin"><canvas id="trailmap" aria-hidden="true"></canvas>${STOPS.map(p=>{ const f = T.found[p.id], next = !f && onHorizon(p.id), x = p.at[0]/MAPW*100, y = (p.at[1]-14)/MAPH*100; return `<button type="button" class="node ${f ? townLv(p.id) ? 'built' : '' : 'unk'}" data-stop="${p.id}" style="left:${x}%;top:${y}%" aria-label="${f ? p.name : `${p.name}, not found yet`}"><span>${f ? p.name.replace('The ','') : next ? '?' : ''}</span></button>`; }).join('')}</div></div><i class="rod"></i></div>
-    <div class="mapinfo" id="mapinfo"></div><button class="btn block" id="f-cancel">Roll up the map</button>`, root=>{
+    ${stepsHTML('map')}<div class="mapinfo" id="mapinfo"></div><button class="btn block" id="f-cancel">Roll up the map</button>`, root=>{
     root.classList.add('mapsheet'); root.setAttribute('aria-label','The war table'); const box = root.querySelector('#scroll'), roll = root.querySelector('.paper'), inner = root.querySelector('.paperin'), cv = root.querySelector('#trailmap'), info = root.querySelector('#mapinfo'), base = document.createElement('canvas'), g = cv.getContext('2d'), born = performance.now(); let gone = null, busy = false;
     cv.width = MAPW; cv.height = MAPH; WAR.paper(base);
     const open = on => { roll.style.height = on ? inner.offsetHeight+'px' : '0px'; box.classList.toggle('open', on); };
@@ -14122,6 +14122,7 @@ function campSheet(go){
   const n = Math.max(0, embers()), pile = campSync(), C = R.camp, hrs = fireHours(), done = state.camp.built.length, news = campSigns().length || trailNews(); if(go) campTab = 'build';
   openSheet(`<h2>Your camp</h2>
     <div class="emberhead"><i class="ember"></i><b class="num">${fmt(n)}</b><span>embers</span>${pile ? `<button class="btn gold" id="f-gather">Gather ${fmt(pile)}</button>` : ''}</div>
+    ${stepsHTML('camp')}
     <div class="field"><div class="lrow"><span class="label">Fire heat</span><b class="num">${C.lit ? `${rateText()} an hour` : 'Not lit yet'}</b></div>${bar('heat', C.lit ? C.heat*100 : 0, 'goldfill')}</div>
     <button class="btn block" id="f-sitby">${svg('campfire')}Sit by the fire</button>
     <div class="segs"><button type="button" data-camptab="build">${svg('home')}Build</button><button type="button" data-camptab="places">${svg('globe')}Places${news ? '<i class="newdot"><span>Something new</span></i>' : ''}</button></div>
@@ -14220,9 +14221,9 @@ function petSheet(id){
     };
   });
 }
-/* ============ First steps: a small card on the Quests page that shows a new hero around, one step at a time ============ */
+/* ============ First steps: a small card that shows a new hero around, one step at a time ============ */
 // Nothing is counted here: each step looks at what is already in the save. state.guide.off is the day it was finished or put away.
-function newGuide(){ state.guide = { off:'', calm:'' }; }
+function newGuide(){ state.guide = { off:'', calm:'', hide:{} }; }
 // Whoever came in through the welcome meets a few things later, so the first days stay simple (state.guide.calm: the day of the welcome). Everyone else has everything.
 // opensOn(2): is it at least the second day? opensOn(0): is there nothing to wait for at all? Used by bossState() too, so it may not use R.
 const opensOn = (n, today = R.today) => { const c = state.guide.calm; return !realDay(c) || today < c || n>0 && today >= addDays(c, n-1); };
@@ -14235,11 +14236,30 @@ const GUIDE = [
 const guideStep = () => state.guide.off ? null : GUIDE.find(s=>!s.done()) || null;
 // On the very first day, until a first quest is ticked, the oath waits: the quests should be the first thing to see.
 const firstHour = () => !!guideStep() && state.created===R.today && !Object.keys(state.log).length;
+// The card itself: step s of the list L. place: where it stands, empty on the Quests page. inside: the page, when it isn't the usual one.
+function stepCard(L, s, place, inside){ const i = L.indexOf(s), act = typeof s.act==='function' ? s.act() : s.act;
+  return `<section class="guide" aria-label="First steps"><div class="guidetop"><span class="label">First steps</span>${L.length>1 ? `<span class="guidepips" role="img" aria-label="Step ${i+1} of ${L.length}">${L.map((x,j)=>`<i class="${j===i ? 'now' : j<i || x.done() ? 'on' : ''}"></i>`).join('')}</span>` : ''}<button type="button" class="linkbtn" data-act="guide-off" data-id="${place}">Hide</button></div>
+    ${inside || `<h3>${s.name}</h3><p>${s.say}</p>${act ? `<button type="button" class="btn primary block" data-act="${act[0]}">${act[1]}</button>` : ''}`}</section>`; }
 function guideHTML(){
-  const s = guideStep(); if(!s) return ''; const i = GUIDE.indexOf(s), cost = CAMP[0].cost[0], n = Math.max(0, embers()), poor = s.id==='build' && n<cost;
-  return `<section class="guide" aria-label="First steps"><div class="guidetop"><span class="label">First steps</span><span class="guidepips" role="img" aria-label="Step ${i+1} of ${GUIDE.length}">${GUIDE.map((_,j)=>`<i class="${j<i?'on':j===i?'now':''}"></i>`).join('')}</span><button type="button" class="linkbtn" data-act="guide-off">Hide</button></div>
-    ${poor ? `<div class="lrow"><h3>${s.name}</h3><span class="num">${fmt(n)} of ${cost} embers</span></div><p>${s.poor}</p>${bar('guide', n/cost*100, 'goldfill')}` : `<h3>${s.name}</h3><p>${s.say}</p>${s.act ? `<button type="button" class="btn primary block" data-act="${s.act[0]}">${s.act[1]}</button>` : ''}`}</section>`;
-}
+  const s = guideStep(); if(!s) return ''; const cost = CAMP[0].cost[0], n = Math.max(0, embers());
+  return stepCard(GUIDE, s, '', s.id==='build' && n<cost ? `<div class="lrow"><h3>${s.name}</h3><span class="num">${fmt(n)} of ${cost} embers</span></div><p>${s.poor}</p>${bar('guide', n/cost*100, 'goldfill')}` : ''); }
+
+/* ---- The same card in other places, once each has something to show ---- */
+// on: whether the place has it yet. wait: a step that comes later, and until then no card. state.guide.hide: the places where it was hidden, with the day.
+const GUIDE_AT = {
+  boss:{ on:()=>!!R.boss.def && !R.boss.dead, steps:[
+    { id:'hit',  done:()=>R.boss.dmg>0 || R.boss.total>0 || !!R.boss.last && R.boss.last.dmg>0, name:'Land the first hit', say:'Every quest you finish hits the boss for the XP it earns.' },
+    { id:'oath', done:()=>Object.keys(state.vows.days).length>0 || state.vows.old>0, wait:()=>!opensOn(3), name:'Swear an oath', say:'Promise one quest of today. Keep it, and it lands a critical hit.', act:()=>canVow(R.today).length ? ['vow','Choose a quest'] : null },
+    { id:'win',  done:()=>R.boss.total>0, name:'Beat the boss', say:'You have seven days. A win brings embers, a trophy and material for relic gear.' } ] },
+  camp:{ on:()=>ownedPets().length>1, steps:[
+    { id:'trip', done:()=>state.trips.done>0 || state.trips.out.length>0, name:'Send a companion out', say:'It comes back with embers, and sometimes with a decoration.', act:['trips','Choose a trip'] } ] },
+  map:{ on:()=>R.boss.total>0 || Object.keys(state.boss.weeks).some(k=>k<R.today && fightEnd(k)<R.today), steps:[
+    { id:'road', done:()=>!!onRoad() || foundStops().length>1, name:'Set out for a new place', say:`A road takes ${ROAD_H} hours. Every place has bosses of its own.` } ] },
+};
+function stepAt(place){ const P = GUIDE_AT[place]; if((state.guide.hide||{})[place] || !P.on()) return null; const s = P.steps.find(x=>!x.done()); return s && !(s.wait && s.wait()) ? s : null; }
+const stepsHTML = place => { const s = stepAt(place); return s ? stepCard(GUIDE_AT[place].steps, s, place) : ''; };
+// Hide: the card goes, and an open pop-up stays as it is.
+function hideSteps(place, el){ if(GUIDE_AT[place]) state.guide.hide = { ...state.guide.hide, [place]:R.today }; else state.guide.off = R.today; save(); dataDirty = false; if($('#sheet') && el) el.closest('.guide').remove(); render(); }
 // Once every step is done it stays away, whatever happens to the save later.
 function endGuide(){ if(!state.guide.off && !guideStep()){ state.guide.off = R.today; storeQuietly(); } }
 /* ============ The welcome: four short pages the first time the app is opened ============ */
@@ -14465,7 +14485,7 @@ document.addEventListener('click', e=>{
   else if(a==='quest-page'){ if(!b.matches('.qopen') || performance.now()>=rowsFrom) questSheet(id); }
   else if(a==='remove') removeSheet(id);
   else if(a==='backup-off'){ state.backup.off = R.today; save(); dataDirty = false; render(); }
-  else if(a==='guide-off'){ state.guide.off = R.today; save(); dataDirty = false; render(); }
+  else if(a==='guide-off') hideSteps(id, b);
   else if(a==='gather') gather();
   else if(a==='camp') campSheet();
   else if(a==='sit') sitSheet(id);
@@ -14569,6 +14589,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+window.__HL = { FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partNow, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, supplies, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
 })();
 </script>
