@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ej6Mhaq7G1rgrPh0JSs2F6tpaBa7GcoVvqutmNnYpAo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6caJOEi8plndqceZWdkwMyRuozQOQgQOCAnbnQ6IXxI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1279,7 +1279,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.27-0108';
+const APP_VERSION = '2026.12.27-0237';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -10720,7 +10720,8 @@ const BOOK = [
     { id:'sound', name:'Sound and music', find:'audio volume mute quiet noise piano', say:()=>[
       'Sound effects and the campfire music are off until you turn them on in Settings. The music needs the sound effects. It sounds different in the tent, and a boss fight has drums.'], see:['sit'] },
     { id:'reset', name:'Starting over', find:'reset erase delete clear restart fresh', say:()=>[
-      'Reset all progress is at the bottom of Settings. It erases XP, medals, achievements, history, the camp and towns, trophies, gear and the companions you found. Your quests, skills, name, look, friends and journal stay. Only a backup can bring the rest back.'], see:['backup'] } ] },
+      'Reset all progress is at the bottom of Settings. It erases XP, medals, achievements, history, the camp and towns, trophies, gear and the companions you found. Your quests, skills, name, look, friends and journal stay. Only a backup can bring the rest back.',
+      'The welcome comes next. There you can change your name, look and companion, and leave out quests you no longer want. The first days are simple again.'], see:['backup'] } ] },
 
   { id:'words', name:'Words', about:'Every term from A to Z', pic:()=>bookArt(40, true), topics:[] },
 ];
@@ -14274,22 +14275,23 @@ const stepsHTML = place => { const s = stepAt(place); return s ? stepCard(GUIDE_
 function hideSteps(place, el){ if(GUIDE_AT[place]) state.guide.hide = { ...state.guide.hide, [place]:R.today }; else state.guide.off = R.today; save(); dataDirty = false; if($('#sheet') && el) el.closest('.guide').remove(); render(); }
 // Once every step is done it stays away, whatever happens to the save later.
 function endGuide(){ if(!state.guide.off && !guideStep()){ state.guide.off = R.today; storeQuietly(); } }
-/* ============ The welcome: four short pages the first time the app is opened ============ */
-// A name, a look (the creator of 41-hero-look; Next keeps the random one), a companion, the first quests. Nothing is saved before the last button, so closing the app halfway starts over.
+/* ============ The welcome: four short pages the first time the app is opened, and after a reset ============ */
+// A name, a look (the creator of 41-hero-look; Next keeps the random one), a companion, the first quests. Nothing is saved before the last button, so closing the app halfway starts over. After a reset it begins with what you had, and the last page lists your own quests: what you leave out is retired. Closed halfway then, everything stays as it was.
 const WELCOME_IDEAS = [['exercise','Go for a walk'],['health','Drink enough water'],['intellect','Read'],['pliability','Stretch'],['selfconcept','Journal or reflect'],['hygiene','Tidy up for 10 minutes'],['connection','Check in with someone'],['creativity','Creative practice']];   // all from IDEAS, one for each skill
 const welcomeQuests = () => WELCOME_IDEAS.map(([id,name])=>{ const s = state.skills.find(x=>x.id===id), x = s && IDEAS[id].daily.find(q=>q[0]===name); return x && { s, t:ideaQuest(id, 'daily', x) }; }).filter(Boolean);
 function welcomeSheet(){
-  let page = 0, pet = 'p_cat', name = '', land = ''; const L = welcomeQuests(), picked = new Set(), sprite = () => STARTERS.find(x=>x[0]===pet)[1];
+  const own = state.tasks.filter(t=>!t.deleted && !t.retired), L = own.length ? own.map(t=>({ s:skillById(t.skill), t })) : welcomeQuests(), picked = new Set(own.keys());
+  let page = 0, pet = STARTERS.some(x=>x[0]===state.profile.starter) ? state.profile.starter : 'p_cat', name = state.profile.name || '', land = ''; const sprite = () => STARTERS.find(x=>x[0]===pet)[1];
   const P = [
     { kick:'Hero’s Codex', title:'A new story begins', html:()=>`<p>Do good things in real life. Your hero and your camp grow with you.</p>
       <div class="field"><label for="f-wname">Name your hero</label><input id="f-wname" class="bigname" placeholder="Your name" maxlength="40" value="${esc(name)}" autocomplete="off"></div>`, next:'Next' },
     { look:true, html:()=>creatorHTML(`<img class="stoppic" alt="" src="${land = land || Camp.view('wood', 268, 17.4, new Date().getMonth()).toDataURL()}">`, 'Choose a look'), next:'Next' },
     { kick:'Hero’s Codex', title:'Choose a companion', html:()=>`<div class="starters">${STARTERS.map(([id,sp,n])=>`<button type="button" class="starter ${id===pet?'sel':''}" data-starter="${id}" aria-pressed="${id===pet}">${sprSVG(sp,{width:96})}<span>${n}</span></button>`).join('')}</div><p>Many more will find you on the way. One of them is still in that egg.</p>`, next:'Next' },
-    { kick:'Hero’s Codex', title:'Your first quests', html:()=>`<p>Pick two or three for every day. You can change them later.</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
+    { kick:'Hero’s Codex', title:own.length ? 'Your quests' : 'Your first quests', html:()=>`<p>${own.length ? 'What you leave out waits under Retired quests on the Hero tab.' : 'Pick two or three for every day. You can change them later.'}</p><div class="firstquests">${L.map(({s,t},i)=>`<button type="button" data-first="${i}" style="${abVar(s.ability)}" aria-pressed="${picked.has(i)}"><span class="sigil">${svg(s.icon)}</span><b>${esc(t.name)}</b></button>`).join('')}</div>`, next:'Begin' },
   ];
   const begin = ()=>{
     state.met = 1; state.hero.set = state.guide.calm = todayKey(); state.profile.name = name.trim().slice(0,40); state.profile.starter = pet; setCompanion(pet);
-    [...picked].sort((a,b)=>a-b).forEach(i=>state.tasks.push(Object.assign({ id:uid('t'), created:todayKey() }, L[i].t)));
+    if(own.length) own.forEach((t,i)=>{ if(!picked.has(i)) retireQuest(t); }); else [...picked].sort((a,b)=>a-b).forEach(i=>state.tasks.push(Object.assign({ id:uid('t'), created:todayKey() }, L[i].t)));
     save(); R = compute(); dataDirty = false; closeSheet(); render(); window.scrollTo(0,0); sfx('level'); };
   openSheet(`<canvas class="welcomeland" id="f-land" aria-hidden="true"></canvas><div class="welcomepage" id="f-page"></div>
     <div class="savebar"><button type="button" class="btn" id="f-prev" aria-label="Back">${svg('left')}</button>${luckyBtn()}<button class="btn primary" id="f-next"></button><span class="guidepips" id="f-pips" role="img"></span></div>`, root=>{
@@ -14418,15 +14420,16 @@ function resetProgress(){
   state.log = {}; state.amounts = {}; state.conditions = {}; state.petPets = {}; state.pets = {}; state.petNames = {}; state.achSeen = {}; state.rolled = {};
   state.levelFloor = null; state.created = state.since = todayKey(); state.tasks.forEach(t=>{ t.created = '2000-01-01'; delete t.hist; delete t.paused; }); state.skills.forEach(s=>{ delete s.hist; });   // since: the history starts here, whatever the journal says
   state.profile.title = ''; state.profile.showcase = []; state.travelLog = []; setCompanion(state.profile.starter || 'p_cat'); newEgg(); newShields(); newCamp(); newGear(); newTrips(); newBoss(); newVows(); newSky(); newRoad(); newTales(); newTrail(); newDisplays(); newFeats(); newLook(); newHealth(); newRecaps(); newGuide(); newAway(); newBackup(); newFair(); newShine(); newTowns(); newEdits(); newSit();
+  state.guide.calm = todayKey();   // the first days are simple again
   if(DEMO) state.profile.name = '';
 }
 function resetSheet(){
   openSheet(`<h2>${DEMO?'Start fresh?':'Reset all progress?'}</h2>
-    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear, your camp and towns, and found companions with their names. Your quests, skills, profile, friends and journal stay. This can’t be undone unless you saved a backup.'}</p>
+    <p style="margin:0">${DEMO?'This clears the sample progress. Your quests and skills stay.':'This erases all XP, levels, streaks, medals, achievements, history, boss trophies, relic gear, your camp and towns, and found companions with their names. Your quests, skills, profile, friends and journal stay. This can’t be undone unless you saved a backup. The welcome comes next.'}</p>
     <button class="btn danger block" id="f-yes">${DEMO?'Clear sample data':'Erase progress'}</button>
     <button class="btn block" id="f-cancel">Cancel</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
-    root.querySelector('#f-yes').onclick = ()=>{ resetProgress(); save(); renewCopy(); R = compute(); dataDirty = false; viewDate = R.today; closeSheet(); render(); };
+    root.querySelector('#f-yes').onclick = ()=>{ resetProgress(); save(); renewCopy(); R = compute(); dataDirty = false; viewDate = R.today; view = 'today'; try{ sessionStorage.setItem('hcp-view', view); }catch(_){} closeSheet(); render(); window.scrollTo(0,0); welcomeSheet(); };
   });
 }
 /* ============ Opening from the saved copy, and updates ============ */

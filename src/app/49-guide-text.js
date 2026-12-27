@@ -258,7 +258,8 @@ const BOOK = [
     { id:'sound', name:'Sound and music', find:'audio volume mute quiet noise piano', say:()=>[
       'Sound effects and the campfire music are off until you turn them on in Settings. The music needs the sound effects. It sounds different in the tent, and a boss fight has drums.'], see:['sit'] },
     { id:'reset', name:'Starting over', find:'reset erase delete clear restart fresh', say:()=>[
-      'Reset all progress is at the bottom of Settings. It erases XP, medals, achievements, history, the camp and towns, trophies, gear and the companions you found. Your quests, skills, name, look, friends and journal stay. Only a backup can bring the rest back.'], see:['backup'] } ] },
+      'Reset all progress is at the bottom of Settings. It erases XP, medals, achievements, history, the camp and towns, trophies, gear and the companions you found. Your quests, skills, name, look, friends and journal stay. Only a backup can bring the rest back.',
+      'The welcome comes next. There you can change your name, look and companion, and leave out quests you no longer want. The first days are simple again.'], see:['backup'] } ] },
 
   { id:'words', name:'Words', about:'Every term from A to Z', pic:()=>bookArt(40, true), topics:[] },
 ];

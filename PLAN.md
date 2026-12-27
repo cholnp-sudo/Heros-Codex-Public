@@ -6,12 +6,15 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-27: a fresh start
+"Reset all progress" goes on with the welcome. Name, look and companion are filled in and can be changed. The last page lists your own quests, all picked: whatever is left out is retired. The first days are simple again, as for anyone new. Closed halfway, everything stays as it was.
+
 ## Live since 2026-12-27: a tidier app
 The owner asked whether it is getting too much. Finding: every day is fine, but quests began too low on the page, some things stood in two places, and everything showed on day one. All four parts were approved from pictures.
 - **Quests page:** three quests can be seen without scrolling (two while the oath is open). The camp picture kept its size. The oath is one thin line until the first quest of the day settles it; after that only the tag on its quest is left. Gone: the Sync button (syncing lives in Settings), the count of stars, today's date and the line about places.
 - **Journal:** the only button beside the name. Rest day, planned time away and conditions stand under the page of the day.
 - **Hero tab:** the lists of quests, the choice of companion and the conditions are gone, because each has its place elsewhere. Retired quests stay here.
-- **Calmer first days, only for people who come in through the welcome from now on** (`state.guide.calm`): boss, journal and shields from day two, the oath from day three, the order button with a fourth daily quest, the brush with the first decoration. Everyone who has started before keeps everything.
+- **Calmer first days, only for people who come in through the welcome from now on, or start over** (`state.guide.calm`): boss, journal and shields from day two, the oath from day three, the order button with a fourth daily quest, the brush with the first decoration. Everyone who has started before keeps everything.
 - **First steps in other places:** the same card as on the first day, at most one in a place, gone once done or hidden. Boss tab: land the first hit, swear an oath (from day three), beat the boss. Camp, once there is a second companion: send one out. War table, once the first boss is beaten or gone: set out for a new place. Not in the tent, on Skills or on Hero: they explain themselves.
 
 ## Live since 2026-12-26: companions as 3D figures
@@ -238,9 +241,9 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 1. When the phone's date goes back (flying west over the date line), levels can look lower until the date catches up. Nothing is lost. (Suggested: leave it.)
 
 ## Next (the owner picks; one feature at a time)
-**Chosen by the owner on 2026-12-27**, nothing is started. The order and the details are still open:
-- **A letter to yourself**, written at the start of the year and sealed. It opens on the last day of the year (owner's idea).
-- **Festival nights:** a few evenings a year the camp dresses up, and a quest done that day leaves a keepsake.
+**Chosen by the owner on 2026-12-27**, in this order:
+- **A letter to yourself**, written at the start of the year and sealed. It opens on the last day of the year (owner's idea). Mock-up shown on 2026-12-27: a card on the Quests page in January, a page to write on, the sealed letter in the chronicle, and on December 31 the card to open it.
+- **Festival nights:** a few evenings a year the camp dresses up, and a quest done that day leaves a keepsake. The first is New Year's night, with a mock-up shown on 2026-12-27: fireworks and strings of lanterns.
 - **A quest for the year:** one big goal that your quests add to, shown as something that grows in the camp.
 
 **Everything about Apple Health rests for 2027** (owner's choice): points 1 and 2 below.
