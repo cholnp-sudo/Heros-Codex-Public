@@ -102,7 +102,7 @@ function ensurePetSince(s){ if(s && s.profile && !s.profile.petSince) s.profile.
 function setCompanion(id){ const k = todayKey(); state.profile.pet = id; state.profile.petSince = k; const L = state.travelLog = state.travelLog || [];
   if(L.length && L[L.length-1].from === k) L[L.length-1].pet = id; else L.push({ pet:id, from:k }); }
 const LOYALTY = [[10,'Pal'],[20,'Friend'],[30,'Bonded']];   // total points for each level
-const MEDAL_POINTS = { bronze:1, silver:2, gold:3 };
+const MEDAL_POINTS = { bronze:1, silver:2, gold:3 }, HELPER_POINT = 1;   // HELPER_POINT: for each of the two that help the one you travel with, on a day with any medal, from state.fair.pals on
 // A save that can't be read is never thrown away: it is set aside, and the last good copy (kept once a day) is used instead.
 const GOOD_KEY = STORE_KEY + '-lastgood', DAMAGED_KEY = STORE_KEY + '-damaged';
 let loadIssue = null;   // { restored: day of the copy that was used, or '' if there was none. missing: there was no save at all, only the copy }

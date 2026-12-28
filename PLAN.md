@@ -6,6 +6,11 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-28: helpers grow loyal too
+Chosen by the owner, who asked how long loyalty takes. The one you travel with still needs 10 gold, 15 silver or 30 bronze days to the highest level.
+- The two others in the party earn 1 point each on a day with any medal, with or without a boss. Before, only the one you travel with earned any.
+- Only from the day of the update on. The points each level needs stay: more would take levels away.
+
 ## Live since 2026-12-28: a new quest fills the bar on its first day
 Chosen by the owner, who had finished three new quests and saw the bar stand still.
 - Finishing a quest added today moves the bar of the day. The goal of the day stays what it was, so one left undone ("Bonus today") never counts against anyone.
