@@ -151,6 +151,7 @@ function viewSettings(){
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <p id="backupline" style="margin:0;font-weight:700">${backupLine()}</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
+  <button type="button" class="vow" data-act="history">${bookArt(28, true)}<span class="vm"><b>Your history as a text</b><small>Every day so far, to read or to get advice on</small></span><em>Save${svg('right')}</em></button>
   ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button><button class="linkbtn" data-act="drop-damaged" style="align-self:center">Delete the damaged save</button>` : ''}
   ${privacyHTML()}
   <button class="btn danger block" data-act="reset-ask">${DEMO?'Clear sample data and start fresh':'Reset all progress'}</button>

@@ -257,6 +257,9 @@ const BOOK = [
     { id:'backup', name:'Backups', find:'export import restore new phone transfer move copy file lost broken', say:()=>[
       `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and letters and change your friend card.`,
       `A small card reminds you ${BACKUP.first} days after your first quest, and then ${BACKUP.again} days after the last backup.`], see:['reset'] },
+    { id:'history', name:'Your history as a text', find:'export download data upload advice recommendations analysis csv file every day', say:()=>[
+      'Settings can save a text file with everything you did: a summary, every quest, every month and every day with what was done and what was left. It is made for reading, by you or by an assistant you ask for advice.',
+      'The journal is only in it when you switch it on. Letters and your friend code are never in it. The file can’t be restored. That is what a backup is for.'], see:['backup','journal'] },
     { id:'health', name:'Steps from Apple Health', find:'iphone watch walk sync shortcut pedometer fitness', say:()=>[
       'On an iPhone, Sync now in Settings fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and the setup there shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
     { id:'install', name:'On your Home Screen', find:'install download app icon offline internet android safari chrome notification reminder', say:()=>[

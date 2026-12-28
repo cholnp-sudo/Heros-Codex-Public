@@ -6,6 +6,9 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-28: your history as a text
+Asked for by the owner, to get recommendations from it. Settings, under Backup: a text file with a summary, every quest, every month and every day (done, left, amounts, medals, XP). How days felt can be left out, the journal is off until switched on. It can't be restored.
+
 ## Live since 2026-12-28: gold is harder again
 The owner had gold after 6 of 23 daily quests. Three changes, all approved, from the day after the update on. Earlier medals stay.
 - **Long lists ask for more:** everything up to 160 XP and half of the rest (picked over no limit at all, because nobody expects to do such a list every day). 23 medium quests: bronze at 8, silver at 12, gold at 14, instead of 4, 6 and 8.

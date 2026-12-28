@@ -42,6 +42,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Companions as 3D figures:** every companion you have found can be turned round and looked at from all sides, built from its own pixels. On an iPhone it can also stand on your real table, through the camera.
 - **The Guide** in Settings explains every mechanic and term, with a search.
 - **Sound effects** and the campfire music are off until you turn them on in Settings.
+- **Your history as a text:** Settings saves a text file with every quest, month and day so far, to read or to ask an assistant for advice. The journal is only in it if you switch it on.
 - **Safety copy:** the app keeps its own copy of your progress once a day and goes back to it if the main save is ever damaged. It doesn't replace making backups.
 - **Conditions** (Poisoned, Exhausted, Happy, or your own) are logged per day, beside your name. **Rest day** makes streaks wait for that day. The **journal** next to it holds a page for each day.
 - **Time away:** plan days off from the Conditions screen, with no limit. Streaks and the boss wait, and no shield is used.

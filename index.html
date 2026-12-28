@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6kkXYV3X+G3urEr9moph9G4EzOt5GcGx7J3XaYoU72M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+pzx/2DTxvr5YgfdvyurO571ut0gensow2gekeh1jMY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1345,7 +1345,7 @@ const RULES = {
 const partWord = () => RULES.dayMore===.5 ? 'half' : Math.round(RULES.dayMore*100)+'%';
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.28-2153';
+const APP_VERSION = '2026.12.28-2157';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -9429,6 +9429,7 @@ function viewSettings(){
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <p id="backupline" style="margin:0;font-weight:700">${backupLine()}</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
+  <button type="button" class="vow" data-act="history">${bookArt(28, true)}<span class="vm"><b>Your history as a text</b><small>Every day so far, to read or to get advice on</small></span><em>Save${svg('right')}</em></button>
   ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button><button class="linkbtn" data-act="drop-damaged" style="align-self:center">Delete the damaged save</button>` : ''}
   ${privacyHTML()}
   <button class="btn danger block" data-act="reset-ask">${DEMO?'Clear sample data and start fresh':'Reset all progress'}</button>
@@ -10001,6 +10002,62 @@ function backedUp(){ state.backup.at = todayKey(); storeQuietly(); const el = $(
 const DISK_PX = ['oooooooooooo.','obbwwwwwwbbbo','obbwwwkkwbbbo','obbwwwkkwbbbo','obbwwwwwwbbbo','obbbbbbbbbbbo','obbbbbbbbbbbo','obppppppppppo'.slice(0,12)+'o','obpqqqqqqqpbo','obpppppppppbo','obpqqqqqqqpbo','obpppppppppbo','ooooooooooooo'];
 function chestIcon(width){ const C = { o:'#0c1230', b:'#4a68c8', w:'#d8e0f0', k:'#28345e', p:'#f2ead6', q:'#a89a78' }, px = []; DISK_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y,C[ch]]); })); return `<svg width="${width}" height="${width}" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`; }
 function backupNoteHTML(){ return !backupDue() || awayAt(R.today) ? '' : `<div class="awaycard backupcard">${chestIcon(36)}<span class="vm"><b>${realDay(state.backup.at) ? 'A month since your last backup' : 'Your first backup'}</b><small>All your progress is on this phone only.</small></span><button type="button" class="btn gold" data-act="export">Save</button><button type="button" class="notex" data-act="backup-off" aria-label="Hide for a month">\u00d7</button></div>`; }
+/* ============ Everything you did, as a text to read ============ */
+// historyText() writes the whole log as plain text: a summary, the quests, the months and every day. It is for reading, by a person or an assistant that gives advice, and can't be restored: that is what a backup is for.
+// Left out: letters, the friend code and its key. The journal and how days felt are only in it if asked for (parts).
+const HISTORY = { recent:30 };   // the days of "lately" in the list of quests
+const oneLine = x => String(x==null ? '' : x).replace(/\s+/g,' ').trim();
+function historyText(parts = { feel:true, journal:false }){
+  const T = state.tasks.filter(t=>!t.deleted), end = R.today, days = [], S = {}, M = {}, out = [], say = (...L) => out.push(...L), many = (n, w) => `${comma(n)} ${w}${n===1 ? '' : 's'}`;
+  let start = R.start; for(const L of [state.log, ...(parts.journal ? [state.journal] : []), ...(parts.feel ? [state.conditions] : [])]) for(const k in L||{}) if(realDay(k) && k < start && Object.keys(L[k]||{}).length) start = k;
+  for(let k=start; k<=end; k=addDays(k,1)) days.push(k);
+  const lately = addDays(end, -HISTORY.recent), stat = id => S[id] = S[id] || { done:0, due:0, met:0, late:[0,0], sum:0 };
+  const howMuch = (t, k, v) => { const c = cfgAt(t,k), extra = loggedAmt(k, t.id); return c.type==='once' || !c.type ? extra ? `${fmtQ(extra)} ${oneLine(unitOf(t)||'')}`.trim() : '' : oneLine(tierLabel({ ...c, unit:unitOf(c)||'' }, v)); };
+  const lines = days.map(k=>{
+    const e = state.log[k]||{}, d = R.days[k]||{}, off = awayOn(k), did = [], left = [], m = M[k.slice(0,7)] = M[k.slice(0,7)] || { days:0, on:0, xp:0, gold:0, silver:0, bronze:0, done:0 }; let any = 0;
+    const group = (c, t) => c.oneOf || t.id, had = new Set(T.filter(t=>e[t.id]>0 && !noMedal(cfgAt(t,k))).map(t=>group(cfgAt(t,k), t)));   // of quests that share a slot, such as exercise, one is enough
+    for(const t of T){ const v = e[t.id]||0, c = cfgAt(t,k), daily = !noMedal(c), asked = daily && !off && isActive(t,k) && dueOn(t,k) && (v>0 || !had.has(group(c,t))), s = v>0 || asked ? stat(t.id) : null;
+      if(v>0){ any++; s.done++; const a = howMuch(t, k, v); did.push(oneLine(t.name) + (a ? ` (${a})` : '') + (daily ? '' : isSide(c) ? ' [side]' : ' [weekly]')); if(unitOf(c)) s.sum += c.type==='once' || !c.type ? loggedAmt(k, t.id) : v; }
+      if(asked && (v>0 || k<end)){ s.due++; if(v>0) s.met++; if(k > lately){ s.late[1]++; if(v>0) s.late[0]++; } }
+      if(asked && !(v>0)) left.push(oneLine(t.name)); }
+    m.days++; if(any) m.on++; m.done += any; m.xp += d.xp||0; if(d.medal) m[d.medal]++;
+    const feel = parts.feel ? (state.conditions[k]||[]).filter(id=>id!==REST).map(id=>oneLine((state.conditionDefs.find(c=>c.id===id)||{}).name)).filter(Boolean) : [], away = awayAt(k), text = parts.journal ? oneLine((state.journal||{})[k]) : '';
+    const head = [`${k} ${DAY_NAMES[weekday(k)].slice(0,3)}`, k===end ? 'today, not over yet' : '', d.medal || (d.possible && k<end ? 'no medal' : ''), d.possible ? `${comma(d.earned)} of ${comma(d.possible)} XP for the medal` : '', d.xp ? `${comma(d.xp)} XP in all` : '', restDay(k) ? 'rest day' : away ? 'time away' + (parts.feel && oneLine(away.why) ? ': '+oneLine(away.why) : '') : ''].filter(Boolean).join(' | ');
+    return [head, did.length ? '  Done: '+did.join('; ') : '', left.length ? `  ${k===end ? 'Still open' : 'Not done'}: `+left.join('; ') : '', feel.length ? '  Felt: '+feel.join('; ') : '', text ? '  Journal: '+text : ''].filter(Boolean).join('\n'); });
+  const on = Object.values(M).reduce((a,m)=>a+m.on, 0), week = t => t.days && t.days.length<7 ? WEEK.filter(d=>t.days.includes(d)).map(d=>DAY_NAMES[d].slice(0,3)).join(' ') : 'every day';
+  say('My history from Hero\u2019s Codex, a habit tracker', `Made ${end}. ${start===end ? 'One day' : `${start} to ${end}, ${many(days.length, 'day')}`}.`, '',
+    'HOW TO READ IT', `Daily quests are habits. Each is worth XP. A day earns bronze, silver or gold for ${['bronze','silver','gold'].map(m=>Math.round(RULES.medals[m]*100)+'%').join(', ')} of the XP it asks for, and a long list isn\u2019t asked for in full.`, 'Weekly quests have a goal for the week. Side quests are done when there is time. Neither is listed as not done. Quests that count as exercise share one place in a day: one of them is enough.', 'On rest days and during time away nothing is asked.', '',
+    'SUMMARY', `Level ${R.char.level}, ${comma(R.char.total)} XP`, `Something done on ${many(on, 'day')} of ${comma(days.length)}`, `Medals: ${['gold','silver','bronze'].map(m=>`${comma(R.c.medals[m])} ${m}`).join(', ')}`, `Longest streak of one quest: ${many(R.c.bestStreak||0, 'day')}`, '',
+    'SKILLS', ...state.skills.map(s=>{ const x = R.skills[s.id]||{}; return `${oneLine(s.name)} (${ABILITY_NAME[s.ability]||s.ability}): level ${x.level||1}, ${comma(x.total||0)} XP`; }), '',
+    'QUESTS');
+  for(const [title, pick] of [['Daily', t=>!noMedal(t) && !t.retired],['Weekly', t=>isWeekly(t) && !t.retired],['Side quests', t=>isSide(t) && !t.retired],['Retired', t=>!!t.retired]]){ const L = T.filter(pick); if(!L.length) continue; say(title+':');
+    for(const t of L){ const s = S[t.id] || { done:0, due:0, met:0, late:[0,0], sum:0 }, u = unitOf(t), W = isWeekly(t) && (R.weekly||{})[t.id];
+      say('- '+[oneLine(t.name), oneLine(skillById(t.skill).name), t.retired ? `retired ${t.retired}` : isWeekly(t) ? `goal ${perWeek(t)} a week` : isSide(t) ? '' : week(t), t.oneOf && !noMedal(t) ? 'counts as exercise' : '', `${comma(possibleXP(t))} XP`, t.type!=='once' && (t.tiers||[]).length ? 'amounts '+t.tiers.map(x=>oneLine(tierLabel(t, x.amt))).join(' / ') : '', realDay(t.created) && t.created > '2001' ? `since ${t.created}` : '', `done ${many(s.done, 'time')}`,
+        s.due ? `${s.met} of ${s.due} days it was asked for` : '', s.late[1] && !t.retired && !noMedal(t) ? `last ${HISTORY.recent} days: ${s.late[0]} of ${s.late[1]}` : '', u && s.sum ? `${fmtQ(s.sum)} ${oneLine(u)} in all` : '', W && W.run ? `goal met ${many(W.run, 'week')} in a row` : ''].filter(Boolean).join(' | ')); } }
+  say('', 'MONTHS', ...Object.entries(M).map(([p,m])=>`${p} | something done on ${m.on} of ${many(m.days, 'day')} | ${many(m.done, 'quest')} | ${comma(m.xp)} XP | ${m.gold} gold, ${m.silver} silver, ${m.bronze} bronze`), '', 'EVERY DAY', ...lines, '');
+  return out.join('\n');
+}
+function historySheet(){
+  openSheet(`<h2>Your history as a text</h2>
+    <p class="hint" style="margin:0">A text file with every day so far: quests done and left, amounts, medals and XP. It names all your quests, also the ones your friends can\u2019t see. Read it yourself, or upload it to an assistant for advice.</p>
+    ${switchRow('f-feel', true, 'How you felt', 'Conditions, and the reason for time away.')}
+    ${switchRow('f-jour', false, 'Journal', 'Everything you wrote, day by day.')}
+    <div class="btnrow"><button class="btn primary" id="f-share">Save file</button><button class="btn gold" id="f-copy">Copy text</button></div>
+    <details class="unfold"><summary><b>See the text</b>${svg('right')}</summary><div class="unfolded"><div class="field"><textarea id="f-data" aria-label="Your history" readonly></textarea></div></div></details>
+    <p class="hint" id="f-msg" role="status" hidden></p>
+    <p class="hint" style="margin:0">The file can\u2019t be restored. For a new phone, save a backup.</p>
+    <button class="btn block" id="f-cancel">Done</button>`, root=>{
+    const q = x => root.querySelector(x), ta = q('#f-data'), fold = q('details'), text = () => historyText({ feel:q('#f-feel').checked, journal:q('#f-jour').checked }), msg = t => { const m = q('#f-msg'); m.textContent = t; m.hidden = false; };
+    const show = () => { ta.value = fold.open ? text() : ''; }; fold.addEventListener('toggle', show); q('#f-feel').onchange = q('#f-jour').onchange = ()=>{ q('#f-msg').hidden = true; show(); };
+    q('#f-cancel').onclick = closeSheet;
+    q('#f-copy').onclick = ()=>{ const data = text(); (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(()=>msg('Copied.')).catch(()=>{ fold.open = true; ta.value = data; ta.focus(); ta.select(); msg('Text selected. Use Copy from the menu.'); }); };
+    q('#f-share').onclick = async ()=>{
+      try{ const name = `heros-codex-history-${todayKey()}.txt`, file = new File([text()], name, { type:'text/plain' });
+        if(navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file] }); msg('History saved.'); return; }
+        const a = document.createElement('a'), url = URL.createObjectURL(file); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 6e4); msg('If nothing downloaded, use Copy text instead.');
+      }catch(e){ if(e && e.name==='AbortError') return; msg('This browser can\u2019t save files here. Use Copy text instead.'); } };
+  });
+}
 /* ============ A figure as a file for the iPhone's own 3D viewer ============ */
 // FIGFILE.make(V, tall, stop) turns a figure (48-figure.js) into a USDZ file: a zip without packing in which every file starts at a multiple of 64 bytes, with the shape written as text and its colours as a small picture. It is made on the phone, and the same companion always gives the same file. tall: its height in meters, TALL unless you say otherwise. It stands with its feet at 0, on a table of its own: the viewer adds the light, the shadow and the camera.
 // FIGFILE.can(): this phone opens such a file from a link. The way it is opened is in 48-figure-show.js.
@@ -11069,6 +11126,9 @@ const BOOK = [
     { id:'backup', name:'Backups', find:'export import restore new phone transfer move copy file lost broken', say:()=>[
       `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and letters and change your friend card.`,
       `A small card reminds you ${BACKUP.first} days after your first quest, and then ${BACKUP.again} days after the last backup.`], see:['reset'] },
+    { id:'history', name:'Your history as a text', find:'export download data upload advice recommendations analysis csv file every day', say:()=>[
+      'Settings can save a text file with everything you did: a summary, every quest, every month and every day with what was done and what was left. It is made for reading, by you or by an assistant you ask for advice.',
+      'The journal is only in it when you switch it on. Letters and your friend code are never in it. The file can’t be restored. That is what a backup is for.'], see:['backup','journal'] },
     { id:'health', name:'Steps from Apple Health', find:'iphone watch walk sync shortcut pedometer fitness', say:()=>[
       'On an iPhone, Sync now in Settings fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and the setup there shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
     { id:'install', name:'On your Home Screen', find:'install download app icon offline internet android safari chrome notification reminder', say:()=>[
@@ -15091,6 +15151,7 @@ document.addEventListener('click', e=>{
   else if(a==='health') setupSheet();
   else if(a==='guidebook') openGuide(id);
   else if(a==='export') exportSheet();
+  else if(a==='history') historySheet();
   else if(a==='import') importSheet();
   else if(a==='reset-ask') resetSheet();
   else if(a==='copy-damaged') copyDamaged();
@@ -15127,7 +15188,7 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { dayShare, purgeSkill, comma, newXPs, takeXP, RESIZED, IDEAS, balanced, YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, EGGS, EMBERS, eggArt, frameOf, layEgg, drawEgg, eggSheet, tripSheet, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+window.__HL = { historyText, dayShare, purgeSkill, comma, newXPs, takeXP, RESIZED, IDEAS, balanced, YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, EGGS, EMBERS, eggArt, frameOf, layEgg, drawEgg, eggSheet, tripSheet, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
 })();
 </script>
 
