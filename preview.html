@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3IRJ4xVNvad1+5NxWVvnpM+vrGMhQ151DxO0yKLwfjs=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3gaH89x/5M++1eXfDsVgq+z1Vaua1uuHZ+QOluXF9JQ=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1308,12 +1308,15 @@ const RULES = {
   streakLong:  {days: 7, bonus: 0.20},
   shields: {start: 1, max: 2, every: 5, guard: 7},   // begin with 1, hold up to 2, earn one per 5 medal days; used when a streak of 7+ days would break
   medals: {bronze: 0.50, silver: 0.75, gold: 0.90},
-  dayCap: 160,          // a day never asks for more XP than this, about eight medium quests, however long the list is
+  dayCap: 160,          // up to here a day asks for the whole list, about eight medium quests
+  dayMore: .5,          // and for this part of what goes beyond it
+  goldLeast: 60,        // a gold day asks for at least this much XP, about three medium quests. Weekly quests done that day fill what is missing
   rarePetChance: 1/1000  // per quest completed, for that skill's rare companion
 };
+const partWord = () => RULES.dayMore===.5 ? 'half' : Math.round(RULES.dayMore*100)+'%';
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.28-2050';
+const APP_VERSION = '2026.12.28-2205';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -8196,7 +8199,7 @@ function fillPast(tasks, skills){
 
 /* ---- The day of a change ---- */
 function newEdits(){ const k = todayKey(); state.edits = { from: state.tasks.some(t=>t.created===k || (t.hist||[]).some(h=>h.until===k)) ? addDays(k,1) : k, gaps: [] }; }   // from: the first day judged this way. Days before it keep the medals they had, and so do the days in gaps: an older version was in use then
-const judgedNow = k => k >= state.edits.from && !(state.edits.gaps||[]).some(g=>g && g[0] <= k && k < g[1]);
+const inGap = k => (state.edits.gaps||[]).some(g=>g && g[0] <= k && k < g[1]), judgedNow = k => k >= state.edits.from && !inGap(k);
 // An older version went on with this save. It raises the progress in the floor but leaves its day alone: the progress then holds for this morning, and the days since keep the medals that version gave them.
 function olderWasHere(today){
   const F = state.levelFloor; if(!F || !F.day || F.day >= today || F.sum===undefined || F.sum===floorSum(F)) return;
@@ -8225,17 +8228,19 @@ const asksOn = (c, k) => c && !noMedal(c) && (!c.days || c.days.includes(weekday
 function changedDay(k, e){
   const L = [], fresh = [], X = {}, fills = k >= state.fair.fresh;
   for(const t of state.tasks){ const c = cfgAt(t,k), v = e[t.id]||0, was = asksOn(thatMorning(t,k), k), now = isActive(t,k) ? asksOn(c,k) : null, share = v ? Math.min(1, baseXP(c,v)/(possibleXP(c)||1)) : 0;
-    if(was && share){ const p = possibleXP(now||was); L.push({ id:t.id, g:(now||was).oneOf||t.id, p, e:Math.round(share*p) }); }
+    if(was && share && asksMore(k)){ const n = asksOn(c,k), x = n || was, full = possibleXP(x), e = Math.round(share*full), least = !n || was.oneOf && !n.oneOf ? 0 : Math.min(possibleXP(was), full); L.push({ id:t.id, g:x.oneOf||t.id, p:Math.max(least, e), e }); }   // what is done counts as it is now, and asks for no more than this morning unless more than that is done
+    else if(was && share){ const p = possibleXP(now||was); L.push({ id:t.id, g:(now||was).oneOf||t.id, p, e:Math.round(share*p) }); }
     else if(was && now) L.push({ id:t.id, g:now.oneOf||was.oneOf||t.id, p:Math.min(possibleXP(was), possibleXP(now)), e:0 });
     else if(now) fresh.push({ id:t.id, g:now.oneOf||t.id, p:possibleXP(now), e:Math.round(share*possibleXP(now)) });
     else if(fills && share && t.retired===k && asksOn(c,k)) fresh.push({ id:t.id, g:c.oneOf||t.id, p:0, e:Math.round(share*possibleXP(c)), left:1 }); }   // made, done and retired on one day
   const G = {}, asked = L.length ? L : fresh.filter(x=>!x.left), more = L.length ? fresh : [], did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
   for(const x of did) if(G[x.g]) G[x.g][0] = Math.max(G[x.g][0], x.e); else X[x.g] = Math.max(X[x.g]||0, x.e);
-  const sum = L => L.reduce((a,b)=>a+b,0), own = sum(Object.values(G).map(g=>Math.min(g[0],g[1]))), possible = sum(Object.values(G).map(g=>g[1])), D = { earned:Math.min(possible, own+sum(Object.values(X))), possible, alone:possible ? Math.min(1, own/askOf(k, possible)) : 0, full:possible>0 && own>=possible, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
+  const sum = L => L.reduce((a,b)=>a+b,0), own = sum(Object.values(G).map(g=>Math.min(g[0],g[1]))), list = sum(Object.values(G).map(g=>g[1])), plus = sum(Object.values(X)), possible = list + (list && asksMore(k) ? plus : 0);   // what is new and done raises the goal by as much as it adds
+  const D = { earned:Math.min(possible, own+plus), possible, alone:dayShare(k, own, list), full:list>0 && own>=list, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
   return fills ? bestOfDay(k, e, D, [...asked, ...did].filter(x=>x.e).map(x=>x.id), fresh.some(x=>x.e)) : D; }
 // The best such a day came to, and what was done for it (did): once a new quest has helped, no change to a quest takes that away again, today or later. Un-ticking one of them does.
 function bestOfDay(k, e, D, ids, helped){
-  const B = state.fair.best, n = B[k], num = x => typeof x==='number' && x >= 0 && x < 1e6, part = d => d.possible ? Math.min(1, d.earned/askOf(k, d.possible)) : 0, did = Object.fromEntries(ids.map(id=>[id, e[id]]));
+  const B = state.fair.best, n = B[k], num = x => typeof x==='number' && x >= 0 && x < 1e6, part = d => dayShare(k, d.earned, d.possible), did = Object.fromEntries(ids.map(id=>[id, e[id]]));
   const holds = isObj(n) && num(n.earned) && num(n.possible) && n.earned <= n.possible && isObj(n.did) && Object.keys(n.did).length && Object.keys(n.did).every(id=>e[id] >= n.did[id]), a = part(D), b = holds ? part(n) : -1;
   if(b > a || b===a && n.earned > D.earned) return { ...D, earned:n.earned, possible:n.possible, full:D.full || n.full===true };
   if(holds && n.full===true && !D.full){ D.full = true; Object.assign(did, n.did); } if(helped || holds) B[k] = { earned:D.earned, possible:D.possible, full:D.full, did }; else delete B[k]; return D; }
@@ -8342,9 +8347,17 @@ function dayPossible(k, skip){
   for(let i=0;i<Q.cfg.length;i++){ const c = Q.cfg[i]; if(!Q.on[i] || noMedal(c) || !dueBy(c,wd) || skip && skip.has(state.tasks[i])) continue; if(c.oneOf) g[c.oneOf] = Math.max(g[c.oneOf]||0, possibleXP(c)); else p += possibleXP(c); }
   p += Object.values(g).reduce((a,b)=>a+b,0); if(!skip) Q.possible[wd] = p; return p;
 }
-// What a day asks for at most (RULES.dayCap), from the day this rule came. fair: that day, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
-function newFair(){ state.fair = { from:todayKey(), fresh:todayKey(), best:{}, pals:todayKey() }; }   // fresh: since when a new quest fills the bar on its first day. best: see bestOfDay(). pals: since when the two helpers of the party grow loyal too
-const askOf = (k, p) => k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}) }; };
+// What a day asks for: the whole list up to RULES.dayCap, and from state.fair.goals on part of what goes beyond (before that, nothing of it). fair.from: the day the limit came, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
+const dayAfterUse = today => addDays(Object.keys(state.log||{}).reduce((a,k)=>realDay(k) && k > a && k <= addDays(today,366) ? k : a, today), 1);   // a phone whose clock is behind has used later days already. A day years ahead is a slip
+function newFair(){ state.fair = { from:todayKey(), fresh:todayKey(), best:{}, pals:todayKey(), goals:Object.values(state.log||{}).some(e=>e && Object.keys(e).length) ? dayAfterUse(todayKey()) : todayKey() }; }   // fresh: since when a new quest fills the bar on its first day. best: see bestOfDay(). pals: since when the two helpers of the party grow loyal too. goals: since when long lists and new quests ask for more, and gold for RULES.goldLeast. That is the day after the update, so nobody loses the medal of that day, and at once for someone who starts today
+const asksMore = k => k >= state.fair.goals && !inGap(k), weeklyXP = k => { const e = state.log[k]||{}; let n = 0; for(const t of state.tasks) if(e[t.id]>0){ const c = cfgAt(t,k); if(isWeekly(c) && !(isEdit(k) && asksOn(thatMorning(t,k), k))) n += baseXP(c, e[t.id]); } return n; };   // one that was daily this morning counts in the list
+// The XP of the daily list that gold takes. More than the list is worth: gold can't be reached without weekly quests.
+const goldNeed = (k, ask) => ask >= RULES.goldLeast || !asksMore(k) ? RULES.medals.gold*ask : Math.max(RULES.medals.gold*ask, RULES.medals.gold*RULES.goldLeast - Math.min(RULES.goldLeast-ask, weeklyXP(k)));
+// How much of a day is done, 1 at most. A list worth less than RULES.goldLeast stays short of gold until weekly quests fill the gap.
+function dayShare(k, e, p){
+  const ask = askOf(k, p), m = RULES.medals, r = ask ? Math.min(1, e/ask) : 0; if(r <= m.silver || ask >= RULES.goldLeast || !asksMore(k)) return r;
+  const got = (Math.min(e, ask) + Math.min(RULES.goldLeast-ask, weeklyXP(k))) / (RULES.goldLeast*m.gold); return got >= 1 ? r : Math.min(r, m.silver + (m.gold-m.silver)*got); }
+const askOf = (k, p) => asksMore(k) ? Math.round(p <= RULES.dayCap ? p : RULES.dayCap + (p-RULES.dayCap)*RULES.dayMore) : k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}) }; };
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
 const skillById = id => state.skills.find(s=>s.id===id) || {id, name:'Unknown', icon:'star', titles:[]};
 
@@ -8435,7 +8448,7 @@ function achDefs(){
 function compute(){ CALC = { xp:new Map(), was:new Map(), hits:new Map(), edits:new Set(), turns:[], spans:new Map(), span:null }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
   const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(!state.towns) newTowns(); if(!state.hatch) newHatch(); if(state.hatch.from > today) state.hatch.from = today; if(state.trips.paid > today) state.trips.paid = today; if(state.fair.from > today) state.fair.from = today;
-  if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); if(!(state.fair.fresh <= today)) state.fair.fresh = today; if(!isObj(state.fair.best)) state.fair.best = {}; if(!realDay(state.fair.pals) || state.fair.pals > today && !laterDays(today)) state.fair.pals = today; noFuture(today); olderWasHere(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
+  if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); if(!(state.fair.fresh <= today)) state.fair.fresh = today; if(!isObj(state.fair.best)) state.fair.best = {}; if(!realDay(state.fair.pals) || state.fair.pals > today && !laterDays(today)) state.fair.pals = today; if(!realDay(state.fair.goals) || state.fair.goals > addDays(today,1) && !laterDays(today)) state.fair.goals = dayAfterUse(today); noFuture(today); olderWasHere(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
   const eggs = [{ id:'p_egg', ...state.egg }, ...state.trips.eggs.map((e,i)=>({ ...e, id:'p_trail_'+i }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // the supplies of days before state.trips.paid
   let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
@@ -8514,8 +8527,8 @@ function replay(){
     // skill-level streaks (any quest of that skill)
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, Q, wd) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
-    let ratio = possible ? earned/possible : 0; const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(off) days[k].away = true; if(off && medal && alone!==null && !medalFor(alone)) days[k].spare = true;   // spare: a day away with a medal only new quests brought
+    let ratio = dayShare(k, all, plan); const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(off) days[k].away = true; if(off && medal && alone!==null && !medalFor(alone)) days[k].spare = true;   // need: what gold takes on a short list. spare: a day away with a medal only new quests brought
      if(idle) days[k].asked = asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
@@ -8685,8 +8698,9 @@ function viewToday(){
   const isToday = k === R.today;
   const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
   const m = RULES.medals;
+  const short = d.need > d.possible && d.ratio >= m.silver && d.medal !== 'gold';   // a list too small for gold
   const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
-  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.full ? 'Flawless day' : 'Gold secured';
+  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : short ? `Gold from ${RULES.goldLeast} XP` : d.ratio < m.gold ? `${fmt(Math.ceil((d.need || m.gold*d.possible) - d.earned))} to Gold` : d.full ? 'Flawless day' : 'Gold secured';
   const T = state.tasks.map(t=>shownAt(t,k)), all = T.filter(t=>isActive(t,k));
   const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(t=>isWeekly(t));
   const sides = T.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
@@ -8719,7 +8733,7 @@ function viewToday(){
   ${resting.length ? `<details class="abgroup" data-g="resting" ${openGroups.has('resting')?'open':''}><summary><span class="abname">${isToday?'Not today':'Not on this day'}</span><span class="abcount">${resting.length} quest${resting.length>1?'s':''}${resting.some(t=>e0[t.id]) ? ` \u00b7 <b>${resting.filter(t=>e0[t.id]).length} done</b>` : ''}</span>${svg('chevron','chev')}</summary><p class="hint" style="margin:0;padding:0 12px 10px">Resting doesn’t break a streak. Do one anyway for bonus XP.</p><div class="quests">${resting.map(t=>questRow(t, k, d, {off:!dueOn(t,k)})).join('')}</div></details>` : ''}
   ${rows||resting.length ? '' : '<button class="btn primary block" data-act="ideas" data-id="daily">Add a daily quest</button>'}
   <div class="qhead"><h2>Weekly quests</h2>${weekly.length ? `<span class="num">${weekly.filter(t=>weekCount(t.id)>=perWeek(t)).length} of ${weekly.length} done</span>` : ''}${plusHTML('weekly')}</div>
-  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, embers and loyalty, but don\u2019t count toward day medals.</p>`}
+  ${weeklyHTML(weekly, weekCount, k, d) || `<p class="hint" style="margin:0">Things to do a few times a week. They earn XP, embers and loyalty.</p>`}
   <div class="qhead"><h2>Side quests</h2>${plusHTML('side')}</div>
   ${sidesHTML(sides, k, d) || `<p class="hint" style="margin:0">Adventures with no schedule, done once or repeated whenever you like. They earn XP but don\u2019t count toward day medals.</p>`}
   ${sidesDone.length ? `<details class="sidedone" data-g="side-done" ${openGroups.has('side-done')?'open':''}><summary><span class="label">Completed side quests \u00b7 ${sidesDone.length}</span>${svg('chevron','chev')}</summary>
@@ -9317,7 +9331,7 @@ function viewTrophies(){
       <span class="label">${esc(MON[parseKey(calStart).getMonth()]+' '+parseKey(calStart).getDate())} \u2013 ${esc(MON[parseKey(addDays(calStart,34)).getMonth()]+' '+parseKey(addDays(calStart,34)).getDate())}</span>
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
-    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. A day never asks for more than ${RULES.dayCap} XP, however long your list is. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
+    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Above ${RULES.dayCap} XP, a day asks for only ${partWord()} of the rest of your list. Gold asks for at least ${RULES.goldLeast} XP, and weekly quests done that day fill what is missing. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
   return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${letterShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
@@ -9386,6 +9400,7 @@ function viewSettings(){
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <p id="backupline" style="margin:0;font-weight:700">${backupLine()}</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
+  <button type="button" class="vow" data-act="history">${bookArt(28, true)}<span class="vm"><b>Your history as a text</b><small>Every day so far, to read or to get advice on</small></span><em>Save${svg('right')}</em></button>
   ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button><button class="linkbtn" data-act="drop-damaged" style="align-self:center">Delete the damaged save</button>` : ''}
   ${privacyHTML()}
   <button class="btn danger block" data-act="reset-ask">${DEMO?'Clear sample data and start fresh':'Reset all progress'}</button>
@@ -9707,12 +9722,14 @@ function badgesHTML(list, who){
     const key = 'fb' + (fbadgeStore.length); fbadgeStore.push({ n:String(b.n||'').slice(0,40), t:tier, i:icon, id:typeof b.id==='string' ? b.id : '', d:typeof b.d==='string' ? b.d.slice(0,120) : '', k:typeof b.k==='string' && /^\d{4}-\d{2}-\d{2}$/.test(b.k) ? b.k : '', who:String(who||'').slice(0,40) });
     return `<button type="button" class="fbadge ach got t-${tier}" data-act="fbadge-info" data-id="${key}"><div class="badge">${svg(icon)}</div><span>${esc(String(b.n||'').slice(0,40))}</span></button>`; }).join('')}</div>`;
 }
+// An emoji is two characters, and a name cut at 40 can end between them. The database refuses a card with such a half, and the card would stop updating without a word, so halves are left out.
+const wholeText = x => typeof x==='string' ? x.replace(/[\u0000\uD800-\uDFFF]/gu, '') : Array.isArray(x) ? x.map(wholeText) : isObj(x) ? Object.fromEntries(Object.entries(x).map(([k,v])=>[k, wholeText(v)])) : x;
 function buildCard(pic){
   const comp = currentCompanion(), ab = {};
   for(const [k] of ABILITIES){ const A = R.abilities[k]; ab[k] = { l:A.level, i:A.into, n:A.need }; }
-  return { v:1, app:APP_KIND, name: (state.profile.name||'Unnamed Hero').slice(0,40), title: cardTitle(), lvl:R.char.level, xi:R.char.into, xn:R.char.need,
+  return wholeText({ v:1, app:APP_KIND, name: (state.profile.name||'Unnamed Hero').slice(0,40), title: cardTitle(), lvl:R.char.level, xi:R.char.into, xn:R.char.need,
     pic: pic||'', comp: comp ? { name: cardPetName(comp).slice(0,60), s: spriteData(comp) } : null, ab, badges: showcaseBadges(),
-    pq: publicQuests().slice(0,60).map(t=>{ const d = lastDone(t.id); return { id:String(t.id).slice(0,40), n:String(t.name).slice(0,40), i:skillById(t.skill).icon, d, t: d ? thumbCount(String(t.id).slice(0,40), d) : 0 }; }) };
+    pq: publicQuests().slice(0,60).map(t=>{ const d = lastDone(t.id); return { id:String(t.id).slice(0,40), n:String(t.name).slice(0,40), i:skillById(t.skill).icon, d, t: d ? thumbCount(String(t.id).slice(0,40), d) : 0 }; }) });
 }
 // Public quests: chosen quests appear on your friend card with when you last did them. Friends can give a thumbs up.
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -9956,6 +9973,64 @@ function backedUp(){ state.backup.at = todayKey(); storeQuietly(); const el = $(
 const DISK_PX = ['oooooooooooo.','obbwwwwwwbbbo','obbwwwkkwbbbo','obbwwwkkwbbbo','obbwwwwwwbbbo','obbbbbbbbbbbo','obbbbbbbbbbbo','obppppppppppo'.slice(0,12)+'o','obpqqqqqqqpbo','obpppppppppbo','obpqqqqqqqpbo','obpppppppppbo','ooooooooooooo'];
 function chestIcon(width){ const C = { o:'#0c1230', b:'#4a68c8', w:'#d8e0f0', k:'#28345e', p:'#f2ead6', q:'#a89a78' }, px = []; DISK_PX.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(C[ch]) px.push([x,y,C[ch]]); })); return `<svg width="${width}" height="${width}" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">${pixelPaths(px)}</svg>`; }
 function backupNoteHTML(){ return !backupDue() || awayAt(R.today) ? '' : `<div class="awaycard backupcard">${chestIcon(36)}<span class="vm"><b>${realDay(state.backup.at) ? 'A month since your last backup' : 'Your first backup'}</b><small>All your progress is on this phone only.</small></span><button type="button" class="btn gold" data-act="export">Save</button><button type="button" class="notex" data-act="backup-off" aria-label="Hide for a month">\u00d7</button></div>`; }
+/* ============ Everything you did, as a text to read ============ */
+// historyText() writes the whole log as plain text: a summary, the quests, the months and every day. It is for reading, by a person or an assistant that gives advice, and can't be restored: that is what a backup is for.
+// Left out: letters, the friend code and its key. The journal and how days felt are only in it if asked for (parts).
+const HISTORY = { recent:30 };   // the days of "lately" in the list of quests
+const oneLine = x => String(x==null ? '' : x).replace(/\s+/g,' ').trim();
+function historyText(parts = { feel:true, journal:false }){
+  const T = state.tasks.filter(t=>!t.deleted), end = R.today, days = [], S = {}, M = {}, felt = {}, out = [], say = (...L) => out.push(...L), many = (n, w) => `${comma(n)} ${w}${n===1 ? '' : 's'}`;
+  let start = R.start; for(const L of [state.log, ...(parts.journal ? [state.journal] : []), ...(parts.feel ? [state.conditions] : [])]) for(const k in L||{}) if(realDay(k) && k < start && Object.keys(L[k]||{}).length) start = k;
+  for(let k=start; k<=end; k=addDays(k,1)) days.push(k);
+  const lately = addDays(end, -HISTORY.recent), stat = id => S[id] = S[id] || { done:0, due:0, met:0, late:[0,0], sum:{} };
+  const byHand = c => c.hand !== undefined ? c.hand : c.type==='once' || !c.type, amount = (c, k, t, v) => byHand(c) ? loggedAmt(k, t.id) : v, units = L => Object.entries(L).map(([u,n])=>`${fmtQ(n)} ${oneLine(u)}`).join(', ');   // as it was measured on that day
+  const howMuch = (c, n) => !n ? '' : byHand(c) ? `${fmtQ(n)} ${oneLine(unitAt(c)||'')}`.trim() : oneLine(tierLabel({ tiers:c.tiers, unit:unitAt(c)||'' }, n));
+  const lines = days.map(k=>{
+    const known = !!R.days[k], e = known && state.log[k] || {}, d = R.days[k]||{}, off = awayOn(k), did = [], left = [], p = k.slice(0,7), m = known ? M[p] = M[p] || { days:0, on:0, xp:0, gold:0, silver:0, bronze:0, done:0 } : {}; let any = 0;   // known: not before a reset. Of those days only the journal and how they felt are left
+    const group = (c, t) => c.oneOf || t.id, had = new Set(T.filter(t=>e[t.id]>0 && !noMedal(cfgAt(t,k)) && isActive(t,k) && dueOn(t,k)).map(t=>group(cfgAt(t,k), t)));   // of quests that share a slot, such as exercise, one is enough
+    for(const t of T){ const v = e[t.id]||0, c = cfgAt(t,k), daily = !noMedal(c), asked = known && daily && !off && isActive(t,k) && dueOn(t,k) && (v>0 || !had.has(group(c,t)) && (k===end || !(d.fresh||[]).includes(t.id))), s = v>0 || asked ? stat(t.id) : null;
+      if(v>0){ any++; s.done++; const n = amount(c, k, t, v), a = howMuch(c, n), u = unitAt(c); did.push(oneLine(t.name) + (a ? ` (${a})` : '') + (daily ? '' : isSide(c) ? ' [side]' : ' [weekly]')); if(u && n) s.sum[u] = (s.sum[u]||0) + n; }
+      if(asked && (v>0 || k<end)){ s.due++; if(v>0) s.met++; if(k > lately){ s.late[1]++; if(v>0) s.late[0]++; } }
+      if(asked && !(v>0)) left.push(oneLine(t.name)); }
+    if(known) m.days++; if(any) m.on++; m.done += any; m.xp += d.xp||0; if(d.medal) m[d.medal]++;
+    const feel = !parts.feel || !Array.isArray(state.conditions[k]) ? [] : state.conditions[k].filter(id=>id!==REST).map(id=>{ const c = state.conditionDefs.find(c=>c.id===id)||{}, n = oneLine(c.name); if(n) felt[n] = oneLine(c.desc); return n; }).filter(Boolean), away = awayAt(k), text = parts.journal ? oneLine((state.journal||{})[k]) : '';
+    const head = [`${k} ${DAY_NAMES[weekday(k)].slice(0,3)}`, k===end ? 'today, not over yet' : '', d.medal || (d.possible && k<end ? 'no medal' : ''), d.possible ? `${comma(d.earned)} of ${comma(d.possible)} XP for the medal` : '', d.xp ? `${comma(d.xp)} XP in all` : '', restDay(k) ? 'rest day' : away ? 'time away' + (parts.feel && oneLine(away.why) ? ': '+oneLine(away.why) : '') : '', d.shielded ? 'a shield kept the streaks' : ''].filter(Boolean).join(' | ');
+    return [head, did.length ? '  Done: '+did.join('; ') : '', left.length ? `  ${k===end ? 'Still open' : 'Not done'}: `+left.join('; ') : '', feel.length ? '  Felt: '+feel.join('; ') : '', text ? '  Journal: '+text : ''].filter(Boolean).join('\n'); });
+  const asOf = days.filter(k=>R.days[k]), on = Object.values(M).reduce((a,m)=>a+m.on, 0), week = t => t.days && t.days.length<7 ? WEEK.filter(d=>t.days.includes(d)).map(d=>DAY_NAMES[d].slice(0,3)).join(' ') : 'every day';
+  say('My history from Hero\u2019s Codex, a habit tracker', `Made ${end}. ${R.start===end ? 'One day' : `${R.start} to ${end}, ${many(asOf.length, 'day')}`}.${start < R.start ? ` Of the days before ${R.start} only ${[parts.journal && 'the journal', parts.feel && 'how they felt'].filter(Boolean).join(' and ')} is left.` : ''}`, '',
+    'HOW TO READ IT', `Daily quests are habits. Each is worth XP. A day earns bronze, silver or gold for ${['bronze','silver','gold'].map(m=>Math.round(RULES.medals[m]*100)+'%').join(', ')} of the XP it asks for. A long list isn\u2019t asked for in full. Gold also takes at least ${RULES.goldLeast} XP a day, and weekly quests done that day fill what a short list is missing, so a full day with a very short list can be silver.`, 'A smaller amount of a quest brings less XP. XP in all also counts streak bonuses, weekly and side quests.', 'A shield keeps streaks alive on a day that was missed.', 'Weekly quests have a goal for the week. Side quests are done when there is time. Neither is listed as not done. Quests that count as exercise share one place in a day: one of them is enough.', 'On rest days and during time away nothing is asked.', '',
+    'SUMMARY', `Level ${R.char.level}, ${comma(R.char.total)} XP`, `Something done on ${comma(on)} of ${many(asOf.length, 'day')}`, `Medals: ${['gold','silver','bronze'].map(m=>`${comma(R.c.medals[m])} ${m}`).join(', ')}`, `Longest streak of one quest: ${many(R.c.bestStreak||0, 'time')} in a row`, '',
+    ...(Object.keys(felt).length ? ['HOW DAYS FELT', ...Object.entries(felt).map(([n,d])=>d ? `${n}: ${d}` : n), ''] : []),
+    'SKILLS', ...state.skills.map(s=>{ const x = R.skills[s.id]||{}; return `${oneLine(s.name)} (${ABILITY_NAME[s.ability]||s.ability}): level ${x.level||1}, ${comma(x.total||0)} XP`; }), '',
+    'QUESTS');
+  for(const [title, pick] of [['Daily', t=>!noMedal(t) && !t.retired],['Weekly', t=>isWeekly(t) && !t.retired],['Side quests', t=>isSide(t) && !t.retired],['Retired', t=>!!t.retired]]){ const L = T.filter(pick); if(!L.length) continue; say(title+':');
+    for(const t of L){ const s = S[t.id] || { done:0, due:0, met:0, late:[0,0], sum:{} }, W = isWeekly(t) && (R.weekly||{})[t.id];
+      say('- '+[oneLine(t.name), oneLine(skillById(t.skill).name), t.retired ? `retired ${t.retired}` : isWeekly(t) ? `goal ${perWeek(t)} a week` : isSide(t) ? '' : week(t), t.oneOf && !noMedal(t) ? 'counts as exercise' : '', `${t.type!=='once' && (t.tiers||[]).length ? 'up to ' : ''}${comma(possibleXP(t))} XP`, t.type!=='once' && (t.tiers||[]).length ? 'amounts '+t.tiers.map(x=>oneLine(tierLabel(t, x.amt))).join(' / ') : '', realDay(t.created) && t.created > '2001' ? `since ${t.created}` : '', `done ${many(s.done, 'time')}`,
+        s.due ? `${s.met} of ${s.due} days it was asked for` : '', s.late[1] && !t.retired && !noMedal(t) ? `last ${HISTORY.recent} days: ${s.late[0]} of ${s.late[1]}` : '', Object.keys(s.sum).length ? `${units(s.sum)} in all` : '', W && W.run ? `goal met ${many(W.run, 'week')} in a row` : ''].filter(Boolean).join(' | ')); } }
+  say('', 'MONTHS', ...Object.entries(M).map(([p,m])=>`${p} | something done on ${m.on} of ${many(m.days, 'day')} | ${many(m.done, 'quest')} | ${comma(m.xp)} XP | ${m.gold} gold, ${m.silver} silver, ${m.bronze} bronze`), '', 'EVERY DAY', ...lines, '');
+  return out.join('\n');
+}
+function historySheet(){
+  openSheet(`<h2>Your history as a text</h2>
+    <p class="hint" style="margin:0">A text file with every day so far: quests done and left, amounts, medals and XP. It names all your quests, also the ones your friends can\u2019t see. Read it yourself, or upload it to an assistant for advice.</p>
+    ${switchRow('f-feel', true, 'How you felt', 'Conditions, and the reason for time away.')}
+    ${switchRow('f-jour', false, 'Journal', 'Everything you wrote, day by day.')}
+    <div class="btnrow"><button class="btn primary" id="f-share">Save file</button><button class="btn gold" id="f-copy">Copy text</button></div>
+    <details class="unfold"><summary><b>See the text</b>${svg('right')}</summary><div class="unfolded"><div class="field"><textarea id="f-data" aria-label="Your history" readonly></textarea></div></div></details>
+    <p class="hint" id="f-msg" role="status" hidden></p>
+    <p class="hint" style="margin:0">The file can\u2019t be restored. For a new phone, save a backup.</p>
+    <button class="btn block" id="f-cancel">Done</button>`, root=>{
+    const q = x => root.querySelector(x), ta = q('#f-data'), fold = q('details'), text = () => historyText({ feel:q('#f-feel').checked, journal:q('#f-jour').checked }), msg = t => { const m = q('#f-msg'); m.textContent = t; m.hidden = false; };
+    const show = () => { ta.value = fold.open ? text() : ''; }; fold.addEventListener('toggle', show); q('#f-feel').onchange = q('#f-jour').onchange = ()=>{ q('#f-msg').hidden = true; show(); };
+    q('#f-cancel').onclick = closeSheet;
+    q('#f-copy').onclick = ()=>{ const data = text(); (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(()=>msg('Copied.')).catch(()=>{ fold.open = true; ta.value = data; ta.focus(); ta.select(); msg('Text selected. Use Copy from the menu.'); }); };
+    q('#f-share').onclick = async ()=>{ q('#f-msg').hidden = true;
+      try{ const name = `heros-codex-history-${todayKey()}.txt`, file = new File([text()], name, { type:'text/plain' });
+        if(navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file] }); msg('History saved.'); return; }
+        const a = document.createElement('a'), url = URL.createObjectURL(file); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 6e4); msg('If nothing downloaded, use Copy text instead.');
+      }catch(e){ if(e && e.name==='AbortError') return; msg('This browser can\u2019t save files here. Use Copy text instead.'); } };
+  });
+}
 /* ============ A figure as a file for the iPhone's own 3D viewer ============ */
 // FIGFILE.make(V, tall, stop) turns a figure (48-figure.js) into a USDZ file: a zip without packing in which every file starts at a multiple of 64 bytes, with the shape written as text and its colours as a small picture. It is made on the phone, and the same companion always gives the same file. tall: its height in meters, TALL unless you say otherwise. It stands with its feet at 0, on a table of its own: the viewer adds the light, the shadow and the camera.
 // FIGFILE.can(): this phone opens such a file from a link. The way it is opened is in 48-figure-show.js.
@@ -10803,7 +10878,7 @@ const BOOK = [
   { id:'quests', name:'Quests', about:'Kinds, size, amounts, changes', pic:()=>sealArt(48, true), topics:[
     { id:'quest-kinds', name:'Daily, weekly and side quests', find:'habit task todo to-do repeatable chore type goal', say:()=>[
       gbTable([['Daily','','Counts toward the medal of the day'],['Weekly','','A goal of so many times a week, on any days'],['Side quest','','Done once, or again on any day if it is repeatable']]),
-      'All of them earn XP and embers. Weekly and side quests are not part of the day’s medal, but weekly goals can lift the medal of the week.'], see:['weeks','weekly-streaks'] },
+      'All of them earn XP and embers. Side quests are not part of the day’s medal. Weekly quests only help a short daily list to gold, and weekly goals can lift the medal of the week.'], see:['weeks','weekly-streaks'] },
     { id:'quest-size', name:'Size and XP', find:'worth points quick medium big value difficulty', say:()=>[
       'The app works out what a quest is worth from its name and how it counts. When it guesses wrong, choose another size.',
       'When a new version weighs quests differently, yours keep their XP. A card on the Quests page and a row in Settings then show the new values, and you pick which quests take them. Earlier days keep what they earned.',
@@ -10833,9 +10908,11 @@ const BOOK = [
       'The XP of a finished quest counts for its skill, for the ability of that skill and for your hero. A streak adds to it.',
       `Petting your companion for the first time in a day earns your hero ${1} XP.`], see:['quest-size','streaks-daily'] },
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
-      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow.',
+      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow. Once done, it raises what the day asks for by its own XP.',
       gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
-      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`,
+      `Up to ${RULES.dayCap} XP, a day asks for your whole list. Of what goes beyond that, it asks for ${partWord()}.`,
+      `A gold day asks for at least ${RULES.goldLeast} XP. When your daily quests are worth less, weekly quests done that day fill what is missing.`,
+      `A perfect day is one with every daily quest finished, each at its biggest bubble.`,
       `The loyalty is for the companion you travel with. The two others in your party earn ${nw(HELPER_POINT)} each with any medal.`], see:['embers','loyalty','stars','quest-change'] },
     { id:'weeks', name:'The medal of the week', find:'monday sunday weekly goals calendar', say:()=>[
       'A week runs from Monday to Sunday and has the same marks as a day. Weekly goals are added in when that makes the medal better.',
@@ -11006,7 +11083,7 @@ const BOOK = [
     { id:'conditions', name:'Conditions', find:'mood feeling sick happy tired status symptom', say:()=>[
       `On the page of a day you can mark how you were. The ${nw(CONDS_SHOWN)} you use most are in sight, and More shows the others. Conditions are notes for yourself and change nothing. You can add your own and edit them there.`], see:['rest-days'] },
     { id:'journal', name:'The journal', find:'diary notes write entry', say:()=>[
-      'The book beside your name opens the page of the day. It has the medal, a place to write, your conditions, the quests you did, and a switch for a rest day. The medals at the top lead to the days around it, and the calendar in the tent to any other. What you wrote on the same day in earlier years is there too. The journal stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
+      'The book beside your name opens the page of the day. It has the medal, a place to write, your conditions, the quests you did, and a switch for a rest day. The medals at the top lead to the days around it, and the calendar in the tent to any other. What you wrote on the same day in earlier years is there too. The journal stays on this phone unless you save it in a backup or in your history, and is never on a friend card.'], see:['letter','recaps','conditions'] },
     { id:'letter', name:'A letter to yourself', find:'write seal sealed envelope wax future december open year end', say:()=>[
       `In January you can write one on the Quests page, and until ${letterDay(LETTER.last)} in the tent. Once sealed, it can’t be read or changed before ${letterDay(LETTER.opens)}, only burned. Old letters stay in the tent. They are never on a friend card.`], see:['journal','recaps'] },
     { id:'records', name:'Records', find:'statistics stats tome history total best chart graph', say:()=>[
@@ -11022,6 +11099,9 @@ const BOOK = [
     { id:'backup', name:'Backups', find:'export import restore new phone transfer move copy file lost broken', say:()=>[
       `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and letters and change your friend card.`,
       `A small card reminds you ${BACKUP.first} days after your first quest, and then ${BACKUP.again} days after the last backup.`], see:['reset'] },
+    { id:'history', name:'Your history as a text', find:'export download data upload advice recommendations analysis csv file every day', say:()=>[
+      'Settings can save a text file with everything you did: a summary, every quest, every month and every day with what was done and what was left. It is made for reading, by you or by an assistant you ask for advice.',
+      'How you felt and the reason for time away are in it unless you switch them off, the journal only when you switch it on. Letters and your friend code are never in it. The file can’t be restored. That is what a backup is for.'], see:['backup','journal'] },
     { id:'health', name:'Steps from Apple Health', find:'iphone watch walk sync shortcut pedometer fitness', say:()=>[
       'On an iPhone, Sync now in Settings fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and the setup there shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
     { id:'install', name:'On your Home Screen', find:'install download app icon offline internet android safari chrome notification reminder', say:()=>[
@@ -11065,7 +11145,7 @@ const WORDS = [
   ['Friend card', 'friends', ()=>'A small card with your hero that friends can see if you create one.', 'share social'],
   ['Full day', 'levels', ()=>'Everything you planned for a skill, an ability or your hero on one day. Levels are measured in it.', ''],
   ['Gate', 'roads', ()=>`The ${nth(TOWN.gate)} step of a town. Roads to and from it take ${GUIDE_ROADS.gate} hours.`, 'faster travel'],
-  ['Gold day', 'medals', ()=>`A day with at least ${pct(RULES.medals.gold)} of its XP. Silver starts at ${pct(RULES.medals.silver)}, bronze at ${pct(RULES.medals.bronze)}.`, 'silver bronze medal'],
+  ['Gold day', 'medals', ()=>`A day with at least ${pct(RULES.medals.gold)} of its XP, and with ${RULES.goldLeast} XP or more to do. Silver starts at ${pct(RULES.medals.silver)}, bronze at ${pct(RULES.medals.bronze)}.`, 'silver bronze medal'],
   ['Hit', 'boss-hits', ()=>'A finished quest, as damage to the boss.', 'damage attack'],
   ['Hoard', 'hoard', ()=>'The chest a boss leaves open when it is beaten early.', 'treasure'],
   ['Journal', 'journal', ()=>'A page to write on for each day.', 'diary'],
@@ -15044,6 +15124,7 @@ document.addEventListener('click', e=>{
   else if(a==='health') setupSheet();
   else if(a==='guidebook') openGuide(id);
   else if(a==='export') exportSheet();
+  else if(a==='history') historySheet();
   else if(a==='import') importSheet();
   else if(a==='reset-ask') resetSheet();
   else if(a==='copy-damaged') copyDamaged();
@@ -15080,6 +15161,6 @@ if(!DEMO){
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if('serviceWorker' in navigator && SITE) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>note()).catch(()=>{});
 }
-window.__HL = { purgeSkill, comma, newXPs, takeXP, RESIZED, IDEAS, balanced, YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, EGGS, EMBERS, eggArt, frameOf, layEgg, drawEgg, eggSheet, tripSheet, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
+window.__HL = { historyText, dayShare, purgeSkill, comma, newXPs, takeXP, RESIZED, IDEAS, balanced, YEAR, YEAR_FULL, YEARTREE, yearCount, yearGoals, yearPace, yearQuests, treeSize, treeYear, claimYear, openYear, yearWon, FIG3D, FIGFILE, modelPixels, figureShow, petSheet, FIGSHOW, figureView, figureStand, figureParts, petLook, FILM, FILMSHOW, filmOf, filmReel, filmShow, hasFilm, monthTune, tuneSound, tuneParts, tuneGain, TUNE, videoKind, campOn, bossOn, lookOn, makeCamp, BOOK, WORDS, GUIDE_ROADS, openGuide, searchGuide, SIT, sitSheet, sitDown, getUp, sitQuests, sitLength, namedMinutes, byFire, removeSheet, sitting, starSpots, Light, breakCamp, arrive, monthSheet, yearShow, closeSheet, townSheet, resetProgress, TOWN, TOWNS, townLv, townSpent, townsOpen, townTitle, townDone, buildTown, WAR, heroPixels:(m,i)=>modelPixels(m, {}, i), awayOn, weekOf, partOfDay, inOrder, backupDue, backupLine, backupText, fightEnd, journalDays, yearsAgo, holdPage, questSheet, journalSheet, awaySheet, PARTS, REST, COND_PACK, compute:()=>R, buildCard, cardTitle, titleDefs, currentTitle, fitCard, hideCards, soc, recapOf, recapNews, yearPages, openRecap, change:f=>mutate(()=>f(state)), ICONS, svg, eggPool:TIER_POOLS[0], tierPools:TIER_POOLS, MODELS, nightNow, livingPet, MOVE_OF, BOSS_MOVE_OF, THROWS, throwOf, reactPose, fightPose, blowPose, bossIdle, drawPose, Arena, MOD_FRAMES, modFrameMemo, modelFrame, sprSVG, spriteData, HERO, heroNow, lookSheet, petArt, petDefs, mayReload, EGGS, EMBERS, eggArt, frameOf, layEgg, drawEgg, eggSheet, tripSheet, sendTrip, SKY, skyOn, starPoints, TALE, TALES, taleDays, taleReady, campSigns, newInTent, ROAD, ALLY, allyKind, VOW, BOSSES, BOSS, GEAR, gearLv, relics, fireHours, tripMs, TRIPS, FINDS, KEEPS, FESTS, FEST_KEEPS, festNow, NIGHTS, LETTER, openLetter, ITEMS, DECO_ART, MOVE_STEPS, healthNumber, healthDay, readHealth, takeHealth, SETUP, backFromSync, onSync:f=>{ runShortcut = f; }, MORE_FINDS, canFind, decoSpots, decoShown, seasonOf, Camp, Hearth, quietSoon, covered, LANDS, STOPS, LINKS, claimTrail, claimTrip, setOut, stopAt, wayOf, roadsDone, arriveAt, whenArrive, cleanTrail, planTrip, held, turnBack, routeTo, legsOn, sumOf, stopsAhead, onRoad, bossIn, stopState, restHint, trailNews, trailSheet, openTent, displaySheet, onDisplay, putOnShow, FEAT, FEATS, RANKS, farOf, openChest, chestsWaiting, thingSize, eggPixels, shieldPixels, GUIDE, guideStep, stepAt, welcomeQuests, BUILD, Scenery, CAMP, dueOn, daysAt, daysLabel, embers, campTick, balanced, IDEAS, ideaQuest, possibleXP, sizeOf, levelInfo, levelFromDays, daysForLevel, fullDay, RULES, changeQuest, changeSkill, retireQuest, bringBack };
 })();
 </script>

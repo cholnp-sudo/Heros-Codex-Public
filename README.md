@@ -21,8 +21,8 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Your hero** stands by the fire, fights the boss and opens the Hero tab. Choose hair, face, build and clothes there, or let the dice decide. It wears whatever you forge.
 - **Quests** come in four kinds: **daily** (count toward your day's medal), **weekly** (aim for a few times a week; XP only), **side quests** (one-time; XP only), and **bubble quests** that log an amount, like 15 / 30 / 50 pages.
 - **Exercise group:** quests marked "counts as exercise" share one slot toward the day's medal. Do one; extras still earn XP.
-- **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up, up to 160 XP: a longer list never asks for more.
-- **New and changed quests:** a new quest brings its XP at once and helps the day’s medal once it is done. The medal only asks for it from the next day. On your very first day everything you add before the first tick counts. Changing, retiring or bringing back a quest never changes past days.
+- **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up: all of them up to 160 XP, and half of what goes beyond. Gold asks for at least 60 XP; weekly quests done that day fill what a short list is missing.
+- **New and changed quests:** a new quest brings its XP at once and helps the day’s medal once it is done, raising the total by its own XP. The medal only asks for it from the next day. On your very first day everything you add before the first tick counts. Changing, retiring or bringing back a quest never changes past days.
 - **XP is set for you.** The app works out what a quest is worth from its name, how long it takes and how often you do it. Pick Quick, Medium or Big if it guesses wrong. Days already played keep the XP they earned.
 - **Every quest has a page** with its year. It opens from the icon and name on the Quests tab, and there you can edit, retire or delete the quest.
 - **The camp:** quests earn embers, about 90 to 150 for finishing them all. The fire makes more while you're away, faster when you did more of your quests that day or the day before. Tap it to gather them, then build up the fire pit, tent, garden, forge and watchtower. A companion at full loyalty can get shiny colors for 10,000 embers. Missing a day never costs embers.
@@ -42,6 +42,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Companions as 3D figures:** every companion you have found can be turned round and looked at from all sides, built from its own pixels. On an iPhone it can also stand on your real table, through the camera.
 - **The Guide** in Settings explains every mechanic and term, with a search.
 - **Sound effects** and the campfire music are off until you turn them on in Settings.
+- **Your history as a text:** Settings saves a text file with every quest, month and day so far, to read or to ask an assistant for advice. The journal is only in it if you switch it on.
 - **Safety copy:** the app keeps its own copy of your progress once a day and goes back to it if the main save is ever damaged. It doesn't replace making backups.
 - **Conditions** (Poisoned, Exhausted, Happy, or your own) are logged per day, beside your name. **Rest day** makes streaks wait for that day. The **journal** next to it holds a page for each day.
 - **Time away:** plan days off from the Conditions screen, with no limit. Streaks and the boss wait, and no shield is used.

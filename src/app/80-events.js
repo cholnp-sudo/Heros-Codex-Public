@@ -99,6 +99,7 @@ document.addEventListener('click', e=>{
   else if(a==='health') setupSheet();
   else if(a==='guidebook') openGuide(id);
   else if(a==='export') exportSheet();
+  else if(a==='history') historySheet();
   else if(a==='import') importSheet();
   else if(a==='reset-ask') resetSheet();
   else if(a==='copy-damaged') copyDamaged();

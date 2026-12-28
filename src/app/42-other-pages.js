@@ -82,7 +82,7 @@ function viewTrophies(){
       <span class="label">${esc(MON[parseKey(calStart).getMonth()]+' '+parseKey(calStart).getDate())} \u2013 ${esc(MON[parseKey(addDays(calStart,34)).getMonth()]+' '+parseKey(addDays(calStart,34)).getDate())}</span>
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
-    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. A day never asks for more than ${RULES.dayCap} XP, however long your list is. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
+    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Above ${RULES.dayCap} XP, a day asks for only ${partWord()} of the rest of your list. Gold asks for at least ${RULES.goldLeast} XP, and weekly quests done that day fill what is missing. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
   return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${letterShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
@@ -151,6 +151,7 @@ function viewSettings(){
   <p class="hint" style="margin:0">Your progress is saved on this phone only. Save a backup now and then so you can restore it if you ever delete the app.</p>
   <p id="backupline" style="margin:0;font-weight:700">${backupLine()}</p>
   <div class="btnrow"><button class="btn gold" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
+  <button type="button" class="vow" data-act="history">${bookArt(28, true)}<span class="vm"><b>Your history as a text</b><small>Every day so far, to read or to get advice on</small></span><em>Save${svg('right')}</em></button>
   ${damagedSave() ? `<button class="linkbtn" data-act="copy-damaged" style="align-self:center">Copy the damaged save that was set aside</button><button class="linkbtn" data-act="drop-damaged" style="align-self:center">Delete the damaged save</button>` : ''}
   ${privacyHTML()}
   <button class="btn danger block" data-act="reset-ask">${DEMO?'Clear sample data and start fresh':'Reset all progress'}</button>

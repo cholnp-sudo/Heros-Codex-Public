@@ -36,7 +36,7 @@ const BOOK = [
   { id:'quests', name:'Quests', about:'Kinds, size, amounts, changes', pic:()=>sealArt(48, true), topics:[
     { id:'quest-kinds', name:'Daily, weekly and side quests', find:'habit task todo to-do repeatable chore type goal', say:()=>[
       gbTable([['Daily','','Counts toward the medal of the day'],['Weekly','','A goal of so many times a week, on any days'],['Side quest','','Done once, or again on any day if it is repeatable']]),
-      'All of them earn XP and embers. Weekly and side quests are not part of the day’s medal, but weekly goals can lift the medal of the week.'], see:['weeks','weekly-streaks'] },
+      'All of them earn XP and embers. Side quests are not part of the day’s medal. Weekly quests only help a short daily list to gold, and weekly goals can lift the medal of the week.'], see:['weeks','weekly-streaks'] },
     { id:'quest-size', name:'Size and XP', find:'worth points quick medium big value difficulty', say:()=>[
       'The app works out what a quest is worth from its name and how it counts. When it guesses wrong, choose another size.',
       'When a new version weighs quests differently, yours keep their XP. A card on the Quests page and a row in Settings then show the new values, and you pick which quests take them. Earlier days keep what they earned.',
@@ -66,9 +66,11 @@ const BOOK = [
       'The XP of a finished quest counts for its skill, for the ability of that skill and for your hero. A streak adds to it.',
       `Petting your companion for the first time in a day earns your hero ${1} XP.`], see:['quest-size','streaks-daily'] },
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
-      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow.',
+      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow. Once done, it raises what the day asks for by its own XP.',
       gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
-      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`,
+      `Up to ${RULES.dayCap} XP, a day asks for your whole list. Of what goes beyond that, it asks for ${partWord()}.`,
+      `A gold day asks for at least ${RULES.goldLeast} XP. When your daily quests are worth less, weekly quests done that day fill what is missing.`,
+      `A perfect day is one with every daily quest finished, each at its biggest bubble.`,
       `The loyalty is for the companion you travel with. The two others in your party earn ${nw(HELPER_POINT)} each with any medal.`], see:['embers','loyalty','stars','quest-change'] },
     { id:'weeks', name:'The medal of the week', find:'monday sunday weekly goals calendar', say:()=>[
       'A week runs from Monday to Sunday and has the same marks as a day. Weekly goals are added in when that makes the medal better.',
@@ -239,7 +241,7 @@ const BOOK = [
     { id:'conditions', name:'Conditions', find:'mood feeling sick happy tired status symptom', say:()=>[
       `On the page of a day you can mark how you were. The ${nw(CONDS_SHOWN)} you use most are in sight, and More shows the others. Conditions are notes for yourself and change nothing. You can add your own and edit them there.`], see:['rest-days'] },
     { id:'journal', name:'The journal', find:'diary notes write entry', say:()=>[
-      'The book beside your name opens the page of the day. It has the medal, a place to write, your conditions, the quests you did, and a switch for a rest day. The medals at the top lead to the days around it, and the calendar in the tent to any other. What you wrote on the same day in earlier years is there too. The journal stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
+      'The book beside your name opens the page of the day. It has the medal, a place to write, your conditions, the quests you did, and a switch for a rest day. The medals at the top lead to the days around it, and the calendar in the tent to any other. What you wrote on the same day in earlier years is there too. The journal stays on this phone unless you save it in a backup or in your history, and is never on a friend card.'], see:['letter','recaps','conditions'] },
     { id:'letter', name:'A letter to yourself', find:'write seal sealed envelope wax future december open year end', say:()=>[
       `In January you can write one on the Quests page, and until ${letterDay(LETTER.last)} in the tent. Once sealed, it can’t be read or changed before ${letterDay(LETTER.opens)}, only burned. Old letters stay in the tent. They are never on a friend card.`], see:['journal','recaps'] },
     { id:'records', name:'Records', find:'statistics stats tome history total best chart graph', say:()=>[
@@ -255,6 +257,9 @@ const BOOK = [
     { id:'backup', name:'Backups', find:'export import restore new phone transfer move copy file lost broken', say:()=>[
       `A backup is a file, or a text you can copy, with everything in it. Restoring it replaces everything in the app, also on another phone. It isn’t locked, so whoever has it can read your journal and letters and change your friend card.`,
       `A small card reminds you ${BACKUP.first} days after your first quest, and then ${BACKUP.again} days after the last backup.`], see:['reset'] },
+    { id:'history', name:'Your history as a text', find:'export download data upload advice recommendations analysis csv file every day', say:()=>[
+      'Settings can save a text file with everything you did: a summary, every quest, every month and every day with what was done and what was left. It is made for reading, by you or by an assistant you ask for advice.',
+      'How you felt and the reason for time away are in it unless you switch them off, the journal only when you switch it on. Letters and your friend code are never in it. The file can’t be restored. That is what a backup is for.'], see:['backup','journal'] },
     { id:'health', name:'Steps from Apple Health', find:'iphone watch walk sync shortcut pedometer fitness', say:()=>[
       'On an iPhone, Sync now in Settings fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and the setup there shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
     { id:'install', name:'On your Home Screen', find:'install download app icon offline internet android safari chrome notification reminder', say:()=>[
@@ -298,7 +303,7 @@ const WORDS = [
   ['Friend card', 'friends', ()=>'A small card with your hero that friends can see if you create one.', 'share social'],
   ['Full day', 'levels', ()=>'Everything you planned for a skill, an ability or your hero on one day. Levels are measured in it.', ''],
   ['Gate', 'roads', ()=>`The ${nth(TOWN.gate)} step of a town. Roads to and from it take ${GUIDE_ROADS.gate} hours.`, 'faster travel'],
-  ['Gold day', 'medals', ()=>`A day with at least ${pct(RULES.medals.gold)} of its XP. Silver starts at ${pct(RULES.medals.silver)}, bronze at ${pct(RULES.medals.bronze)}.`, 'silver bronze medal'],
+  ['Gold day', 'medals', ()=>`A day with at least ${pct(RULES.medals.gold)} of its XP, and with ${RULES.goldLeast} XP or more to do. Silver starts at ${pct(RULES.medals.silver)}, bronze at ${pct(RULES.medals.bronze)}.`, 'silver bronze medal'],
   ['Hit', 'boss-hits', ()=>'A finished quest, as damage to the boss.', 'damage attack'],
   ['Hoard', 'hoard', ()=>'The chest a boss leaves open when it is beaten early.', 'treasure'],
   ['Journal', 'journal', ()=>'A page to write on for each day.', 'diary'],

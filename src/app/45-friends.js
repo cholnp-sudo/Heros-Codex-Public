@@ -65,12 +65,14 @@ function badgesHTML(list, who){
     const key = 'fb' + (fbadgeStore.length); fbadgeStore.push({ n:String(b.n||'').slice(0,40), t:tier, i:icon, id:typeof b.id==='string' ? b.id : '', d:typeof b.d==='string' ? b.d.slice(0,120) : '', k:typeof b.k==='string' && /^\d{4}-\d{2}-\d{2}$/.test(b.k) ? b.k : '', who:String(who||'').slice(0,40) });
     return `<button type="button" class="fbadge ach got t-${tier}" data-act="fbadge-info" data-id="${key}"><div class="badge">${svg(icon)}</div><span>${esc(String(b.n||'').slice(0,40))}</span></button>`; }).join('')}</div>`;
 }
+// An emoji is two characters, and a name cut at 40 can end between them. The database refuses a card with such a half, and the card would stop updating without a word, so halves are left out.
+const wholeText = x => typeof x==='string' ? x.replace(/[\u0000\uD800-\uDFFF]/gu, '') : Array.isArray(x) ? x.map(wholeText) : isObj(x) ? Object.fromEntries(Object.entries(x).map(([k,v])=>[k, wholeText(v)])) : x;
 function buildCard(pic){
   const comp = currentCompanion(), ab = {};
   for(const [k] of ABILITIES){ const A = R.abilities[k]; ab[k] = { l:A.level, i:A.into, n:A.need }; }
-  return { v:1, app:APP_KIND, name: (state.profile.name||'Unnamed Hero').slice(0,40), title: cardTitle(), lvl:R.char.level, xi:R.char.into, xn:R.char.need,
+  return wholeText({ v:1, app:APP_KIND, name: (state.profile.name||'Unnamed Hero').slice(0,40), title: cardTitle(), lvl:R.char.level, xi:R.char.into, xn:R.char.need,
     pic: pic||'', comp: comp ? { name: cardPetName(comp).slice(0,60), s: spriteData(comp) } : null, ab, badges: showcaseBadges(),
-    pq: publicQuests().slice(0,60).map(t=>{ const d = lastDone(t.id); return { id:String(t.id).slice(0,40), n:String(t.name).slice(0,40), i:skillById(t.skill).icon, d, t: d ? thumbCount(String(t.id).slice(0,40), d) : 0 }; }) };
+    pq: publicQuests().slice(0,60).map(t=>{ const d = lastDone(t.id); return { id:String(t.id).slice(0,40), n:String(t.name).slice(0,40), i:skillById(t.skill).icon, d, t: d ? thumbCount(String(t.id).slice(0,40), d) : 0 }; }) });
 }
 // Public quests: chosen quests appear on your friend card with when you last did them. Friends can give a thumbs up.
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;

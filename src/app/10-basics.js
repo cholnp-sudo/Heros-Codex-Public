@@ -6,9 +6,12 @@ const RULES = {
   streakLong:  {days: 7, bonus: 0.20},
   shields: {start: 1, max: 2, every: 5, guard: 7},   // begin with 1, hold up to 2, earn one per 5 medal days; used when a streak of 7+ days would break
   medals: {bronze: 0.50, silver: 0.75, gold: 0.90},
-  dayCap: 160,          // a day never asks for more XP than this, about eight medium quests, however long the list is
+  dayCap: 160,          // up to here a day asks for the whole list, about eight medium quests
+  dayMore: .5,          // and for this part of what goes beyond it
+  goldLeast: 60,        // a gold day asks for at least this much XP, about three medium quests. Weekly quests done that day fill what is missing
   rarePetChance: 1/1000  // per quest completed, for that skill's rare companion
 };
+const partWord = () => RULES.dayMore===.5 ? 'half' : Math.round(RULES.dayMore*100)+'%';
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
 const APP_VERSION = '__APP_VERSION__';
