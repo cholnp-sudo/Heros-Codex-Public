@@ -171,7 +171,7 @@ Owner's choices: every boss win leaves crafting material for the forge, first wi
 - **Planned time away**, with a reason if you like. No limit (owner's choice). Streaks and the boss wait, no shield is used, the camp sleeps, and a card on the Quests page ends it.
 - **Status and journal beside the name** (owner's choice), off the bottom of the Quests page. The journal is a book to leaf through, with "A year ago", also reached from the tent.
 - **Eleven more conditions.** Rest day makes streaks wait for that day; the others are notes.
-- **Your own order for daily quests**: morning, day, evening, with the current part on top. Without it the list stays sorted by ability.
+- **Your own order for daily quests**: morning, day, evening. The list always keeps that order (owner's choice, 2026-12-28; the current part used to come first). Without it the list stays sorted by ability.
 - **A page for each quest** with its year in squares.
 - **Backup reminder**: two weeks after the start, then once a month. Settings names the last backup.
 - **107 more quest ideas** (233 in all), asked for by the owner, who approved the list.

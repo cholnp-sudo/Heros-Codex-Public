@@ -35,7 +35,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Streak shields:** you start with one and can hold two. When a streak of 7 days or more would break, a shield is used automatically and every streak is kept for that day. Five medal days earn a new one.
 - **Skills** each belong to one of six **abilities** (Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma). Quest XP goes to the skill, its ability and your character level. Levels need 1.5x more XP each time (1.2x from level 10 on), rounded up to the nearest 50.
 - **Getting around:** swipe sideways over the lists to change the day, and pull a pop-up down to close it.
-- **Your own order:** daily quests can be sorted into morning, day and evening, with the current part of the day on top.
+- **Your own order:** daily quests can be sorted into morning, day and evening.
 - **A page for each quest** shows its year in squares.
 - **Friends:** create a friend card in Friends (top left) and share your code. Friends see your name, photo, title, level, companion, ability levels, up to three achievement badges you choose in the Hero tab, any quests you make public, and when the card was last updated. Nothing else is shared. Cards are kept in an online database run by the original author. To take yours down, tap **Stop sharing my card** before you delete the app.
 - **Your month as a short film:** on the page of a month in the tent, the camp plays back day by day, with a tune made from the quests you finished. It can be saved as a video.

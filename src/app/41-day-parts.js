@@ -1,19 +1,18 @@
 /* ============ Your own order for the daily quests: morning, day and evening ============ */
 // when: the part of the day a quest belongs to. ord: its place in the order you made. Quests without either stay sorted by ability, as before.
-const PARTS = [['morning','Morning','sun',4], ['day','Day','cloud',11], ['evening','Evening','moon',17]], ANY = 'any';   // the last number: the hour it starts
-const partNow = (h = new Date().getHours()) => h<PARTS[0][3] ? 'evening' : PARTS.filter(p=>h>=p[3]).pop()[0];
+const PARTS = [['morning','Morning','sun'], ['day','Day','cloud'], ['evening','Evening','moon']], ANY = 'any';
 const partOfDay = t => PARTS.some(p=>p[0]===t.when) ? t.when : ANY;
 function inOrder(L){ const at = t => Number.isFinite(t.ord) ? t.ord : 1e6+ABILITIES.findIndex(a=>a[0]===abilityOf(t.skill)); return L.map((t,i)=>[t,i]).sort((a,b)=>at(a[0])-at(b[0]) || a[1]-b[1]).map(x=>x[0]); }
-// The daily list. Once a quest has a part of the day there are headings, and the part it is now comes first.
+// The daily list. Once a quest has a part of the day there are headings, always in the order of the Arrange screen (owner's choice): morning, day, evening, any time.
 function dailyHTML(tasks, k, row){
   const L = inOrder(tasks), done = t => ((state.log[k]||{})[t.id]||0)>0; if(!L.length) return ''; if(L.every(t=>partOfDay(t)===ANY)) return `<div class="quests">${L.map(row).join('')}</div>`;
-  const now = k===R.today ? partNow() : '', order = [...PARTS.filter(p=>p[0]===now), ...PARTS.filter(p=>p[0]!==now), [ANY,'Any time','star']];
-  return order.map(([id, name, icon])=>{ const M = L.filter(t=>partOfDay(t)===id); return M.length ? `<div class="daypart p-${id} ${id===now?'now':''}"><h3>${svg(icon)}${name}</h3><span class="num">${M.filter(done).length} of ${M.length}</span></div><div class="quests">${M.map(row).join('')}</div>` : ''; }).join(''); }
+  const order = [...PARTS, [ANY,'Any time','star']];
+  return order.map(([id, name, icon])=>{ const M = L.filter(t=>partOfDay(t)===id); return M.length ? `<div class="daypart p-${id}"><h3>${svg(icon)}${name}</h3><span class="num">${M.filter(done).length} of ${M.length}</span></div><div class="quests">${M.map(row).join('')}</div>` : ''; }).join(''); }
 const orderBtn = n => n>(opensOn(0) || state.tasks.some(t=>t.when || t.ord!==undefined) ? 1 : 3) ? `<button type="button" class="plusbtn orderbtn" data-act="arrange" aria-label="Arrange daily quests"><b>${svg('order')}</b></button>` : '';
 // Drag a quest by its handle, or move it with the arrow keys. Every drop is saved at once.
 function arrangeSheet(){
   const L = inOrder(state.tasks.filter(t=>!noMedal(t) && !t.deleted && isActive(t, R.today))), zones = [...PARTS, [ANY,'Any time','star']];
-  openSheet(`<h2>Arrange daily quests</h2><p class="hint" style="margin:0">Drag a quest to where it belongs. The part of the day it is now comes first on the Quests page.</p>
+  openSheet(`<h2>Arrange daily quests</h2><p class="hint" style="margin:0">Drag a quest to where it belongs. The Quests page keeps this order.</p>
     <div class="arrange">${zones.map(([id,name,icon])=>`<section data-part="${id}"><h3 class="p-${id}">${svg(icon)}${name}</h3>${L.filter(t=>partOfDay(t)===id).map(t=>`<div class="arow" data-quest="${esc(t.id)}" style="${abVar(abilityOf(t.skill))}"><span class="sigil">${svg(skillById(t.skill).icon)}</span><b>${esc(t.name)}</b><button type="button" class="grip" aria-label="Move ${esc(t.name)}"><i></i></button></div>`).join('')}</section>`).join('')}</div>
     <button class="btn block" id="f-sort">Sort by ability again</button><button class="btn primary block" id="f-cancel">Done</button>`, root=>{
     root.querySelector('#f-cancel').onclick = closeSheet;
