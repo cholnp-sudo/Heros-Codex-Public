@@ -241,7 +241,7 @@ const BOOK = [
     { id:'conditions', name:'Conditions', find:'mood feeling sick happy tired status symptom', say:()=>[
       `On the page of a day you can mark how you were. The ${nw(CONDS_SHOWN)} you use most are in sight, and More shows the others. Conditions are notes for yourself and change nothing. You can add your own and edit them there.`], see:['rest-days'] },
     { id:'journal', name:'The journal', find:'diary notes write entry', say:()=>[
-      'The book beside your name opens the page of the day. It has the medal, a place to write, your conditions, the quests you did, and a switch for a rest day. The medals at the top lead to the days around it, and the calendar in the tent to any other. What you wrote on the same day in earlier years is there too. The journal stays on this phone and is never on a friend card.'], see:['letter','recaps','conditions'] },
+      'The book beside your name opens the page of the day. It has the medal, a place to write, your conditions, the quests you did, and a switch for a rest day. The medals at the top lead to the days around it, and the calendar in the tent to any other. What you wrote on the same day in earlier years is there too. The journal stays on this phone unless you save it in a backup or in your history, and is never on a friend card.'], see:['letter','recaps','conditions'] },
     { id:'letter', name:'A letter to yourself', find:'write seal sealed envelope wax future december open year end', say:()=>[
       `In January you can write one on the Quests page, and until ${letterDay(LETTER.last)} in the tent. Once sealed, it can’t be read or changed before ${letterDay(LETTER.opens)}, only burned. Old letters stay in the tent. They are never on a friend card.`], see:['journal','recaps'] },
     { id:'records', name:'Records', find:'statistics stats tome history total best chart graph', say:()=>[
@@ -259,7 +259,7 @@ const BOOK = [
       `A small card reminds you ${BACKUP.first} days after your first quest, and then ${BACKUP.again} days after the last backup.`], see:['reset'] },
     { id:'history', name:'Your history as a text', find:'export download data upload advice recommendations analysis csv file every day', say:()=>[
       'Settings can save a text file with everything you did: a summary, every quest, every month and every day with what was done and what was left. It is made for reading, by you or by an assistant you ask for advice.',
-      'The journal is only in it when you switch it on. Letters and your friend code are never in it. The file can’t be restored. That is what a backup is for.'], see:['backup','journal'] },
+      'How you felt and the reason for time away are in it unless you switch them off, the journal only when you switch it on. Letters and your friend code are never in it. The file can’t be restored. That is what a backup is for.'], see:['backup','journal'] },
     { id:'health', name:'Steps from Apple Health', find:'iphone watch walk sync shortcut pedometer fitness', say:()=>[
       'On an iPhone, Sync now in Settings fills in daily quests that count steps, for today and yesterday. A Shortcut you make once reads the steps, and the setup there shows how. What you enter yourself always stays, and the steps never leave the phone.'], see:['quest-amounts'] },
     { id:'install', name:'On your Home Screen', find:'install download app icon offline internet android safari chrome notification reminder', say:()=>[
