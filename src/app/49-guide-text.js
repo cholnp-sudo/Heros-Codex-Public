@@ -21,7 +21,7 @@ const BOOK = [
   { id:'start', name:'The first week', about:'What to do, in order', pic:()=>findArt({ id:'lantern' }, 48), topics:[
     { id:'first-day', name:'The first day', find:'beginner begin start new tutorial how to', say:()=>[
       'A quest is something you want to do again and again, such as a walk or a few pages of a book. Two or three are enough to begin with. The app has a list of ideas, and you can write your own.',
-      'Finishing a quest earns XP for your hero and embers for the camp. Everything you add before your first tick counts toward that day’s medal. Whatever comes later counts from the next day.'], see:['quest-kinds','medals'] },
+      'Finishing a quest earns XP for your hero and embers for the camp. Everything you add before your first tick counts toward that day’s medal. Whatever comes later helps the medal once it is done, and is asked for from the next day.'], see:['quest-kinds','medals'] },
     { id:'first-camp', name:'The next days', find:'beginner build first', say:()=>[
       `The first embers go into the camp. The fire pit costs ${CAMP[0].cost[0]} embers and makes the fire earn more.`,
       `An egg lies by the fire. It hatches after ${nw(EGGS[0].days)} days on which you finish a quest, and they don’t have to be in a row. The companion you picked at the start is with you from the first day.`], see:['buildings','egg'] },
@@ -55,7 +55,7 @@ const BOOK = [
       'Daily quests can also be sorted into morning, day and evening. The list always keeps that order, with quests for any time at the end.'], see:['streaks-daily'] },
     { id:'quest-change', name:'Changing and retiring', find:'edit delete remove archive restore bring back new add', say:()=>[
       'The icon and name of a quest on the Quests tab lead to its page, with its year and the buttons Edit and Remove.',
-      'Changing a quest never changes a day that is over. A quest already done today changes from tomorrow. A new quest earns XP at once and counts toward the medal from the next day.',
+      'Changing a quest never changes a day that is over. A quest already done today changes from tomorrow. A new quest earns XP at once and helps the medal of the day once it is done. The medal only asks for it from the next day.',
       'Remove offers two ways. Retiring takes a quest off your lists and keeps its XP. It waits under Retired quests on the Hero tab and can be brought back.',
       'Deleting a quest takes its XP away, so levels and medals can go down, and companions and achievements that needed it can go too. Embers and stars stay. A quest that has never been done, and a side quest done only once, can only be deleted.'], see:['medals','levels'] },
     { id:'quest-past', name:'Earlier days', find:'forgot yesterday past backfill history missed tick late undo untick mistake wrong', say:()=>[

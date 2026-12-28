@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8NHqszZAm93c1p4k8ydo7+IIchETZyyP8fjgskIHznI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vOnp7ooisUPWzjG5TrGrLnZ4/9UD4ueNH1rXZm1BipI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1342,7 +1342,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.28-1912';
+const APP_VERSION = '2026.12.28-2031';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -8198,11 +8198,13 @@ function keepPast(x, old, done){
   if(late) startToday(x); if(!H.some(h=>h.until===k && !h.done)) H.push({ ...old, until:k }); }
 // What was done today is taken back, so a change made after it can start today after all.
 function startToday(x){ const k = todayKey(), H = x && x.hist, late = (H||[]).find(h=>h.until > k); if(!late) return; if(H.some(h=>h.until===k && !h.done)) H.splice(H.indexOf(late), 1); else { late.until = k; delete late.done; } }
-function changeQuest(t, fn){ const old = JSON.stringify(pastOf(t)); fn(t); if(JSON.stringify(pastOf(t)) !== old) keepPast(t, JSON.parse(old), doneToday(t.id)); }
+function changeQuest(t, fn){ const old = JSON.stringify(pastOf(t)); fn(t); if(JSON.stringify(pastOf(t)) !== old){ keepPast(t, JSON.parse(old), doneToday(t.id)); joinsLate(t); } }
+// A quest that comes onto the list of today after something was done: see late in thatMorning() and changedDay().
+function joinsLate(t){ if(t.created !== todayKey()) Object.assign(t, isLate()); }
 // A skill keeps its old ability and name for the days before.
 function changeSkill(s, fn){ const old = { ability:s.ability, name:s.name }; fn(s); if(s.ability !== old.ability || s.name !== old.name) keepPast(s, old, state.tasks.some(t=>doneToday(t.id) && cfgAt(t,todayKey()).skill===s.id)); }
 function retireQuest(t){ t.retired = todayKey(); }
-function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k) (t.paused = t.paused || []).push([from, k]); }
+function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k){ (t.paused = t.paused || []).push([from, k]); joinsLate(t); } }
 // Notes from before this was kept in full: what they leave out was read from the quest as it is now, so that is written into them once, and nothing changes.
 // Notes that can't be right are left out (a backup may come from anywhere): one bad number would stop the whole app.
 function fillPast(tasks, skills){
@@ -8241,15 +8243,23 @@ const noneBefore = k => { const y = addDays(k,-1); return !state.tasks.some(t=>i
 const isLate = () => state.log[todayKey()] ? { late:todayKey() } : {};
 function thatMorning(t, k){ if(!isActive(t, addDays(k,-1)) && !(t.created===k && t.late!==k && noneBefore(k))) return null; if(t.hist) for(const h of t.hist) if(k < h.until || k===h.until && !h.done) return pastCfg(t, h); return t; }
 const asksOn = (c, k) => c && !noMedal(c) && (!c.days || c.days.includes(weekday(k))) ? c : null;
-// The medal of such a day: a quest that is new counts from the next day on, unless there was nothing else to do. A change can make a day easier at once, but never harder.
+// The medal of such a day. It asks for the quests there were that morning, and a change can make the day easier at once, but never harder. A quest that is new isn't asked for until the next day, unless there was nothing else to do. Once it is done it fills the bar all the same (owner's choice), from state.fair.fresh on: days before keep the medals they had.
+// own: what was earned without the new ones, which is what a flawless day needs. fresh: new and not done, so nobody asks for them today.
 function changedDay(k, e){
-  const L = [], fresh = [];
+  const L = [], fresh = [], gone = [], fills = k >= state.fair.fresh;
   for(const t of state.tasks){ const c = cfgAt(t,k), v = e[t.id]||0, was = asksOn(thatMorning(t,k), k), now = isActive(t,k) ? asksOn(c,k) : null, share = v ? Math.min(1, baseXP(c,v)/(possibleXP(c)||1)) : 0;
     if(was && share){ const p = possibleXP(now||was); L.push({ id:t.id, g:(now||was).oneOf||t.id, p, e:Math.round(share*p) }); }
     else if(was && now) L.push({ id:t.id, g:now.oneOf||was.oneOf||t.id, p:Math.min(possibleXP(was), possibleXP(now)), e:0 });
-    else if(now) fresh.push({ id:t.id, g:now.oneOf||t.id, p:possibleXP(now), e:Math.round(share*possibleXP(now)) }); }
-  const G = {}; for(const x of L.length ? L : fresh){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
-  return { earned:Object.values(G).reduce((a,g)=>a+Math.min(g[0],g[1]),0), possible:Object.values(G).reduce((a,g)=>a+g[1],0), fresh:L.length ? fresh.map(x=>x.id) : [] }; }
+    else if(was) gone.push({ id:t.id, g:was.oneOf||t.id, p:possibleXP(was), e:0 });
+    else if(now){ const p = possibleXP(now); fresh.push({ id:t.id, g:now.oneOf||t.id, p, e:Math.round(share*p), late:t.late===k }); }
+    else if(fills && share && t.retired===k && asksOn(c,k)){ const x = Math.round(share*possibleXP(c)); fresh.push({ id:t.id, g:c.oneOf||t.id, p:x, e:x, late:t.late===k }); } }   // made, done and retired on one day: it still counts
+  // asked: what the medal asks for. The others only add to it.
+  const sum = asked => { const G = {}, X = {}, more = fresh.filter(x=>!asked.includes(x)), did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
+    for(const x of did) if(G[x.g]) G[x.g][0] = Math.max(G[x.g][0], x.e); else X[x.g] = Math.max(X[x.g]||0, x.e);
+    const own = Object.values(G).reduce((a,g)=>a+Math.min(g[0],g[1]),0), possible = Object.values(G).reduce((a,g)=>a+g[1],0); return { own, possible, earned:Math.min(possible, own+Object.values(X).reduce((a,b)=>a+b,0)), fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) }; };
+  if(L.length) return sum(L);
+  const first = fresh.filter(x=>!x.late), D = sum(fills && first.length ? first : fresh); if(!fills || !gone.length) return D;
+  const O = sum(gone), part = d => d.possible ? Math.min(1, d.earned/askOf(k, d.possible)) : 0; return part(O) > part(D) ? O : D; }   // everything from that morning was retired: the day is worth no less than it was before that
 // Progress on such a day, in full days (grow() in compute()): by the quests there were that morning, or with the new ones that are done, whichever is more. So a new quest never makes the day smaller, and once done it counts as on any other day.
 // Until it is done, a changed quest counts for no more than it did that morning (am: the undone ones as they were then). pred is asked about the quest now and as it was that morning.
 function changedGrowth(k, items, x, side, pred, grow){
@@ -8354,7 +8364,7 @@ function dayPossible(k, skip){
   p += Object.values(g).reduce((a,b)=>a+b,0); if(!skip) Q.possible[wd] = p; return p;
 }
 // What a day asks for at most (RULES.dayCap), from the day this rule came. fair: that day, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
-function newFair(){ state.fair = { from:todayKey() }; }
+function newFair(){ state.fair = { from:todayKey(), fresh:todayKey() }; }   // fresh: since when a new quest fills the bar on its first day
 const askOf = (k, p) => k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}) }; };
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
 const skillById = id => state.skills.find(s=>s.id===id) || {id, name:'Unknown', icon:'star', titles:[]};
@@ -8446,7 +8456,7 @@ function achDefs(){
 function compute(){ CALC = { xp:new Map(), was:new Map(), hits:new Map(), edits:new Set(), turns:[], spans:new Map(), span:null }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
   const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(!state.towns) newTowns(); if(!state.hatch) newHatch(); if(state.hatch.from > today) state.hatch.from = today; if(state.trips.paid > today) state.trips.paid = today; if(state.fair.from > today) state.fair.from = today;
-  if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); noFuture(today); olderWasHere(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
+  if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); if(!(state.fair.fresh <= today)) state.fair.fresh = today; noFuture(today); olderWasHere(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
   const eggs = [{ id:'p_egg', ...state.egg }, ...state.trips.eggs.map((e,i)=>({ ...e, id:'p_trail_'+i }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // the supplies of days before state.trips.paid
   let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
@@ -8503,8 +8513,8 @@ function replay(){
       }
     }
     for(const g in gEarn) earned += Math.min(gEarn[g], gCap[g]||0);
-    let fresh = null; if(edit) ({ earned, possible, fresh } = changedDay(k, e));   // fresh: the quests that count toward the medal from the next day on
-    const all = earned, plan = possible, full = plan>0 && all>=plan; possible = askOf(k, plan); earned = Math.min(all, possible);   // full: every daily quest done, also those past the limit
+    let fresh = null, own = earned; if(edit) ({ earned, possible, own, fresh } = changedDay(k, e));   // fresh: new quests the medal asks for from the next day on. own: earned without the new ones
+    const all = earned, plan = possible, full = plan>0 && own>=plan; possible = askOf(k, plan); earned = Math.min(all, possible);   // full: every daily quest done, also those past the limit
     if(state.petPets && state.petPets[k]){ xp += 1; c.total += 1; }   // daily pet: 1 XP to your character
     // Each day's XP becomes progress measured against that day's own quests, so earned levels never drop.
     let fuel = 0;   // how much of a full day was done, 1 at most: what the fire burns on
@@ -10797,7 +10807,7 @@ const BOOK = [
   { id:'start', name:'The first week', about:'What to do, in order', pic:()=>findArt({ id:'lantern' }, 48), topics:[
     { id:'first-day', name:'The first day', find:'beginner begin start new tutorial how to', say:()=>[
       'A quest is something you want to do again and again, such as a walk or a few pages of a book. Two or three are enough to begin with. The app has a list of ideas, and you can write your own.',
-      'Finishing a quest earns XP for your hero and embers for the camp. Everything you add before your first tick counts toward that day’s medal. Whatever comes later counts from the next day.'], see:['quest-kinds','medals'] },
+      'Finishing a quest earns XP for your hero and embers for the camp. Everything you add before your first tick counts toward that day’s medal. Whatever comes later helps the medal once it is done, and is asked for from the next day.'], see:['quest-kinds','medals'] },
     { id:'first-camp', name:'The next days', find:'beginner build first', say:()=>[
       `The first embers go into the camp. The fire pit costs ${CAMP[0].cost[0]} embers and makes the fire earn more.`,
       `An egg lies by the fire. It hatches after ${nw(EGGS[0].days)} days on which you finish a quest, and they don’t have to be in a row. The companion you picked at the start is with you from the first day.`], see:['buildings','egg'] },
@@ -10831,7 +10841,7 @@ const BOOK = [
       'Daily quests can also be sorted into morning, day and evening. The list always keeps that order, with quests for any time at the end.'], see:['streaks-daily'] },
     { id:'quest-change', name:'Changing and retiring', find:'edit delete remove archive restore bring back new add', say:()=>[
       'The icon and name of a quest on the Quests tab lead to its page, with its year and the buttons Edit and Remove.',
-      'Changing a quest never changes a day that is over. A quest already done today changes from tomorrow. A new quest earns XP at once and counts toward the medal from the next day.',
+      'Changing a quest never changes a day that is over. A quest already done today changes from tomorrow. A new quest earns XP at once and helps the medal of the day once it is done. The medal only asks for it from the next day.',
       'Remove offers two ways. Retiring takes a quest off your lists and keeps its XP. It waits under Retired quests on the Hero tab and can be brought back.',
       'Deleting a quest takes its XP away, so levels and medals can go down, and companions and achievements that needed it can go too. Embers and stars stay. A quest that has never been done, and a side quest done only once, can only be deleted.'], see:['medals','levels'] },
     { id:'quest-past', name:'Earlier days', find:'forgot yesterday past backfill history missed tick late undo untick mistake wrong', say:()=>[

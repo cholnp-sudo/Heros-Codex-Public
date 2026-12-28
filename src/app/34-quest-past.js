@@ -11,11 +11,13 @@ function keepPast(x, old, done){
   if(late) startToday(x); if(!H.some(h=>h.until===k && !h.done)) H.push({ ...old, until:k }); }
 // What was done today is taken back, so a change made after it can start today after all.
 function startToday(x){ const k = todayKey(), H = x && x.hist, late = (H||[]).find(h=>h.until > k); if(!late) return; if(H.some(h=>h.until===k && !h.done)) H.splice(H.indexOf(late), 1); else { late.until = k; delete late.done; } }
-function changeQuest(t, fn){ const old = JSON.stringify(pastOf(t)); fn(t); if(JSON.stringify(pastOf(t)) !== old) keepPast(t, JSON.parse(old), doneToday(t.id)); }
+function changeQuest(t, fn){ const old = JSON.stringify(pastOf(t)); fn(t); if(JSON.stringify(pastOf(t)) !== old){ keepPast(t, JSON.parse(old), doneToday(t.id)); joinsLate(t); } }
+// A quest that comes onto the list of today after something was done: see late in thatMorning() and changedDay().
+function joinsLate(t){ if(t.created !== todayKey()) Object.assign(t, isLate()); }
 // A skill keeps its old ability and name for the days before.
 function changeSkill(s, fn){ const old = { ability:s.ability, name:s.name }; fn(s); if(s.ability !== old.ability || s.name !== old.name) keepPast(s, old, state.tasks.some(t=>doneToday(t.id) && cfgAt(t,todayKey()).skill===s.id)); }
 function retireQuest(t){ t.retired = todayKey(); }
-function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k) (t.paused = t.paused || []).push([from, k]); }
+function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k){ (t.paused = t.paused || []).push([from, k]); joinsLate(t); } }
 // Notes from before this was kept in full: what they leave out was read from the quest as it is now, so that is written into them once, and nothing changes.
 // Notes that can't be right are left out (a backup may come from anywhere): one bad number would stop the whole app.
 function fillPast(tasks, skills){
@@ -54,15 +56,23 @@ const noneBefore = k => { const y = addDays(k,-1); return !state.tasks.some(t=>i
 const isLate = () => state.log[todayKey()] ? { late:todayKey() } : {};
 function thatMorning(t, k){ if(!isActive(t, addDays(k,-1)) && !(t.created===k && t.late!==k && noneBefore(k))) return null; if(t.hist) for(const h of t.hist) if(k < h.until || k===h.until && !h.done) return pastCfg(t, h); return t; }
 const asksOn = (c, k) => c && !noMedal(c) && (!c.days || c.days.includes(weekday(k))) ? c : null;
-// The medal of such a day: a quest that is new counts from the next day on, unless there was nothing else to do. A change can make a day easier at once, but never harder.
+// The medal of such a day. It asks for the quests there were that morning, and a change can make the day easier at once, but never harder. A quest that is new isn't asked for until the next day, unless there was nothing else to do. Once it is done it fills the bar all the same (owner's choice), from state.fair.fresh on: days before keep the medals they had.
+// own: what was earned without the new ones, which is what a flawless day needs. fresh: new and not done, so nobody asks for them today.
 function changedDay(k, e){
-  const L = [], fresh = [];
+  const L = [], fresh = [], gone = [], fills = k >= state.fair.fresh;
   for(const t of state.tasks){ const c = cfgAt(t,k), v = e[t.id]||0, was = asksOn(thatMorning(t,k), k), now = isActive(t,k) ? asksOn(c,k) : null, share = v ? Math.min(1, baseXP(c,v)/(possibleXP(c)||1)) : 0;
     if(was && share){ const p = possibleXP(now||was); L.push({ id:t.id, g:(now||was).oneOf||t.id, p, e:Math.round(share*p) }); }
     else if(was && now) L.push({ id:t.id, g:now.oneOf||was.oneOf||t.id, p:Math.min(possibleXP(was), possibleXP(now)), e:0 });
-    else if(now) fresh.push({ id:t.id, g:now.oneOf||t.id, p:possibleXP(now), e:Math.round(share*possibleXP(now)) }); }
-  const G = {}; for(const x of L.length ? L : fresh){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
-  return { earned:Object.values(G).reduce((a,g)=>a+Math.min(g[0],g[1]),0), possible:Object.values(G).reduce((a,g)=>a+g[1],0), fresh:L.length ? fresh.map(x=>x.id) : [] }; }
+    else if(was) gone.push({ id:t.id, g:was.oneOf||t.id, p:possibleXP(was), e:0 });
+    else if(now){ const p = possibleXP(now); fresh.push({ id:t.id, g:now.oneOf||t.id, p, e:Math.round(share*p), late:t.late===k }); }
+    else if(fills && share && t.retired===k && asksOn(c,k)){ const x = Math.round(share*possibleXP(c)); fresh.push({ id:t.id, g:c.oneOf||t.id, p:x, e:x, late:t.late===k }); } }   // made, done and retired on one day: it still counts
+  // asked: what the medal asks for. The others only add to it.
+  const sum = asked => { const G = {}, X = {}, more = fresh.filter(x=>!asked.includes(x)), did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
+    for(const x of did) if(G[x.g]) G[x.g][0] = Math.max(G[x.g][0], x.e); else X[x.g] = Math.max(X[x.g]||0, x.e);
+    const own = Object.values(G).reduce((a,g)=>a+Math.min(g[0],g[1]),0), possible = Object.values(G).reduce((a,g)=>a+g[1],0); return { own, possible, earned:Math.min(possible, own+Object.values(X).reduce((a,b)=>a+b,0)), fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) }; };
+  if(L.length) return sum(L);
+  const first = fresh.filter(x=>!x.late), D = sum(fills && first.length ? first : fresh); if(!fills || !gone.length) return D;
+  const O = sum(gone), part = d => d.possible ? Math.min(1, d.earned/askOf(k, d.possible)) : 0; return part(O) > part(D) ? O : D; }   // everything from that morning was retired: the day is worth no less than it was before that
 // Progress on such a day, in full days (grow() in compute()): by the quests there were that morning, or with the new ones that are done, whichever is more. So a new quest never makes the day smaller, and once done it counts as on any other day.
 // Until it is done, a changed quest counts for no more than it did that morning (am: the undone ones as they were then). pred is asked about the quest now and as it was that morning.
 function changedGrowth(k, items, x, side, pred, grow){
