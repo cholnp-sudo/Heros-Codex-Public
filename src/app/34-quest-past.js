@@ -55,7 +55,7 @@ const isLate = () => state.log[todayKey()] ? { late:todayKey() } : {};
 function thatMorning(t, k){ if(!isActive(t, addDays(k,-1)) && !(t.created===k && t.late!==k && noneBefore(k))) return null; if(t.hist) for(const h of t.hist) if(k < h.until || k===h.until && !h.done) return pastCfg(t, h); return t; }
 const asksOn = (c, k) => c && !noMedal(c) && (!c.days || c.days.includes(weekday(k))) ? c : null;
 // The medal of such a day: it asks for a quest that is new from the next day on, unless there was nothing else to do. Once it is done it fills the bar all the same (owner's choice), from state.fair.fresh on: days before keep the medals they had.
-// A change can make a day easier at once, but never harder. own: what was earned without the new ones, which is what a flawless day needs. fresh: new and not done.
+// A change can make a day easier at once, but never harder. alone: how much of the day was done without the new ones; a flawless day needs all of that. fresh: new and not done.
 function changedDay(k, e){
   const L = [], fresh = [], X = {}, fills = k >= state.fair.fresh;
   for(const t of state.tasks){ const c = cfgAt(t,k), v = e[t.id]||0, was = asksOn(thatMorning(t,k), k), now = isActive(t,k) ? asksOn(c,k) : null, share = v ? Math.min(1, baseXP(c,v)/(possibleXP(c)||1)) : 0;
@@ -65,7 +65,7 @@ function changedDay(k, e){
     else if(fills && share && t.retired===k && asksOn(c,k)) fresh.push({ id:t.id, g:c.oneOf||t.id, p:0, e:Math.round(share*possibleXP(c)), left:1 }); }   // made, done and retired on one day
   const G = {}, asked = L.length ? L : fresh.filter(x=>!x.left), more = L.length ? fresh : [], did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
   for(const x of did) if(G[x.g]) G[x.g][0] = Math.max(G[x.g][0], x.e); else X[x.g] = Math.max(X[x.g]||0, x.e);
-  const sum = L => L.reduce((a,b)=>a+b,0), own = sum(Object.values(G).map(g=>Math.min(g[0],g[1]))), possible = sum(Object.values(G).map(g=>g[1])), D = { earned:Math.min(possible, own+sum(Object.values(X))), possible, own, full:possible>0 && own>=possible, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
+  const sum = L => L.reduce((a,b)=>a+b,0), own = sum(Object.values(G).map(g=>Math.min(g[0],g[1]))), possible = sum(Object.values(G).map(g=>g[1])), D = { earned:Math.min(possible, own+sum(Object.values(X))), possible, alone:possible ? Math.min(1, own/askOf(k, possible)) : 0, full:possible>0 && own>=possible, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
   return fills ? bestOfDay(k, e, D, [...asked, ...did].filter(x=>x.e).map(x=>x.id), fresh.some(x=>x.e)) : D; }
 // The best such a day came to, and what was done for it (did): once a new quest has helped, no change to a quest takes that away again, today or later. Un-ticking one of them does.
 function bestOfDay(k, e, D, ids, helped){

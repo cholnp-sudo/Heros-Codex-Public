@@ -28,11 +28,16 @@ function allyHit(ally, day, k){
 /* ---- The party ---- */
 // state.boss.party: who joined the leader, from which day (like travelLog). state.boss.want: the ones you picked. The app fills what is left with your most loyal companions.
 // Works out today's two from who is at camp. Called inside compute(), so it may not use R.
+const laterDays = today => Object.keys(state.log).some(k=>k > today);   // days that were used after today: the phone's clock is behind, and will be right again
 function setParty(lead, found, loyalty, today){
+  // Days that are over keep their party, and the loyalty it earned: with the clock days behind nothing is noted, and with a day after today in use (as when flying west) only today changes.
+  const L = state.boss.party, next = addDays(today,1), keep = laterDays(today); if(Object.keys(state.log).filter(k=>k > next).length>1) return;
+  const later = L.filter(p=>p.from > today), then = partyOn(next); while(L.length && L[L.length-1].from > today) L.pop();
+  setPartyOn(lead, found, loyalty, today); if(!keep) return; if((later[0] || {}).from!==next && partyOn(next).join()!==then.join()) L.push({ from:next, pets:[...then] }); L.push(...later); }
+function setPartyOn(lead, found, loyalty, today){
   const B = state.boss, L = B.party, away = new Set(state.trips.out.map(o=>o.pet)), used = new Set([allyKind(lead)]), pets = [];
   if(lead){ const real = new Set(petDefs().map(p=>p.id)), rest = Object.keys(found).sort((a,b)=>(loyalty[b]||0)-(loyalty[a]||0) || found[a].localeCompare(found[b]) || a.localeCompare(b));
     for(const id of [...B.want, ...rest]){ if(pets.length===2) break; if(id===lead || !found[id] || !real.has(id) || away.has(id) || used.has(allyKind(id))) continue; used.add(allyKind(id)); pets.push(id); } }
-  while(L.length && L[L.length-1].from > today) L.pop();   // the phone's clock went back
   const last = L[L.length-1]; if(last && last.pets.join()===pets.join()) return;
   if(last && last.from===today) last.pets = pets; else if(last || pets.length) L.push({ from:today, pets }); else return;
   if(R) setTimeout(storeQuietly, 0);   // compute() runs after the save, so keep this too

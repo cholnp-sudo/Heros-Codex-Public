@@ -36,4 +36,4 @@ function weeklyCheer(before){
   for(const t of state.tasks){ const w = R.weekly[t.id], b = before.weekly[t.id]; if(!w || !b || w.n <= b.n || w.n > w.goal) continue;
     if(w.n===w.goal) toast('Weekly goal met', w.run>1 ? `${t.name}, ${w.run} weeks in a row.` : `${t.name}, ${w.n===1 ? 'once' : w.n+' times'} this week.`, 'moon');
     else toast(t.name, `${w.n} of ${w.goal} this week.`, 'moon'); } }
-const weeklyHow = () => `Each time earns ${EMBERS.point} embers and 1 loyalty point, up to your goal for the week. Medals and weekly quests together bring ${WEEKLY.most*EMBERS.point} embers and ${WEEKLY.most} points a day at most.`;
+const weeklyHow = () => `Each time earns ${EMBERS.point} embers, and 1 loyalty point for the companion you travel with, up to your goal for the week. Medals and weekly quests together bring ${WEEKLY.most*EMBERS.point} embers and ${WEEKLY.most} of its points a day at most.`;

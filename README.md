@@ -68,7 +68,7 @@ When you first open the app you choose a starter companion: **Cat**, **Dog** or 
 - **Each ability** has its own companions at levels 5, 10 and 15. Once you find one, its shiny version can appear (1 in 1,000 per quest for that ability); until then it stays hidden.
 - **Skills you create yourself get their own companions automatically.** If the skill's name suggests a theme (cooking, piano, gardening, swimming, coding and many more) you get a matching set; otherwise the app picks creatures you aren't already using. Creatures that appear elsewhere get a new color, and every companion is named after your skill (for example *Cooking Mimic*, *Grand Cooking Turtle*, *Legendary Cooking Hermit Crab*). Renaming the skill renames its companions.
 
-Choose a companion to travel with you from the Hero tab. It appears on your character card.
+Choose a companion to travel with you on its own page, which opens from the tent. It appears on your character card.
 
 ## The weekly boss
 

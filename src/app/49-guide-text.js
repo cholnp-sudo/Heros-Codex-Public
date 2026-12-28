@@ -68,7 +68,8 @@ const BOOK = [
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
       'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow.',
       gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
-      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`], see:['embers','loyalty','stars','quest-change'] },
+      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`,
+      `The loyalty is for the companion you travel with. The two others in your party earn ${nw(HELPER_POINT)} each with any medal.`], see:['embers','loyalty','stars','quest-change'] },
     { id:'weeks', name:'The medal of the week', find:'monday sunday weekly goals calendar', say:()=>[
       'A week runs from Monday to Sunday and has the same marks as a day. Weekly goals are added in when that makes the medal better.',
       'Days away and rest days are left out of it, unless they earned a medal themselves.'], see:['quest-kinds','away'] },
@@ -305,7 +306,7 @@ const WORDS = [
   ['Lantern', 'road-back', ()=>`One of ${nw(ROAD.pay.length)} lights on the road back.`, ''],
   ['Leader', 'party', ()=>'The companion you travel with, in a boss fight.', ''],
   ['Level', 'levels', ()=>'How far a skill, an ability or your hero has come, measured in full days.', 'rank'],
-  ['Loyalty', 'loyalty', ()=>'How close a companion is to you. It grows on the medal days you travel or fight together.', 'friendship bond'],
+  ['Loyalty', 'loyalty', ()=>'How close a companion is to you. It grows on the days you travel together, and on medal days for the two others in your party.', 'friendship bond'],
   ['Material', 'gear', ()=>'What a beaten boss leaves behind, to forge gear from.', 'ore'],
   ['Medal', 'medals', ()=>'Bronze, silver or gold for a day or a week.', 'coin'],
   ['Oath', 'oath', ()=>'The quest you promise to finish today.', 'vow promise'],

@@ -17,6 +17,7 @@ Chosen by the owner, who had finished three new quests and saw the bar stand sti
 - Accepted: an easy new quest can bring a medal sooner. A flawless day still needs every quest there was that morning.
 - Only from the day of the update on. Earlier days keep their medals.
 - The app remembers the best a day came to with what was done for it. Changing, retiring or bringing back a quest never takes such a medal away, that day or later. Un-ticking still does.
+- Known and left: retiring a big quest on such a day can turn a week that had just reached silver back to bronze, because a week adds up XP. Before this rule it would not have reached silver.
 
 ## Live since 2026-12-28: arranging quests works smoothly
 Asked for by the owner: dragging quests into morning, day and evening was clunky, and they jumped back.
