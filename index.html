@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+pzx/2DTxvr5YgfdvyurO571ut0gensow2gekeh1jMY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1SdtXD/Zzw7sER1WfJYElQo861WIqlB+Pi4h/Oidr+0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0d0c">
@@ -1345,7 +1345,7 @@ const RULES = {
 const partWord = () => RULES.dayMore===.5 ? 'half' : Math.round(RULES.dayMore*100)+'%';
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.28-2157';
+const APP_VERSION = '2026.12.28-2202';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -8257,7 +8257,7 @@ const asksOn = (c, k) => c && !noMedal(c) && (!c.days || c.days.includes(weekday
 function changedDay(k, e){
   const L = [], fresh = [], X = {}, fills = k >= state.fair.fresh;
   for(const t of state.tasks){ const c = cfgAt(t,k), v = e[t.id]||0, was = asksOn(thatMorning(t,k), k), now = isActive(t,k) ? asksOn(c,k) : null, share = v ? Math.min(1, baseXP(c,v)/(possibleXP(c)||1)) : 0;
-    if(was && share && asksMore(k)){ const x = now || asksOn(c,k) || was, full = possibleXP(x), e = Math.round(share*full), least = now ? Math.min(possibleXP(was), full) : asksOn(c,k) ? full : 0; L.push({ id:t.id, g:x.oneOf||t.id, p:Math.max(least, e), e }); }   // what is done counts as it is now, and asks for no more than this morning unless more than that is done
+    if(was && share && asksMore(k)){ const n = asksOn(c,k), x = n || was, full = possibleXP(x), e = Math.round(share*full), least = !n || was.oneOf && !n.oneOf ? 0 : Math.min(possibleXP(was), full); L.push({ id:t.id, g:x.oneOf||t.id, p:Math.max(least, e), e }); }   // what is done counts as it is now, and asks for no more than this morning unless more than that is done
     else if(was && share){ const p = possibleXP(now||was); L.push({ id:t.id, g:(now||was).oneOf||t.id, p, e:Math.round(share*p) }); }
     else if(was && now) L.push({ id:t.id, g:now.oneOf||was.oneOf||t.id, p:Math.min(possibleXP(was), possibleXP(now)), e:0 });
     else if(now) fresh.push({ id:t.id, g:now.oneOf||t.id, p:possibleXP(now), e:Math.round(share*possibleXP(now)) });
@@ -8377,7 +8377,7 @@ function dayPossible(k, skip){
   p += Object.values(g).reduce((a,b)=>a+b,0); if(!skip) Q.possible[wd] = p; return p;
 }
 // What a day asks for: the whole list up to RULES.dayCap, and from state.fair.goals on part of what goes beyond (before that, nothing of it). fair.from: the day the limit came, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
-const dayAfterUse = today => addDays(Object.keys(state.log||{}).reduce((a,k)=>realDay(k) && k > a ? k : a, today), 1);   // a phone whose clock is behind has used later days already
+const dayAfterUse = today => addDays(Object.keys(state.log||{}).reduce((a,k)=>realDay(k) && k > a && k <= addDays(today,366) ? k : a, today), 1);   // a phone whose clock is behind has used later days already. A day years ahead is a slip
 function newFair(){ state.fair = { from:todayKey(), fresh:todayKey(), best:{}, pals:todayKey(), goals:Object.values(state.log||{}).some(e=>e && Object.keys(e).length) ? dayAfterUse(todayKey()) : todayKey() }; }   // fresh: since when a new quest fills the bar on its first day. best: see bestOfDay(). pals: since when the two helpers of the party grow loyal too. goals: since when long lists and new quests ask for more, and gold for RULES.goldLeast. That is the day after the update, so nobody loses the medal of that day, and at once for someone who starts today
 const asksMore = k => k >= state.fair.goals && !inGap(k), weeklyXP = k => { const e = state.log[k]||{}; let n = 0; for(const t of state.tasks) if(e[t.id]>0){ const c = cfgAt(t,k); if(isWeekly(c) && !(isEdit(k) && asksOn(thatMorning(t,k), k))) n += baseXP(c, e[t.id]); } return n; };   // one that was daily this morning counts in the list
 // The XP of the daily list that gold takes. More than the list is worth: gold can't be reached without weekly quests.

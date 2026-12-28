@@ -59,7 +59,7 @@ const asksOn = (c, k) => c && !noMedal(c) && (!c.days || c.days.includes(weekday
 function changedDay(k, e){
   const L = [], fresh = [], X = {}, fills = k >= state.fair.fresh;
   for(const t of state.tasks){ const c = cfgAt(t,k), v = e[t.id]||0, was = asksOn(thatMorning(t,k), k), now = isActive(t,k) ? asksOn(c,k) : null, share = v ? Math.min(1, baseXP(c,v)/(possibleXP(c)||1)) : 0;
-    if(was && share && asksMore(k)){ const x = now || asksOn(c,k) || was, full = possibleXP(x), e = Math.round(share*full), least = now ? Math.min(possibleXP(was), full) : asksOn(c,k) ? full : 0; L.push({ id:t.id, g:x.oneOf||t.id, p:Math.max(least, e), e }); }   // what is done counts as it is now, and asks for no more than this morning unless more than that is done
+    if(was && share && asksMore(k)){ const n = asksOn(c,k), x = n || was, full = possibleXP(x), e = Math.round(share*full), least = !n || was.oneOf && !n.oneOf ? 0 : Math.min(possibleXP(was), full); L.push({ id:t.id, g:x.oneOf||t.id, p:Math.max(least, e), e }); }   // what is done counts as it is now, and asks for no more than this morning unless more than that is done
     else if(was && share){ const p = possibleXP(now||was); L.push({ id:t.id, g:(now||was).oneOf||t.id, p, e:Math.round(share*p) }); }
     else if(was && now) L.push({ id:t.id, g:now.oneOf||was.oneOf||t.id, p:Math.min(possibleXP(was), possibleXP(now)), e:0 });
     else if(now) fresh.push({ id:t.id, g:now.oneOf||t.id, p:possibleXP(now), e:Math.round(share*possibleXP(now)) });
