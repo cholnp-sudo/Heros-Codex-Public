@@ -11,6 +11,8 @@ The owner had gold after 6 of 23 daily quests. Three changes, all approved, from
 - **Long lists ask for more:** everything up to 160 XP and half of the rest (picked over no limit at all, because nobody expects to do such a list every day). 23 medium quests: bronze at 8, silver at 12, gold at 14, instead of 4, 6 and 8.
 - **A new quest raises the goal once it is done**, by its own XP. The bar still never drops, but new quests alone rarely bring gold.
 - **Gold asks for at least 60 XP.** With fewer daily quests, weekly quests done that day fill what is missing. Bronze and silver are as before, and so is the medal of a week.
+- A quest changed, done and retired on one day keeps the medal it brought, and ticking part of a changed quest no longer lowers the bar.
+- Known and left: the pace of the week in the calendar can drop once after the update, because the days left ask for more. Retiring a weekly quest on the day it lit a star puts that star out.
 
 ## Live since 2026-12-28: friend cards
 - **Checked against the original app of the first author** (its version of 2026-12-03), both really running with a made-up database: adding, cards, companions, icons, thumbs up, stopping, new codes, backups and time zones work in both directions. The real database and iPhones weren't tried.

@@ -72,8 +72,9 @@ function viewToday(){
   const isToday = k === R.today;
   const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
   const m = RULES.medals;
+  const short = d.need > d.possible && d.ratio >= m.silver && d.medal !== 'gold';   // a list too small for gold
   const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
-  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : d.ratio < m.gold ? to(m.gold, 'Gold') : d.full ? 'Flawless day' : 'Gold secured', short = d.possible && d.medal==='silver' && d.earned >= m.gold*d.possible;   // short: everything is done, but the list is too small for gold
+  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : short ? `Gold from ${RULES.goldLeast} XP` : d.ratio < m.gold ? `${fmt(Math.ceil((d.need || m.gold*d.possible) - d.earned))} to Gold` : d.full ? 'Flawless day' : 'Gold secured';
   const T = state.tasks.map(t=>shownAt(t,k)), all = T.filter(t=>isActive(t,k));
   const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(t=>isWeekly(t));
   const sides = T.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
@@ -92,7 +93,7 @@ function viewToday(){
     <div class="daybar">
       <button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${svg('left')}</button>
       <div><h2>${isToday ? 'Today' : `${esc(niceDate(k).split(',')[0])} <span>${esc(niceDate(k).split(', ')[1])}</span>`}</h2>
-        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${short ? `Gold from ${RULES.goldLeast} XP` : esc(next)}` : off && !restDay(k) ? 'Time away, nothing due' : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
+        <div class="dnext num">${d.possible ? `<b>${fmt(d.earned)}</b> of ${fmt(d.possible)} XP \u00b7 ${esc(next)}` : off && !restDay(k) ? 'Time away, nothing due' : resting.length ? 'Rest day, nothing due' : 'No daily quests yet'}</div></div>
       <button class="iconbtn" data-act="day" data-n="1" aria-label="Next day" ${isToday?'disabled':''}>${svg('right')}</button>
       <div class="track">${bar('day-'+k, pct, 'goldfill')}${['bronze','silver','gold'].map(x=>`<span class="pin ${d.ratio>=m[x]?'hit':''}" style="left:${m[x]*100}%" role="img" aria-label="${x}${d.ratio>=m[x]?', earned':''}">${medalArt(x)}</span>`).join('')}</div>
     </div>
