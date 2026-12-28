@@ -6,6 +6,11 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Built 2026-12-28, not online yet: arranging quests works smoothly
+Asked for by the owner: dragging quests into morning, day and evening was clunky, and they jumped back.
+- The cause: the row was taken out of the page and put back at every step, and the phone then lost the finger. Now nothing changes its place until the finger lifts; the other rows slide aside.
+- A quest let go on a heading, or just under it, belongs to that part of the day. There is more room between the parts.
+
 ## Live since 2026-12-27: new XP for older quests
 Asked for by the owner. Quests keep the XP they were made with until they are edited, so after XP was weighed again the older ones stayed behind.
 - A card on the Quests page says how many quests would earn something else today. Its list shows the old and the new value with a switch for each quest, all on. The 22 resized ideas are in it too, if they still have their old size.

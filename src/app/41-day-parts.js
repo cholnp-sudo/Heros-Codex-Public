@@ -20,13 +20,27 @@ function arrangeSheet(){
     root.querySelector('#f-sort').onclick = ()=>{ for(const t of L){ delete t.when; delete t.ord; } save(); render(); arrangeSheet(); };
     const keep = ()=>{ let n = 0; root.querySelectorAll('[data-part]').forEach(z=>z.querySelectorAll('.arow').forEach(r=>{ const t = state.tasks.find(x=>x.id===r.dataset.quest); if(!t) return; t.ord = n++; if(z.dataset.part===ANY) delete t.when; else t.when = z.dataset.part; })); save(); render(); };
     const spots = ()=>[...root.querySelectorAll('.arrange h3, .arow')];   // a quest always stands right after one of these
-    const place = (r, y)=>{ const S = spots().filter(x=>x!==r); let after = S[0]; for(const x of S){ const b = x.getBoundingClientRect(); if(y > (x.tagName==='H3' ? b.top : b.top+b.height/2)) after = x; } if(r.previousElementSibling!==after) after.after(r); };
-    root.querySelectorAll('.grip').forEach(g=>{ const r = g.closest('.arow'); let y = 0, slip = 0, drag = false, was = null;
-      const frame = ()=>{ if(!drag || !g.isConnected) return; const b = root.getBoundingClientRect(), v = y<b.top+60 ? -7 : y>b.bottom-60 ? 7 : 0; if(v) root.scrollTop += v; follow(); requestAnimationFrame(frame); };
-      const follow = ()=>{ place(r, y); r.style.transform = ''; const b = r.getBoundingClientRect(); r.style.transform = `translateY(${Math.round(y-slip-b.top)}px)`; };
-      const drop = ()=>{ if(!drag) return; drag = false; r.classList.remove('held'); r.style.transform = ''; if(was!==spots().map(x=>x.dataset.quest||x.textContent).join('|')){ keep(); sfx('tap'); } };
-      g.addEventListener('pointerdown', e=>{ if(e.button) return; e.preventDefault(); g.setPointerCapture(e.pointerId); y = e.clientY; slip = y-r.getBoundingClientRect().top; was = spots().map(x=>x.dataset.quest||x.textContent).join('|'); drag = true; r.classList.add('held'); frame(); });
-      g.addEventListener('pointermove', e=>{ if(drag) y = e.clientY; }); g.addEventListener('pointerup', drop); g.addEventListener('pointercancel', drop); g.addEventListener('lostpointercapture', drop);
+    root.querySelectorAll('.grip').forEach(g=>{ const r = g.closest('.arow'); g.addEventListener('pointerdown', e=>{ if(!e.button) dragRow(root, r, e, spots, ()=>{ keep(); sfx('tap'); }); }); g.addEventListener('touchmove', e=>{ if(e.cancelable) e.preventDefault(); }, { passive:false });
       g.addEventListener('keydown', e=>{ const d = { ArrowUp:-1, ArrowDown:1 }[e.key]; if(!d) return; e.preventDefault(); const S = spots(), i = S.indexOf(r), to = d>0 ? S[i+1] : S[i-2]; if(!to) return; to.after(r); keep(); g.focus(); }); });
   });
+}
+// One row under the finger. Until it is let go nothing changes its place in the page: a browser takes the finger away from whatever is taken out, even for a moment. The row and those that make room are only shifted.
+// Where everything stands is measured once, as if the row were gone, so nothing jumps back and forth while the others move. On its way up a row stays below a heading until it is past it (heads): let go on a heading, it belongs to that part of the day.
+const DRAG = { edge:70, speed:900, sure:4 };   // how close to the edge the list begins to roll, how fast it does at most (a second), and how far past the middle between two places the row must be to change them
+function dragRow(root, r, e, spots, moved){
+  if(root.querySelector('.sorting')) return; e.preventDefault(); try{ e.target.setPointerCapture(e.pointerId); }catch(x){}
+  const all = spots(), box = r.closest('.arrange'); all.forEach(x=>{ x.getAnimations().forEach(a=>a.cancel()); x.style.transform = ''; x.classList.remove('held'); });
+  const S = all.filter(x=>x!==r), from = all.indexOf(r)-1, topOf = x => x.getBoundingClientRect().top+root.scrollTop, gap = parseFloat(getComputedStyle(r.parentNode).rowGap)||0, home = topOf(r), room = r.getBoundingClientRect().height+gap;
+  const slots = S.map((x,i)=>topOf(x)+x.getBoundingClientRect().height+gap-(i>from ? room : 0)), heads = S.map((x,i)=>x.tagName==='H3' ? slots[i]-gap-x.offsetHeight-(room-gap)/2 : 0), start = e.clientY, slip = start+root.scrollTop-home, id = e.pointerId; let y = start, at = from, last = 0, roll = 0, on = true;
+  const follow = ()=>{ const t = y+root.scrollTop-slip, mid = i => (slots[i]+slots[i-1])/2; r.style.transform = `translateY(${Math.max(slots[0], Math.min(slots[slots.length-1], t))-home}px)`;   // it is shown within the list, but goes where the finger is
+    let to = at; while(to<S.length-1 && t>mid(to+1)+DRAG.sure) to++; while(to>0 && t<(heads[to] || mid(to)-DRAG.sure)) to--; if(to===at) return; at = to;
+    S.forEach((x,i)=>{ const d = (i>at ? room : 0)-(i>from ? room : 0); x.style.transform = d ? `translateY(${d}px)` : ''; }); };
+  const frame = now => { if(!on) return; if(!r.isConnected) return stop(); const b = root.getBoundingClientRect(), up = b.top+DRAG.edge-y, low = y-Math.min(b.bottom, innerHeight)+DRAG.edge, v = Math.abs(y-start)<8 ? 0 : up>0 ? -up : low>0 ? low : 0;
+    if(v && last){ roll += Math.max(-1, Math.min(1, v/DRAG.edge))*DRAG.speed*Math.min(50, now-last)/1000; const n = Math.trunc(roll); roll -= n; root.scrollTop += n; } else roll = 0; last = now; follow(); requestAnimationFrame(frame); };
+  const move = e => { if(e.pointerId===id) y = e.clientY; }, ends = ['pointerup','pointercancel'], next = e => { if(e.isPrimary) drop({ pointerId:id }); };   // next: a new first finger means the old one is gone, even if the phone never said so
+  const stop = ()=>{ on = false; removeEventListener('pointermove', move); ends.forEach(n=>removeEventListener(n, drop)); removeEventListener('pointerdown', next, true); };
+  const drop = e => { if(e.pointerId!==id) return; stop(); if(!r.isConnected) return; if(e.type==='pointerup') y = e.clientY; follow();
+    const was = all.map(topOf); box.classList.remove('sorting'); all.forEach(x=>{ x.style.transform = ''; }); if(at!==from) S[at].after(r);
+    all.forEach((x,i)=>{ const d = was[i]-topOf(x); if(x!==r){ if(Math.abs(d)>1) glide(x, `translateY(${d}px)`, ''); } else glide(x, `translateY(${d}px)`, '', ()=>{ if(!box.classList.contains('sorting')) x.classList.remove('held'); }); }); if(at!==from) moved(); };
+  addEventListener('pointermove', move); ends.forEach(n=>addEventListener(n, drop)); addEventListener('pointerdown', next, true); r.classList.add('held'); box.classList.add('sorting'); requestAnimationFrame(frame);
 }
