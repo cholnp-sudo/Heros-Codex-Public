@@ -6,6 +6,19 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-28: helpers grow loyal too
+Chosen by the owner, who asked how long loyalty takes. The one you travel with still needs 10 gold, 15 silver or 30 bronze days to the highest level.
+- The two others in the party earn 1 point each on a day with any medal, with or without a boss. Before, only the one you travel with earned any.
+- Only from the day of the update on. The points each level needs stay: more would take levels away.
+
+## Live since 2026-12-28: a new quest fills the bar on its first day
+Chosen by the owner, who had finished three new quests and saw the bar stand still.
+- Finishing a quest added today moves the bar of the day. The goal of the day stays what it was, so one left undone ("Bonus today") never counts against anyone.
+- Accepted: an easy new quest can bring a medal sooner. A flawless day still needs every quest there was that morning.
+- Only from the day of the update on. Earlier days keep their medals.
+- The app remembers the best a day came to with what was done for it. Changing, retiring or bringing back a quest never takes such a medal away, that day or later. Un-ticking still does.
+- Known and left: retiring a big quest on such a day can turn a week that had just reached silver back to bronze, because a week adds up XP. Before this rule it would not have reached silver.
+
 ## Live since 2026-12-28: arranging quests works smoothly
 Asked for by the owner: dragging quests into morning, day and evening was clunky, and they jumped back.
 - The cause: the row was taken out of the page and put back at every step, and the phone then lost the finger. Now nothing changes its place until the finger lifts; the other rows slide aside.
@@ -150,7 +163,7 @@ The first three of seven ideas the owner was shown. The owner looked at the char
   - The owner's corrections: hair that sits on the head without a step at the top left, a small centered smile, a calmer head.
 - **Firelight.** After dark the fire lights everyone around it, the ground and the buildings, with shadows that sway. It is never darker than before at any hour, and by day the picture is the same as it was. The full camp at night is drawn about 11% faster than before. In a fight, a real hit lights up the boss in one flash that fades. Sparring never flashes, and there is none at all with reduced motion. The picture brightens at most twice in any second. Your hero stands in front, the leader beside it, the two others in a row behind, and beside the biggest hero at least three quarters of each can be seen.
 - **Pop-ups close by pulling them down, and days change by swiping sideways over the lists.** The X and the arrows stay. Text that isn't saved can't be pulled away or lost by a tap beside the form, only by the X or Cancel. A swipe never ends on an empty screen. The bar for an earlier day stands below the bar of the day.
-- **An edit never costs progress** (owner's rule: a new quest counts toward the medal from the next day on).
+- **An edit never costs progress** (owner's rule: a new quest counts toward the medal from the next day on; since 2026-12-28 it already helps on its first day once it is done, see the top).
   - Before: bringing back a retired quest turned 26 gold days into none in a made-up month, a daily quest added in the evening took back that day's gold, and moving a quest to another skill swapped companions.
   - Now a change to a quest never touches days that are over. A quest that is new, brought back or turned into a daily one brings its XP at once and counts toward the medal from the next day ("Bonus today"). On a very first day all quests made before the first tick count at once, and what is added after it is a bonus until tomorrow. Changing a quest you already did today takes effect tomorrow ("Changes tomorrow"). The time a quest was retired stays out of the count, and what a skill earned stays with it.
   - A reset starts the history that day and keeps the journal. If the save is missing, the app opens its safety copy and says so.

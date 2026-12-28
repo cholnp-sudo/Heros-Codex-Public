@@ -22,7 +22,7 @@ Your progress is saved on your own phone. Nobody else can see it, including whoe
 - **Quests** come in four kinds: **daily** (count toward your day's medal), **weekly** (aim for a few times a week; XP only), **side quests** (one-time; XP only), and **bubble quests** that log an amount, like 15 / 30 / 50 pages.
 - **Exercise group:** quests marked "counts as exercise" share one slot toward the day's medal. Do one; extras still earn XP.
 - **Medals:** a day is Bronze at 50%, Silver at 75% and Gold at 90% of that day's daily-quest XP, before streak bonuses. The total scales with whatever daily quests you set up, up to 160 XP: a longer list never asks for more.
-- **New and changed quests:** a new quest brings its XP at once and counts toward the medal from the next day. On your very first day everything you add before the first tick counts. Changing, retiring or bringing back a quest never changes past days.
+- **New and changed quests:** a new quest brings its XP at once and helps the day’s medal once it is done. The medal only asks for it from the next day. On your very first day everything you add before the first tick counts. Changing, retiring or bringing back a quest never changes past days.
 - **XP is set for you.** The app works out what a quest is worth from its name, how long it takes and how often you do it. Pick Quick, Medium or Big if it guesses wrong. Days already played keep the XP they earned.
 - **Every quest has a page** with its year. It opens from the icon and name on the Quests tab, and there you can edit, retire or delete the quest.
 - **The camp:** quests earn embers, about 90 to 150 for finishing them all. The fire makes more while you're away, faster when you did more of your quests that day or the day before. Tap it to gather them, then build up the fire pit, tent, garden, forge and watchtower. A companion at full loyalty can get shiny colors for 10,000 embers. Missing a day never costs embers.
@@ -68,7 +68,7 @@ When you first open the app you choose a starter companion: **Cat**, **Dog** or 
 - **Each ability** has its own companions at levels 5, 10 and 15. Once you find one, its shiny version can appear (1 in 1,000 per quest for that ability); until then it stays hidden.
 - **Skills you create yourself get their own companions automatically.** If the skill's name suggests a theme (cooking, piano, gardening, swimming, coding and many more) you get a matching set; otherwise the app picks creatures you aren't already using. Creatures that appear elsewhere get a new color, and every companion is named after your skill (for example *Cooking Mimic*, *Grand Cooking Turtle*, *Legendary Cooking Hermit Crab*). Renaming the skill renames its companions.
 
-Choose a companion to travel with you from the Hero tab. It appears on your character card.
+Choose a companion to travel with you on its own page, which opens from the tent. It appears on your character card.
 
 ## The weekly boss
 
