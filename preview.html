@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t2SHUA+QLDoDXfdCDzSQCg24fpRrg3IDh6gXi59NOWg=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NSBiz8HbhvTvgjxU3+2OnXWnFplhR1RGDMNki4Z3/IE=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1313,7 +1313,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.28-1834';
+const APP_VERSION = '2026.12.28-1838';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -8793,17 +8793,17 @@ function arrangeSheet(){
   });
 }
 // One row under the finger. Until it is let go nothing changes its place in the page: a browser takes the finger away from whatever is taken out, even for a moment. The row and those that make room are only shifted.
-// Where everything stands is measured once, as if the row were gone, so nothing jumps back and forth while the others move. On its way up a row stays below a heading until it is past it (heads): let go on a heading, it belongs to that part of the day.
+// Where everything stands is measured once, as if the row were gone, so nothing jumps back and forth while the others move. On its way up a row stays below a heading until it is past it (heads): let go on a heading, it belongs to that part of the day. Shown exactly in the last place above a heading, it goes there.
 const DRAG = { edge:70, speed:900, sure:4 };   // how close to the edge the list begins to roll, how fast it does at most (a second), and how far past the middle between two places the row must be to change them
 function dragRow(root, r, e, spots, moved){
   if(root.querySelector('.sorting')) return; e.preventDefault(); try{ e.target.setPointerCapture(e.pointerId); }catch(x){}
   const all = spots(), box = r.closest('.arrange'); all.forEach(x=>{ x.getAnimations().forEach(a=>a.cancel()); x.style.transform = ''; x.classList.remove('held'); });
   const S = all.filter(x=>x!==r), from = all.indexOf(r)-1, topOf = x => x.getBoundingClientRect().top+root.scrollTop, gap = parseFloat(getComputedStyle(r.parentNode).rowGap)||0, home = topOf(r), room = r.getBoundingClientRect().height+gap;
-  const slots = S.map((x,i)=>topOf(x)+x.getBoundingClientRect().height+gap-(i>from ? room : 0)), heads = S.map((x,i)=>x.tagName==='H3' ? slots[i]-gap-x.offsetHeight-(room-gap)/2 : 0), start = e.clientY, slip = start+root.scrollTop-home, id = e.pointerId; let y = start, at = from, last = 0, roll = 0, on = true;
+  const slots = S.map((x,i)=>topOf(x)+x.getBoundingClientRect().height+gap-(i>from ? room : 0)), heads = S.map((x,i)=>x.tagName==='H3' ? Math.max(slots[i]-gap-x.offsetHeight-(room-gap)/2, (slots[i-1]||0)+DRAG.sure) : 0), start = e.clientY, slip = start+root.scrollTop-home, id = e.pointerId; let y = start, at = from, last = 0, roll = 0, on = true, free = false;   // free: the finger has been away from the edges, so both may roll the list. Picked up near one, it must first go further that way
   const follow = ()=>{ const t = y+root.scrollTop-slip, mid = i => (slots[i]+slots[i-1])/2; r.style.transform = `translateY(${Math.max(slots[0], Math.min(slots[slots.length-1], t))-home}px)`;   // it is shown within the list, but goes where the finger is
     let to = at; while(to<S.length-1 && t>mid(to+1)+DRAG.sure) to++; while(to>0 && t<(heads[to] || mid(to)-DRAG.sure)) to--; if(to===at) return; at = to;
     S.forEach((x,i)=>{ const d = (i>at ? room : 0)-(i>from ? room : 0); x.style.transform = d ? `translateY(${d}px)` : ''; }); };
-  const frame = now => { if(!on) return; if(!r.isConnected) return stop(); const b = root.getBoundingClientRect(), up = b.top+DRAG.edge-y, low = y-Math.min(b.bottom, innerHeight)+DRAG.edge, v = Math.abs(y-start)<8 ? 0 : up>0 ? -up : low>0 ? low : 0;
+  const frame = now => { if(!on) return; if(!r.isConnected) return stop(); const b = root.getBoundingClientRect(), up = b.top+DRAG.edge-y, low = y-b.bottom+DRAG.edge, near = up>0 ? -up : low>0 ? low : 0; if(!near) free = true; const v = free || (near<0 ? y<start-8 : y>start+8) ? near : 0;
     if(v && last){ roll += Math.max(-1, Math.min(1, v/DRAG.edge))*DRAG.speed*Math.min(50, now-last)/1000; const n = Math.trunc(roll); roll -= n; root.scrollTop += n; } else roll = 0; last = now; follow(); requestAnimationFrame(frame); };
   const move = e => { if(e.pointerId===id) y = e.clientY; }, ends = ['pointerup','pointercancel'], next = e => { if(e.isPrimary) drop({ pointerId:id }); };   // next: a new first finger means the old one is gone, even if the phone never said so
   const stop = ()=>{ on = false; removeEventListener('pointermove', move); ends.forEach(n=>removeEventListener(n, drop)); removeEventListener('pointerdown', next, true); };
