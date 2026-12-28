@@ -30,7 +30,7 @@ function fillPast(tasks, skills){
 
 /* ---- The day of a change ---- */
 function newEdits(){ const k = todayKey(); state.edits = { from: state.tasks.some(t=>t.created===k || (t.hist||[]).some(h=>h.until===k)) ? addDays(k,1) : k, gaps: [] }; }   // from: the first day judged this way. Days before it keep the medals they had, and so do the days in gaps: an older version was in use then
-const judgedNow = k => k >= state.edits.from && !(state.edits.gaps||[]).some(g=>g && g[0] <= k && k < g[1]);
+const inGap = k => (state.edits.gaps||[]).some(g=>g && g[0] <= k && k < g[1]), judgedNow = k => k >= state.edits.from && !inGap(k);
 // An older version went on with this save. It raises the progress in the floor but leaves its day alone: the progress then holds for this morning, and the days since keep the medals that version gave them.
 function olderWasHere(today){
   const F = state.levelFloor; if(!F || !F.day || F.day >= today || F.sum===undefined || F.sum===floorSum(F)) return;
@@ -65,11 +65,12 @@ function changedDay(k, e){
     else if(fills && share && t.retired===k && asksOn(c,k)) fresh.push({ id:t.id, g:c.oneOf||t.id, p:0, e:Math.round(share*possibleXP(c)), left:1 }); }   // made, done and retired on one day
   const G = {}, asked = L.length ? L : fresh.filter(x=>!x.left), more = L.length ? fresh : [], did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
   for(const x of did) if(G[x.g]) G[x.g][0] = Math.max(G[x.g][0], x.e); else X[x.g] = Math.max(X[x.g]||0, x.e);
-  const sum = L => L.reduce((a,b)=>a+b,0), own = sum(Object.values(G).map(g=>Math.min(g[0],g[1]))), possible = sum(Object.values(G).map(g=>g[1])), D = { earned:Math.min(possible, own+sum(Object.values(X))), possible, alone:possible ? Math.min(1, own/askOf(k, possible)) : 0, full:possible>0 && own>=possible, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
+  const sum = L => L.reduce((a,b)=>a+b,0), own = sum(Object.values(G).map(g=>Math.min(g[0],g[1]))), list = sum(Object.values(G).map(g=>g[1])), plus = sum(Object.values(X)), possible = list + (list && asksMore(k) ? plus : 0);   // what is new and done raises the goal by as much as it adds
+  const D = { earned:Math.min(possible, own+plus), possible, alone:dayShare(k, own, list), full:list>0 && own>=list, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
   return fills ? bestOfDay(k, e, D, [...asked, ...did].filter(x=>x.e).map(x=>x.id), fresh.some(x=>x.e)) : D; }
 // The best such a day came to, and what was done for it (did): once a new quest has helped, no change to a quest takes that away again, today or later. Un-ticking one of them does.
 function bestOfDay(k, e, D, ids, helped){
-  const B = state.fair.best, n = B[k], num = x => typeof x==='number' && x >= 0 && x < 1e6, part = d => d.possible ? Math.min(1, d.earned/askOf(k, d.possible)) : 0, did = Object.fromEntries(ids.map(id=>[id, e[id]]));
+  const B = state.fair.best, n = B[k], num = x => typeof x==='number' && x >= 0 && x < 1e6, part = d => dayShare(k, d.earned, d.possible), did = Object.fromEntries(ids.map(id=>[id, e[id]]));
   const holds = isObj(n) && num(n.earned) && num(n.possible) && n.earned <= n.possible && isObj(n.did) && Object.keys(n.did).length && Object.keys(n.did).every(id=>e[id] >= n.did[id]), a = part(D), b = holds ? part(n) : -1;
   if(b > a || b===a && n.earned > D.earned) return { ...D, earned:n.earned, possible:n.possible, full:D.full || n.full===true };
   if(holds && n.full===true && !D.full){ D.full = true; Object.assign(did, n.did); } if(helped || holds) B[k] = { earned:D.earned, possible:D.possible, full:D.full, did }; else delete B[k]; return D; }

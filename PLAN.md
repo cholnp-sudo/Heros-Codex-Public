@@ -6,6 +6,12 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-28: gold is harder again
+The owner had gold after 6 of 23 daily quests. Three changes, all approved, from the day after the update on. Earlier medals stay.
+- **Long lists ask for more:** everything up to 160 XP and half of the rest (picked over no limit at all, because nobody expects to do such a list every day). 23 medium quests: bronze at 8, silver at 12, gold at 14, instead of 4, 6 and 8.
+- **A new quest raises the goal once it is done**, by its own XP. The bar still never drops, but new quests alone rarely bring gold.
+- **Gold asks for at least 60 XP.** With fewer daily quests, weekly quests done that day fill what is missing. Bronze and silver are as before, and so is the medal of a week.
+
 ## Live since 2026-12-28: helpers grow loyal too
 Chosen by the owner, who asked how long loyalty takes. The one you travel with still needs 10 gold, 15 silver or 30 bronze days to the highest level.
 - The two others in the party earn 1 point each on a day with any medal, with or without a boss. Before, only the one you travel with earned any.
@@ -13,8 +19,8 @@ Chosen by the owner, who asked how long loyalty takes. The one you travel with s
 
 ## Live since 2026-12-28: a new quest fills the bar on its first day
 Chosen by the owner, who had finished three new quests and saw the bar stand still.
-- Finishing a quest added today moves the bar of the day. The goal of the day stays what it was, so one left undone ("Bonus today") never counts against anyone.
-- Accepted: an easy new quest can bring a medal sooner. A flawless day still needs every quest there was that morning.
+- Finishing a quest added today moves the bar of the day. One left undone ("Bonus today") never counts against anyone.
+- A flawless day still needs every quest there was that morning.
 - Only from the day of the update on. Earlier days keep their medals.
 - The app remembers the best a day came to with what was done for it. Changing, retiring or bringing back a quest never takes such a medal away, that day or later. Un-ticking still does.
 - Known and left: retiring a big quest on such a day can turn a week that had just reached silver back to bronze, because a week adds up XP. Before this rule it would not have reached silver.
