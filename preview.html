@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vOnp7ooisUPWzjG5TrGrLnZ4/9UD4ueNH1rXZm1BipI=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O1+WYoWstf8BU965qtmRv5SCaCQWPqr5i1Ug/oD9Jlg=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1313,7 +1313,7 @@ const RULES = {
 };
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.28-2031';
+const APP_VERSION = '2026.12.28-2038';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7264,7 +7264,10 @@ function cleanAway(A){ A.list = A.list.filter(x=>isObj(x) && realDay(x.from) && 
 const awayAt = k => state.away.list.find(x=>x.from<=k && (!x.to || k<=x.to)) || null, restDay = k => (state.conditions[k]||[]).includes(REST), awayOn = k => restDay(k) || !!awayAt(k);
 const quietDay = k => awayOn(k) && !didAny(k);   // away and nothing finished: a boss waits as well
 // What a run of days adds up to for its week. Each: earned, possible, and for a day away without a medal, asked (what was possible that day).
-function weekOf(L){ const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
+// spare: a medal that only new quests brought on a day away counts in the week when that helps.
+function weekOf(L){
+  if(L.some(d=>d.spare)){ const [X, Y] = [0, 1].map(out=>weekOf(L.map(d=>d.spare ? { ...d, spare:false, ...(out ? { asked:d.possible } : {}) } : d))), part = w => w.p ? w.e/w.p : 0; return part(Y) > part(X) ? Y : X; }
+  const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
 function addWeek(L){
   let e = 0, p = 0, all = 0, asked = 0, n = 0;
   for(const d of L){ all += d.earned; if(d.asked != null){ asked += d.asked; continue; } e += d.earned; p += d.possible; if(d.possible) n++; }
@@ -8169,13 +8172,11 @@ function keepPast(x, old, done){
   if(late) startToday(x); if(!H.some(h=>h.until===k && !h.done)) H.push({ ...old, until:k }); }
 // What was done today is taken back, so a change made after it can start today after all.
 function startToday(x){ const k = todayKey(), H = x && x.hist, late = (H||[]).find(h=>h.until > k); if(!late) return; if(H.some(h=>h.until===k && !h.done)) H.splice(H.indexOf(late), 1); else { late.until = k; delete late.done; } }
-function changeQuest(t, fn){ const old = JSON.stringify(pastOf(t)); fn(t); if(JSON.stringify(pastOf(t)) !== old){ keepPast(t, JSON.parse(old), doneToday(t.id)); joinsLate(t); } }
-// A quest that comes onto the list of today after something was done: see late in thatMorning() and changedDay().
-function joinsLate(t){ if(t.created !== todayKey()) Object.assign(t, isLate()); }
+function changeQuest(t, fn){ const old = JSON.stringify(pastOf(t)); fn(t); if(JSON.stringify(pastOf(t)) !== old) keepPast(t, JSON.parse(old), doneToday(t.id)); }
 // A skill keeps its old ability and name for the days before.
 function changeSkill(s, fn){ const old = { ability:s.ability, name:s.name }; fn(s); if(s.ability !== old.ability || s.name !== old.name) keepPast(s, old, state.tasks.some(t=>doneToday(t.id) && cfgAt(t,todayKey()).skill===s.id)); }
 function retireQuest(t){ t.retired = todayKey(); }
-function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k){ (t.paused = t.paused || []).push([from, k]); joinsLate(t); } }
+function bringBack(t){ const from = t.retired, k = todayKey(); delete t.retired; if(from < k) (t.paused = t.paused || []).push([from, k]); }
 // Notes from before this was kept in full: what they leave out was read from the quest as it is now, so that is written into them once, and nothing changes.
 // Notes that can't be right are left out (a backup may come from anywhere): one bad number would stop the whole app.
 function fillPast(tasks, skills){
@@ -8214,23 +8215,25 @@ const noneBefore = k => { const y = addDays(k,-1); return !state.tasks.some(t=>i
 const isLate = () => state.log[todayKey()] ? { late:todayKey() } : {};
 function thatMorning(t, k){ if(!isActive(t, addDays(k,-1)) && !(t.created===k && t.late!==k && noneBefore(k))) return null; if(t.hist) for(const h of t.hist) if(k < h.until || k===h.until && !h.done) return pastCfg(t, h); return t; }
 const asksOn = (c, k) => c && !noMedal(c) && (!c.days || c.days.includes(weekday(k))) ? c : null;
-// The medal of such a day. It asks for the quests there were that morning, and a change can make the day easier at once, but never harder. A quest that is new isn't asked for until the next day, unless there was nothing else to do. Once it is done it fills the bar all the same (owner's choice), from state.fair.fresh on: days before keep the medals they had.
-// own: what was earned without the new ones, which is what a flawless day needs. fresh: new and not done, so nobody asks for them today.
+// The medal of such a day: it asks for a quest that is new from the next day on, unless there was nothing else to do. Once it is done it fills the bar all the same (owner's choice), from state.fair.fresh on: days before keep the medals they had.
+// A change can make a day easier at once, but never harder. own: what was earned without the new ones, which is what a flawless day needs. fresh: new and not done.
 function changedDay(k, e){
-  const L = [], fresh = [], gone = [], fills = k >= state.fair.fresh;
+  const L = [], fresh = [], X = {}, fills = k >= state.fair.fresh;
   for(const t of state.tasks){ const c = cfgAt(t,k), v = e[t.id]||0, was = asksOn(thatMorning(t,k), k), now = isActive(t,k) ? asksOn(c,k) : null, share = v ? Math.min(1, baseXP(c,v)/(possibleXP(c)||1)) : 0;
     if(was && share){ const p = possibleXP(now||was); L.push({ id:t.id, g:(now||was).oneOf||t.id, p, e:Math.round(share*p) }); }
     else if(was && now) L.push({ id:t.id, g:now.oneOf||was.oneOf||t.id, p:Math.min(possibleXP(was), possibleXP(now)), e:0 });
-    else if(was) gone.push({ id:t.id, g:was.oneOf||t.id, p:possibleXP(was), e:0 });
-    else if(now){ const p = possibleXP(now); fresh.push({ id:t.id, g:now.oneOf||t.id, p, e:Math.round(share*p), late:t.late===k }); }
-    else if(fills && share && t.retired===k && asksOn(c,k)){ const x = Math.round(share*possibleXP(c)); fresh.push({ id:t.id, g:c.oneOf||t.id, p:x, e:x, late:t.late===k }); } }   // made, done and retired on one day: it still counts
-  // asked: what the medal asks for. The others only add to it.
-  const sum = asked => { const G = {}, X = {}, more = fresh.filter(x=>!asked.includes(x)), did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
-    for(const x of did) if(G[x.g]) G[x.g][0] = Math.max(G[x.g][0], x.e); else X[x.g] = Math.max(X[x.g]||0, x.e);
-    const own = Object.values(G).reduce((a,g)=>a+Math.min(g[0],g[1]),0), possible = Object.values(G).reduce((a,g)=>a+g[1],0); return { own, possible, earned:Math.min(possible, own+Object.values(X).reduce((a,b)=>a+b,0)), fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) }; };
-  if(L.length) return sum(L);
-  const first = fresh.filter(x=>!x.late), D = sum(fills && first.length ? first : fresh); if(!fills || !gone.length) return D;
-  const O = sum(gone), part = d => d.possible ? Math.min(1, d.earned/askOf(k, d.possible)) : 0; return part(O) > part(D) ? O : D; }   // everything from that morning was retired: the day is worth no less than it was before that
+    else if(now) fresh.push({ id:t.id, g:now.oneOf||t.id, p:possibleXP(now), e:Math.round(share*possibleXP(now)) });
+    else if(fills && share && t.retired===k && asksOn(c,k)) fresh.push({ id:t.id, g:c.oneOf||t.id, p:0, e:Math.round(share*possibleXP(c)), left:1 }); }   // made, done and retired on one day
+  const G = {}, asked = L.length ? L : fresh.filter(x=>!x.left), more = L.length ? fresh : [], did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || [0,0]; g[0] = Math.max(g[0], x.e); g[1] = Math.max(g[1], x.p); }
+  for(const x of did) if(G[x.g]) G[x.g][0] = Math.max(G[x.g][0], x.e); else X[x.g] = Math.max(X[x.g]||0, x.e);
+  const sum = L => L.reduce((a,b)=>a+b,0), own = sum(Object.values(G).map(g=>Math.min(g[0],g[1]))), possible = sum(Object.values(G).map(g=>g[1])), D = { earned:Math.min(possible, own+sum(Object.values(X))), possible, own, full:possible>0 && own>=possible, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
+  return fills ? bestOfDay(k, e, D, [...asked, ...did].filter(x=>x.e).map(x=>x.id), fresh.some(x=>x.e)) : D; }
+// The best such a day came to, and what was done for it (did): once a new quest has helped, no change to a quest takes that away again, today or later. Un-ticking one of them does.
+function bestOfDay(k, e, D, ids, helped){
+  const B = state.fair.best, n = B[k], num = x => typeof x==='number' && x >= 0 && x < 1e6, part = d => d.possible ? Math.min(1, d.earned/askOf(k, d.possible)) : 0, did = Object.fromEntries(ids.map(id=>[id, e[id]]));
+  const holds = isObj(n) && num(n.earned) && num(n.possible) && n.earned <= n.possible && isObj(n.did) && Object.keys(n.did).length && Object.keys(n.did).every(id=>e[id] >= n.did[id]), a = part(D), b = holds ? part(n) : -1;
+  if(b > a || b===a && n.earned > D.earned) return { ...D, earned:n.earned, possible:n.possible, full:D.full || n.full===true };
+  if(holds && n.full===true && !D.full){ D.full = true; Object.assign(did, n.did); } if(helped || holds) B[k] = { earned:D.earned, possible:D.possible, full:D.full, did }; else delete B[k]; return D; }
 // Progress on such a day, in full days (grow() in compute()): by the quests there were that morning, or with the new ones that are done, whichever is more. So a new quest never makes the day smaller, and once done it counts as on any other day.
 // Until it is done, a changed quest counts for no more than it did that morning (am: the undone ones as they were then). pred is asked about the quest now and as it was that morning.
 function changedGrowth(k, items, x, side, pred, grow){
@@ -8335,7 +8338,7 @@ function dayPossible(k, skip){
   p += Object.values(g).reduce((a,b)=>a+b,0); if(!skip) Q.possible[wd] = p; return p;
 }
 // What a day asks for at most (RULES.dayCap), from the day this rule came. fair: that day, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
-function newFair(){ state.fair = { from:todayKey(), fresh:todayKey() }; }   // fresh: since when a new quest fills the bar on its first day
+function newFair(){ state.fair = { from:todayKey(), fresh:todayKey(), best:{} }; }   // fresh: since when a new quest fills the bar on its first day. best: see bestOfDay()
 const askOf = (k, p) => k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}) }; };
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
 const skillById = id => state.skills.find(s=>s.id===id) || {id, name:'Unknown', icon:'star', titles:[]};
@@ -8354,7 +8357,7 @@ function achDefs(){
     {id:'gold1',     name:'Golden Hour',       desc:'Earn your first gold day',           icon:'shield', tier:'gold',   test:c=>c.medals.gold>=1},
     {id:'gold7',     name:'Seven Suns',        desc:'Earn 7 gold days',                   icon:'star',   tier:'gold',   test:c=>c.medals.gold>=7},
     {id:'gold30',    name:'The Gilded',        desc:'Earn 30 gold days',                  icon:'crown',  tier:'red',    test:c=>c.medals.gold>=30},
-    {id:'perfect',   name:'Flawless',          desc:'Earn 100% of a day’s XP',       icon:'star',   tier:'gold',   test:c=>c.perfect>=1},
+    {id:'perfect',   name:'Flawless',          desc:'Finish every daily quest of a day',       icon:'star',   tier:'gold',   test:c=>c.perfect>=1},
     {id:'weekgold',  name:'Week of Legends',   desc:'Earn a gold week',                   icon:'crown',  tier:'gold',   test:c=>c.weekMedals.gold>=1},
     {id:'weeksilver',name:'Silver Week',       desc:'Earn a silver week or better',       icon:'crown',  tier:'silver', test:c=>c.weekMedals.gold+c.weekMedals.silver>=1},
     {id:'allskills', name:'Of Many Talents',   desc:'Train 5 different skills in one day',     icon:'skills', tier:'silver', test:c=>c.allSkillsDay},
@@ -8427,7 +8430,7 @@ function achDefs(){
 function compute(){ CALC = { xp:new Map(), was:new Map(), hits:new Map(), edits:new Set(), turns:[], spans:new Map(), span:null }; try{ return replay(); } finally{ CALC = null; } }
 function replay(){
   const today = todayKey(); if(!state.egg) newEgg(); if(!state.shields) newShields(); if(!state.camp) newCamp(); if(!state.gear) newGear(); if(!state.trips) newTrips(); if(!state.boss) newBoss(); if(!state.vows) newVows(); if(!state.sky) newSky(); if(!state.road) newRoad(); if(!state.tales) newTales(); if(!state.trail) newTrail(); if(!state.displays) newDisplays(); if(!state.feats) newFeats(); if(!state.health) newHealth(); if(!state.away) newAway(); if(!state.fair) newFair(); if(!state.shine) newShine(); if(!state.towns) newTowns(); if(!state.hatch) newHatch(); if(state.hatch.from > today) state.hatch.from = today; if(state.trips.paid > today) state.trips.paid = today; if(state.fair.from > today) state.fair.from = today;
-  if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); if(!(state.fair.fresh <= today)) state.fair.fresh = today; noFuture(today); olderWasHere(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
+  if(state.sky.from > today) state.sky.from = today; if(state.trail.from > today) state.trail.from = today; if(!state.recaps) newRecaps(); if(!state.edits) newEdits(); if(!(state.fair.fresh <= today)) state.fair.fresh = today; if(!isObj(state.fair.best)) state.fair.best = {}; noFuture(today); olderWasHere(today); Object.assign(CALC, { edits:editDays(), turns:turnDays(), spans:new Map(), span:null });
   const goldDays = [], skyP = skyPlan(); skyDone = {}; for(const p of skyP) if(p.b <= state.sky.extra) skyDone[p.id] = SKY_OLD;
   const eggs = [{ id:'p_egg', ...state.egg }, ...state.trips.eggs.map((e,i)=>({ ...e, id:'p_trail_'+i }))].map(e=>Object.assign(e, { warm:0 })); let packs = 0;   // the supplies of days before state.trips.paid
   let start = state.created || today; const balFrom = (state.balance||{}).from || '9999';
@@ -8484,8 +8487,8 @@ function replay(){
       }
     }
     for(const g in gEarn) earned += Math.min(gEarn[g], gCap[g]||0);
-    let fresh = null, own = earned; if(edit) ({ earned, possible, own, fresh } = changedDay(k, e));   // fresh: new quests the medal asks for from the next day on. own: earned without the new ones
-    const all = earned, plan = possible, full = plan>0 && own>=plan; possible = askOf(k, plan); earned = Math.min(all, possible);   // full: every daily quest done, also those past the limit
+    let fresh = null, own = null, full = possible>0 && earned>=possible; if(edit) ({ earned, possible, own, full, fresh } = changedDay(k, e));   // fresh: new quests the medal asks for from the next day on
+    const all = earned, plan = possible; possible = askOf(k, plan); earned = Math.min(all, possible);   // full: every daily quest done, also those past the limit
     if(state.petPets && state.petPets[k]){ xp += 1; c.total += 1; }   // daily pet: 1 XP to your character
     // Each day's XP becomes progress measured against that day's own quests, so earned levels never drop.
     let fuel = 0;   // how much of a full day was done, 1 at most: what the fire burns on
@@ -8507,7 +8510,8 @@ function replay(){
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, Q, wd) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
     let ratio = possible ? earned/possible : 0; const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(off) days[k].away = true; if(idle) days[k].asked = asked;
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(off) days[k].away = true; if(off && medal && own!==null && !medalFor(Math.min(1, own/possible))) days[k].spare = true;   // spare: a day away with a medal only new quests brought
+     if(idle) days[k].asked = asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
@@ -8587,7 +8591,7 @@ function titleDefs(R){
   }
   T.push({id:'A_streak30', name:'the Unbroken', how:'30-day streak', ok:!!R.ach.streak30});
   T.push({id:'A_gold30', name:'the Gilded', how:'30 gold days', ok:!!R.ach.gold30});
-  T.push({id:'A_perfect', name:'the Flawless', how:'A 100% day', ok:!!R.ach.perfect});
+  T.push({id:'A_perfect', name:'the Flawless', how:'A day with every daily quest finished', ok:!!R.ach.perfect});
   T.push({id:'A_all', name:'of Many Talents', how:'5 skills in one day', ok:!!R.ach.allskills});
   for(const p of STOPS) T.push({id:'town_'+p.id, name:townTitle(p.id), how:`Finish ${TOWNS[p.id].name}`, ok:townDone(p.id), town:p.id});
   T.push({id:'Y_tree', name:YEAR_TITLE, how:'Reach the goal of a quest for the year', ok:yearWon(), year:1});
@@ -10823,9 +10827,9 @@ const BOOK = [
       'The XP of a finished quest counts for its skill, for the ability of that skill and for your hero. A streak adds to it.',
       `Petting your companion for the first time in a day earns your hero ${1} XP.`], see:['quest-size','streaks-daily'] },
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
-      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses.',
+      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow.',
       gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
-      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`], see:['embers','loyalty','stars'] },
+      `A day never asks for more than ${RULES.dayCap} XP, however long your list is. A perfect day is one with every daily quest finished, each at its biggest bubble.`], see:['embers','loyalty','stars','quest-change'] },
     { id:'weeks', name:'The medal of the week', find:'monday sunday weekly goals calendar', say:()=>[
       'A week runs from Monday to Sunday and has the same marks as a day. Weekly goals are added in when that makes the medal better.',
       'Days away and rest days are left out of it, unless they earned a medal themselves.'], see:['quest-kinds','away'] },

@@ -11,6 +11,7 @@ Chosen by the owner, who had finished three new quests and saw the bar stand sti
 - Finishing a quest added today moves the bar of the day. The goal of the day stays what it was, so one left undone ("Bonus today") never counts against anyone.
 - Accepted: an easy new quest can bring a medal sooner. A flawless day still needs every quest there was that morning.
 - Only from the day of the update on. Earlier days keep their medals.
+- The app remembers the best a day came to with what was done for it. Changing, retiring or bringing back a quest never takes such a medal away, that day or later. Un-ticking still does.
 
 ## Live since 2026-12-28: arranging quests works smoothly
 Asked for by the owner: dragging quests into morning, day and evening was clunky, and they jumped back.
