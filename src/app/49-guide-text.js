@@ -52,8 +52,7 @@ const BOOK = [
       'Quests marked as exercise share one place in the day’s medal, worth as much as the biggest of them. Your best one counts there, and the others still earn XP.'], see:['medals'] },
     { id:'quest-days', name:'Days and times of day', find:'schedule weekday weekend morning evening order sort arrange', say:()=>[
       'A daily quest can run on any days of the week. On its days off its streak waits and the medal doesn’t ask for it. Doing it anyway earns XP as always.',
-      `Daily quests can also be sorted into parts of the day. The current part stands on top of the list.`,
-      gbTable(PARTS.map(([,name,icon,h])=>[name, 'from '+hourOf(h), '', svg(icon)]))], see:['streaks-daily'] },
+      'Daily quests can also be sorted into morning, day and evening. The list always keeps that order, with quests for any time at the end.'], see:['streaks-daily'] },
     { id:'quest-change', name:'Changing and retiring', find:'edit delete remove archive restore bring back new add', say:()=>[
       'The icon and name of a quest on the Quests tab lead to its page, with its year and the buttons Edit and Remove.',
       'Changing a quest never changes a day that is over. A quest already done today changes from tomorrow. A new quest earns XP at once and counts toward the medal from the next day.',
