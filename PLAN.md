@@ -12,6 +12,10 @@ The owner had gold after 6 of 23 daily quests. Three changes, all approved, from
 - **A new quest raises the goal once it is done**, by its own XP. The bar still never drops, but new quests alone rarely bring gold.
 - **Gold asks for at least 60 XP.** With fewer daily quests, weekly quests done that day fill what is missing. Bronze and silver are as before, and so is the medal of a week.
 
+## Live since 2026-12-28: friend cards
+- **Checked against the original app of the first author** (its version of 2026-12-03), both really running with a made-up database: adding, cards, companions, icons, thumbs up, stopping, new codes, backups and time zones work in both directions. The real database and iPhones weren't tried.
+- **Fixed:** a public quest or hero name with an emoji exactly where it is cut (40 characters) could stop the card from updating.
+
 ## Live since 2026-12-28: helpers grow loyal too
 Chosen by the owner, who asked how long loyalty takes. The one you travel with still needs 10 gold, 15 silver or 30 bronze days to the highest level.
 - The two others in the party earn 1 point each on a day with any medal, with or without a boss. Before, only the one you travel with earned any.
