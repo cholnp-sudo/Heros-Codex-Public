@@ -61,7 +61,7 @@ function viewSkill(id){
 function viewTrophies(){
   const c = R.c;
   // current week
-  const ws = weekStart(R.today), { e, p, ratio:wr, medal:wm } = weekNow();
+  const ws = weekStart(R.today), { e, p, long, ratio:wr, medal:wm } = weekNow();
   // calendar: 5 weeks
   const calStart = addDays(ws, -28 - calPage*35);
   let cal = ['M','T','W','T','F','S','S',''].map(x=>`<span class="h">${x}</span>`).join('');
@@ -76,13 +76,13 @@ function viewTrophies(){
     cal += `<span class="w">${W && W.medal ? `<span class="coin ${W.medal}" title="${W.medal} week">W</span>` : `<span class="none" title="${W?'No medal':'In progress'}"></span>`}</span>`;
   }
   const calendar = () => `<div class="week">
-    <div class="medal-line"><span><span class="label">This week</span><br><b class="num">${fmt(e)}</b> <span class="muted">of ${fmt(p)} XP possible</span></span>${wm?`<span class="chip ${wm}"><span class="dot"></span>${wm} pace</span>`:`<span class="chip"><span class="dot"></span>${Math.round(wr*100)}%</span>`}</div>
+    <div class="medal-line"><span><span class="label">This week</span><br>${long ? `<b class="num">${Math.round(wr*100)}%</b> <span class="muted">of what the week asks for</span>` : `<b class="num">${fmt(e)}</b> <span class="muted">of ${fmt(p)} XP possible</span>`}</span>${wm?`<span class="chip ${wm}"><span class="dot"></span>${wm} pace</span>`:`<span class="chip"><span class="dot"></span>${long ? 'No medal yet' : Math.round(wr*100)+'%'}</span>`}</div>
     ${bar('week', wr*100, 'goldfill')}
     <div class="calnav"><button class="iconbtn" data-act="calpage" data-n="1" aria-label="Earlier weeks" ${addDays(calStart,-1) < R.start ? 'disabled' : ''}>${svg('left')}</button>
       <span class="label">${esc(MON[parseKey(calStart).getMonth()]+' '+parseKey(calStart).getDate())} \u2013 ${esc(MON[parseKey(addDays(calStart,34)).getMonth()]+' '+parseKey(addDays(calStart,34)).getDate())}</span>
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
-    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Above ${RULES.dayCap} XP, a day asks for only ${partWord()} of the rest of your list. Gold asks for at least ${RULES.goldLeast} XP, and weekly quests done that day fill what is missing. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
+    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. ${longListRule()} Gold asks for at least ${RULES.goldLeast} XP, and weekly quests done that day fill what is missing. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
   return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${letterShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
