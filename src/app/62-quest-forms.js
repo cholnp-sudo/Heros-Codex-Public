@@ -31,7 +31,7 @@ function purgeQuest(id){
   for(const k in fights){ const w = fights[k]; if((!w.won || w.plan) && w.keep == null) w.keep = bossHits(k, w, R.days).sum; }
   if(state.sky.keep == null) state.sky.keep = R.sky.lit;
   if(state.tales.now.quest===id) taleLetGo();
-  purgeVows(id); purgeSit(id);
+  purgeVows(id); purgeSit(id); { const t = state.tasks.find(x=>x.id===id); if(t) keepPlace(t); }
   state.tasks = state.tasks.filter(x=>x.id!==id);
   for(const k in state.log){ delete state.log[k][id]; if(!Object.keys(state.log[k]).length) delete state.log[k]; }
   for(const k in (state.amounts||{})){ delete state.amounts[k][id]; if(!Object.keys(state.amounts[k]).length) delete state.amounts[k]; }
@@ -104,7 +104,7 @@ function taskSheet(id, preset){
           <span class="hint">You can name each bubble, such as Morning and Night.</span></div>
         <div class="bubs">${[0,1,2].map(bubble).join('')}</div>
       </div>
-      ${switchRow('f-ex', t.oneOf==='exercise', 'Counts as exercise', 'One exercise a day counts toward your medals. Extra ones still earn XP.')}
+      ${switchRow('f-ex', t.oneOf==='exercise', 'Counts as exercise', 'Any one of them fills the place exercise has in your medal. Extra ones still earn XP.')}
       ${switchRow('f-log', t.log, 'Log how much you did', '', 'f-log-hint')}
       <div id="f-log-unit-wrap"><div class="field"><label for="f-lunit">Log it in</label><select id="f-lunit">${UNIT_PRESETS.map(([v,l])=>`<option value="${v}" ${v===(t.logUnit||'miles')?'selected':''}>${l}</option>`).join('')}<option value="__custom" ${customLog?'selected':''}>Custom…</option></select></div>
         <div class="field" id="f-lcunit-wrap"><input id="f-lcunit" maxlength="20" value="${customLog?esc(t.logUnit):''}" placeholder="e.g. laps, songs" aria-label="Custom unit" autocomplete="off"></div></div>

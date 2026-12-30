@@ -49,7 +49,7 @@ const BOOK = [
       gbTable(TIME_XP.filter(x=>x[0]).map(([m,x])=>[fmtMin(m), x+' XP'])),
       'For reps and units of your own, the biggest bubble earns the XP of the quest’s size and smaller ones a part of it. A checkbox can also ask how much you did, for the Tome of Records only.'], see:['records','sit'] },
     { id:'quest-exercise', name:'Exercise', find:'workout gym sport training group', say:()=>[
-      'Quests marked as exercise share one place in the day’s medal, worth as much as the biggest of them. Your best one counts there, and the others still earn XP.'], see:['medals'] },
+      'Quests marked as exercise share one place in the day’s medal, worth as much as the biggest of them. Any one of them fills it, also a smaller one, and part of a quest fills that part. The others still earn XP.'], see:['medals'] },
     { id:'quest-days', name:'Days and times of day', find:'schedule weekday weekend morning evening order sort arrange', say:()=>[
       'A daily quest can run on any days of the week. On its days off its streak waits and the medal doesn’t ask for it. Doing it anyway earns XP as always.',
       'Daily quests can also be sorted into morning, day and evening. The list always keeps that order, with quests for any time at the end.'], see:['streaks-daily'] },
