@@ -69,7 +69,7 @@ function dayPossible(k, skip){
   for(let i=0;i<Q.cfg.length;i++){ const c = Q.cfg[i]; if(!Q.on[i] || noMedal(c) || !dueBy(c,wd) || skip && skip.has(state.tasks[i])) continue; if(c.oneOf) g[c.oneOf] = Math.max(g[c.oneOf]||0, possibleXP(c)); else p += possibleXP(c); }
   p += Object.values(g).reduce((a,b)=>a+b,0); if(!skip) Q.possible[wd] = p; return p;
 }
-// What a day asks for: the whole list up to RULES.dayCap, and from state.fair.goals on part of what goes beyond (before that, nothing of it). fair.from: the day the limit came, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
+// What a day asks for: the whole list up to RULES.dayCap, and from state.fair.goals on part of what goes beyond, for each medal its own (before that, nothing of it). askOf() is what gold is measured by. fair.from: the day the limit came, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
 const dayAfterUse = today => addDays(Object.keys(state.log||{}).reduce((a,k)=>realDay(k) && k > a && k <= addDays(today,366) ? k : a, today), 1);   // a phone whose clock is behind has used later days already. A day years ahead is a slip
 function newFair(){ state.fair = { from:todayKey(), fresh:todayKey(), best:{}, pals:todayKey(), goals:Object.values(state.log||{}).some(e=>e && Object.keys(e).length) ? dayAfterUse(todayKey()) : todayKey() }; }   // fresh: since when a new quest fills the bar on its first day. best: see bestOfDay(). pals: since when the two helpers of the party grow loyal too. goals: since when long lists and new quests ask for more, and gold for RULES.goldLeast. That is the day after the update, so nobody loses the medal of that day, and at once for someone who starts today
 const asksMore = k => k >= state.fair.goals && !inGap(k), weeklyXP = k => { const e = state.log[k]||{}; let n = 0; for(const t of state.tasks) if(e[t.id]>0){ const c = cfgAt(t,k); if(isWeekly(c) && !(isEdit(k) && asksOn(thatMorning(t,k), k))) n += baseXP(c, e[t.id]); } return n; };   // one that was daily this morning counts in the list
@@ -77,9 +77,17 @@ const asksMore = k => k >= state.fair.goals && !inGap(k), weeklyXP = k => { cons
 const goldNeed = (k, ask) => ask >= RULES.goldLeast || !asksMore(k) ? RULES.medals.gold*ask : Math.max(RULES.medals.gold*ask, RULES.medals.gold*RULES.goldLeast - Math.min(RULES.goldLeast-ask, weeklyXP(k)));
 // How much of a day is done, 1 at most. A list worth less than RULES.goldLeast stays short of gold until weekly quests fill the gap.
 function dayShare(k, e, p){
-  const ask = askOf(k, p), m = RULES.medals, r = ask ? Math.min(1, e/ask) : 0; if(r <= m.silver || ask >= RULES.goldLeast || !asksMore(k)) return r;
+  if(isLongList(k, p)) return longShare(k, e, p); const ask = askOf(k, p), m = RULES.medals, r = ask ? Math.min(1, e/ask) : 0; if(r <= m.silver || ask >= RULES.goldLeast || !asksMore(k)) return r;
   const got = (Math.min(e, ask) + Math.min(RULES.goldLeast-ask, weeklyXP(k))) / (RULES.goldLeast*m.gold); return got >= 1 ? r : Math.min(r, m.silver + (m.gold-m.silver)*got); }
-const askOf = (k, p) => asksMore(k) ? Math.round(p <= RULES.dayCap ? p : RULES.dayCap + (p-RULES.dayCap)*RULES.dayMore) : k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}) }; };
+// A list worth more than RULES.dayCap: the XP each medal takes, and how far along a day is between those marks, so half the bar is always bronze.
+const isLongList = (k, p) => p > RULES.dayCap && asksMore(k), upToPart = (p, part) => Math.round(p <= RULES.dayCap ? p : RULES.dayCap + (p-RULES.dayCap)*part);
+const dayMarks = p => Object.fromEntries(Object.keys(RULES.medals).map(m=>[m, Math.ceil(RULES.medals[m]*upToPart(p, RULES.dayMore[m]) - 1e-9)]));
+function longShare(k, e, p){
+  const M = dayMarks(p), S = [[0,0], ...['bronze','silver','gold'].map(m=>[M[m], RULES.medals[m]]), [askOf(k,p), 1]]; let i = S.length-1; if(e >= S[i][0]) return 1; while(e < S[i][0]) i--;
+  return S[i][1] + (S[i+1][1]-S[i][1])*(e-S[i][0])/(S[i+1][0]-S[i][0]); }
+// Such a day in its week: as far along as its medal says, so seven bronze days are a bronze week. RULES.weekMore keeps its weight as it was before each medal had its own part, so no week got worse by that.
+const inWeek = (k, e, p) => { const w = upToPart(p, RULES.weekMore); return [dayShare(k, e, p)*w, w]; };
+const askOf = (k, p) => asksMore(k) ? upToPart(p, RULES.dayMore.gold) : k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}), ...(isLongList(k,p) ? { week:inWeek(k,0,p) } : {}) }; };
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
 const skillById = id => state.skills.find(s=>s.id===id) || {id, name:'Unknown', icon:'star', titles:[]};
 
@@ -249,9 +257,9 @@ function replay(){
     // skill-level streaks (any quest of that skill)
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, Q, wd) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
-    let ratio = dayShare(k, all, plan); const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(off) days[k].away = true; if(off && medal && alone!==null && !medalFor(alone)) days[k].spare = true;   // need: what gold takes on a short list. spare: a day away with a medal only new quests brought
-     if(idle) days[k].asked = asked;
+    let ratio = dayShare(k, all, plan); const medal = medalFor(ratio), idle = off && !medal, asked = possible, long = isLongList(k, plan), week = long && inWeek(k, all, plan); if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(long) Object.assign(days[k], { marks:dayMarks(plan), week }); if(off) days[k].away = true; if(off && medal && alone!==null && !medalFor(alone)) days[k].spare = true;   // need: what gold takes on a short list. marks: what each medal takes on a long one, week: what such a day adds to its week. spare: a day away with a medal only new quests brought
+     if(idle) days[k].asked = long ? week[1] : asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned

@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3gaH89x/5M++1eXfDsVgq+z1Vaua1uuHZ+QOluXF9JQ=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-doRBnH33cI7QzdLEOSLMRvtckpgzjbnXuXo8HuocE34=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1309,14 +1309,16 @@ const RULES = {
   shields: {start: 1, max: 2, every: 5, guard: 7},   // begin with 1, hold up to 2, earn one per 5 medal days; used when a streak of 7+ days would break
   medals: {bronze: 0.50, silver: 0.75, gold: 0.90},
   dayCap: 160,          // up to here a day asks for the whole list, about eight medium quests
-  dayMore: .5,          // and for this part of what goes beyond it
+  dayMore: {bronze: 0, silver: .125, gold: .25},   // and of what goes beyond it, each medal asks for this part: a long list holds things you do instead of each other
+  weekMore: .5,         // how much of it counts when a day is weighed in its week
   goldLeast: 60,        // a gold day asks for at least this much XP, about three medium quests. Weekly quests done that day fill what is missing
   rarePetChance: 1/1000  // per quest completed, for that skill's rare companion
 };
-const partWord = () => RULES.dayMore===.5 ? 'half' : Math.round(RULES.dayMore*100)+'%';
+const partWord = m => ({ .125:'an eighth', .25:'a quarter', .5:'half' })[RULES.dayMore[m]] || Math.round(RULES.dayMore[m]*100)+'%';
+const longListRule = () => `Above ${RULES.dayCap} XP, gold asks for only ${partWord('gold')} of the rest of your list and silver for ${partWord('silver')}. Bronze never takes more than ${RULES.medals.bronze*RULES.dayCap} XP.`;
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.28-2205';
+const APP_VERSION = '2026.12.30-0532';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7271,14 +7273,14 @@ const realDay = k => typeof k==='string' && /^\d{4}-\d\d-\d\d$/.test(k) && keyOf
 function cleanAway(A){ A.list = A.list.filter(x=>isObj(x) && realDay(x.from) && (!x.to || realDay(x.to) && x.to>=x.from)).map(x=>({ from:x.from, to:x.to||'', why:String(x.why||'').slice(0,60) })); }
 const awayAt = k => state.away.list.find(x=>x.from<=k && (!x.to || k<=x.to)) || null, restDay = k => (state.conditions[k]||[]).includes(REST), awayOn = k => restDay(k) || !!awayAt(k);
 const quietDay = k => awayOn(k) && !didAny(k);   // away and nothing finished: a boss waits as well
-// What a run of days adds up to for its week. Each: earned, possible, and for a day away without a medal, asked (what was possible that day).
+// What a run of days adds up to for its week. Each: earned, possible, for a day with a long list week (what it adds instead, see inWeek()), and for a day away without a medal, asked (what was possible that day).
 // spare: a medal that only new quests brought on a day away counts in the week when that helps.
 function weekOf(L){
-  if(L.some(d=>d.spare)){ const [X, Y] = [0, 1].map(out=>weekOf(L.map(d=>d.spare ? { ...d, spare:false, ...(out ? { asked:d.possible } : {}) } : d))), part = w => w.p ? w.e/w.p : 0; return part(Y) > part(X) ? Y : X; }
-  const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
+  if(L.some(d=>d.spare)){ const [X, Y] = [0, 1].map(out=>weekOf(L.map(d=>d.spare ? { ...d, spare:false, ...(out ? { asked:d.week ? d.week[1] : d.possible } : {}) } : d))), part = w => w.p ? w.e/w.p : 0; return part(Y) > part(X) ? Y : X; }
+  const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, week:null, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
 function addWeek(L){
   let e = 0, p = 0, all = 0, asked = 0, n = 0;
-  for(const d of L){ all += d.earned; if(d.asked != null){ asked += d.asked; continue; } e += d.earned; p += d.possible; if(d.possible) n++; }
+  for(const d of L){ const [de, dp] = d.week || [d.earned, d.possible]; all += de; if(d.asked != null){ asked += d.asked; continue; } e += de; p += dp; if(dp) n++; }
   return asked && n<AWAY.least ? { e:all, p:p+asked } : { e, p }; }
 // Every change to days away or rest days goes through here, so the embers a shield brought in stay yours when it comes back.
 function awayEdit(fn){ if(state.camp.keep == null) state.camp.keep = embers(); fn(); }
@@ -7890,7 +7892,7 @@ const roadsDone = P => { if(P.h){ let left = Math.max(0, (Date.now()-P.t)/36e5),
 // The places still ahead before the last one, where the camp could stop.
 const stopsAhead = P => P.h ? wayOf(P).slice(Math.floor(roadsDone(P))+1, -1) : [];
 // This week so far, rated the way a week is.
-function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:askOf(k, dayPossible(k)) } : { earned:0, ...goalOf(k) }); } const { e, p } = weekBest(weekOf(L), R.today), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
+function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:upToPart(dayPossible(k), RULES.weekMore) } : { earned:0, ...goalOf(k) }); } const { e, p } = weekBest(weekOf(L), R.today), ratio = p ? e/p : 0; return { e, p, ratio, long:L.some(d=>d.week), medal:medalFor(ratio) }; }
 
 // A fight that has begun, or that you came here for: a plan waits until it is over.
 const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || state.trail.on>=addDays(X.wk,-1)); };   // -1: it may have come the day after you
@@ -8347,7 +8349,7 @@ function dayPossible(k, skip){
   for(let i=0;i<Q.cfg.length;i++){ const c = Q.cfg[i]; if(!Q.on[i] || noMedal(c) || !dueBy(c,wd) || skip && skip.has(state.tasks[i])) continue; if(c.oneOf) g[c.oneOf] = Math.max(g[c.oneOf]||0, possibleXP(c)); else p += possibleXP(c); }
   p += Object.values(g).reduce((a,b)=>a+b,0); if(!skip) Q.possible[wd] = p; return p;
 }
-// What a day asks for: the whole list up to RULES.dayCap, and from state.fair.goals on part of what goes beyond (before that, nothing of it). fair.from: the day the limit came, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
+// What a day asks for: the whole list up to RULES.dayCap, and from state.fair.goals on part of what goes beyond, for each medal its own (before that, nothing of it). askOf() is what gold is measured by. fair.from: the day the limit came, so days before it keep the medals and embers they had. raw: what the whole list was worth, when that is more.
 const dayAfterUse = today => addDays(Object.keys(state.log||{}).reduce((a,k)=>realDay(k) && k > a && k <= addDays(today,366) ? k : a, today), 1);   // a phone whose clock is behind has used later days already. A day years ahead is a slip
 function newFair(){ state.fair = { from:todayKey(), fresh:todayKey(), best:{}, pals:todayKey(), goals:Object.values(state.log||{}).some(e=>e && Object.keys(e).length) ? dayAfterUse(todayKey()) : todayKey() }; }   // fresh: since when a new quest fills the bar on its first day. best: see bestOfDay(). pals: since when the two helpers of the party grow loyal too. goals: since when long lists and new quests ask for more, and gold for RULES.goldLeast. That is the day after the update, so nobody loses the medal of that day, and at once for someone who starts today
 const asksMore = k => k >= state.fair.goals && !inGap(k), weeklyXP = k => { const e = state.log[k]||{}; let n = 0; for(const t of state.tasks) if(e[t.id]>0){ const c = cfgAt(t,k); if(isWeekly(c) && !(isEdit(k) && asksOn(thatMorning(t,k), k))) n += baseXP(c, e[t.id]); } return n; };   // one that was daily this morning counts in the list
@@ -8355,9 +8357,17 @@ const asksMore = k => k >= state.fair.goals && !inGap(k), weeklyXP = k => { cons
 const goldNeed = (k, ask) => ask >= RULES.goldLeast || !asksMore(k) ? RULES.medals.gold*ask : Math.max(RULES.medals.gold*ask, RULES.medals.gold*RULES.goldLeast - Math.min(RULES.goldLeast-ask, weeklyXP(k)));
 // How much of a day is done, 1 at most. A list worth less than RULES.goldLeast stays short of gold until weekly quests fill the gap.
 function dayShare(k, e, p){
-  const ask = askOf(k, p), m = RULES.medals, r = ask ? Math.min(1, e/ask) : 0; if(r <= m.silver || ask >= RULES.goldLeast || !asksMore(k)) return r;
+  if(isLongList(k, p)) return longShare(k, e, p); const ask = askOf(k, p), m = RULES.medals, r = ask ? Math.min(1, e/ask) : 0; if(r <= m.silver || ask >= RULES.goldLeast || !asksMore(k)) return r;
   const got = (Math.min(e, ask) + Math.min(RULES.goldLeast-ask, weeklyXP(k))) / (RULES.goldLeast*m.gold); return got >= 1 ? r : Math.min(r, m.silver + (m.gold-m.silver)*got); }
-const askOf = (k, p) => asksMore(k) ? Math.round(p <= RULES.dayCap ? p : RULES.dayCap + (p-RULES.dayCap)*RULES.dayMore) : k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}) }; };
+// A list worth more than RULES.dayCap: the XP each medal takes, and how far along a day is between those marks, so half the bar is always bronze.
+const isLongList = (k, p) => p > RULES.dayCap && asksMore(k), upToPart = (p, part) => Math.round(p <= RULES.dayCap ? p : RULES.dayCap + (p-RULES.dayCap)*part);
+const dayMarks = p => Object.fromEntries(Object.keys(RULES.medals).map(m=>[m, Math.ceil(RULES.medals[m]*upToPart(p, RULES.dayMore[m]) - 1e-9)]));
+function longShare(k, e, p){
+  const M = dayMarks(p), S = [[0,0], ...['bronze','silver','gold'].map(m=>[M[m], RULES.medals[m]]), [askOf(k,p), 1]]; let i = S.length-1; if(e >= S[i][0]) return 1; while(e < S[i][0]) i--;
+  return S[i][1] + (S[i+1][1]-S[i][1])*(e-S[i][0])/(S[i+1][0]-S[i][0]); }
+// Such a day in its week: as far along as its medal says, so seven bronze days are a bronze week. RULES.weekMore keeps its weight as it was before each medal had its own part, so no week got worse by that.
+const inWeek = (k, e, p) => { const w = upToPart(p, RULES.weekMore); return [dayShare(k, e, p)*w, w]; };
+const askOf = (k, p) => asksMore(k) ? upToPart(p, RULES.dayMore.gold) : k >= state.fair.from ? Math.min(RULES.dayCap, p) : p, goalOf = k => { const p = dayPossible(k), q = askOf(k, p); return { possible:q, ...(p>q ? { raw:[0,p] } : {}), ...(isLongList(k,p) ? { week:inWeek(k,0,p) } : {}) }; };
 function medalFor(r){ const m=RULES.medals; return r>=m.gold?'gold':r>=m.silver?'silver':r>=m.bronze?'bronze':''; }
 const skillById = id => state.skills.find(s=>s.id===id) || {id, name:'Unknown', icon:'star', titles:[]};
 
@@ -8527,9 +8537,9 @@ function replay(){
     // skill-level streaks (any quest of that skill)
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, Q, wd) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
-    let ratio = dayShare(k, all, plan); const medal = medalFor(ratio), idle = off && !medal, asked = possible; if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(off) days[k].away = true; if(off && medal && alone!==null && !medalFor(alone)) days[k].spare = true;   // need: what gold takes on a short list. spare: a day away with a medal only new quests brought
-     if(idle) days[k].asked = asked;
+    let ratio = dayShare(k, all, plan); const medal = medalFor(ratio), idle = off && !medal, asked = possible, long = isLongList(k, plan), week = long && inWeek(k, all, plan); if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(long) Object.assign(days[k], { marks:dayMarks(plan), week }); if(off) days[k].away = true; if(off && medal && alone!==null && !medalFor(alone)) days[k].spare = true;   // need: what gold takes on a short list. marks: what each medal takes on a long one, week: what such a day adds to its week. spare: a day away with a medal only new quests brought
+     if(idle) days[k].asked = long ? week[1] : asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
     if(k === today && medal) c.medals[medal]++; // today's medal counts as soon as it's earned
@@ -8699,8 +8709,8 @@ function viewToday(){
   const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
   const m = RULES.medals;
   const short = d.need > d.possible && d.ratio >= m.silver && d.medal !== 'gold';   // a list too small for gold
-  const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
-  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : short ? `Gold from ${RULES.goldLeast} XP` : d.ratio < m.gold ? `${fmt(Math.ceil((d.need || m.gold*d.possible) - d.earned))} to Gold` : d.full ? 'Flawless day' : 'Gold secured';
+  const to = (medal, name) => `${fmt(Math.ceil((d.marks ? d.marks[medal] : m[medal]*d.possible) - d.earned))} to ${name}`;
+  const next = !d.possible ? '' : d.ratio < m.bronze ? to('bronze', 'Bronze') : d.ratio < m.silver ? to('silver', 'Silver') : short ? `Gold from ${RULES.goldLeast} XP` : d.ratio < m.gold ? d.need ? `${fmt(Math.ceil(d.need - d.earned))} to Gold` : to('gold', 'Gold') : d.full ? 'Flawless day' : 'Gold secured';
   const T = state.tasks.map(t=>shownAt(t,k)), all = T.filter(t=>isActive(t,k));
   const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(t=>isWeekly(t));
   const sides = T.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
@@ -9310,7 +9320,7 @@ function viewSkill(id){
 function viewTrophies(){
   const c = R.c;
   // current week
-  const ws = weekStart(R.today), { e, p, ratio:wr, medal:wm } = weekNow();
+  const ws = weekStart(R.today), { e, p, long, ratio:wr, medal:wm } = weekNow();
   // calendar: 5 weeks
   const calStart = addDays(ws, -28 - calPage*35);
   let cal = ['M','T','W','T','F','S','S',''].map(x=>`<span class="h">${x}</span>`).join('');
@@ -9325,13 +9335,13 @@ function viewTrophies(){
     cal += `<span class="w">${W && W.medal ? `<span class="coin ${W.medal}" title="${W.medal} week">W</span>` : `<span class="none" title="${W?'No medal':'In progress'}"></span>`}</span>`;
   }
   const calendar = () => `<div class="week">
-    <div class="medal-line"><span><span class="label">This week</span><br><b class="num">${fmt(e)}</b> <span class="muted">of ${fmt(p)} XP possible</span></span>${wm?`<span class="chip ${wm}"><span class="dot"></span>${wm} pace</span>`:`<span class="chip"><span class="dot"></span>${Math.round(wr*100)}%</span>`}</div>
+    <div class="medal-line"><span><span class="label">This week</span><br>${long ? `<b class="num">${Math.round(wr*100)}%</b> <span class="muted">of what the week asks for</span>` : `<b class="num">${fmt(e)}</b> <span class="muted">of ${fmt(p)} XP possible</span>`}</span>${wm?`<span class="chip ${wm}"><span class="dot"></span>${wm} pace</span>`:`<span class="chip"><span class="dot"></span>${long ? 'No medal yet' : Math.round(wr*100)+'%'}</span>`}</div>
     ${bar('week', wr*100, 'goldfill')}
     <div class="calnav"><button class="iconbtn" data-act="calpage" data-n="1" aria-label="Earlier weeks" ${addDays(calStart,-1) < R.start ? 'disabled' : ''}>${svg('left')}</button>
       <span class="label">${esc(MON[parseKey(calStart).getMonth()]+' '+parseKey(calStart).getDate())} \u2013 ${esc(MON[parseKey(addDays(calStart,34)).getMonth()]+' '+parseKey(addDays(calStart,34)).getDate())}</span>
       <button class="iconbtn" data-act="calpage" data-n="-1" aria-label="Later weeks" ${calPage===0?'disabled':''}>${svg('right')}</button></div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div class="cal">${cal}</div></div>
-    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. Above ${RULES.dayCap} XP, a day asks for only ${partWord()} of the rest of your list. Gold asks for at least ${RULES.goldLeast} XP, and weekly quests done that day fill what is missing. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
+    ${how(`Days earn Bronze at 50%, Silver at 75% and Gold at 90% of the XP available that day, before streak bonuses. ${longListRule()} Gold asks for at least ${RULES.goldLeast} XP, and weekly quests done that day fill what is missing. Weeks are rated the same way, Monday to Sunday, and weekly goals count too when that helps.`, 'A dashed gold ring means a shield protected your streaks.', { guide:'medals' })}</div>`;
   return `${tentTopHTML()}<section class="chron"><div class="rule">The chronicle</div>${recapShelfHTML()}${letterShelfHTML()}${journalShelfHTML()}
     <div class="spoils medalcount">${['bronze','silver','gold'].map(m=>`<span><span class="sp"><span class="coin ${m}">${m[0].toUpperCase()}</span></span><b class="num">${c.medals[m]}</b><small>${m} days</small></span>`).join('')}</div>
     ${foldHTML('calendar', 'calendar', 'Calendar', `This week ${Math.round(wr*100)}%`, calendar)}${skyBannerHTML()}</section>
@@ -9998,7 +10008,7 @@ function historyText(parts = { feel:true, journal:false }){
     return [head, did.length ? '  Done: '+did.join('; ') : '', left.length ? `  ${k===end ? 'Still open' : 'Not done'}: `+left.join('; ') : '', feel.length ? '  Felt: '+feel.join('; ') : '', text ? '  Journal: '+text : ''].filter(Boolean).join('\n'); });
   const asOf = days.filter(k=>R.days[k]), on = Object.values(M).reduce((a,m)=>a+m.on, 0), week = t => t.days && t.days.length<7 ? WEEK.filter(d=>t.days.includes(d)).map(d=>DAY_NAMES[d].slice(0,3)).join(' ') : 'every day';
   say('My history from Hero\u2019s Codex, a habit tracker', `Made ${end}. ${R.start===end ? 'One day' : `${R.start} to ${end}, ${many(asOf.length, 'day')}`}.${start < R.start ? ` Of the days before ${R.start} only ${[parts.journal && 'the journal', parts.feel && 'how they felt'].filter(Boolean).join(' and ')} is left.` : ''}`, '',
-    'HOW TO READ IT', `Daily quests are habits. Each is worth XP. A day earns bronze, silver or gold for ${['bronze','silver','gold'].map(m=>Math.round(RULES.medals[m]*100)+'%').join(', ')} of the XP it asks for. A long list isn\u2019t asked for in full. Gold also takes at least ${RULES.goldLeast} XP a day, and weekly quests done that day fill what a short list is missing, so a full day with a very short list can be silver.`, 'A smaller amount of a quest brings less XP. XP in all also counts streak bonuses, weekly and side quests.', 'A shield keeps streaks alive on a day that was missed.', 'Weekly quests have a goal for the week. Side quests are done when there is time. Neither is listed as not done. Quests that count as exercise share one place in a day: one of them is enough.', 'On rest days and during time away nothing is asked.', '',
+    'HOW TO READ IT', `Daily quests are habits. Each is worth XP. A day earns bronze, silver or gold for ${['bronze','silver','gold'].map(m=>Math.round(RULES.medals[m]*100)+'%').join(', ')} of the XP it asks for. A long list isn\u2019t asked for in full: bronze never takes more than ${RULES.medals.bronze*RULES.dayCap} XP, and silver and gold ask for only a part of what goes beyond ${RULES.dayCap} XP. Gold also takes at least ${RULES.goldLeast} XP a day, and weekly quests done that day fill what a short list is missing, so a full day with a very short list can be silver.`, 'A smaller amount of a quest brings less XP. XP in all also counts streak bonuses, weekly and side quests.', 'A shield keeps streaks alive on a day that was missed.', 'Weekly quests have a goal for the week. Side quests are done when there is time. Neither is listed as not done. Quests that count as exercise share one place in a day: one of them is enough.', 'On rest days and during time away nothing is asked.', '',
     'SUMMARY', `Level ${R.char.level}, ${comma(R.char.total)} XP`, `Something done on ${comma(on)} of ${many(asOf.length, 'day')}`, `Medals: ${['gold','silver','bronze'].map(m=>`${comma(R.c.medals[m])} ${m}`).join(', ')}`, `Longest streak of one quest: ${many(R.c.bestStreak||0, 'time')} in a row`, '',
     ...(Object.keys(felt).length ? ['HOW DAYS FELT', ...Object.entries(felt).map(([n,d])=>d ? `${n}: ${d}` : n), ''] : []),
     'SKILLS', ...state.skills.map(s=>{ const x = R.skills[s.id]||{}; return `${oneLine(s.name)} (${ABILITY_NAME[s.ability]||s.ability}): level ${x.level||1}, ${comma(x.total||0)} XP`; }), '',
@@ -10908,9 +10918,9 @@ const BOOK = [
       'The XP of a finished quest counts for its skill, for the ability of that skill and for your hero. A streak adds to it.',
       `Petting your companion for the first time in a day earns your hero ${1} XP.`], see:['quest-size','streaks-daily'] },
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
-      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow. Once done, it raises what the day asks for by its own XP.',
+      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow. Once done, it counts in what the day asks for too.',
       gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
-      `Up to ${RULES.dayCap} XP, a day asks for your whole list. Of what goes beyond that, it asks for ${partWord()}.`,
+      `Up to ${RULES.dayCap} XP, a day asks for your whole list. ${longListRule()}`,
       `A gold day asks for at least ${RULES.goldLeast} XP. When your daily quests are worth less, weekly quests done that day fill what is missing.`,
       `A perfect day is one with every daily quest finished, each at its biggest bubble.`,
       `The loyalty is for the companion you travel with. The two others in your party earn ${nw(HELPER_POINT)} each with any medal.`], see:['embers','loyalty','stars','quest-change'] },
@@ -11145,7 +11155,7 @@ const WORDS = [
   ['Friend card', 'friends', ()=>'A small card with your hero that friends can see if you create one.', 'share social'],
   ['Full day', 'levels', ()=>'Everything you planned for a skill, an ability or your hero on one day. Levels are measured in it.', ''],
   ['Gate', 'roads', ()=>`The ${nth(TOWN.gate)} step of a town. Roads to and from it take ${GUIDE_ROADS.gate} hours.`, 'faster travel'],
-  ['Gold day', 'medals', ()=>`A day with at least ${pct(RULES.medals.gold)} of its XP, and with ${RULES.goldLeast} XP or more to do. Silver starts at ${pct(RULES.medals.silver)}, bronze at ${pct(RULES.medals.bronze)}.`, 'silver bronze medal'],
+  ['Gold day', 'medals', ()=>`A day with at least ${pct(RULES.medals.gold)} of its XP, and with ${RULES.goldLeast} XP or more to do. Silver starts at ${pct(RULES.medals.silver)}, bronze at ${pct(RULES.medals.bronze)}. A long list asks for less.`, 'silver bronze medal'],
   ['Hit', 'boss-hits', ()=>'A finished quest, as damage to the boss.', 'damage attack'],
   ['Hoard', 'hoard', ()=>'The chest a boss leaves open when it is beaten early.', 'treasure'],
   ['Journal', 'journal', ()=>'A page to write on for each day.', 'diary'],

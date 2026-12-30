@@ -73,8 +73,8 @@ function viewToday(){
   const pct = d.possible ? Math.min(100, d.ratio*100) : 0;
   const m = RULES.medals;
   const short = d.need > d.possible && d.ratio >= m.silver && d.medal !== 'gold';   // a list too small for gold
-  const to = (medal, name) => `${fmt(Math.ceil(medal*d.possible - d.earned))} to ${name}`;
-  const next = !d.possible ? '' : d.ratio < m.bronze ? to(m.bronze, 'Bronze') : d.ratio < m.silver ? to(m.silver, 'Silver') : short ? `Gold from ${RULES.goldLeast} XP` : d.ratio < m.gold ? `${fmt(Math.ceil((d.need || m.gold*d.possible) - d.earned))} to Gold` : d.full ? 'Flawless day' : 'Gold secured';
+  const to = (medal, name) => `${fmt(Math.ceil((d.marks ? d.marks[medal] : m[medal]*d.possible) - d.earned))} to ${name}`;
+  const next = !d.possible ? '' : d.ratio < m.bronze ? to('bronze', 'Bronze') : d.ratio < m.silver ? to('silver', 'Silver') : short ? `Gold from ${RULES.goldLeast} XP` : d.ratio < m.gold ? d.need ? `${fmt(Math.ceil(d.need - d.earned))} to Gold` : to('gold', 'Gold') : d.full ? 'Flawless day' : 'Gold secured';
   const T = state.tasks.map(t=>shownAt(t,k)), all = T.filter(t=>isActive(t,k));
   const off = awayOn(k), idle = off, tasks = all.filter(t=>!noMedal(t) && dueOn(t,k) && !idle), resting = all.filter(t=>!noMedal(t) && (idle || !dueOn(t,k))), weekly = all.filter(t=>isWeekly(t));
   const sides = T.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));

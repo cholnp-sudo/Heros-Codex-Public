@@ -6,10 +6,17 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Built on 2026-12-30: medals of a long list, easier again
+Asked for by the owner: with 326 XP of daily quests, bronze had gone from 80 to 122 XP. A long list holds things you do instead of each other (yoga or a bike ride), so a good day never does them all. Not online until the owner says so.
+- **Each medal asks for its own part of what goes beyond 160 XP:** gold a quarter, silver an eighth, bronze nothing. For that list: 80, 136 and 182 XP instead of 122, 183 and 219. 23 medium quests: bronze at 4, silver at 8, gold at 11. Lists up to 160 XP are as before.
+- It also counts for the days since the rule of 2026-12-28, so a medal of those days can get better, never worse.
+- A week counts a day with a long list by how far its medal got, so seven bronze days are a bronze week. The calendar then shows the week in percent instead of XP.
+
 ## Live since 2026-12-28: your history as a text
 Asked for by the owner, to get recommendations from it. Settings, under Backup: a text file with a summary, every quest, every month and every day (done, left, amounts, medals, XP). How days felt can be left out, the journal is off until switched on. It can't be restored.
 
 ## Live since 2026-12-28: gold is harder again
+Long lists were made easier again on 2026-12-30, see the top.
 The owner had gold after 6 of 23 daily quests. Three changes, all approved, from the day after the update on. Earlier medals stay.
 - **Long lists ask for more:** everything up to 160 XP and half of the rest (picked over no limit at all, because nobody expects to do such a list every day). 23 medium quests: bronze at 8, silver at 12, gold at 14, instead of 4, 6 and 8.
 - **A new quest raises the goal once it is done**, by its own XP. The bar still never drops, but new quests alone rarely bring gold.

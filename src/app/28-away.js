@@ -8,14 +8,14 @@ const realDay = k => typeof k==='string' && /^\d{4}-\d\d-\d\d$/.test(k) && keyOf
 function cleanAway(A){ A.list = A.list.filter(x=>isObj(x) && realDay(x.from) && (!x.to || realDay(x.to) && x.to>=x.from)).map(x=>({ from:x.from, to:x.to||'', why:String(x.why||'').slice(0,60) })); }
 const awayAt = k => state.away.list.find(x=>x.from<=k && (!x.to || k<=x.to)) || null, restDay = k => (state.conditions[k]||[]).includes(REST), awayOn = k => restDay(k) || !!awayAt(k);
 const quietDay = k => awayOn(k) && !didAny(k);   // away and nothing finished: a boss waits as well
-// What a run of days adds up to for its week. Each: earned, possible, and for a day away without a medal, asked (what was possible that day).
+// What a run of days adds up to for its week. Each: earned, possible, for a day with a long list week (what it adds instead, see inWeek()), and for a day away without a medal, asked (what was possible that day).
 // spare: a medal that only new quests brought on a day away counts in the week when that helps.
 function weekOf(L){
-  if(L.some(d=>d.spare)){ const [X, Y] = [0, 1].map(out=>weekOf(L.map(d=>d.spare ? { ...d, spare:false, ...(out ? { asked:d.possible } : {}) } : d))), part = w => w.p ? w.e/w.p : 0; return part(Y) > part(X) ? Y : X; }
-  const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
+  if(L.some(d=>d.spare)){ const [X, Y] = [0, 1].map(out=>weekOf(L.map(d=>d.spare ? { ...d, spare:false, ...(out ? { asked:d.week ? d.week[1] : d.possible } : {}) } : d))), part = w => w.p ? w.e/w.p : 0; return part(Y) > part(X) ? Y : X; }
+  const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, week:null, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
 function addWeek(L){
   let e = 0, p = 0, all = 0, asked = 0, n = 0;
-  for(const d of L){ all += d.earned; if(d.asked != null){ asked += d.asked; continue; } e += d.earned; p += d.possible; if(d.possible) n++; }
+  for(const d of L){ const [de, dp] = d.week || [d.earned, d.possible]; all += de; if(d.asked != null){ asked += d.asked; continue; } e += de; p += dp; if(dp) n++; }
   return asked && n<AWAY.least ? { e:all, p:p+asked } : { e, p }; }
 // Every change to days away or rest days goes through here, so the embers a shield brought in stay yours when it comes back.
 function awayEdit(fn){ if(state.camp.keep == null) state.camp.keep = embers(); fn(); }

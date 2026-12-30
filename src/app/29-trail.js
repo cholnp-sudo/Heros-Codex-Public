@@ -56,7 +56,7 @@ const roadsDone = P => { if(P.h){ let left = Math.max(0, (Date.now()-P.t)/36e5),
 // The places still ahead before the last one, where the camp could stop.
 const stopsAhead = P => P.h ? wayOf(P).slice(Math.floor(roadsDone(P))+1, -1) : [];
 // This week so far, rated the way a week is.
-function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:askOf(k, dayPossible(k)) } : { earned:0, ...goalOf(k) }); } const { e, p } = weekBest(weekOf(L), R.today), ratio = p ? e/p : 0; return { e, p, ratio, medal:medalFor(ratio) }; }
+function weekNow(){ const ws = weekStart(R.today); const L = []; for(let i=0;i<7;i++){ const k = addDays(ws,i), d = R.days[k]; if(d) L.push(d); else if(k>R.today) L.push(awayOn(k) ? { earned:0, asked:upToPart(dayPossible(k), RULES.weekMore) } : { earned:0, ...goalOf(k) }); } const { e, p } = weekBest(weekOf(L), R.today), ratio = p ? e/p : 0; return { e, p, ratio, long:L.some(d=>d.week), medal:medalFor(ratio) }; }
 
 // A fight that has begun, or that you came here for: a plan waits until it is over.
 const held = () => { const X = R.boss; return !!X.def && !X.dead && (!X.open || state.trail.on>=addDays(X.wk,-1)); };   // -1: it may have come the day after you
