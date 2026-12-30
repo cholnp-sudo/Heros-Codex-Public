@@ -80,7 +80,7 @@ function viewToday(){
   const sides = T.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
   const sidesDone = state.tasks.filter(t=>isSide(t) && !t.repeat && !t.deleted && R.sideDone[t.id] && R.sideDone[t.id]!==k).sort((a,b)=>R.sideDone[b.id].localeCompare(R.sideDone[a.id]));
   const e0 = state.log[k] || {};
-  const groupDone = {}; tasks.forEach(t=>{ if(t.oneOf && e0[t.id]) groupDone[t.oneOf] = true; });
+  const groupDone = {}; tasks.forEach(t=>{ if(t.oneOf && e0[t.id] && baseXP(t, e0[t.id]) >= possibleXP(t)) groupDone[t.oneOf] = true; });
   const wk = weekStart(k), weekCount = id => { let n=0; for(let i=0;i<7;i++){ const kk = addDays(wk,i); if(kk<=R.today && (state.log[kk]||{})[id]) n++; } return n; };
   const slots = {}; tasks.forEach(t=>{ const g = t.oneOf || t.id; slots[g] = slots[g] || !!e0[t.id]; });   // quests that share a slot (exercise) count once
   const slotN = Object.keys(slots).length, doneN = Object.values(slots).filter(Boolean).length;

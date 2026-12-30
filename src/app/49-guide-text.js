@@ -49,7 +49,7 @@ const BOOK = [
       gbTable(TIME_XP.filter(x=>x[0]).map(([m,x])=>[fmtMin(m), x+' XP'])),
       'For reps and units of your own, the biggest bubble earns the XP of the quest’s size and smaller ones a part of it. A checkbox can also ask how much you did, for the Tome of Records only.'], see:['records','sit'] },
     { id:'quest-exercise', name:'Exercise', find:'workout gym sport training group', say:()=>[
-      'Quests marked as exercise share one place in the day’s medal, worth as much as the biggest of them. Your best one counts there, and the others still earn XP.'], see:['medals'] },
+      'Quests marked as exercise share one place in the day’s medal, worth as much as the biggest of them. Any one of them fills it, also a smaller one, and part of a quest fills that part. The others still earn XP.'], see:['medals'] },
     { id:'quest-days', name:'Days and times of day', find:'schedule weekday weekend morning evening order sort arrange', say:()=>[
       'A daily quest can run on any days of the week. On its days off its streak waits and the medal doesn’t ask for it. Doing it anyway earns XP as always.',
       'Daily quests can also be sorted into morning, day and evening. The list always keeps that order, with quests for any time at the end.'], see:['streaks-daily'] },
@@ -66,15 +66,15 @@ const BOOK = [
       'The XP of a finished quest counts for its skill, for the ability of that skill and for your hero. A streak adds to it.',
       `Petting your companion for the first time in a day earns your hero ${1} XP.`], see:['quest-size','streaks-daily'] },
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
-      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow. Once done, it counts in what the day asks for too.',
+      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow. Once done, it counts in what the day asks for too. Quests marked as exercise share one place, and any one of them fills it.',
       gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
       `Up to ${RULES.dayCap} XP, a day asks for your whole list. ${longListRule()}`,
       `A gold day asks for at least ${RULES.goldLeast} XP. When your daily quests are worth less, weekly quests done that day fill what is missing.`,
       `A perfect day is one with every daily quest finished, each at its biggest bubble.`,
-      `The loyalty is for the companion you travel with. The two others in your party earn ${nw(HELPER_POINT)} each with any medal.`], see:['embers','loyalty','stars','quest-change'] },
+      `The loyalty is for the companion you travel with. The two others in your party earn ${nw(HELPER_POINT)} each with any medal.`], see:['embers','loyalty','stars','quest-change','quest-exercise'] },
     { id:'weeks', name:'The medal of the week', find:'monday sunday weekly goals calendar', say:()=>[
       'A week runs from Monday to Sunday and has the same marks as a day. Weekly goals are added in when that makes the medal better.',
-      'Days away and rest days are left out of it, unless they earned a medal themselves.'], see:['quest-kinds','away'] },
+      'Days away and rest days are left out of it, unless they earned a medal that makes the week better.'], see:['quest-kinds','away'] },
     { id:'levels', name:'Levels', find:'level up progress rank', say:()=>[
       'Levels are measured in full days. A full day is everything you planned for a skill, an ability or your hero, with weekly quests counted by their share. Part of a day counts as that part.',
       'So a longer list makes a full day worth more XP, and it doesn’t make you level faster. Levels you have earned stay when you add or change quests.',

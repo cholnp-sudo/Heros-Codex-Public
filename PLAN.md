@@ -6,6 +6,16 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
+## Live since 2026-12-30: any exercise fills the exercise place
+Asked for by the owner: on a good day it is yoga or a bike ride, not both.
+- Quests marked as exercise share one place in the medal, worth as much as the biggest. **Whichever is done fills it,** also a smaller one; part of a quest fills that part. XP and levels are as before.
+- Counts from the days of the rule of 2026-12-28 on, like the long lists below.
+- A day keeps the size the place had when it was filled, also when the biggest quest is changed, retired or deleted later (`state.fair.place`), so no edit takes a medal back. The week takes whichever size suits it best.
+- A medal on a rest day or a day away counts in its week only when it helps.
+- With it: “Bonus only” waits until the place is full, and the ten weeks feat counts an exercise made or retired that day.
+- Known and left: marking an undone quest as exercise and taking that back the same day also takes back the medal it brought, as with a size changed twice in one day. Shields can come a day earlier than before, so over weeks a shield may be spent on another day.
+- The Yoga in the list of ideas isn't marked as exercise: that list only changes when the owner says so.
+
 ## Live since 2026-12-30: medals of a long list, easier again
 Asked for by the owner: with 326 XP of daily quests, bronze had gone from 80 to 122 XP. A long list holds things you do instead of each other (yoga or a bike ride), so a good day never does them all.
 - **Each medal asks for its own part of what goes beyond 160 XP:** gold a quarter, silver an eighth, bronze nothing. For that list: 80, 136 and 182 XP instead of 122, 183 and 219. 23 medium quests: bronze at 4, silver at 8, gold at 11. Lists up to 160 XP are as before.

@@ -65,7 +65,9 @@ const chestsWaiting = () => FEATS.filter(f=>state.feats.won[f.id] && !state.feat
 // A goal is a quest done, a timed quest up to its target, or any step of a quest with steps.
 const goalMet = (t, k) => { const v = (state.log[k]||{})[t.id]||0, c = cfgAt(t,k); return c.type==='timed' ? v >= (c.target||c.unit) : baseXP(c,v) > 0; };
 // Every daily quest due that day, one of each group. A quest asks nothing yet on the day it is made.
-function goalsOf(k){ const G = {}, Q = questsOn(k); for(let i=0;i<Q.cfg.length;i++){ const t = state.tasks[i], c = Q.cfg[i], g = c.oneOf||t.id; if(!Q.on[i] || t.created===k) continue; if(noMedal(c) || !dueBy(c,weekday(k)) || isEdit(k) && !asksOn(thatMorning(t,k), k)) continue; (G[g] = G[g]||[]).push(t); } return Object.values(G); }
+function goalsOf(k){ const G = {}, Q = questsOn(k); for(let i=0;i<Q.cfg.length;i++){ const t = state.tasks[i], c = Q.cfg[i], g = c.oneOf||t.id; if(!Q.on[i] || t.created===k) continue; if(noMedal(c) || !dueBy(c,weekday(k)) || isEdit(k) && !asksOn(thatMorning(t,k), k)) continue; (G[g] = G[g]||[]).push(t); }
+  Q.cfg.forEach((c,i)=>{ const t = state.tasks[i]; if(c.oneOf && G[c.oneOf] && !G[c.oneOf].includes(t) && !noMedal(c) && dueBy(c,weekday(k)) && goalMet(t,k)) G[c.oneOf].push(t); });   // any exercise meets that goal, also one made or retired that day
+  return Object.values(G); }
 // 'met', 'missed', or 'wait' when a shield covered a miss. A week counts when it is over, or on its Sunday once everything is done.
 function weekGoals(ws, days, today){
   const L = Array.from({ length:7 }, (_,i)=>addDays(ws,i)); if(L[6]>today || !days[ws]) return ''; let any = false, wait = false;
