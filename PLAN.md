@@ -6,8 +6,8 @@ What is live, what may come next, and what was decided. Kept here so any session
 
 **What the owner wants:** an incremental game blended with streaks, flashy and ambitious, in the spirit of the original. Visible changes often, in small steps. Every feature brings something new to look at. Only real habits are rewarded, and a missed day never costs anything or causes guilt.
 
-## Built on 2026-12-30: medals of a long list, easier again
-Asked for by the owner: with 326 XP of daily quests, bronze had gone from 80 to 122 XP. A long list holds things you do instead of each other (yoga or a bike ride), so a good day never does them all. Not online until the owner says so.
+## Live since 2026-12-30: medals of a long list, easier again
+Asked for by the owner: with 326 XP of daily quests, bronze had gone from 80 to 122 XP. A long list holds things you do instead of each other (yoga or a bike ride), so a good day never does them all.
 - **Each medal asks for its own part of what goes beyond 160 XP:** gold a quarter, silver an eighth, bronze nothing. For that list: 80, 136 and 182 XP instead of 122, 183 and 219. 23 medium quests: bronze at 4, silver at 8, gold at 11. Lists up to 160 XP are as before.
 - It also counts for the days since the rule of 2026-12-28, so a medal of those days can get better, never worse.
 - A week counts a day with a long list by how far its medal got, so seven bronze days are a bronze week. The calendar then shows the week in percent instead of XP.
