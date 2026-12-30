@@ -12,7 +12,7 @@ function historyText(parts = { feel:true, journal:false }){
   const howMuch = (c, n) => !n ? '' : byHand(c) ? `${fmtQ(n)} ${oneLine(unitAt(c)||'')}`.trim() : oneLine(tierLabel({ tiers:c.tiers, unit:unitAt(c)||'' }, n));
   const lines = days.map(k=>{
     const known = !!R.days[k], e = known && state.log[k] || {}, d = R.days[k]||{}, off = awayOn(k), did = [], left = [], p = k.slice(0,7), m = known ? M[p] = M[p] || { days:0, on:0, xp:0, gold:0, silver:0, bronze:0, done:0 } : {}; let any = 0;   // known: not before a reset. Of those days only the journal and how they felt are left
-    const group = (c, t) => c.oneOf || t.id, had = new Set(T.filter(t=>e[t.id]>0 && !noMedal(cfgAt(t,k)) && isActive(t,k) && dueOn(t,k)).map(t=>group(cfgAt(t,k), t)));   // of quests that share a slot, such as exercise, one is enough
+    const group = (c, t) => c.oneOf || t.id, had = new Set(T.filter(t=>e[t.id]>0 && !noMedal(cfgAt(t,k)) && dueOn(t,k)).map(t=>group(cfgAt(t,k), t)));   // of quests that share a slot, such as exercise, one is enough
     for(const t of T){ const v = e[t.id]||0, c = cfgAt(t,k), daily = !noMedal(c), asked = known && daily && !off && isActive(t,k) && dueOn(t,k) && (v>0 || !had.has(group(c,t)) && (k===end || !(d.fresh||[]).includes(t.id))), s = v>0 || asked ? stat(t.id) : null;
       if(v>0){ any++; s.done++; const n = amount(c, k, t, v), a = howMuch(c, n), u = unitAt(c); did.push(oneLine(t.name) + (a ? ` (${a})` : '') + (daily ? '' : isSide(c) ? ' [side]' : ' [weekly]')); if(u && n) s.sum[u] = (s.sum[u]||0) + n; }
       if(asked && (v>0 || k<end)){ s.due++; if(v>0) s.met++; if(k > lately){ s.late[1]++; if(v>0) s.late[0]++; } }

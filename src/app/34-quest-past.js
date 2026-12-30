@@ -55,12 +55,12 @@ const isLate = () => state.log[todayKey()] ? { late:todayKey() } : {};
 function thatMorning(t, k){ if(!isActive(t, addDays(k,-1)) && !(t.created===k && t.late!==k && noneBefore(k))) return null; if(t.hist) for(const h of t.hist) if(k < h.until || k===h.until && !h.done) return pastCfg(t, h); return t; }
 // The place that quests marked as exercise share. It is worth as much as the biggest of them, and whichever you do fills it: yoga as much as a bike ride (owner's choice), from state.fair.goals on. Half of its bubbles fill half of it.
 const filled = (k, g, p) => Math.min(p, asksMore(k) ? Math.max(g.e, Math.round(g.part*p)) : g.e);
-// A place that was filled keeps the size it had (was), so taking the biggest quest off the list never takes a medal back. Left at the smaller size when that is better. e, p: the rest of the day.
+// A place that was filled keeps the size it had (was), so taking the biggest quest off the list never takes a medal back. Left at the smaller size when that is better for the day; or: what the day comes to at the other size, because a week may be better off with that (weekOf()). e, p: the rest of the day.
 function bestFill(k, e, p, G){
   const S = { earned:e, possible:p }; for(const g of G) S.earned += filled(k, g, g.p);
-  if(!asksMore(k)) return S; for(const g of G) if(g.part > 0 && g.was > g.p){ const n = { earned:S.earned + filled(k, g, g.was) - filled(k, g, g.p), possible:S.possible + g.was - g.p }; if(dayShare(k, n.earned, n.possible) > dayShare(k, S.earned, S.possible)) Object.assign(S, n); }
+  if(!asksMore(k)) return S; for(const g of G) if(g.part > 0 && g.was > g.p){ const n = { earned:S.earned + filled(k, g, g.was) - filled(k, g, g.p), possible:S.possible + g.was - g.p }; const o = [S.earned, S.possible]; if(dayShare(k, n.earned, n.possible) >= dayShare(k, S.earned, S.possible)) Object.assign(S, n, { or:[o] }); else S.or = [[n.earned, n.possible]]; }
   return S; }
-// The size of that place on days when a quest that has been deleted since was the biggest: state.fair.place, by day. Written by purgeQuest() before the quest goes.
+// The size of that place on days when a quest that has been deleted since was the biggest: state.fair.place, by day. Written by purgeQuest() before the quest goes, and by changedDay() when a place grew that day, so nothing done after it makes it smaller again.
 const placeWas = k => { const n = (state.fair.place||{})[k]; return typeof n==='number' && n > 0 && n < 1e6 ? n : 0; };
 function keepPlace(t){
   for(const k in state.log){ if(!realDay(k) || !asksMore(k)) continue; const of = x => { const m = asksOn(thatMorning(x,k), k), c = isActive(x,k) ? asksOn(cfgAt(x,k), k) : null; return [m, c].filter(c=>c && c.oneOf); }, L = of(t); if(!L.length) continue;
@@ -78,14 +78,15 @@ function changedDay(k, e){
     else if(fills && share && t.retired===k && asksOn(c,k)) fresh.push({ id:t.id, g:c.oneOf||t.id, p:0, e:Math.round(share*possibleXP(c)), s:share, left:1 }); }   // made, done and retired on one day
   const G = {}, asked = L.length ? L : fresh.filter(x=>!x.left), more = L.length ? fresh : [], did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || { e:0, p:0, part:0, was:W[x.g]||0 }; g.e = Math.max(g.e, x.e); g.p = Math.max(g.p, x.p); g.part = Math.max(g.part, x.s||0); }
   for(const x of did) if(G[x.g]){ const g = G[x.g]; g.e = Math.max(g.e, x.e); g.part = Math.max(g.part, x.s); } else X[x.g] = Math.max(X[x.g]||0, x.e);
-  const sum = L => L.reduce((a,b)=>a+b,0), { earned:own, possible:list } = bestFill(k, 0, sum(Object.values(G).map(g=>g.p)), Object.values(G)), plus = sum(Object.values(X)), possible = list + (list && asksMore(k) ? plus : 0);   // what is new and done raises the goal by as much as it adds
-  const D = { earned:Math.min(possible, own+plus), possible, alone:dayShare(k, own, list), full:list>0 && own>=list, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
+  for(const x in G) if(asksMore(k) && x==='exercise' && G[x].part > 0){ const g = G[x]; g.was = Math.max(g.was, placeWas(k)); if(g.p > g.was) (state.fair.place = isObj(state.fair.place) ? state.fair.place : {})[k] = g.p; }
+  const sum = L => L.reduce((a,b)=>a+b,0), { earned:own, possible:list, or } = bestFill(k, 0, sum(Object.values(G).map(g=>g.p)), Object.values(G)), plus = sum(Object.values(X)), possible = list + (list && asksMore(k) ? plus : 0);   // what is new and done raises the goal by as much as it adds
+  const D = { earned:Math.min(possible, own+plus), possible, or:(or||[]).map(([e,p])=>{ const all = p + (p && asksMore(k) ? plus : 0); return [Math.min(all, e+plus), all]; }), alone:dayShare(k, own, list), full:list>0 && own>=list, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
   return fills ? bestOfDay(k, e, D, [...asked, ...did].filter(x=>x.e).map(x=>x.id), fresh.some(x=>x.e)) : D; }
 // The best such a day came to, and what was done for it (did): once a new quest has helped, no change to a quest takes that away again, today or later. Un-ticking one of them does.
 function bestOfDay(k, e, D, ids, helped){
   const B = state.fair.best, n = B[k], num = x => typeof x==='number' && x >= 0 && x < 1e6, part = d => dayShare(k, d.earned, d.possible), did = Object.fromEntries(ids.map(id=>[id, e[id]]));
   const holds = isObj(n) && num(n.earned) && num(n.possible) && n.earned <= n.possible && isObj(n.did) && Object.keys(n.did).length && Object.keys(n.did).every(id=>e[id] >= n.did[id]), a = part(D), b = holds ? part(n) : -1;
-  if(b > a || b===a && n.earned > D.earned) return { ...D, earned:n.earned, possible:n.possible, full:D.full || n.full===true };
+  if(b > a || b===a && n.earned > D.earned) return { ...D, or:[...D.or, [D.earned, D.possible]], earned:n.earned, possible:n.possible, full:D.full || n.full===true };
   if(holds && n.full===true && !D.full){ D.full = true; Object.assign(did, n.did); } if(helped || holds) B[k] = { earned:D.earned, possible:D.possible, full:D.full, did }; else delete B[k]; return D; }
 // Progress on such a day, in full days (grow() in compute()): by the quests there were that morning, or with the new ones that are done, whichever is more. So a new quest never makes the day smaller, and once done it counts as on any other day.
 // Until it is done, a changed quest counts for no more than it did that morning (am: the undone ones as they were then). pred is asked about the quest now and as it was that morning.

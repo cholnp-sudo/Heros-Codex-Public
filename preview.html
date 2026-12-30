@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-obVeRd8fHjDnzQDH4seEZNjAeMYznXkdmaeNX+/kvac=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3VGCeHFqwWzcMKHataR3HhiNIo7Jd1mNu5QQ+fONqvw=' 'sha256-WbdHPfvTpQRpuakNuj4HZ6vItP2fZ/wkvTfhJSdu3wk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://xkxlbwnnqfolkogobafv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.XP_DEMO=true</script>
@@ -1318,7 +1318,7 @@ const partWord = m => ({ .125:'an eighth', .25:'a quarter', .5:'half' })[RULES.d
 const longListRule = () => `Above ${RULES.dayCap} XP, gold asks for only ${partWord('gold')} of the rest of your list and silver for ${partWord('silver')}. Bronze never takes more than ${RULES.medals.bronze*RULES.dayCap} XP.`;
 const DEMO = !!window.XP_DEMO;
 const APP_KIND = 'public';
-const APP_VERSION = '2026.12.30-0549';
+const APP_VERSION = '2026.12.30-0615';
 const STORE_KEY = DEMO ? 'heros-codex-public-demo-v1' : 'heros-codex-public-v1';   // separate from any other copy on the same site
 
 /* ============ Icons ============ */
@@ -7274,14 +7274,17 @@ function cleanAway(A){ A.list = A.list.filter(x=>isObj(x) && realDay(x.from) && 
 const awayAt = k => state.away.list.find(x=>x.from<=k && (!x.to || k<=x.to)) || null, restDay = k => (state.conditions[k]||[]).includes(REST), awayOn = k => restDay(k) || !!awayAt(k);
 const quietDay = k => awayOn(k) && !didAny(k);   // away and nothing finished: a boss waits as well
 // What a run of days adds up to for its week. Each: earned, possible, for a day with a long list week (what it adds instead, see inWeek()), and for a day away without a medal, asked (what was possible that day).
-// spare: a medal that only new quests brought on a day away counts in the week when that helps.
+// spare: a medal on a day away counts in the week when that helps, each such day for itself. or: the day at another size of the place exercise quests share. A week takes whichever suits it best.
+const weekPart = w => w.p ? w.e/w.p : 0;
 function weekOf(L){
-  if(L.some(d=>d.spare)){ const [X, Y] = [0, 1].map(out=>weekOf(L.map(d=>d.spare ? { ...d, spare:false, ...(out ? { asked:d.week ? d.week[1] : d.possible } : {}) } : d))), part = w => w.p ? w.e/w.p : 0; return part(Y) > part(X) ? Y : X; }
-  const A = addWeek(L); if(!L.some(d=>d.raw)) return A; const B = addWeek(L.map(d=>d.raw ? { ...d, week:null, earned:d.raw[0], possible:d.raw[1], ...(d.asked != null ? { asked:d.raw[1] } : {}) } : d)); return B.p && B.e/B.p > (A.p ? A.e/A.p : 0) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
-function addWeek(L){
-  let e = 0, p = 0, all = 0, asked = 0, n = 0;
-  for(const d of L){ const [de, dp] = d.week || [d.earned, d.possible]; all += de; if(d.asked != null){ asked += d.asked; continue; } e += de; p += dp; if(dp) n++; }
-  return asked && n<AWAY.least ? { e:all, p:p+asked } : { e, p }; }
+  const s = L.findIndex(d=>d.spare); if(s >= 0){ const [X, Y] = [0, 1].map(out=>weekOf(L.map((d,i)=>i===s ? { ...d, spare:false, ...(out ? { asked:d.week ? d.week[1] : d.possible } : {}) } : d))); return weekPart(Y) > weekPart(X) ? Y : X; }
+  const A = addWeek(L, d=>d.week || [d.earned, d.possible]); if(!L.some(d=>d.raw || (d.or||[]).some(o=>o.raw))) return A;
+  const B = addWeek(L, d=>d.raw || [d.earned, d.possible]); return B.p && weekPart(B) > weekPart(A) ? B : A; }   // with days over the limit in it, a week counts the way that suits you best
+function addWeek(L, pair){
+  const on = L.filter(d=>d.asked == null), few = on.length < L.length && on.filter(d=>pair(d)[1]).length < AWAY.least;
+  const W = (few ? L : on).map(d=>{ const own = pair(d); return [few && d.asked != null ? [own[0], d.raw && pair(d)===d.raw ? d.raw[1] : d.asked] : own, ...(d.or||[]).map(pair)]; }), sum = P => ({ e:P.reduce((a,x)=>a+x[0],0), p:P.reduce((a,x)=>a+x[1],0) });
+  let S = sum(W.map(o=>o[0])); if(W.some(o=>o.length > 1)) for(let i=0;i<8;i++){ const r = weekPart(S), n = sum(W.map(o=>o.reduce((a,b)=>b[0]-r*b[1] > a[0]-r*a[1]+1e-9 ? b : a))); if(!(weekPart(n) > r+1e-12)) break; S = n; }   // each day at the size that lifts the week most, until nothing gets better
+  return S; }
 // Every change to days away or rest days goes through here, so the embers a shield brought in stay yours when it comes back.
 function awayEdit(fn){ if(state.camp.keep == null) state.camp.keep = embers(); fn(); }
 const shortDay = k => { const d = parseKey(k); return `${dayName(k).slice(0,3)}, ${MON[d.getMonth()]} ${d.getDate()}`; };
@@ -7485,7 +7488,9 @@ const chestsWaiting = () => FEATS.filter(f=>state.feats.won[f.id] && !state.feat
 // A goal is a quest done, a timed quest up to its target, or any step of a quest with steps.
 const goalMet = (t, k) => { const v = (state.log[k]||{})[t.id]||0, c = cfgAt(t,k); return c.type==='timed' ? v >= (c.target||c.unit) : baseXP(c,v) > 0; };
 // Every daily quest due that day, one of each group. A quest asks nothing yet on the day it is made.
-function goalsOf(k){ const G = {}, Q = questsOn(k); for(let i=0;i<Q.cfg.length;i++){ const t = state.tasks[i], c = Q.cfg[i], g = c.oneOf||t.id; if(!Q.on[i] || t.created===k) continue; if(noMedal(c) || !dueBy(c,weekday(k)) || isEdit(k) && !asksOn(thatMorning(t,k), k)) continue; (G[g] = G[g]||[]).push(t); } return Object.values(G); }
+function goalsOf(k){ const G = {}, Q = questsOn(k); for(let i=0;i<Q.cfg.length;i++){ const t = state.tasks[i], c = Q.cfg[i], g = c.oneOf||t.id; if(!Q.on[i] || t.created===k) continue; if(noMedal(c) || !dueBy(c,weekday(k)) || isEdit(k) && !asksOn(thatMorning(t,k), k)) continue; (G[g] = G[g]||[]).push(t); }
+  Q.cfg.forEach((c,i)=>{ const t = state.tasks[i]; if(c.oneOf && G[c.oneOf] && !G[c.oneOf].includes(t) && !noMedal(c) && dueBy(c,weekday(k)) && goalMet(t,k)) G[c.oneOf].push(t); });   // any exercise meets that goal, also one made or retired that day
+  return Object.values(G); }
 // 'met', 'missed', or 'wait' when a shield covered a miss. A week counts when it is over, or on its Sunday once everything is done.
 function weekGoals(ws, days, today){
   const L = Array.from({ length:7 }, (_,i)=>addDays(ws,i)); if(L[6]>today || !days[ws]) return ''; let any = false, wait = false;
@@ -8226,12 +8231,12 @@ const isLate = () => state.log[todayKey()] ? { late:todayKey() } : {};
 function thatMorning(t, k){ if(!isActive(t, addDays(k,-1)) && !(t.created===k && t.late!==k && noneBefore(k))) return null; if(t.hist) for(const h of t.hist) if(k < h.until || k===h.until && !h.done) return pastCfg(t, h); return t; }
 // The place that quests marked as exercise share. It is worth as much as the biggest of them, and whichever you do fills it: yoga as much as a bike ride (owner's choice), from state.fair.goals on. Half of its bubbles fill half of it.
 const filled = (k, g, p) => Math.min(p, asksMore(k) ? Math.max(g.e, Math.round(g.part*p)) : g.e);
-// A place that was filled keeps the size it had (was), so taking the biggest quest off the list never takes a medal back. Left at the smaller size when that is better. e, p: the rest of the day.
+// A place that was filled keeps the size it had (was), so taking the biggest quest off the list never takes a medal back. Left at the smaller size when that is better for the day; or: what the day comes to at the other size, because a week may be better off with that (weekOf()). e, p: the rest of the day.
 function bestFill(k, e, p, G){
   const S = { earned:e, possible:p }; for(const g of G) S.earned += filled(k, g, g.p);
-  if(!asksMore(k)) return S; for(const g of G) if(g.part > 0 && g.was > g.p){ const n = { earned:S.earned + filled(k, g, g.was) - filled(k, g, g.p), possible:S.possible + g.was - g.p }; if(dayShare(k, n.earned, n.possible) > dayShare(k, S.earned, S.possible)) Object.assign(S, n); }
+  if(!asksMore(k)) return S; for(const g of G) if(g.part > 0 && g.was > g.p){ const n = { earned:S.earned + filled(k, g, g.was) - filled(k, g, g.p), possible:S.possible + g.was - g.p }; const o = [S.earned, S.possible]; if(dayShare(k, n.earned, n.possible) >= dayShare(k, S.earned, S.possible)) Object.assign(S, n, { or:[o] }); else S.or = [[n.earned, n.possible]]; }
   return S; }
-// The size of that place on days when a quest that has been deleted since was the biggest: state.fair.place, by day. Written by purgeQuest() before the quest goes.
+// The size of that place on days when a quest that has been deleted since was the biggest: state.fair.place, by day. Written by purgeQuest() before the quest goes, and by changedDay() when a place grew that day, so nothing done after it makes it smaller again.
 const placeWas = k => { const n = (state.fair.place||{})[k]; return typeof n==='number' && n > 0 && n < 1e6 ? n : 0; };
 function keepPlace(t){
   for(const k in state.log){ if(!realDay(k) || !asksMore(k)) continue; const of = x => { const m = asksOn(thatMorning(x,k), k), c = isActive(x,k) ? asksOn(cfgAt(x,k), k) : null; return [m, c].filter(c=>c && c.oneOf); }, L = of(t); if(!L.length) continue;
@@ -8249,14 +8254,15 @@ function changedDay(k, e){
     else if(fills && share && t.retired===k && asksOn(c,k)) fresh.push({ id:t.id, g:c.oneOf||t.id, p:0, e:Math.round(share*possibleXP(c)), s:share, left:1 }); }   // made, done and retired on one day
   const G = {}, asked = L.length ? L : fresh.filter(x=>!x.left), more = L.length ? fresh : [], did = more.filter(x=>fills && x.e); for(const x of asked){ const g = G[x.g] = G[x.g] || { e:0, p:0, part:0, was:W[x.g]||0 }; g.e = Math.max(g.e, x.e); g.p = Math.max(g.p, x.p); g.part = Math.max(g.part, x.s||0); }
   for(const x of did) if(G[x.g]){ const g = G[x.g]; g.e = Math.max(g.e, x.e); g.part = Math.max(g.part, x.s); } else X[x.g] = Math.max(X[x.g]||0, x.e);
-  const sum = L => L.reduce((a,b)=>a+b,0), { earned:own, possible:list } = bestFill(k, 0, sum(Object.values(G).map(g=>g.p)), Object.values(G)), plus = sum(Object.values(X)), possible = list + (list && asksMore(k) ? plus : 0);   // what is new and done raises the goal by as much as it adds
-  const D = { earned:Math.min(possible, own+plus), possible, alone:dayShare(k, own, list), full:list>0 && own>=list, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
+  for(const x in G) if(asksMore(k) && x==='exercise' && G[x].part > 0){ const g = G[x]; g.was = Math.max(g.was, placeWas(k)); if(g.p > g.was) (state.fair.place = isObj(state.fair.place) ? state.fair.place : {})[k] = g.p; }
+  const sum = L => L.reduce((a,b)=>a+b,0), { earned:own, possible:list, or } = bestFill(k, 0, sum(Object.values(G).map(g=>g.p)), Object.values(G)), plus = sum(Object.values(X)), possible = list + (list && asksMore(k) ? plus : 0);   // what is new and done raises the goal by as much as it adds
+  const D = { earned:Math.min(possible, own+plus), possible, or:(or||[]).map(([e,p])=>{ const all = p + (p && asksMore(k) ? plus : 0); return [Math.min(all, e+plus), all]; }), alone:dayShare(k, own, list), full:list>0 && own>=list, fresh:more.filter(x=>!did.includes(x)).map(x=>x.id) };
   return fills ? bestOfDay(k, e, D, [...asked, ...did].filter(x=>x.e).map(x=>x.id), fresh.some(x=>x.e)) : D; }
 // The best such a day came to, and what was done for it (did): once a new quest has helped, no change to a quest takes that away again, today or later. Un-ticking one of them does.
 function bestOfDay(k, e, D, ids, helped){
   const B = state.fair.best, n = B[k], num = x => typeof x==='number' && x >= 0 && x < 1e6, part = d => dayShare(k, d.earned, d.possible), did = Object.fromEntries(ids.map(id=>[id, e[id]]));
   const holds = isObj(n) && num(n.earned) && num(n.possible) && n.earned <= n.possible && isObj(n.did) && Object.keys(n.did).length && Object.keys(n.did).every(id=>e[id] >= n.did[id]), a = part(D), b = holds ? part(n) : -1;
-  if(b > a || b===a && n.earned > D.earned) return { ...D, earned:n.earned, possible:n.possible, full:D.full || n.full===true };
+  if(b > a || b===a && n.earned > D.earned) return { ...D, or:[...D.or, [D.earned, D.possible]], earned:n.earned, possible:n.possible, full:D.full || n.full===true };
   if(holds && n.full===true && !D.full){ D.full = true; Object.assign(did, n.did); } if(helped || holds) B[k] = { earned:D.earned, possible:D.possible, full:D.full, did }; else delete B[k]; return D; }
 // Progress on such a day, in full days (grow() in compute()): by the quests there were that morning, or with the new ones that are done, whichever is more. So a new quest never makes the day smaller, and once done it counts as on any other day.
 // Until it is done, a changed quest counts for no more than it did that morning (am: the undone ones as they were then). pred is asked about the quest now and as it was that morning.
@@ -8505,7 +8511,7 @@ function replay(){
     }
     if(vowKept(k, e)){ vows++; if(k >= state.camp.from) earnedE += vowPay(k); }
     const rest = Q.daily.length > 0 && !Q.daily.some(c=>dueBy(c,wd));   // nothing due all day
-    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, gPart = {}, dayX = {}, sideX = {}; let wsToday = 0, wkPts = 0; const ups = [];
+    let earned=0, possible=dayPossible(k), or=null, xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, gPart = {}, dayX = {}, sideX = {}; let wsToday = 0, wkPts = 0; const ups = [];
     for(let i=0;i<tasks.length;i++){
       const t = tasks[i], tc = cfg[i], val = e[t.id] || 0, active = on[i], due = dueBy(tc,wd), counts = active && due && !noMedal(tc), sid = tc.skill;
       if(counts && tc.oneOf) gCap[tc.oneOf] = Math.max(gCap[tc.oneOf]||0, possibleXP(tc));
@@ -8526,8 +8532,8 @@ function replay(){
         if(noMedal(tc)) wsToday++;
       }
     }
-    if(!edit) ({ earned, possible } = bestFill(k, earned, possible, Object.keys(gEarn).map(g=>({ e:gEarn[g], p:gCap[g]||0, part:gPart[g], was:placeWas(k) }))));
-    let fresh = null, alone = null, full = possible>0 && earned>=possible; if(edit) ({ earned, possible, alone, full, fresh } = changedDay(k, e));   // fresh: new quests the medal asks for from the next day on
+    if(!edit) ({ earned, possible, or } = bestFill(k, earned, possible, Object.keys(gEarn).map(g=>({ e:gEarn[g], p:gCap[g]||0, part:gPart[g], was:placeWas(k) }))));
+    let fresh = null, alone = null, full = possible>0 && earned>=possible; if(edit) ({ earned, possible, or, alone, full, fresh } = changedDay(k, e));   // fresh: new quests the medal asks for from the next day on
     const all = earned, plan = possible; possible = askOf(k, plan); earned = Math.min(all, possible);   // full: every daily quest done, also those past the limit
     if(state.petPets && state.petPets[k]){ xp += 1; c.total += 1; }   // daily pet: 1 XP to your character
     // Each day's XP becomes progress measured against that day's own quests, so earned levels never drop.
@@ -8550,7 +8556,7 @@ function replay(){
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, Q, wd) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
     let ratio = dayShare(k, all, plan); const medal = medalFor(ratio), idle = off && !medal, asked = possible, long = isLongList(k, plan), week = long && inWeek(k, all, plan); if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(long) Object.assign(days[k], { marks:dayMarks(plan), week }); if(off) days[k].away = true; if(off && medal && alone!==null && !medalFor(alone)) days[k].spare = true;   // need: what gold takes on a short list. marks: what each medal takes on a long one, week: what such a day adds to its week. spare: a day away with a medal only new quests brought
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(long) Object.assign(days[k], { marks:dayMarks(plan), week }); if(or && or.length) days[k].or = or.map(([e,p])=>{ const q = askOf(k,p); return { earned:Math.min(e,q), possible:q, raw:p>q ? [e,p] : null, week:isLongList(k,p) ? inWeek(k,e,p) : null }; }); if(off) days[k].away = true; if(off && medal && (asksMore(k) || alone!==null && !medalFor(alone))) days[k].spare = true;   // need: what gold takes on a short list. marks: what each medal takes on a long one, week: what such a day adds to its week. or: the same for the other size of a shared place (bestFill()). spare: a day away with a medal, which counts in its week only when that helps (before state.fair.goals only one that new quests brought)
      if(idle) days[k].asked = long ? week[1] : asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
@@ -8728,7 +8734,7 @@ function viewToday(){
   const sides = T.filter(t=>isSide(t) && !t.retired && (t.repeat || !R.sideDone[t.id] || R.sideDone[t.id]===k));
   const sidesDone = state.tasks.filter(t=>isSide(t) && !t.repeat && !t.deleted && R.sideDone[t.id] && R.sideDone[t.id]!==k).sort((a,b)=>R.sideDone[b.id].localeCompare(R.sideDone[a.id]));
   const e0 = state.log[k] || {};
-  const groupDone = {}; tasks.forEach(t=>{ if(t.oneOf && e0[t.id]) groupDone[t.oneOf] = true; });
+  const groupDone = {}; tasks.forEach(t=>{ if(t.oneOf && e0[t.id] && baseXP(t, e0[t.id]) >= possibleXP(t)) groupDone[t.oneOf] = true; });
   const wk = weekStart(k), weekCount = id => { let n=0; for(let i=0;i<7;i++){ const kk = addDays(wk,i); if(kk<=R.today && (state.log[kk]||{})[id]) n++; } return n; };
   const slots = {}; tasks.forEach(t=>{ const g = t.oneOf || t.id; slots[g] = slots[g] || !!e0[t.id]; });   // quests that share a slot (exercise) count once
   const slotN = Object.keys(slots).length, doneN = Object.values(slots).filter(Boolean).length;
@@ -10009,7 +10015,7 @@ function historyText(parts = { feel:true, journal:false }){
   const howMuch = (c, n) => !n ? '' : byHand(c) ? `${fmtQ(n)} ${oneLine(unitAt(c)||'')}`.trim() : oneLine(tierLabel({ tiers:c.tiers, unit:unitAt(c)||'' }, n));
   const lines = days.map(k=>{
     const known = !!R.days[k], e = known && state.log[k] || {}, d = R.days[k]||{}, off = awayOn(k), did = [], left = [], p = k.slice(0,7), m = known ? M[p] = M[p] || { days:0, on:0, xp:0, gold:0, silver:0, bronze:0, done:0 } : {}; let any = 0;   // known: not before a reset. Of those days only the journal and how they felt are left
-    const group = (c, t) => c.oneOf || t.id, had = new Set(T.filter(t=>e[t.id]>0 && !noMedal(cfgAt(t,k)) && isActive(t,k) && dueOn(t,k)).map(t=>group(cfgAt(t,k), t)));   // of quests that share a slot, such as exercise, one is enough
+    const group = (c, t) => c.oneOf || t.id, had = new Set(T.filter(t=>e[t.id]>0 && !noMedal(cfgAt(t,k)) && dueOn(t,k)).map(t=>group(cfgAt(t,k), t)));   // of quests that share a slot, such as exercise, one is enough
     for(const t of T){ const v = e[t.id]||0, c = cfgAt(t,k), daily = !noMedal(c), asked = known && daily && !off && isActive(t,k) && dueOn(t,k) && (v>0 || !had.has(group(c,t)) && (k===end || !(d.fresh||[]).includes(t.id))), s = v>0 || asked ? stat(t.id) : null;
       if(v>0){ any++; s.done++; const n = amount(c, k, t, v), a = howMuch(c, n), u = unitAt(c); did.push(oneLine(t.name) + (a ? ` (${a})` : '') + (daily ? '' : isSide(c) ? ' [side]' : ' [weekly]')); if(u && n) s.sum[u] = (s.sum[u]||0) + n; }
       if(asked && (v>0 || k<end)){ s.due++; if(v>0) s.met++; if(k > lately){ s.late[1]++; if(v>0) s.late[0]++; } }
@@ -10930,15 +10936,15 @@ const BOOK = [
       'The XP of a finished quest counts for its skill, for the ability of that skill and for your hero. A streak adds to it.',
       `Petting your companion for the first time in a day earns your hero ${1} XP.`], see:['quest-size','streaks-daily'] },
     { id:'medals', name:'The medal of the day', find:'bronze silver gold coin percent perfect flawless', say:()=>[
-      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow. Once done, it counts in what the day asks for too.',
+      'It compares the XP of the daily quests you finished with what all of today’s daily quests are worth, before streak bonuses. A quest added today helps once it is done, but isn’t asked for until tomorrow. Once done, it counts in what the day asks for too. Quests marked as exercise share one place, and any one of them fills it.',
       gbTable(['bronze','silver','gold'].map(m=>[medalName(m), pct(RULES.medals[m]), `${MEDAL_POINTS[m]*EMBERS.point} embers, ${MEDAL_POINTS[m]} loyalty`, medalArt(m)])),
       `Up to ${RULES.dayCap} XP, a day asks for your whole list. ${longListRule()}`,
       `A gold day asks for at least ${RULES.goldLeast} XP. When your daily quests are worth less, weekly quests done that day fill what is missing.`,
       `A perfect day is one with every daily quest finished, each at its biggest bubble.`,
-      `The loyalty is for the companion you travel with. The two others in your party earn ${nw(HELPER_POINT)} each with any medal.`], see:['embers','loyalty','stars','quest-change'] },
+      `The loyalty is for the companion you travel with. The two others in your party earn ${nw(HELPER_POINT)} each with any medal.`], see:['embers','loyalty','stars','quest-change','quest-exercise'] },
     { id:'weeks', name:'The medal of the week', find:'monday sunday weekly goals calendar', say:()=>[
       'A week runs from Monday to Sunday and has the same marks as a day. Weekly goals are added in when that makes the medal better.',
-      'Days away and rest days are left out of it, unless they earned a medal themselves.'], see:['quest-kinds','away'] },
+      'Days away and rest days are left out of it, unless they earned a medal that makes the week better.'], see:['quest-kinds','away'] },
     { id:'levels', name:'Levels', find:'level up progress rank', say:()=>[
       'Levels are measured in full days. A full day is everything you planned for a skill, an ability or your hero, with weekly quests counted by their share. Part of a day counts as that part.',
       'So a longer list makes a full day worth more XP, and it doesn’t make you level faster. Levels you have earned stay when you add or change quests.',

@@ -213,7 +213,7 @@ function replay(){
     }
     if(vowKept(k, e)){ vows++; if(k >= state.camp.from) earnedE += vowPay(k); }
     const rest = Q.daily.length > 0 && !Q.daily.some(c=>dueBy(c,wd));   // nothing due all day
-    let earned=0, possible=dayPossible(k), xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, gPart = {}, dayX = {}, sideX = {}; let wsToday = 0, wkPts = 0; const ups = [];
+    let earned=0, possible=dayPossible(k), or=null, xp=0; const items = {}; const hit = new Set(); const gEarn = {}, gCap = {}, gPart = {}, dayX = {}, sideX = {}; let wsToday = 0, wkPts = 0; const ups = [];
     for(let i=0;i<tasks.length;i++){
       const t = tasks[i], tc = cfg[i], val = e[t.id] || 0, active = on[i], due = dueBy(tc,wd), counts = active && due && !noMedal(tc), sid = tc.skill;
       if(counts && tc.oneOf) gCap[tc.oneOf] = Math.max(gCap[tc.oneOf]||0, possibleXP(tc));
@@ -234,8 +234,8 @@ function replay(){
         if(noMedal(tc)) wsToday++;
       }
     }
-    if(!edit) ({ earned, possible } = bestFill(k, earned, possible, Object.keys(gEarn).map(g=>({ e:gEarn[g], p:gCap[g]||0, part:gPart[g], was:placeWas(k) }))));
-    let fresh = null, alone = null, full = possible>0 && earned>=possible; if(edit) ({ earned, possible, alone, full, fresh } = changedDay(k, e));   // fresh: new quests the medal asks for from the next day on
+    if(!edit) ({ earned, possible, or } = bestFill(k, earned, possible, Object.keys(gEarn).map(g=>({ e:gEarn[g], p:gCap[g]||0, part:gPart[g], was:placeWas(k) }))));
+    let fresh = null, alone = null, full = possible>0 && earned>=possible; if(edit) ({ earned, possible, or, alone, full, fresh } = changedDay(k, e));   // fresh: new quests the medal asks for from the next day on
     const all = earned, plan = possible; possible = askOf(k, plan); earned = Math.min(all, possible);   // full: every daily quest done, also those past the limit
     if(state.petPets && state.petPets[k]){ xp += 1; c.total += 1; }   // daily pet: 1 XP to your character
     // Each day's XP becomes progress measured against that day's own quests, so earned levels never drop.
@@ -258,7 +258,7 @@ function replay(){
     for(const s of state.skills){ skillStreak[s.id] = hit.has(s.id) ? (skillStreak[s.id]||0)+1 : (k===today || shielded || off || skillRests(s.id, Q, wd) ? skillStreak[s.id] : 0); skillBest[s.id] = Math.max(skillBest[s.id]||0, skillStreak[s.id]); }
     c.bestStreak = Math.max(c.bestStreak, ...tasks.map(t=>best[t.id]), 0);
     let ratio = dayShare(k, all, plan); const medal = medalFor(ratio), idle = off && !medal, asked = possible, long = isLongList(k, plan), week = long && inWeek(k, all, plan); if(idle) possible = ratio = 0;   // nothing was asked of a day away that earned no medal
-    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(long) Object.assign(days[k], { marks:dayMarks(plan), week }); if(off) days[k].away = true; if(off && medal && alone!==null && !medalFor(alone)) days[k].spare = true;   // need: what gold takes on a short list. marks: what each medal takes on a long one, week: what such a day adds to its week. spare: a day away with a medal only new quests brought
+    days[k] = {earned, possible, xp, ratio, medal, items, shielded, rest:rest||off, fuel, full:full && !idle}; if(possible && plan<RULES.goldLeast && asksMore(k)) days[k].need = goldNeed(k, plan); if(fresh && fresh.length) days[k].fresh = fresh; if(plan>asked) days[k].raw = [all, plan]; if(long) Object.assign(days[k], { marks:dayMarks(plan), week }); if(or && or.length) days[k].or = or.map(([e,p])=>{ const q = askOf(k,p); return { earned:Math.min(e,q), possible:q, raw:p>q ? [e,p] : null, week:isLongList(k,p) ? inWeek(k,e,p) : null }; }); if(off) days[k].away = true; if(off && medal && (asksMore(k) || alone!==null && !medalFor(alone))) days[k].spare = true;   // need: what gold takes on a short list. marks: what each medal takes on a long one, week: what such a day adds to its week. or: the same for the other size of a shared place (bestFill()). spare: a day away with a medal, which counts in its week only when that helps (before state.fair.goals only one that new quests brought)
      if(idle) days[k].asked = long ? week[1] : asked;
     if(medal && k >= state.shields.from && shN < shieldMax(k) && ++shPts >= shieldEvery(k)){ shPts = 0; shN++; }
     if(k !== today && medal) c.medals[medal]++;
